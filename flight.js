@@ -5,12 +5,26 @@
 const {sin,cos,min,max,PI,abs}=Math;
 const mix=(a,b,t)=>a+(b-a)*t,clip=t=>max(0,min(1,t)),ease=t=>(t=clip(t),t*t*(3-2*t));
 const bee=window.drawHoneybee;
+// Pollen-bearing tips on the large and lower blossoms of the 820 × 547 branch.
+const anthers=[[647,300],[430,472],[586,391],[363,472]];
 const blossoms=[[.392,.31],[.431,.465],[.569,.35],[.585,.148],[.482,.22]];
 const fieldDoors=[[.70313,.40625,.0067],[.53906,.49512,.0041],[.84245,.49902,.0032]];
 function animateFlight(stage,field){
  const canvas=document.querySelector(stage),ctx=canvas?.getContext('2d');
  if(!ctx||!bee)return;
  const house=document.querySelector('.beehouse'),actions=document.querySelector('.hero-actions');
+ const flowers=field?null:document.querySelector('.flowers'),probe={};
+ let branch;
+ // Follow the slow CSS sway. The transformed box centre also gives the
+ // transformed centre of the photograph, regardless of its pivot.
+ function locateFlowers(base){
+  const r=flowers.getBoundingClientRect();
+  const transform=level===3 && typeof DOMMatrixReadOnly==='function'
+    ? getComputedStyle(flowers).transform : 'none';
+  branch={x:r.left-base.left+r.width/2,y:r.top-base.top+r.height/2,
+   w:flowers.offsetWidth||r.width,h:flowers.offsetHeight||r.height,
+   matrix:transform==='none'?null:new DOMMatrixReadOnly(transform),next:time+.20};
+ }
  let hive,w,h,small,limit,right,visible=false,level=1,time=0,ready=false;
  const insects=Array.from({length:field?3:2},(_,i)=>({
   i,seed:i*5.398+1.09,home:field?fieldDoors[i]:[.355,.476,.031],size:0
@@ -34,6 +48,7 @@ function animateFlight(stage,field){
   else{
    const box=house.getBoundingClientRect(),buttons=actions.getBoundingClientRect();
    hive={x:box.left-base.left,y:box.top-base.top,w:box.width,h:box.height};
+   if(flowers)locateFlowers(base);
    limit=buttons.bottom-base.top;
    right=buttons.right-base.left;
   }
@@ -42,10 +57,9 @@ function animateFlight(stage,field){
   }
   draw();
  }
- // A new flight starts behind the trees. Equal spacing keeps two bees from
- // arriving together. Only the last leg rises above the button baseline.
+ // The single returning bee only rises above the buttons once clear of them.
  function homeward(b,t){
-  const cycle=t/(small?12.8:18.4)+.385+b.i*.5;
+  const cycle=t/(small?12.8:16.8)+.385;
   const lap=Math.floor(cycle),phase=cycle-lap;
   const seed=b.seed+lap*2.39;
   const p=phase/(small?.79:.64+.04*sin(seed));
@@ -56,8 +70,9 @@ function animateFlight(stage,field){
   const span=small?min(15,max(11,hive.w*.12)):min(23,max(16,hive.w*.088));
   const size=mix(span*.29,span,ease((u-.1)/.87));
   const x=mix(from,b.hx,u)+air*(size*.29*sin(2.9*t+seed)+w*.007*sin(11*u+seed));
-  const height=max(limit+32,h*((small?.793:.802)+.023*cos(seed)));
-  const lane=height+air*(h*.016*sin(seed+8*u)+size*.25*sin(2.53*t+seed));
+  const height=h*((small?.793:.802)+.023*cos(seed));
+  const drift=air*(h*.016*sin(seed+8*u)+size*.25*sin(2.53*t+seed));
+  const lane=max(limit+32,min(height+drift,small?h:h-.07*w-16));
   const climb=ease((x-right-18)/max(1,b.hx-right-18));
   const rise=small?ease((u-.42)/.58):climb;
   const door=ease((p-.872)/.123),inside=ease((p-.943)/.057);
@@ -67,6 +82,30 @@ function animateFlight(stage,field){
   b.contact=0;b.fold=door*.96;b.inside=inside;b.pollen=.72;
   b.opacity=ease(p/.16)*(.37+.55*ease(u))*(1-inside**3);
   b.activity=ease((p-.805)/.13)*(1-inside);
+ }
+ // A second, local bee spends most of its time feeding. Its mouth, rather
+ // than its centre, is anchored to the stamens using the renderer's rig.
+ function forage(b,t){
+  if(!branch?.w||!flowers.complete||!flowers.naturalWidth)return;
+  if(level===3 && t>=branch.next)locateFlowers(canvas.getBoundingClientRect());
+  const cycle=t/7.6,step=Math.floor(cycle),phase=cycle-step;
+  const a=anthers[step%anthers.length],z=anthers[(step+1)%anthers.length];
+  const u=ease((phase-.67)/.33),arc=sin(PI*u);
+  const landed=1-ease((phase-.64)/.068)+ease((phase-.946)/.054);
+  const turn=z[0]>a[0]?ease(u/.27)*(1-ease((u-.69)/.31)):0;
+  const scale=small?max(12,min(16,branch.w*.087)):max(16,min(23,branch.w*.073));
+  b.size=scale*(1-.12*arc);
+  b.yaw=.14+.12*sin(t*1.53)+(PI-.28)*turn;
+  b.pitch=mix(.07*sin(t*2.4),-.31+.053*cos(4.7*t),landed);
+  b.fold=b.contact=landed;b.inside=0;b.pollen=.52+.15*sin(t*.61);
+  b.opacity=1-.085*arc;
+  bee.contact(probe,b.size,b.yaw,b.pitch,t,landed,b.pollen,b.i);
+  const dx=branch.w*(mix(a[0],z[0],u)/820-.5);
+  const dy=branch.h*(mix(a[1],z[1],u)/547-.5),m=branch.matrix;
+  const x=branch.x+(m?m.a*dx+m.c*dy:dx);
+  const y=branch.y+(m?m.b*dx+m.d*dy:dy);
+  b.x=x-probe.tipX+scale*(.05*sin(2*t)+arc*(.58+.16*cos(3*t)));
+  b.y=y-probe.tipY+scale*(.03*sin(3*t)-arc*(1.25+.18*sin(4*t)));
  }
  // The separate interactive orchard still demonstrates pollination.
  function pollinate(b,t){
@@ -139,11 +178,12 @@ function animateFlight(stage,field){
   for(let n=0;n<dirty.length;n+=4)ctx.clearRect(dirty[n],dirty[n+1],dirty[n+2],dirty[n+3]);
   dirty.length=0;
   if(level===1)return;
-  const count=field?(small||level===2?2:3):(small?1:2);
+  const count=field?(small||level===2?2:3):2;
   let activity=0;
   for(let i=0;i<count;i++){
    const b=insects[i];b.size=b.activity=0;
    if(field)pollinate(b,time);
+   else if(i===1)forage(b,time);
    else homeward(b,time);
    activity=max(activity,b.activity);
   }
@@ -172,6 +212,7 @@ function animateFlight(stage,field){
  sizes.observe(canvas);
  if(!field){
   sizes.observe(house);sizes.observe(actions);
+  if(flowers)sizes.observe(flowers);
   document.fonts?.ready.then(measure);
  }
 }

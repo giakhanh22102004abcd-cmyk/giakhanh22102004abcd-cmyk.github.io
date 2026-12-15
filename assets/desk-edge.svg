@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2172 724" preserveAspectRatio="none">
+  <!-- Vector silhouette in the coordinate system of the desk photograph.
+       Only solid foreground objects occlude the orchard, including the open cup handle. -->
+  <path fill="white" fill-rule="evenodd" d="
+    M0 444 L94 370 L467 374
+    C456 349 471 313 512 325
+    L512 317 C509 299 639 296 644 317 L642 375
+    L851 376 L855 188 Q855 174 869 174
+    H1286 Q1298 174 1299 188 L1303 375
+    L1638 376 L1639 261
+    Q1626 266 1616 258 Q1605 254 1588 258
+    C1611 222 1654 178 1701 188
+    Q1716 182 1736 187 Q1750 183 1762 188
+    Q1773 183 1787 189 Q1804 183 1817 190
+    Q1831 186 1846 192 Q1868 188 1882 195
+    Q1898 190 1913 196 Q1931 192 1946 197
+    C1970 190 1986 198 2015 249 L1976 250 L1974 376
+    H2172 V724 H0 Z
+    M513 338 Q476 326 479 365 L483 376 H516 Z"/>
+</svg>

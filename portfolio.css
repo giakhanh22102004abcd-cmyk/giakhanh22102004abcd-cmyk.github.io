@@ -225,18 +225,18 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
 
 /* A single photograph runs beneath three keyboard-accessible destinations. */
 .workbench{
- --width:min(100vw,1560px);
+
  position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
- width:100%;max-width:1560px;margin:calc(var(--width) * -.106) auto 0;
+ width:100%;margin:0 auto;
 }
 .workbench picture{
  position:absolute;inset:0 0 auto;z-index:-1;pointer-events:none;
- mask-image:linear-gradient(transparent 2%,#0004 12%,#000 24%,#000 69%,#000b 80%,transparent 99%);
+
 }
 .workbench img{width:100%;height:auto}
 .workbench button{
  display:flex;position:relative;flex-direction:column;align-items:center;justify-content:flex-start;
- padding:84% 5% 16px;min-width:0;gap:7px;isolation:isolate;
+ padding:64% 5% 16px;min-width:0;gap:7px;isolation:isolate;
 }
 .workbench button:before{
  content:"";position:absolute;inset:15% 0 18%;z-index:-1;opacity:0;
@@ -256,10 +256,38 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
 .workbench button:is(:hover,:focus-visible):after{width:62px;opacity:1}
 .workbench span{color:var(--sub);font-size:clamp(.91rem,1.08vw,1rem);line-height:1.5;text-wrap:balance}
 .workbench+.catalog{margin-top:clamp(58px,6.1vw,96px)}
-@media(min-width:1560px){
+/* The valley continues below the header and behind the entire rear edge
+   of the desk. Responsive offsets follow the width of the 3:1 foreground. */
+@media(min-width:741px){
+ .hero{
+  --overhang:7.9vw;
+  overflow:visible;
+  clip-path:inset(0 0 calc(0px - var(--overhang)));
+ }
+ .hero:after{content:none}
+ .hero .sky .valley{
+  height:calc(54% + var(--overhang));bottom:calc(0px - var(--overhang));
+  mask-image:linear-gradient(transparent 0%,black 24%),linear-gradient(90deg,transparent,#000 22% 82%,transparent),linear-gradient(transparent 39%,black 61%);
+  mask-composite:intersect,add;
+ }
+ .hero .valley img{object-position:50% 60%}
+ .hero .statement{padding-bottom:max(155px,calc(7.4vw + 60px))}
+ .workbench{
+  margin-top:-7vw;
+ }
  .workbench picture{
-  mask-image:linear-gradient(transparent 2%,#0004 12%,#000 24%,#000 69%,#000b 80%,transparent 99%),linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
-  mask-composite:intersect;
+  top:-7vw;
+  mask-image:url(assets/desk-edge.svg);
+  mask-size:100% 100%;
+  mask-repeat:no-repeat;
+ }
+ .workbench picture:after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(transparent 74%,#06111b38 79%,#06111be0 92%,var(--bg) 99%);
+ }
+ .hero .beehouse{
+  width:clamp(135px,12.5vw,298px);right:1.4%;bottom:max(10%,9vw);
+  filter:brightness(.82) saturate(.84) drop-shadow(0 6px 6px #03141c77);
  }
 }
 @media(max-width:740px){
