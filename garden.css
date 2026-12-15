@@ -415,41 +415,62 @@ html{scroll-padding-bottom:78px}
 }
 .flight-trail{stroke-dasharray:4 7}
 .paper-plane{transform-origin:145px 33px}
+/* The lower lip stays visible even with all motion switched off. */
 .reach{
  grid-area:actions;align-self:center;min-width:0;display:grid;
- gap:clamp(14px,1.4vw,20px);grid-auto-rows:1fr;
+ gap:clamp(20px,1.65vw,26px);grid-auto-rows:1fr;
 }
 .reach button{
- --accent:var(--mint);--edge:#85e9c789;--tint:#55d9b320;
- display:grid;width:100%;text-align:left;align-items:center;
- grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(14px,1.35vw,20px);
- padding:clamp(23px,2.1vw,32px) clamp(20px,2vw,29px);
- border:1px solid var(--edge);border-radius:22px;
- background:linear-gradient(115deg,var(--tint),transparent 68%),#061a29da;
- box-shadow:0 10px 26px #010b162e,inset 0 1px #ffffff09;
- -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+ --accent:var(--mint);--light:115 244 206;--lip:#0b4244;--cap:#bcffe9;--shade:#279780;
+ position:relative;display:grid;width:100%;text-align:left;align-items:center;
+ grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(12px,1.1vw,17px);
+ padding:clamp(24px,2.15vw,33px) clamp(18px,1.85vw,27px) clamp(24px,2.15vw,33px) clamp(14px,1.25vw,19px);
+ border:1px solid rgb(var(--light)/.44);border-radius:25px;
+ background:
+  radial-gradient(ellipse 39% 110% at 9% 25%,rgb(var(--light)/.20),transparent 81%),
+  radial-gradient(ellipse 55% 130% at 106% 112%,rgb(var(--light)/.13),transparent),
+  linear-gradient(154deg,#c6efff10,transparent 47%),#071c2bed;
+ box-shadow:inset 0 1px 2px #ecffff26,inset 0 -3px 5px #020f1973,
+  0 4px 0 -1px var(--lip),0 5px 0 -1px rgb(var(--light)/.44),0 8px 10px #010a163b,0 19px 32px -9px #000a16a8;
 }
 .reach [data-contact="interview"]{
- --accent:var(--warm);--edge:#f2cc9382;--tint:#e6b9741c;
+ --accent:var(--warm);--light:255 207 136;--lip:#493e30;--cap:#fff0c7;--shade:#b8813c;
 }
-.reach-icon{width:clamp(31px,2.9vw,40px);height:auto;stroke-width:1.95;color:var(--accent);align-self:start}
+/* Bright spots on the rim and fine contour lines under the arrow. */
+.reach button::before,.reach button::after{content:"";position:absolute;pointer-events:none;border-radius:inherit}
+.reach button::before{
+ inset:-1px;padding:1.5px;
+ background:linear-gradient(125deg,transparent 1%,rgb(var(--light)/.92) 9%,#fffffff2 16%,rgb(var(--light)/.22) 31%,transparent 55%,rgb(var(--light)/.61) 92%,transparent 100%);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude;
+}
+.reach button::after{
+ inset:0;
+ background:repeating-radial-gradient(ellipse 40% 95% at 110% 120%,transparent 0 5.6%,rgb(var(--light)/.19) 5.9% 6.25%,transparent 6.6% 8%);
+ mask-image:radial-gradient(ellipse 38% 86% at 105% 105%,#000 20%,transparent);
+}
+.reach-icon{
+ width:clamp(70px,7.25vw,105px);height:auto;
+ filter:drop-shadow(0 3px 3px #03111a6b) drop-shadow(0 11px 8px #02132187);
+}
 .reach-copy{display:grid;gap:.48rem}
-.reach-copy strong{font:700 clamp(1.4rem,2.05vw,1.9rem)/1.22 var(--head);letter-spacing:-.019em}
+.reach-copy strong{font:700 clamp(1.4rem,2.05vw,1.9rem)/1.22 var(--head);letter-spacing:-.019em;text-wrap:balance}
 .reach-copy span{
  font:400 clamp(.94rem,1.16vw,1.035rem)/1.58 var(--body);letter-spacing:-.008em;
  color:#dcebf4;text-wrap:balance;max-width:36ch;
 }
 .reach-arrow{
- width:clamp(44px,3.8vw,54px);height:auto;aspect-ratio:1;padding:clamp(11px,1vw,14px);
- border-radius:50%;color:var(--accent);border:1px solid currentColor;
+ width:clamp(43px,3.55vw,51px);height:auto;aspect-ratio:1;padding:clamp(11px,1vw,14px);
+ position:relative;z-index:1;border-radius:50%;color:#0b2330;stroke-width:2;
+ background:linear-gradient(153deg,var(--cap),var(--accent) 62%);
+ box-shadow:inset 0 1.5px 1px #ffffffbd,inset 0 -2px 2px #03161e2b,
+  0 3px 0 var(--shade),0 6px 8px #03131ec9,0 0 0 5px #09192796;
 }
-.reach [data-contact="consult"] .reach-arrow{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 .reach button:is(:hover,:focus-visible){
- border-color:var(--accent);background-color:#102a39f5;outline-color:var(--accent);
+ border-color:var(--accent);background-color:#102a39fa;outline-color:var(--accent);
 }
-.reach button:active{background-color:#061625}
 .reach button:is(:hover,:focus-visible) strong{color:var(--accent)}
-.reach button:is(:hover,:focus-visible) .reach-arrow{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.reach button:active .reach-arrow{box-shadow:inset 0 2px 5px #02203185,0 0 0 5px #09192796}
 .contact-direct{grid-area:direct;display:grid;justify-items:start}
 .contact-direct a{
  display:inline-flex;align-items:center;gap:13px;max-width:100%;min-height:41px;
@@ -460,12 +481,27 @@ html{scroll-padding-bottom:78px}
 @media(prefers-reduced-motion:no-preference){
  html:not([data-fx="1"]) .paper-plane{animation:letter-drift 5s ease-in-out infinite}
  @keyframes letter-drift{50%{transform:translate(3px,-5px) rotate(3deg)}}
- .reach button,.reach-arrow,.reach-copy strong{transition:border-color .2s,transform .2s,color .2s,background-color .2s}
- .reach button:is(:hover,:focus-visible) .reach-arrow{transform:translate(3px,-3px)}
+ .reach button,.reach-icon,.reach-arrow,.reach-copy strong{
+  transition:transform .28s cubic-bezier(.2,.65,.35,1),color .22s,border-color .22s,background-color .22s;
+ }
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ html:not([data-fx="1"]) .reach button:hover{
+  transform:perspective(1000px) translateY(-3px) rotateX(calc(var(--dy,0) * -4deg)) rotateY(calc(var(--dx,0) * 3deg));
+  transform-style:preserve-3d;
+ }
+ html:not([data-fx="1"]) .reach button:hover .reach-icon{
+  transform:translate3d(calc(var(--dx,0) * 5px),calc(-4px + var(--dy,0) * 4px),32px) rotate(-4deg);
+ }
+ html:not([data-fx="1"]) .reach button:hover .reach-arrow{
+  transform:translate3d(1px,-2px,19px);
+ }
+ html:not([data-fx="1"]) .reach button:active{transform:translateY(2px);transition-duration:.08s}
 }
 @media(min-width:801px) and (max-width:1020px){
  .contact-layout{grid-template-columns:42% 53%}
- .reach button{gap:12px;padding:22px 18px;border-radius:18px}
+ .reach button{gap:11px;padding:22px 16px 22px 10px;border-radius:20px}
+ .reach-icon{width:7.8vw}
  .reach-copy strong{font-size:1.32rem}
 }
 @media(max-width:800px){
@@ -477,25 +513,25 @@ html{scroll-padding-bottom:78px}
  .contact-layout{width:min(88%,34rem);grid-template-columns:100%;grid-template-areas:"title" "actions" "direct";row-gap:28px}
  .contact-letter{font-size:clamp(2.32rem,10.6vw,3.6rem)}
  .contact-intro .overline{margin-bottom:11px}
- .reach{margin-top:8px;gap:14px}
- .reach button{padding:22px 20px;gap:14px;border-radius:18px}
+ .reach{margin-top:8px;gap:19px}
+ .reach button{padding:23px 19px 23px 12px;gap:14px;border-radius:21px}
  .reach-copy span{font-size:.96rem;line-height:1.5}
  .contact-direct{display:flex;flex-wrap:wrap;align-items:center;gap:0 26px;margin-top:-7px}
  .contact-direct a{min-height:44px}
 }
 @media(max-width:520px){
- .reach button{padding:17px;gap:7px 10px}
+ .reach button{padding:16px 16px 18px 10px;gap:4px 10px}
  .reach-copy{display:contents}
  .reach-copy strong{font-size:clamp(1.15rem,5.3vw,1.43rem)}
  .reach-copy span{grid-column:2/-1;max-width:none;font-size:.91rem}
  html:lang(en) .reach-copy strong{font-size:clamp(1rem,4.76vw,1.32rem);text-wrap:balance}
- .reach-icon{width:27px;align-self:center}
+ .reach-icon{width:clamp(51px,14.4vw,72px);grid-row:1/3;align-self:start}
  .reach-arrow{grid-row:1;grid-column:3;width:37px;padding:9px}
 }
 @media(max-width:360px){
  .contact-letter{font-size:10.25vw}
- .reach button{column-gap:8px;padding:15px 13px}
- .reach-icon{width:23px}
+ .reach button{column-gap:7px;padding:14px 12px 15px 8px}
+ .reach-icon{width:45px}
  .reach-copy span{font-size:.875rem}
  .reach-arrow{width:32px;padding:7px}
  .contact-direct a{font-size:.88rem;gap:10px}

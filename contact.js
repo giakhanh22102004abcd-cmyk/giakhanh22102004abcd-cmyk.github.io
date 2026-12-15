@@ -327,5 +327,28 @@
   $('#revise').onclick=()=>renderInquiry(id);
   copyEmail();listenCopy($('#copy-body'),title+'\n\n'+body,$('.letter'),tr('Đã sao chép tiêu đề và nội dung email.','Email subject and message copied.'));
  }
+ // Only track the two visible contact choices while a mouse is over them.
+ const canTilt=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+ for(const card of document.querySelectorAll('#lien-he .reach button')){
+  let frame=0;
+  function resetTilt(){
+   cancelAnimationFrame(frame);
+   frame=0;
+   card.style.removeProperty('--dx');
+   card.style.removeProperty('--dy');
+  }
+  card.addEventListener('pointermove',event=>{
+   if(frame||event.pointerType!=='mouse'||!canTilt.matches||document.documentElement.dataset.fx==='1')return;
+   frame=requestAnimationFrame(()=>{
+    frame=0;
+    const box=card.getBoundingClientRect();
+    const unit=n=>Math.max(-1,Math.min(1,2*n-1)).toFixed(3);
+    card.style.setProperty('--dx',unit((event.clientX-box.left)/box.width));
+    card.style.setProperty('--dy',unit((event.clientY-box.top)/box.height));
+   });
+  });
+  card.addEventListener('pointerleave',resetTilt);
+  card.addEventListener('pointercancel',resetTilt);
+ }
  window.contact=renderInquiry;
 })();
