@@ -4,9 +4,10 @@
 'use strict';
 if (typeof window === 'undefined') {
   let surface, draw;
-  self.onmessage = ({data: {kind, width, height, yaw, tilt, seconds, lod = 0, epoch}}) => {
+  self.onmessage = async ({data: {kind, width, height, yaw, tilt, seconds, lod = 0, epoch}}) => {
     if (!draw) {
-      importScripts((kind === 'health' ? 'brain3d.js' : 'models.js') + '?v=11');
+      importScripts((kind === 'health' ? 'brain3d.js' : 'models.js') + '?v=12');
+      if(kind!=='health')await self.loadOrchardMaterials?.();
       surface = new OffscreenCanvas(width, height);
       draw = self.prepareRenderer(surface);
     }
@@ -234,6 +235,9 @@ function orbit(canvas, kind, motion, renderer) {
   function fallback() {
     discard();
     canThread = false;
+    if(!brain&&window.loadOrchardMaterials){
+      window.loadOrchardMaterials().then(()=>{draw=null;invalidate()});
+    }
     invalidate();
   }
   function complete(cost) {

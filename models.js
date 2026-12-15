@@ -320,16 +320,72 @@ function recorderFace(){
   }
  });
 }
+// Texture tiles for the orchard mesh and its plant clusters. Keep the
+// procedural shaders as a fallback for offline or low-memory browsers.
+let atlas;
+let textureRequest;
+function loadMaterials(){
+ if(!textureRequest)textureRequest=(async()=>{
+   try{
+     if(typeof document==='undefined'){
+       const res=await fetch('assets/orchard-surfaces.webp');
+       if(res.ok)atlas=await createImageBitmap(await res.blob());
+     }else{
+       const image=new Image();
+       image.src='assets/orchard-surfaces.webp';
+       await image.decode();
+       atlas=image;
+     }
+   }catch{ /* Render the procedural materials if texture decoding fails. */ }
+ })();
+ return textureRequest;
+}
+if(typeof self!=='undefined')self.loadOrchardMaterials=loadMaterials;
+const sourceTiles=[
+ [2,6,414,404],[421,4,408,407],[867,0,350,410],
+ [8,416,402,396],[421,420,407,392],[837,420,416,392],
+ [29,855,362,358],[448,854,359,358],[866,856,359,359]
+];
+function surface(k,brightness=1,turn=0,flip=1,amount=1,ratio=1){
+ const [x,y,w,h]=sourceTiles[k];
+ return orchardSprite(k<6?240:256,c=>{
+   c.imageSmoothingQuality='high';
+   c.save();c.rotate(turn);c.scale(flip,1);
+   c.drawImage(atlas,x,y,w,h,-amount,-amount*ratio,2*amount,2*amount*ratio);
+   c.restore();c.globalCompositeOperation='source-atop';
+   if(brightness<1){
+     c.fillStyle='rgba(3,16,25,'+(1-brightness)+')';c.fillRect(-1,-1,2,2);
+   }
+   if(k===4||k===5){
+     const g=c.createLinearGradient(0,-.4,0,.89);
+     g.addColorStop(0,'#00190000');g.addColorStop(1,'#0c1c17af');
+     c.fillStyle=g;c.fillRect(-1,-1,2,2);
+   }
+   if(k>=6){
+     const g=c.createLinearGradient(-1,-1,k===6?1:-.85,k===6?-.055:1);
+     g.addColorStop(0,k===6?'#f8c1793b':'#0b0c1388');
+     g.addColorStop(.45,'#10232200');g.addColorStop(1,'#020c1366');
+     c.fillStyle=g;c.fillRect(-1,-1,2,2);
+   }
+   c.globalCompositeOperation='source-over';
+ });
+}
 function orchard(){
  const rnd=rng(735),pick=a=>a[floor(rnd()*a.length)],ground=-1.22;
- const list=[],under=[],flight=[],fruit=makeFruit(213),light=halo('#35ffda');
+ const list=[],under=[],flight=[],fruit=atlas?surface(2,.95,.035,1,.99):makeFruit(213),light=halo('#35ffda');
  const flowers=[],mic=[],bee=[[],[]];
  for(let i=0;i<8;i++){bee[0].push(beeImage(i,1));bee[1].push(beeImage(i,-1))}
- const foliage=Array.from({length:18},(_,i)=>leafSpray(i*918+616,.03+floor(i/3)*.178));
- const grasses=Array.from({length:7},(_,i)=>grassPatch(741+i*46));
+ const foliage=Array.from({length:18},(_,i)=>atlas?
+  surface(i>12?1:0,.40+floor(i/3)*.116,[.02,-.18,.185][i%3],i%3===1?-1:1,.814+.05*(i%2),.98)
+  :leafSpray(i*918+616,.03+floor(i/3)*.178));
+ const grasses=Array.from({length:7},(_,i)=>atlas&&i%3!==2?surface(4,.62+i*.052,(i-3)*.044,i%2?-1:1,.97,.9):grassPatch(741+i*46));
  const soil=Array.from({length:6},(_,i)=>soilPatch(i*73+26,i>2));
- const blossoms=Array.from({length:3},(_,i)=>floralCluster(915+i*88));
+ const blossoms=Array.from({length:3},(_,i)=>atlas?surface(3,.95,i*.106-.09,i%2?1:-1,.87):floralCluster(915+i*88));
  const grain=['gold','side','side','oak','roof'].map((type,i)=>i===1?null:plankTexture(i*137+64,type));
+ if(atlas){
+   grain[0]=surface(7,.99);grain[2]=surface(7,.63,0,-1);
+   grain[3]=surface(7,.5);grain[4]=surface(8,.82);
+ }
  let target=list;
  const poly=(pts,col,stroke,width=0.009,offset=0)=>{
   const obj={pts,col,stroke,width,offset,center:mul(pts.reduce(plus),1/pts.length)};target.push(obj);return obj;
@@ -355,7 +411,7 @@ function orchard(){
    return [3.43*r*cos(a),ground,2.55*r*sin(a)];
  });
  const rocks=[rockPatch(23),rockPatch(389),rockPatch(543),rockPatch(912),rockPatch(711),rockPatch(85),rockPatch(691)];
- const ferns=Array.from({length:5},(_,i)=>fern(39+i*125,i===0?1:i===3?2:0));
+ const ferns=Array.from({length:5},(_,i)=>atlas&&i!==0&&i!==3?surface(5,.57+i*.074,i*.075-.2,i%2?-1:1,.94):fern(39+i*125,i===0?1:i===3?2:0));
  const elevation=r=>ground-.134*max(0,r-3.42)**1.6;
  const hill=(a,r)=>[r*cos(a),elevation(r),r*sin(a)];
  const ridge=circle(160,a=>hill(a,9+.52*sin(4*a)+.26*sin(11*a)));
@@ -467,7 +523,7 @@ function orchard(){
   const s=.295+rnd()*.42;
   img([p[0],ground+.245*s,p[2]],ferns[i%5],s,.016);
  }
- const bark=[barkTexture(1),barkTexture(2)];
+ const bark=atlas?[surface(6,.97),surface(6,.80,0,-1)]:[barkTexture(1),barkTexture(2)];
  let woodIndex=0;
  function branch(a,b,r,endRadius=r*.63){
    target.push({bark:bark[woodIndex++%2],base:a,tip:b,r,endRadius,center:lerp(a,b,.5),offset:0});
@@ -497,7 +553,7 @@ function orchard(){
         const angle=2.399*k+.45*i+.91*j,yy=rnd()*2-1,d=sqrt(1-yy*yy);
         const off=[.38*d*cos(angle),.353*yy,.37*d*sin(angle)],q=plus(tip,mul(off,s));
         const L=clamp(.238+yy*.263-.167*a-.43*off[0]+.079*(b-2.49)+.302*rnd()-(s<.9?.074:0));
-        const size=(.69+rnd()*.64)*s;
+        const size=(.69+rnd()*.64)*s*(atlas?.88:1);
         img(q,foliage[min(5,floor(L*6))*3+floor(rnd()*3)],size);
       }
     }
@@ -512,7 +568,7 @@ function orchard(){
     const neck=at(a+.018,b+r+.083,c+.019);
     branch(p,neck,.031*s,.023*s);
     line(neck,lerp(q,p,.39),'#a57930',.04*s,.014);
-    img(q,fruit,2*r*s,.098);
+    img(q,fruit,2*r*s,.098,atlas?1.12:1);
     const angle=idx*1.53;
     const f=at(a+.294*cos(angle),b+.242,c+.228*sin(angle));
     const spur=plus(f,[.024,.318*s,0]);
@@ -572,7 +628,7 @@ function orchard(){
    // A continuous arched galvanized sheet. Narrow strips share a common
    // vertex ring so a smooth metal reflection can travel as the viewer orbits.
    const roof=(a,b,lift=0)=>local(.735*sin(a),.983+.662*cos(a)+lift,b);
-   const divisions=36,extent=1.184;
+   const divisions=52,extent=1.184;
    for(let i=0;i<divisions;i++){
     const a1=(2*i/divisions-1)*extent,a2=(2*(i+1)/divisions-1)*extent;
     const a=(a1+a2)*.5;
@@ -682,7 +738,7 @@ function renderer(canvas){
  const ctx=canvas.getContext('2d',{alpha:true}),scene=orchard();
  // Tiny highlights on the galvanised tin remain visible in an enlarged view.
  const flecks=rng(263);
- const tin=orchardSprite(96,c=>{
+ const tin=atlas?surface(8,.86):orchardSprite(96,c=>{
    for(let i=0;i<2300;i++){
     c.fillStyle=i%2?'#2a3c4b':'#fff6dc';
     c.fillRect(2*flecks()-1,2*flecks()-1,.013+flecks()*.03,.019);
@@ -772,7 +828,7 @@ function renderer(canvas){
    if(o.col){
     ctx.closePath();ctx.fillStyle=o.col;ctx.fill();
     if(o.sheet!=null){
-      if(!preview){ctx.globalAlpha=.21;ctx.fillStyle=zinc;ctx.fill();ctx.globalAlpha=1}
+      if(!preview){ctx.globalAlpha=atlas?.41:.21;ctx.fillStyle=zinc;ctx.fill();ctx.globalAlpha=1}
       const glint=cos(o.sheet+.32*sin(yaw)+.16);
       if(glint>.89){
        ctx.globalAlpha=.32*glint**39;ctx.fillStyle='#e1f5ff';ctx.fill();ctx.globalAlpha=1;

@@ -1,41 +1,56 @@
 # Đặng Gia Khánh · AI Engineer Intern
 
-[**Mở website**](https://giakhanh22102004abcd-cmyk.github.io/) · [CV một trang](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf) · [Hồ sơ GitHub](https://github.com/giakhanh22102004abcd-cmyk) · [Notion](https://app.notion.com/p/ng-Gia-Kh-nh-Portfolio-AI-Engineer-c419a2d4506983d0a53b01bd12ce4331) · [Liên hệ](https://giakhanh22102004abcd-cmyk.github.io/#lien-he)
+**Nếu một thực tập sinh nghỉ giữa chừng, bảng theo dõi có còn tính đủ buổi cho người đó?** Khi đối chiếu lịch thực tập với một bộ tính Python độc lập, tôi phát hiện 379 tình huống giả lập bị tính thừa. Tôi sửa quy tắc để dừng đếm vào ngày nghỉ thực tế. Ba phiên bản của [TTS Manager](https://giakhanh22102004abcd-cmyk.github.io/#du-an-intern) sau đó đều khớp với bộ tính trên [20.000 tình huống giả lập](https://github.com/giakhanh22102004abcd-cmyk/D-n-HR-Hoanh-/blob/5ffd35931f748595f1c2be519a29f9c43e0cb39d/kiem-chung/KET-QUA.md).
 
-Tôi ứng tuyển vị trí AI Engineer Intern, tập trung vào AI ứng dụng và tự động hóa cho doanh nghiệp. Bốn công cụ đầu tiên hỗ trợ chấm công, sản xuất video, quản lý lịch thực tập và tra cứu tài liệu. Mỗi dự án có câu hỏi, cách tiếp cận, kết quả, giới hạn và liên kết tới nguồn. Có 9 dự án, trong đó 8 dự án có kho mã riêng. Bài thực hành YOLO11 được trình bày trên Notion.
+Tôi phụ trách bộ phận AI tại **B Productions** và ứng tuyển vị trí **AI Engineer Intern**. Đây là mã nguồn website giới thiệu công việc của tôi, từ chấm công theo tin nhắn đến sản xuất video.
 
-## Đọc hồ sơ
+[**Mở website**](https://giakhanh22102004abcd-cmyk.github.io/) · [Trao đổi dự án](https://giakhanh22102004abcd-cmyk.github.io/#lien-he) · [Kinh nghiệm](https://giakhanh22102004abcd-cmyk.github.io/#ve-toi) · [CV có ảnh](assets/Dang-Gia-Khanh-CV.pdf) · [CV một cột](assets/Dang-Gia-Khanh-CV-ATS.pdf) · [Hồ sơ GitHub](https://github.com/giakhanh22102004abcd-cmyk) · [Nhật ký trên Notion](https://app.notion.com/p/ng-Gia-Kh-nh-Portfolio-AI-Engineer-c419a2d4506983d0a53b01bd12ce4331)
 
-| Bạn quan tâm đến | Điểm bắt đầu |
+## Bạn muốn xem gì trước?
+
+| Bạn muốn | Điểm bắt đầu |
 | --- | --- |
-| Vai trò và kinh nghiệm | [Giới thiệu](https://giakhanh22102004abcd-cmyk.github.io/#ve-toi) · [CV có ảnh](assets/Dang-Gia-Khanh-CV.pdf) · [CV một cột](assets/Dang-Gia-Khanh-CV-ATS.pdf) |
-| Dữ liệu và phương pháp | [Dự án](https://giakhanh22102004abcd-cmyk.github.io/#du-an) · [Đối chiếu số liệu và phiên bản nguồn](KIEM-CHUNG.md) |
-| Mô hình minh họa | [Vườn cây, đàn ong và não bộ](https://giakhanh22102004abcd-cmyk.github.io/#mo-hinh) |
-| Trao đổi trực tiếp | [Mời phỏng vấn](https://giakhanh22102004abcd-cmyk.github.io/#lien-he) · [khanhdgqe180087@fpt.edu.vn](mailto:khanhdgqe180087@fpt.edu.vn) · 0974 400 568 |
+| Tìm cách giảm việc nhập liệu và rà soát thủ công | [Đối chiếu bảng công với tin nhắn](https://giakhanh22102004abcd-cmyk.github.io/#du-an-attend) · [Tra cứu đúng trang PDF](https://giakhanh22102004abcd-cmyk.github.io/#du-an-pdf) · [Duyệt từng cảnh video](https://giakhanh22102004abcd-cmyk.github.io/#du-an-video) |
+| Kiểm tra mã nguồn, cách đo và giới hạn | [9 dự án](https://giakhanh22102004abcd-cmyk.github.io/#du-an) · [Số liệu và phiên bản mã nguồn](KIEM-CHUNG.md) |
+| Xem camera và micro được đặt ở đâu trong vườn | [Xoay mô hình vườn sầu riêng](https://giakhanh22102004abcd-cmyk.github.io/#mo-hinh) · [Phân loại ảnh cây](https://giakhanh22102004abcd-cmyk.github.io/#du-an-leaf) · [Phân tích tiếng ong](https://giakhanh22102004abcd-cmyk.github.io/#du-an-hive) |
 
-## Chạy và kiểm tra
+Tám dự án có kho mã riêng. [Bài thực hành YOLO11](https://app.notion.com/p/YOLO11-ph-t-hi-n-ng-i-v-u-9229a2d45069824bb3a48124e712a372) có mô tả trên Notion và chưa công bố tập kiểm thử.
 
-Mở thư mục gốc, chạy `python3 -m http.server 8080` rồi mở [trang cục bộ](http://localhost:8080). Trang dùng HTML, CSS và JavaScript thuần. Không cần cài thư viện hay khai báo khóa API.
+## Cách website hoạt động
 
-Chạy `node scripts/check.mjs` để kiểm tra cú pháp, tài nguyên, tệp PDF, số dự án, mã định danh và các đường dẫn nguồn trong tài liệu đối chiếu. Kiểm tra này không tải lại dữ liệu và không chạy lại các mô hình học máy.
+Website dùng HTML, CSS và JavaScript thuần. Bạn có thể chạy tại máy bằng Python 3, không cần khóa API. Từ thư mục gốc, chạy lệnh sau rồi mở [localhost](http://localhost:8080).
+
+```sh
+python3 -m http.server 8080
+```
+
+| Thành phần | Cách triển khai |
+| --- | --- |
+| Trang chủ | `portfolio.css` dùng đường viền trong `assets/desk-edge.svg` để ghép bàn làm việc vào thung lũng trên màn hình lớn. Đường viền bám theo cốc và máy tính để giữ nét ở chỗ nối. |
+| Đường bay | `flight.js` giới hạn phần mở đầu ở hai con ong. Một con ghé nhị hoa, con còn lại bay từ xa về thùng ong. |
+| Danh sách dự án | `projects.js` lưu nội dung từng dự án. `app.js` mở đúng hồ sơ theo địa chỉ, chẳng hạn `/#du-an-leaf`. `garden.css` lấy từng ảnh thu nhỏ từ lưới 3 × 3 trong `assets/projects-hd.webp`. |
+| Cận cảnh | `app.js` hiển thị `assets/field-dusk.webp` ở góc nhìn cố định. Ảnh vườn lúc chạng vạng có độ phân giải 1.536 × 1.024 px. |
+| Xoay 3D | Khi người xem chọn xoay vườn cây, `models.js` tải bảng ảnh vật liệu `assets/orchard-surfaces.webp`. Nếu ảnh lỗi, mã tự tạo bề mặt thay thế. Phần đất được mở rộng quanh gốc cây và các thùng ong. Màu lá, đất và ánh sáng được điều chỉnh theo cảnh chạng vạng. `brain3d.js` dựng mô hình não bộ riêng. |
+| Hiệu năng | `performance.js` điều chỉnh độ chi tiết khi kéo và khôi phục khi dừng. Trình duyệt có thể dựng cảnh bằng OffscreenCanvas trong Web Worker hoặc dùng Canvas trên luồng chính. |
+| Liên hệ | `contact.js` cho xem trước nội dung và giờ hẹn theo giờ Việt Nam (UTC+7). Bạn xác nhận gửi thư trong ứng dụng email. |
+
+## Kiểm tra khi thay đổi
+
+1. Chạy `node scripts/check.mjs` để kiểm tra cú pháp, tài nguyên, hai tệp CV, mã dự án và đường dẫn trong bảng kiểm chứng. Lệnh này chỉ kiểm tra website. Các phép đo của từng mô hình nằm trong kho mã tương ứng.
+2. Mở [hồ sơ phân loại ảnh sầu riêng](http://localhost:8080/#du-an-leaf), đóng bằng Escape rồi thử **Cận cảnh** và **Xoay 3D**. Kéo bằng chuột hoặc chạm, thử phím ← và → khi khung mô hình có tiêu điểm. Nhấn Home để về góc ban đầu.
+3. Thử **Tắt hiệu ứng** và tùy chọn giảm chuyển động của hệ điều hành (`prefers-reduced-motion`). Người xem vẫn có thể xoay mô hình thủ công. Kiểm tra phần ghép cảnh, ảnh dự án và bản xem trước thư trên cả điện thoại và máy tính.
 
 ## Cập nhật nội dung
 
-1. Chỉnh `projects.js` và [bảng kiểm chứng](KIEM-CHUNG.md) khi có kết quả mới. Giữ nguyên mã định danh như `leaf` để các liên kết từ CV và GitHub còn hoạt động. Mỗi đường dẫn bằng chứng trỏ tới một phiên bản cụ thể.
-2. Dùng `index.html` cho phần giới thiệu và thay `assets/Dang-Gia-Khanh-CV.pdf` cùng bản một cột `assets/Dang-Gia-Khanh-CV-ATS.pdf` khi có CV mới. Các README và Notion liên kết đến địa chỉ CV này.
-3. Kiểm tra `/#du-an-leaf`, thử cả hai chế độ hiển thị, đóng bằng Escape rồi kiểm tra biểu mẫu. Chọn ngày và giờ theo múi giờ Việt Nam (UTC+7), kiểm tra bản xem trước. Thư chỉ được gửi khi người xem xác nhận trong ứng dụng email.
-4. GitHub Pages xuất bản từ thư mục gốc của nhánh `main`. Mỗi lần đổi số liệu, cần đối chiếu lại CV, hồ sơ GitHub và Notion.
+- Ghi kết quả, phạm vi dữ liệu và giới hạn vào **TÓM TẮT** của dự án trên Notion trước. Chép đúng số liệu sang `projects.js`, [bảng kiểm chứng](KIEM-CHUNG.md), hồ sơ GitHub và CV. Dẫn đến phiên bản mã đã dùng để đo.
+- Cập nhật phần giới thiệu ở `introduceWork()` trong `app.js` và nội dung dự phòng của `index.html`. Giữ nguyên mã dự án như `leaf` và tên hai tệp PDF, gồm [CV một trang](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf) và bản một cột, để các đường dẫn từ CV, GitHub và Notion tiếp tục hoạt động.
+- GitHub Pages xuất bản từ thư mục gốc của nhánh `main`.
 
-## Hiệu năng và khả năng tiếp cận
+## Phạm vi minh họa và nguồn
 
-- Trình duyệt chọn kích thước ảnh theo chiều rộng và mật độ điểm ảnh. Tổng dung lượng ba tệp hoa, tổ ong và vườn cây là **224.420 byte** ở bộ ảnh nhỏ và **832.714 byte** ở bộ gốc. Đây là kích thước tệp, không phải tổng lưu lượng của một lượt truy cập.
-- Hai tệp dựng mô hình 3D có tổng kích thước **45.003 byte** trước khi nén. Mỗi tệp chỉ được yêu cầu khi chọn xoay mô hình tương ứng. Trình duyệt hỗ trợ OffscreenCanvas có thể dựng ảnh trong Web Worker. Khi thiếu hỗ trợ, trang dùng Canvas trên luồng chính.
-- `performance.js` theo dõi vùng đang hiển thị, trạng thái tab, hộp thoại và nhịp khung hình. Người xem có thể tắt hiệu ứng và xoay mô hình thủ công bằng bàn phím hoặc cảm ứng.
-- Kiểm tra ngày 15/12/2026 trên các khung 390, 820 và 1.348 px. Khi kéo, độ chi tiết của cảnh giảm theo thời gian dựng hình và được khôi phục khi dừng. Chưa có dữ liệu Core Web Vitals từ người dùng thực.
+Ong lấy mật hoa sầu riêng và góp phần thụ phấn cho cây. Mô hình vườn minh họa cách đặt camera quan sát cây và micro theo dõi tổ ong. Hai dự án ảnh và âm thanh được đánh giá riêng. Hình ảnh vườn và hoa được tạo bằng AI. Đường bay và sóng âm là mô phỏng. Trang không truy cập camera hay micro của người xem.
 
-## Phạm vi minh họa
-
-Vườn cây và hoa sầu riêng là hình minh họa tạo bằng AI. Khi bật hiệu ứng, mỗi bông có cuống riêng và các sợi nhị đàn hồi. Vị trí chân và vòi của ong quyết định những sợi nào tách ra, độ cong và nhịp trở về sau khi ong rời hoa. Sóng âm và đường bay của ong được mô phỏng. Trang không truy cập micro hay camera của người xem. Mô hình não bộ và sơ đồ mạch máu dùng để minh họa, không cung cấp chẩn đoán.
+Mô hình não và sơ đồ mạch máu chỉ dùng để minh họa nghiên cứu. Việc chẩn đoán cần do nhân viên y tế có chuyên môn thực hiện.
 
 Thiết kế thùng ong tham khảo [ảnh của Kim Sơ trên Báo Nông nghiệp và Môi trường](https://nongnghiepmoitruong.vn/nuoi-gan-3000-to-ong-du-thu-nhap-moi-nam-3-ty-dong-d779931.html). Sơ đồ đột quỵ tham khảo [Bệnh viện Đa khoa tỉnh Lạng Sơn](https://bvdklangson.com.vn/y-hoc-thuong-thuc/dot-quy-nao-nguyen-nhan-dau-hieu-nhan-biet-va-cach-phong-benh.html) và [WHO](https://www.who.int/vietnam/news/fact-sheets/detail/stroke).
 
@@ -45,3 +60,5 @@ Thiết kế thùng ong tham khảo [ảnh của Kim Sơ trên Báo Nông nghi�
 - [Harvard College · Viết CV có trọng tâm](https://careerservices.fas.harvard.edu/resources/create-a-strong-resume/)
 - [web.dev · Đo trải nghiệm trang bằng Web Vitals](https://web.dev/articles/vitals)
 - [MDN · Tùy chọn giảm chuyển động](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion)
+
+**Bạn đang gặp lỗi nào khi làm việc với dữ liệu?** [Gửi một ví dụ hoặc hẹn trao đổi](https://giakhanh22102004abcd-cmyk.github.io/#lien-he).

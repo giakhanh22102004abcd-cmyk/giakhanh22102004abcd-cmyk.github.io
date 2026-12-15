@@ -7,6 +7,43 @@ const gh='https://github.com/giakhanh22102004abcd-cmyk';
 const notion='https://app.notion.com/p/';
 const ext=(url,title,ico)=>'<a href="'+url+'" rel="noopener noreferrer" target="_blank">'+(ico?icon(ico):'')+title+'</a>';
 const header=$('#header'),nav=$('#nav'),menu=$('.mobile-nav'),fx=$('.fx');
+// Keep the CV and its existing fallback URL when introducing the two paths.
+function introduceWork(){
+ const intro=$('.statement'), role=intro.querySelector('.position');
+ const title=intro.querySelector('h1');
+ const name=title.textContent.trim();
+ role.prepend(name+' · ');
+ intro.insertBefore(role,title);
+ title.innerHTML='Bạn muốn tự động hóa<br><em>công việc nào?</em>';
+ intro.querySelector('p').innerHTML='Tại <strong>B Productions</strong>, tôi cùng nhóm phát triển <strong>4 công cụ</strong> để chấm&nbsp;công, quản lý thực tập sinh, tra cứu tài liệu và sản xuất video.';
+ const actions=intro.querySelector('.hero-actions');
+ const explore=actions.querySelector('[href="#du-an"]');
+ actions.querySelector('a[type="application/pdf"]').className='secondary';
+ explore.className='btn primary';
+ explore.innerHTML=icon('code')+'Khám phá giải pháp';
+ actions.prepend(explore);
+ $('#nav a[href="#du-an"]').textContent='9 dự án';
+ const door=$('[data-door="profile"]');
+ door.setAttribute('aria-controls','du-an');
+ door.querySelector('strong').textContent='Giải pháp doanh nghiệp';
+ door.querySelector('span').textContent='Từ chấm công đến sản xuất video';
+ $('#team div:last-child p').textContent='Khi phát hiện 379 trường hợp tính thừa buổi thực tập, tôi sửa cách đếm và đối chiếu lại trên 20.000 tình huống giả lập.';
+ const contact=$('.header-contact');
+ contact.className='btn quick-contact';
+ contact.dataset.contact='consult';
+ contact.setAttribute('aria-haspopup','dialog');
+ document.body.append(contact);
+ $('.outro h2').innerHTML='Bạn muốn trao đổi về <em>công việc nào?</em>';
+ $('.outro h2 + p').textContent='Hãy cho tôi biết bạn đang làm gì bằng tay và muốn nhận kết quả ra sao. Nếu bạn đang tuyển AI Engineer Intern, tôi có thể trình bày mã nguồn và phần việc tôi phụ trách.';
+ const call=$('.outro [data-contact]');
+ call.className='secondary';
+ const group=document.createElement('div');
+ group.className='reach';
+ call.replaceWith(group);
+ group.innerHTML='<button class="btn primary" data-contact="consult">'+icon('chat')+'Trao đổi dự án</button>';
+ group.append(call);
+}
+introduceWork();
 const prefer=matchMedia('(prefers-reduced-motion: reduce)');
 const cpus=navigator.hardwareConcurrency||6,mem=navigator.deviceMemory||6;
 const autoTier=navigator.connection?.saveData||cpus<3||mem<3?1:cpus<5||mem<4?2:3;
@@ -52,7 +89,7 @@ function setScene(mode){
  const orchard=mode==='orchard';
  $$('[data-model]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.model===mode));
  $('#description').innerHTML=orchard?
- '<p class="tag">Thị giác máy tính · Âm thanh</p><h3>Vườn sầu riêng và đàn ong</h3><p>Ong lấy mật hoa và giúp cây thụ phấn. Để theo dõi cả cây lẫn đàn ong, nhóm tôi dùng ảnh để nhận diện bệnh trên cây và âm thanh để tìm dấu hiệu bất thường trong tổ.</p><p>Micro dưới cửa tổ minh họa cách thu âm. Đường bay và tín hiệu âm thanh được mô phỏng.</p><div class="actions">'+detailButton('leaf','Phân tích ảnh cây')+detailButton('hive','Phân tích tiếng ong')+'</div>':
+ '<p class="tag">Thị giác máy tính · Âm thanh</p><h3>Vườn sầu riêng và đàn ong</h3><p>Trong mùa hoa, người trồng nên kiểm tra cây nào, tổ ong nào trước? Ong lấy mật và giúp cây thụ phấn. Tôi đặt hai dự án cạnh nhau để minh họa cách dùng ảnh tìm dấu hiệu bệnh trên cây và dùng tiếng ong theo dõi từng tổ.</p><p class="note">Hai mô hình được đánh giá riêng. Cảnh vườn, đường bay và tín hiệu thu âm đều là mô phỏng.</p><div class="actions">'+detailButton('leaf','Phân tích ảnh cây')+detailButton('hive','Phân tích tiếng ong')+'</div>':
  '<p class="tag">Stroke Risk Explainer · SHAP</p><h3>Giải thích điểm số từ khảo sát</h3><p>Vì sao hai người cùng tuổi có điểm mô hình khác nhau? Nhóm tôi dùng SHAP để chỉ ra đóng góp của từng yếu tố trong khảo sát về tiền sử đột quỵ.</p><p class="note">Mô hình nghiên cứu dữ liệu tự khai, không dự đoán đột quỵ trong tương lai. Hình não bộ chỉ dùng để minh họa.</p><div class="actions">'+detailButton('health','Kết quả nghiên cứu')+'<button class="secondary" data-vessels>Hai thể đột quỵ</button></div>';
  sceneEl.setAttribute('aria-label',(orchard?'Mô hình vườn sầu riêng, tổ ong và camera.':'Mô hình bộ não minh họa nghiên cứu sức khỏe.')+' Kéo để xoay hoặc dùng phím trái, phải.');
  setDisplay('photo');
@@ -62,7 +99,7 @@ function loadRenderer(file){
  if(!scripts.has(file)){
   const pending=new Promise((resolve,reject)=>{
    const script=document.createElement('script');
-   script.src=file+'?v=11';
+   script.src=file+'?v=12';
    script.onload=resolve;
    script.onerror=()=>{script.remove();scripts.delete(file);reject(new Error(file))};
    document.head.append(script);
@@ -78,7 +115,13 @@ async function setDisplay(mode){
  status.textContent='';
  if(mode==='orbit'){
   status.textContent='Đang tải mô hình…';
-  try{await loadRenderer(kind==='health'?'brain3d.js':'models.js')}
+  try{
+   const needMaterials=kind==='orchard';
+   await loadRenderer(needMaterials?'models.js':'brain3d.js');
+   if(needMaterials&&!(window.Worker&&window.OffscreenCanvas&&OffscreenCanvas.prototype.transferToImageBitmap)){
+     await window.loadOrchardMaterials?.();
+   }
+  }
   catch{if(version===sceneVersion)status.textContent='Chưa tải được mô hình. Chọn Xoay 3D để thử lại.';return}
   if(version!==sceneVersion)return;
   status.textContent='';
@@ -166,7 +209,7 @@ $('.hero-actions a[href="#du-an"]').addEventListener('click',()=>{
 });
 $$('[data-door]').forEach(b=>b.onclick=()=>{
  const d=b.dataset.door;
- if(d==='profile'){goToSection('ve-toi')}
+ if(d==='profile'){switchView('business');goToSection('du-an')}
  else if(d==='visual'){setScene('orchard');goToSection('mo-hinh');}
  else{switchView(d,d==='tech');goToSection('du-an')}
 });
@@ -185,12 +228,13 @@ function showDetail(id,fromURL=false){
  const p=projects.find(x=>x.id===id);if(!p)return;
  const hash='#du-an-'+p.id;
  if(!fromURL&&location.hash!==hash)history.pushState({project:id,previous:location.hash},'',hash);
- const sources=(p.repo?ext(gh+'/'+p.repo,'Mã nguồn','github')+ext(p.proof,'Xem bằng chứng','book')+(id==='health'?ext(gh+'/'+p.repo+'/blob/main/NGUON.md','Nguồn dữ liệu'):''):'')+ext(notion+p.notion+'?pvs=23','Notion');
+ const sources=(p.repo?ext(gh+'/'+p.repo,'Mã nguồn','github')+ext(p.proof,'Kiểm chứng kết quả','book')+(id==='health'?ext(gh+'/'+p.repo+'/blob/main/NGUON.md','Nguồn dữ liệu'):''):'')+ext(notion+p.notion+'?pvs=23','Nhật ký Notion');
  openDialog(`<div class="info project-info"><div class="project-title">${thumbnail(p.id)}<div><p class="overline">${categories[p.cat]} · ${p.domain}</p>
   <h2 id="panel-title">${p.name}</h2></div></div>
   <h3>${p.question}</h3><p>${p.approach}</p>
   <div class="detail"><strong>Kết quả và phạm vi</strong><p class="result">${p.result}</p><p class="scope">${p.limit}</p></div>
   <p class="stack">${p.stack}</p>
+  <p class="next-step">${p.repo?'Bạn có thể xem cách xử lý trong mã nguồn và đối chiếu kết quả với bản đã kiểm thử.':'Bạn có thể xem cách thực hiện bài thực hành trong nhật ký dự án.'}</p>
   <div class="links">${sources}</div>
   <div class="actions"><button class="btn small-btn" data-contact="${p.id}">${icon('chat')}Trao đổi dự án</button><button class="secondary" data-share>${icon('copy')}Sao chép liên kết</button></div>
   <span role="status" class="share-status"></span></div>`);
