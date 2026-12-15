@@ -848,15 +848,23 @@ function renderer(canvas){
  }
  const {list,under,turf,flight,mic,bee,animated}=scene;
  let cache;
- // The limits follow the curve of the terrain and camera elevation.
- // Sample only pitch so that a horizontal drag retains the same zoom.
+ // Fit the projected crown through a full revolution, including each
+ // leaf cluster's outer edge. An azimuth change must not change the scale.
  const framing=[];
+ const crown=list.filter(o=>o.asset&&o.center[1]>0);
  for(let i=0;i<=24;i++){
   const pitch=.17+.55*i/24,c=cos(pitch),s=sin(pitch);
-  // Keep the fruit, hive roof and lens in the frame. Outer boughs may
-  // extend across the top edge as they do in the close-up view.
-  const top=2.35+.89*s,bottom=(2.42*s+1.94*c+.02)/(1-(2.42*c-1.94*s)/dist);
-  framing.push([top+.054,bottom+.063]);
+  const bottom=(2.42*s+1.94*c+.02)/(1-(2.42*c-1.94*s)/dist);
+  let top=0;
+  for(const {center:[x,y,z],size,stretch} of crown){
+   // Projected height is monotone in depth at fixed pitch. Its maximum
+   // is at the near or far end of the cluster's circular path.
+   const radius=hypot(x,z),h=y*c+size*(stretch||1)/2;
+   top=max(top,(h-radius*s)/(1-(radius*c+y*s)/dist),
+               (h+radius*s)/(1-(-radius*c+y*s)/dist));
+  }
+  // The near bough swings below the skyline at high elevations.
+  framing.push([top+.106,bottom+.15+max(0,s-.36)*1.3]);
  }
   function draw(o){
    if(o.frontAngle!=null&&cos(yaw+o.frontAngle)<=.18)return;
@@ -1029,9 +1037,11 @@ function renderer(canvas){
   const k=clamp((tilt-.17)/.55)*24,index=min(floor(k),23),fraction=k-index;
   const a=framing[index],b=framing[index+1];
   const top=a[0]+(b[0]-a[0])*fraction,bottom=a[1]+(b[1]-a[1])*fraction;
-  scale=min(w/6.92,h/(top+bottom))*magnification;
-  cx=w*.5;az=h*.5+scale*(top-bottom)*.5;
   cy=cos(yaw);sy=sin(yaw);ct=cos(tilt);st=sin(tilt);
+  // Offset towards the trunk as the grove turns. Reserve lateral room
+  // for the nearest branch even on a narrow phone in portrait mode.
+  scale=min(w/(9.30+1.46*st),h/(top+bottom))*magnification;
+  cx=w*.5+.66*cy*scale;az=h*.5+scale*(top-bottom)*.5;
   ctx.lineJoin=ctx.lineCap='round';
   drawOrchard(lod);
  };

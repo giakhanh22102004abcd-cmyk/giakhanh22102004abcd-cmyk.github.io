@@ -63,7 +63,7 @@ function loadRenderer(file){
  if(!scripts.has(file)){
   const pending=new Promise((resolve,reject)=>{
    const script=document.createElement('script');
-   script.src=file+'?v=15';
+   script.src=file+'?v=16';
    script.onload=resolve;
    script.onerror=()=>{script.remove();scripts.delete(file);reject(new Error(file))};
    document.head.append(script);

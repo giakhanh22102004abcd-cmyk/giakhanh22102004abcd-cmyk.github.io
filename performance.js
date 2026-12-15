@@ -6,7 +6,7 @@ if (typeof window === 'undefined') {
   let surface, draw;
   self.onmessage = async ({data: {kind, width, height, yaw, tilt, seconds, lod = 0, magnification = 1, epoch}}) => {
     if (!draw) {
-      importScripts((kind === 'health' ? 'brain3d.js' : 'models.js') + '?v=15');
+      importScripts((kind === 'health' ? 'brain3d.js' : 'models.js') + '?v=16');
       if(kind!=='health')await self.loadOrchardMaterials?.();
       surface = new OffscreenCanvas(width, height);
       draw = self.prepareRenderer(surface);
