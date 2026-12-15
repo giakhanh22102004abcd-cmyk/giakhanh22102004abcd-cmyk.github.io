@@ -29,6 +29,15 @@ for (const project of catalog) {
     assert.ok(project[field], project.id+' '+field);
     assert.ok(!/[<>]/.test(project[field]));
   }
+  for(const entry of [project, en[project.id]]) {
+    for(const key of ['title','description','metric','context','method']) {
+      const value=entry.card?.[key];
+      assert.ok(typeof value==='string' && value.trim() && !/[<>]/.test(value), project.id+' card.'+key);
+    }
+    assert.ok(!/["<>]/.test(entry.name), project.id+' accessible label');
+  }
+  const digits=str=>str.replace(/[^0-9]/g,'');
+  assert.equal(digits(project.card.metric), digits(en[project.id].card.metric), project.id+' metric');
   assert.ok(proof.includes('#du-an-'+project.id),project.id);
   if (project.repo) {
     assert.ok(project.proof.includes('/'+project.repo+'/blob/'));

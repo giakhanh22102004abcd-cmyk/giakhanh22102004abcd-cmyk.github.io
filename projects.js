@@ -15,7 +15,14 @@ const projects=[
     "repo": "AttendSift-AI",
     "summary": "Đối chiếu giờ công với tin gốc trước khi xuất Excel. 542 ca kiểm thử đạt.",
     "limit": "Số ca kiểm thử phản ánh hoạt động của phần mềm. Độ chính xác trích xuất trên dữ liệu thực tế cần được đo riêng.",
-    "proof": "https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/blob/8e283a26d2b0e8a7f78453306e3547b2d151356e/docs/verification/chamcongmautrang-2026-10-21-phan-loai.json"
+    "proof": "https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/blob/8e283a26d2b0e8a7f78453306e3547b2d151356e/docs/verification/chamcongmautrang-2026-10-21-phan-loai.json",
+    "card": {
+      "title": "AttendSift AI",
+      "description": "Đối chiếu giờ công từ tin nhắn Chatwork trước khi xuất Excel.",
+      "metric": "542",
+      "context": "ca kiểm thử đạt, 1 bỏ qua",
+      "method": "Tách tên, ngày và giờ làm từ tin nhắn. Nhân sự có thể đối chiếu từng dòng với tin gốc."
+    }
   },
   {
     "id": "video",
@@ -30,7 +37,14 @@ const projects=[
     "repo": "AI-bproduction",
     "summary": "Từ phiếu yêu cầu đến bản dựng cho 9 loại video bằng 3 ngôn ngữ.",
     "limit": "Đây là phạm vi chức năng. Chất lượng phim và chi phí cần đo riêng trên từng đơn hàng.",
-    "proof": "https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/blob/1c731174b21e6edbafdd672b9ce66dd4ae856861/OpenMontage/workshop/control.py"
+    "proof": "https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/blob/1c731174b21e6edbafdd672b9ce66dd4ae856861/OpenMontage/workshop/control.py",
+    "card": {
+      "title": "AI-bproduction",
+      "description": "Tạo bản dựng từ yêu cầu quảng cáo và cho phép nhóm duyệt từng cảnh.",
+      "metric": "9",
+      "context": "loại video, hỗ trợ 3 ngôn ngữ",
+      "method": "Kiểm tra 32 loại lỗi trong chỉ dẫn tạo hình và tách cảnh báo khỏi lỗi cần sửa."
+    }
   },
   {
     "id": "intern",
@@ -45,7 +59,14 @@ const projects=[
     "repo": "D-n-HR-Hoanh-",
     "summary": "Sửa lỗi đếm thừa buổi khi nghỉ sớm, đối chiếu trên 20.000 tình huống giả lập.",
     "limit": "Đây là các trường hợp kiểm thử sinh tự động. Dữ liệu nhân sự thực tế được giữ riêng.",
-    "proof": "https://github.com/giakhanh22102004abcd-cmyk/D-n-HR-Hoanh-/blob/5ffd35931f748595f1c2be519a29f9c43e0cb39d/kiem-chung/KET-QUA.md"
+    "proof": "https://github.com/giakhanh22102004abcd-cmyk/D-n-HR-Hoanh-/blob/5ffd35931f748595f1c2be519a29f9c43e0cb39d/kiem-chung/KET-QUA.md",
+    "card": {
+      "title": "TTS Manager",
+      "description": "Tính số buổi thực tập đến ngày nghỉ thực tế và xem lịch 12 tuần tới.",
+      "metric": "20.000",
+      "context": "ca giả lập khớp với phép tính độc lập ở cả 3 phiên bản",
+      "method": "Đối chiếu web, ứng dụng máy tính và Apps Script với bộ tính Python độc lập."
+    }
   },
   {
     "id": "pdf",
@@ -60,7 +81,14 @@ const projects=[
     "repo": "aio-main-",
     "summary": "Tìm đúng mục ở vị trí đầu với 25/26 câu hỏi có tên mục.",
     "limit": "Mỗi lần tra cứu một tệp PDF có lớp văn bản. Với câu hỏi diễn đạt tự nhiên, 12/20 câu có đoạn liên quan trong 5 kết quả đầu.",
-    "proof": "https://github.com/giakhanh22102004abcd-cmyk/aio-main-/blob/19892d57ececb566a8671412f6ca800921bee2a5/docs/BENCHMARK.md"
+    "proof": "https://github.com/giakhanh22102004abcd-cmyk/aio-main-/blob/19892d57ececb566a8671412f6ca800921bee2a5/docs/BENCHMARK.md",
+    "card": {
+      "title": "Khánh AI Notebook",
+      "description": "Tìm quy định trong PDF có lớp chữ và mở ngay trang chứa câu trả lời.",
+      "metric": "25/26",
+      "context": "lần tìm theo tên trả về đúng mục ở vị trí đầu",
+      "method": "Trích mục lục, lập chỉ mục theo trang và xếp hạng đoạn văn bằng BM25."
+    }
   },
   {
     "id": "leaf",
@@ -75,7 +103,14 @@ const projects=[
     "repo": "durian-leaf-disease-classification",
     "summary": "Phân loại đúng 2.569/2.637 ảnh kiểm thử từ 4 nguồn, đạt 97,4%.",
     "limit": "Cần đánh giá riêng trên vườn mới trước khi áp dụng ở nơi khác.",
-    "proof": "https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/blob/e19fb34d4eb142bbc8fa6307c7c0791ecd44e26f/reports/more_data.json"
+    "proof": "https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/blob/e19fb34d4eb142bbc8fa6307c7c0791ecd44e26f/reports/more_data.json",
+    "card": {
+      "title": "Bệnh trên cây sầu riêng",
+      "description": "Nhận diện dấu hiệu bệnh trên lá, cành, thân và trái từ ảnh chụp.",
+      "metric": "97,4%",
+      "context": "ảnh kiểm thử được phân loại đúng",
+      "method": "Tinh chỉnh ConvNeXt-Tiny để phân loại 16 tình trạng và làm nổi bật vùng ảnh chi phối dự đoán."
+    }
   },
   {
     "id": "retail",
@@ -90,7 +125,14 @@ const projects=[
     "repo": "Retail-Analytics-Forecasting-main",
     "summary": "Sai số MAE theo ngày giảm 23,0–24,4% so với cùng ngày năm trước.",
     "limit": "Các kỳ có ngày trùng nhau. Mức giảm sai số này chỉ phản ánh dữ liệu lịch sử đã đánh giá.",
-    "proof": "https://github.com/giakhanh22102004abcd-cmyk/Retail-Analytics-Forecasting-main/blob/77129149c0d561ecad8f582ffc13b87a3442ca88/outputs/backtest/backtest_metrics.csv"
+    "proof": "https://github.com/giakhanh22102004abcd-cmyk/Retail-Analytics-Forecasting-main/blob/77129149c0d561ecad8f582ffc13b87a3442ca88/outputs/backtest/backtest_metrics.csv",
+    "card": {
+      "title": "Dự báo doanh thu bán lẻ",
+      "description": "Dự báo doanh thu theo ngày và so sánh với doanh thu cùng ngày năm trước.",
+      "metric": "23,0–24,4%",
+      "context": "mức giảm sai số tuyệt đối trung bình",
+      "method": "Kết hợp Ridge, LightGBM và yếu tố mùa vụ. Kiểm định trên ba giai đoạn có ngày trùng nhau."
+    }
   },
   {
     "id": "hive",
@@ -105,7 +147,14 @@ const projects=[
     "repo": "beehive-audio-classification",
     "summary": "AUROC gộp 24 giờ đạt 0,81 khi tách theo tổ và 0,59 khi tách theo đợt.",
     "limit": "Kết quả thay đổi nhiều theo cách chia dữ liệu. Người nuôi vẫn cần kiểm tra tại tổ.",
-    "proof": "https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/4711ecf91bba69c08fac63520215ba71c43f4db8/reports/final.json"
+    "proof": "https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/4711ecf91bba69c08fac63520215ba71c43f4db8/reports/final.json",
+    "card": {
+      "title": "Nghe Tổ",
+      "description": "Dùng âm thanh để chọn tổ ong cần kiểm tra dấu hiệu mất chúa.",
+      "metric": "0,81 / 0,59",
+      "context": "AUROC theo tổ / theo đợt",
+      "method": "Gộp điểm theo 24 giờ và so sánh hai cách tách tập kiểm thử theo tổ hoặc theo đợt."
+    }
   },
   {
     "id": "health",
@@ -120,7 +169,14 @@ const projects=[
     "repo": "stroke-risk-explainer",
     "summary": "Giải thích điểm mô hình trên 162.637 hồ sơ khảo sát về tiền sử đột quỵ.",
     "limit": "Kết quả chưa áp trọng số khảo sát. Độ nhạy ở nhóm đang đi làm là 55,2%. Nhóm nghiên cứu đã xem dữ liệu năm 2025 trước khi điều chỉnh quy tắc lần cuối. Mô hình không dùng để chẩn đoán hoặc dự báo đột quỵ tương lai.",
-    "proof": "https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/3ee4736c0221f10983fa7397618dc5d52da14116/reports/model_card.md"
+    "proof": "https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/3ee4736c0221f10983fa7397618dc5d52da14116/reports/model_card.md",
+    "card": {
+      "title": "Stroke Risk Explainer",
+      "description": "Cho biết từng câu trả lời tác động thế nào đến điểm mô hình về tiền sử đột quỵ.",
+      "metric": "162.637",
+      "context": "hồ sơ khảo sát năm 2025",
+      "method": "Dùng TreeSHAP để giải thích điểm LightGBM. Nghiên cứu không dùng để chẩn đoán."
+    }
   },
   {
     "id": "yolo",
@@ -134,6 +190,13 @@ const projects=[
     "notion": "YOLO11-ph-t-hi-n-ng-i-v-u-9229a2d45069824bb3a48124e712a372",
     "summary": "Bài thực hành nhận diện đối tượng và ước lượng khoảng cách tương đối.",
     "limit": "Chưa công bố tập kiểm thử và sai số đo khoảng cách.",
-    "proof": ""
+    "proof": "",
+    "card": {
+      "title": "YOLO11",
+      "description": "Phát hiện người và vùng đầu trong ảnh để ước lượng khoảng cách tương đối.",
+      "metric": "Thực hành",
+      "context": "thị giác máy tính",
+      "method": "So sánh kích thước vùng phát hiện. Bài thực hành chưa công bố tập kiểm thử hay sai số."
+    }
   }
 ];

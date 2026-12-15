@@ -75,6 +75,7 @@ const tr=(vi,en)=>isEnglish?en:vi;
   'Vườn sầu riêng và mô hình não bộ 3D':'A durian orchard and a 3D brain model',
   'và bài thực hành AI':'and AI experiments',
   'Góc nhìn dự án':'Project view',
+  'Danh sách dự án':'Project list',
   'Kết quả':'Results',
   'Kỹ thuật':'Technical',
   'Xem các dự án trên GitHub':'See projects on GitHub',

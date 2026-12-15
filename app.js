@@ -225,34 +225,57 @@ if(restored.display==='orbit')setDisplay('orbit');
 else if(restored.display!=='photo')openModel();
 let view=restored.view==='tech'?'tech':'business';
 let cat=Number.isInteger(restored.cat)&&categories[restored.cat]?restored.cat:0;
-let expanded=restored.expanded===true;
 addEventListener('gk-switch',event=>{
- const state={url:event.detail,kind,display:stage.dataset.displayMode,view,cat,expanded,team:!$('#team').hidden};
+ const state={url:event.detail,kind,display:stage.dataset.displayMode,view,cat,team:!$('#team').hidden};
  try{sessionStorage.setItem('gk-switch',JSON.stringify(state))}catch{}
 });
-const filterBar=$('.filters'),expand=$('#expand');
-filterBar.innerHTML=categories.map((v,i)=>'<button data-cat="'+i+'">'+v+'</button>').join('');
-// The decorative thumbnails share a single image request. Their positions are
-// tied to project identifiers, independent of filtering or presentation order.
+const filterBar=$('.filters'),caseList=$('#cases');
+const filterIcons=['cat-layout','cat-flow','leaf','cat-trend','cat-lab'];
+filterBar.innerHTML=categories.map((label,i)=>{
+ const size=i===0?projects.length:projects.filter(p=>p.cat===i).length;
+ return `<button type="button" aria-controls="cases" data-cat="${i}">${icon(filterIcons[i])}${label}<span aria-hidden="true">${size}</span></button>`;
+}).join('');
+
+// A single atlas keeps each photograph paired with its project across filters.
 const previews=['attend','video','intern','pdf','leaf','retail','hive','health','yolo'];
 function thumbnail(id){
  const n=previews.indexOf(id);
  if(n===-1)return '';
  return '<span aria-hidden="true" class="project-photo" style="--x:'+(n%3)*50+'%;--y:'+Math.floor(n/3)*50+'%"></span>';
 }
+
+function projectCard(p,technical){
+ const {title,description,metric,context,method}=p.card;
+ const links=p.repo
+  ?ext(gh+'/'+p.repo,tr('Mã nguồn','Source code'),'github')+ext(p.proof,tr('Kiểm chứng','Evidence'),'book')
+  :ext(notion+p.notion+'?pvs=23',tr('Bài thực hành trên Notion','Exercise on Notion'),'book');
+ // The title button covers the card. Source links are separate, focusable controls.
+ return `<li class="project-entry" data-project="${p.id}">
+   <div class="project-art" aria-hidden="true">${thumbnail(p.id)}</div>
+   <span class="project-field">${icon(filterIcons[p.cat])}${categories[p.cat]}</span>
+   <h3><button type="button" data-detail="${p.id}" aria-haspopup="dialog" aria-label="${tr('Xem chi tiết','View details for')} ${p.name}">${title}<span class="project-open">${icon('plus')}</span></button></h3>
+   <p class="project-intro">${technical?method:description}</p>
+   ${technical
+    ?`<p class="project-tools">${p.stack.split(' · ').map(tool=>`<span>${tool}</span>`).join(' ')}</p><div class="project-bottom project-references">${links}</div>`
+    :`<p class="project-bottom project-measure"><strong>${metric}</strong><span>${context}</span></p>`}
+  </li>`;
+}
 function catalog(){
- const tech=view==='tech',subset=projects.filter(p=>!cat||cat===p.cat);
- $('#catalog-title').innerHTML=tech?tr('Mã nguồn và <em>công nghệ</em>','Code and <em>technology</em>'):tr('<em>9 dự án</em> và bài thực hành AI','<em>9 AI projects</em> and experiments');
+ const technical=view==='tech',subset=projects.filter(p=>!cat||cat===p.cat);
  $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
  $$('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.cat)===cat));
- $('#cases').innerHTML=subset.slice(0,expanded?9:4).map(p=>'<button class="case-row" aria-haspopup="dialog" data-detail="'+p.id+'">'+thumbnail(p.id)+'<small>'+categories[p.cat]+'</small><strong>'+p.name+'</strong><span class="meta">'+(tech?p.stack:p.summary)+'</span><span class="case-action">'+icon('plus')+'</span></button>').join('');
- $('#count').textContent=cat?subset.length+tr(' dự án',subset.length===1?' project':' projects'):expanded?tr('Tất cả 9 dự án','All 9 projects'):tr('4 dự án tiêu biểu','4 featured projects');
- expand.setAttribute('aria-expanded',String(expanded));expand.hidden=subset.length<=4;expand.textContent=expanded?tr('Thu gọn','Show fewer'):tr('Xem cả ','Show all ')+subset.length+tr(' dự án',subset.length===1?' project':' projects');
+ caseList.innerHTML=subset.map(p=>projectCard(p,technical)).join('');
+ $('#count').textContent=`${technical?tr('Kỹ thuật','Technical'):tr('Kết quả','Results')} · ${categories[cat]} · ${subset.length}${tr(' dự án',subset.length===1?' project':' projects')}`;
 }
-function switchView(value){view=value;cat=0;expanded=value==='tech';catalog()}
-$$('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;catalog()});
-$$('[data-cat]').forEach(b=>b.onclick=()=>{cat=Number(b.dataset.cat);expanded=false;catalog()});
-expand.onclick=()=>{expanded=!expanded;catalog();if(!expanded)$('#du-an').scrollIntoView();else $('#cases').children[4]?.focus({preventScroll:true})};
+function switchView(value){
+ view=value;
+ // The business shortcut opens the four tools. The public catalogue shows all nine.
+ cat=value==='business'?1:0;
+ catalog();
+}
+$$('[data-view]').forEach(b=>b.onclick=()=>{if(view!==b.dataset.view){view=b.dataset.view;catalog()}});
+$$('[data-cat]').forEach(b=>b.onclick=()=>{if(cat!==Number(b.dataset.cat)){cat=Number(b.dataset.cat);catalog()}});
+$$('a[href="#du-an"]').forEach(link=>link.addEventListener('click',()=>{if(cat!==0){cat=0;catalog()}}));
 catalog();
 function goToSection(id){
  const el=document.getElementById(id);

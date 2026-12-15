@@ -17,19 +17,19 @@
 <link rel="preload" href="assets/Fraunces-VI-BoldItalic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/orchard.webp?v=5" as="image">
 <link rel="preload" href="assets/valley.webp" as="image" media="(min-width:801px)">
-<link rel="stylesheet" href="style.css?v=19">
-<link rel="stylesheet" href="portfolio.css?v=17">
+<link rel="stylesheet" href="style.css?v=20261215-1">
+<link rel="stylesheet" href="portfolio.css?v=20261215-1">
 <link rel="stylesheet" href="gallery.css?v=15">
 <link rel="stylesheet" href="contact.css?v=16">
 <link rel="stylesheet" href="weather.css?v=17">
-<link rel="stylesheet" href="garden.css?v=17">
+<link rel="stylesheet" href="garden.css?v=20261215-1">
 <link rel="stylesheet" href="navigation.css?v=2">
 <link rel="stylesheet" href="footer.css?v=3">
 <script defer src="performance.js?v=16"></script>
-<script defer src="projects.js?v=15"></script>
-<script defer src="projects.en.js?v=1"></script>
-<script defer src="i18n.js?v=1"></script>
-<script defer src="app.js?v=19"></script>
+<script defer src="projects.js?v=20261215-1"></script>
+<script defer src="projects.en.js?v=20261215-1"></script>
+<script defer src="i18n.js?v=20261215-1"></script>
+<script defer src="app.js?v=20261215-1"></script>
 <script defer src="vessels.js?v=16"></script>
 <script defer src="contact.js?v=17"></script>
 <script defer src="gallery.js?v=16"></script>
@@ -42,6 +42,11 @@
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="cat-chart" viewBox="0 0 24 24"><path d="M3 3v17h18M8 15v-4m5 4V6m5 9V9"/></symbol>
+<symbol id="cat-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="cat-flow" viewBox="0 0 24 24"><rect x="2.5" y="3" width="7" height="7" rx="2"/><rect x="14.5" y="14" width="7" height="7" rx="2"/><path d="M6 10v5a3 3 0 0 0 3 3h5.5M15 5h6m-3-3v6"/></symbol>
+<symbol id="cat-trend" viewBox="0 0 24 24"><path d="M3 3v17h18M6 14l5-6 4 4 6-7"/></symbol>
+<symbol id="cat-lab" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v6l-6 9a2 2 0 0 0 1.7 3h12.6a2 2 0 0 0 1.7-3l-6-9V3M7 14h10"/></symbol>
 <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="m16.5 7.5-2.6 6.4-6.4 2.6 2.6-6.4z"/><path d="m10.1 10.1 3.8 3.8"/></symbol>
 <symbol id="chat" viewBox="0 0 24 24"><path d="M21 11.6c0 4.8-4 8.4-9.1 8.4a10 10 0 0 1-4-.8L3 21l1.3-4.9A8 8 0 0 1 3 11.6C3 6.9 7 3.2 12 3.2S21 7 21 11.6Z"/><path d="M8 11.7h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.5"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
@@ -145,13 +150,21 @@
 </section>
  <canvas id="foragers" aria-hidden="true"></canvas>
 </div>
-<section class="wrap catalog" id="du-an">
-
-<div class="catalog-head"><h2 id="catalog-title"><em>9 dự án</em> và bài thực hành AI</h2>
-<div class="seg" aria-label="Góc nhìn dự án" role="group"><button data-view="business" aria-pressed="true">Kết quả</button><button data-view="tech" aria-pressed="false">Kỹ thuật</button></div></div>
-<noscript><p><a href="https://github.com/giakhanh22102004abcd-cmyk">Xem các dự án trên GitHub</a> · <a href="mailto:khanhdgqe180087@fpt.edu.vn">Liên hệ qua email</a></p></noscript><div class="filters" role="group" aria-label="Lọc dự án theo lĩnh vực"></div>
-<div class="case-key"><span id="count" role="status"></span><a target="_blank" rel="noopener" href="https://github.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk.github.io/blob/main/KIEM-CHUNG.md">Nguồn số liệu</a></div>
-<div id="cases"></div><button class="secondary" id="expand" hidden aria-controls="cases"></button>
+<section class="wrap catalog" id="du-an" aria-labelledby="catalog-title">
+ <div class="catalog-head">
+  <h2 id="catalog-title"><em>9 dự án</em> và bài thực hành AI</h2>
+  <div class="seg catalog-modes" aria-label="Góc nhìn dự án" role="group">
+   <button type="button" data-view="business" aria-pressed="true" aria-controls="cases"><svg aria-hidden="true"><use href="#cat-chart"/></svg>Kết quả</button>
+   <button type="button" data-view="tech" aria-pressed="false" aria-controls="cases"><svg aria-hidden="true"><use href="#code"/></svg>Kỹ thuật</button>
+  </div>
+ </div>
+ <noscript><p><a href="https://github.com/giakhanh22102004abcd-cmyk">Xem các dự án trên GitHub</a> · <a href="mailto:khanhdgqe180087@fpt.edu.vn">Liên hệ qua email</a></p></noscript>
+ <div class="catalog-tools">
+  <div class="filters" role="group" aria-label="Lọc dự án theo lĩnh vực"></div>
+  <a class="catalog-proof" target="_blank" rel="noopener noreferrer" href="https://github.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk.github.io/blob/main/KIEM-CHUNG.md"><svg aria-hidden="true"><use href="#book"/></svg>Nguồn số liệu</a>
+ </div>
+ <span id="count" role="status" aria-atomic="true"></span>
+ <ul id="cases" aria-label="Danh sách dự án" role="list"></ul>
 </section>
 <section class="wrap lab" id="mo-hinh">
 <div class="lab-head"><div><h2>Khám phá <em>mô hình 3D</em></h2></div>
