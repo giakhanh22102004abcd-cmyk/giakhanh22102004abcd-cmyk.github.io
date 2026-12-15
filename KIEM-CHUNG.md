@@ -1,6 +1,6 @@
 # Đặng Gia Khánh · Kiểm chứng kết quả dự án
 
-[Portfolio](https://giakhanh22102004abcd-cmyk.github.io/) · [CV PDF](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf) · [Liên hệ](https://giakhanh22102004abcd-cmyk.github.io/#lien-he)
+[Portfolio](https://giakhanh22102004abcd-cmyk.github.io/) · [CV PDF](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf) · [Nguồn nghiên cứu đột quỵ](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/main/NGUON.md) · [Liên hệ](https://giakhanh22102004abcd-cmyk.github.io/#lien-he)
 
 Tài liệu này chỉ ra cách kiểm tra các con số trong hồ sơ ứng tuyển. Mỗi liên kết GitHub mở đúng phiên bản đã đối chiếu, kể cả khi nhánh chính thay đổi. Các kết quả dưới đây dựa trên báo cáo, bảng số liệu và mã nguồn đã lưu. Lần rà soát ngày 15/12/2026 kiểm tra lại phép tính và phạm vi đo, chưa huấn luyện lại mô hình hay chạy lại toàn bộ kiểm thử.
 

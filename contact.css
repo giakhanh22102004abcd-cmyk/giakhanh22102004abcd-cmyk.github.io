@@ -58,3 +58,46 @@
  .inquiry textarea[rows="3"]{height:105px}.inquiry textarea[rows="2"]{height:92px}
 }
 @media(max-width:375px){.inquiry .address a{max-width:calc(100% - 44px)}}
+
+/* Interview scheduling stays in the form so it can scroll inside the dialog. */
+.meeting{min-width:0;font-variant-numeric:tabular-nums}
+.meeting .date-trigger,.meeting .clock-field{display:flex;align-items:center;min-width:0;width:100%;min-height:47px;border-radius:10px;border:1px solid #365261;background:#081822}
+.meeting .date-trigger{color:#d6e6eb;gap:10px;padding:10px 13px;text-align:left;line-height:1.45}
+.date-trigger svg:first-child{color:var(--mint)}
+.date-trigger svg:last-child{margin-left:auto;color:#adbfcb;width:17px}
+.date-trigger[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.date-trigger.has-date{color:var(--text)}
+.meeting .date-trigger:is(:hover,[aria-expanded=true]),.meeting .clock-field:focus-within{border-color:var(--mint)}
+.meeting :is(.date-trigger[aria-invalid=true],.clock-field:has([aria-invalid=true])){border-color:#ff9a81}
+.meeting .clock-field input{background:none;border:0;min-width:0;flex:1;height:45px;padding:10px 12px}
+.meeting .clock-field input:focus-visible{box-shadow:none}
+.clock-field input::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.85;padding:7px;margin:-7px}
+.clock-field input::-webkit-date-and-time-value{text-align:left}
+.meeting .clock-field button,.calendar button{display:inline-grid;place-items:center;border-radius:9px;line-height:1.15;min-height:36px}
+.meeting .clock-field button{width:36px;color:var(--sub);margin-right:4px}
+.calendar{width:100%;max-width:365px;margin-top:8px;background:linear-gradient(155deg,#112f3b,#071a25 80%);border:1px solid #345a64;border-radius:15px;box-shadow:0 10px 25px #020f1759;padding:10px;scroll-margin:14px}
+.cal-head,.cal-foot{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.cal-head strong{font-size:.96rem;letter-spacing:-.015em}
+.cal-head button{width:36px;border:1px solid #365763}
+.calendar table{width:100%;table-layout:fixed;border-spacing:1px;margin:5px 0 8px;font-size:.9rem}
+.calendar th{height:30px;font-size:.77rem;color:#9fbdc8;font-weight:600}
+.calendar :is(th,td){padding:0;text-align:center}
+.calendar td button{width:100%;padding:0}
+.calendar button:disabled{color:#65808c;cursor:default}
+.calendar button[aria-current=date]{color:var(--mint);box-shadow:inset 0 0 0 1px #56d9bf}
+.calendar td[aria-selected=true] button{background:var(--mint);color:#052826;font-weight:700}
+.calendar button:focus-visible,.clock-field button:focus-visible{outline:2px solid #e3fff9;outline-offset:-3px}
+.calendar td[aria-selected=true] button:focus-visible{outline-color:#135550}
+.cal-foot{border-top:1px solid var(--line);padding-top:7px;font-size:.82rem}
+.cal-foot button{padding:0 7px;color:#c2d5df}
+.cal-foot [data-today]{color:var(--mint);font-weight:600}
+@media(hover:hover){
+ .calendar button:enabled:hover,.clock-field button:hover{background:#1d484e;color:#a9ffe8}
+ .calendar td[aria-selected=true] button:hover{background:#a4ffe8;color:#052826}
+}
+@media(max-width:375px){
+ .calendar{padding:7px}
+ .cal-foot button{padding-inline:4px}
+ .meeting .date-trigger{padding-inline:10px;gap:7px}
+}
+@media(max-width:320px){.cal-head strong{font-size:.84rem}.cal-foot{font-size:.76rem}}

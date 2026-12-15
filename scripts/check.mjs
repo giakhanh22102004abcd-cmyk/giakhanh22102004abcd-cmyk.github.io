@@ -37,5 +37,11 @@ for (const src of ['models.js','brain3d.js']) {
   assert.ok(!html.includes('src="'+src+'"'));
   assert.ok(app.includes(src)&&existsSync(src));
 }
-assert.ok(read('assets/Dang-Gia-Khanh-CV.pdf').subarray(0,5).toString()==='%PDF-');
+for(const name of ['Dang-Gia-Khanh-CV.pdf','Dang-Gia-Khanh-CV-ATS.pdf']) {
+  assert.ok(html.includes(name));
+  assert.equal(read('assets/'+name).subarray(0,5).toString(),'%PDF-');
+}
+assert.ok(get('contact.js').includes('iq-calendar'));
+assert.ok(app.includes('NGUON.md'));
+assert.ok(!app.includes('Kiểu thùng ong'));
 console.log('OK: syntax, 9 projects, 8 source permalinks, local assets, routes, CV, on-demand 3D.');

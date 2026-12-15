@@ -1,16 +1,17 @@
 /* Independent anatomical illustration. The geometry is procedural, not from a scan. */
 (() => {
 'use strict';
-const {PI,cos,sin,abs,min,max,sqrt,exp,floor,pow}=Math;
+const {PI,cos,sin,abs,min,max,sqrt,exp,floor,pow,ceil,round}=Math;
 const clamp=(x,a=0,b=1)=>min(b,max(a,x)),gauss=x=>exp(-x*x);
 function smooth(x){x=clamp(x);return x*x*(3-2*x)}
 function createAnatomy(){
   let seed=1259;
   const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   const count=158000,xyz=new Float32Array(count*3),norm=new Float32Array(count*3),rgb=new Float32Array(count*3),idx=new Uint32Array(count*6);
-  let n=0,q=0; const vessels=[],corticalStart=[];
+  let n=0,q=0; const vessels=[],corticalStart=[],grids=[];
   function mesh(rows,cols,point,sign,close=true){
     const start=n;
+    grids.push({start,rows,cols,sign});
     for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++){
       let p=point(i/rows,j/cols),k=3*n++;
       xyz[k]=p[0];xyz[k+1]=p[1];xyz[k+2]=p[2];rgb[k]=p[3];rgb[k+1]=p[4];rgb[k+2]=p[5];
@@ -147,8 +148,9 @@ function createAnatomy(){
     },side);
   }
   // The fissure has a dark floor that joins the two independently folded banks.
+  const seams=[];
   for(const j of [0,255]){
-    const start=n;
+    const start=n;seams.push(start);
     for(let i=0;i<=214;i++){
       for(const base of corticalStart){
         const k=(base+i*256+j)*3,m=n*3;n++;
@@ -173,22 +175,67 @@ function createAnatomy(){
     const a=2*PI*v;
     return [.681+.18*u*cos(a),-2.491,.20*u*sin(a),126+44*u,83+54*u,66+44*u];
   },-1);
-  return {n,q,xyz,norm,rgb,idx,vessels:new Float32Array(vessels)};
+  // Camera motion uses two index buffers over the original mesh. Keep the
+  // perimeter and fissure endpoints so neither hemisphere can open up.
+  function motionMesh(step){
+    const seen=new Uint8Array(n);
+    // Preserve the closely spaced horizontal ridges of the cerebellum.
+    const dy=rows=>rows===108?step-1:step;
+    let cells=0,points=0;
+    for(const {rows,cols} of grids){
+      const v=ceil(rows/dy(rows)),u=ceil(cols/step);
+      cells+=v*u;points+=(v+1)*(u+1);
+    }
+    const verts=new Uint32Array(points+seams.length*2*(ceil(214/step)+1));
+    const triangles=new Uint32Array(cells*6+seams.length*ceil(214/step)*12);
+    let size=0,used=0;
+    function emit(a){
+      triangles[size++]=a;
+      if(!seen[a]){seen[a]=1;verts[used++]=a*3}
+    }
+    for(const {start,rows,cols,sign} of grids){
+      const stride=cols+1,skip=dy(rows);
+      for(let i=0;i<rows;i+=skip){
+        let strideY=min(rows-i,skip)*stride;
+        for(let j=0;j<cols;j+=step){
+          let a=start+i*stride+j,dx=min(cols-j,step);
+          let b=a+(sign>0?dx:strideY),c=a+(sign>0?strideY:dx);
+          emit(a);emit(b);emit(c);emit(c);emit(b);emit(a+strideY+dx);
+        }
+      }
+    }
+    for(const base of seams)for(let i=0;i<214;i+=step){
+      const a=base+2*i,b=base+2*min(214,i+step);
+      emit(a);emit(a+1);emit(b);emit(b);emit(a+1);emit(b+1);
+      emit(b);emit(a+1);emit(a);emit(b+1);emit(a+1);emit(b);
+    }
+    return {q:size,n:used,idx:triangles,verts};
+  }
+  const levels=[{n,q,idx,verts:null},motionMesh(2),motionMesh(3)];
+  return {n,levels,xyz,norm,rgb,vessels:new Float32Array(vessels)};
 }
 function renderer(canvas){
- const {n,q,xyz,norm,rgb,idx,vessels}=createAnatomy();
+ const {n,levels,xyz,norm,rgb,vessels}=createAnatomy();
  const ctx=canvas.getContext('2d',{alpha:true});
  let w=0,h=0,img,zbuf;
- const projected=new Float32Array(6*n);
- return (yaw,tilt)=>{
+ const projected=new Float32Array(6*n),kernel=new Int32Array(10);
+ const buffers=[];
+ return (yaw,tilt,time,lod=0)=>{
+  const {q,idx,verts,n:count}=levels[lod] || levels[0];
   if(canvas.width!==w||canvas.height!==h){
-    w=canvas.width;h=canvas.height;img=ctx.createImageData(w,h);zbuf=new Float32Array(w*h);
+    w=canvas.width;h=canvas.height;
+    const slot=verts?lod:0;
+    if(!buffers[slot]||buffers[slot].w!==w||buffers[slot].h!==h){
+      buffers[slot]={w,h,img:ctx.createImageData(w,h),zbuf:new Float32Array(w*h)};
+    }
+    img=buffers[slot].img;zbuf=buffers[slot].zbuf;
   }
   const pix=img.data,scale=min(w/7.22,h/(6.04+abs(sin(tilt))*(.29+1.12*abs(sin(yaw)))));
   pix.fill(0);zbuf.fill(-1e4);
   const c=cos(yaw),s=sin(yaw),t=cos(tilt),v=sin(tilt);
   const p=projected;
-  for(let i=0;i<n*3;i+=3){
+  for(let a=0;a<count;a++){
+    const i=verts?verts[a]:3*a;
     let X=xyz[i],Y=xyz[i+1],Z=xyz[i+2],D=Z*c-X*s;
     let j=i*2,depth=D*t+Y*v,r=scale*18/(18-depth);
     p[j]=w*.5+(X*c+Z*s)*r;p[j+1]=h*.504+(D*v-Y*t)*r;p[j+2]=depth;
@@ -207,8 +254,9 @@ function renderer(canvas){
     let a=idx[i]*6,b=idx[i+1]*6,k=idx[i+2]*6;
     let x=p[a],y=p[a+1],bx=p[b]-x,by=p[b+1]-y,kx=p[k]-x,ky=p[k+1]-y;
     let det=bx*ky-by*kx;if(det>=-1e-6)continue;
-    let x0=max(0,Math.ceil(x+min(0,bx,kx))),x1=min(w-1,floor(x+max(0,bx,kx)));
-    let y0=max(0,Math.ceil(y+min(0,by,ky))),y1=min(h-1,floor(y+max(0,by,ky)));
+    let x0=max(0,ceil(x+min(0,bx,kx))),x1=min(w-1,floor(x+max(0,bx,kx)));
+    let y0=max(0,ceil(y+min(0,by,ky))),y1=min(h-1,floor(y+max(0,by,ky)));
+    if(x1<x0||y1<y0)continue;
     const du=ky/det,dv=-by/det;
     for(let yy=y0;yy<=y1;yy++){
       let index=yy*w+x0,u=(x0-x)*du-(yy-y)*kx/det,v=(x0-x)*dv+(yy-y)*bx/det;
@@ -228,8 +276,8 @@ function renderer(canvas){
     const X=vessels[i],Y=vessels[i+1],Z=vessels[i+2],D=Z*c-X*s;
     const z=D*t+Y*v,r=scale*18/(18-z),x=w*.5+(X*c+Z*s)*r,y=h*.504+(D*v-Y*t)*r;
     const radius=r*abs(vessels[i+3]),vein=vessels[i+3]<0;
-    let l=max(0,Math.ceil(x-radius-.35)),rr=min(w-1,floor(x+radius+.35));
-    let o=max(0,Math.ceil(y-radius-.35)),b=min(h-1,floor(y+radius+.35));
+    let l=max(0,ceil(x-radius-.35)),rr=min(w-1,floor(x+radius+.35));
+    let o=max(0,ceil(y-radius-.35)),b=min(h-1,floor(y+radius+.35));
     for(let j=o;j<=b;j++)for(let k=l;k<=rr;k++){
       const n=j*w+k,d=z-zbuf[n];
       if(d<-.027||d>.054)continue;
@@ -239,19 +287,19 @@ function renderer(canvas){
     }
   }
   // Short-range ambient contact shadows, based on visible relief.
-  const kernel=new Int32Array(10);
-  for(let a=0;a<10;a++){
+  const samples=lod===2?5:lod===1?8:10;
+  for(let a=0;a<samples;a++){
     const radius=(.045+.009*a)*scale;
-    kernel[a]=Math.round(cos(a*2.4)*radius)+Math.round(sin(a*2.4)*radius)*w;
+    kernel[a]=round(cos(a*2.4)*radius)+round(sin(a*2.4)*radius)*w;
   }
   for(let k=0;k<zbuf.length;k++){
     const z=zbuf[k];if(z<-100)continue;
     let occlusion=0;
-    for(let j=0;j<10;j++){
+    for(let j=0;j<samples;j++){
       const delta=zbuf[k+kernel[j]]-z;
       if(delta>.042&&delta<1.25)occlusion+=min(1,(delta-.042)*12)*(1-delta*.69);
     }
-    const j=k*4;const shade=1.036-.048*occlusion;
+    const j=k*4;const shade=1.036-(.48/samples)*occlusion;
     pix[j]*=shade;pix[j+1]*=shade;pix[j+2]*=shade;
   }
   ctx.putImageData(img,0,0);

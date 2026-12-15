@@ -1,9 +1,9 @@
 /* Local, procedural perspective illustrations. No network requests or measurements. */
 (() => {
 'use strict';
-const PI=Math.PI, T=2*PI, {cos,sin,sqrt,pow,min,max,abs}=Math;
+const PI=Math.PI, T=2*PI, {cos,sin,sqrt,pow,min,max,abs,round,floor,atan2,hypot}=Math;
 const plus=(a,b)=>a.map((v,i)=>v+b[i]), mul=(a,t)=>a.map(v=>v*t),sub=(a,b)=>plus(a,mul(b,-1));
-const unit=v=>mul(v,1/Math.hypot(...v)),cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u];
+const unit=v=>mul(v,1/hypot(...v)),cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u];
 const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const clamp=(x,l=0,h=1)=>min(h,max(l,x));
 function rng(s){return ()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296)}
@@ -196,11 +196,11 @@ function plankTexture(seed,tone,handle=false){
  });
 }
 function orchard(){
- const rnd=rng(735),pick=a=>a[Math.floor(rnd()*a.length)],ground=-1.22;
+ const rnd=rng(735),pick=a=>a[floor(rnd()*a.length)],ground=-1.22;
  const list=[],under=[],flight=[],fruit=makeFruit(),gold=halo('#ffc248'),light=halo('#35ffda');
  const flowers=[],mic=[],bee=[[],[]];
  for(let i=0;i<5;i++){bee[0].push(beeImage(i,1));bee[1].push(beeImage(i,-1))}
- const foliage=Array.from({length:18},(_,i)=>leafSpray(i*918+616,.04+Math.floor(i/3)*.154));
+ const foliage=Array.from({length:18},(_,i)=>leafSpray(i*918+616,.04+floor(i/3)*.154));
  const grasses=Array.from({length:7},(_,i)=>grassPatch(741+i*46));
  const soil=Array.from({length:6},(_,i)=>soilPatch(i*73+26,i>2));
  const blossoms=Array.from({length:3},(_,i)=>floralCluster(915+i*88));
@@ -296,7 +296,7 @@ function orchard(){
         const off=[.329*d*cos(a),.34*b,.316*d*sin(a)],q=plus(tip,mul(off,s));
         let L=clamp((q[1]-p[1])*.93-.29*off[0]+.24+.39*rnd());
         const size=(.59+rnd()*.34)*s;
-        img(q,foliage[min(5,Math.floor(L*6))*3+Math.floor(rnd()*3)],size);
+        img(q,foliage[min(5,floor(L*6))*3+floor(rnd()*3)],size);
       }
     }
   });
@@ -359,7 +359,7 @@ function orchard(){
     const a1=(2*i/divisions-1)*1.214,a2=(2*(i+1)/divisions-1)*1.214;
     const a=(a1+a2)*.5;
     const L=clamp(.495+.214*cos(2.57*a)+.28*Math.exp(-((a+.55)**2)*19)+.145*Math.exp(-((a-.48)**2)*17)+.051*sin(i*3.16),.24,.99);
-    const metal='rgb('+Math.floor(70+L*175)+','+Math.floor(78+L*173)+','+Math.floor(75+L*177)+')';
+    const metal='rgb('+floor(70+L*175)+','+floor(78+L*173)+','+floor(75+L*177)+')';
     for(const side of [-1,1]){
      for(let q=0;q<3;q++){
       const v1=side*q*.252,v2=side*(q+1)*.252;
@@ -430,16 +430,54 @@ function orchard(){
    const a=rnd()*T;
    flight.push({entry,bloom,a,shift:(i/18+.025)%1,period:7.3+rnd()*3.52,size:.221+.083*rnd()});
  }
- return {list,under,turf,flight,gold,light,mic,bee};
+ // Allocate moving sprites once. Hidden sprites stay in the depth list so a
+ // change of heading or a bee entering its hive never reallocates that list.
+ for(let i=0;i<mic.length;i++){
+   const o=mic[i];
+   o.echo=true;o.phase=.18+i*.32;o.offset=.074;
+   list.push(o);
+ }
+ for(const route of flight){
+   route.body={asset:bee[0][0],size:route.size,center:[0,0,0],offset:.024};
+   list.push(route.body);
+ }
+ // During camera motion retain all landmarks, sensors, flowers and flight
+ // paths. Thin only repeated foliage and merge neighbouring soil facets.
+ const leaves=new Set(foliage),moss=new Set(soil),grass=new Set(grasses);
+ function moving(step){
+   const walls=under.filter(o=>o.pts),side=[];
+   for(let i=0;i<walls.length;i+=step){
+     const a=walls[i],b=walls[i+step-1];
+     const pts=[a.pts[0],b.pts[1],b.pts[2],a.pts[3]];
+     side.push({pts,col:a.col,center:lerp(a.center,b.center,.5),offset:0});
+   }
+   let index=0;
+   for(const o of under)if(o.asset&&++index%(step+1)===0)side.push(o);
+   let clumps=0,dirt=0,blades=0,stones=0;
+   return {under:side,list:list.filter(o=>!leaves.has(o.asset)||++clumps%step===0),
+     turf:turf.filter(o=>{
+       if(moss.has(o.asset))return ++dirt%step===0;
+       if(grass.has(o.asset))return ++blades%step===0;
+       if(o.col==='#a7a37888')return ++stones%step===0;
+       return true;
+     })};
+ }
+ const levels=[{list,under,turf},moving(2),moving(3)];
+ for(const objects of [list,under,...levels.slice(1).map(level=>level.under)]){
+   for(let i=0;i<objects.length;i++){objects[i].z=0;objects[i].order=i}
+ }
+ return {levels,flight,gold,light,mic,bee};
 }
 function renderer(canvas){
  const ctx=canvas.getContext('2d',{alpha:true}),scene=orchard();
  const dist=20;
  let yaw,tilt,t,w,h,scale,cx,cy,sy,ct,st,az;
  function depth(p){return (p[2]*cy-p[0]*sy)*ct+p[1]*st}
- function project(p){
+ // Three scratch vectors are enough even for a textured face.
+ const A=new Float64Array(4),B=new Float64Array(4),C=new Float64Array(4);
+ function project(p,out=A){
   const x=p[0]*cy+p[2]*sy,z=p[2]*cy-p[0]*sy,depth=z*ct+p[1]*st,mag=dist/(dist-depth)*scale;
-  return [cx+x*mag,az+(z*st-p[1]*ct)*mag,mag,depth];
+  out[0]=cx+x*mag;out[1]=az+(z*st-p[1]*ct)*mag;out[2]=mag;out[3]=depth;return out;
  }
  function strokePath(pts,color,width,closed=false){
   ctx.beginPath();
@@ -452,35 +490,40 @@ function renderer(canvas){
  function stamp(p,asset,size){
   const side=p[2]*size;ctx.drawImage(asset,p[0]-side/2,p[1]-side/2,side,side);
  }
- const surface=(y,r,color,width=.011)=>strokePath(ring(0,y,0,r,112),color,width,true);
+ const y=-2.32,r=4.18,center=[0,y,0];
+ const base=[r,r+.17,r*.7].map(radius=>ring(0,y,0,radius,112));
+ const markers=circle(72,(a,i)=>{
+   const c=cos(a),s=sin(a),len=i%6===0?.14:.055;
+   return [[r*c,y,r*s],[(r+len)*c,y,(r+len)*s]];
+ });
+ const trail=circle(14,()=>[0,y,0]);
+ const glow=[[0,'#137b754f'],[.64,'#08565f24'],[1,'#053e4700']];
+ const shade=[[0,'#000d17db'],[.55,'#00161f94'],[1,'#000d1700']];
  function stage(){
-  const y=-2.32,r=4.18;
-  aura(ctx,scale*4.92,w/2,h*.41,scale*5.0,[[0,'#137b754f'],[.64,'#08565f24'],[1,'#053e4700']]);
+  aura(ctx,scale*4.92,w/2,h*.41,scale*5.0,glow);
   {
-   ctx.save();const p=project([0,y,0]);ctx.translate(p[0],p[1]);ctx.scale(1,max(.16,st));aura(ctx,scale*4.6,0,0,scale*4.63,[[0,'#000d17db'],[.55,'#00161f94'],[1,'#000d1700']]);ctx.restore();
+   ctx.save();const p=project(center);ctx.translate(p[0],p[1]);ctx.scale(1,max(.16,st));aura(ctx,scale*4.6,0,0,scale*4.63,shade);ctx.restore();
   }
-  surface(y,r,'#57e7d344');
-  surface(y,r+.17,'#61f1dc1e');
-  surface(y,r*.7,'#57e7d31f');
+  strokePath(base[0],'#57e7d344',.011,true);
+  strokePath(base[1],'#61f1dc1e',.011,true);
+  strokePath(base[2],'#57e7d31f',.011,true);
   for(let i=0;i<72;i++){
-    let a=T*i/72,c=cos(a),s=sin(a),len=i%6===0?.14:.055;
-    strokePath([[r*c,y,r*s],[(r+len)*c,y,(r+len)*s]],i%6===0?'#76ffe68a':'#67ffdf4d',.012);
+    strokePath(markers[i],i%6===0?'#76ffe68a':'#67ffdf4d',.012);
   }
   for(let i=0;i<3;i++){
    const ang=i*T/3-t*.14;
-   let trail=circle(14,(_,j)=>[(r+.17)*cos(ang+j*.026),y,(r+.17)*sin(ang+j*.026)]);
+   for(let j=0;j<trail.length;j++){trail[j][0]=(r+.17)*cos(ang+j*.026);trail[j][2]=(r+.17)*sin(ang+j*.026)}
    strokePath(trail,'#7bfff0a0',.016);
    stamp(project(trail[0]),scene.gold,.17);
   }
  }
- function drawOrchard(){
-  const {list,under,turf,flight,mic,bee}=scene;
+ const {levels,flight,mic,bee}=scene;
   function draw(o){
    if(o.bark){
-    const p=project(o.base),q=project(o.tip),r=p[2]*o.r,end=q[2]*o.endRadius;
-    const d=Math.hypot(q[0]-p[0],q[1]-p[1]);
+    const p=project(o.base),q=project(o.tip,B),r=p[2]*o.r,end=q[2]*o.endRadius;
+    const d=hypot(q[0]-p[0],q[1]-p[1]);
     if(d<.35)return;
-    ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(Math.atan2(p[0]-q[0],q[1]-p[1]));
+    ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(atan2(p[0]-q[0],q[1]-p[1]));
     ctx.beginPath();ctx.moveTo(-r,0);ctx.lineTo(-end,d);ctx.quadraticCurveTo(0,d+end,end,d);
     ctx.lineTo(r,0);ctx.quadraticCurveTo(0,-r,r*-1,0);ctx.closePath();ctx.clip();
     ctx.drawImage(o.bark,-r,-r,2*r,d+end+r);ctx.restore();return;
@@ -510,7 +553,7 @@ function renderer(canvas){
    if(o.col){
     ctx.closePath();ctx.fillStyle=o.col;ctx.fill();
     if(o.texture){
-      const p=project(pts[0]),q=project(pts[1]),r=project(pts[3]);
+      const p=project(pts[0]),q=project(pts[1],B),r=project(pts[3],C);
       if(abs((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]))>2){
        ctx.save();ctx.clip();ctx.transform(q[0]-p[0],q[1]-p[1],r[0]-p[0],r[1]-p[1],p[0],p[1]);
        ctx.scale(1/256,1/256);ctx.drawImage(o.texture,-3,-3,262,262);ctx.restore();
@@ -519,22 +562,25 @@ function renderer(canvas){
    }
    if(o.stroke){ctx.strokeStyle=o.stroke;ctx.lineWidth=max(.6,scale*o.width);ctx.stroke()}
   }
+  const byDepth=(a,b)=>a.z-b.z||a.order-b.order;
   function paint(objects){
    for(const o of objects)o.z=depth(o.center)+o.offset;
-   objects.sort((a,b)=>a.z-b.z);
-   for(const o of objects)draw(o);
+   objects.sort(byDepth);
+   for(const o of objects)if(!o.hidden)draw(o);
   }
+ function drawOrchard(lod){
+  const {list,under,turf}=levels[lod] || levels[0];
   paint(under);for(const o of turf)draw(o);
-  const objects=list.slice();
-  mic.forEach(({center,s,angle},i)=>{if(cos(yaw+angle)>.12)objects.push({echo:true,center,s,phase:.18+i*.32,offset:.074})});
-  for(const {entry,bloom,a,shift,period,size} of flight){
+  for(const o of mic)o.hidden=cos(yaw+o.angle)<=.12;
+  for(const {entry,bloom,a,shift,period,size,body} of flight){
    const phase=(t/period+shift)%1;
    // Outbound flight, feeding pause, return flight and a brief rest inside the hive.
-   if(phase>.906)continue;
+   body.hidden=phase>.906;if(body.hidden)continue;
    const feeding=phase>=.362&&phase<.556,home=phase>=.556;
    const u=home?clamp((.906-phase)/.35):clamp(phase/.362);
    const lift=sin(u*PI),r=u*u*(3-2*u),h=sin(a+(home?1.15:0));
-   const center=lerp(entry,bloom,r);
+   const center=body.center;
+   for(let i=0;i<3;i++)center[i]=entry[i]+(bloom[i]-entry[i])*r;
    center[0]+=lift*(.19*h+.077*sin(a+T*u*2.65));
    const crosses=entry[0]>1.4||bloom[2]<-.9;
    center[1]+=lift*((crosses?1.53:.83)+.28*h+.094*cos(a+15*u))+.032*r*sin(t*4.3+a);
@@ -547,12 +593,12 @@ function renderer(canvas){
    }
    const bodySize=size*clamp(u*12,.12,1);
    const left=(entry[0]-bloom[0])*cy+(entry[2]-bloom[2])*sy>0;
-   const side=Number(home===left),frame=feeding?1:Math.round((1+sin(t*26.4+a))*2);
-   objects.push({asset:bee[side][frame],size:bodySize,center,offset:.024});
+   const side=Number(home===left),frame=feeding?1:round((1+sin(t*26.4+a))*2);
+   body.asset=bee[side][frame];body.size=bodySize;
   }
-  paint(objects);
+  paint(list);
  }
- return (angle,vertical,seconds)=>{
+ return (angle,vertical,seconds,lod=0)=>{
   yaw=angle;tilt=vertical;t=seconds;w=canvas.width;h=canvas.height;
   ctx.clearRect(0,0,w,h);
   cx=w*.5;az=h*.47;
@@ -560,7 +606,7 @@ function renderer(canvas){
   cy=cos(yaw);sy=sin(yaw);ct=cos(tilt);st=sin(tilt);
   ctx.lineJoin=ctx.lineCap='round';
   stage();
-  drawOrchard();
+  drawOrchard(lod);
  };
 }
 if(typeof window==='undefined') self.prepareRenderer=renderer;

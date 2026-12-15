@@ -4,7 +4,7 @@
 'use strict';
 if (typeof window === 'undefined') {
   let surface, draw;
-  self.onmessage = ({data: {kind, width, height, yaw, tilt, seconds}}) => {
+  self.onmessage = ({data: {kind, width, height, yaw, tilt, seconds, lod = 0, epoch}}) => {
     if (!draw) {
       importScripts(kind === 'health' ? 'brain3d.js' : 'models.js');
       surface = new OffscreenCanvas(width, height);
@@ -13,9 +13,9 @@ if (typeof window === 'undefined') {
     if (surface.width !== width) surface.width = width;
     if (surface.height !== height) surface.height = height;
     const start = performance.now();
-    draw(yaw, tilt, seconds);
+    draw(yaw, tilt, seconds, lod);
     const frame = surface.transferToImageBitmap();
-    self.postMessage({frame, cost: performance.now() - start}, [frame]);
+    self.postMessage({frame, epoch, cost: performance.now() - start}, [frame]);
   };
   return;
 }
@@ -27,8 +27,12 @@ let handle = 0, previous = 0, debt = 0, stable = 0, limited = false, away = fals
 function active(job) {
   return job.visible && !away && !document.hidden && !dialog?.open;
 }
+function moving() {
+  for (const job of jobs) if (job.active && job.level > 1 && job.play) return true;
+  return false;
+}
 function schedule() {
-  if (!handle && [...jobs].some(job => job.active && job.level > 1 && job.play)) {
+  if (!handle && moving()) {
     handle = requestAnimationFrame(tick);
   }
 }
@@ -41,7 +45,7 @@ function sync() {
     job.next = job.last = 0;
     job.change(live, level);
   }
-  if (![...jobs].some(job => job.active && job.level > 1 && job.play)) {
+  if (!moving()) {
     cancelAnimationFrame(handle);
     previous = handle = debt = stable = 0;
   } else schedule();
@@ -133,8 +137,8 @@ function dust(canvas) {
   new ResizeObserver(resize).observe(canvas);
 }
 
-// Render only a visible scene, with at most one bitmap in flight. Pointer
-// events that arrive while rasterizing are folded into one latest camera pose.
+// One outstanding worker frame per illustration. Continuous motion uses the
+// prebuilt, lighter geometry. At rest we always restore the full-detail pose.
 function orbit(canvas, kind, motion, renderer) {
   const ctx = canvas.getContext('2d', {alpha: true});
   const brain = kind === 'health', home = brain ? -.295 : .104, level = brain ? .159 : .367;
@@ -144,20 +148,26 @@ function orbit(canvas, kind, motion, renderer) {
   let yaw = home, tilt = level, drag, live, quality, playing = motion, stopped = false;
   let last = 0, seconds = 0, hold = 0, due = 0, frameID = 0, wake = 0, release = 0;
   let dirty = true, busy = false, width, height, slow = 0, fast = 0, economy = false;
+  let cssWidth, cssHeight, interval = 0, transition, generation = 0, preview = 0;
   let worker, draw, canThread = !!(workerURL && window.Worker && window.OffscreenCanvas &&
     OffscreenCanvas.prototype.transferToImageBitmap);
+  const clip = (x,a,b) => Math.min(b, Math.max(a,x));
+  const clampTilt = angle => clip(angle, brain ? -.78 : .27, brain ? 1.46 : .72);
+  const animated = () => playing && quality === 3;
   function cancel() {
     cancelAnimationFrame(frameID);
     clearTimeout(wake);
-    frameID = wake = last = 0;
+    frameID = wake = last = due = interval = 0;
   }
   function schedule() {
     if (!live || stopped || busy || frameID || !width || !height) return;
-    if (!dirty && (!playing || drag || quality < 3)) { last = 0; return; }
-    const wait = Math.max(due, hold) - performance.now();
-    if (!dirty && wait > 16) {
-      if (!wake) wake = setTimeout(() => { wake = 0; schedule(); }, wait - 12);
-      return;
+    if (!dirty && !transition) {
+      if (drag || !animated()) { last = interval = 0; return; }
+      const wait = hold - performance.now();
+      if (wait > 32) {
+        if (!wake) wake = setTimeout(() => { wake = 0; schedule(); }, wait - 10);
+        return;
+      }
     }
     clearTimeout(wake);
     wake = 0;
@@ -166,18 +176,18 @@ function orbit(canvas, kind, motion, renderer) {
   function invalidate() { dirty = true; schedule(); }
   function resize() {
     if (!live || stopped) return;
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    const light = economy || quality < 3;
+    cssWidth = canvas.clientWidth; cssHeight = canvas.clientHeight;
+    const light = quality < 3;
     const scale = Math.min(devicePixelRatio || 1, brain ? 2 : 1.5,
-      (light ? 660 : 920) / Math.max(1, w), (light ? 505 : 680) / Math.max(1, h));
-    const x = Math.round(w * scale), y = Math.round(h * scale);
+      (light ? 660 : 920) / Math.max(1, cssWidth), (light ? 505 : 680) / Math.max(1, cssHeight));
+    const x = Math.round(cssWidth * scale), y = Math.round(cssHeight * scale);
     if (width === x && height === y) return;
-    width = x; height = y;
+    width = x; height = y; generation++;
     invalidate();
   }
-  function fit() {
-    if (canvas.width !== width) canvas.width = width;
-    if (canvas.height !== height) canvas.height = height;
+  function fit(w, h) {
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
   }
   function discard() {
     worker?.terminate();
@@ -192,86 +202,146 @@ function orbit(canvas, kind, motion, renderer) {
   function complete(cost) {
     busy = false;
     if (stopped || !live) return;
-    if (!economy && cost > 52 && ++slow >= 4) {
-      economy = true; fast = 0; resize();
-    } else if (economy && cost < 24 && ++fast >= 90) {
-      economy = false; slow = 0; resize();
+    // A slow first paint or isolated GC should not permanently lower quality.
+    if (preview && !drag && !transition) {
+      slow = cost > 34 ? slow + 1 : Math.max(0, slow - 1);
+      fast = cost < 16 ? fast + 1 : 0;
+      if ((!economy && slow >= 4) || (economy && fast >= 100)) {
+        economy = !economy;
+        fast = slow = 0;
+      }
     }
-    schedule();
+    // If the worker has already used a full refresh interval, send the latest
+    // gesture immediately. No second frame is queued behind a pending paint.
+    const now = performance.now();
+    if (canThread && !frameID && (dirty || transition || (animated() && !drag && now >= hold)) &&
+        (dirty || now >= due)) frame(now);
+    else schedule();
+  }
+  function finish() {
+    if (transition) {
+      yaw = transition.toYaw; tilt = transition.toTilt;
+      transition = null;
+    }
+    last = interval = 0;
   }
   function frame(now) {
     frameID = 0;
-    if (stopped || !live || !width || !height) return;
-    const auto = playing && !drag && quality === 3 && now >= hold;
-    if (!dirty && (!auto || now + .5 < due)) { schedule(); return; }
-    if (auto) {
-      const dt = last ? Math.min(.15, (now - last) / 1000) : 0;
-      yaw += dt * (brain ? .062 : -.038);
-      seconds += dt;
+    if (stopped || !live || !width || !height || busy) return;
+    const auto = animated() && !drag && !transition && now >= hold;
+    if (!dirty && !transition && (!auto || now + .5 < due)) { schedule(); return; }
+    if (transition) {
+      const u = clip((now - transition.start) / transition.ms, 0, 1);
+      const ease = transition.coast ? 1 - (1-u)**3 : u*u*(3-2*u);
+      yaw = transition.fromYaw + (transition.toYaw - transition.fromYaw) * ease;
+      tilt = transition.fromTilt + (transition.toTilt - transition.fromTilt) * ease;
+      if (u >= 1) finish();
+    } else if (auto) {
+      if (last) {
+        const elapsed = clip((now - last) / 1000, 0, .09);
+        interval = interval ? interval + (elapsed - interval) * .42 : elapsed;
+        // Ease back into the orbit after the inspection pause.
+        const ramp = hold ? clip((now - hold) / 480, 0, 1) : 1;
+        yaw += interval * (brain ? .062 : -.038) * ramp;
+        seconds += interval;
+      }
     }
     last = auto ? now : 0;
-    const period = 1000 / (economy ? 12 : canThread ? 24 : 15);
+    const period = 1000 / (economy ? 20 : canThread ? 30 : 24);
     due = (dirty || now - due >= period ? now : due) + period;
-    dirty = false;
-    busy = true;
+    // A fixed size per stage avoids reallocating pixel buffers as the pointer
+    // speeds up or slows down. Render the final pose at native resolution.
+    const manual = !!(drag || transition);
+    preview = manual ? 2 : auto ? (economy || !canThread ? 2 : 1) : 0;
+    const scale = preview === 2 ? Math.min(1, 500 / width, 374 / height)
+      : preview === 1 ? Math.min(1, 700 / width, 520 / height) : 1;
+    const w = Math.max(1, Math.round(width * scale)), h = Math.max(1, Math.round(height * scale));
+    dirty = false; busy = true;
     if (canThread) {
       try {
         if (!worker) {
           worker = new Worker(workerURL);
           worker.onerror = error => { error.preventDefault(); fallback(); };
           worker.onmessageerror = fallback;
-          worker.onmessage = ({data: {frame, cost}}) => {
-            if (!stopped && live && width === frame.width && height === frame.height) {
-              fit();
+          worker.onmessage = ({data: {frame, cost, epoch}}) => {
+            if (!stopped && live && (epoch === undefined || epoch === generation)) {
+              fit(width, height);
               ctx.clearRect(0, 0, width, height);
-              ctx.drawImage(frame, 0, 0);
+              ctx.drawImage(frame, 0, 0, width, height);
             }
             frame.close();
             complete(cost);
           };
         }
-        worker.postMessage({kind, width, height, yaw, tilt, seconds});
+        worker.postMessage({kind, width: w, height: h, yaw, tilt, seconds, lod: preview, epoch: generation});
         return;
       } catch { fallback(); return; }
     }
-    fit();
+    fit(w, h);
     if (!draw) draw = renderer(canvas);
     const start = performance.now();
-    draw(yaw, tilt, seconds);
+    draw(yaw, tilt, seconds, preview);
     complete(performance.now() - start);
   }
   function start(e) {
     if (e.button !== 0 || drag || !live) return;
-    drag = {id: e.pointerId, x: e.clientX, y: e.clientY};
+    transition = null;
+    last = interval = 0;
+    drag = {id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now(), vx: 0, vy: 0};
     canvas.style.cursor = 'grabbing';
     canvas.setPointerCapture(e.pointerId);
   }
   function move(e) {
     if (!drag || drag.id !== e.pointerId) return;
-    yaw += (e.clientX - drag.x) * 4 / Math.max(200, canvas.clientWidth);
-    tilt = Math.min(brain ? 1.46 : .72, Math.max(brain ? -.78 : .27,
-      tilt + (e.clientY - drag.y) * 1.65 / Math.max(200, canvas.clientHeight)));
-    drag.x = e.clientX; drag.y = e.clientY;
+    const dx = (e.clientX - drag.x) * 4 / Math.max(200, cssWidth);
+    const dy = (e.clientY - drag.y) * 1.65 / Math.max(200, cssHeight);
+    const now = performance.now(), dt = Math.max(5, now - drag.at);
+    // Use event time, not the number of sampled events, for a short flick.
+    const a = 1 - Math.exp(-dt / 26);
+    drag.vx += (dx / dt - drag.vx) * a;
+    drag.vy += (dy / dt - drag.vy) * a;
+    yaw += dx; tilt = clampTilt(tilt + dy);
+    drag.x = e.clientX; drag.y = e.clientY; drag.at = now;
     invalidate();
   }
   function end(e) {
     if (!drag || drag.id !== e.pointerId) return;
-    drag = null;
-    canvas.style.cursor = 'grab';
-    hold = performance.now() + 1400;
-    schedule();
+    const now = performance.now();
+    if (animated() && e.type === 'pointerup' && now - drag.at < 65) {
+      const dx = clip(drag.vx * 62, -.28, .28), dy = clip(drag.vy * 62, -.11, .11);
+      if (Math.abs(dx) + Math.abs(dy) > .012) {
+        transition = {fromYaw:yaw, fromTilt:tilt, toYaw:yaw+dx, toTilt:clampTilt(tilt+dy),
+          start:now, ms:185, coast:true};
+      }
+    }
+    drag = null; canvas.style.cursor = 'grab';
+    hold = now + 1400;
+    invalidate();
+  }
+  function camera(toYaw, toTilt) {
+    const now = performance.now();
+    hold = now + 1900;
+    last = interval = 0;
+    if (animated() && !drag && live) {
+      transition = {fromYaw:yaw, fromTilt:tilt, toYaw, toTilt, start:now, ms:315, coast:false};
+    } else {
+      transition = null; yaw = toYaw; tilt = toTilt;
+    }
+    invalidate();
   }
   const listeners = {pointerdown: start, pointermove: move, pointerup: end, pointercancel: end, lostpointercapture: end};
   for (const key in listeners) canvas.addEventListener(key, listeners[key]);
   const sizes = new ResizeObserver(resize);
   sizes.observe(canvas);
   const unwatch = watch(canvas, (visible, budget) => {
-    live = visible;
-    quality = budget;
-    cancel();
+    live = visible; quality = budget; generation++;
+    cancel(); finish();
     clearTimeout(release);
     if (live) { resize(); invalidate(); }
-    else release = setTimeout(discard, 15000);
+    else {
+      drag = null; canvas.style.cursor = 'grab';
+      release = setTimeout(discard, 15000);
+    }
   });
   return {
     destroy() {
@@ -282,12 +352,18 @@ function orbit(canvas, kind, motion, renderer) {
       [canvas.style.touchAction, canvas.style.cursor] = previousStyle;
       canvas.width = canvas.height = 1;
     },
-    setMotion(value) { playing = !!value; cancel(); schedule(); },
+    setMotion(value) {
+      playing = !!value; cancel(); finish(); generation++;
+      invalidate();
+    },
     rotate(rad) {
       if (!Number.isFinite(rad)) return;
-      yaw += rad; hold = performance.now() + 1900; invalidate();
+      camera((transition?.toYaw ?? yaw) + rad, transition?.toTilt ?? tilt);
     },
-    reset() { yaw = home; tilt = level; hold = performance.now() + 1900; invalidate(); }
+    reset() {
+      const turn = 2*Math.PI;
+      camera(home + Math.round((yaw-home)/turn)*turn, level);
+    }
   };
 }
 window.portfolioFX = {watch, orbit};

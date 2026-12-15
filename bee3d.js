@@ -1,13 +1,13 @@
-/* Local orthographic bee renderer. Geometry in head-to-tip units of 200.
-   Cache body surfaces by bearing; articulate legs and both wing pairs live. */
+/* Local orthographic renderer. Cache a projected thorax, legs, antennae and the
+   far wing as a single layer. The near wings and pollen baskets remain live. */
 (function(root){
 'use strict';
-const PI=Math.PI, TAU=2*PI, sin=Math.sin,cos=Math.cos, sqrt=Math.sqrt, abs=Math.abs,
+const PI=Math.PI, TAU=2*PI, sin=Math.sin,cos=Math.cos, sqrt=Math.sqrt,
   clamp=v=>Math.max(0,Math.min(1,v)), lerp=(a,b,t)=>a+(b-a)*t;
 const tilt=.235, st=sin(tilt),ct=cos(tilt);
 function canvas(w,h){
- const a=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(w,h):document.createElement('canvas');
- a.width=w;a.height=h;return a
+ if(typeof OffscreenCanvas!=='undefined')return new OffscreenCanvas(w,h);
+ const a=document.createElement('canvas');a.width=w;a.height=h;return a
 }
 let wingImage,atlas;
 function loadAtlas(){
@@ -42,85 +42,106 @@ function wingTexture(){
  out.drawImage(cv,0,0);
  return pair
 }
-root.drawHoneybee=function(ctx,x,y,lengthPx,yaw,pitch,time,landed=0,pollen=0,seed=0){
- if(!(lengthPx>0))return;
- if(!atlas?.naturalWidth)return;
- const flip=cos(yaw)<0?-1:1,angle=Math.asin(sin(yaw)),c=cos(angle),s=sin(angle);
- const f=clamp(landed),p=clamp(pollen),scale=lengthPx/200,
-  phase=time*(73+sin(seed*47)*5)+seed*12.8,drift=sin(8*time+seed*7.3);
- const project=(x,y,z)=>[x*c+z*s,-y*ct+(-x*s+z*c)*st];
- ctx.save();ctx.translate(x,y);ctx.scale(flip*scale,scale);ctx.rotate(pitch*c);
- ctx.lineJoin=ctx.lineCap='round';
- ctx.imageSmoothingEnabled=true;
- const opacity=ctx.globalAlpha;
- function line(a,b,w,color){
-  ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()
+// At video frame rates a real wingbeat spans several complete strokes per
+// exposure. Integrate the transparent wing over an arc instead of aliasing
+// a fast sine against the actual refresh rate.
+let sweep,grain;
+function makeWings(){
+ wingImage=wingTexture();
+ sweep=canvas(183,190);
+ const g=sweep.getContext('2d');
+ for(let j=-6;j<=6;j++){
+  const a=j*PI/12;
+  g.setTransform(1,0,0,1,5,99);
+  g.rotate(.385*sin(a));
+  g.scale(.97-.09*cos(a),.64+.16*cos(a));
+  g.globalAlpha=j===-6?.20:j===6?.16:.032;
+  g.drawImage(wingImage,-1,-26);
  }
- function limbs(side){
-  // At distant bearings an entire leg is only a few screen pixels.
-  if(lengthPx<38){
-   ctx.beginPath();
-   for(let l=0;l<3;l++){
-    ctx.moveTo(...project(-50+17*l,-8,side*14));
-    ctx.lineTo(...project(-58+34*l-11*f,-28,side*28));
-    ctx.lineTo(...project(-51+48*l-18*f,-45-13*f,side*38));
-   }
-   ctx.strokeStyle='#8a481b';ctx.lineWidth=6;ctx.stroke();
-   if(p>.01){
-    ctx.fillStyle='#ffb20c';ctx.beginPath();
-    ctx.arc(...project(33-15*f,-39-7*f,side*38),12*sqrt(p),0,TAU);ctx.fill();
-   }
-   return;
-  }
+ grain=canvas(40,40);
+ const q=grain.getContext('2d'),fill=q.createRadialGradient(14,13,0,20,20,18);
+ fill.addColorStop(0,'#fff7ae');fill.addColorStop(.4,'#ffca28');fill.addColorStop(1,'#a34007');
+ q.fillStyle=fill;q.beginPath();q.arc(20,20,18,0,TAU);q.fill();
+ q.fillStyle='#ffd249';
+ for(let k=0;k<12;k++){q.beginPath();q.arc(20+sin(8*k)*17,20+cos(7*k)*15,1.7,0,TAU);q.fill()}
+}
+const poses=Array.from({length:33},(_,i)=>{
+ const angle=(i-16)*PI/32, c=cos(angle),s=sin(angle);
+ const project=(x,y,z)=>[x*c+z*s,-y*ct+(-x*s+z*c)*st];
+ return {i,c,s,project,hinge:project(-33,28,15),basket:project(34,-36,39),rest:project(17,-46,45)};
+});
+const sheets=[];
+function shell(i,rest,close){
+ // One immutable tile per visited pose. Painting a new yaw must not
+ // invalidate the entire browser texture or stall on a large GPU upload.
+ const dim=close?192:96, slot=(close?1:0)+(rest?2:0);
+ const tiles=sheets[slot]||(sheets[slot]=[]);
+ if(tiles[i])return tiles[i];
+ const image=canvas(dim,dim),g=image.getContext('2d'),{project}=poses[i];
+ const r=dim/320;
+ g.translate(160*r,194*r);g.scale(r,r);
+ g.lineJoin=g.lineCap='round';
+ function segment(a,b,width,color){
+  g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.strokeStyle=color;g.lineWidth=width;g.stroke()
+ }
+ function legs(side){
   for(let l=0;l<3;l++){
-   const flutter=(1-f)*sin(time*6+l*2+side+seed);
-   const A=project(-50+17*l,-8,side*14);
-   const B=project([-58,-22,10][l]-f*11,[-28,-30,-27][l]+flutter*4,side*(27+l*3));
-   const C=project([-51,-2,46][l]-f*(l===0?26:17),-44-f*8+flutter*4,side*(33+f*13+l*4));
-   const D=project([-34,12,67][l]-f*(l===0?55:21),-49-f*15+flutter*5,side*(30+f*20+l*4));
-   const E=[D[0]+(l===0?-8:7),D[1]-3];
-   line(A,B,7,'#4a2814');line(B,C,l===2?9:5.8,'#6d3c18');line(C,D,4.2,'#9a531b');
-   line(D,E,2.5,'#dd9654');line([A[0],A[1]-1],[B[0],B[1]-1],2,'#be8134');
-   line([B[0],B[1]-2],[C[0],C[1]-2],1.8,'#dc9342');
-   if(l===2&&p>.01){
-    const x=lerp(B[0],C[0],.73),y=lerp(B[1],C[1],.73),r=12*sqrt(p);
-    let g=ctx.createRadialGradient(x-r*.29,y-r*.31,0,x,y,r);g.addColorStop(0,'#fff7a8');g.addColorStop(.45,'#ffb20c');g.addColorStop(1,'#d86804');
-    ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,r*1.12,r*.88,.31,0,TAU);ctx.fill();
-    ctx.fillStyle='#ffc338';for(let z=0;z<7;z++){ctx.beginPath();ctx.arc(x+sin(8*z)*r*.8,y+cos(7*z)*r*.73,r*.14,0,TAU);ctx.fill()}
-   }
+   const a=project(-50+17*l,-8,side*14);
+   const b=project([-58,-22,10][l]-rest*11,[-28,-30,-27][l],side*(27+l*3));
+   const c=project([-51,-2,46][l]-rest*(l===0?26:17),-44-rest*8,side*(33+rest*13+l*4));
+   const d=project([-34,12,67][l]-rest*(l===0?55:21),-49-rest*15,side*(30+rest*20+l*4));
+   segment(a,b,7,'#42200f');segment(b,c,l===2?9:5.8,'#603010');segment(c,d,4.2,'#854410');
+   segment(d,[d[0]+(l===0?-8:7),d[1]-3],2.5,'#de9863');
+   segment([a[0],a[1]-1],[b[0],b[1]-1],2,'#be8134');
+   segment([b[0],b[1]-2],[c[0],c[1]-2],1.8,'#dc9342');
   }
  }
  function antenna(side){
-  if(lengthPx<25)return;
-  const A=project(-94,8,side*10),B=project(-108,26+4*drift,side*21),C=project(-121,24+4*drift,side*35),D=project(-134,11+3*drift,side*39);
-  ctx.beginPath();ctx.moveTo(...A);ctx.bezierCurveTo(...B,...C,...D);ctx.lineWidth=2.7;ctx.strokeStyle='#b97a41';ctx.stroke();
-  ctx.fillStyle='#e9ad72';ctx.beginPath();ctx.arc(...D,2.2,0,TAU);ctx.fill()
+  const a=project(-94,8,side*10),b=project(-108,26,side*21),c=project(-121,24,side*35),d=project(-134,11,side*39);
+  g.beginPath();g.moveTo(...a);g.bezierCurveTo(...b,...c,...d);
+  g.lineWidth=3;g.strokeStyle='#b97a41';g.stroke();
+  g.fillStyle='#e9ad72';g.beginPath();g.arc(...d,2.2,0,TAU);g.fill()
  }
- function wings(side){
-  if(!wingImage)wingImage=wingTexture();
-  const A=project(-33,28,side*15),mov=1-f;
-  const traces=lengthPx<34||f>.94?1:2;
-  for(let n=traces-1;n>=0;n--){
-   const ph=phase-n*.47;
-   const phi=.39+sin(ph)*1.08;
-   const reach=78+cos(ph)*22;
-   const tip=project(lerp(reach,88,f),lerp(35+101*sin(phi),18,f),side*lerp(21+96*cos(phi),25,f));
-   const dx=tip[0]-A[0],dy=tip[1]-A[1],len=Math.max(1,Math.hypot(dx,dy));
-   const thick=.45+.47*abs(cos(phi+.4)*mov+f);
-   ctx.save();ctx.translate(...A);ctx.rotate(Math.atan2(dy,dx));
-   ctx.scale(len/144,thick*(dx<0?-1:1));
-   ctx.globalAlpha=opacity*(n===0?(side===1?.87:.68):mov*(n===1?.27:.14));
-   ctx.drawImage(wingImage,-1,-26,150,75);
-   ctx.restore()
-  }
- }
- limbs(-1);antenna(-1);wings(-1);
- const A=project(-94,-19,0),B=project(-100-8*f,-24-12*f,0),D=project(-100-10*f,-23-42*f,0);
- line(A,B,4,'#955521');line(B,D,2.8,'#de9359');
- const index=16+Math.round(angle*32/PI);
- ctx.drawImage(atlas,index%6*112,Math.floor(index/6)*70,112,70,-112,-70,224,140);
- limbs(1);antenna(1);wings(1);
- ctx.restore()
+ legs(-1);antenna(-1);
+ const a=project(-94,-19,0),b=project(-100-8*rest,-24-12*rest,0),d=project(-100-10*rest,-23-42*rest,0);
+ segment(a,b,4,'#955521');segment(b,d,2.8,'#de9359');
+ const h=project(-33,28,-15),t=rest?project(88,18,-25):project(50,100,-107);
+ g.save();g.translate(...h);g.rotate(Math.atan2(t[1]-h[1],t[0]-h[0]));
+ g.scale(Math.hypot(t[0]-h[0],t[1]-h[1])/144,t[0]<h[0]?-.72:.72);
+ g.globalAlpha=rest?.55:.85;
+ if(!rest)g.drawImage(sweep,-5,-99);
+ g.globalAlpha=rest?.62:.32;g.drawImage(wingImage,-1,-26);
+ g.restore();
+ g.drawImage(atlas,i%6*112,Math.floor(i/6)*70,112,70,-112,-70,224,140);
+ legs(1);antenna(1);
+ return tiles[i]=image.transferToImageBitmap?image.transferToImageBitmap():image;
 }
+root.drawHoneybee=function(ctx,x,y,lengthPx,yaw,pitch,time,landed=0,pollen=0,seed=0){
+ if(!(lengthPx>.6)||!atlas?.naturalWidth)return;
+ if(!wingImage)makeWings();
+ const flip=cos(yaw)<0?-1:1;
+ // Fold into the atlas' [-90°,90°] azimuth range. The head points left at 0.
+ const angle=Math.asin(sin(yaw)), i=16+Math.round(angle*32/PI);
+ const {c,s,hinge,basket,rest}=poses[i], f=clamp(landed), scale=lengthPx/200;
+ const close=lengthPx>49, sprite=shell(i,f>.55?1:0,close);
+ const alpha=ctx.globalAlpha;
+ ctx.save();ctx.translate(x,y);ctx.scale(flip*scale,scale);ctx.rotate(pitch*c);
+ ctx.drawImage(sprite,-160,-194,320,320);
+ if(pollen>.01){
+  const r=13*sqrt(clamp(pollen));
+  ctx.drawImage(grain,lerp(basket[0],rest[0],f)-r,lerp(basket[1],rest[1],f)-r,2*r,2*r);
+ }
+ // Fore- and hind-wing move as a coupled pair. Tilt the sweep on takeoff,
+ // fold over the abdomen when feeding. No per-frame paths or gradients.
+ const phase=time*(24+2.1*sin(seed*47))+seed*12.8,move=1-f;
+ const stroke=sin(phase)*move,span=lerp(90-14*stroke,10,f),reach=lerp(102+14*cos(phase),121,f);
+ const dx=reach*c+span*s,dy=-(lerp(67+28*stroke,-10,f))*ct+(-reach*s+span*c)*st;
+ const length=Math.max(1,Math.hypot(dx,dy))/144;
+ const thick=(dx<0?-1:1)*(.78+.1*stroke);
+ ctx.translate(hinge[0],hinge[1]);ctx.rotate(Math.atan2(dy,dx));ctx.scale(length,thick);
+ if(f<.98){ctx.globalAlpha=alpha*.9*move;ctx.drawImage(sweep,-5,-99)}
+ ctx.globalAlpha=alpha*(.5+.34*f+.09*stroke);
+ ctx.drawImage(wingImage,-1,-26);ctx.restore();
+};
 root.drawHoneybee.load=loadAtlas;
 })(window);

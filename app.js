@@ -52,8 +52,8 @@ function setScene(mode){
  const orchard=mode==='orchard';
  $$('[data-model]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.model===mode));
  $('#description').innerHTML=orchard?
- '<p class="tag">Thị giác máy tính · Âm thanh</p><h3>Vườn sầu riêng và đàn ong</h3><p>Ong lấy mật hoa và giúp cây thụ phấn. Để theo dõi cả cây lẫn đàn ong, nhóm tôi dùng ảnh để nhận diện bệnh trên cây và âm thanh để tìm dấu hiệu bất thường trong tổ.</p><p>Micro dưới cửa tổ minh họa cách thu âm. Đường bay và tín hiệu âm thanh được mô phỏng.</p><div class="actions">'+detailButton('leaf','Phân tích ảnh cây')+detailButton('hive','Phân tích tiếng ong')+'</div><p class="credit">Kiểu thùng ong dú dựa theo '+ext('https://nongnghiepmoitruong.vn/nuoi-gan-3000-to-ong-du-thu-nhap-moi-nam-3-ty-dong-d779931.html','ảnh của Kim Sơ, Báo Nông nghiệp và Môi trường')+'.</p>':
- '<p class="tag">Stroke Risk Explainer · SHAP</p><h3>Giải thích điểm số từ khảo sát</h3><p>Vì sao hai người cùng tuổi có điểm mô hình khác nhau? Nhóm tôi dùng SHAP để chỉ ra đóng góp của từng yếu tố trong khảo sát về tiền sử đột quỵ.</p><p class="note">Mô hình nghiên cứu dữ liệu tự khai, không dự đoán đột quỵ trong tương lai. Hình não bộ chỉ dùng để minh họa.</p><div class="actions">'+detailButton('health','Kết quả nghiên cứu')+'<button class="secondary" data-vessels>Hai thể đột quỵ</button></div><p class="credit">Tham khảo y khoa từ '+ext('https://bvdklangson.com.vn/y-hoc-thuong-thuc/dot-quy-nao-nguyen-nhan-dau-hieu-nhan-biet-va-cach-phong-benh.html','Bệnh viện Đa khoa tỉnh Lạng Sơn')+'.</p>';
+ '<p class="tag">Thị giác máy tính · Âm thanh</p><h3>Vườn sầu riêng và đàn ong</h3><p>Ong lấy mật hoa và giúp cây thụ phấn. Để theo dõi cả cây lẫn đàn ong, nhóm tôi dùng ảnh để nhận diện bệnh trên cây và âm thanh để tìm dấu hiệu bất thường trong tổ.</p><p>Micro dưới cửa tổ minh họa cách thu âm. Đường bay và tín hiệu âm thanh được mô phỏng.</p><div class="actions">'+detailButton('leaf','Phân tích ảnh cây')+detailButton('hive','Phân tích tiếng ong')+'</div>':
+ '<p class="tag">Stroke Risk Explainer · SHAP</p><h3>Giải thích điểm số từ khảo sát</h3><p>Vì sao hai người cùng tuổi có điểm mô hình khác nhau? Nhóm tôi dùng SHAP để chỉ ra đóng góp của từng yếu tố trong khảo sát về tiền sử đột quỵ.</p><p class="note">Mô hình nghiên cứu dữ liệu tự khai, không dự đoán đột quỵ trong tương lai. Hình não bộ chỉ dùng để minh họa.</p><div class="actions">'+detailButton('health','Kết quả nghiên cứu')+'<button class="secondary" data-vessels>Hai thể đột quỵ</button></div>';
  sceneEl.setAttribute('aria-label',(orchard?'Mô hình vườn sầu riêng, tổ ong và camera.':'Mô hình bộ não minh họa nghiên cứu sức khỏe.')+' Kéo để xoay hoặc dùng phím trái, phải.');
  setDisplay('photo');
 }
@@ -140,7 +140,7 @@ function showDetail(id,fromURL=false){
  const p=projects.find(x=>x.id===id);if(!p)return;
  const hash='#du-an-'+p.id;
  if(!fromURL&&location.hash!==hash)history.pushState({project:id,previous:location.hash},'',hash);
- const sources=(p.repo?ext(gh+'/'+p.repo,'Mã nguồn','github')+ext(p.proof,'Xem bằng chứng','book'):'')+ext(notion+p.notion+'?pvs=23','Notion');
+ const sources=(p.repo?ext(gh+'/'+p.repo,'Mã nguồn','github')+ext(p.proof,'Xem bằng chứng','book')+(id==='health'?ext(gh+'/'+p.repo+'/blob/main/NGUON.md','Nguồn dữ liệu'):''):'')+ext(notion+p.notion+'?pvs=23','Notion');
  openDialog(`<div class="info project-info"><p class="overline">${categories[p.cat]} · ${p.domain}</p>
   <h2 id="panel-title">${p.name}</h2>
   <h3>${p.question}</h3><p>${p.approach}</p>
