@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 114" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<linearGradient id="A" x1=".15" x2=".85" y1="0" y2="1"><stop stop-color="#91fff2"/><stop offset=".5" stop-color="#19c8a8"/><stop offset="1" stop-color="#076664"/></linearGradient>
+<linearGradient id="B" x1=".9" x2="0" y1="0" y2=".85"><stop stop-color="#49e9ce" stop-opacity=".9"/><stop offset="1" stop-color="#063541" stop-opacity=".55"/></linearGradient>
+<linearGradient id="C" x1="0" x2=".3" y1="0" y2="1"><stop stop-color="#9effff"/><stop offset="1" stop-color="#1fbfae"/></linearGradient>
+<linearGradient id="D" x1="0" x2=".7" y1="1" y2="0"><stop stop-color="#45f1ce" stop-opacity=".9"/><stop offset="1" stop-color="#1c9391" stop-opacity=".05"/></linearGradient>
+<radialGradient id="aura"><stop stop-color="#13e3bf" stop-opacity=".32"/><stop offset="1" stop-color="#07eac4" stop-opacity="0"/></radialGradient>
+<filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.5"/></filter>
+</defs>
+<ellipse cx="82" cy="64" rx="82" ry="50" fill="url(#aura)"/>
+<path d="M10 76h15l22 11m-8 6h12l12 6m92-23h-15l-20 10m13 5h-10l-19 9" stroke="#3be6d2" opacity=".4" stroke-width=".75"/>
+<g fill="#75f6e9"><circle cx="10" cy="76" r="1.4"/><circle cx="38" cy="93" r="1.6"/><circle cx="155" cy="76" r="1.5"/><circle cx="134" cy="91" r="1.4"/><circle cx="129" cy="36" r="1.4"/><circle cx="30" cy="51" r="1.2"/><circle cx="44" cy="28" r="1"/><circle cx="118" cy="16" r="1"/></g><g stroke="#7bfbe9" stroke-width="1.45">
+ <path d="M82 10 117 29 82 49 47 29Z" fill="url(#A)"/>
+ <path d="M47 29v40l35 20V49Z" fill="url(#D)"/>
+ <path d="M117 29v40L82 89V49Z" fill="url(#B)"/>
+ <path d="M82 10v39m-35 20 35-20 35 20" stroke-dasharray="2,4" stroke-width=".8"/>
+ <path d="m82 29 18 10-18 10-18-10z" fill="#b5fff4" fill-opacity=".7"/>
+ <path d="M64 39v20l18 10V49Z" fill="url(#A)"/><path d="M100 39v20L82 69V49Z" fill="#22b2a3" fill-opacity=".73"/></g>
+ <path d="M43 46C12 63 9 93 79 80s81-47 43-42" stroke="#5dfad4" stroke-width="1.8"/>
+ <path d="M51 84 82 101l30-15M61 83l21 11 21-11" stroke="#47fee1" stroke-opacity=".62"/>
+ <circle cx="125" cy="65" r="8" fill="#53fdd9" filter="url(#glow)"/><circle cx="125" cy="65" r="3.6" fill="#c5ffef"/></svg>

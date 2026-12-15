@@ -1,0 +1,20 @@
+/* Keep wet leaf tips registered to the source image. */
+html[data-fx] .hero .environment .sky{animation:none;transform:none}
+.orchard-weather{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;isolation:isolate;contain:strict}
+.orchard-weather canvas{position:absolute;inset:auto;pointer-events:none}
+.orchard-weather .mist{position:absolute;overflow:hidden;width:100%;left:0;pointer-events:none}
+.orchard-weather .mist canvas{width:200%;height:100%;left:0;top:0;animation:orchard-wind 144s linear infinite;will-change:transform}
+.orchard-weather .high{height:45%;top:5%;opacity:.68;mask-image:linear-gradient(to right,transparent 9%,#000 24%,#000 30%,#0002 43%,#0001 57%,#000 72%,#000 84%,transparent 97%)}
+.orchard-weather .low{height:23%;top:53%;opacity:.58;mask-image:linear-gradient(to right,transparent 8%,#000 23%,#000 32%,#0004 46%,#0004 54%,#000 69%,#000 80%,transparent 96%)}
+.orchard-weather .low canvas{animation-duration:103s;animation-delay:-39s}
+.orchard-weather .dew{top:0}
+[data-fx="1"] .orchard-weather{display:none}
+[data-fx="2"] .orchard-weather .high{display:none}
+.orchard-weather.paused .mist canvas{animation-play-state:paused}
+@keyframes orchard-wind{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+@media(max-width:740px){
+.orchard-weather .high{opacity:.42;height:32%;top:4%}
+.orchard-weather .low{opacity:.52}
+.orchard-weather .mist canvas{animation-duration:118s;width:310%}
+.orchard-weather .low canvas{animation-duration:88s}
+}
