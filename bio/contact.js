@@ -21,7 +21,9 @@ function changeLanguage(english) {
   lang.lang = english ? 'vi' : 'en';
   lang.querySelector('span').textContent = english ? 'VI' : 'EN';
   lang.setAttribute('aria-label', english ? 'Chuyển sang tiếng Việt' : 'Switch to English');
-  get('#home').href = english ? '../?lang=en' : '../?lang=vi';
+  for (const link of document.querySelectorAll('.brand, #home')) {
+    link.href = english ? '../?lang=en' : '../?lang=vi';
+  }
   get('.code').alt = english ? 'QR code for Đặng Gia Khánh' : 'Mã QR của Đặng Gia Khánh';
 }
 const requested = new URL(location.href).searchParams.get('lang');
@@ -112,27 +114,3 @@ if (navigator.share) {
   });
 }
 document.body.classList.add('enhanced');
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-if (!motion.matches) {
-  const lights = get('.lights');
-  for (let i = 0; i < 24; i++) {
-    const spot = document.createElement('i');
-    spot.style.cssText = '--top:' + (12 + (i * 19.7) % 85) + '%;--left:' +
-      ((i * 43.4 + 3) % 98) + '%;--size:' + (1.5 + i % 3) + 'px;--offset:-' + (i * .73) + 's';
-    lights.append(spot);
-  }
-  const bee = get('.bee');
-  let flight;
-  bee.addEventListener('click', () => {
-    if (motion.matches || !bee.animate || flight?.playState === 'running') return;
-    flight = bee.animate([
-      {transform:'translate(0,0)'},
-      {transform:'translate(4vw,3vh) scaleX(-1)'},
-      {transform:'translate(21vw,6vh) scaleX(-1) rotate(-13deg)'},
-      {transform:'translate(32vw,-2vh) scaleX(-1)'},
-      {transform:'translate(33vw,-4vh)'},
-      {transform:'translate(15vw,-2vh) rotate(-15deg)'},
-      {transform:'translate(0,0)'}
-    ], {duration:3200,easing:'ease-in-out'});
-  });
-}
