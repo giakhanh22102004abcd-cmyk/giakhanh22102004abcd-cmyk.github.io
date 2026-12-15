@@ -74,7 +74,7 @@ nav a[aria-current]:after{opacity:1;width:24px}
 .orbit-tools button:hover,.dismiss:hover,.copy:hover,.mobile-nav:hover,.secondary:hover{color:var(--mint);border-color:var(--mint)}
 .mobile-nav{display:none}
 .demo-details{padding:48px 48px 48px 24px}
-.demo-details>p,.bio>p:not(.overline),.info>p:not(.overline),.outro>p:not(.overline),.detail p{color:var(--sub);margin-top:18px}
+.demo-details>p,.bio>p:not(.overline),.info>p:not(.overline),.detail p{color:var(--sub);margin-top:18px}
 .demo-details .tag{font-size:.81rem;letter-spacing:.075em;text-transform:uppercase;margin:0 0 16px;color:#c8dbe0}
 .note{font-size:.9rem;line-height:1.65;color:var(--sub);margin:17px 0}
 .demo-details .note{padding-left:14px;border-left:2px solid #658c95}
@@ -101,8 +101,6 @@ blockquote{margin:25px 0 28px;font:700 clamp(1.15rem,1.46vw,1.3rem)/1.6 var(--he
 .traits p{margin-top:8px;color:var(--sub);font-size:.95rem}
 .links{gap:23px;margin-top:32px;flex-wrap:wrap}
 .links a{color:var(--text);gap:9px;font-size:.94rem}
-.outro{margin-top:106px;text-align:center;padding:100px 6%;background:radial-gradient(ellipse at 50% 105%,#124441bb,transparent 67%)}
-.outro button{margin-top:30px}
 body:has(dialog[open]){overflow:hidden}
 dialog{position:fixed;max-height:min(90dvh,850px);width:min(92vw,630px);padding:0;background:linear-gradient(155deg,#102b35,#091825 60%);color:var(--text);border:1px solid #38606a;box-shadow:0 25px 85px #0008;border-radius:24px;overscroll-behavior:contain}
 dialog::backdrop{background:#020911c9;backdrop-filter:blur(8px)}
@@ -150,7 +148,7 @@ nav{gap:20px;left:51%}nav a{font-size:.91rem}.fx span{display:none}.fx svg{displ
 .seg button{padding:9px 15px;font-size:.9rem}.filters{gap:7px;margin-top:22px}.filters button{font-size:.875rem;padding:8px 13px}
 
 .about{grid-template-columns:1fr;gap:33px}.portraits{min-height:0;aspect-ratio:1/1.14;max-height:550px;width:100%}.traits{gap:21px}.traits strong{font-size:.95rem}.traits p{font-size:.92rem}
-.links{gap:19px}.outro{margin-top:42px;padding:70px 6%}
+.links{gap:19px}
 #inner{padding:33px 23px}.dismiss{right:13px;top:14px}.email-box a{font-size:.94rem}
 }
 @media (max-width:540px){

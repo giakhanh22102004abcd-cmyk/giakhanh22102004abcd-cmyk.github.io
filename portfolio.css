@@ -50,8 +50,6 @@
 #foragers,#fieldFlight{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .insight{margin:24px 0 30px;border-left:2px solid #5bb9b3;padding-left:18px;line-height:1.65}
 .insight strong{color:var(--mint)}
-.outro>p:not(.overline){text-wrap:balance;max-width:620px;margin-inline:auto}
-.outro h2{max-width:800px;margin-inline:auto}
 .viewport{display:grid;place-items:center;padding:12px 0 66px;min-width:0;min-height:485px}
 .showcase{width:100%;aspect-ratio:3/2;position:relative;pointer-events:none}
 .showcase img{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0}

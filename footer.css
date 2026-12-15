@@ -93,7 +93,6 @@
  .seal:after{width:66px}
  .seal span{letter-spacing:.05em}
 }
-.colophon.in-view~.quick-contact:not(:focus){visibility:hidden}
 .footnote{border-bottom:1px solid var(--line)}
 @media(max-width:640px){.directory{padding-bottom:22px}.footer-tools{padding-bottom:20px}}
 @media(max-width:505px){.footer-tools{justify-content:flex-start}}

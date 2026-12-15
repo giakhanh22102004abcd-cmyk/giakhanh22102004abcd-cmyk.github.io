@@ -24,7 +24,7 @@ function setFX(){
 fx.onclick=()=>{selectedFx=tier===1?'on':'off';try{localStorage.setItem('gk-effects',selectedFx)}catch{}setFX()};
 prefer.addEventListener?.('change',()=>{selectedFx=null;setFX()});
 setFX();
-const colophon=$('#chan-trang');
+const contactChoices=$('#lien-he .reach'),quickContact=$('.quick-contact');
 const menuItems=$$('.nav-item');
 const submenuFor=button=>document.getElementById(button.getAttribute('aria-controls'));
 for(const item of $$('.directory [data-detail]'))$('#nav-projects').append(item.cloneNode(true));
@@ -83,8 +83,8 @@ const navigation=$$('#nav a[href^="#"]').map(a=>[a,$(a.hash)]);
 let navId='';
 function scrollState(){
  header.classList.toggle('scrolled',scrollY>20);
- const footerTop=colophon.getBoundingClientRect().top;
- colophon.classList.toggle('in-view',footerTop<innerHeight-60);
+ const showChoices=contactChoices.getBoundingClientRect().top<innerHeight-60;
+ quickContact.hidden=showChoices && document.activeElement!==quickContact;
  const active=navigation.filter(([a,section])=>section.getBoundingClientRect().top<innerHeight*.33).at(-1)||navigation[0];
  if(active[0].hash!==navId){navId=active[0].hash;for(const [a] of navigation)if(a===active[0])a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}
 }

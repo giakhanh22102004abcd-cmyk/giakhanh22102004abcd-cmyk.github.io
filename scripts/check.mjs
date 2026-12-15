@@ -92,6 +92,14 @@ const mailbox = html.match(/id="profile-email" href="mailto:([^"]+)">([^<]+)/);
 assert.ok(mailbox && mailbox[1]===mailbox[2]);
 const phone = html.match(/id="profile-phone" href="tel:([^"]+)">([^<]+)/);
 assert.ok(phone && phone[1]==='+84'+phone[2].replace(/\s/g,'').slice(1));
+const contactArea=html.split('<section id="lien-he"')[1].split('</section>')[0];
+for(const [scheme,direct] of [['mailto:',mailbox],['tel:',phone]]){
+  assert.ok(contactArea.includes('href="'+scheme+direct[1]+'"'));
+  assert.ok(contactArea.includes('</svg>'+direct[2]+'</a>'));
+}
+for(const type of ['consult','interview']){
+  assert.equal(contactArea.split('data-contact="'+type+'"').length,2);
+}
 assert.ok(app.includes('#profile-email') && contact.includes('#profile-phone'));
 assert.ok(contact.includes("'mailto:'+email"));
 assert.ok(!/mailto:[^" ]+@/.test(app+contact));
