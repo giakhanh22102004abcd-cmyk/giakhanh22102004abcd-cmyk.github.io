@@ -103,6 +103,3 @@
 @media(max-width:320px){.cal-head strong{font-size:.84rem}.cal-foot{font-size:.76rem}}
 .direct .direct-phone {margin:6px 0 9px}
 .inquiry .direct-phone span {width:auto}
-.footer-contacts {display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
-.footer-contacts a {display:inline-flex;align-items:center;min-height:36px}
-@media(max-width:540px){.footer-contacts {gap:0 20px}.footer-contacts a{min-height:40px}}

@@ -16,23 +16,75 @@ try{selectedFx=localStorage.getItem('gk-effects')}catch{}
 function setFX(){
  tier=selectedFx==='off'?1:selectedFx==='on'?Math.max(2,autoTier):prefer.matches?1:autoTier;
  document.documentElement.dataset.fx=tier;
- const label=tier===1?'Bật hiệu ứng':'Tắt hiệu ứng';
+ const label=tier===1?tr('Bật hiệu ứng','Enable effects'):tr('Tắt hiệu ứng','Disable effects');
  fx.querySelector('span').textContent=label;fx.setAttribute('aria-label',label);fx.title=label;fx.setAttribute('aria-pressed',tier>1);
 
  scene?.setMotion(tier===3);
 }
 fx.onclick=()=>{selectedFx=tier===1?'on':'off';try{localStorage.setItem('gk-effects',selectedFx)}catch{}setFX()};
 prefer.addEventListener?.('change',()=>{selectedFx=null;setFX()});
-addEventListener('resize',()=>{if(innerWidth>740)menuOpen(false)},{passive:true});
 setFX();
-function menuOpen(open){header.classList.toggle('expanded',open);menu.setAttribute('aria-expanded',open);menu.setAttribute('aria-label',open?'Đóng trình đơn':'Mở trình đơn');menu.innerHTML=icon(open?'close':'menu')}
-menu.onclick=event=>{event.stopPropagation();menuOpen(!header.classList.contains('expanded'))};
-document.addEventListener('click',e=>{if(header.classList.contains('expanded')&&!menu.contains(e.target))menuOpen(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&header.classList.contains('expanded')){menuOpen(false);menu.focus()}});
-const navigation=$$('nav a').map(a=>[a,$(a.hash)]);
+const colophon=$('#chan-trang');
+const menuItems=$$('.nav-item');
+const submenuFor=button=>document.getElementById(button.getAttribute('aria-controls'));
+for(const item of $$('.directory [data-detail]'))$('#nav-projects').append(item.cloneNode(true));
+for(const item of $$('.profile-links a:not([href*="KIEM-CHUNG.md"])'))$('#nav-profile').append(item.cloneNode(true));
+function reveal(button){
+ for(const item of menuItems){
+  const control=item.querySelector('.disclose'),active=control===button;
+  control.setAttribute('aria-expanded',active);
+  submenuFor(control).hidden=!active;
+ }
+}
+function menuOpen(open){
+ reveal();
+ header.classList.toggle('expanded',open);
+ menu.setAttribute('aria-expanded',open);
+ menu.setAttribute('aria-label',open?tr('Đóng trình đơn','Close menu'):tr('Mở trình đơn','Open menu'));
+ menu.innerHTML=icon(open?'close':'menu');
+}
+matchMedia('(max-width:740px)').addEventListener('change',()=>menuOpen(false));
+menu.onclick=()=>menuOpen(!header.classList.contains('expanded'));
+for(const item of menuItems){
+ const control=item.querySelector('.disclose');
+ control.hidden=false;
+ control.onclick=()=>reveal(submenuFor(control).hidden?control:null);
+ item.addEventListener('keydown',e=>{
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+  e.preventDefault();
+  reveal(control);
+  const options=[...submenuFor(control).children];
+  const i=options.indexOf(e.target),down=e.key==='ArrowDown';
+  options[i<0?(down?0:options.length-1):(i+(down?1:-1)+options.length)%options.length].focus();
+ });
+}
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return;
+ const open=$('.disclose[aria-expanded="true"]');
+ if(open){reveal();open.focus()}
+ else if(header.classList.contains('expanded')){menuOpen(false);menu.focus()}
+});
+document.addEventListener('click',e=>{
+ if(menu.contains(e.target)||e.target.closest('.disclose'))return;
+ if(!nav.contains(e.target)||e.target.closest('a,button')){
+  if(e.target.closest('#nav-projects'))(header.classList.contains('expanded')?menu:$('#nav-projects').previousElementSibling).focus();
+  if(header.classList.contains('expanded'))menuOpen(false);
+  else reveal();
+ }
+});
+document.addEventListener('focusin',e=>{
+ if(!header.contains(e.target)&&header.classList.contains('expanded'))menuOpen(false);
+ const open=$('.disclose[aria-expanded="true"]');
+ if(open&&!open.parentElement.contains(e.target))reveal();
+});
+// Contact forms use the same account URLs as the footer.
+const socialURL=key=>document.querySelector('.profile-icons use[href="#'+key+'"]').closest('a').href;
+const navigation=$$('#nav a[href^="#"]').map(a=>[a,$(a.hash)]);
 let navId='';
 function scrollState(){
  header.classList.toggle('scrolled',scrollY>20);
+ const footerTop=colophon.getBoundingClientRect().top;
+ colophon.classList.toggle('in-view',footerTop<innerHeight-60);
  const active=navigation.filter(([a,section])=>section.getBoundingClientRect().top<innerHeight*.33).at(-1)||navigation[0];
  if(active[0].hash!==navId){navId=active[0].hash;for(const [a] of navigation)if(a===active[0])a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}
 }
@@ -53,9 +105,9 @@ function setScene(mode){
  stage.dataset.kind=mode;
  $$('[data-model]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.model===mode));
  $('#description').innerHTML=orchard?
- '<p class="tag">Thị giác máy tính · Âm thanh</p><h3>Vườn sầu riêng và đàn ong</h3><p>Ong lấy mật từ hoa sầu riêng và giúp cây thụ phấn. Trong vườn, camera ghi lại dấu hiệu bệnh trên cây. Micro ở cửa tổ thu tiếng ong để người nuôi chọn tổ cần kiểm tra trước.</p><p class="note">Đây là mô phỏng cách đặt thiết bị. Hai mô hình ảnh và âm thanh được đánh giá riêng.</p><div class="actions">'+detailButton('leaf','Phân tích ảnh cây')+detailButton('hive','Phân tích tiếng ong')+'</div>':
- '<p class="tag">Stroke Risk Explainer · SHAP</p><h3>Giải thích điểm số từ khảo sát</h3><p>Vì sao hai người cùng tuổi có điểm mô hình khác nhau? Nhóm tôi dùng SHAP để chỉ ra đóng góp của từng yếu tố trong khảo sát về tiền sử đột quỵ.</p><p class="note">Hình não bộ chỉ để minh họa. Mô hình nghiên cứu dữ liệu tự khai, không dự báo đột quỵ trong tương lai và không thay thế chẩn đoán của bác sĩ.</p><div class="actions">'+detailButton('health','Kết quả nghiên cứu')+'<button class="secondary" data-vessels>Hai thể đột quỵ</button></div>';
- sceneEl.setAttribute('aria-label',(orchard?'Mô hình vườn sầu riêng, tổ ong và camera.':'Mô hình bộ não minh họa nghiên cứu sức khỏe.')+' Kéo hoặc dùng phím trái, phải để xoay. Dùng phím cộng, trừ để đổi độ phóng đại. Nhấn Home để đặt lại.');
+ (isEnglish?'<p class="tag">Computer vision · Audio</p><h3>Durian trees and honeybees</h3><p>Bees pollinate durian flowers as they gather nectar. A camera records signs of disease in the trees, while a microphone at the hive entrance helps beekeepers decide which hives to inspect first.</p><p class="note">This scene shows where the devices go. We evaluated the image and audio models separately.</p><div class="actions">':'<p class="tag">Thị giác máy tính · Âm thanh</p><h3>Vườn sầu riêng và đàn ong</h3><p>Ong lấy mật từ hoa sầu riêng và giúp cây thụ phấn. Trong vườn, camera ghi lại dấu hiệu bệnh trên cây. Micro ở cửa tổ thu tiếng ong để người nuôi chọn tổ cần kiểm tra trước.</p><p class="note">Đây là mô phỏng cách đặt thiết bị. Hai mô hình ảnh và âm thanh được đánh giá riêng.</p><div class="actions">')+detailButton('leaf',tr('Phân tích ảnh cây','Plant images'))+detailButton('hive',tr('Phân tích tiếng ong','Bee sounds'))+'</div>':
+ (isEnglish?'<p class="tag">Stroke Risk Explainer · SHAP</p><h3>Understanding survey scores</h3><p>Why might two people of the same age receive different model scores? Our team used SHAP to show how each survey response contributed to a score for self-reported stroke history.</p><p class="note">The brain model is illustrative. The study uses self-reported data. It cannot predict future strokes or replace a medical diagnosis.</p><div class="actions">':'<p class="tag">Stroke Risk Explainer · SHAP</p><h3>Giải thích điểm số từ khảo sát</h3><p>Vì sao hai người cùng tuổi có điểm mô hình khác nhau? Nhóm tôi dùng SHAP để chỉ ra đóng góp của từng yếu tố trong khảo sát về tiền sử đột quỵ.</p><p class="note">Hình não bộ chỉ để minh họa. Mô hình nghiên cứu dữ liệu tự khai, không dự báo đột quỵ trong tương lai và không thay thế chẩn đoán của bác sĩ.</p><div class="actions">')+detailButton('health',tr('Kết quả nghiên cứu','Study results'))+'<button class="secondary" data-vessels>'+tr('Hai thể đột quỵ','Types of stroke')+'</button></div>';
+ sceneEl.setAttribute('aria-label',(orchard?tr('Mô hình vườn sầu riêng, tổ ong và camera.','Durian orchard with a hive and camera.'):tr('Mô hình bộ não minh họa nghiên cứu sức khỏe.','Brain model illustrating the health study.'))+tr(' Kéo hoặc dùng phím trái, phải để xoay. Dùng phím cộng, trừ để đổi độ phóng đại. Nhấn Home để đặt lại.',' Drag or use the left and right arrows to rotate. Zoom with plus and minus. Press Home to reset.'));
  setDisplay('photo');
 }
 const scripts=new Map();
@@ -78,7 +130,7 @@ async function setDisplay(mode){
  const status=$('#scene-status');
  status.textContent='';
  if(mode==='orbit'){
-  status.textContent='Đang tải mô hình…';
+  status.textContent=tr('Đang tải mô hình…','Loading model…');
   try{
    const needMaterials=kind==='orchard';
    await loadRenderer(needMaterials?'models.js':'brain3d.js');
@@ -86,7 +138,7 @@ async function setDisplay(mode){
      await window.loadOrchardMaterials?.();
    }
   }
-  catch{if(version===sceneVersion)status.textContent='Chưa tải được mô hình. Chọn Xoay 3D để thử lại.';return}
+  catch{if(version===sceneVersion)status.textContent=tr('Chưa tải được mô hình. Chọn Xoay 3D để thử lại.','Could not load the model. Select Rotate 3D to try again.');return}
   if(version!==sceneVersion)return;
   status.textContent='';
  }
@@ -129,7 +181,7 @@ sceneEl.onkeydown=e=>{
 const stage=$('.viewport'),zoomDialog=$('#scene-zoom'),zoomToggle=$('.scene-toggle');
 const stageSpace=document.createElement('div');
 function zoomState(open){
- const label=open?'Thu nhỏ mô hình':'Mở rộng mô hình';
+ const label=open?tr('Thu nhỏ mô hình','Exit full screen'):tr('Mở rộng mô hình','Expand model');
  zoomToggle.title=label;
  zoomToggle.setAttribute('aria-label',label);
  zoomToggle.setAttribute('aria-expanded',String(open));
@@ -141,7 +193,7 @@ zoomToggle.onclick=()=>{
  stageSpace.style.height=stage.getBoundingClientRect().height+'px';
  stage.before(stageSpace);
  zoomDialog.append(stage);
- $('#scene-title').textContent=kind==='orchard'?'Vườn sầu riêng và đàn ong':'Mô hình não bộ';
+ $('#scene-title').textContent=kind==='orchard'?tr('Vườn sầu riêng và đàn ong','Durian trees and honeybees'):tr('Mô hình não bộ','Brain model');
  zoomDialog.showModal();
  zoomState(true);
 };
@@ -154,15 +206,30 @@ zoomDialog.addEventListener('close',()=>{
  stageSpace.replaceWith(stage);
  zoomState(false);
 });
-setScene('orchard');
+// Restore the selected controls only for the page reached by a language switch.
+const restored=(()=>{
+ try{
+  const saved=JSON.parse(sessionStorage.getItem('gk-switch'));
+  sessionStorage.removeItem('gk-switch');
+  return saved?.url===location.href ? saved : {};
+ }catch{return {}}
+})();
+setScene(restored.kind==='health'?'health':'orchard');
 // A link from GitHub or Notion to the model opens the interactive scene.
 // Load the renderer only when a visitor reaches the model.
 function openModel(){
  if(location.hash==='#mo-hinh'&&stage.dataset.displayMode!=='orbit')setDisplay('orbit');
 }
 addEventListener('hashchange',openModel);
-openModel();
-let view='business',cat=0,expanded=false;
+if(restored.display==='orbit')setDisplay('orbit');
+else if(restored.display!=='photo')openModel();
+let view=restored.view==='tech'?'tech':'business';
+let cat=Number.isInteger(restored.cat)&&categories[restored.cat]?restored.cat:0;
+let expanded=restored.expanded===true;
+addEventListener('gk-switch',event=>{
+ const state={url:event.detail,kind,display:stage.dataset.displayMode,view,cat,expanded,team:!$('#team').hidden};
+ try{sessionStorage.setItem('gk-switch',JSON.stringify(state))}catch{}
+});
 const filterBar=$('.filters'),expand=$('#expand');
 filterBar.innerHTML=categories.map((v,i)=>'<button data-cat="'+i+'">'+v+'</button>').join('');
 // The decorative thumbnails share a single image request. Their positions are
@@ -175,12 +242,12 @@ function thumbnail(id){
 }
 function catalog(){
  const tech=view==='tech',subset=projects.filter(p=>!cat||cat===p.cat);
- $('#catalog-title').textContent=tech?'Mã nguồn và công nghệ':'9 dự án và bài thực hành AI';
+ $('#catalog-title').innerHTML=tech?tr('Mã nguồn và <em>công nghệ</em>','Code and <em>technology</em>'):tr('<em>9 dự án</em> và bài thực hành AI','<em>9 AI projects</em> and experiments');
  $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
  $$('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.cat)===cat));
  $('#cases').innerHTML=subset.slice(0,expanded?9:4).map(p=>'<button class="case-row" aria-haspopup="dialog" data-detail="'+p.id+'">'+thumbnail(p.id)+'<small>'+categories[p.cat]+'</small><strong>'+p.name+'</strong><span class="meta">'+(tech?p.stack:p.summary)+'</span><span class="case-action">'+icon('plus')+'</span></button>').join('');
- $('#count').textContent=cat?subset.length+' dự án':expanded?'Tất cả 9 dự án':'4 dự án tiêu biểu';
- expand.setAttribute('aria-expanded',String(expanded));expand.hidden=subset.length<=4;expand.textContent=expanded?'Thu gọn':'Xem cả '+subset.length+' dự án';
+ $('#count').textContent=cat?subset.length+tr(' dự án',subset.length===1?' project':' projects'):expanded?tr('Tất cả 9 dự án','All 9 projects'):tr('4 dự án tiêu biểu','4 featured projects');
+ expand.setAttribute('aria-expanded',String(expanded));expand.hidden=subset.length<=4;expand.textContent=expanded?tr('Thu gọn','Show fewer'):tr('Xem cả ','Show all ')+subset.length+tr(' dự án',subset.length===1?' project':' projects');
 }
 function switchView(value){view=value;cat=0;expanded=value==='tech';catalog()}
 $$('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;catalog()});
@@ -192,6 +259,11 @@ function goToSection(id){
  if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
  el.setAttribute('tabindex','-1');el.focus({preventScroll:true});el.scrollIntoView();
 }
+$$('[data-jump-model]').forEach(b=>b.onclick=()=>{
+ if(b.dataset.jumpModel!==kind)setScene(b.dataset.jumpModel);
+ goToSection('mo-hinh');
+ openModel();
+});
 $$('[data-door]').forEach(b=>b.onclick=()=>{
  const d=b.dataset.door;
  if(d==='visual'){if(kind!=='orchard')setScene('orchard');goToSection('mo-hinh');openModel()}
@@ -203,6 +275,7 @@ $$('[data-skills]').forEach(b=>b.onclick=()=>{
   document.getElementById(option.dataset.skills).hidden=option!==b;
  }
 });
+if(restored.team) $('[data-skills="team"]').click();
 const panel=$('#panel'),inner=$('#inner');
 function openDialog(html){
  inner.innerHTML=html;if(!panel.open)panel.showModal();
@@ -212,14 +285,14 @@ function showDetail(id,fromURL=false){
  const p=projects.find(x=>x.id===id);if(!p)return;
  const hash='#du-an-'+p.id;
  if(!fromURL&&location.hash!==hash)history.pushState({project:id,previous:location.hash},'',hash);
- const sources=(p.repo?ext(gh+'/'+p.repo,'Mã nguồn','github')+ext(p.proof,'Kiểm chứng kết quả','book')+(id==='health'?ext(gh+'/'+p.repo+'/blob/main/NGUON.md','Nguồn dữ liệu'):''):'')+ext(notion+p.notion+'?pvs=23','Nhật ký Notion');
+ const sources=(p.repo?ext(gh+'/'+p.repo,tr('Mã nguồn','Source code'),'github')+ext(p.proof,tr('Kiểm chứng kết quả','Check results'),'book')+(id==='health'?ext(gh+'/'+p.repo+'/blob/main/NGUON.md',tr('Nguồn dữ liệu','Data sources')):''):'')+ext(notion+p.notion+'?pvs=23',tr('Nhật ký Notion','Project notes'));
  openDialog(`<div class="info project-info"><div class="project-title">${thumbnail(p.id)}<div><p class="overline">${categories[p.cat]} · ${p.domain}</p>
   <h2 id="panel-title">${p.name}</h2></div></div>
   <h3>${p.question}</h3><p>${p.approach}</p>
-  <div class="detail"><strong>Kết quả và phạm vi</strong><p class="result">${p.result}</p><p class="scope">${p.limit}</p></div>
+  <div class="detail"><strong>${tr('Kết quả và phạm vi','Results and scope')}</strong><p class="result">${p.result}</p><p class="scope">${p.limit}</p></div>
   <p class="stack">${p.stack}</p>
   <div class="links">${sources}</div>
-  <div class="actions"><button class="btn small-btn" data-contact="${p.id}">${icon('chat')}Trao đổi dự án</button><button class="secondary" data-share>${icon('copy')}Sao chép liên kết</button></div>
+  <div class="actions"><button class="btn small-btn" data-contact="${p.id}">${icon('chat')}${tr('Trao đổi dự án','Discuss a project')}</button><button class="secondary" data-share>${icon('copy')}${tr('Sao chép liên kết','Copy link')}</button></div>
   <span role="status" class="share-status"></span></div>`);
 }
 function routeProject(){
@@ -238,8 +311,8 @@ panel.addEventListener('close',()=>{
 });
 document.addEventListener('click',async e=>{
  if(!e.target.closest('[data-share]'))return;
- const display=$('.share-status'),url='https://giakhanh22102004abcd-cmyk.github.io/'+location.hash;
- try{await navigator.clipboard.writeText(url);display.textContent='Đã sao chép liên kết.'}
+ const display=$('.share-status'),url='https://giakhanh22102004abcd-cmyk.github.io/'+(isEnglish?'?lang=en':'')+location.hash;
+ try{await navigator.clipboard.writeText(url);display.textContent=tr('Đã sao chép liên kết.','Link copied.')}
  catch{display.textContent=url}
 });
 routeProject();

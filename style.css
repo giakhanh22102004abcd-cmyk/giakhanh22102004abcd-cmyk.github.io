@@ -1,8 +1,9 @@
 @font-face{font-family:Inter;src:url(assets/Inter_400Regular.woff);font-display:swap}
 @font-face{font-family:Inter;font-weight:600 900;src:url(assets/Inter_700Bold.woff);font-display:swap}
-@font-face{font-family:Manrope;src:url(assets/Manrope_400Regular.woff);font-display:swap}
-@font-face{font-family:Manrope;font-weight:600 900;src:url(assets/Manrope_700Bold.woff);font-display:swap}
-:root{color-scheme:dark;--bg:#06111b;--mint:#68f5cf;--text:#f4f9fd;--sub:#b3c6d4;--muted:#95aebb;--line:#28414c;--head:Manrope,Inter,Arial,sans-serif;--bar:84px;--max:1140px;scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 20px);background:var(--bg);color:var(--text);font:100%/1.6 Inter,Arial,sans-serif}
+@font-face{font-family:Fraunces;font-style:normal;font-weight:400;src:url(assets/Fraunces-VI-Regular.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Fraunces;font-style:normal;font-weight:700;src:url(assets/Fraunces-VI-Bold.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Fraunces;font-style:italic;font-weight:700;src:url(assets/Fraunces-VI-BoldItalic.woff2) format('woff2');font-display:swap}
+:root{color-scheme:dark;--bg:#06111b;--mint:#68f5cf;--text:#f4f9fd;--sub:#b3c6d4;--muted:#95aebb;--line:#28414c;--head:Fraunces,Georgia,serif;--body:Inter,Arial,sans-serif;--bar:84px;--max:1140px;scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 20px);background:var(--bg);color:var(--text);font:100%/1.6 var(--body)}
 *{box-sizing:border-box}
 ::selection{background:var(--mint);color:#08232c}
 .hero .statement > h1,
@@ -19,20 +20,21 @@ img{display:block;max-width:100%}
 .skip{position:fixed;top:-6rem;left:2rem;z-index:50;background:var(--bg);padding:1rem}
 .skip:focus{top:2rem}
 h1,h2,h3,.brand{font-family:var(--head);font-weight:700;text-wrap:balance}
-h2{font-size:clamp(2rem,3.45vw,3.1rem);line-height:1.22;letter-spacing:-.046em}
-h3{font-size:clamp(1.6rem,2.45vw,2.15rem);line-height:1.25;letter-spacing:-.035em}
+h2{font-size:clamp(1.95rem,3.2vw,2.9rem);line-height:1.22;letter-spacing:-.027em}
+:is(h1,h2) em{font-style:italic;color:var(--mint)}
+h3{font-size:clamp(1.6rem,2.45vw,2.15rem);line-height:1.25;letter-spacing:-.022em}
 .wrap{width:min(var(--max),88%);margin:auto}
 header{position:fixed;z-index:20;inset:0 0 auto;height:var(--bar);background:linear-gradient(#02101e85,transparent);transition:background .35s,border .35s;border-bottom:1px solid transparent}
 header.scrolled,header.expanded{background:#06121df2;backdrop-filter:blur(22px);border-color:#b8e6ef17}
-.bar,.tools,.brand,nav,.fx,.btn,.links,.links a,.seg,.seg button,.filters,.lab-head,.catalog-head,footer,.secondary,.orbit,.orbit-tools,.case-action,.contact-line,.email-box,.soc{display:flex;align-items:center}
+.bar,.tools,.brand,nav,.fx,.btn,.links,.links a,.seg,.seg button,.filters,.lab-head,.catalog-head,.secondary,.orbit,.orbit-tools,.case-action,.contact-line,.email-box,.soc{display:flex;align-items:center}
 .bar{width:min(90%,1392px);margin:auto;height:100%;justify-content:space-between;gap:1rem}
 .brand{gap:12px;font-size:1.19rem;letter-spacing:-.025em;line-height:1.2;white-space:nowrap}
 .brand img{height:45px;width:45px;filter:drop-shadow(0 0 13px #59ffcd33)}
-.brand small{font:700 .70rem/1.3 Inter,Arial,sans-serif;display:block;letter-spacing:.21em;color:#a7c7ce;margin-top:6px}
+.brand small{font:700 .70rem/1.3 var(--body);display:block;letter-spacing:.21em;color:#a7c7ce;margin-top:6px}
 nav{gap:clamp(28px,3.5vw,58px);position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
-nav a{position:relative;color:#d7e2eb;font-size:.96rem;padding:9px 0}
+nav a{position:relative;color:#d7e2eb;font:400 1.065rem/1.45 var(--head);letter-spacing:-.012em;padding:9px 0}
 nav a:after{content:"";background:var(--mint);position:absolute;bottom:0;left:50%;width:0;transform:translateX(-50%);opacity:0;height:2px;box-shadow:0 0 12px #52ffcc66;transition:all .24s}
-nav a[aria-current],nav a:hover,.links a:hover,footer a:hover,.soc a:hover{color:var(--mint)}
+nav a[aria-current],nav a:hover,.links a:hover,.soc a:hover{color:var(--mint)}
 nav a[aria-current]:after{opacity:1;width:24px}
 .tools{gap:1.2rem}
 .fx{gap:10px;color:#d4e4eb;font-size:.875rem;min-height:42px}
@@ -55,7 +57,7 @@ nav a[aria-current]:after{opacity:1;width:24px}
 .primary svg{width:22px;height:22px}
 
 .lab,.catalog,.about{margin-top:clamp(92px,9vw,155px)}
-.overline{font:700 .8rem/1.5 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9ebac8;margin-bottom:12px}
+.overline{font:700 .8rem/1.5 var(--body);letter-spacing:.16em;text-transform:uppercase;color:#9ebac8;margin-bottom:12px}
 .lab-head,.catalog-head{justify-content:space-between;gap:24px;align-items:end;flex-wrap:wrap}
 .seg{padding:5px;border-radius:44px;background:#0c1c2b;border:1px solid var(--line);gap:4px;width:fit-content}
 .seg button,.filters button{border-radius:42px;padding:9px 17px;color:var(--sub);font-size:.93rem;white-space:nowrap;line-height:1.5;gap:8px}
@@ -84,7 +86,7 @@ nav a[aria-current]:after{opacity:1;width:24px}
 .filters button[aria-pressed=true]{border-color:#4fc6ae7a}
 .case-row{display:grid;width:100%;grid-template-columns:1fr 2.6fr 1.5fr 42px;border-top:1px solid var(--line);padding:27px 4px;align-items:center;gap:24px;text-align:left}
 .case-row:last-child{border-bottom:1px solid var(--line)}
-.case-row strong{font:700 1.19rem/1.45 var(--head);letter-spacing:-.015em;transition:color .2s}
+.case-row strong{overflow-wrap:anywhere;font:700 1.19rem/1.45 var(--head);letter-spacing:-.015em;transition:color .2s}
 .case-row small{font-size:.89rem;color:var(--muted)}
 .case-row .meta{font-size:.9rem;color:var(--sub)}
 .case-action{border:1px solid var(--line);width:40px;height:40px;justify-content:center;border-radius:50%}
@@ -107,7 +109,6 @@ blockquote{margin:25px 0 28px;font:700 clamp(1.15rem,1.46vw,1.3rem)/1.6 var(--he
 .links a{color:var(--text);gap:9px;font-size:.94rem}
 .outro{margin-top:106px;text-align:center;padding:100px 6%;background:radial-gradient(ellipse at 50% 105%,#124441bb,transparent 67%)}
 .outro button{margin-top:30px}
-footer{justify-content:space-between;padding:28px 0 95px;gap:12px;border-top:1px solid var(--line);font-size:.9rem;color:var(--sub);flex-wrap:wrap}
 body:has(dialog[open]){overflow:hidden}
 dialog{position:fixed;max-height:min(90dvh,850px);width:min(92vw,630px);padding:0;background:linear-gradient(155deg,#102b35,#091825 60%);color:var(--text);border:1px solid #38606a;box-shadow:0 25px 85px #0008;border-radius:24px;overscroll-behavior:contain}
 dialog::backdrop{background:#020911c9;backdrop-filter:blur(8px)}

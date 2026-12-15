@@ -38,8 +38,8 @@
    canvas.style.cssText='position:absolute;top:0;'+(i?'right':'left')+':0;z-index:0;pointer-events:none';
    button.className='leaf-trigger';
    button.type='button';
-   button.setAttribute('aria-label','Làm rơi lá sầu riêng bên '+(i?'phải':'trái'));
-   button.title='Chạm để lá rơi';
+   button.setAttribute('aria-label',tr('Làm rơi lá sầu riêng bên '+(i?'phải':'trái'), 'Make the durian leaf on the '+(i?'right':'left')+' fall'));
+   button.title=tr('Chạm để lá rơi', 'Tap to make the leaf fall');
    button.style.cssText='position:absolute;z-index:2;background:transparent;border-radius:50%;outline-offset:0;overflow:visible;touch-action:manipulation';
    button.hidden=canvas.hidden=true;
    hero.append(canvas,button);

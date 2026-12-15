@@ -14,6 +14,15 @@ const catalog = JSON.parse(get('projects.js').split('const projects=')[1].trim()
 const ids = new Set(catalog.map(p=>p.id));
 assert.equal(ids.size,catalog.length);
 assert.equal(ids.size,9);
+const en = JSON.parse(get('projects.en.js').split('const englishProjects=')[1].trim().replace(/;$/, ''));
+assert.deepEqual(new Set(Object.keys(en)),ids);
+for(const id of ids){
+  for(const field of ['name','domain','summary','approach','result','limit','question']){
+    assert.ok(en[id][field] && !/[<>]/.test(en[id][field]), id+' '+field);
+  }
+}
+assert.equal((html.match(/class="language"/g)||[]).length,2);
+assert.ok(html.indexOf('src="i18n.js')<html.indexOf('src="app.js'));
 assert.equal(catalog.filter(p=>p.repo).length,8);
 for (const project of catalog) {
   for (const field of ['name','summary','approach','result','limit','question','notion','stack']) {
@@ -33,10 +42,31 @@ for (const m of html.matchAll(/(?:src|href)="((?:assets\/|[a-z0-9-]+\.(?:js|css)
 for (const f of readdirSync('.').filter(f=>/\.(css|js|html)$/.test(f))) {
   for (const m of get(f).matchAll(/assets\/[\w.-]+\.(?:pdf|webp|svg|woff2?)\b/g)) assert.ok(existsSync(m[0]),m[0]);
 }
-const headlineFont = 'assets/Fraunces-VI-BoldItalic.woff2';
-assert.equal(read(headlineFont).subarray(0,4).toString(), 'wOF2');
-assert.ok(html.includes('href="'+headlineFont+'"') && get('portfolio.css').includes('url('+headlineFont+')'));
+for (const cut of ['Regular','Bold','BoldItalic']) {
+  const headlineFont = 'assets/Fraunces-VI-'+cut+'.woff2';
+  assert.equal(read(headlineFont).subarray(0,4).toString(), 'wOF2');
+  assert.ok(get('style.css').includes('url('+headlineFont+')'));
+  if (cut !== 'Regular') assert.ok(html.includes('href="'+headlineFont+'"'));
+}
 assert.ok(existsSync('assets/fraunces-LICENSE.txt'));
+const directory = html.split('<footer ')[1].split('</footer>')[0];
+assert.ok(directory.includes('href="#trang-chu"'));
+const order=['index-rule','directory','profile-icons','language','footnote','imprint'].map(value=>directory.indexOf('class="'+value+'"'));
+assert.ok(order.every((i,n)=>i>=0 && (n===0||i>order[n-1])));
+assert.ok(!/facebook|tiktok|#github/.test(html.split('<header')[1].split('</header>')[0]));
+assert.deepEqual(new Set([...directory.matchAll(/data-detail="([a-z]+)"/g)].map(m=>m[1])),ids);
+const profiles = ['https://www.facebook.com/share/1ECPLjd8nV/?mibextid=wwXIfr','https://www.tiktok.com/@giakhanhh2210'];
+for(const url of profiles) {
+  assert.equal(html.split(url).length, 2);
+  assert.ok(directory.includes('href="'+url+'"'));
+}
+for(const key of ['facebook','tiktok','github','notion']) {
+  assert.ok(html.includes('<symbol id="'+key+'"'));
+  assert.ok(directory.includes('<use href="#'+key+'"'));
+}
+for (const m of directory.matchAll(/href="(https:[^"]+|assets\/[^"]+)"/g)) {
+  assert.ok(profiles.includes(m[1]) || html.slice(0,html.indexOf('<footer ')).includes(m[0]), m[1]);
+}
 for (const src of ['models.js','brain3d.js']) {
   assert.ok(!html.includes('src="'+src+'"'));
   assert.ok(app.includes(src)&&existsSync(src));

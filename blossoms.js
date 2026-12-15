@@ -47,8 +47,8 @@ window.createBlossoms = function (canvas,ctx,flowers,dirty) {
   buds.forEach((bud,i)=>{
     const target=document.createElement('button');
     target.className='stamen';target.type='button';target.hidden=true;
-    target.setAttribute('aria-label','Chạm nhị hoa '+(i+1)+' để phấn rơi');
-    target.title='Chạm nhị hoa';
+    target.setAttribute('aria-label',tr('Chạm nhị hoa '+(i+1)+' để phấn rơi', 'Tap stamen '+(i+1)+' to release pollen'));
+    target.title=tr('Chạm nhị hoa', 'Tap a stamen');
     target.addEventListener('click',e=>{
       if(level===1||!branch)return;
       const base=canvas.getBoundingClientRect();

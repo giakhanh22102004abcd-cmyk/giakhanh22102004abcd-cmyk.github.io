@@ -7,10 +7,10 @@
 
   // Focal positions account for the different aspect ratios of the four originals.
   const photos = [
-    ['khanh', 'Đặng Gia Khánh trong bộ vest đen', '65% 24%'],
-    ['robot', 'Khánh bên mô hình phi hành gia', '40% 12%'],
-    ['referee', 'Khánh trong vai trò trọng tài tại sự kiện', '84% 5%'],
-    ['portrait', 'Khánh trong trang phục truyền thống', '46% 25%']
+    ['khanh', tr('Đặng Gia Khánh trong bộ vest đen', 'Đặng Gia Khánh in a black suit'), '65% 24%'],
+    ['robot', tr('Khánh bên mô hình phi hành gia', 'Khánh beside a model of an astronaut'), '40% 12%'],
+    ['referee', tr('Khánh trong vai trò trọng tài tại sự kiện', 'Khánh refereeing at an event'), '84% 5%'],
+    ['portrait', tr('Khánh trong trang phục truyền thống', 'Khánh in traditional attire'), '46% 25%']
   ];
   const interval = 9500;
   const media = matchMedia('(prefers-reduced-motion: reduce)');
@@ -18,7 +18,7 @@
   const stage = document.createElement('div');
   stage.className = 'portrait-stage';
   gallery.setAttribute('role', 'group');
-  gallery.setAttribute('aria-label', 'Bộ ảnh Đặng Gia Khánh');
+  gallery.setAttribute('aria-label', tr('Bộ ảnh Đặng Gia Khánh', 'Photos of Đặng Gia Khánh'));
   initial.before(stage);
 
   const toggle = document.createElement('button');
@@ -53,7 +53,7 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.photo = i;
-    button.setAttribute('aria-label', 'Ảnh ' + (i + 1) + ' / ' + photos.length + '. ' + alt);
+    button.setAttribute('aria-label', tr('Ảnh ', 'Photo ') + (i + 1) + ' / ' + photos.length + '. ' + alt);
     button.setAttribute('aria-pressed', i === 0);
     const thumb = img.cloneNode();
     thumb.removeAttribute('id');
@@ -115,7 +115,7 @@
     } catch {
       if (request !== token) return;
       target = current;
-      announce.textContent = 'Chưa tải được ảnh. Vui lòng thử lại.';
+      announce.textContent = tr('Chưa tải được ảnh. Vui lòng thử lại.', 'The photo could not be loaded. Please try again.');
       resetClock();
       return;
     }
@@ -159,7 +159,7 @@
   }
   function updateToggle() {
     toggle.dataset.paused = paused;
-    toggle.title = paused ? 'Tự động chuyển ảnh' : 'Tạm dừng chuyển ảnh';
+    toggle.title = paused ? tr('Tự động chuyển ảnh', 'Play slideshow') : tr('Tạm dừng chuyển ảnh', 'Pause slideshow');
     toggle.setAttribute('aria-label', toggle.title);
   }
   toggle.addEventListener('click', () => {

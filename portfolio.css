@@ -2,33 +2,29 @@
 .statement{width:min(64%,70rem);padding:106px 0 155px;display:flex;align-items:center;flex-direction:column}
 .avatar{position:relative;isolation:isolate;flex:none;overflow:hidden;border-radius:50%;width:clamp(76px,6.1vw,100px);aspect-ratio:1;margin:0 auto 18px;box-shadow:0 0 0 4px #071825,0 0 0 5px #8dffe29c,0 0 45px #26f5ce35;background:#153948}
 .avatar img{position:absolute;max-width:none;width:391%;height:auto;left:-127%;top:-31%}
-@font-face{
- font-family:Fraunces;src:url(assets/Fraunces-VI-BoldItalic.woff2) format('woff2');
- font-weight:700;font-style:italic;font-display:swap;
-}
 .position,.position strong{display:flex;align-items:center;justify-content:center;gap:.9rem}
 .position{
- margin:0 0 1.35rem;font:700 clamp(1rem,1.25vw,1.22rem)/1.45 var(--head);
+ margin:0 0 1.35rem;font:700 clamp(1.125rem,1.42vw,1.45rem)/1.45 var(--head);
  letter-spacing:-.012em;color:#e7f2f7;flex-wrap:wrap;row-gap:.2rem;
 }
 .position strong{
- font:700 clamp(.75rem,.91vw,.87rem)/1.5 Inter,sans-serif;
+ font:700 clamp(.75rem,.91vw,.87rem)/1.5 var(--body);
  letter-spacing:.14em;text-transform:uppercase;color:var(--mint);
 }
 .position strong:before{content:"";width:4px;height:4px;background:var(--warm);transform:rotate(45deg)}
 .statement h1{
- font-size:min(4.95vw,5.5rem);line-height:1.16;letter-spacing:-.049em;
+ padding-inline:.16em;font-size:min(4.88vw,5.5rem);line-height:1.15;letter-spacing:-.032em;
  word-spacing:.02em;font-kerning:normal;text-shadow:0 3px 22px #02101c66;
 }
 .statement h1 em{
  display:inline-block;position:relative;
- font:italic 700 1.18em/1.12 Fraunces,Georgia,serif;
- letter-spacing:-.036em;word-spacing:.035em;color:#8df1cd;
+ font-size:1.075em;line-height:1.16;
+ word-spacing:.035em;
 }
-.statement h1 span:last-child{display:block;font-size:1.15em;margin-top:.06em}
+.statement h1 span:last-child{display:block;font-size:1.12em;margin-top:.055em}
 /* A short brush stroke under “hóa”, clear of the Vietnamese diacritics. */
 .statement h1 em:after{
- content:"";position:absolute;pointer-events:none;right:-.09em;bottom:-.065em;width:1.78em;height:.22em;
+ content:"";position:absolute;pointer-events:none;right:-.09em;bottom:-.045em;width:1.78em;height:.22em;
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 22'%3E%3Cpath fill='%23ffd591' d='M1 18C31 5 118 -3 166 6Q176 8 179 12C121 6 45 13 3 21Q-1 22 1 18Z'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 @media(prefers-reduced-motion:no-preference){
@@ -40,7 +36,7 @@
  font-size:clamp(1rem,1.22vw,1.16rem);line-height:1.57;letter-spacing:-.01em;
  color:#d6e5ef;text-shadow:0 1px 6px #011627;text-wrap:balance;
 }
-.statement p strong{color:#fff;white-space:nowrap}
+.statement p strong{color:var(--mint);white-space:nowrap}
 .hero-actions{display:flex;flex-wrap:wrap;gap:15px;justify-content:center}
 .hero-actions .btn,.hero-actions .secondary{font-size:1rem;min-width:162px;margin:0;padding:16px 27px}
 .hero-actions .secondary{background:#0a2135c7;border-color:#8acecf80;}
@@ -104,7 +100,7 @@
  .viewport{min-height:400px}
 }
 @media(max-width:910px){
- .statement h1{font-size:5.43vw}
+ .statement h1{font-size:5.35vw}
  .statement p{max-width:54vw}
  .hero{min-height:625px}.statement{padding:112px 0 152px;width:69%}
  .beehouse{width:21%;right:1%;bottom:10%}
@@ -119,12 +115,12 @@
  .hero{min-height:665px}
  .statement{width:94%;padding:102px 0 212px}
  .position,.position strong{column-gap:.68rem}
- .position{font-size:.94rem;margin-bottom:1.1rem}
+ .position{font-size:1rem;margin-bottom:1.1rem}
  .position strong{font-size:.7rem;letter-spacing:.11em}
- .statement h1{font-size:min(8.5vw,3.35rem)}
- .statement h1 span:first-child{display:block;font-size:.91em}
- .statement h1 em{font-size:1.7em;line-height:1.21}
- .statement h1 em:after{bottom:-.015em}
+ .statement h1{font-size:min(9.25vw,3.2rem)}
+ .statement h1 span:first-child{display:block}
+ .statement h1 em{font-size:1.49em;line-height:1.22}
+ .statement h1 em:after{bottom:-.02em}
  .statement p{max-width:min(87vw,27rem);margin:1.3rem auto 1.5rem}
  .flowers{top:auto;bottom:15%;width:31%;left:-3%}
  .beehouse{width:min(26%,165px);bottom:7.5%;right:3.5%}
@@ -181,6 +177,8 @@
  .tools{gap:12px}
 }
 @media(max-width:384px){
+ .position,.position strong{column-gap:.5rem}
+ .position strong{font-size:.68rem;letter-spacing:.09em}
  .tools{gap:9px}.fx svg{display:none}.brand{gap:7px;font-size:.95rem}
 }
 @media(max-width:343px){.brand img{width:31px}.brand{font-size:.875rem}.tools{gap:6px}.bar{gap:5px;width:94%}}
@@ -221,8 +219,8 @@
 .case-key a:hover,.insight button:hover{text-decoration:underline;text-underline-offset:4px}
 .case-row strong{text-wrap:pretty}
 .case-row .meta{line-height:1.6}
-.project-info h2{font-size:clamp(1.55rem,3.2vw,2.35rem);line-height:1.22;letter-spacing:-.035em}
-.project-info h3{font:700 1.05rem/1.48 var(--head);margin-top:22px;letter-spacing:-.01em}
+.project-info h2{font-size:clamp(1.55rem,3.2vw,2.35rem);line-height:1.22;letter-spacing:-.024em;overflow-wrap:anywhere}
+.project-info h3{font:700 1.125rem/1.48 var(--head);margin-top:22px;letter-spacing:-.01em}
 .project-info h3+p:not(.overline){margin-top:6px}
 .project-info .detail{margin-top:18px;padding:17px 0}
 .project-info .detail>strong{font-size:.9rem;color:var(--mint)}
@@ -410,4 +408,12 @@
  .viewport[data-kind="orchard"][data-display-mode="orbit"]{background-size:100% 100%,auto 65%}
  .viewport[data-kind="orchard"][data-display-mode="orbit"]:after{
   background:linear-gradient(transparent calc(100% - 128px),#071924 calc(100% - 65px))}
+}
+
+/* Keep the wider English headline clear of the orchard branches. */
+@media(min-width:741px){html:lang(en) .statement h1{font-size:min(4.52vw,4.95rem)}}
+html:lang(en) .statement h1 em:after{width:2.25em}
+@media(max-width:740px){
+ html:lang(en) .statement h1 span:last-child{font-size:1.2em}
+ html:lang(en) .statement h1 em{font-size:1.4em}
 }

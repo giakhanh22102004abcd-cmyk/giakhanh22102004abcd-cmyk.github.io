@@ -49,14 +49,14 @@
  }
  window.showVessels=function(){
   openDialog(`<div class="medical">
-   <p class="overline">Kiến thức y khoa · Minh họa</p>
-   <h2 id="panel-title">Hai thể đột quỵ não</h2>
+   <p class="overline">${tr('Kiến thức y khoa · Minh họa', 'Medical illustration')}</p>
+   <h2 id="panel-title">${tr('Hai thể đột quỵ não', 'Two types of stroke')}</h2>
    <div class="vessel-pair">
-    <figure>${artery(false)}<figcaption><strong>Nhồi máu não</strong><p>Cục máu đông có thể làm tắc động mạch, khiến một vùng não không nhận đủ máu và oxy.</p></figcaption></figure>
-    <figure>${artery(true)}<figcaption><strong>Xuất huyết não</strong><p>Khi mạch máu trong não bị vỡ, máu thoát ra ngoài mạch và có thể làm tổn thương mô não xung quanh.</p></figcaption></figure>
+    <figure>${artery(false)}<figcaption><strong>${tr('Nhồi máu não', 'Ischemic stroke')}</strong><p>${tr('Cục máu đông có thể làm tắc động mạch, khiến một vùng não không nhận đủ máu và oxy.', 'A blood clot can block an artery, preventing part of the brain from getting enough blood and oxygen.')}</p></figcaption></figure>
+    <figure>${artery(true)}<figcaption><strong>${tr('Xuất huyết não', 'Intracerebral hemorrhage')}</strong><p>${tr('Khi mạch máu trong não bị vỡ, máu thoát ra ngoài mạch và có thể làm tổn thương mô não xung quanh.', 'When a blood vessel in the brain bursts, blood leaks out and can damage the surrounding brain tissue.')}</p></figcaption></figure>
    </div>
-   <p class="emergent">Nếu đột ngột méo miệng, yếu một bên người hoặc nói khó, hãy gọi cấp cứu ngay, kể cả khi các dấu hiệu đã hết.</p>
-   <p class="credit">Tài liệu tham khảo · ${ext('https://bvdklangson.com.vn/y-hoc-thuong-thuc/dot-quy-nao-nguyen-nhan-dau-hieu-nhan-biet-va-cach-phong-benh.html','Bệnh viện Đa khoa tỉnh Lạng Sơn')} · ${ext('https://www.who.int/vietnam/news/fact-sheets/detail/stroke','WHO')}</p>
+   <p class="emergent">${tr('Nếu đột ngột méo miệng, yếu một bên người hoặc nói khó, hãy gọi cấp cứu ngay, kể cả khi các dấu hiệu đã hết.', 'If you notice sudden facial drooping, weakness on one side of the body or difficulty speaking, call emergency services immediately, even if the symptoms go away.')}</p>
+   <p class="credit">${tr('Tài liệu tham khảo', 'References')} · ${ext('https://bvdklangson.com.vn/y-hoc-thuong-thuc/dot-quy-nao-nguyen-nhan-dau-hieu-nhan-biet-va-cach-phong-benh.html',tr('Bệnh viện Đa khoa tỉnh Lạng Sơn', 'Lạng Sơn Provincial General Hospital'))} · ${ext('https://www.who.int/vietnam/news/fact-sheets/detail/stroke','WHO')}</p>
   </div>`);
  };
 })();

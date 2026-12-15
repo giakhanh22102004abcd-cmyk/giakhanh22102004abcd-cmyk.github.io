@@ -117,8 +117,8 @@ function animateFlight(stage,field){
   b.perch=perches[b.i-1];resetBee(b);
   const button=document.createElement('button');
   button.className='bee-perch';button.hidden=true;button.type='button';
-  button.setAttribute('aria-label','Cho ong '+b.i+' bay một vòng');
-  button.title='Chạm để ong bay';
+  button.setAttribute('aria-label',tr('Cho ong '+b.i+' bay một vòng', 'Send bee '+b.i+' on a flight'));
+  button.title=tr('Chạm để ong bay', 'Tap to make the bee fly');
   // Keep a tap on the same insect even as it flies past the fingertip.
   button.addEventListener('pointerdown',e=>{
    if(e.button===0)button.setPointerCapture?.(e.pointerId);
