@@ -416,16 +416,22 @@ html{scroll-padding-bottom:78px}
 .flight-trail{stroke-dasharray:4 7}
 .paper-plane{transform-origin:145px 33px}
 .reach{
- grid-area:actions;align-self:center;min-width:0;
- --hairline:1px solid #d2ede858;
- border-top:var(--hairline);
+ grid-area:actions;align-self:center;min-width:0;display:grid;
+ gap:clamp(14px,1.4vw,20px);grid-auto-rows:1fr;
 }
 .reach button{
- --accent:var(--mint);display:grid;width:100%;text-align:left;align-items:center;
- grid-template-columns:auto 1fr auto;gap:clamp(16px,1.7vw,25px);
- padding-block:clamp(31px,2.75vw,43px);border-bottom:var(--hairline);text-shadow:inherit;
+ --accent:var(--mint);--edge:#85e9c789;--tint:#55d9b320;
+ display:grid;width:100%;text-align:left;align-items:center;
+ grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(14px,1.35vw,20px);
+ padding:clamp(23px,2.1vw,32px) clamp(20px,2vw,29px);
+ border:1px solid var(--edge);border-radius:22px;
+ background:linear-gradient(115deg,var(--tint),transparent 68%),#061a29da;
+ box-shadow:0 10px 26px #010b162e,inset 0 1px #ffffff09;
+ -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
 }
-.reach [data-contact="interview"]{--accent:var(--warm)}
+.reach [data-contact="interview"]{
+ --accent:var(--warm);--edge:#f2cc9382;--tint:#e6b9741c;
+}
 .reach-icon{width:clamp(31px,2.9vw,40px);height:auto;stroke-width:1.95;color:var(--accent);align-self:start}
 .reach-copy{display:grid;gap:.48rem}
 .reach-copy strong{font:700 clamp(1.4rem,2.05vw,1.9rem)/1.22 var(--head);letter-spacing:-.019em}
@@ -438,6 +444,10 @@ html{scroll-padding-bottom:78px}
  border-radius:50%;color:var(--accent);border:1px solid currentColor;
 }
 .reach [data-contact="consult"] .reach-arrow{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.reach button:is(:hover,:focus-visible){
+ border-color:var(--accent);background-color:#102a39f5;outline-color:var(--accent);
+}
+.reach button:active{background-color:#061625}
 .reach button:is(:hover,:focus-visible) strong{color:var(--accent)}
 .reach button:is(:hover,:focus-visible) .reach-arrow{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 .contact-direct{grid-area:direct;display:grid;justify-items:start}
@@ -450,12 +460,13 @@ html{scroll-padding-bottom:78px}
 @media(prefers-reduced-motion:no-preference){
  html:not([data-fx="1"]) .paper-plane{animation:letter-drift 5s ease-in-out infinite}
  @keyframes letter-drift{50%{transform:translate(3px,-5px) rotate(3deg)}}
- .reach-arrow,.reach-copy strong{transition:transform .25s ease,color .25s,background-color .25s}
+ .reach button,.reach-arrow,.reach-copy strong{transition:border-color .2s,transform .2s,color .2s,background-color .2s}
  .reach button:is(:hover,:focus-visible) .reach-arrow{transform:translate(3px,-3px)}
 }
 @media(min-width:801px) and (max-width:1020px){
  .contact-layout{grid-template-columns:42% 53%}
- .reach button{gap:13px;padding-block:27px}
+ .reach button{gap:12px;padding:22px 18px;border-radius:18px}
+ .reach-copy strong{font-size:1.32rem}
 }
 @media(max-width:800px){
  .outro{padding-block:clamp(52px,9vw,76px) clamp(54px,10vw,80px)}
@@ -466,24 +477,24 @@ html{scroll-padding-bottom:78px}
  .contact-layout{width:min(88%,34rem);grid-template-columns:100%;grid-template-areas:"title" "actions" "direct";row-gap:28px}
  .contact-letter{font-size:clamp(2.32rem,10.6vw,3.6rem)}
  .contact-intro .overline{margin-bottom:11px}
- .reach{margin-top:8px}
- .reach button{padding-block:24px;gap:16px}
+ .reach{margin-top:8px;gap:14px}
+ .reach button{padding:22px 20px;gap:14px;border-radius:18px}
  .reach-copy span{font-size:.96rem;line-height:1.5}
  .contact-direct{display:flex;flex-wrap:wrap;align-items:center;gap:0 26px;margin-top:-7px}
  .contact-direct a{min-height:44px}
 }
-@media(max-width:460px){
- .reach button{gap:12px}
- .reach-copy{gap:6px}
+@media(max-width:520px){
+ .reach button{padding:17px;gap:7px 10px}
+ .reach-copy{display:contents}
  .reach-copy strong{font-size:clamp(1.15rem,5.3vw,1.43rem)}
- .reach-copy span{font-size:.91rem}
+ .reach-copy span{grid-column:2/-1;max-width:none;font-size:.91rem}
  html:lang(en) .reach-copy strong{font-size:clamp(1rem,4.76vw,1.32rem);text-wrap:balance}
- .reach-icon{width:27px}
- .reach-arrow{width:37px;padding:9px}
+ .reach-icon{width:27px;align-self:center}
+ .reach-arrow{grid-row:1;grid-column:3;width:37px;padding:9px}
 }
 @media(max-width:360px){
  .contact-letter{font-size:10.25vw}
- .reach button{column-gap:9px;padding-block:20px}
+ .reach button{column-gap:8px;padding:15px 13px}
  .reach-icon{width:23px}
  .reach-copy span{font-size:.875rem}
  .reach-arrow{width:32px;padding:7px}
