@@ -4,9 +4,9 @@
 'use strict';
 if (typeof window === 'undefined') {
   let surface, draw;
-  self.onmessage = async ({data: {kind, width, height, yaw, tilt, seconds, lod = 0, epoch}}) => {
+  self.onmessage = async ({data: {kind, width, height, yaw, tilt, seconds, lod = 0, magnification = 1, epoch}}) => {
     if (!draw) {
-      importScripts((kind === 'health' ? 'brain3d.js' : 'models.js') + '?v=12');
+      importScripts((kind === 'health' ? 'brain3d.js' : 'models.js') + '?v=15');
       if(kind!=='health')await self.loadOrchardMaterials?.();
       surface = new OffscreenCanvas(width, height);
       draw = self.prepareRenderer(surface);
@@ -14,81 +14,12 @@ if (typeof window === 'undefined') {
     if (surface.width !== width) surface.width = width;
     if (surface.height !== height) surface.height = height;
     const start = performance.now();
-    draw(yaw, tilt, seconds, lod);
+    draw(yaw, tilt, seconds, lod, magnification);
     const frame = surface.transferToImageBitmap();
     self.postMessage({frame, epoch, cost: performance.now() - start}, [frame]);
   };
   return;
 }
-// Enhance the existing static page before any animated layers are mounted.
-// Without scripts, the original content and links are still present.
-function prepareGarden() {
-  const find = selector => document.querySelector(selector);
-  if (!find('.gates') || find('#scene-zoom')) return;
-  find('.edge-art')?.remove();
-  find('#dust')?.remove();
-  find('.btn.contact')?.remove();
-  const contact = find('.header-contact');
-  contact.querySelector('svg').setAttribute('aria-hidden','true');
-  const caption = document.createElement('span');
-  caption.textContent = contact.getAttribute('aria-label');
-  contact.append(caption);
-  find('.sky').insertAdjacentHTML('beforeend', `
-    <picture class="valley">
-      <source media="(max-width:800px)" srcset="assets/valley-small.webp">
-      <img alt="" src="assets/valley.webp" width="2172" height="724">
-    </picture>`);
-  const desk = find('#giai-phap');
-  desk.className = 'workbench';
-  desk.setAttribute('aria-label','Khám phá hồ sơ');
-  desk.insertAdjacentHTML('afterbegin', `
-    <picture aria-hidden="true">
-      <source media="(max-width:740px)" srcset="assets/workbench-small.webp">
-      <img alt="" src="assets/workbench.webp" width="2172" height="724" decoding="async">
-    </picture>`);
-  const doors = {
-    profile: ['ve-toi', 'Công việc tại B Productions và học vấn'],
-    tech: ['du-an', '8 kho GitHub và kết quả kiểm thử'],
-    visual: ['mo-hinh', 'Vườn sầu riêng và mô hình não bộ 3D']
-  };
-  desk.querySelectorAll('[data-door]').forEach(button => {
-    const target = doors[button.dataset.door];
-    if (!target) return;
-    button.classList.remove('gate');
-    button.type = 'button';
-    button.setAttribute('aria-controls',target[0]);
-    button.querySelector('img')?.remove();
-    button.querySelector('span').textContent = target[1];
-  });
-  find('#expand').setAttribute('aria-controls','cases');
-  find('.lab-head h2').textContent = 'Khám phá mô hình 3D';
-  find('.defs defs').insertAdjacentHTML('beforeend', `
-    <symbol id="enlarge" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
-    <symbol id="reduce" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>`);
-  find('.viewport').insertAdjacentHTML('afterbegin', `
-    <button type="button" class="scene-toggle" aria-controls="scene-zoom" aria-haspopup="dialog" aria-expanded="false" aria-label="Mở rộng mô hình" title="Mở rộng mô hình"><svg aria-hidden="true"><use href="#enlarge"/></svg></button>`);
-  document.body.insertAdjacentHTML('beforeend','<dialog id="scene-zoom" aria-labelledby="scene-title"><h2 id="scene-title"></h2></dialog>');
-  function highlightEnd(heading, wordCount) {
-    const words = heading.textContent.trim().split(/\s+/);
-    const accent = document.createElement('em');
-    accent.textContent = words.splice(-wordCount).join(' ');
-    heading.replaceChildren(words.join(' ') + ' ',accent);
-  }
-  highlightEnd(find('.bio h2'),1);
-  highlightEnd(find('.outro h2'),3);
-  const credit = find('footer > span');
-  if (credit) {
-    const signature = document.createElement('a');
-    signature.className = 'signature';
-    signature.href = '#trang-chu';
-    signature.title = 'Về đầu trang';
-    signature.insertAdjacentHTML('afterbegin','<img alt="" width="36" height="36" src="assets/gk.svg">');
-    signature.append(credit.textContent);
-    credit.replaceWith(signature);
-  }
-}
-prepareGarden();
-
 const workerURL = document.currentScript?.src;
 const root = document.documentElement, dialog = document.getElementById('panel');
 const zoom = document.getElementById('scene-zoom');
@@ -165,15 +96,15 @@ document.addEventListener('visibilitychange', sync);
 window.addEventListener('pagehide', () => { away = true; sync(); });
 window.addEventListener('pageshow', () => { away = false; sync(); });
 
-// One outstanding worker frame per illustration. Continuous motion uses the
-// prebuilt, lighter geometry. At rest we always restore the full-detail pose.
+// One outstanding worker frame per illustration. Orchard gestures only resize the
+// render buffer. Every frame retains the same leaves and ground cover.
 function orbit(canvas, kind, motion, renderer) {
   const ctx = canvas.getContext('2d', {alpha: true});
   const brain = kind === 'health', home = brain ? -.295 : -.015, level = brain ? .159 : .238;
   const previousStyle = [canvas.style.touchAction, canvas.style.cursor];
   canvas.style.touchAction = 'none';
   canvas.style.cursor = 'grab';
-  let yaw = home, tilt = level, drag, live, quality, playing = motion, stopped = false;
+  let yaw = home, tilt = level, magnification = 1, drag, live, quality, playing = motion, stopped = false;
   let last = 0, seconds = 0, hold = 0, due = 0, frameID = 0, wake = 0, release = 0;
   if (!brain) hold = performance.now()+3200;
   let dirty = true, busy = false, width, height, slow = 0, fast = 0, economy = false;
@@ -295,7 +226,7 @@ function orbit(canvas, kind, motion, renderer) {
     // speeds up or slows down. Render the final pose at native resolution.
     const manual = !!(drag || transition);
     preview = manual ? 2 : auto && brain ? (economy || !canThread ? 2 : 1) : 0;
-    const interactiveWidth = brain ? 500 : quality < 3 ? 700 : cssWidth > 810 ? 1096 : 852;
+    const interactiveWidth = brain ? 500 : quality < 3 ? 748 : cssWidth > 810 ? 1280 : 960;
     const scale = preview === 2 ? Math.min(1, interactiveWidth / width, interactiveWidth * .76 / height)
       : preview === 1 ? Math.min(1, 700 / width, 520 / height) : 1;
     const w = Math.max(1, Math.round(width * scale)), h = Math.max(1, Math.round(height * scale));
@@ -316,14 +247,14 @@ function orbit(canvas, kind, motion, renderer) {
             complete(cost);
           };
         }
-        worker.postMessage({kind, width: w, height: h, yaw, tilt, seconds, lod: preview, epoch: generation});
+        worker.postMessage({kind, width: w, height: h, yaw, tilt, seconds, lod: preview, magnification, epoch: generation});
         return;
       } catch { fallback(); return; }
     }
     fit(w, h);
     if (!draw) draw = renderer(canvas);
     const start = performance.now();
-    draw(yaw, tilt, seconds, preview);
+    draw(yaw, tilt, seconds, preview, magnification);
     complete(performance.now() - start);
   }
   function start(e) {
@@ -399,11 +330,19 @@ function orbit(canvas, kind, motion, renderer) {
       playing = !!value; cancel(); finish(); generation++;
       invalidate();
     },
+    zoom(step) {
+      magnification = clip(Math.round(100 * magnification + 15 * step) / 100, 1, 1.75);
+      hold = performance.now()+3600;
+      generation++;
+      invalidate();
+      return magnification;
+    },
     rotate(rad) {
       if (!Number.isFinite(rad)) return;
       camera((transition?.toYaw ?? yaw) + rad, transition?.toTilt ?? tilt);
     },
     reset() {
+      magnification = 1; generation++;
       const turn = 2*Math.PI;
       camera(home + Math.round((yaw-home)/turn)*turn, level);
     }

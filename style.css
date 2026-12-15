@@ -54,8 +54,7 @@ h1 em{font-style:normal;color:var(--mint);background:linear-gradient(104deg,#adf
 .btn:hover,.btn:focus-visible{background:#9dffdf;transform:translateY(-2px);box-shadow:0 0 36px #2cedba50}
 .primary{margin-inline:auto;padding:17px 28px;font-size:1.025rem}
 .primary svg{width:22px;height:22px}
-.contact{position:fixed;z-index:15;bottom:max(25px,env(safe-area-inset-bottom));right:clamp(18px,2.2vw,44px);padding:14px 22px;box-shadow:0 6px 24px #001018a8,0 0 24px #51ffd43d;font-size:.96rem}
-.contact svg{width:22px;height:22px}
+
 .lab,.catalog,.about{margin-top:clamp(92px,9vw,155px)}
 .overline{font:700 .8rem/1.5 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9ebac8;margin-bottom:12px}
 .lab-head,.catalog-head{justify-content:space-between;gap:24px;align-items:end;flex-wrap:wrap}
@@ -157,7 +156,7 @@ h1{font-size:clamp(2.9rem,10.2vw,4.5rem)}.statement p{font-size:1.05rem;max-widt
 .seg button{padding:9px 15px;font-size:.9rem}.filters{gap:7px;margin-top:22px}.filters button{font-size:.875rem;padding:8px 13px}
 .case-row{grid-template-columns:1fr 42px;gap:5px 12px;padding:21px 0}.case-row .meta{font-size:.9rem}.case-row strong{font-size:1.13rem}.case-action{grid-area:1/2/3/3}
 .about{grid-template-columns:1fr;gap:33px}.portraits{min-height:0;aspect-ratio:1/1.14;max-height:550px;width:100%}.traits{gap:21px}.traits strong{font-size:.95rem}.traits p{font-size:.92rem}
-.links{gap:19px}.outro{margin-top:42px;padding:70px 6%}.contact{bottom:18px;right:16px;padding:12px 17px;gap:8px}
+.links{gap:19px}.outro{margin-top:42px;padding:70px 6%}
 #inner{padding:33px 23px}.dismiss{right:13px;top:14px}.email-box a{font-size:.94rem}
 }
 @media (max-width:540px){
@@ -169,7 +168,7 @@ h1{font-size:clamp(2.9rem,10.2vw,4.5rem)}.statement p{font-size:1.05rem;max-widt
 h1{font-size:clamp(2.55rem,11.62vw,3.65rem);line-height:1.13}
 .brand{font-size:1rem}.brand img{width:36px}.brand small{font-size:.62rem;margin-top:4px}.tools{gap:12px}
 .seg button{padding:9px 12px;gap:6px}.about .links{gap:15px;font-size:.85rem}.viewport{aspect-ratio:1.07}.demo-details{padding-inline:19px}.orbit-tools button{width:36px;height:36px}.orbit{font-size:.8rem;gap:6px}
-.primary{padding:15px 23px}.overline{font-size:.76rem}.contact{font-size:.9rem}
+.primary{padding:15px 23px}.overline{font-size:.76rem}
 }
 @media(max-width:370px){.tools{gap:7px}.fx svg{display:none}.seg button{padding:9px 10px;font-size:.84rem}.seg svg{display:none}.traits{grid-template-columns:1fr}.brand{font-size:.95rem}.strip img{width:38px;height:44px}}
 h1{line-height:1.18;letter-spacing:-.048em}

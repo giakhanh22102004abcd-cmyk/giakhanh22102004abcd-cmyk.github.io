@@ -53,3 +53,26 @@ assert.ok(app.includes('#profile-email') && contact.includes('#profile-phone'));
 assert.ok(contact.includes("'mailto:'+email"));
 assert.ok(!/mailto:[^" ]+@/.test(app+contact));
 console.log('OK: contact details, syntax, 9 projects, 8 source permalinks, local assets, routes, CV, on-demand 3D.');
+
+// Keep the landing page and its shared sources in step.
+assert.match(html, /href="#giai-phap"[^>]*>.*Khám phá giải pháp/);
+assert.equal((html.match(/data-door=/g)||[]).length,3);
+assert.equal((html.match(/class="btn quick-contact"/g)||[]).length,1);
+assert.ok(!app.includes('introduceWork('));
+assert.equal(new Set(catalog.map(p=>p.notion.slice(-32))).size,9);
+assert.equal(new Set(catalog.filter(p=>p.repo).map(p=>p.repo)).size,8);
+for(const p of catalog)assert.match(p.notion,/[a-f0-9]{32}$/);
+for(const file of ['valley.js','leaves.js','flight.js','blossoms.js','weather.js']){
+  assert.ok(html.includes('src="'+file));
+  assert.ok(existsSync(file));
+}
+for(const m of html.matchAll(/srcset="([^"]+)"/g)){
+  for(const item of m[1].split(','))assert.ok(existsSync(item.trim().split(/\s/)[0]),item);
+}
+for(const part of ['low','high'])assert.ok(existsSync('assets/cloud-'+part+'.webp'));
+for(const name of ['portrait','robot','referee','khanh'])assert.ok(existsSync('assets/'+name+'.webp'));
+for(const m of html.matchAll(/aria-controls="([^"]+)"/g))assert.ok(html.includes('id="'+m[1]+'"'),m[1]);
+const worker = get('performance.js');
+assert.equal(worker.match(/importScripts\(.*?(\?v=\d+)/)?.[1],app.match(/script.src=file\+'(\?v=\d+)/)?.[1]);
+for (const f of ['models.js','brain3d.js','performance.js'])assert.ok(get(f).includes('magnification'));
+console.log('OK: interactive layers, navigation, responsive images, model and worker version.');

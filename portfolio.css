@@ -8,14 +8,16 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
 .position::before,.position::after{content:"";height:1px;width:clamp(32px,3.2vw,60px);background:linear-gradient(to left,#6ee9c880,transparent);margin:0 .2em}
 .position::after{transform:scaleX(-1)}
 .statement p{max-width:min(43vw,613px);margin:17px 0 26px;line-height:1.58;font-size:clamp(1rem,1.18vw,1.17rem);font-weight:400;letter-spacing:-.009em;text-wrap:balance;color:#ccdde9}
-.statement p span {display:block}
-@media(max-width:540px){.statement p span:not(:first-child){display:inline}}
+
 .statement p strong {color:#f1f8ff;white-space:nowrap}
 .statement h1 {font-kerning:normal;word-spacing:.032em}
 .hero-actions{display:flex;gap:15px;justify-content:center}
 .hero-actions .btn,.hero-actions .secondary{font-size:1rem;min-width:162px;margin:0;padding:16px 27px}
-.hero-actions .secondary{background:#0a2135c7;border-color:#8acecf80;backdrop-filter:blur(10px)}
+.hero-actions .secondary{background:#0a2135c7;border-color:#8acecf80;}
 .hero-actions .secondary:hover{border-color:var(--mint);transform:translateY(-2px)}
+.landscape{position:relative;isolation:isolate}
+.landscape #foragers{z-index:1}
+@media(max-width:740px){.landscape #foragers{height:var(--sky-height,650px)}}
 .flowers,.beehouse{position:absolute;pointer-events:none;height:auto}
 .flowers{width:min(25%,462px);left:-2.6%;top:43%;aspect-ratio:3/2;filter:drop-shadow(0 16px 17px #0011208f)}
 .beehouse{width:min(17.6%,311px);right:3.1%;bottom:10%;aspect-ratio:1;mask-image:linear-gradient(to bottom,#000 86%,transparent);filter:drop-shadow(0 14px 12px #03141c9c) brightness(.87)}
@@ -30,7 +32,7 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
 #healthPhoto{width:90%;filter:drop-shadow(0px 22px 36px #010b14a6)}
 #world{height:calc(100% - 53px)}
 .demo-controls{position:absolute;display:flex;justify-content:center;align-items:center;gap:14px;bottom:15px;left:12px;right:12px}
-.displayModes.seg{background:#091927c7;backdrop-filter:blur(9px);padding:4px}
+.displayModes.seg{background:#091927c7;padding:4px}
 .displayModes button{font-size:.86rem;padding:7px 15px}
 .orbit-tools{position:static}
 /* Expanded model view. Keep the photo and flight canvas in the same 3:2 box. */
@@ -142,19 +144,13 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
 .credit a,.medical a{color:#9ae6d6;text-decoration:underline;text-decoration-color:#9ae6d65c;text-underline-offset:4px}
 .credit a:hover,.medical a:hover{color:#d2fff5;text-decoration-color:currentColor}
 #healthPhoto{max-width:560px}
-.header-contact{display:none}
-@media(max-width:1230px){
- .contact{display:none}
- .header-contact{width:41px;height:41px;display:grid;place-items:center;background:var(--mint);color:#062624;border-radius:50%}
- .header-contact:hover{background:#9dffdf}
- .header-contact svg{width:21px;height:21px}
-}
+
 @media(max-width:920px){
- .tools{gap:14px}.header-contact{width:36px;height:36px}
- .header-contact svg{width:19px;height:19px}
+ .tools{gap:14px}
+
 }
 @media(max-width:540px){
- .header-contact{width:34px;height:34px}.tools{gap:12px}
+ .tools{gap:12px}
  .statement p{font-size:1rem}
 }
 @media(max-width:384px){
@@ -182,7 +178,7 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
 .vessel-pair .leak{animation:outflow 1.8s ease-out infinite}
 @keyframes red-cell{0%{transform:translateX(-6px)}47%{transform:translateX(calc(var(--span) * .55)) translateY(1.6px)}100%{transform:translateX(var(--span))}}
 @keyframes outflow{0%{transform:translate(-7px,12px);opacity:0}35%{opacity:1}100%{transform:translate(10px,-6px);opacity:0}}
-@media(min-width:1231px) and (max-width:1460px){.contact{padding:12px 16px;right:16px;gap:7px}.contact svg{width:18px}.contact{font-size:.9rem}}
+
 .bio-options{display:flex;gap:26px;border-bottom:1px solid var(--line);margin-bottom:22px}
 .bio-options button{padding:0 0 10px;font-weight:600;font-size:.95rem;color:var(--sub);border-bottom:2px solid transparent;margin-bottom:-1px}
 .bio-options button[aria-pressed=true]{color:var(--mint);border-color:currentColor}
@@ -225,7 +221,7 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
 .workbench{
 
  position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
- width:100%;margin:0 auto;
+ width:100%;margin:0 auto;scroll-margin-top:7vw;
 }
 .workbench picture{
  position:absolute;inset:0 0 auto;z-index:-1;pointer-events:none;
@@ -253,7 +249,7 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
 .workbench button:is(:hover,:focus-visible) strong{color:var(--mint)}
 .workbench button:is(:hover,:focus-visible):after{width:62px;opacity:1}
 .workbench span{color:var(--sub);font-size:clamp(.91rem,1.08vw,1rem);line-height:1.5;text-wrap:balance}
-.workbench+.catalog{margin-top:clamp(58px,6.1vw,96px)}
+.landscape+.catalog{margin-top:clamp(58px,6.1vw,96px)}
 /* The valley continues below the header and behind the entire rear edge
    of the desk. Responsive offsets follow the width of the 3:1 foreground. */
 @media(min-width:741px){
@@ -283,10 +279,7 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
   content:"";position:absolute;inset:0;
   background:linear-gradient(transparent 74%,#06111b38 79%,#06111be0 92%,var(--bg) 99%);
  }
- .hero .beehouse{
-  width:clamp(135px,12.5vw,298px);right:1.4%;bottom:max(10%,9vw);
-  filter:brightness(.82) saturate(.84) drop-shadow(0 6px 6px #03141c77);
- }
+ .hero .beehouse{display:none}
 }
 @media(max-width:740px){
  .workbench{width:90%;max-width:540px;display:block;margin-top:-16px}
@@ -305,7 +298,7 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
  .workbench button:after{display:none}
  .workbench strong{align-self:end;font-size:1.1rem;text-wrap:pretty}
  .workbench span{align-self:start;font-size:.92rem;line-height:1.47;text-wrap:pretty}
- .workbench+.catalog{margin-top:48px}
+ .landscape+.catalog{margin-top:48px}
 }
 @media(max-width:380px){
  .workbench button{column-gap:12px;grid-template-columns:76px minmax(0,1fr)}
@@ -314,7 +307,7 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
 @media(max-width:540px){
  .demo .scene-toggle{width:38px;height:38px;top:5px;right:5px}
  .demo .scene-toggle svg{width:19px;height:19px}
- .demo .viewport{padding-top:24px}
+ .demo .viewport{padding-top:8px}
 }
 /* Reserve the exact same 3:2 stage when the photo gives way to the canvas. */
 .demo .viewport:before{content:"";grid-area:1/1;display:block;aspect-ratio:3/2;width:min(100%,681px);pointer-events:none}
@@ -328,9 +321,9 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
  background:#081b27;
 }
 #orchardPhoto img{object-fit:contain}
-.viewport:has(#orchardPhoto:not([hidden])){background:#091d27}
+.viewport[data-kind="orchard"][data-display-mode="photo"]{background:#091d27}
 .demo .viewport{padding-inline:12px}
-.viewport:has(#world[aria-label*="sầu riêng"]:not([hidden])){
+.viewport[data-kind="orchard"][data-display-mode="orbit"]{
  background:linear-gradient(180deg,#02142280 0%,#02142229 31%,#05162477 55%,#051a22cb 83%,#091d27 98%),
   url(assets/valley.webp) 63% top / auto 86% no-repeat, #071924;
  box-shadow:inset 0 0 0 1px #b9fbd521;
@@ -338,34 +331,57 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
 .viewport .scene-toggle{z-index:4}
 #scene-zoom #orchardPhoto{max-width:1536px}
 @media(max-width:740px){
- .demo .viewport:has(#orchardPhoto:not([hidden])){padding:8px 8px 65px}
+ .demo .viewport[data-kind="orchard"][data-display-mode="photo"]{padding:8px 8px 65px}
  #orchardPhoto{border-radius:12px}
 }
 .demo #world{top:8px;height:calc(100% - 78px)}
-@media(max-width:380px){
- .demo .demo-controls{left:4px;right:4px;gap:5px}
- .demo .orbit-tools{gap:3px}
- .demo .orbit-tools button{width:34px;height:34px}
- .demo .displayModes button{padding-inline:6px}
-}
-@media(max-width:345px){
- .demo .displayModes button{padding-inline:4px}
- .demo .orbit-tools button{width:32px;height:32px}
- .demo .demo-controls{gap:3px}
-}
-
 /* Render grass all the way to the edge. Keep the controls above the terrain. */
-.viewport #world[aria-label*="sầu riêng"]:not([hidden]),#scene-zoom #world[aria-label*="sầu riêng"]:not([hidden]){
+.viewport[data-kind="orchard"] #world:not([hidden]),#scene-zoom [data-kind="orchard"] #world:not([hidden]){
  inset:0;width:100%;height:100%;
 }
-.viewport:has(#world[aria-label*="sầu riêng"]:not([hidden])):after{
+.viewport[data-kind="orchard"][data-display-mode="orbit"]:after{
  content:"";position:absolute;inset:0;pointer-events:none;
  background:linear-gradient(transparent 71%,rgba(3,18,22,.18) 79%,rgba(3,18,22,.73) 100%);
 }
 .viewport .demo-controls{z-index:2}
-.viewport:has(#world[aria-label*="sầu riêng"]:not([hidden])) .demo-controls :is(.seg,.orbit-tools button){
+.viewport[data-kind="orchard"][data-display-mode="orbit"] .demo-controls :is(.seg,.orbit-tools button){
  background:#071d24ee;border-color:#7db5a473;
 }
-.viewport:has(#world[aria-label*="sầu riêng"]:not([hidden])) .displayModes button[aria-pressed=true]{
+.viewport[data-kind="orchard"][data-display-mode="orbit"] .displayModes button[aria-pressed=true]{
  background:#174b40;
+}
+
+/* Keep controls distinct from the orchard and compact on handheld screens. */
+.viewport .demo-controls{gap:10px;pointer-events:none}
+.viewport .demo-controls>*{pointer-events:auto}
+.viewport .orbit-tools{
+ border:1px solid #7db5a473;background:#071d24f5;border-radius:32px;padding:4px;gap:2px
+}
+.viewport .demo-controls .orbit-tools button,#scene-zoom .demo-controls .orbit-tools button{
+ width:36px;height:36px;background:transparent;border:0;box-shadow:none;border-radius:50%
+}
+.viewport .orbit-tools svg{height:19px;width:19px}
+.viewport .orbit-tools button:disabled{opacity:.4;cursor:default}
+.viewport .orbit-tools button:enabled:is(:hover,:focus-visible){background:#154039;color:var(--mint)}
+.viewport .orbit-tools [data-rotate="0"]{color:var(--mint)}
+.viewport .displayModes button{min-height:36px}
+#scene-status:not(:empty){z-index:3}
+@media(max-width:1040px){
+ .viewport .displayModes button{padding-inline:10px}
+ .viewport .demo-controls{left:4px;right:4px;gap:6px}
+}
+@media(max-width:545px){
+ .viewport .demo-controls,#scene-zoom .demo-controls{gap:6px;bottom:9px}
+ .viewport .demo-controls .displayModes button{font-size:.875rem;padding-inline:10px}
+ .viewport .demo-controls .displayModes svg{display:none}
+ .demo .viewport[data-display-mode="orbit"],#scene-zoom .viewport[data-display-mode="orbit"]{padding-bottom:106px}
+ .viewport[data-display-mode="orbit"] .demo-controls{flex-direction:column-reverse}
+ .viewport[data-display-mode="orbit"] .orbit-tools{gap:3px}
+ .viewport[data-display-mode="orbit"] .demo-controls .orbit-tools button{width:39px;height:36px}
+ .demo .viewport[data-kind="orchard"][data-display-mode="orbit"]{min-height:calc(71vw + 110px)}
+ .demo [data-kind="health"] #world,#scene-zoom [data-kind="health"] #world{height:calc(100% - 110px)}
+ .viewport[data-kind="orchard"] #world:not([hidden]),#scene-zoom [data-kind="orchard"] #world:not([hidden]){height:calc(100% - 66px)}
+ .viewport[data-kind="orchard"][data-display-mode="orbit"]{background-size:100% 100%,auto 65%}
+ .viewport[data-kind="orchard"][data-display-mode="orbit"]:after{
+  background:linear-gradient(transparent calc(100% - 128px),#071924 calc(100% - 65px))}
 }

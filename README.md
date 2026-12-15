@@ -4,7 +4,7 @@
 
 Tôi phụ trách bộ phận AI tại **B Productions** và ứng tuyển vị trí **AI Engineer Intern**. Đây là mã nguồn website giới thiệu công việc của tôi, từ chấm công theo tin nhắn đến sản xuất video.
 
-[**Mở website**](https://giakhanh22102004abcd-cmyk.github.io/) · [Trao đổi dự án](https://giakhanh22102004abcd-cmyk.github.io/#lien-he) · [Kinh nghiệm](https://giakhanh22102004abcd-cmyk.github.io/#ve-toi) · [CV có ảnh](assets/Dang-Gia-Khanh-CV.pdf) · [CV một cột](assets/Dang-Gia-Khanh-CV-ATS.pdf) · [Hồ sơ GitHub](https://github.com/giakhanh22102004abcd-cmyk) · [Nhật ký trên Notion](https://app.notion.com/p/ng-Gia-Kh-nh-Portfolio-AI-Engineer-c419a2d4506983d0a53b01bd12ce4331)
+[**Mở website**](https://giakhanh22102004abcd-cmyk.github.io/) · [Trao đổi dự án](https://giakhanh22102004abcd-cmyk.github.io/#lien-he) · [Kinh nghiệm](https://giakhanh22102004abcd-cmyk.github.io/#ve-toi) · [CV có ảnh](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf?v=7) · [CV một cột](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV-ATS.pdf?v=7) · [Hồ sơ GitHub](https://github.com/giakhanh22102004abcd-cmyk) · [Nhật ký trên Notion](https://app.notion.com/p/ng-Gia-Kh-nh-Portfolio-AI-Engineer-c419a2d4506983d0a53b01bd12ce4331)
 
 ## Bạn muốn xem gì trước?
 
@@ -27,23 +27,25 @@ python3 -m http.server 8080
 | Thành phần | Cách triển khai |
 | --- | --- |
 | Trang chủ | `portfolio.css` dùng đường viền trong `assets/desk-edge.svg` để ghép bàn làm việc vào thung lũng trên màn hình lớn. Đường viền bám theo cốc và máy tính để giữ nét ở chỗ nối. |
-| Đường bay | `flight.js` giới hạn phần mở đầu ở hai con ong. Một con ghé nhị hoa, con còn lại bay từ xa về thùng ong. |
+| Ong và nhị hoa | `bee3d.js` vẽ thân, cánh và chân ong. `flight.js` gắn ba con ong vào ba bông hoa. Chạm từng con để nó rời nhị, lượn vòng và quay về. Một con khác bay về cửa tổ. `blossoms.js` thả nhị và phấn khi ong đậu hoặc khi người xem chạm hoa. |
+| Thung lũng | `weather.js` tạo giọt sương. `valley.js` đặt lớp sương trôi, đàn chim, đom đóm và ánh phản chiếu dọc theo con suối phía sau bàn. `leaves.js` xử lý lá rơi khi chạm. |
 | Danh sách dự án | `projects.js` lưu nội dung từng dự án. `app.js` mở đúng hồ sơ theo địa chỉ, chẳng hạn `/#du-an-leaf`. `garden.css` lấy từng ảnh thu nhỏ từ lưới 3 × 3 trong `assets/projects-hd.webp`. |
 | Cận cảnh | `app.js` hiển thị `assets/field-dusk.webp` ở góc nhìn cố định. Ảnh vườn lúc chạng vạng có độ phân giải 1.536 × 1.024 px. |
-| Xoay 3D | Khi người xem chọn xoay vườn cây, `models.js` tải bảng ảnh vật liệu `assets/orchard-surfaces.webp`. Nếu ảnh lỗi, mã tự tạo bề mặt thay thế. Phần đất được mở rộng quanh gốc cây và các thùng ong. Màu lá, đất và ánh sáng được điều chỉnh theo cảnh chạng vạng. `brain3d.js` dựng mô hình não bộ riêng. |
-| Hiệu năng | `performance.js` điều chỉnh độ chi tiết khi kéo và khôi phục khi dừng. Trình duyệt có thể dựng cảnh bằng OffscreenCanvas trong Web Worker hoặc dùng Canvas trên luồng chính. |
+| Xoay 3D | Khi người xem chọn xoay vườn cây, `models.js` tải bảng ảnh vật liệu `assets/orchard-surfaces.webp`. Nếu ảnh lỗi, mã tự tạo bề mặt thay thế. Khi kéo xoay, cùng một tập cành, lá, trái, hoa và cỏ được vẽ ở mọi góc nhìn. `brain3d.js` dựng mô hình não bộ riêng. |
+| Hiệu năng | `performance.js` chỉ giảm độ phân giải khung hình vườn khi kéo. Lúc dừng, trình duyệt lưu cảnh tĩnh để chỉ vẽ lại ong và màn hình thu âm. Trình duyệt có thể dựng cảnh bằng OffscreenCanvas trong Web Worker hoặc dùng Canvas trên luồng chính. |
 | Liên hệ | `contact.js` cho xem trước nội dung và giờ hẹn theo giờ Việt Nam (UTC+7). Bạn xác nhận gửi thư trong ứng dụng email. |
 
 ## Kiểm tra khi thay đổi
 
 1. Chạy `node scripts/check.mjs` để kiểm tra cú pháp, tài nguyên, hai tệp CV, mã dự án và đường dẫn trong bảng kiểm chứng. Lệnh này chỉ kiểm tra website. Các phép đo của từng mô hình nằm trong kho mã tương ứng.
-2. Mở [hồ sơ phân loại ảnh sầu riêng](http://localhost:8080/#du-an-leaf), đóng bằng Escape rồi thử **Cận cảnh** và **Xoay 3D**. Kéo bằng chuột hoặc chạm, thử phím ← và → khi khung mô hình có tiêu điểm. Nhấn Home để về góc ban đầu.
-3. Thử **Tắt hiệu ứng** và tùy chọn giảm chuyển động của hệ điều hành (`prefers-reduced-motion`). Người xem vẫn có thể xoay mô hình thủ công. Kiểm tra phần ghép cảnh, ảnh dự án và bản xem trước thư trên cả điện thoại và máy tính.
+2. Mở [hồ sơ phân loại ảnh sầu riêng](http://localhost:8080/#du-an-leaf), đóng bằng Escape rồi thử **Cận cảnh** và **Xoay 3D**. Kéo bằng chuột hoặc chạm, thử phím ← và → khi khung mô hình có tiêu điểm. Dùng phím + và − để phóng to hoặc thu nhỏ, nhấn Home để đặt lại góc nhìn và tỉ lệ.
+3. Trên trang chủ, lần lượt bấm vào từng con ong, nhị hoa và lá ở hai mép. Kiểm tra đường bay khi ba con ong cùng rời hoa. Dùng phím Tab và Enter để thử lại.
+4. Thử **Tắt hiệu ứng** và tùy chọn giảm chuyển động của hệ điều hành (`prefers-reduced-motion`). Người xem vẫn có thể xoay mô hình thủ công. Kiểm tra phần ghép cảnh, ảnh dự án và bản xem trước thư trên cả điện thoại và máy tính.
 
 ## Cập nhật nội dung
 
 - Ghi kết quả, phạm vi dữ liệu và giới hạn vào **TÓM TẮT** của dự án trên Notion trước. Chép đúng số liệu sang `projects.js`, [bảng kiểm chứng](KIEM-CHUNG.md), hồ sơ GitHub và CV. Dẫn đến phiên bản mã đã dùng để đo.
-- Cập nhật phần giới thiệu ở `introduceWork()` trong `app.js` và nội dung dự phòng của `index.html`. Giữ nguyên mã dự án như `leaf` và tên hai tệp PDF, gồm [CV một trang](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf) và bản một cột, để các đường dẫn từ CV, GitHub và Notion tiếp tục hoạt động.
+- Cập nhật phần giới thiệu và ba lối vào trong `index.html`. Nội dung này hiển thị ngay cả khi JavaScript chưa tải xong. Giữ nguyên mã dự án như `leaf` và tên hai tệp PDF, gồm [CV một trang](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf?v=7) và bản một cột, để các đường dẫn từ CV, GitHub và Notion tiếp tục hoạt động.
 - GitHub Pages xuất bản từ thư mục gốc của nhánh `main`.
 
 ## Phạm vi minh họa và nguồn

@@ -220,7 +220,7 @@ function renderer(canvas){
  let w=0,h=0,img,zbuf;
  const projected=new Float32Array(6*n),kernel=new Int32Array(10);
  const buffers=[];
- return (yaw,tilt,time,lod=0)=>{
+ return (yaw,tilt,time,lod=0,magnification=1)=>{
   const {q,idx,verts,n:count}=levels[lod] || levels[0];
   if(canvas.width!==w||canvas.height!==h){
     w=canvas.width;h=canvas.height;
@@ -230,7 +230,7 @@ function renderer(canvas){
     }
     img=buffers[slot].img;zbuf=buffers[slot].zbuf;
   }
-  const pix=img.data,scale=min(w/7.22,h/(6.04+abs(sin(tilt))*(.29+1.12*abs(sin(yaw)))));
+  const pix=img.data,scale=magnification*min(w/7.22,h/(6.04+abs(sin(tilt))*(.29+1.12*abs(sin(yaw)))));
   pix.fill(0);zbuf.fill(-1e4);
   const c=cos(yaw),s=sin(yaw),t=cos(tilt),v=sin(tilt);
   const p=projected;

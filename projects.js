@@ -51,7 +51,7 @@ const projects=[
     "id": "pdf",
     "name": "Khánh AI Notebook · Tra cứu PDF",
     "cat": 1,
-    "question": "Tìm đúng đoạn trong hàng loạt tài liệu PDF bằng cách nào?",
+    "question": "Quy định cần tìm nằm ở trang nào trong tệp PDF?",
     "domain": "Tra cứu tài liệu",
     "approach": "Tôi cùng nhóm trích xuất mục lục và nội dung từng trang, lập chỉ mục và dùng BM25 để xếp hạng đoạn văn. Mỗi kết quả dẫn về trang PDF gốc.",
     "stack": "Python · PyMuPDF · Streamlit · BM25",
@@ -59,7 +59,7 @@ const projects=[
     "notion": "Kh-nh-AI-Notebook-2759a2d4506982cca336811d545effdb",
     "repo": "aio-main-",
     "summary": "Tìm đúng mục ở vị trí đầu với 25/26 câu hỏi có tên mục.",
-    "limit": "Trên một PDF 200 trang, trung vị 7 lần đo là 4,04 ms khi dùng lại chỉ mục, so với 1.226 ms khi chạy lần đầu trên Windows 11.",
+    "limit": "Mỗi lần tra cứu một tệp PDF có lớp văn bản. Với câu hỏi diễn đạt tự nhiên, 12/20 câu có đoạn liên quan trong 5 kết quả đầu.",
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/aio-main-/blob/19892d57ececb566a8671412f6ca800921bee2a5/docs/BENCHMARK.md"
   },
   {
@@ -115,11 +115,11 @@ const projects=[
     "domain": "AI có thể giải thích",
     "approach": "Nhóm tôi dùng LightGBM để xếp hạng hồ sơ theo tiền sử đột quỵ tự khai trong khảo sát BRFSS. TreeSHAP cho biết từng đặc trưng ảnh hưởng đến điểm số ra sao.",
     "stack": "LightGBM · TreeSHAP · Python",
-    "result": "Trong 162.637 hồ sơ năm 2025, 34,9% đạt ngưỡng điểm. Nhóm này có 5.125/6.396 người tự khai từng đột quỵ (độ nhạy 80,1%). Trong số hồ sơ đạt ngưỡng, 9,0% có tiền sử tự khai.",
+    "result": "Trong 162.637 hồ sơ năm 2025, 34,9% đạt ngưỡng điểm 3,5%. Nhóm này gồm 5.125/6.396 người tự khai từng đột quỵ (độ nhạy 80,1%). Trong số hồ sơ đạt ngưỡng, 9,0% có tiền sử tự khai.",
     "notion": "Stroke-Risk-Explainer-f539a2d45069836bbbc0014ea7b398a5",
     "repo": "stroke-risk-explainer",
     "summary": "Giải thích điểm mô hình trên 162.637 hồ sơ khảo sát về tiền sử đột quỵ.",
-    "limit": "Ở nhóm người đang đi làm, độ nhạy còn 55,2%. Nghiên cứu hồi cứu này không dự báo đột quỵ tương lai và không dùng để chẩn đoán.",
+    "limit": "Kết quả chưa áp trọng số khảo sát. Độ nhạy ở nhóm đang đi làm là 55,2%. Nhóm nghiên cứu đã xem dữ liệu năm 2025 trước khi điều chỉnh quy tắc lần cuối. Mô hình không dùng để chẩn đoán hoặc dự báo đột quỵ tương lai.",
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/3ee4736c0221f10983fa7397618dc5d52da14116/reports/model_card.md"
   },
   {

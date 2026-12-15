@@ -1,25 +1,19 @@
-@import url("garden.css?v=12");
-/* Keep the large decorative bee out of the first paint, including on slow connections. */
-.edge-art, #dust, body>.btn.contact {display:none}
-.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
-.gates button{display:grid;gap:10px;text-align:center;place-items:center;padding:20px}
-.gates img{display:none}
 /* Keep wet leaf tips registered to the source image. */
 html[data-fx] .hero .environment .sky{animation:none;transform:none}
 .orchard-weather{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;isolation:isolate;contain:strict}
 .orchard-weather canvas{position:absolute;inset:auto;pointer-events:none}
 .orchard-weather .mist{position:absolute;overflow:hidden;width:100%;left:0;pointer-events:none}
-.orchard-weather .mist canvas{width:200%;height:100%;left:0;top:0;animation:orchard-wind 144s linear infinite;will-change:transform}
-.orchard-weather .high{height:40%;top:10%;opacity:.30;mask-image:linear-gradient(to right,transparent 9%,#000 24%,#000 30%,#0002 43%,#0001 57%,#000 72%,#000 84%,transparent 97%)}
-.orchard-weather .low{height:17%;top:56%;opacity:.21;mask-image:linear-gradient(to right,transparent 8%,#000 23%,#000 32%,#0004 46%,#0004 54%,#000 69%,#000 80%,transparent 96%)}
-.orchard-weather .low canvas{animation-duration:164s;animation-delay:-39s}
+.orchard-weather .mist canvas{width:200%;height:100%;left:0;top:0;animation:orchard-wind 92s linear infinite;will-change:transform}
+.orchard-weather .high{height:39%;top:8%;opacity:.62;mask-image:linear-gradient(to right,transparent 9%,#000 24%,#000 30%,#0002 43%,#0001 57%,#000 72%,#000 84%,transparent 97%)}
+.orchard-weather .low{height:17%;top:55%;opacity:.29;mask-image:linear-gradient(to right,transparent 8%,#000 23%,#000 32%,#0004 46%,#0004 54%,#000 69%,#000 80%,transparent 96%)}
+.orchard-weather .low canvas{animation-duration:99s;animation-delay:-39s}
 .orchard-weather .dew{top:0}
 [data-fx="1"] .orchard-weather{display:none}
 [data-fx="2"] .orchard-weather .high{display:none}
 .orchard-weather.paused .mist canvas{animation-play-state:paused}
 @keyframes orchard-wind{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
 @media(max-width:740px){
-.orchard-weather .high{opacity:.22;height:32%;top:4%}
+.orchard-weather .high{opacity:.50;height:32%;top:4%}
 .orchard-weather .low{opacity:.15;top:62%}
 .orchard-weather .mist canvas{animation-duration:118s;width:310%}
 .orchard-weather .low canvas{animation-duration:155s}
@@ -55,3 +49,37 @@ html[data-fx] .hero .environment .sky{animation:none;transform:none}
  .valley img{object-position:66% center}
  .sky:before,.sky:after{opacity:.62}
 }
+
+/* Ridge fog lives in the artwork's coordinate space all the way down to the
+   desk. Keep the foreground sharp and leave the centre of the text clear. */
+.valley{overflow:hidden}
+.valley-air,.valley-life{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.valley-air{mask-image:linear-gradient(90deg,transparent,#000 19%,#000 84%,transparent)}
+.valley-air i{position:absolute;top:48%;left:0;width:200%;height:19%;opacity:.56;
+ background:url(assets/cloud-low.webp) repeat-x 0 center/50% 100%;
+ filter:saturate(.44);mix-blend-mode:screen;animation:orchard-wind 82s linear infinite;
+ mask-image:linear-gradient(transparent,#000 32% 66%,transparent)}
+.valley-air i+i{top:60%;height:22%;opacity:.51;animation:orchard-wind 56s linear infinite reverse;animation-delay:-17s;
+ mask-image:linear-gradient(transparent,#000 38% 64%,transparent)}
+.valley-air.still i{animation-play-state:paused}
+[data-fx="1"] :is(.valley-air,.valley-life),[data-fx="2"] .valley-air i+i{display:none}
+@media(max-width:740px){
+ .valley-air i{width:300%;animation-duration:50s}
+ .valley-air i+i{animation-duration:37s}
+}
+
+/* The transparent controls are aligned with the three rendered insects. */
+.landscape .bee-perch{
+ position:absolute;z-index:3;left:-22px;top:-22px;width:44px;height:44px;
+ border-radius:50%;background:none;touch-action:manipulation;
+}
+.landscape .bee-perch:focus-visible{outline:2px solid var(--mint);outline-offset:0}
+.landscape .bee-perch[aria-disabled="true"]{pointer-events:none;cursor:default}
+@media(hover:hover){
+ .bee-perch:not([aria-disabled]):hover{box-shadow:inset 0 0 0 1px #ffefaf9c,0 0 14px #ffdb862b}
+}
+.landscape .stamen{
+ position:absolute;z-index:2;touch-action:manipulation;border-radius:50%;background:none;
+}
+.landscape .stamen:focus-visible{outline:2px solid var(--warm);outline-offset:0}
+[data-fx="1"] .landscape :is(.bee-perch,.stamen){display:none}

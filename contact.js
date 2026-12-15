@@ -11,7 +11,7 @@
   ['Tôi cần kiểm tra từng tổ ong để tìm dấu hiệu bất thường.','Biết tổ nào cần được kiểm tra dựa trên bản ghi âm.'],
   ['Cửa hàng thường thiếu hàng vào cuối tuần và tồn kho vào đầu tuần.','Dự báo nhu cầu theo ngày để lên lịch nhập hàng.'],
   ['Đội sản xuất mất nhiều thời gian hỏi lại yêu cầu của khách.','Tạo kịch bản nháp từ phiếu thông tin của khách.'],
-  ['Nhóm tôi phải mở nhiều tài liệu PDF để tra cứu một câu trả lời.','Tìm đúng đoạn và biết nó thuộc tài liệu nào.'],
+  ['Nhóm tôi phải dò từng trang trong tài liệu PDF để tìm một quy định.','Tìm đúng đoạn và mở trang gốc để kiểm tra.'],
   ['Nhóm tôi cần so sánh các mô hình dự báo và giải thích kết quả.','Có quy trình đánh giá và báo cáo dễ kiểm tra.'],
   ['Bạn đang làm công việc này như thế nào? Khó nhất ở bước nào?','Bạn muốn nhận lại sản phẩm hoặc kết quả gì?']
  ];

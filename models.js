@@ -201,11 +201,11 @@ function rockPatch(seed){
    }
    c.closePath();c.clip();
    const g=c.createLinearGradient(0,-.66,.26,.53);
-   for(const [v,col] of [[0,'#ecd7a3'],[.29,'#ada075'],[.56,'#766547'],[.77,'#4c432c'],[1,'#201d0c']])g.addColorStop(v,col);
+   for(const [v,col] of [[0,'#b5a787'],[.29,'#7b7466'],[.56,'#59503c'],[.77,'#3e3528'],[1,'#1d1917']])g.addColorStop(v,col);
    c.fillStyle=g;c.fillRect(-1,-1,2,2);
-   for(let i=0;i<105;i++){
+   for(let i=0;i<450;i++){
      const x=R()*1.5-.75,y=R()*1.08-.54;
-     c.fillStyle=i%3?'#231e153e':'#fffad362';c.beginPath();c.ellipse(x,y,.09*R(),.051*R(),R(),0,T);c.fill();
+     c.fillStyle=i%3?'#1d15123c':'#fffbd848';c.beginPath();c.ellipse(x,y,.068*R(),.038*R(),R(),0,T);c.fill();
    }
    c.strokeStyle='#21150c77';c.lineWidth=.018;c.beginPath();c.moveTo(-.08,-.6);c.lineTo(.05,-.33);c.lineTo(-.07,-.23);c.lineTo(.13,.15);c.stroke();
    c.restore();
@@ -342,7 +342,7 @@ function loadMaterials(){
 }
 if(typeof self!=='undefined')self.loadOrchardMaterials=loadMaterials;
 const sourceTiles=[
- [2,6,414,404],[421,4,408,407],[867,0,350,410],
+ [2,6,414,404],[421,4,408,407],[867,47,350,363],
  [8,416,402,396],[421,420,407,392],[837,420,416,392],
  [29,855,362,358],[448,854,359,358],[866,856,359,359]
 ];
@@ -357,6 +357,13 @@ function surface(k,brightness=1,turn=0,flip=1,amount=1,ratio=1){
      c.fillStyle='rgba(3,16,25,'+(1-brightness)+')';c.fillRect(-1,-1,2,2);
    }
    if(k===4||k===5){
+     // A soft root margin lets neighbouring grass clumps overlap without
+     // drawing the edge of the texture tile across the soil.
+     c.globalCompositeOperation='destination-in';
+     const roots=c.createLinearGradient(0,.25,0,.89);
+     roots.addColorStop(0,'black');roots.addColorStop(.55,'#0008');roots.addColorStop(1,'transparent');
+     c.fillStyle=roots;c.fillRect(-1,-1,2,2);
+     c.globalCompositeOperation='source-atop';
      const g=c.createLinearGradient(0,-.4,0,.89);
      g.addColorStop(0,'#00190000');g.addColorStop(1,'#0c1c17af');
      c.fillStyle=g;c.fillRect(-1,-1,2,2);
@@ -372,14 +379,15 @@ function surface(k,brightness=1,turn=0,flip=1,amount=1,ratio=1){
 }
 function orchard(){
  const rnd=rng(735),pick=a=>a[floor(rnd()*a.length)],ground=-1.22;
- const list=[],under=[],flight=[],fruit=atlas?surface(2,.95,.035,1,.99):makeFruit(213),light=halo('#35ffda');
+ const list=[],under=[],flight=[],fruit=atlas?surface(2,.95,.035,1,.978):makeFruit(213),light=halo('#35ffda');
+ const fruitSkins=atlas?[fruit,surface(2,.84,-.091,1,.94),surface(2,.97,.086,1,.94)]:[fruit];
  const flowers=[],mic=[],bee=[[],[]];
  for(let i=0;i<8;i++){bee[0].push(beeImage(i,1));bee[1].push(beeImage(i,-1))}
- const foliage=Array.from({length:18},(_,i)=>atlas?
-  surface(i>12?1:0,.40+floor(i/3)*.116,[.02,-.18,.185][i%3],i%3===1?-1:1,.814+.05*(i%2),.98)
-  :leafSpray(i*918+616,.03+floor(i/3)*.178));
- const grasses=Array.from({length:7},(_,i)=>atlas&&i%3!==2?surface(4,.62+i*.052,(i-3)*.044,i%2?-1:1,.97,.9):grassPatch(741+i*46));
- const soil=Array.from({length:6},(_,i)=>soilPatch(i*73+26,i>2));
+ const foliage=Array.from({length:24},(_,i)=>atlas?
+  surface(i%2,.32+floor(i/4)*.135,[.18,-.26,.025,-.11][i%4],i%4===1?-1:1,.82+.036*(i%2),.98)
+  :leafSpray(i*918+616,.03+floor(i/4)*.178));
+ const grasses=Array.from({length:10},(_,i)=>atlas?surface(4,.35+i*.072,sin(i*2.567)*.143,i%3===0?-1:1,.94,.90):grassPatch(741+i*46));
+  const soil=Array.from({length:6},(_,i)=>soilPatch(i*73+26,i>2));
  const blossoms=Array.from({length:3},(_,i)=>atlas?surface(3,.95,i*.106-.09,i%2?1:-1,.87):floralCluster(915+i*88));
  const grain=['gold','side','side','oak','roof'].map((type,i)=>i===1?null:plankTexture(i*137+64,type));
  if(atlas){
@@ -411,8 +419,9 @@ function orchard(){
    return [3.43*r*cos(a),ground,2.55*r*sin(a)];
  });
  const rocks=[rockPatch(23),rockPatch(389),rockPatch(543),rockPatch(912),rockPatch(711),rockPatch(85),rockPatch(691)];
- const ferns=Array.from({length:5},(_,i)=>atlas&&i!==0&&i!==3?surface(5,.57+i*.074,i*.075-.2,i%2?-1:1,.94):fern(39+i*125,i===0?1:i===3?2:0));
- const elevation=r=>ground-.134*max(0,r-3.42)**1.6;
+ const ferns=Array.from({length:8},(_,i)=>atlas?surface(5,.41+i*.084,.17*sin(i*.9),i%2?-1:1,.94):fern(39+i*125,0));
+ const herbs=Array.from({length:6},(_,i)=>fern(i*43+78,i%3?2:1));
+ const elevation=r=>ground-.342*max(0,r-2.25)**1.44;
  const hill=(a,r)=>[r*cos(a),elevation(r),r*sin(a)];
  const ridge=circle(160,a=>hill(a,9+.52*sin(4*a)+.26*sin(11*a)));
  poly(ridge,'#1d3019');
@@ -445,176 +454,241 @@ function orchard(){
      f(p,i,r);
    }
  };
- scatter(774,2.32,9.15,(p,i,r)=>{
-   img(p,soil[3+i%3],1.12+.146*r+border(),0,.44);
-   img(p,meadows[i%5],.72+.116*r+.64*border(),0,.44);
+ // Cast dappled light in world space. The low incident angle puts a long
+ // shadow down-slope of each post and a pool of cool shade under the tree.
+ const locations=[[-1.77,.066,.93],[.09,-2.0,.27],[1.50,.97,.48],[2.84,-.86,.195]];
+ function sunlight(x,z){
+   let l=.59-.142*x+.13*sin(4.7*x+3*z)+.123*cos(7.6*z-2*x)+.22*sin(x*8.7+z*8.9);
+   for(const [u,v,r] of locations){
+     const d=hypot((x-u-r*.54)*.61,z-v-.17*r)/r;
+     l-=.74*max(0,1.41-d);
+     // A narrow umbra from each post reaches into the surrounding grass.
+     const along=(x-u)*.916+(z-v)*.4,across=(x-u)*.4-(z-v)*.916;
+     if(along>0&&along<2.34*r)l-=.66*max(0,1-abs(across)/(.091+.27*r));
+   }
+   return clamp(l+.18*earth()-.085);
+ }
+ const trailX=z=>.11+.31*sin(2.04*z-1)-.081*z;
+ const tuft=(p,s,level,stretch=1)=>img([p[0],p[1]+s*.154,p[2]],grasses[round(level*9)],s,0,stretch);
+ scatter(411,2.32,7.6,(p,i,r)=>{
+   img(p,soil[3+i%3],1.20+.146*r+border(),0,.39);
+   img(p,meadows[i%5],1.01+.112*r+.73*border(),0,.34);
    if(i%4===1)img(p,shadow,1.01+border()*1.8,0,.48);
  });
- scatter(1176,2.38,9.25,(p,i,r)=>{
-   const size=.29+border()*.51+r*.028;
-   img(plus(p,[0,size*.134,0]),grasses[i%7],size,0,.81);
+ scatter(770,2.38,7.6,(p,i,r)=>{
+   const size=.36+border()*.45+r*.024;
+   const value=sunlight(p[0],p[2])*.84;
+   tuft(p,size,value,.68);
    if(i%6===0){
-     const s=.6+border()*.78;
-     img(plus(p,[0,s*.24,0]),ferns[i%5],s,0,.93);
+     const s=.37+border()*.87;
+     img(plus(p,[0,s*.156,0]),ferns[round(value*7)],s,0,.84);
    }
  });
- for(let i=0;i<10;i++){
-   const z=2.72+i*.392,x=-.17+.37*sin(2.25*z)-.09*(z-2.73);
-   img([x,elevation(hypot(x,z))+.035,z],rocks[i%7],.72+border()*.19,.025,.57);
- }
- for(let i=0;i<389;i++){
+ for(let i=0;i<294;i++){
    const p=randPoint();
-   img(p,soil[(i%9===0?0:3)+(i%3)],.45+rnd()*.82,0,.44);
+   img(p,soil[(i%7===0?0:3)+(i%3)],.45+rnd()*.82,0,.36);
  }
- for(let i=0;i<212;i++){
-   const a=i*2.39996,r=sqrt(earth())*.968,x=3.42*r*cos(a),z=2.54*r*sin(a);
-   img([x,ground,z],meadows[i%5],.58+earth()*.81,0,.49);
+ for(let i=0;i<177;i++){
+   const p=randPoint();
+   img(p,meadows[i%5],.58+earth()*.81,0,.34);
  }
- // Contact shade and dappled cast shadows from a low sun behind the left edge.
- for(const [x,z,s] of [[-1.42,.02,1.38],[.36,-1.22,.48],[1.47,.88,.86],[2.46,-.64,.48],[2.91,-.89,.36]]){
+ for(const [x,z,s] of locations){
    img([x,ground,z],shadow,s*1.9,0,.47);
-   img([x+.36*s,ground,z+.11*s],shadow,s*1.86,0,.408);
+   img([x+.36*s,ground,z+.11*s],shadow,s*2.36,0,.408);
    for(let i=0;i<10;i++){
      const f=i/9;
-     img([x+.89*s*f,ground,z+.36*s*f],shadow,s*.66,0,.35);
-   }
-   if(s>.85){
-    for(let j=0;j<32;j++){
-     const a=j*2.4,r=sqrt(rnd());
-     img([x+s*(1.01+.82*r*cos(a)),ground,z+s*(.3+.75*r*sin(a))],j%5===0?amber:shadow,s*(.28+.79*rnd()),0,.48);
-    }
+     img([x+1.03*s*f,ground,z+.43*s*f],shadow,s*.66,0,.35);
    }
  }
- for(let i=0;i<19;i++)img(randPoint(),amber,.46+rnd()*1.07,0,.39);
- const frond=(p,s,shade)=>img([p[0],p[1]+s*.104,p[2]],grasses[shade%7],s,0,.85);
- const trailX=z=>.29+.27*sin(2.71*z-1)-.18*z;
- for(let i=0;i<480;i++){
-   const p=randPoint();
-   if(p[2]>.38&&abs(p[0]-trailX(p[2]))<.3)continue;
-   if(p[0]>.08&&p[0]<2.86&&p[2]>-.25&&p[2]<1.79){frond(p,.125+rnd()*.11,i);continue}
-   frond(p,.18+.324*rnd(),i);
+ for(let i=0;i<14;i++)img(randPoint(),amber,.33+rnd()*.81,0,.32);
+ const frond=(p,s)=>tuft(p,s,sunlight(p[0],p[2]),.63+.35*earth());
+ // Short, overlapping blades form the carpet. Taller plants grow in
+ // irregular stands, leaving open earth in the middle of the walking path.
+ for(let i=0;i<860;i++){
+   const p=randPoint(),d=abs(p[0]-trailX(p[2]));
+   if(p[2]>.03&&d<.28)continue;
+   frond(p,.19+.35*earth());
  }
- for(let i=0;i<460;i++){
-   const a=i*2.39996,r=sqrt(earth())*.987,x=3.42*r*cos(a),z=2.54*r*sin(a);
-   if(z>.24&&abs(x-trailX(z))<.215)continue;
-   frond([x,ground,z],.15+.245*earth(),i);
- }
- // Rough flagstones meander between raised roots rather than making a row.
- for(let i=0;i<7;i++){
-   const f=i/6,z=.38+1.99*f,x=trailX(z)+(rnd()-.5)*.105;
-   const w=.48+.139*f+.118*rnd(),h=.45+.105*rnd();
-   img([x,ground,z],shadow,w*1.4,0,.49);
-   img([x,ground+.031,z],rocks[i],w,.03,h);
-   if(i%2===0)frond([x-.22,ground,z+.03],.225,i);
- }
- for(let i=0;i<edge.length;i++){
-   const p=edge[i];
-   if(p[2]>2.09&&abs(p[0]-trailX(p[2]))<.26)continue;
-   img(plus(p,[0,-.026,.006]),soil[3+i%3],.35+rnd()*.16,.02,.42);
-   frond(p,.22+rnd()*.27,i);
-   if(i%9===1)img(p,rocks[i%3],.176+rnd()*.238,.08,.78);
+ for(let i=0;i<14;i++){
+   const z=-.09+.381*i,x=trailX(z)+(earth()-.5)*.21;
+   const y=elevation(hypot(x,z)),w=.575+.062*z+.255*earth(),h=.195+.13*earth();
+   img([x,y,z],soil[i%3],w*1.6,0,.37);
+   img([x,y,z],shadow,w*1.26,0,.32);
+   img([x,y+.026,z],rocks[i%7],w,.034,h);
+   for(let j=0;j<8;j++){
+     const side=j%2?1:-1;
+     const p=[x+side*w*(.32+.14*earth()),y,z+(earth()-.5)*.47];
+     frond(p,.088+.21*earth());
+   }
  }
  target=list;
- // Sparse wildflowers and ferns mark the boundary of the path.
- for(let i=0;i<66;i++){
-  const p=i<26?mul(edge[(i*5)%126],.92):randPoint();
-  if(p[2]>.4&&abs(p[0]-trailX(p[2]))<.43)continue;
-  if(p[0]>.11&&p[0]<2.9&&p[2]>-.36&&p[2]<1.9)continue;
-  const s=.295+rnd()*.42;
-  img([p[0],ground+.245*s,p[2]],ferns[i%5],s,.016);
+ // Sightlines through the hedge separate the nearby orchard from the
+ // ridges. Silhouettes are darker and cooler than the lit foreground.
+ const foliageSeed=rng(373);
+ for(let i=0;i<48;i++){
+   const a=i*T/48,r=3.53+foliageSeed()*.69;
+   const p=hill(a,r);
+   const height=.36+.31*cos(3*a)+.16*cos(11*a)+.15*foliageSeed();
+   if(height<.26)continue;
+   for(let j=0;j<4;j++){
+     const q=plus(p,[(foliageSeed()-.5)*.86,height*(.56+foliageSeed()*.51),.41*(foliageSeed()-.5)]);
+     const size=.52+foliageSeed()*.39;
+     img(q,foliage[(i+3*j)%7],size,-.043);
+   }
  }
- const bark=atlas?[surface(6,.97),surface(6,.80,0,-1)]:[barkTexture(1),barkTexture(2)];
+ // Place distinct patches at different depths; nearby grass overlaps the
+ // roots of the tree and grades into the darker edges of the clearing.
+ for(let i=0;i<117;i++){
+  const p=randPoint();
+  if(p[2]>.05&&abs(p[0]-trailX(p[2]))<.52)continue;
+  const s=.29+earth()*.62,lit=sunlight(p[0],p[2]);
+  if(i%3===0)img([p[0],ground+.16*s,p[2]],ferns[round(lit*7)],s,.007);
+  else if(i%4===0)img([p[0],ground+.22*s,p[2]],herbs[i%5],s*.66,.013);
+  for(let j=0;j<4;j++){
+    const q=plus(p,[(earth()-.5)*.49,0,(earth()-.5)*.48]);
+    tuft(q,s*(.39+.54*earth()),sunlight(q[0],q[2]),.79+.33*earth());
+  }
+ }
+ // Small highlights from flowering ground cover and sunlit grass blades.
+ for(let i=0;i<53;i++){
+   const x=earth()*6.6-3.3,z=earth()*5.6-2.7;
+   if(z>0&&abs(x-trailX(z))<.38)continue;
+   const s=.22+.37*earth();
+   img([x,elevation(hypot(x,z))+.17*s,z],herbs[i%6],s,.029);
+ }
+ for(let i=0;i<locations.length;i++){
+   const [x,z,r]=locations[i];
+   for(let j=0;j<14;j++){
+     const a=j*2.4;
+     frond([x+r*.59*cos(a),elevation(hypot(x,z)),z+r*.45*sin(a)],.12+earth()*.21);
+   }
+ }
+ const bark=atlas?[surface(6,.90,0,1,1.28,1.11),surface(6,.79,0,-1,1.36,1.02)]:[barkTexture(1),barkTexture(2)];
  let woodIndex=0;
  function branch(a,b,r,endRadius=r*.63){
    target.push({bark:bark[woodIndex++%2],base:a,tip:b,r,endRadius,center:lerp(a,b,.5),offset:0});
  }
  function tree(x,z,s){
-  const at=(a,b,c)=>[x+a*s*(a>0?1.30:1.11),ground+b*s*.92,z+c*s];
-  const trunk=[[0,-.024,0,.324],[.064,.313,.012,.241],[.026,.643,.046,.191],[-.071,.949,-.006,.157],[-.011,1.37,-.081,.141],[.098,1.87,-.096,.114],[.04,2.44,.006,.09],[-.092,2.92,-.02,.058],[.038,3.47,.01,.032]];
+  const at=(a,b,c)=>[x+a*s,ground+b*s,z+c*s];
+  // A split leader and low fruiting scaffolds. Scaffold endpoint, crotch
+  // height and the bend of each branch are independent of the leaf sprites.
+  const trunk=[[0,-.08,0,.367],[.061,.261,.017,.265],[.129,.69,.042,.217],[.163,1.10,-.012,.193],[.108,1.44,-.04,.182],[.032,1.85,-.09,.168],[-.046,2.34,-.063,.135],[.04,2.78,.014,.082],[.29,3.46,.02,.044], [.12,4.36,0,.022]];
   for(let j=1;j<trunk.length;j++)branch(at(...trunk[j-1]),at(...trunk[j]),s*trunk[j-1][3],s*trunk[j][3]);
-  for(let i=0;i<9;i++){
-    const a=i*T/9,reach=.563+rnd()*.29;
-    const elbow=at(.37*cos(a),.094,.3*sin(a)),tip=at(reach*cos(a+.17),.035,reach*sin(a+.17));
-    branch(at(.041,.286+rnd()*.19,.009),elbow,.126*s,.1*s);
-    branch(elbow,tip,.104*s,.021*s);
-    img(plus(tip,[0,.058,0]),ferns[i%3+1],(.32+rnd()*.37)*s);
+  for(let i=0;i<8;i++){
+    const a=i*T/8,reach=.70+rnd()*.37;
+    const elbow=at(.377*cos(a),.097,.34*sin(a)),tip=at(reach*cos(a+.18),.025,reach*sin(a+.18));
+    branch(at(.054,.31+rnd()*.165,.009),elbow,.16*s,.107*s);
+    branch(elbow,tip,.113*s,.018*s);
+    if(i%2)img(plus(tip,[0,.051,0]),ferns[i%5],(.32+rnd()*.26)*s);
   }
-  // Uneven tiers of boughs. Each crown has a sunlit side and a cool interior.
-  const limbs=[[-1.08,2.42,.062],[1.096,2.64,.094],[.19,2.607,-.98],[-.27,2.79,1.049],[.62,3.08,.649],[-.68,3.02,-.381],[.68,3.06,-.49],[-.12,3.47,.09],[-.98,2.79,.638],[-.9,2.49,-.725]];
-  limbs.forEach(([a,b,c],i)=>{
-    const fork=at(.56*a,b-.44,.54*c),p=at(a,b,c);
-    const origin=at(.031,b-1.019,-.033);
-    branch(origin,fork,s*.1,s*.064);branch(fork,p,s*.067,.027*s);
-    for(let j=0;j<5;j++){
-      const ang=j*2.4+.24*i,rad=.19+rnd()*.355;
-      const tip=plus(p,[rad*cos(ang)*s,(rnd()-.25)*s*.57,.86*rad*sin(ang)*s]);
-      line(p,tip,'#644422',s*.035);
-      for(let k=0;k<5;k++){
+  // Preserve air between the lateral branches. Glossy leaves on the outer
+  // rim catch the light while the interior stays in cool shade.
+  const limbs=[
+    [-1.69,2.30,-.15,1.44],[-.93,2.84,.83,1.85],[-1.41,3.39,-.63,2.32],
+    [.96,2.79,-1.25,1.51],[1.89,2.98,-.39,1.94],[2.01,3.61,.07,2.29],
+    [.76,3.47,1.16,2.31],[.44,3.98,-.764,2.56],[-.77,3.88,.08,2.42],
+    [-.13,4.55,.19,3.17],[.27,3.48,.872,2.14],[-.84,2.69,-.93,1.87]
+  ];
+  limbs.forEach(([a,b,c,y],i)=>{
+    const fork=at(.52*a,y+(b-y)*.60,.55*c),p=at(a,b,c);
+    const origin=at(.036,y,-.042);
+    branch(origin,fork,s*.114,s*.074);branch(fork,p,s*.077,.038*s);
+    for(let j=0;j<6;j++){
+      const ang=j*2.4+.24*i,rad=.21+rnd()*.44;
+      const tip=plus(p,[rad*cos(ang)*s,(rnd()-.32)*s*.49,.85*rad*sin(ang)*s]);
+      branch(p,tip,.029*s,.009*s);
+      for(let k=0;k<3;k++){
         const angle=2.399*k+.45*i+.91*j,yy=rnd()*2-1,d=sqrt(1-yy*yy);
-        const off=[.38*d*cos(angle),.353*yy,.37*d*sin(angle)],q=plus(tip,mul(off,s));
-        const L=clamp(.238+yy*.263-.167*a-.43*off[0]+.079*(b-2.49)+.302*rnd()-(s<.9?.074:0));
-        const size=(.69+rnd()*.64)*s*(atlas?.88:1);
-        img(q,foliage[min(5,floor(L*6))*3+floor(rnd()*3)],size);
+        const off=[.34*d*cos(angle),.236*yy,.292*d*sin(angle)],q=plus(tip,mul(off,s));
+        const L=clamp(.23+yy*.204-.189*a-.29*off[0]+.055*(b-2.49)+.391*rnd());
+        const size=(.65+rnd()*.65)*s;
+        img(q,foliage[min(5,floor(L*6))*4+floor(rnd()*4)],size);
       }
     }
   });
-  // Durian fruit grows on mature wood. Short thick pedicels join the
-  // hanging fruit to a bowed branch, with cream flowers on lateral shoots.
-  const clusters=[[-.917,1.273,.514,.429],[.843,1.59,.194,.395],[.314,1.962,.813,.412],[-.645,1.799,-.674,.391],[.44,1.317,-.714,.356]];
-  clusters.forEach(([a,b,c,r],idx)=>{
-    const q=at(a,b,c),fork=at(a*.569,b+.426,c*.618),p=at(a-.023,b+r+.215,c);
-    branch(at(.01,b+.013,-.043),fork,.095*s,.064*s);
-    branch(fork,p,.061*s,.032*s);
-    const neck=at(a+.018,b+r+.083,c+.019);
-    branch(p,neck,.031*s,.023*s);
-    line(neck,lerp(q,p,.39),'#a57930',.04*s,.014);
-    img(q,fruit,2*r*s,.098,atlas?1.12:1);
-    const angle=idx*1.53;
-    const f=at(a+.294*cos(angle),b+.242,c+.228*sin(angle));
-    const spur=plus(f,[.024,.318*s,0]);
-    line(fork,spur,'#72481a',.035*s);line(spur,f,'#ad823a',.028*s);
-    img(f,blossoms[idx%3],.487*s,.063);flowers.push(f);
+  // Each short pedicel belongs to an actual fork. Pairs share an anchor,
+  // have unequal diameters and hang at different depths along the limb.
+  const spurs=[
+    [[-.83,1.98,.396],[-1.33,2.34,.52],[[.01,.5,.387],[.89,.30,.291]]],
+    [[.75,2.32,.58],[1.592,2.714,.56],[[.18,.428,.421],[1,.245,.312]]],
+    [[-.27,2.64,1.142],[.58,3.02,1.394],[[.28,.171,.264]]],
+    [[1.23,1.79,-.91],[1.59,2.13,-1.33],[[.38,.39,.235]]],
+    [[-.84,2.32,-.33],[-1.13,2.76,-.46],[]]
+  ];
+  spurs.forEach(([a,b,clusters],idx)=>{
+    const fork=at(...a),tip=at(...b);
+    branch(at(.065,a[1]-.52,-.043),fork,.118*s,.083*s);
+    branch(fork,tip,.085*s,.04*s);
+    const shoot=plus(tip,[.116*s,.33*s,-.1*s]);
+    branch(tip,shoot,.042*s,.013*s);
+    img(shoot,foliage[9+(idx*7)%15],(idx===3?.55:.86)*s);
+    for(let j=0;j<(idx===3?1:5);j++){
+      const q=plus(lerp(fork,tip,j/4),[(rnd()-.5)*.84,.13+.34*rnd(),-.21-.36*rnd()]);
+      img(q,foliage[1+(j+idx*3)%11],(.645+.33*rnd())*s,-.11);
+    }
+    for(const [k,[fraction,len,r]] of clusters.entries()){
+      const p=lerp(fork,tip,fraction);
+      const q=plus(p,[s*(k?.05:-.034),-s*(len+r*.65),s*(k?.019:.107)]);
+      branch(p,plus(q,[.021*s,.796*r*s,.012*s]),.019*s,.027*s);
+      img(q,fruitSkins[(idx+k)%fruitSkins.length],2*r*s,.073,atlas?1.066:1);
+    }
+    for(let j=0;j<2;j++){
+      if((idx===0&&j===1)||(idx===1&&j===0)||idx===3||(idx===4&&j===1))continue;
+      const origin=lerp(fork,tip,j?.55:.07);
+      const f=plus(origin,[s*(j?.045:idx===2?.319:.212),-s*(j?.245:.236),s*(j?.308:.204)]);
+      const spur=plus(f,[-.04,.266*s,0]);
+      branch(origin,spur,.023*s,.015*s);
+      line(spur,f,'#ad823a',.023*s);
+      img(f,blossoms[(j+idx)%3],(j?.365:.451)*s,.056);
+      flowers.push(f);
+    }
   });
-  for(let i=0;i<5;i++){
-    const p=at(.58*cos(i*2.4),1.108+.174*i,.619*sin(i*2.4));
-    const spur=plus(p,[.053,.33*s,.013]);
-    branch(at(.02,1.281+.151*i,0),spur,.048*s,.025*s);
-    line(spur,p,'#ae7f35',.026*s);img(p,blossoms[i%3],.375*s,.039);flowers.push(p);
-  }
  }
- tree(-1.42,.018,1.025);
+ tree(-1.77,.066,1.021);
  const recorder=recorderFace();
  function hive(x,z,s,angle){
-   const local=(a,b,c)=>[x+a*s,ground+b*s,z+c*s];
+   const lift=s>.9?.436:.10,local=(a,b,c)=>[x+a*s,ground+(b+lift)*s,z+c*s];
    target=turf;
    for(let j=0;j<10;j++){
-    const q=j*2.4;frond(local(cos(q)*.192,0,sin(q)*.182),s*(.18+.09*sin(q)),j);
+    const q=j*2.4,r=hypot(x,z);
+    frond(local(cos(q)*.192,-lift+(elevation(r)-ground)/s,sin(q)*.182),s*(.18+.09*sin(q)));
    }
    target=list;
    const wood=['#ac7841','#a7743c','#624522'];
    const first=list.length;
    const stem=(y,r)=>circle(10,a=>local(r*cos(a),y,r*sin(a)));
-   const foot=stem(.006,.043),cap=stem(.885,.043);
-   const postColors=['#322c20','#594431','#bc9057','#986a37','#6b4628','#302214','#211d0e','#4f3823','#754c20','#63432a'];
+   const foot=stem(-lift+(elevation(hypot(x,z))-ground-.06)/s,.054),cap=stem(.885,.056);
+   const postColors=['#364348','#4e5553','#b8b7a1','#ddddcb','#868775','#46493f','#242316','#5c5d51','#7b806f','#505046'];
    for(let i=0;i<10;i++){
     const j=(i+1)%10;
-    poly([foot[i],cap[i],cap[j],foot[j]],postColors[i]);
+    poly([foot[i],cap[i],cap[j],foot[j]],postColors[i]).metallic=true;
    }
    box(local(0,.875,0),.248*s,.045*s,.273*s,['#949e92','#57685b','#465851']);
    board(local(0,.926,0),.751*s,.075*s,1.154*s,wood,3);
    board(local(0,1.19,0),.736*s,.454*s,1.104*s,wood,2);
    list[list.length-1].texture=grain[0];
    board(local(0,1.42,0),.748*s,.035*s,1.16*s,wood,3);
+   // Shallow overhang shades the upper board. The end grain and fasteners
+   // stay attached to the face throughout the orbit.
+   for(const side of [-1,1]){
+     for(let j=0;j<4;j++){
+       const y=.954+.127*j,x=side*.332;
+       const end=poly(circle(8,a=>local(x+.008*cos(a),y+.008*sin(a),.557)),'#452513',null,0,.065*s);
+       end.frontAngle=angle;
+     }
+   }
    // Under the roof, fit a shallow wooden gable on each exposed end.
    for(const sign of [1,-1]){
-    for(let j=0;j<9;j++){
-     const y=1.424+j*.021,w=.35-.081*(j/9)**2;
-     const shade=1-j/9;
-     line(local(-w,y,sign*.559),local(w,y,sign*.559),'rgb('+floor(69+72*shade)+','+floor(37+45*shade)+','+floor(17+18*shade)+')',.027*s,.029);
-    }
+     const panel=poly([local(-.296,1.552,sign*.559),local(.296,1.552,sign*.559),
+       local(.355,1.425,sign*.559),local(-.355,1.425,sign*.559)],'#72441b');
+     panel.texture=grain[3];
+     for(let j=0;j<5;j++){
+       const y=1.39+.037*j,w=.363-.071*(j/4)**2;
+       line(local(-w,y,sign*.569),local(w,y,sign*.569),'rgba(39,19,9,'+(.08+j*.11)+')',.045*s,.026);
+     }
    }
    const door=(r,y,d)=>circle(28,a=>local(-.042+r*cos(a),y+r*sin(a),d));
-   const trim=poly(door(.069,1.196,.558),'#4b2507','#ffcc79',.009,.145*s);
+   const trim=poly(door(.069,1.196,.558),'#4b2507','#d5a05f',.006,.145*s);
    trim.frontAngle=angle;
    const hole=poly(door(.057,1.195,.562),'#100b05',null,0,.15*s);
    hole.frontAngle=angle;
@@ -627,22 +701,24 @@ function orchard(){
    path([panel(.221,-.048,-.033),panel(.248,-.089,-.052),panel(.224,-.14,-.121),panel(.055,-.114,-.544)],'#251a0d',.013*s);
    // A continuous arched galvanized sheet. Narrow strips share a common
    // vertex ring so a smooth metal reflection can travel as the viewer orbits.
-   const roof=(a,b,lift=0)=>local(.735*sin(a),.983+.662*cos(a)+lift,b);
-   const divisions=52,extent=1.184;
+   const roof=(a,b,lift=0)=>local(.649*sin(a),.945+.704*cos(a)+lift,b);
+   const divisions=48,extent=1.184;
    for(let i=0;i<divisions;i++){
     const a1=(2*i/divisions-1)*extent,a2=(2*(i+1)/divisions-1)*extent;
     const a=(a1+a2)*.5;
-    const L=clamp(.28+.26*cos(2.37*a)+.405*Math.exp(-((a+.54)**2)*16)+.193*Math.exp(-((a-.68)**2)*18)+.014*sin(i*73.6),.128,.96);
+    const L=clamp(.262+.259*cos(2.37*a)+.406*Math.exp(-((a+.54)**2)*16)+.115*Math.exp(-((a-.72)**2)*16)+.045*sin(i*73.6),.099,.98);
     const metal='rgb('+floor(19+L*208)+','+floor(35+L*206)+','+floor(47+L*206)+')';
     for(const side of [-1,1]){
      const v=side*.708;
      const strip=poly([roof(a1,0),roof(a2,0),roof(a2,v),roof(a1,v)],metal,metal,.009,.31);
-     strip.sheet=a+angle;
-     line(roof(a1,v),roof(a2,v),side===1?'#fff2ce':'#c5dae3',.014*s,.368);
-     line(roof(a1,v,-.018),roof(a2,v,-.018),'#344043',.018*s,.349);
+     strip.sheet=a+angle;strip.normal=a;strip.orientation=angle;
+     line(roof(a1,v),roof(a2,v),side===1?'#dbc69ec2':'#a2acafa9',.008*s,.35);
+     line(roof(a1,v,-.018),roof(a2,v,-.018),'#212830df',.016*s,.349);
     }
     line(roof(a1,0,.009),roof(a2,0,.009),'#171718',.025*s,.37);
    }
+   // The convex sheet is darker on its underside. A narrow rolled edge
+   // catches the sky colour, while the two steel ties wrap under the box.
    for(const sign of [-1,1]){
     line(roof(1.184*sign,0,.008),local(.364*sign,.911,0),'#121312',.024*s,.354);
     line(local(.364*sign,.911,0),local(.072*sign,.881,0),'#161c15',.024*s,.042);
@@ -659,12 +735,12 @@ function orchard(){
      edge:swing(panel(.1,0,.004)),peak:swing(panel(.038,.032,.004)),activity:0});
    return entry;
  }
- const doors=[hive(1.47,.88,1.18,-.36),hive(.36,-1.22,.48,-.29),hive(2.46,-.64,.505,-.19)];
- const post=[2.91,ground,-.89];
+ const doors=[hive(1.50,.97,1.036,-.419),hive(.09,-2,.578,-.287)];
+ const post=[2.84,ground,-.86];
  const steel=['#d2d1bf','#808989','#4e595a'];
- box(plus(post,[0,.065,0]),.32,.13,.32,steel);
- box(plus(post,[0,1.18,0]),.084,2.36,.084,steel,undefined,undefined,undefined,4);
- const at=[2.74,1.28,-.755],aim=[-.83,.2,.28];
+ box(plus(post,[0,-.20,0]),.16,.198,.162,steel);
+ box(plus(post,[0,1.192,0]),.081,2.884,.081,steel,undefined,undefined,undefined,4);
+ const at=[2.634,1.54,-.734],aim=[-.83,.355,1.12];
  const d=unit(sub(aim,at)),u=unit(cross([0,1,0],d)),v=cross(d,u);
  const body=(a,b,z)=>plus(at,plus(mul(d,z),plus(mul(u,a),mul(v,b))));
  const lens=body(0,0,.433);
@@ -674,7 +750,7 @@ function orchard(){
  for(let i=0;i<front.length;i++){
   const k=(i+1)%front.length;
   const n=sin((i+.5)*T/front.length),l=clamp(.46+.42*n+.23*Math.exp(-34*(n-.58)**2));
-  const tone='rgb('+floor(80+163*l)+','+floor(87+154*l)+','+floor(93+134*l)+')';
+  const tone='rgb('+floor(63+163*l)+','+floor(76+153*l)+','+floor(84+153*l)+')';
   poly([front[i],back[i],back[k],front[k]],tone,tone,.009);
  }
  for(const z of [-.317,.291]){
@@ -682,57 +758,61 @@ function orchard(){
   for(let i=0;i<ring.length;i++)line(ring[i],ring[(i+1)%ring.length],'#40525d94',.009,.025);
  }
  poly(back,'#a7aeaa','#768382',.011);
- poly(front,'#121715','#fff5da',.022,.011);
+ poly(front,'#121715','#c9caba',.013,.011);
  poly(disc(lens,.118),'#26302f','#63685c',.015,.016);
  poly(disc(body(0,0,.448),.094),'#111e21','#040c0d',.015,.022);
  poly(disc(body(0,0,.451),.067),'#0d1219','#63797b',.007,.028);
- poly(disc(body(-.031,.038,.456),.019),'#bad8d9',null,0,.036);
+ poly(disc(body(-.031,.038,.456),.018),'#9bd1ceb5',null,0,.036);
+ poly(disc(body(.032,-.029,.456),.013),'#5c9595a8',null,0,.033);
  for(let i=0;i<5;i++){
   const a=i*T/5+.33;
   poly(disc(body(.164*cos(a),.161*sin(a),.403),.014),'#6e6043','#2e2f27',.005,.029);
  }
+ // Rain visor extends past the glass and follows the barrel, leaving
+ // the lower half open. Its inner lip is shadowed from the sky.
+ for(let i=0;i<22;i++){
+   const a=(i/22-.5)*3.17,b=((i+1)/22-.5)*3.17;
+   const edge=(k,z)=>body(.238*sin(k),.238*cos(k),z);
+   const e=edge(a,.397+.118*cos(a)),f=edge(b,.397+.118*cos(b));
+   const L=.521+.34*cos(a+.48);
+   const color='rgb('+floor(50+170*L)+','+floor(63+161*L)+','+floor(78+157*L)+')';
+   poly([edge(a,-.11),edge(b,-.11),f,e],color,color,.007,.028);
+   line(e,f,'#d7ded6',.008,.041);
+   if(i===0||i===21)line(edge(a,-.11),e,'#48515b',.011,.021);
+ }
+ const capCenter=body(0,0,-.368);
+ poly(disc(capCenter,.183),'#879293','#adb3a9',.006,.013);
+ poly(disc(body(0,0,-.374),.108),'#657071','#657576',.009,.024);
+ for(let j=0;j<4;j++){
+   const k=.76+j*PI/2;
+   poly(disc(body(.144*cos(k),.144*sin(k),-.38),.013),'#50585b','#ccd0c8',.004,.03);
+ }
  const bracket=plus(at,mul(d,-.175));
  box(plus(bracket,[0,-.241,0]),.174,.206,.14,['#6e7273','#44494d','#252a2a']);
- box(plus(post,[0,2.296,0]),.215,.146,.169,['#dadfdb','#a1a4a0','#636765']);
- path([body(0,-.083,-.367),body(0,-.23,-.411),plus(post,[0,2.108,0])],'#222422',.015);
+ box(plus(post,[0,2.59,0]),.215,.146,.169,['#dadfdb','#a1a4a0','#636765']);
+ path([body(0,-.083,-.367),body(0,-.23,-.411),plus(post,[0,2.39,0])],'#222422',.015);
  for(let i=0;i<2;i++){
    const n=i;
-   const f=[1,4][i];
+   const f=[1,0][i];
    const entry=plus(doors[n],[(rnd()-.5)*.022,0,.013]);
    const bloom=plus(flowers[f%flowers.length],[(rnd()-.5)*.074,.061,.093]);
    const a=rnd()*T;
-   flight.push({entry,bloom,a,shift:(i/2+.119)%1,period:14.4+rnd()*3.45,size:.114+.022*rnd(),pickup:mic[n]});
+   flight.push({entry,bloom,a,shift:(i/2+.119)%1,period:14.4+rnd()*3.45,size:.153+.025*rnd(),pickup:mic[n]});
  }
- // Allocate moving sprites once. Hidden sprites stay in the depth list so a
- // change of heading or a bee entering its hive never reallocates that list.
+ // Every view uses this same complete scene. While dragging, the caller
+ // scales only the drawing surface. Do not subsample the canopy or turf.
  for(let i=0;i<mic.length;i++){
    const o=mic[i];
    o.echo=true;o.phase=.18+i*.32;o.offset=.074;
-   list.push(o);
  }
  for(const route of flight){
    route.body={asset:bee[0][0],size:route.size,center:[0,0,0],offset:.024};
-   list.push(route.body);
  }
- // During camera motion retain all landmarks, sensors, flowers and flight
- // paths. Thin repeated foliage on the broad garden floor during drag.
- const leaves=new Set(foliage),moss=new Set([...soil,...meadows]),grass=new Set(grasses);
- function moving(step){
-   const side=under;
-   let clumps=0,dirt=0,blades=0,stones=0;
-   return {under:side,list:list.filter(o=>!leaves.has(o.asset)||++clumps%step===0),
-     turf:turf.filter(o=>{
-       if(moss.has(o.asset))return ++dirt%step===0;
-       if(grass.has(o.asset))return ++blades%step===0;
-       if(o.col==='#a7a37888')return ++stones%step===0;
-       return true;
-     })};
- }
- const levels=[{list,under,turf},moving(2),moving(3)];
- for(const objects of [list,under]){
+ const animated=[...mic,...flight.map(f=>f.body)];
+ for(const objects of [list,under,animated]){
    for(let i=0;i<objects.length;i++){objects[i].z=0;objects[i].order=i}
  }
- return {levels,flight,light,mic,bee};
+ return {list,under,turf,flight,light,mic,bee,animated};
 }
 function renderer(canvas){
  const ctx=canvas.getContext('2d',{alpha:true}),scene=orchard();
@@ -744,8 +824,8 @@ function renderer(canvas){
     c.fillRect(2*flecks()-1,2*flecks()-1,.013+flecks()*.03,.019);
    }
  });
- let zinc,preview;
- const dist=16;
+ let zinc;
+ const dist=12.3;
  let yaw,tilt,t,w,h,scale,cx,cy,sy,ct,st,az;
  function depth(p){return (p[2]*cy-p[0]*sy)*ct+p[1]*st}
  // Three scratch vectors are enough even for a textured face.
@@ -758,7 +838,7 @@ function renderer(canvas){
   const side=p[2]*size;ctx.drawImage(asset,p[0]-side/2,p[1]-side/2,side,side);
  }
  const center=[0,-2.05,0];
- const glow=[[0,'#95812330'],[.56,'#30604019'],[1,'#0f4a4200']];
+ const glow=[[0,'#ffb64245'],[.56,'#b66e3120'],[1,'#0f4a4200']];
  const shade=[[0,'#000d17db'],[.55,'#00161f94'],[1,'#000d1700']];
  function stage(){
   aura(ctx,scale*4.92,cx-scale*1.39,az-scale*1.659,scale*5,glow);
@@ -766,20 +846,16 @@ function renderer(canvas){
    ctx.save();const p=project(center);ctx.translate(p[0],p[1]);ctx.scale(1,max(.16,st));aura(ctx,scale*4.6,0,0,scale*4.63,shade);ctx.restore();
   }
  }
- const {levels,flight,mic,bee}=scene;
- const animated=[...mic,...flight.map(f=>f.body)];
+ const {list,under,turf,flight,mic,bee,animated}=scene;
  let cache;
- // The farthest projected crown and the nearest soil edge set the camera's
- // vertical limits. Sample only pitch: the image does not "breathe" on yaw.
+ // The limits follow the curve of the terrain and camera elevation.
+ // Sample only pitch so that a horizontal drag retains the same zoom.
  const framing=[];
  for(let i=0;i<=24;i++){
   const pitch=.17+.55*i/24,c=cos(pitch),s=sin(pitch);
-  let top=0,bottom=(3.03*s+2.04*c+.03)/(1-(3.03*c-2.04*s)/dist);
-  for(const o of levels[0].list){
-    if(!o.asset)continue;
-    const [x,y,z]=o.center,r=hypot(x,z);
-    top=max(top,(r*s+y*c+o.size*.46)/(1+(r*c-y*s)/dist));
-  }
+  // Keep the fruit, hive roof and lens in the frame. Outer boughs may
+  // extend across the top edge as they do in the close-up view.
+  const top=2.35+.89*s,bottom=(2.42*s+1.94*c+.02)/(1-(2.42*c-1.94*s)/dist);
   framing.push([top+.054,bottom+.063]);
  }
   function draw(o){
@@ -789,9 +865,21 @@ function renderer(canvas){
     const d=hypot(q[0]-p[0],q[1]-p[1]);
     if(d<.35)return;
     ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(atan2(p[0]-q[0],q[1]-p[1]));
-    ctx.beginPath();ctx.moveTo(-r,0);ctx.lineTo(-end,d);ctx.quadraticCurveTo(0,d+end,end,d);
-    ctx.lineTo(r,0);ctx.quadraticCurveTo(0,-r,r*-1,0);ctx.closePath();ctx.clip();
-    ctx.drawImage(o.bark,-r,-r,2*r,d+end+r);ctx.restore();return;
+    // Smooth the fork silhouettes before applying the bark material.
+    const bow=Math.sin(61*o.center[0]+24*o.center[2])*min(.078*d,.54*r);
+    ctx.beginPath();ctx.moveTo(-r,0);ctx.quadraticCurveTo(bow-.526*(r+end),d*.47,-end,d);
+    ctx.arc(0,d,end,PI,0,true);
+    ctx.quadraticCurveTo(bow+.52*(r+end),d*.46,r,0);ctx.arc(0,0,r,0,PI,true);ctx.closePath();ctx.clip();
+    // Keep bark grain at a consistent scale along each limb. The cambium
+    // follows the taper, with warm light grazing one edge and a cool core.
+    const spin=cos(yaw);
+    const tile=max(d+r+end,2.4*r);
+    ctx.drawImage(o.bark,-1.32*r-.5,-r,2.64*r+1,tile);
+    const g=ctx.createLinearGradient(-r,0,r,0);
+    g.addColorStop(0,'rgba(20,16,18,'+(.31+.23*spin)+')');g.addColorStop(.41,'#160f1041');
+    g.addColorStop(.72,'#36170810');g.addColorStop(1,'rgba(248,183,86,'+(.17+.14*spin)+')');
+    ctx.fillStyle=g;ctx.fillRect(-1.32*r,-r,2.64*r,tile);
+    ctx.restore();return;
    }
    if(o.asset){
     const p=project(o.center),side=p[2]*o.size,ht=side*(o.stretch||1);
@@ -828,12 +916,15 @@ function renderer(canvas){
    if(o.col){
     ctx.closePath();ctx.fillStyle=o.col;ctx.fill();
     if(o.sheet!=null){
-      if(!preview){ctx.globalAlpha=atlas?.41:.21;ctx.fillStyle=zinc;ctx.fill();ctx.globalAlpha=1}
+      const inside=cos(o.normal)*st<sin(o.normal)*sin(yaw+o.orientation)*ct;
+      ctx.globalAlpha=atlas?.634:.21;ctx.fillStyle=zinc;ctx.fill();ctx.globalAlpha=1;
       const glint=cos(o.sheet+.32*sin(yaw)+.16);
-      if(glint>.89){
+      if(inside){ctx.fillStyle="#30231ad2";ctx.fill()}
+      else if(glint>.89){
        ctx.globalAlpha=.32*glint**39;ctx.fillStyle='#e1f5ff';ctx.fill();ctx.globalAlpha=1;
       }
     }
+    if(o.metallic){ctx.globalAlpha=.36;ctx.fillStyle=zinc;ctx.fill();ctx.globalAlpha=1}
     if(o.texture){
       const p=project(pts[0]),q=project(pts[1],B),r=project(pts[3],C);
       if(abs((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]))>2){
@@ -850,9 +941,19 @@ function renderer(canvas){
    objects.sort(byDepth);
    for(const o of objects)if(!o.hidden)draw(o);
   }
+ // Grazing light and atmospheric perspective are in camera space. Bake
+ // them into the still so the high-resolution frame never needs a filter.
+ function lightMeadow(){
+   ctx.save();ctx.globalCompositeOperation='source-atop';
+   const g=ctx.createLinearGradient(0,az-scale*.43,0,az+scale*2.85);
+   g.addColorStop(0,'#14293900');g.addColorStop(.28,'#10233962');
+   g.addColorStop(.62,'#03191c1f');g.addColorStop(1,'#0c17193b');
+   ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+   aura(ctx,2.37*scale,0,az+scale*.94,scale*2.46,[[0,'#f3ad3541'],[1,'#d98f3400']]);
+   ctx.restore();
+ }
  function drawOrchard(lod){
-  preview=lod;if(!zinc)zinc=ctx.createPattern(tin,'repeat');
-  const {list,under,turf}=levels[lod] || levels[0];
+  if(!zinc)zinc=ctx.createPattern(tin,'repeat');
   for(const o of mic){o.hidden=cos(yaw+o.angle)<=.2;o.activity=.08}
   for(const {entry,bloom,a,shift,period,size,body,pickup} of flight){
    const phase=(t/period+shift)%1;
@@ -864,15 +965,15 @@ function renderer(canvas){
    const center=body.center;
    for(let i=0;i<3;i++)center[i]=entry[i]+(bloom[i]-entry[i])*r;
    center[0]+=lift*(.19*h+.077*sin(a+T*u*2.65));
-   const crosses=entry[0]>1.4||bloom[2]<-.9;
-   center[1]+=lift*((crosses?1.53:.83)+.28*h+.094*cos(a+15*u))+.015*r*sin(t*4.3+a);
-   center[2]+=lift*(1.19+.26*cos(a)+.122*cos(13*u+a))+.021*r*sin(t*3.8+a);
+   const crosses=pickup.s>.9||bloom[2]<-.9;
+   center[1]+=lift*((crosses?1.14:.72)+.28*h+.094*cos(a+15*u))+.015*r*sin(t*4.3+a);
+   center[2]+=lift*(1.064+.22*cos(a)+.122*cos(13*u+a))+.021*r*sin(t*3.8+a);
    center[0]+=.032*r*sin(t*3.38+a);
    // Ahead of a crossing trajectory, clear the first hive and turn above its roof.
    if(crosses){
-    const d=max(abs(center[0]-1.47)-.92,abs(center[2]-.88)-.958);
+    const d=max(abs(center[0]-1.50)-.82,abs(center[2]-.97)-.922);
     const clear=clamp(1-d/.56)*clamp((u-.14)/.2);
-    center[1]=max(center[1],-.12+1.056*clear);
+    center[1]=max(center[1],-.12+1.143*clear);
    }
    const bodySize=size*clamp(u*9,.08,1);
    const x=center[0]-entry[0],y=center[1]-entry[1],z=center[2]-entry[2];
@@ -883,20 +984,18 @@ function renderer(canvas){
    const frame=feeding?4:home?6+round(beat):round(1.5+1.5*beat);
    body.asset=bee[side][frame];body.size=bodySize;
   }
-  if(lod){
-   cache=null;stage();paint(under);for(const o of turf)draw(o);paint(list);
-   return;
-  }
-  // Only the bees and recorder screens move when the camera is at rest.
-  // Reuse one full-resolution still, repainting the moving regions in
-  // depth order. This keeps the small bees behind foliage when appropriate.
-  if(!cache||cache.w!==w||cache.h!==h||cache.yaw!==yaw||cache.tilt!==tilt){
-   const still=typeof OffscreenCanvas==='undefined'?document.createElement('canvas'):new OffscreenCanvas(w,h);
-   still.width=w;still.height=h;
-   const objects=list.filter(o=>!o.echo&&!animated.includes(o));
-   stage();paint(under);for(const o of turf)draw(o);paint(objects);
-   still.getContext('2d').drawImage(canvas,0,0);
-   for(const o of objects){
+  // The animated overlays and occlusion tests are identical during and
+  // after a turn. Only cache the still when the camera is at rest.
+  if(!cache||cache.w!==w||cache.h!==h||cache.yaw!==yaw||cache.tilt!==tilt||cache.scale!==scale){
+   stage();paint(under);for(const o of turf)draw(o);lightMeadow();paint(list);
+   if(lod)cache=null;
+   else{
+     const still=typeof OffscreenCanvas==='undefined'?document.createElement('canvas'):new OffscreenCanvas(w,h);
+     still.width=w;still.height=h;
+     still.getContext('2d').drawImage(canvas,0,0);
+     cache={w,h,yaw,tilt,scale,still};
+   }
+   for(const o of list){
     const p=project(o.center);
     o.sx=p[0];o.sy=p[1];
     if(o.asset)o.radius=o.size*p[2]*.76+2;
@@ -909,7 +1008,6 @@ function renderer(canvas){
      o.radius=far+scale*(o.r||o.width||0)*1.6+2;
     }
    }
-   cache={w,h,yaw,tilt,objects,still};
   }else ctx.drawImage(cache.still,0,0);
   for(const o of animated)o.z=depth(o.center)+o.offset;
   animated.sort(byDepth);
@@ -918,20 +1016,20 @@ function renderer(canvas){
    draw(o);
    const p=project(o.center),x=p[0],y=p[1],radius=(o.echo?.24*o.s:o.size*.55)*p[2]+2;
    ctx.save();ctx.beginPath();ctx.rect(x-radius,y-radius,2*radius,2*radius);ctx.clip();
-   for(const obj of cache.objects){
+   for(const obj of list){
     if(obj.z<=o.z||abs(x-obj.sx)>obj.radius+radius||abs(y-obj.sy)>obj.radius+radius)continue;
     draw(obj);
    }
    ctx.restore();
   }
  }
- return (angle,vertical,seconds,lod=0)=>{
+ return (angle,vertical,seconds,lod=0,magnification=1)=>{
   yaw=angle;tilt=vertical;t=seconds;w=canvas.width;h=canvas.height;
   ctx.clearRect(0,0,w,h);
   const k=clamp((tilt-.17)/.55)*24,index=min(floor(k),23),fraction=k-index;
   const a=framing[index],b=framing[index+1];
   const top=a[0]+(b[0]-a[0])*fraction,bottom=a[1]+(b[1]-a[1])*fraction;
-  scale=min(w/7.28,h/(top+bottom));
+  scale=min(w/6.92,h/(top+bottom))*magnification;
   cx=w*.5;az=h*.5+scale*(top-bottom)*.5;
   cy=cos(yaw);sy=sin(yaw);ct=cos(tilt);st=sin(tilt);
   ctx.lineJoin=ctx.lineCap='round';

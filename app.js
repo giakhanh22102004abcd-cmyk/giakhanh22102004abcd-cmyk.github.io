@@ -7,43 +7,6 @@ const gh='https://github.com/giakhanh22102004abcd-cmyk';
 const notion='https://app.notion.com/p/';
 const ext=(url,title,ico)=>'<a href="'+url+'" rel="noopener noreferrer" target="_blank">'+(ico?icon(ico):'')+title+'</a>';
 const header=$('#header'),nav=$('#nav'),menu=$('.mobile-nav'),fx=$('.fx');
-// Keep the CV and its existing fallback URL when introducing the two paths.
-function introduceWork(){
- const intro=$('.statement'), role=intro.querySelector('.position');
- const title=intro.querySelector('h1');
- const name=title.textContent.trim();
- role.prepend(name+' · ');
- intro.insertBefore(role,title);
- title.innerHTML='Bạn muốn tự động hóa<br><em>công việc nào?</em>';
- intro.querySelector('p').innerHTML='Tại <strong>B Productions</strong>, tôi cùng nhóm phát triển <strong>4 công cụ</strong> để chấm&nbsp;công, quản lý thực tập sinh, tra cứu tài liệu và sản xuất video.';
- const actions=intro.querySelector('.hero-actions');
- const explore=actions.querySelector('[href="#du-an"]');
- actions.querySelector('a[type="application/pdf"]').className='secondary';
- explore.className='btn primary';
- explore.innerHTML=icon('code')+'Khám phá giải pháp';
- actions.prepend(explore);
- $('#nav a[href="#du-an"]').textContent='9 dự án';
- const door=$('[data-door="profile"]');
- door.setAttribute('aria-controls','du-an');
- door.querySelector('strong').textContent='Giải pháp doanh nghiệp';
- door.querySelector('span').textContent='Từ chấm công đến sản xuất video';
- $('#team div:last-child p').textContent='Khi phát hiện 379 trường hợp tính thừa buổi thực tập, tôi sửa cách đếm và đối chiếu lại trên 20.000 tình huống giả lập.';
- const contact=$('.header-contact');
- contact.className='btn quick-contact';
- contact.dataset.contact='consult';
- contact.setAttribute('aria-haspopup','dialog');
- document.body.append(contact);
- $('.outro h2').innerHTML='Bạn muốn trao đổi về <em>công việc nào?</em>';
- $('.outro h2 + p').textContent='Hãy cho tôi biết bạn đang làm gì bằng tay và muốn nhận kết quả ra sao. Nếu bạn đang tuyển AI Engineer Intern, tôi có thể trình bày mã nguồn và phần việc tôi phụ trách.';
- const call=$('.outro [data-contact]');
- call.className='secondary';
- const group=document.createElement('div');
- group.className='reach';
- call.replaceWith(group);
- group.innerHTML='<button class="btn primary" data-contact="consult">'+icon('chat')+'Trao đổi dự án</button>';
- group.append(call);
-}
-introduceWork();
 const prefer=matchMedia('(prefers-reduced-motion: reduce)');
 const cpus=navigator.hardwareConcurrency||6,mem=navigator.deviceMemory||6;
 const autoTier=navigator.connection?.saveData||cpus<3||mem<3?1:cpus<5||mem<4?2:3;
@@ -87,11 +50,12 @@ const sceneEl=$('#world');
 function setScene(mode){
  kind=mode;
  const orchard=mode==='orchard';
+ stage.dataset.kind=mode;
  $$('[data-model]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.model===mode));
  $('#description').innerHTML=orchard?
- '<p class="tag">Thị giác máy tính · Âm thanh</p><h3>Vườn sầu riêng và đàn ong</h3><p>Trong mùa hoa, người trồng nên kiểm tra cây nào, tổ ong nào trước? Ong lấy mật và giúp cây thụ phấn. Tôi đặt hai dự án cạnh nhau để minh họa cách dùng ảnh tìm dấu hiệu bệnh trên cây và dùng tiếng ong theo dõi từng tổ.</p><p class="note">Hai mô hình được đánh giá riêng. Cảnh vườn, đường bay và tín hiệu thu âm đều là mô phỏng.</p><div class="actions">'+detailButton('leaf','Phân tích ảnh cây')+detailButton('hive','Phân tích tiếng ong')+'</div>':
- '<p class="tag">Stroke Risk Explainer · SHAP</p><h3>Giải thích điểm số từ khảo sát</h3><p>Vì sao hai người cùng tuổi có điểm mô hình khác nhau? Nhóm tôi dùng SHAP để chỉ ra đóng góp của từng yếu tố trong khảo sát về tiền sử đột quỵ.</p><p class="note">Mô hình nghiên cứu dữ liệu tự khai, không dự đoán đột quỵ trong tương lai. Hình não bộ chỉ dùng để minh họa.</p><div class="actions">'+detailButton('health','Kết quả nghiên cứu')+'<button class="secondary" data-vessels>Hai thể đột quỵ</button></div>';
- sceneEl.setAttribute('aria-label',(orchard?'Mô hình vườn sầu riêng, tổ ong và camera.':'Mô hình bộ não minh họa nghiên cứu sức khỏe.')+' Kéo để xoay hoặc dùng phím trái, phải.');
+ '<p class="tag">Thị giác máy tính · Âm thanh</p><h3>Vườn sầu riêng và đàn ong</h3><p>Ong lấy mật từ hoa sầu riêng và giúp cây thụ phấn. Trong vườn, camera ghi lại dấu hiệu bệnh trên cây. Micro ở cửa tổ thu tiếng ong để người nuôi chọn tổ cần kiểm tra trước.</p><p class="note">Đây là mô phỏng cách đặt thiết bị. Hai mô hình ảnh và âm thanh được đánh giá riêng.</p><div class="actions">'+detailButton('leaf','Phân tích ảnh cây')+detailButton('hive','Phân tích tiếng ong')+'</div>':
+ '<p class="tag">Stroke Risk Explainer · SHAP</p><h3>Giải thích điểm số từ khảo sát</h3><p>Vì sao hai người cùng tuổi có điểm mô hình khác nhau? Nhóm tôi dùng SHAP để chỉ ra đóng góp của từng yếu tố trong khảo sát về tiền sử đột quỵ.</p><p class="note">Hình não bộ chỉ để minh họa. Mô hình nghiên cứu dữ liệu tự khai, không dự báo đột quỵ trong tương lai và không thay thế chẩn đoán của bác sĩ.</p><div class="actions">'+detailButton('health','Kết quả nghiên cứu')+'<button class="secondary" data-vessels>Hai thể đột quỵ</button></div>';
+ sceneEl.setAttribute('aria-label',(orchard?'Mô hình vườn sầu riêng, tổ ong và camera.':'Mô hình bộ não minh họa nghiên cứu sức khỏe.')+' Kéo hoặc dùng phím trái, phải để xoay. Dùng phím cộng, trừ để đổi độ phóng đại. Nhấn Home để đặt lại.');
  setDisplay('photo');
 }
 const scripts=new Map();
@@ -99,7 +63,7 @@ function loadRenderer(file){
  if(!scripts.has(file)){
   const pending=new Promise((resolve,reject)=>{
    const script=document.createElement('script');
-   script.src=file+'?v=12';
+   script.src=file+'?v=15';
    script.onload=resolve;
    script.onerror=()=>{script.remove();scripts.delete(file);reject(new Error(file))};
    document.head.append(script);
@@ -127,6 +91,8 @@ async function setDisplay(mode){
   status.textContent='';
  }
  const orbit=mode==='orbit';
+ stage.dataset.displayMode=mode;
+ updateZoom(1);
  scene?.destroy();scene=null;
  $('#orchardPhoto').hidden=orbit||kind!=='orchard';
  $('#healthPhoto').hidden=orbit||kind!=='health';
@@ -137,16 +103,31 @@ async function setDisplay(mode){
 }
 $$('[data-display]').forEach(b=>b.onclick=()=>{if($('#scene-status').textContent||b.getAttribute('aria-pressed')!=='true')setDisplay(b.dataset.display)});
 $$('[data-model]').forEach(b=>b.onclick=()=>{if(b.dataset.model!==kind)setScene(b.dataset.model)});
-$$('[data-rotate]').forEach(b=>b.onclick=()=>{const d=Number(b.dataset.rotate);if(d)scene?.rotate(d*Math.PI/5);else scene?.reset()});
-sceneEl.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home'].includes(e.key)){e.preventDefault();if(e.key==='Home')scene?.reset();else scene?.rotate(e.key==='ArrowLeft'?-.22:.22)}};
+function updateZoom(factor){
+ for(const b of $$('[data-scale]')){
+  b.disabled=Number(b.dataset.scale)<0?factor<=1:factor>=1.75;
+ }
+}
+function zoomModel(step){
+ if(scene)updateZoom(scene.zoom(step));
+}
+function resetModel(){scene?.reset();updateZoom(1)}
+$$('[data-scale]').forEach(b=>b.onclick=()=>zoomModel(Number(b.dataset.scale)));
+$$('[data-rotate]').forEach(b=>b.onclick=()=>{
+ const d=Number(b.dataset.rotate);
+ if(d)scene?.rotate(d*Math.PI/5);else resetModel();
+});
+sceneEl.onkeydown=e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ const actions={
+   ArrowLeft:()=>scene?.rotate(-.22),ArrowRight:()=>scene?.rotate(.22),
+   Home:resetModel,'+':()=>zoomModel(1),'=':()=>zoomModel(1),'-':()=>zoomModel(-1)
+ };
+ if(Object.hasOwn(actions,e.key)){e.preventDefault();actions[e.key]()}
+};
 // Move the live viewport so the renderer keeps its angle, clock and observers.
 const stage=$('.viewport'),zoomDialog=$('#scene-zoom'),zoomToggle=$('.scene-toggle');
-const stageSpace=document.createElement('div'),fieldImage=$('#orchardPhoto img');
-// The legacy small image has a different composition. All pixel densities
-// use the same sharp, lazily loaded scene so the landing spots stay aligned.
-fieldImage.removeAttribute('srcset');
-fieldImage.removeAttribute('sizes');
-fieldImage.src='assets/field-dusk.webp';
+const stageSpace=document.createElement('div');
 function zoomState(open){
  const label=open?'Thu nhỏ mô hình':'Mở rộng mô hình';
  zoomToggle.title=label;
@@ -174,6 +155,13 @@ zoomDialog.addEventListener('close',()=>{
  zoomState(false);
 });
 setScene('orchard');
+// A link from GitHub or Notion to the model opens the interactive scene.
+// Load the renderer only when a visitor reaches the model.
+function openModel(){
+ if(location.hash==='#mo-hinh'&&stage.dataset.displayMode!=='orbit')setDisplay('orbit');
+}
+addEventListener('hashchange',openModel);
+openModel();
 let view='business',cat=0,expanded=false;
 const filterBar=$('.filters'),expand=$('#expand');
 filterBar.innerHTML=categories.map((v,i)=>'<button data-cat="'+i+'">'+v+'</button>').join('');
@@ -187,15 +175,15 @@ function thumbnail(id){
 }
 function catalog(){
  const tech=view==='tech',subset=projects.filter(p=>!cat||cat===p.cat);
- $('#catalog-title').textContent=tech?'Mã nguồn và công nghệ':'9 dự án AI tôi đã dẫn dắt';
+ $('#catalog-title').textContent=tech?'Mã nguồn và công nghệ':'9 dự án và bài thực hành AI';
  $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
  $$('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.cat)===cat));
  $('#cases').innerHTML=subset.slice(0,expanded?9:4).map(p=>'<button class="case-row" aria-haspopup="dialog" data-detail="'+p.id+'">'+thumbnail(p.id)+'<small>'+categories[p.cat]+'</small><strong>'+p.name+'</strong><span class="meta">'+(tech?p.stack:p.summary)+'</span><span class="case-action">'+icon('plus')+'</span></button>').join('');
  $('#count').textContent=cat?subset.length+' dự án':expanded?'Tất cả 9 dự án':'4 dự án tiêu biểu';
  expand.setAttribute('aria-expanded',String(expanded));expand.hidden=subset.length<=4;expand.textContent=expanded?'Thu gọn':'Xem cả '+subset.length+' dự án';
 }
-function switchView(value,openAll=false){view=value;cat=0;expanded=openAll;catalog()}
-$$('[data-view]').forEach(b=>b.onclick=()=>switchView(b.dataset.view,expanded));
+function switchView(value){view=value;cat=0;expanded=value==='tech';catalog()}
+$$('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;catalog()});
 $$('[data-cat]').forEach(b=>b.onclick=()=>{cat=Number(b.dataset.cat);expanded=false;catalog()});
 expand.onclick=()=>{expanded=!expanded;catalog();if(!expanded)$('#du-an').scrollIntoView();else $('#cases').children[4]?.focus({preventScroll:true})};
 catalog();
@@ -204,14 +192,10 @@ function goToSection(id){
  if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
  el.setAttribute('tabindex','-1');el.focus({preventScroll:true});el.scrollIntoView();
 }
-$('.hero-actions a[href="#du-an"]').addEventListener('click',()=>{
- switchView('business',true);
-});
 $$('[data-door]').forEach(b=>b.onclick=()=>{
  const d=b.dataset.door;
- if(d==='profile'){switchView('business');goToSection('du-an')}
- else if(d==='visual'){setScene('orchard');goToSection('mo-hinh');}
- else{switchView(d,d==='tech');goToSection('du-an')}
+ if(d==='visual'){if(kind!=='orchard')setScene('orchard');goToSection('mo-hinh');openModel()}
+ else{switchView(d);goToSection('du-an')}
 });
 $$('[data-skills]').forEach(b=>b.onclick=()=>{
  for(const option of $$('[data-skills]')){
@@ -234,7 +218,6 @@ function showDetail(id,fromURL=false){
   <h3>${p.question}</h3><p>${p.approach}</p>
   <div class="detail"><strong>Kết quả và phạm vi</strong><p class="result">${p.result}</p><p class="scope">${p.limit}</p></div>
   <p class="stack">${p.stack}</p>
-  <p class="next-step">${p.repo?'Bạn có thể xem cách xử lý trong mã nguồn và đối chiếu kết quả với bản đã kiểm thử.':'Bạn có thể xem cách thực hiện bài thực hành trong nhật ký dự án.'}</p>
   <div class="links">${sources}</div>
   <div class="actions"><button class="btn small-btn" data-contact="${p.id}">${icon('chat')}Trao đổi dự án</button><button class="secondary" data-share>${icon('copy')}Sao chép liên kết</button></div>
   <span role="status" class="share-status"></span></div>`);
