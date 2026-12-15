@@ -246,19 +246,41 @@ function thumbnail(id){
  return '<span aria-hidden="true" class="project-photo" style="--x:'+(n%3)*50+'%;--y:'+Math.floor(n/3)*50+'%"></span>';
 }
 
-function projectCard(p,technical,layout){
- const {title,description,metric,context,method}=p.card;
+// Short UI labels for the grid. The detail view still uses the complete case studies.
+const cardLabels=tr({
+ attend:['Chấm công qua Chatwork','ca kiểm thử đạt'],
+ video:['Dựng video quảng cáo','loại video'],
+ intern:['Quản lý lịch thực tập','ca mô phỏng'],
+ pdf:['Tìm đúng trang trong PDF','mục xếp đầu khi tìm theo tên'],
+ leaf:['Nhận diện bệnh qua ảnh','ảnh kiểm thử phân loại đúng','Bệnh cây sầu riêng'],
+ retail:['Dự báo doanh thu từng ngày','mức giảm sai số','Dự báo bán lẻ'],
+ hive:['Nhận biết dấu hiệu mất ong chúa','AUROC theo tổ và theo đợt'],
+ health:['Giải thích điểm từ dữ liệu khảo sát','hồ sơ khảo sát'],
+ yolo:['Ước tính khoảng cách tương đối','thị giác máy tính']
+},{
+ attend:['Track hours via Chatwork','tests passed'],
+ video:['Edit video ads','video types'],
+ intern:['Manage intern schedules','simulations'],
+ pdf:['Find the right page in a PDF','named sections ranked first'],
+ leaf:['Identify disease from photos','accuracy on test images','Durian diseases'],
+ retail:['Predict daily sales','lower forecast error','Retail forecasts'],
+ hive:['Flag possible queen loss by sound','AUROC by hive and trial'],
+ health:['Explain survey-based scores','survey records'],
+ yolo:['Estimate relative distance','in computer vision']
+});
+function projectCard(p,technical){
+ const {metric,method}=p.card;
+ const [description=p.card.description,context=p.card.context,title=p.card.title]=cardLabels[p.id]||[];
  const links=technical && (p.repo
   ?ext(gh+'/'+p.repo,tr('Mã nguồn','Source code'),'github')+ext(p.proof,tr('Kiểm chứng','Evidence'),'book')
   :ext(notion+p.notion+'?pvs=23',tr('Bài thực hành trên Notion','Exercise on Notion'),'book'));
  const label=tr('Xem chi tiết','View details for')+' '+p.name;
- const action=layout==='lead'
-  ?'<span class="project-read">'+tr('Xem dự án','View project')+icon('case-next')+'</span>'
-  :'<span class="project-open">'+icon('case-open')+'</span>';
+ const action='<span class="project-open">'+icon('case-open')+'</span>';
+ const field=technical?'<span class="project-field">'+icon(filterIcons[p.cat])+categories[p.cat]+'</span>':'';
  // The button stretches across the art. Technical links stay independently focusable.
- return `<li class="project-entry" data-project="${p.id}" data-layout="${layout}">
+ return `<li class="project-entry" data-project="${p.id}" data-layout="${technical?'tech':'tile'}">
    <div class="project-art" aria-hidden="true">${thumbnail(p.id)}</div>
-   <span class="project-field">${icon(filterIcons[p.cat])}${categories[p.cat]}</span>
+   ${field}
    <h3><button type="button" data-detail="${p.id}" aria-haspopup="dialog" aria-label="${label}">${title}${action}</button></h3>
    <p class="project-intro">${technical?method:description}</p>
    ${technical
@@ -303,10 +325,8 @@ function catalog(){
  if(cat)showAll=false;
  $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
  $$('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.cat)===cat));
- // Only the unfiltered results use a feature and two short previews.
- const layout=i=>technical?'tech':cat?'pair':i===0?'lead':i<featuredCount?'side':'tile';
  caseList.dataset.mode=technical?'tech':cat?'filtered':'overview';
- caseList.innerHTML=subset.map((p,i)=>projectCard(p,technical,layout(i))).join('');
+ caseList.innerHTML=subset.map(p=>projectCard(p,technical)).join('');
  updateProjectList();
 }
 function switchView(value){
