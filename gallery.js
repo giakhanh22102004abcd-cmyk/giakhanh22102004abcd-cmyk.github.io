@@ -12,7 +12,7 @@
     ['referee', 'Khánh trong vai trò trọng tài tại sự kiện', '84% 5%'],
     ['portrait', 'Khánh trong trang phục truyền thống', '46% 25%']
   ];
-  const interval = 6600;
+  const interval = 9500;
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   const panel = document.getElementById('panel');
   const stage = document.createElement('div');
@@ -57,6 +57,8 @@
     button.setAttribute('aria-pressed', i === 0);
     const thumb = img.cloneNode();
     thumb.removeAttribute('id');
+    thumb.loading = 'eager';
+    thumb.fetchPriority = 'low';
     thumb.alt = '';
     thumb.style.objectPosition = position;
     button.append(thumb);
@@ -66,7 +68,7 @@
   });
 
   let current = 0, target = 0, request = 0;
-  let visible = false, paused = false, minimal, drag = null, timer, dissolve;
+  let visible = false, paused = true, minimal, drag = null, timer, dissolve;
   const canPlay = () => visible && !document.hidden && !panel?.open && !paused && !minimal && !drag;
   const wrap = n => (n + frames.length) % frames.length;
 
@@ -130,15 +132,14 @@
     current = index;
     if (!automatic) announce.textContent = next.button.getAttribute('aria-label');
 
-    // Keep an opaque outgoing layer beneath the moving one to avoid edge flashes.
+    // Keep the previous frame opaque until the incoming portrait covers it.
     if (!minimal && visible && !document.hidden && !panel?.open) {
       const timing = {duration: 800, easing: 'cubic-bezier(.23,.04,.22,1)', fill: 'both'};
       const out = prev.layer.animate([
-        {transform: 'none'}, {transform: 'translateX(' + (-5 * direction) + '%) scale(1.115)'}
+        {opacity: 1}, {opacity: 1}
       ], timing);
       const into = next.layer.animate([
-        {opacity: 0, transform: 'translateX(' + (7 * direction) + '%) scale(1.155)'},
-        {opacity: 1, offset: .77}, {opacity: 1, transform: 'none'}
+        {opacity: 0}, {opacity: 1}
       ], timing);
       dissolve = {old: prev.layer, out, into};
       into.onfinish = () => { if (dissolve?.into === into) settle(); };

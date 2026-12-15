@@ -32,7 +32,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&header.classList.co
 const navigation=$$('nav a').map(a=>[a,$(a.hash)]);
 let navId='';
 function scrollState(){
- header.classList.toggle('scrolled',scrollY>20);document.body.classList.toggle('below',scrollY>$('.hero').offsetHeight-105);
+ header.classList.toggle('scrolled',scrollY>20);
  const active=navigation.filter(([a,section])=>section.getBoundingClientRect().top<innerHeight*.33).at(-1)||navigation[0];
  if(active[0].hash!==navId){navId=active[0].hash;for(const [a] of navigation)if(a===active[0])a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}
 }
@@ -62,7 +62,7 @@ function loadRenderer(file){
  if(!scripts.has(file)){
   const pending=new Promise((resolve,reject)=>{
    const script=document.createElement('script');
-   script.src=file;
+   script.src=file+'?v=9';
    script.onload=resolve;
    script.onerror=()=>{script.remove();scripts.delete(file);reject(new Error(file))};
    document.head.append(script);
@@ -96,18 +96,58 @@ $$('[data-display]').forEach(b=>b.onclick=()=>{if($('#scene-status').textContent
 $$('[data-model]').forEach(b=>b.onclick=()=>{if(b.dataset.model!==kind)setScene(b.dataset.model)});
 $$('[data-rotate]').forEach(b=>b.onclick=()=>{const d=Number(b.dataset.rotate);if(d)scene?.rotate(d*Math.PI/5);else scene?.reset()});
 sceneEl.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home'].includes(e.key)){e.preventDefault();if(e.key==='Home')scene?.reset();else scene?.rotate(e.key==='ArrowLeft'?-.22:.22)}};
+// Move the live viewport so the renderer keeps its angle, clock and observers.
+const stage=$('.viewport'),zoomDialog=$('#scene-zoom'),zoomToggle=$('.scene-toggle');
+const stageSpace=document.createElement('div'),fieldImage=$('#orchardPhoto img');
+const originalSizes=fieldImage.sizes;
+function zoomState(open){
+ const label=open?'Thu nhỏ mô hình':'Mở rộng mô hình';
+ zoomToggle.title=label;
+ zoomToggle.setAttribute('aria-label',label);
+ zoomToggle.setAttribute('aria-expanded',String(open));
+ zoomToggle.innerHTML=icon(open?'reduce':'enlarge');
+ zoomToggle.focus({preventScroll:true});
+}
+zoomToggle.onclick=()=>{
+ if(zoomDialog.open){zoomDialog.close();return}
+ stageSpace.style.height=stage.getBoundingClientRect().height+'px';
+ stage.before(stageSpace);
+ zoomDialog.append(stage);
+ $('#scene-title').textContent=kind==='orchard'?'Vườn sầu riêng và đàn ong':'Mô hình não bộ';
+ if(kind==='orchard')fieldImage.sizes='min(96vw, 1536px)';
+ zoomDialog.showModal();
+ zoomState(true);
+};
+zoomDialog.addEventListener('click',e=>{
+ if(e.target!==zoomDialog)return;
+ const r=zoomDialog.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)zoomDialog.close();
+});
+zoomDialog.addEventListener('close',()=>{
+ stageSpace.replaceWith(stage);
+ fieldImage.sizes=originalSizes;
+ zoomState(false);
+});
 setScene('orchard');
 let view='business',cat=0,expanded=false;
 const filterBar=$('.filters'),expand=$('#expand');
 filterBar.innerHTML=categories.map((v,i)=>'<button data-cat="'+i+'">'+v+'</button>').join('');
+// The decorative thumbnails share a single image request. Their positions are
+// tied to project identifiers, independent of filtering or presentation order.
+const previews=['attend','video','intern','pdf','leaf','retail','hive','health','yolo'];
+function thumbnail(id){
+ const n=previews.indexOf(id);
+ if(n===-1)return '';
+ return '<span aria-hidden="true" class="project-photo" style="--x:'+(n%3)*50+'%;--y:'+Math.floor(n/3)*50+'%"></span>';
+}
 function catalog(){
  const tech=view==='tech',subset=projects.filter(p=>!cat||cat===p.cat);
  $('#catalog-title').textContent=tech?'Mã nguồn và công nghệ':'9 dự án AI tôi đã dẫn dắt';
  $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
  $$('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.cat)===cat));
- $('#cases').innerHTML=subset.slice(0,expanded?9:4).map(p=>'<button class="case-row" aria-haspopup="dialog" data-detail="'+p.id+'"><small>'+categories[p.cat]+'</small><strong>'+p.name+'</strong><span class="meta">'+(tech?p.stack:p.summary)+'</span><span class="case-action">'+icon('plus')+'</span></button>').join('');
+ $('#cases').innerHTML=subset.slice(0,expanded?9:4).map(p=>'<button class="case-row" aria-haspopup="dialog" data-detail="'+p.id+'">'+thumbnail(p.id)+'<small>'+categories[p.cat]+'</small><strong>'+p.name+'</strong><span class="meta">'+(tech?p.stack:p.summary)+'</span><span class="case-action">'+icon('plus')+'</span></button>').join('');
  $('#count').textContent=cat?subset.length+' dự án':expanded?'Tất cả 9 dự án':'4 dự án tiêu biểu';
- expand.hidden=subset.length<=4;expand.textContent=expanded?'Thu gọn':'Xem cả '+subset.length+' dự án';
+ expand.setAttribute('aria-expanded',String(expanded));expand.hidden=subset.length<=4;expand.textContent=expanded?'Thu gọn':'Xem cả '+subset.length+' dự án';
 }
 function switchView(value,openAll=false){view=value;cat=0;expanded=openAll;catalog()}
 $$('[data-view]').forEach(b=>b.onclick=()=>switchView(b.dataset.view,expanded));
@@ -119,6 +159,9 @@ function goToSection(id){
  if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
  el.setAttribute('tabindex','-1');el.focus({preventScroll:true});el.scrollIntoView();
 }
+$('.hero-actions a[href="#du-an"]').addEventListener('click',()=>{
+ switchView('business',true);
+});
 $$('[data-door]').forEach(b=>b.onclick=()=>{
  const d=b.dataset.door;
  if(d==='profile'){goToSection('ve-toi')}
@@ -141,8 +184,8 @@ function showDetail(id,fromURL=false){
  const hash='#du-an-'+p.id;
  if(!fromURL&&location.hash!==hash)history.pushState({project:id,previous:location.hash},'',hash);
  const sources=(p.repo?ext(gh+'/'+p.repo,'Mã nguồn','github')+ext(p.proof,'Xem bằng chứng','book')+(id==='health'?ext(gh+'/'+p.repo+'/blob/main/NGUON.md','Nguồn dữ liệu'):''):'')+ext(notion+p.notion+'?pvs=23','Notion');
- openDialog(`<div class="info project-info"><p class="overline">${categories[p.cat]} · ${p.domain}</p>
-  <h2 id="panel-title">${p.name}</h2>
+ openDialog(`<div class="info project-info"><div class="project-title">${thumbnail(p.id)}<div><p class="overline">${categories[p.cat]} · ${p.domain}</p>
+  <h2 id="panel-title">${p.name}</h2></div></div>
   <h3>${p.question}</h3><p>${p.approach}</p>
   <div class="detail"><strong>Kết quả và phạm vi</strong><p class="result">${p.result}</p><p class="scope">${p.limit}</p></div>
   <p class="stack">${p.stack}</p>

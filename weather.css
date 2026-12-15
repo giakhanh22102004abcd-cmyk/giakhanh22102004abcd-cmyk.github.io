@@ -1,20 +1,57 @@
+@import url("garden.css?v=9");
+/* Keep the large decorative bee out of the first paint, including on slow connections. */
+.edge-art, #dust, body>.btn.contact {display:none}
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.gates button{display:grid;gap:10px;text-align:center;place-items:center;padding:20px}
+.gates img{display:none}
 /* Keep wet leaf tips registered to the source image. */
 html[data-fx] .hero .environment .sky{animation:none;transform:none}
 .orchard-weather{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;isolation:isolate;contain:strict}
 .orchard-weather canvas{position:absolute;inset:auto;pointer-events:none}
 .orchard-weather .mist{position:absolute;overflow:hidden;width:100%;left:0;pointer-events:none}
 .orchard-weather .mist canvas{width:200%;height:100%;left:0;top:0;animation:orchard-wind 144s linear infinite;will-change:transform}
-.orchard-weather .high{height:45%;top:5%;opacity:.68;mask-image:linear-gradient(to right,transparent 9%,#000 24%,#000 30%,#0002 43%,#0001 57%,#000 72%,#000 84%,transparent 97%)}
-.orchard-weather .low{height:23%;top:53%;opacity:.58;mask-image:linear-gradient(to right,transparent 8%,#000 23%,#000 32%,#0004 46%,#0004 54%,#000 69%,#000 80%,transparent 96%)}
-.orchard-weather .low canvas{animation-duration:103s;animation-delay:-39s}
+.orchard-weather .high{height:40%;top:10%;opacity:.30;mask-image:linear-gradient(to right,transparent 9%,#000 24%,#000 30%,#0002 43%,#0001 57%,#000 72%,#000 84%,transparent 97%)}
+.orchard-weather .low{height:17%;top:56%;opacity:.21;mask-image:linear-gradient(to right,transparent 8%,#000 23%,#000 32%,#0004 46%,#0004 54%,#000 69%,#000 80%,transparent 96%)}
+.orchard-weather .low canvas{animation-duration:164s;animation-delay:-39s}
 .orchard-weather .dew{top:0}
 [data-fx="1"] .orchard-weather{display:none}
 [data-fx="2"] .orchard-weather .high{display:none}
 .orchard-weather.paused .mist canvas{animation-play-state:paused}
 @keyframes orchard-wind{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
 @media(max-width:740px){
-.orchard-weather .high{opacity:.42;height:32%;top:4%}
-.orchard-weather .low{opacity:.52}
+.orchard-weather .high{opacity:.22;height:32%;top:4%}
+.orchard-weather .low{opacity:.15;top:62%}
 .orchard-weather .mist canvas{animation-duration:118s;width:310%}
-.orchard-weather .low canvas{animation-duration:88s}
+.orchard-weather .low canvas{animation-duration:155s}
+}
+/* Keep the original wet leaves above the blue-hour panorama. */
+.valley {
+ position:absolute;left:0;bottom:0;width:100%;height:55%;
+ mask-image:linear-gradient(transparent,#000 28%),linear-gradient(90deg,transparent 2%,#000 22%,#000 83%,transparent 98%);
+ mask-composite:intersect;
+}
+.valley img{width:100%;height:100%;object-fit:cover;object-position:center 53%}
+.valley:after{content:"";position:absolute;inset:0;background:linear-gradient(#0215268a,transparent 59%),radial-gradient(ellipse 27% 46% at 50% 19%,#001426bb,transparent)}
+@media(max-width:910px){
+ .valley{height:43%;mask-image:linear-gradient(transparent,#000 26%),linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+}
+@media(max-width:740px){
+ .valley{height:40%;mask-image:linear-gradient(transparent,#000 32%)}
+ .valley img{object-position:56% center}
+ .valley:after{background:linear-gradient(#03182c98,transparent 62%)}
+}
+@media(max-width:540px){.sky:after,.sky:before{z-index:1}}
+.flowers{filter:brightness(.91) saturate(.87) drop-shadow(0 12px 21px #0015266b);transform-origin:0 19%}
+[data-fx="3"] .flowers{animation:breeze 10s ease-in-out infinite alternate}
+@keyframes breeze{from{transform:rotate(-.42deg)}to{transform:rotate(.52deg)}}
+@media(min-width:741px){
+ .hero:after{background:linear-gradient(transparent 80%,#06111b26 88%,#06111bbf 97%,var(--bg))}
+}
+@media(min-width:741px){
+ .statement p{color:#e1edf4;text-shadow:0 1px 5px #00101e,0 1px 14px #001425}
+ .valley:after{background:linear-gradient(#02152685,transparent 69%),radial-gradient(ellipse 29% 45% at 50% 25%,#02182dd4,#01182a5c 58%,transparent)}
+}
+@media(max-width:540px){
+ .valley img{object-position:66% center}
+ .sky:before,.sky:after{opacity:.62}
 }

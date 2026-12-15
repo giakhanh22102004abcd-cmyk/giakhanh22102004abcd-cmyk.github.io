@@ -34,17 +34,6 @@
   border-radius: 0;
   pointer-events: none;
 }
-.portraits:not(.portrait-static) .portrait-layer:not([hidden]) img {
-  animation: portrait-approach 6.6s ease-in-out both paused;
-}
-.portraits:not(.portrait-static).portrait-running .portrait-layer:not([aria-hidden]) img {
-  animation-play-state: running;
-}
-.portrait-layer[data-shot="referee"] {--zoom: 1.028}
-@keyframes portrait-approach {
-  from {transform: scale(1)}
-  to {transform: scale(var(--zoom, 1.055))}
-}
 .portraits .strip {
   z-index: 2;
   background: linear-gradient(transparent, #04111c80 48%, #04111ccc);
