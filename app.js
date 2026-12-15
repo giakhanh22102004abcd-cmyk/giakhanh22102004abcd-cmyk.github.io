@@ -225,11 +225,13 @@ if(restored.display==='orbit')setDisplay('orbit');
 else if(restored.display!=='photo')openModel();
 let view=restored.view==='tech'?'tech':'business';
 let cat=Number.isInteger(restored.cat)&&categories[restored.cat]?restored.cat:0;
+let showAll=restored.showAll===true;
 addEventListener('gk-switch',event=>{
- const state={url:event.detail,kind,display:stage.dataset.displayMode,view,cat,team:!$('#team').hidden};
+ const state={url:event.detail,kind,display:stage.dataset.displayMode,view,cat,showAll,team:!$('#team').hidden};
  try{sessionStorage.setItem('gk-switch',JSON.stringify(state))}catch{}
 });
 const filterBar=$('.filters'),caseList=$('#cases');
+const catalogToggle=$('#catalog-toggle'),featuredCount=3;
 const filterIcons=['cat-layout','cat-flow','leaf','cat-trend','cat-lab'];
 filterBar.innerHTML=categories.map((label,i)=>{
  const size=i===0?projects.length:projects.filter(p=>p.cat===i).length;
@@ -265,19 +267,52 @@ function projectCard(p,technical,layout){
   </li>`;
 }
 
+// Keep the featured group in place when the rest of the list opens.
+function updateProjectList(){
+ const cards=caseList.children,total=cards.length;
+ const canExpand=cat===0&&total>featuredCount;
+ const visible=canExpand&&!showAll?featuredCount:total;
+ for(let i=featuredCount;i<total;i++)cards[i].hidden=i>=visible;
+ catalogToggle.hidden=!canExpand;
+ catalogToggle.setAttribute('aria-expanded',String(canExpand&&showAll));
+ if(canExpand){
+  const more=total-featuredCount;
+  catalogToggle.querySelector('span').textContent=showAll
+   ?tr('Thu gọn','Show less')
+   :tr('Xem thêm '+more+' dự án','Show '+more+' more '+(more===1?'project':'projects'));
+ }
+ const count=visible===total?total:visible+tr(' trên ',' of ')+total;
+ const mode=view==='tech'?tr('Kỹ thuật','Technical'):tr('Kết quả','Results');
+ $('#count').textContent=mode+' · '+categories[cat]+' · '+count+tr(' dự án',total===1?' project':' projects');
+ requestScrollState();
+}
+catalogToggle.addEventListener('click',()=>{
+ showAll=!showAll;
+ updateProjectList();
+ if(showAll){
+  const firstNew=caseList.children[featuredCount];
+  firstNew.querySelector('[data-detail]').focus({preventScroll:true});
+  firstNew.scrollIntoView({behavior:'instant',block:'nearest'});
+ }else{
+  catalogToggle.focus({preventScroll:true});
+  catalogToggle.scrollIntoView({behavior:'instant',block:'end'});
+ }
+});
 function catalog(){
  const technical=view==='tech',subset=projects.filter(p=>!cat||cat===p.cat);
+ if(cat)showAll=false;
  $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
  $$('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.cat)===cat));
  // Only the unfiltered results use a feature and two short previews.
- const layout=i=>technical?'tech':cat?'pair':i===0?'lead':i<3?'side':'tile';
+ const layout=i=>technical?'tech':cat?'pair':i===0?'lead':i<featuredCount?'side':'tile';
  caseList.dataset.mode=technical?'tech':cat?'filtered':'overview';
  caseList.innerHTML=subset.map((p,i)=>projectCard(p,technical,layout(i))).join('');
- $('#count').textContent=`${technical?tr('Kỹ thuật','Technical'):tr('Kết quả','Results')} · ${categories[cat]} · ${subset.length}${tr(' dự án',subset.length===1?' project':' projects')}`;
+ updateProjectList();
 }
 function switchView(value){
  view=value;
- // The business shortcut opens the four tools. The public catalogue shows all nine.
+ // The business shortcut opens all four tools. An unfiltered visit starts compact.
+ showAll=false;
  cat=value==='business'?1:0;
  catalog();
 }

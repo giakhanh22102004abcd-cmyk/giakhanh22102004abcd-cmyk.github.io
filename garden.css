@@ -149,6 +149,16 @@ html{scroll-padding-bottom:78px}
 .catalog-proof:hover,.project-references a:hover{text-decoration:underline;text-underline-offset:4px}
 .catalog #count{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #cases{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;margin:0;padding:0;list-style:none}
+#catalog-toggle{
+ display:flex;grid-column:1/-1;align-items:center;justify-content:center;gap:12px;
+ margin:22px auto 0;padding:10px 21px;min-height:45px;
+ background:#0c232a;color:var(--mint);border:1px solid #85e9c751;border-radius:32px;
+ font:600 .94rem/1.45 var(--body);
+}
+#catalog-toggle svg{width:18px;height:18px;stroke-width:2}
+#catalog-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+#catalog-toggle:is(:hover,:focus-visible){background:#123535;border-color:var(--mint)}
+.catalog:has(#catalog-toggle:not([hidden]))+.lab{margin-top:clamp(44px,4.4vw,72px)}
 .project-entry{
  --pad:25px;--accent:var(--mint);--base:#0b2229;
  position:relative;isolation:isolate;min-width:0;grid-column:span 4;
@@ -283,7 +293,7 @@ html{scroll-padding-bottom:78px}
  #cases{grid-template-columns:repeat(2,minmax(0,1fr))}
  #cases[data-mode] .project-entry{grid-column:span 1}
  #cases[data-mode] .project-entry:is([data-layout=lead],:only-child),
- #cases[data-mode=tech] .project-entry:last-child:nth-child(odd){grid-column:1/-1}
+ #cases[data-mode=tech] .project-entry:nth-child(odd):is(:last-child,:has(+ [hidden])){grid-column:1/-1}
  #catalog-title{font-size:clamp(1.85rem,3.7vw,2.3rem)}
  .catalog-modes.seg button{padding:10px 14px}
  .catalog .filters{gap:0 18px}
@@ -304,6 +314,7 @@ html{scroll-padding-bottom:78px}
 @media(max-width:805px){
  .catalog{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px 8px}
  .catalog .catalog-head,.catalog-tools{display:contents}
+ #catalog-toggle{margin-top:2px}
  #catalog-title,#cases,.catalog .filters{grid-column:1/-1}
  .catalog-proof{justify-self:end;font-size:.88rem;gap:6px;grid-column:2;grid-row:2}
  .catalog .filters{gap:0 18px;border-bottom:1px solid var(--line)}
