@@ -5,6 +5,8 @@
 :root{color-scheme:dark;--bg:#06111b;--mint:#68f5cf;--text:#f4f9fd;--sub:#b3c6d4;--muted:#95aebb;--line:#28414c;--head:Manrope,Inter,Arial,sans-serif;--bar:84px;--max:1140px;scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 20px);background:var(--bg);color:var(--text);font:100%/1.6 Inter,Arial,sans-serif}
 *{box-sizing:border-box}
 ::selection{background:var(--mint);color:#08232c}
+.hero .statement > h1,
+.hero .statement > h1 em{-webkit-user-select:none;user-select:none}
 body,h1,h2,h3,p,blockquote{margin:0}
 button,a,textarea,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 button,a{touch-action:manipulation}
