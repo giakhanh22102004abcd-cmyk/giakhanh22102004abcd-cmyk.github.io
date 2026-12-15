@@ -2,7 +2,7 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const icon = i => '<svg aria-hidden="true"><use href="#'+i+'"/></svg>';
-const email='giakhanh22102004abcd@gmail.com';
+const email=$('#profile-email').textContent.trim();
 const gh='https://github.com/giakhanh22102004abcd-cmyk';
 const notion='https://app.notion.com/p/';
 const ext=(url,title,ico)=>'<a href="'+url+'" rel="noopener noreferrer" target="_blank">'+(ico?icon(ico):'')+title+'</a>';

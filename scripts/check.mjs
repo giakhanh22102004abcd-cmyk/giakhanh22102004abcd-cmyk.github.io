@@ -29,7 +29,7 @@ for (const project of catalog) {
 }
 for (const m of (html+app).matchAll(/data-detail="([a-z]+)"/g)) assert.ok(ids.has(m[1]));
 for (const m of html.matchAll(/href="#([a-z-]+)"/g)) assert.ok(html.includes('id="'+m[1]+'"'),m[1]);
-for (const m of html.matchAll(/(?:src|href)="((?:assets\/|[a-z0-9-]+\.(?:js|css))[^"]*)"/g)) assert.ok(existsSync(m[1]),m[1]);
+for (const m of html.matchAll(/(?:src|href)="((?:assets\/|[a-z0-9-]+\.(?:js|css))[^"]*)"/g)) assert.ok(existsSync(m[1].split('?')[0]),m[1]);
 for (const f of readdirSync('.').filter(f=>/\.(css|js|html)$/.test(f))) {
   for (const m of get(f).matchAll(/assets\/[\w.-]+\.(?:pdf|webp|svg|woff)/g)) assert.ok(existsSync(m[0]),m[0]);
 }
@@ -44,4 +44,12 @@ for(const name of ['Dang-Gia-Khanh-CV.pdf','Dang-Gia-Khanh-CV-ATS.pdf']) {
 assert.ok(get('contact.js').includes('iq-calendar'));
 assert.ok(app.includes('NGUON.md'));
 assert.ok(!app.includes('Kiểu thùng ong'));
-console.log('OK: syntax, 9 projects, 8 source permalinks, local assets, routes, CV, on-demand 3D.');
+const contact = get("contact.js");
+const mailbox = html.match(/id="profile-email" href="mailto:([^"]+)">([^<]+)/);
+assert.ok(mailbox && mailbox[1]===mailbox[2]);
+const phone = html.match(/id="profile-phone" href="tel:([^"]+)">([^<]+)/);
+assert.ok(phone && phone[1]==='+84'+phone[2].replace(/\s/g,'').slice(1));
+assert.ok(app.includes('#profile-email') && contact.includes('#profile-phone'));
+assert.ok(contact.includes("'mailto:'+email"));
+assert.ok(!/mailto:[^" ]+@/.test(app+contact));
+console.log('OK: contact details, syntax, 9 projects, 8 source permalinks, local assets, routes, CV, on-demand 3D.');

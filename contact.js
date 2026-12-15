@@ -224,7 +224,7 @@
    </details>
    <div class="form-next"><button class="btn small-btn" type="submit">${icon('mail')}Xem trước email</button><p>Thư chỉ được gửi khi bạn nhấn <strong>Gửi</strong> trong ứng dụng email.</p></div>
   </form>
-  <div class="direct">${emailLine()}<div role="status" id="copy-feedback"></div>
+  <div class="direct">${emailLine()}<div class="address direct-phone"><span>Gọi điện</span><a href="${$('#profile-phone').getAttribute('href')}">${$('#profile-phone').textContent}</a></div><div role="status" id="copy-feedback"></div>
   <div class="soc">${ext('https://www.facebook.com/khanh.danggia.524','Facebook')}${ext('https://www.tiktok.com/@giakhanhh2210','TikTok')}${ext(gh,'GitHub','github')}</div></div>
   </div>`);
   const form=$('#inquiry-form'),f=form.elements;

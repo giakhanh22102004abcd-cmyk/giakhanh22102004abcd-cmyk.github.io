@@ -11,7 +11,7 @@ Portfolio tiếng Việt dành cho người tuyển dụng và kỹ sư muốn x
 | Vai trò và kinh nghiệm | [Giới thiệu](https://giakhanh22102004abcd-cmyk.github.io/#ve-toi) · [CV có ảnh](assets/Dang-Gia-Khanh-CV.pdf) · [CV một cột](assets/Dang-Gia-Khanh-CV-ATS.pdf) |
 | Dữ liệu và phương pháp | [Dự án](https://giakhanh22102004abcd-cmyk.github.io/#du-an) · [Đối chiếu số liệu và phiên bản nguồn](KIEM-CHUNG.md) |
 | Mô hình minh họa | [Vườn cây, đàn ong và não bộ](https://giakhanh22102004abcd-cmyk.github.io/#mo-hinh) |
-| Trao đổi trực tiếp | [Mời phỏng vấn](https://giakhanh22102004abcd-cmyk.github.io/#lien-he) · [Email](mailto:giakhanh22102004abcd@gmail.com) |
+| Trao đổi trực tiếp | [Mời phỏng vấn](https://giakhanh22102004abcd-cmyk.github.io/#lien-he) · [khanhdgqe180087@fpt.edu.vn](mailto:khanhdgqe180087@fpt.edu.vn) · 0974 400 568 |
 
 ## Chạy và kiểm tra
 
