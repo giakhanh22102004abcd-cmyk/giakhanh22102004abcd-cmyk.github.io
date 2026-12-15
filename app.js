@@ -233,7 +233,7 @@ const filterBar=$('.filters'),caseList=$('#cases');
 const filterIcons=['cat-layout','cat-flow','leaf','cat-trend','cat-lab'];
 filterBar.innerHTML=categories.map((label,i)=>{
  const size=i===0?projects.length:projects.filter(p=>p.cat===i).length;
- return `<button type="button" aria-controls="cases" data-cat="${i}">${icon(filterIcons[i])}${label}<span aria-hidden="true">${size}</span></button>`;
+ return `<button type="button" aria-controls="cases" data-cat="${i}">${label}<span aria-hidden="true">${size}</span></button>`;
 }).join('');
 
 // A single atlas keeps each photograph paired with its project across filters.
@@ -244,27 +244,35 @@ function thumbnail(id){
  return '<span aria-hidden="true" class="project-photo" style="--x:'+(n%3)*50+'%;--y:'+Math.floor(n/3)*50+'%"></span>';
 }
 
-function projectCard(p,technical){
+function projectCard(p,technical,layout){
  const {title,description,metric,context,method}=p.card;
- const links=p.repo
+ const links=technical && (p.repo
   ?ext(gh+'/'+p.repo,tr('Mã nguồn','Source code'),'github')+ext(p.proof,tr('Kiểm chứng','Evidence'),'book')
-  :ext(notion+p.notion+'?pvs=23',tr('Bài thực hành trên Notion','Exercise on Notion'),'book');
- // The title button covers the card. Source links are separate, focusable controls.
- return `<li class="project-entry" data-project="${p.id}">
+  :ext(notion+p.notion+'?pvs=23',tr('Bài thực hành trên Notion','Exercise on Notion'),'book'));
+ const label=tr('Xem chi tiết','View details for')+' '+p.name;
+ const action=layout==='lead'
+  ?'<span class="project-read">'+tr('Xem dự án','View project')+icon('case-next')+'</span>'
+  :'<span class="project-open">'+icon('case-open')+'</span>';
+ // The button stretches across the art. Technical links stay independently focusable.
+ return `<li class="project-entry" data-project="${p.id}" data-layout="${layout}">
    <div class="project-art" aria-hidden="true">${thumbnail(p.id)}</div>
    <span class="project-field">${icon(filterIcons[p.cat])}${categories[p.cat]}</span>
-   <h3><button type="button" data-detail="${p.id}" aria-haspopup="dialog" aria-label="${tr('Xem chi tiết','View details for')} ${p.name}">${title}<span class="project-open">${icon('plus')}</span></button></h3>
+   <h3><button type="button" data-detail="${p.id}" aria-haspopup="dialog" aria-label="${label}">${title}${action}</button></h3>
    <p class="project-intro">${technical?method:description}</p>
    ${technical
-    ?`<p class="project-tools">${p.stack.split(' · ').map(tool=>`<span>${tool}</span>`).join(' ')}</p><div class="project-bottom project-references">${links}</div>`
-    :`<p class="project-bottom project-measure"><strong>${metric}</strong><span>${context}</span></p>`}
+    ?`<p class="project-tools">${p.stack.split(' · ').map(tool=>`<span>${tool}</span>`).join(' ')}</p><div class="project-references">${links}</div>`
+    :`<p class="project-measure"><strong>${metric}</strong><span>${context}</span></p>`}
   </li>`;
 }
+
 function catalog(){
  const technical=view==='tech',subset=projects.filter(p=>!cat||cat===p.cat);
  $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
  $$('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.cat)===cat));
- caseList.innerHTML=subset.map(p=>projectCard(p,technical)).join('');
+ // Only the unfiltered results use a feature and two short previews.
+ const layout=i=>technical?'tech':cat?'pair':i===0?'lead':i<3?'side':'tile';
+ caseList.dataset.mode=technical?'tech':cat?'filtered':'overview';
+ caseList.innerHTML=subset.map((p,i)=>projectCard(p,technical,layout(i))).join('');
  $('#count').textContent=`${technical?tr('Kỹ thuật','Technical'):tr('Kết quả','Results')} · ${categories[cat]} · ${subset.length}${tr(' dự án',subset.length===1?' project':' projects')}`;
 }
 function switchView(value){

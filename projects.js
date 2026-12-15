@@ -18,9 +18,9 @@ const projects=[
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/blob/8e283a26d2b0e8a7f78453306e3547b2d151356e/docs/verification/chamcongmautrang-2026-10-21-phan-loai.json",
     "card": {
       "title": "AttendSift AI",
-      "description": "Đối chiếu giờ công từ tin nhắn Chatwork trước khi xuất Excel.",
+      "description": "Đối chiếu giờ công với tin nhắn Chatwork trước khi xuất Excel.",
       "metric": "542",
-      "context": "ca kiểm thử đạt, 1 bỏ qua",
+      "context": "ca kiểm thử đạt, 1 ca bỏ qua",
       "method": "Tách tên, ngày và giờ làm từ tin nhắn. Nhân sự có thể đối chiếu từng dòng với tin gốc."
     }
   },
@@ -40,9 +40,9 @@ const projects=[
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/blob/1c731174b21e6edbafdd672b9ce66dd4ae856861/OpenMontage/workshop/control.py",
     "card": {
       "title": "AI-bproduction",
-      "description": "Tạo bản dựng từ yêu cầu quảng cáo và cho phép nhóm duyệt từng cảnh.",
+      "description": "Dựng video quảng cáo và duyệt từng cảnh.",
       "metric": "9",
-      "context": "loại video, hỗ trợ 3 ngôn ngữ",
+      "context": "loại video · Giao diện 3 ngôn ngữ",
       "method": "Kiểm tra 32 loại lỗi trong chỉ dẫn tạo hình và tách cảnh báo khỏi lỗi cần sửa."
     }
   },
@@ -62,9 +62,9 @@ const projects=[
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/D-n-HR-Hoanh-/blob/5ffd35931f748595f1c2be519a29f9c43e0cb39d/kiem-chung/KET-QUA.md",
     "card": {
       "title": "TTS Manager",
-      "description": "Tính số buổi thực tập đến ngày nghỉ thực tế và xem lịch 12 tuần tới.",
+      "description": "Tính số buổi thực tập và xem lịch 12 tuần tới.",
       "metric": "20.000",
-      "context": "ca giả lập khớp với phép tính độc lập ở cả 3 phiên bản",
+      "context": "ca mô phỏng khớp trên cả 3 phiên bản",
       "method": "Đối chiếu web, ứng dụng máy tính và Apps Script với bộ tính Python độc lập."
     }
   },
@@ -84,9 +84,9 @@ const projects=[
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/aio-main-/blob/19892d57ececb566a8671412f6ca800921bee2a5/docs/BENCHMARK.md",
     "card": {
       "title": "Khánh AI Notebook",
-      "description": "Tìm quy định trong PDF có lớp chữ và mở ngay trang chứa câu trả lời.",
+      "description": "Tìm quy định trong tài liệu PDF và mở ngay trang chứa kết quả.",
       "metric": "25/26",
-      "context": "lần tìm theo tên trả về đúng mục ở vị trí đầu",
+      "context": "lượt tìm theo tên xếp đúng mục lên đầu",
       "method": "Trích mục lục, lập chỉ mục theo trang và xếp hạng đoạn văn bằng BM25."
     }
   },
@@ -106,7 +106,7 @@ const projects=[
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/blob/e19fb34d4eb142bbc8fa6307c7c0791ecd44e26f/reports/more_data.json",
     "card": {
       "title": "Bệnh trên cây sầu riêng",
-      "description": "Nhận diện dấu hiệu bệnh trên lá, cành, thân và trái từ ảnh chụp.",
+      "description": "Nhận diện 16 tình trạng từ ảnh lá, cành, thân và trái sầu riêng.",
       "metric": "97,4%",
       "context": "ảnh kiểm thử được phân loại đúng",
       "method": "Tinh chỉnh ConvNeXt-Tiny để phân loại 16 tình trạng và làm nổi bật vùng ảnh chi phối dự đoán."
@@ -128,7 +128,7 @@ const projects=[
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/Retail-Analytics-Forecasting-main/blob/77129149c0d561ecad8f582ffc13b87a3442ca88/outputs/backtest/backtest_metrics.csv",
     "card": {
       "title": "Dự báo doanh thu bán lẻ",
-      "description": "Dự báo doanh thu theo ngày và so sánh với doanh thu cùng ngày năm trước.",
+      "description": "So sánh dự báo từng ngày với doanh thu cùng ngày năm trước.",
       "metric": "23,0–24,4%",
       "context": "mức giảm sai số tuyệt đối trung bình",
       "method": "Kết hợp Ridge, LightGBM và yếu tố mùa vụ. Kiểm định trên ba giai đoạn có ngày trùng nhau."
@@ -150,9 +150,9 @@ const projects=[
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/4711ecf91bba69c08fac63520215ba71c43f4db8/reports/final.json",
     "card": {
       "title": "Nghe Tổ",
-      "description": "Dùng âm thanh để chọn tổ ong cần kiểm tra dấu hiệu mất chúa.",
+      "description": "Phân tích tiếng ong để chọn tổ cần kiểm tra dấu hiệu mất chúa.",
       "metric": "0,81 / 0,59",
-      "context": "AUROC theo tổ / theo đợt",
+      "context": "AUROC theo tổ và theo đợt",
       "method": "Gộp điểm theo 24 giờ và so sánh hai cách tách tập kiểm thử theo tổ hoặc theo đợt."
     }
   },
@@ -172,7 +172,7 @@ const projects=[
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/3ee4736c0221f10983fa7397618dc5d52da14116/reports/model_card.md",
     "card": {
       "title": "Stroke Risk Explainer",
-      "description": "Cho biết từng câu trả lời tác động thế nào đến điểm mô hình về tiền sử đột quỵ.",
+      "description": "Giải thích cách mô hình tính điểm từ khảo sát về tiền sử đột quỵ tự khai.",
       "metric": "162.637",
       "context": "hồ sơ khảo sát năm 2025",
       "method": "Dùng TreeSHAP để giải thích điểm LightGBM. Nghiên cứu không dùng để chẩn đoán."
@@ -193,7 +193,7 @@ const projects=[
     "proof": "",
     "card": {
       "title": "YOLO11",
-      "description": "Phát hiện người và vùng đầu trong ảnh để ước lượng khoảng cách tương đối.",
+      "description": "Phát hiện người và vùng đầu để minh họa khoảng cách tương đối.",
       "metric": "Thực hành",
       "context": "thị giác máy tính",
       "method": "So sánh kích thước vùng phát hiện. Bài thực hành chưa công bố tập kiểm thử hay sai số."

@@ -11,9 +11,9 @@ const englishProjects={
     "domain": "Time tracking",
     "card": {
       "title": "AttendSift AI",
-      "description": "Check timesheet entries against Chatwork messages before exporting to Excel.",
+      "description": "Check hours against Chatwork messages before exporting to Excel.",
       "metric": "542",
-      "context": "tests passed, 1 skipped",
+      "context": "tests passed, 1 skipped",
       "method": "Extract names, dates and hours while keeping a link to the original message for HR review."
     }
   },
@@ -27,9 +27,9 @@ const englishProjects={
     "domain": "Video production",
     "card": {
       "title": "AI-bproduction",
-      "description": "Turn ad briefs into a rough cut that the team can review scene by scene.",
+      "description": "Turn ad briefs into rough cuts and review each scene.",
       "metric": "9",
-      "context": "video formats in 3 languages",
+      "context": "video formats · Interface in 3 languages",
       "method": "Check prompts for 32 types of issues and separate warnings from errors that block generation."
     }
   },
@@ -43,9 +43,9 @@ const englishProjects={
     "domain": "Workforce planning",
     "card": {
       "title": "TTS Manager",
-      "description": "Count sessions up to each intern’s actual end date and preview the next 12 weeks.",
+      "description": "Count internship sessions and preview the next 12 weeks.",
       "metric": "20,000",
-      "context": "simulated cases matched across all 3 versions",
+      "context": "simulations matched across 3 versions",
       "method": "Check web, desktop and Apps Script results against an independent Python calculation."
     }
   },
@@ -59,7 +59,7 @@ const englishProjects={
     "domain": "Document search",
     "card": {
       "title": "Khánh AI Notebook",
-      "description": "Search a text-based PDF for a policy and open the page that contains it.",
+      "description": "Search a text-based PDF and open the page that contains the answer.",
       "metric": "25/26",
       "context": "named sections ranked first",
       "method": "Extract the table of contents, index each page and rank passages with BM25."
@@ -75,7 +75,7 @@ const englishProjects={
     "domain": "Computer vision",
     "card": {
       "title": "Durian disease detection",
-      "description": "Identify signs of disease in photos of durian leaves, fruit, branches and trunks.",
+      "description": "Classify 16 conditions from photos of durian leaves, branches, trunks and fruit.",
       "metric": "97.4%",
       "context": "of test images classified correctly",
       "method": "Fine-tune ConvNeXt-Tiny on 16 classes and highlight image regions that influence each prediction."
@@ -107,7 +107,7 @@ const englishProjects={
     "domain": "Audio analysis",
     "card": {
       "title": "Nghe Tổ",
-      "description": "Use hive sounds to flag colonies that may have lost their queen for inspection.",
+      "description": "Use bee sounds to flag hives that may have lost their queen.",
       "metric": "0.81 / 0.59",
       "context": "AUROC by hive and by trial",
       "method": "Aggregate scores over 24 hours, then compare holding out a hive with holding out an entire trial."
@@ -123,7 +123,7 @@ const englishProjects={
     "domain": "Explainable AI",
     "card": {
       "title": "Stroke Risk Explainer",
-      "description": "Show how survey responses affect a model score for self-reported stroke history.",
+      "description": "Explain model scores for self-reported stroke history using survey responses.",
       "metric": "162,637",
       "context": "survey records from 2025",
       "method": "Use TreeSHAP to explain LightGBM scores. This study cannot diagnose or predict a stroke."
@@ -139,7 +139,7 @@ const englishProjects={
     "domain": "Computer vision",
     "card": {
       "title": "YOLO11",
-      "description": "Detect people and heads in images to illustrate relative distance.",
+      "description": "Detect people and heads to illustrate relative distance.",
       "metric": "Exercise",
       "context": "in computer vision",
       "method": "Compare bounding box sizes. The test set and distance errors have yet to be published."
