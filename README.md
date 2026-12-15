@@ -1,20 +1,40 @@
-# Đặng Gia Khánh · AI Engineer Intern
+<a href="https://giakhanh22102004abcd-cmyk.github.io/"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk/e6f80a96dd889dc78e2c0349e85ad18ab1a47e84/assets/cover/orchard-cover.png">
+  <img width="100%" src="https://raw.githubusercontent.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk/e6f80a96dd889dc78e2c0349e85ad18ab1a47e84/assets/cover/orchard-loop.gif" alt="Vườn sầu riêng lúc chạng vạng, ong thụ phấn cho hoa và thùng ong đặt bên thung lũng">
+</picture></a>
+
+<h1 align="center">Đặng Gia Khánh · AI Engineer Intern</h1>
+<p align="center">
+  <a href="https://giakhanh22102004abcd-cmyk.github.io/"><strong>Mở website</strong></a> &nbsp; · &nbsp; <a href="https://app.notion.com/p/ng-Gia-Kh-nh-AI-Engineer-Intern-c419a2d4506983d0a53b01bd12ce4331">Hồ sơ Notion</a> &nbsp; · &nbsp; <a href="https://github.com/giakhanh22102004abcd-cmyk">GitHub</a> &nbsp; · &nbsp; <a href="https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf?v=8">CV có ảnh</a> &nbsp; · &nbsp; <a href="https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV-ATS.pdf?v=8">CV một cột</a> &nbsp; · &nbsp; <a href="https://giakhanh22102004abcd-cmyk.github.io/#lien-he">Liên hệ</a>
+</p>
+
+## Bạn muốn tự động hóa công việc nào?
+
+Tôi phụ trách nhóm AI tại **B Productions**. Đây là mã nguồn website giới thiệu các dự án của tôi. Bạn có thể thử mô hình 3D, đọc cách từng công cụ xử lý dữ liệu hoặc kiểm tra các phép đo ở đúng phiên bản mã nguồn.
+
+<p align="center">
+  <a href="https://app.notion.com/p/Doanh-nghi-p-d469a2d45069826582ab81207d393f43"><img src="https://raw.githubusercontent.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk/e6f80a96dd889dc78e2c0349e85ad18ab1a47e84/assets/nav/work.svg" alt="Giải pháp doanh nghiệp"></a>
+  <a href="https://github.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk.github.io/blob/main/KIEM-CHUNG.md"><img src="https://raw.githubusercontent.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk/e6f80a96dd889dc78e2c0349e85ad18ab1a47e84/assets/nav/code.svg" alt="Mã nguồn dự án"></a>
+  <a href="https://giakhanh22102004abcd-cmyk.github.io/#mo-hinh"><img src="https://raw.githubusercontent.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk/e6f80a96dd889dc78e2c0349e85ad18ab1a47e84/assets/nav/model.svg" alt="Mô hình tương tác 3D"></a>
+</p>
+
+| Bạn muốn làm gì? | Mở trực tiếp |
+| :--- | :--- |
+| Đối chiếu giờ công hoặc theo dõi lịch thực tập | [AttendSift AI](https://giakhanh22102004abcd-cmyk.github.io/#du-an-attend) · [TTS Manager](https://giakhanh22102004abcd-cmyk.github.io/#du-an-intern) |
+| Tìm trang PDF hoặc duyệt từng cảnh quảng cáo | [Khánh AI Notebook](https://giakhanh22102004abcd-cmyk.github.io/#du-an-pdf) · [AI-bproduction](https://giakhanh22102004abcd-cmyk.github.io/#du-an-video) |
+| Tìm hiểu cách đặt camera và micro trong vườn | [Phân loại ảnh cây](https://giakhanh22102004abcd-cmyk.github.io/#du-an-leaf) · [Phân tích tiếng ong](https://giakhanh22102004abcd-cmyk.github.io/#du-an-hive) |
+| Tìm hiểu các dự án nghiên cứu | [Dự báo doanh thu](https://giakhanh22102004abcd-cmyk.github.io/#du-an-retail) · [Stroke Risk Explainer](https://giakhanh22102004abcd-cmyk.github.io/#du-an-health) · [YOLO11](https://giakhanh22102004abcd-cmyk.github.io/#du-an-yolo) |
+
+Trong [9 dự án](https://giakhanh22102004abcd-cmyk.github.io/#du-an), tám dự án có kho mã riêng. [Bài thực hành YOLO11](https://app.notion.com/p/YOLO11-ph-t-hi-n-ng-i-v-u-9229a2d45069824bb3a48124e712a372) có mô tả trên Notion và chưa công bố tập kiểm thử.
+
+<details>
+<summary><strong>Tôi kiểm tra kết quả của một dự án như thế nào?</strong></summary>
 
 **Nếu một thực tập sinh nghỉ giữa chừng, bảng theo dõi có còn tính đủ buổi cho người đó?** Khi đối chiếu lịch thực tập với một bộ tính Python độc lập, tôi phát hiện 379 tình huống giả lập bị tính thừa. Tôi sửa quy tắc để dừng đếm vào ngày nghỉ thực tế. Ba phiên bản của [TTS Manager](https://giakhanh22102004abcd-cmyk.github.io/#du-an-intern) sau đó đều khớp với bộ tính trên [20.000 tình huống giả lập](https://github.com/giakhanh22102004abcd-cmyk/D-n-HR-Hoanh-/blob/5ffd35931f748595f1c2be519a29f9c43e0cb39d/kiem-chung/KET-QUA.md).
 
-Tôi phụ trách bộ phận AI tại **B Productions** và ứng tuyển vị trí **AI Engineer Intern**. Đây là mã nguồn website giới thiệu công việc của tôi, từ chấm công theo tin nhắn đến sản xuất video.
+[Bảng kiểm chứng của các dự án](KIEM-CHUNG.md) ghi rõ tập dữ liệu, cách đo, giới hạn và phiên bản mã đã chạy.
 
-[**Mở website**](https://giakhanh22102004abcd-cmyk.github.io/) · [Trao đổi dự án](https://giakhanh22102004abcd-cmyk.github.io/#lien-he) · [Kinh nghiệm](https://giakhanh22102004abcd-cmyk.github.io/#ve-toi) · [CV có ảnh](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf?v=8) · [CV một cột](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV-ATS.pdf?v=8) · [Hồ sơ GitHub](https://github.com/giakhanh22102004abcd-cmyk) · [Nhật ký trên Notion](https://app.notion.com/p/ng-Gia-Kh-nh-Portfolio-AI-Engineer-c419a2d4506983d0a53b01bd12ce4331)
-
-## Bạn muốn xem gì trước?
-
-| Bạn muốn | Điểm bắt đầu |
-| --- | --- |
-| Tìm cách giảm việc nhập liệu và rà soát thủ công | [Đối chiếu bảng công với tin nhắn](https://giakhanh22102004abcd-cmyk.github.io/#du-an-attend) · [Tra cứu đúng trang PDF](https://giakhanh22102004abcd-cmyk.github.io/#du-an-pdf) · [Duyệt từng cảnh video](https://giakhanh22102004abcd-cmyk.github.io/#du-an-video) |
-| Kiểm tra mã nguồn, cách đo và giới hạn | [9 dự án](https://giakhanh22102004abcd-cmyk.github.io/#du-an) · [Số liệu và phiên bản mã nguồn](KIEM-CHUNG.md) |
-| Xem camera và micro được đặt ở đâu trong vườn | [Xoay mô hình vườn sầu riêng](https://giakhanh22102004abcd-cmyk.github.io/#mo-hinh) · [Phân loại ảnh cây](https://giakhanh22102004abcd-cmyk.github.io/#du-an-leaf) · [Phân tích tiếng ong](https://giakhanh22102004abcd-cmyk.github.io/#du-an-hive) |
-
-Tám dự án có kho mã riêng. [Bài thực hành YOLO11](https://app.notion.com/p/YOLO11-ph-t-hi-n-ng-i-v-u-9229a2d45069824bb3a48124e712a372) có mô tả trên Notion và chưa công bố tập kiểm thử.
+</details>
 
 ## Cách website hoạt động
 
@@ -56,11 +76,4 @@ Mô hình não và sơ đồ mạch máu chỉ dùng để minh họa nghiên c�
 
 Thiết kế thùng ong tham khảo [ảnh của Kim Sơ trên Báo Nông nghiệp và Môi trường](https://nongnghiepmoitruong.vn/nuoi-gan-3000-to-ong-du-thu-nhap-moi-nam-3-ty-dong-d779931.html). Sơ đồ đột quỵ tham khảo [Bệnh viện Đa khoa tỉnh Lạng Sơn](https://bvdklangson.com.vn/y-hoc-thuong-thuc/dot-quy-nao-nguyen-nhan-dau-hieu-nhan-biet-va-cach-phong-benh.html) và [WHO](https://www.who.int/vietnam/news/fact-sheets/detail/stroke).
 
-## Tài liệu tham khảo
-
-- [Hướng dẫn trình bày hồ sơ GitHub cho ứng viên](https://docs.github.com/en/account-and-profile/tutorials/using-your-github-profile-to-enhance-your-resume)
-- [Harvard College · Viết CV có trọng tâm](https://careerservices.fas.harvard.edu/resources/create-a-strong-resume/)
-- [web.dev · Đo trải nghiệm trang bằng Web Vitals](https://web.dev/articles/vitals)
-- [MDN · Tùy chọn giảm chuyển động](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion)
-
-**Bạn đang gặp lỗi nào khi làm việc với dữ liệu?** [Gửi một ví dụ hoặc hẹn trao đổi](https://giakhanh22102004abcd-cmyk.github.io/#lien-he).
+[**Kinh nghiệm của tôi**](https://giakhanh22102004abcd-cmyk.github.io/#ve-toi) · [Trao đổi dự án hoặc hẹn phỏng vấn](https://giakhanh22102004abcd-cmyk.github.io/#lien-he)
