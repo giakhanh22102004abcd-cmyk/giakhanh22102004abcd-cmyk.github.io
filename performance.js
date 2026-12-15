@@ -6,7 +6,7 @@ if (typeof window === 'undefined') {
   let surface, draw;
   self.onmessage = ({data: {kind, width, height, yaw, tilt, seconds, lod = 0, epoch}}) => {
     if (!draw) {
-      importScripts((kind === 'health' ? 'brain3d.js' : 'models.js') + '?v=9');
+      importScripts((kind === 'health' ? 'brain3d.js' : 'models.js') + '?v=11');
       surface = new OffscreenCanvas(width, height);
       draw = self.prepareRenderer(surface);
     }
@@ -206,8 +206,15 @@ function orbit(canvas, kind, motion, renderer) {
     if (!live || stopped) return;
     cssWidth = canvas.clientWidth; cssHeight = canvas.clientHeight;
     const light = quality < 3, wide = !!canvas.closest('#scene-zoom');
-    const scale = Math.min(devicePixelRatio || 1, brain ? 2 : 1.5,
-      (light ? 660 : wide ? 1320 : 920) / Math.max(1, cssWidth), (light ? 505 : wide ? 920 : 680) / Math.max(1, cssHeight));
+    // Supersample the resting orchard. The moving bees reuse a cached still.
+    // Cap both axes independently to limit total memory on large displays.
+    const density = devicePixelRatio || 1;
+    const scale = brain ? Math.min(density, 2,
+      (light ? 660 : wide ? 1320 : 920) / Math.max(1, cssWidth),
+      (light ? 505 : wide ? 920 : 680) / Math.max(1, cssHeight))
+      : Math.min(Math.max(density, light ? 1.45 : 1.9), 2.5,
+        (wide ? (light ? 1610 : 2220) : light ? 1152 : 1536) / Math.max(1, cssWidth),
+        (wide ? (light ? 1170 : 1540) : light ? 850 : 1120) / Math.max(1, cssHeight));
     const x = Math.round(cssWidth * scale), y = Math.round(cssHeight * scale);
     if (width === x && height === y) return;
     // Show a crisp, still view while the reader inspects an expanded model.
@@ -284,7 +291,8 @@ function orbit(canvas, kind, motion, renderer) {
     // speeds up or slows down. Render the final pose at native resolution.
     const manual = !!(drag || transition);
     preview = manual ? 2 : auto && brain ? (economy || !canThread ? 2 : 1) : 0;
-    const scale = preview === 2 ? Math.min(1, 500 / width, 374 / height)
+    const interactiveWidth = brain ? 500 : quality < 3 ? 700 : cssWidth > 810 ? 1096 : 852;
+    const scale = preview === 2 ? Math.min(1, interactiveWidth / width, interactiveWidth * .76 / height)
       : preview === 1 ? Math.min(1, 700 / width, 520 / height) : 1;
     const w = Math.max(1, Math.round(width * scale)), h = Math.max(1, Math.round(height * scale));
     dirty = false; busy = true;

@@ -7,8 +7,9 @@ const mix=(a,b,t)=>a+(b-a)*t,clip=t=>max(0,min(1,t)),ease=t=>(t=clip(t),t*t*(3-2
 const bee=window.drawHoneybee;
 // Pollen-bearing tips on the large and lower blossoms of the 820 × 547 branch.
 const anthers=[[647,300],[430,472],[586,391],[363,472]];
-const blossoms=[[.392,.31],[.431,.465],[.569,.35],[.585,.148],[.482,.22]];
-const fieldDoors=[[.70313,.40625,.0067],[.53906,.49512,.0041],[.84245,.49902,.0032]];
+// Register the moving bees to the 1536 × 1024 dusk orchard.
+const blossoms=[[576,350],[548,345],[866,378],[893,167],[734,237]].map(([x,y])=>[x/1536,y/1024]);
+const fieldDoors=[[1079/1536,417/1024,10/1536],[778/1536,564/1024,4/1536],[1290/1536,578/1024,3/1536]];
 function animateFlight(stage,field){
  const canvas=document.querySelector(stage),ctx=canvas?.getContext('2d');
  if(!ctx||!bee)return;
@@ -133,8 +134,8 @@ function animateFlight(stage,field){
   if(!i)b.activity=1-ease(min(q,abs(q-.932))/.11);
  }
  function signal(t,activity){
-  const cx=hive.x+hive.w*(field?.68555:.276),cy=hive.y+hive.h*(field?.45313:.610);
-  const sx=hive.x+hive.w*(field?.71549:.397),sy=hive.y+hive.h*(field?.4541:.607);
+  const cx=hive.x+hive.w*(field?1049/1536:.276),cy=hive.y+hive.h*(field?466/1024:.610);
+  const sx=hive.x+hive.w*(field?1096/1536:.397),sy=hive.y+hive.h*(field?467/1024:.607);
   const r=hive.w*(field?.011:.041),pad=r*2.3+6;
   touch(cx-pad,cy-pad,sx-cx+2*pad,2*pad);
   ctx.save();ctx.strokeStyle='#80ffe9';ctx.lineWidth=.9;

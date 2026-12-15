@@ -27,7 +27,6 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
 .viewport{display:grid;place-items:center;padding:12px 0 66px;min-width:0;min-height:485px}
 .showcase{width:100%;aspect-ratio:3/2;position:relative;pointer-events:none}
 .showcase img{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
-#orchardPhoto{mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 98%,transparent)}
 #healthPhoto{width:90%;filter:drop-shadow(0px 22px 36px #010b14a6)}
 #world{height:calc(100% - 53px)}
 .demo-controls{position:absolute;display:flex;justify-content:center;align-items:center;gap:14px;bottom:15px;left:12px;right:12px}
@@ -142,7 +141,6 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
 .demo-details .credit{font-size:.875rem;line-height:1.5;margin-top:21px;color:#9bb3be}
 .credit a,.medical a{color:#9ae6d6;text-decoration:underline;text-decoration-color:#9ae6d65c;text-underline-offset:4px}
 .credit a:hover,.medical a:hover{color:#d2fff5;text-decoration-color:currentColor}
-#orchardPhoto{mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 90%,transparent),linear-gradient(to right,transparent,#000 4%,#000 95%,transparent);mask-composite:intersect}
 #healthPhoto{max-width:560px}
 .header-contact{display:none}
 @media(max-width:1230px){
@@ -322,10 +320,27 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
 .demo .viewport:before{content:"";grid-area:1/1;display:block;aspect-ratio:3/2;width:min(100%,681px);pointer-events:none}
 .demo .showcase{grid-area:1/1}
 .demo .viewport{overflow:hidden}
-.demo .viewport:has(#orchardPhoto:not([hidden])),.viewport:has(#world[aria-label*="sầu riêng"]:not([hidden])){
- background:radial-gradient(ellipse at 31% 32%,#27392988,transparent 52%),radial-gradient(ellipse at center,#133338,#081e29 76%);
+
+/* Use the native 3:2 photograph and keep the camera, flowers and recorder
+   aligned to their image coordinates, including in the expanded viewer. */
+#orchardPhoto{
+ overflow:hidden;border-radius:16px;isolation:isolate;
+ background:#081b27;
 }
-#orchardPhoto{filter:saturate(.86) brightness(.95)}
+#orchardPhoto img{object-fit:contain}
+.viewport:has(#orchardPhoto:not([hidden])){background:#091d27}
+.demo .viewport{padding-inline:12px}
+.viewport:has(#world[aria-label*="sầu riêng"]:not([hidden])){
+ background:linear-gradient(180deg,#02142280 0%,#02142229 31%,#05162477 55%,#051a22cb 83%,#091d27 98%),
+  url(assets/valley.webp) 63% top / auto 86% no-repeat, #071924;
+ box-shadow:inset 0 0 0 1px #b9fbd521;
+}
+.viewport .scene-toggle{z-index:4}
+#scene-zoom #orchardPhoto{max-width:1536px}
+@media(max-width:740px){
+ .demo .viewport:has(#orchardPhoto:not([hidden])){padding:8px 8px 65px}
+ #orchardPhoto{border-radius:12px}
+}
 .demo #world{top:8px;height:calc(100% - 78px)}
 @media(max-width:380px){
  .demo .demo-controls{left:4px;right:4px;gap:5px}
@@ -337,4 +352,20 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
  .demo .displayModes button{padding-inline:4px}
  .demo .orbit-tools button{width:32px;height:32px}
  .demo .demo-controls{gap:3px}
+}
+
+/* Render grass all the way to the edge. Keep the controls above the terrain. */
+.viewport #world[aria-label*="sầu riêng"]:not([hidden]),#scene-zoom #world[aria-label*="sầu riêng"]:not([hidden]){
+ inset:0;width:100%;height:100%;
+}
+.viewport:has(#world[aria-label*="sầu riêng"]:not([hidden])):after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(transparent 71%,rgba(3,18,22,.18) 79%,rgba(3,18,22,.73) 100%);
+}
+.viewport .demo-controls{z-index:2}
+.viewport:has(#world[aria-label*="sầu riêng"]:not([hidden])) .demo-controls :is(.seg,.orbit-tools button){
+ background:#071d24ee;border-color:#7db5a473;
+}
+.viewport:has(#world[aria-label*="sầu riêng"]:not([hidden])) .displayModes button[aria-pressed=true]{
+ background:#174b40;
 }

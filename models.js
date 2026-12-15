@@ -55,16 +55,16 @@ function makeFruit(seed){
   g.addColorStop(0,'#e5d962');g.addColorStop(.46,'#a5a130');g.addColorStop(.88,'#525007');g.addColorStop(1,'#1f2c09');
   c.fillStyle=g;c.beginPath();c.arc(0,0,.87,0,T);c.fill();
   // Project a spiral of pyramidal thorns on the fruit, far rim first.
-  const spikes=215,theta=R()*T;
+  const spikes=284,theta=R()*T;
   for(let j=0;j<spikes;j++){
     const z=(j+.4)/spikes,a=j*2.399963+theta,r=.85*sqrt(1-z*z);
     const x=r*cos(a),y=r*sin(a),l=clamp(.19-.69*x-.73*y+.39*z+.14*R());
     const px=x*1.159-.029*z,py=y*1.163-.086*z;
-    const u=.104+.046*R(),v=u*(.39+.61*z),angle=R()*.43;
+    const u=.084+.041*R(),v=u*(.39+.61*z),angle=R()*.43;
     for(let k=0;k<4;k++){
       const b=k*PI/2+angle,b2=b+PI/2;
       c.beginPath();c.moveTo(px,py);c.lineTo(x+u*cos(b),y+v*sin(b));c.lineTo(x+u*cos(b2),y+v*sin(b2));c.closePath();
-      const lum=6+([.43,.81,1.34,.65][k])*(14+l*42);
+      const lum=4+([.31,.75,1.39,.56][k])*(11+l*39);
       c.fillStyle='hsl('+(51+20*(1-l))+',65%,'+lum+'%)';c.fill();
     }
   }
@@ -98,29 +98,40 @@ function floralCluster(seed){
 }
 function leafSpray(seed,level){
  const R=rng(seed);
- return orchardSprite(136,c=>{
-  // Broad, glossy lanceolate leaves droop from airy fans of woody twigs.
-  const lean=R()*.71-.34;
-  for(let i=0;i<11;i++){
-   const x=(R()-.5)*.79,y=-.075-R()*.49+abs(x)*.33;
-   const slope=lean+x*1.67+R()*.81-.405;
-   c.strokeStyle='#57431b';c.lineWidth=.018;c.beginPath();c.moveTo(0,.086);c.quadraticCurveTo(x*.4,y-.12,x,y);c.stroke();
-   const l=clamp(level+R()*.31-.132-.185*x+.04*i/11);
-   const hue=125-65*l+R()*6,sat=40+29*l,L=6.7+33*l;
+ return orchardSprite(192,c=>{
+  // Lanceolate sprays hung from a curved twig. Each half of each leaf has
+  // its own reflection; the midrib, veins and edges follow the same curl.
+  const lean=R()*.84-.42;
+  for(let i=0;i<13;i++){
+   const x=(R()-.5)*.91,y=-.06-R()*.43+abs(x)*.32;
+   const slope=lean+x*1.29+(R()-.5)*.91;
+   c.strokeStyle='#443416';c.lineWidth=.009;c.beginPath();c.moveTo(0,.086);c.quadraticCurveTo(x*.4,y-.12,x,y);c.stroke();
+   const l=clamp(level+R()*.41-.16-.18*x+.036*i/11);
+   const hue=132-68*l+R()*11,sat=42+24*l,L=4.8+31*l;
    const tone=(k,s=sat)=>'hsl('+hue+','+s+'%,'+min(87,L*k)+'%)';
-   c.save();c.translate(x,y);c.rotate(-slope);c.scale(.76+R()*.56,.69+R()*.55);
-   const tip=(R()-.5)*.198;
-   const g=c.createLinearGradient(-.088,0,.096,0);
-   g.addColorStop(0,tone(.87));g.addColorStop(.24,tone(1.37));g.addColorStop(.47,tone(1.14));g.addColorStop(.515,tone(.71));g.addColorStop(.8,tone(.82));g.addColorStop(1,tone(.5));
-   c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-.11,.081,-.149,.26,tip,.66);
-   c.bezierCurveTo(.13,.301,.12,.134,0,0);c.closePath();c.fillStyle=g;c.fill();
-   c.beginPath();c.moveTo(0,.025);c.quadraticCurveTo(.014,.238,tip,.639);
-   c.lineWidth=.0095;c.strokeStyle=l>.65?'#f8ed93b5':'#99b86785';c.stroke();
-   c.beginPath();c.moveTo(0,.005);c.bezierCurveTo(-.109,.083,-.144,.252,tip*.83-.025,.55);
-   c.lineWidth=.013;c.strokeStyle=l>.65?'#fff3b3e5':'#81c8ac70';c.stroke();
-   if(i%3===0){
-     c.beginPath();c.ellipse(-.041,.172,.014,.078,.15,0,T);c.fillStyle=l>.54?'#fbffe5bd':'#96d5cf60';c.fill();
+   c.save();c.translate(x,y);c.rotate(-slope);c.scale(.63+R()*.57,.61+R()*.62);
+   const tip=(R()-.5)*.28,bend=(R()-.5)*.21;
+   const axis=t=>t*t*tip+2*t*(1-t)*bend;
+   const g=c.createLinearGradient(-.071,-.03,.109,.67);
+   g.addColorStop(0,tone(.47));g.addColorStop(.22,tone(1.14));g.addColorStop(.46,tone(1.39,sat*.78));
+   g.addColorStop(.57,tone(1.09));g.addColorStop(.81,tone(.79));g.addColorStop(1,tone(.34));
+   const rib=()=>c.quadraticCurveTo(bend,.33,tip,.66);
+   for(const side of [-1,1]){
+    const w=side*(.068+R()*.06);
+    c.beginPath();c.moveTo(0,0);rib();
+    c.bezierCurveTo(axis(.58)+w*.89,.38,axis(.18)+w*1.34,.071,0,0);
+    c.closePath();c.fillStyle=g;c.fill();
+    if(side>0){c.fillStyle='#03172266';c.fill()}
+    c.lineWidth=.004;c.strokeStyle=side<0?'#ffdf8466':'#93b9b923';c.stroke();
+    c.beginPath();
+    for(let j=1;j<=9;j++){
+     const t=j*.083;
+     c.moveTo(axis(t),.66*t);c.quadraticCurveTo(axis(t+.04)+w*.45,t*.66+.032,axis(t+.1)+w*.71*sin((t+.13)*PI),t*.66+.081);
+    }
+    c.lineWidth=.005;c.strokeStyle=side<0?'#dbf4cf34':'#15201070';c.stroke();
    }
+   c.beginPath();c.moveTo(0,0);rib();
+   c.lineWidth=.007;c.strokeStyle=l>.65?'#fff2a698':'#afe0b662';c.stroke();
    c.restore();
   }
  });
@@ -336,40 +347,72 @@ function orchard(){
    }
  };
  const board=(p,w,h,d,colors,wood)=>box(p,w,h,d,colors,undefined,undefined,undefined,wood);
- // Soil profile, moss and occasional rock inclusions.
+ // The garden sits on a hilltop. A broad meadow fills the foreground at
+ // every azimuth; the distant ridgeline remains visible over its rim.
  target=under;
  const edge=circle(126,a=>{
-  const r=1+.021*sin(5*a)+.011*sin(14*a)+.016*rnd();
-  return [3.43*r*cos(a),ground,2.55*r*sin(a)];
+   const r=1+.021*sin(5*a)+.011*sin(14*a)+.016*rnd();
+   return [3.43*r*cos(a),ground,2.55*r*sin(a)];
  });
- let bottom=edge.map(([x,y,z],i)=>[x*.852,ground-.926+.19*rnd()+.056*sin(i*.28),z*.852]);
- const strata=[['#1c160d','#281c10','#211907'],['#291b0f','#392518','#392518'],['#482f1b','#583919','#513628'],['#473116','#59431f','#46361a'],['#36411b','#555618','#41521c']];
- const rocks=[rockPatch(23),rockPatch(389),rockPatch(543)];
+ const rocks=[rockPatch(23),rockPatch(389),rockPatch(543),rockPatch(912),rockPatch(711),rockPatch(85),rockPatch(691)];
  const ferns=Array.from({length:5},(_,i)=>fern(39+i*125,i===0?1:i===3?2:0));
- for(let k=0;k<5;k++){
-  const top=edge.map(([x,y,z],i)=>{
-   const scale=k<4?.891+.028*k+.042*rnd():1;
-   return [x*scale,y+[-.55,-.37,-.22,-.09,0][k]-(k<4?.1*rnd()+sin(i*.59)*.034:0),z*scale];
-  });
-  for(let i=0;i<edge.length;i++){
-   const j=(i+1)%edge.length;
-   poly([top[i],top[j],bottom[j],bottom[i]],pick(strata[k]));
-   if(k===1 && i%2===0)img(lerp(top[i],bottom[i],.37),soil[i%3],.46,.18,.62);
-   if(k===2||k===3){
-    img(lerp(top[i],bottom[i],.4),soil[i%3],.29+rnd()*.44,.16,.66);
-    if(rnd()<.095)img(lerp(top[i],bottom[i],.36),rocks[i%3],.16+rnd()*.26,.21,.81);
-   }
-   if(k===4)img(lerp(top[i],bottom[i],.8),soil[3+i%3],.39+rnd()*.32,.148,.49+rnd()*.37);
-  }
-  bottom=top;
- }
- const turf=[{pts:edge,col:'#617529'}];target=turf;
+ const elevation=r=>ground-.134*max(0,r-3.42)**1.6;
+ const hill=(a,r)=>[r*cos(a),elevation(r),r*sin(a)];
+ const ridge=circle(160,a=>hill(a,9+.52*sin(4*a)+.26*sin(11*a)));
+ poly(ridge,'#1d3019');
+ poly(circle(114,a=>hill(a,5.34)),'#2c4520');
+ const turf=[];target=turf;
  const randPoint=()=>{const p=pick(edge),r=sqrt(rnd())*.965;return [p[0]*r,ground,p[2]*r]};
+ // A fine, independently seeded bed of moss avoids bare patches between
+ // larger grass blades. Its separate stream keeps the tree rig deterministic.
+ const earth=rng(7812);
+ const meadows=Array.from({length:5},(_,k)=>orchardSprite(128,c=>{
+  for(let i=0;i<470;i++){
+   const a=i*2.4,r=sqrt(earth())*.88,x=r*cos(a),y=r*sin(a);
+   const lit=clamp(.15+earth()*.48+.18*sin(x*8+y*4)+.18*cos(y*11)+.04*k);
+   const d=.036+.059*earth(),dx=.031-.101*earth();
+   c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x,y-d*.8,x+dx,y-d);
+   c.lineWidth=.012+.022*earth();
+   c.strokeStyle='hsla('+(115-48*lit)+',53%,'+(5+lit*49)+'%,'+min(.94,1.23-r)+')';c.stroke();
+  }
+ }));
  const shadow=orchardSprite(96,c=>aura(c,1,0,0,1,[[0,'#101e0cbb'],[.4,'#11221177'],[1,'#1c290f00']]));
  const amber=orchardSprite(96,c=>aura(c,1,0,0,1,[[0,'#ffc71f9b'],[.36,'#ffd45668'],[1,'#fde55e00']]));
+ // Seed the slope independently of the central tree and hives. Larger clumps
+ // cover the distance; finer blades and small blossoms surround the footpath.
+ const border=rng(2741);
+ const scatter=(n,minR,maxR,f)=>{
+   for(let i=0;i<n;i++){
+     const r=minR+(maxR-minR)*(i/n),a=i*2.399963+border()*.076;
+     const p=hill(a,r);
+     if(hypot(p[0]/3.42,p[2]/2.54)<.90)continue;
+     f(p,i,r);
+   }
+ };
+ scatter(774,2.32,9.15,(p,i,r)=>{
+   img(p,soil[3+i%3],1.12+.146*r+border(),0,.44);
+   img(p,meadows[i%5],.72+.116*r+.64*border(),0,.44);
+   if(i%4===1)img(p,shadow,1.01+border()*1.8,0,.48);
+ });
+ scatter(1176,2.38,9.25,(p,i,r)=>{
+   const size=.29+border()*.51+r*.028;
+   img(plus(p,[0,size*.134,0]),grasses[i%7],size,0,.81);
+   if(i%6===0){
+     const s=.6+border()*.78;
+     img(plus(p,[0,s*.24,0]),ferns[i%5],s,0,.93);
+   }
+ });
+ for(let i=0;i<10;i++){
+   const z=2.72+i*.392,x=-.17+.37*sin(2.25*z)-.09*(z-2.73);
+   img([x,elevation(hypot(x,z))+.035,z],rocks[i%7],.72+border()*.19,.025,.57);
+ }
  for(let i=0;i<389;i++){
    const p=randPoint();
    img(p,soil[(i%9===0?0:3)+(i%3)],.45+rnd()*.82,0,.44);
+ }
+ for(let i=0;i<212;i++){
+   const a=i*2.39996,r=sqrt(earth())*.968,x=3.42*r*cos(a),z=2.54*r*sin(a);
+   img([x,ground,z],meadows[i%5],.58+earth()*.81,0,.49);
  }
  // Contact shade and dappled cast shadows from a low sun behind the left edge.
  for(const [x,z,s] of [[-1.42,.02,1.38],[.36,-1.22,.48],[1.47,.88,.86],[2.46,-.64,.48],[2.91,-.89,.36]]){
@@ -395,12 +438,17 @@ function orchard(){
    if(p[0]>.08&&p[0]<2.86&&p[2]>-.25&&p[2]<1.79){frond(p,.125+rnd()*.11,i);continue}
    frond(p,.18+.324*rnd(),i);
  }
+ for(let i=0;i<460;i++){
+   const a=i*2.39996,r=sqrt(earth())*.987,x=3.42*r*cos(a),z=2.54*r*sin(a);
+   if(z>.24&&abs(x-trailX(z))<.215)continue;
+   frond([x,ground,z],.15+.245*earth(),i);
+ }
  // Rough flagstones meander between raised roots rather than making a row.
  for(let i=0;i<7;i++){
    const f=i/6,z=.38+1.99*f,x=trailX(z)+(rnd()-.5)*.105;
-   const w=.401+.16*f+.1*rnd(),h=.54+.072*rnd();
+   const w=.48+.139*f+.118*rnd(),h=.45+.105*rnd();
    img([x,ground,z],shadow,w*1.4,0,.49);
-   img([x,ground+.031,z],rocks[i%3],w,.03,h);
+   img([x,ground+.031,z],rocks[i],w,.03,h);
    if(i%2===0)frond([x-.22,ground,z+.03],.225,i);
  }
  for(let i=0;i<edge.length;i++){
@@ -446,10 +494,10 @@ function orchard(){
       const tip=plus(p,[rad*cos(ang)*s,(rnd()-.25)*s*.57,.86*rad*sin(ang)*s]);
       line(p,tip,'#644422',s*.035);
       for(let k=0;k<5;k++){
-        const angle=2.399*k+.15*i,yy=rnd()*2-1,d=sqrt(1-yy*yy);
-        const off=[.332*d*cos(angle),.296*yy,.318*d*sin(angle)],q=plus(tip,mul(off,s));
-        const L=clamp(.258+yy*.232-.174*a-.36*off[0]+.09*(b-2.49)+.262*rnd()-(s<.9?.074:0));
-        const size=(.79+rnd()*.63)*s;
+        const angle=2.399*k+.45*i+.91*j,yy=rnd()*2-1,d=sqrt(1-yy*yy);
+        const off=[.38*d*cos(angle),.353*yy,.37*d*sin(angle)],q=plus(tip,mul(off,s));
+        const L=clamp(.238+yy*.263-.167*a-.43*off[0]+.079*(b-2.49)+.302*rnd()-(s<.9?.074:0));
+        const size=(.69+rnd()*.64)*s;
         img(q,foliage[min(5,floor(L*6))*3+floor(rnd()*3)],size);
       }
     }
@@ -501,6 +549,14 @@ function orchard(){
    board(local(0,1.19,0),.736*s,.454*s,1.104*s,wood,2);
    list[list.length-1].texture=grain[0];
    board(local(0,1.42,0),.748*s,.035*s,1.16*s,wood,3);
+   // Under the roof, fit a shallow wooden gable on each exposed end.
+   for(const sign of [1,-1]){
+    for(let j=0;j<9;j++){
+     const y=1.424+j*.021,w=.35-.081*(j/9)**2;
+     const shade=1-j/9;
+     line(local(-w,y,sign*.559),local(w,y,sign*.559),'rgb('+floor(69+72*shade)+','+floor(37+45*shade)+','+floor(17+18*shade)+')',.027*s,.029);
+    }
+   }
    const door=(r,y,d)=>circle(28,a=>local(-.042+r*cos(a),y+r*sin(a),d));
    const trim=poly(door(.069,1.196,.558),'#4b2507','#ffcc79',.009,.145*s);
    trim.frontAngle=angle;
@@ -516,12 +572,12 @@ function orchard(){
    // A continuous arched galvanized sheet. Narrow strips share a common
    // vertex ring so a smooth metal reflection can travel as the viewer orbits.
    const roof=(a,b,lift=0)=>local(.735*sin(a),.983+.662*cos(a)+lift,b);
-   const divisions=31,extent=1.184;
+   const divisions=36,extent=1.184;
    for(let i=0;i<divisions;i++){
     const a1=(2*i/divisions-1)*extent,a2=(2*(i+1)/divisions-1)*extent;
     const a=(a1+a2)*.5;
-    const L=clamp(.37+.24*cos(2.37*a)+.34*Math.exp(-((a+.54)**2)*16)+.136*Math.exp(-((a-.68)**2)*18)+.006*sin(i*73.6),.18,.96);
-    const metal='rgb('+floor(40+L*198)+','+floor(50+L*195)+','+floor(54+L*197)+')';
+    const L=clamp(.28+.26*cos(2.37*a)+.405*Math.exp(-((a+.54)**2)*16)+.193*Math.exp(-((a-.68)**2)*18)+.014*sin(i*73.6),.128,.96);
+    const metal='rgb('+floor(19+L*208)+','+floor(35+L*206)+','+floor(47+L*206)+')';
     for(const side of [-1,1]){
      const v=side*.708;
      const strip=poly([roof(a1,0),roof(a2,0),roof(a2,v),roof(a1,v)],metal,metal,.009,.31);
@@ -556,14 +612,18 @@ function orchard(){
  const d=unit(sub(aim,at)),u=unit(cross([0,1,0],d)),v=cross(d,u);
  const body=(a,b,z)=>plus(at,plus(mul(d,z),plus(mul(u,a),mul(v,b))));
  const lens=body(0,0,.433);
- const disc=(p,r)=>circle(20,a=>plus(p,plus(mul(u,r*cos(a)),mul(v,r*sin(a)))));
+ const disc=(p,r)=>circle(36,a=>plus(p,plus(mul(u,r*cos(a)),mul(v,r*sin(a)))));
  // Rounded powder-coated enclosure, black gasket, multi-coated glass lens.
  const front=disc(body(0,0,.386),.222),back=disc(body(0,0,-.364),.221);
  for(let i=0;i<front.length;i++){
   const k=(i+1)%front.length;
-  const n=sin((i+.5)*T/front.length),l=clamp(.56+.42*n);
+  const n=sin((i+.5)*T/front.length),l=clamp(.46+.42*n+.23*Math.exp(-34*(n-.58)**2));
   const tone='rgb('+floor(80+163*l)+','+floor(87+154*l)+','+floor(93+134*l)+')';
   poly([front[i],back[i],back[k],front[k]],tone,tone,.009);
+ }
+ for(const z of [-.317,.291]){
+  const ring=disc(body(0,0,z),.223);
+  for(let i=0;i<ring.length;i++)line(ring[i],ring[(i+1)%ring.length],'#40525d94',.009,.025);
  }
  poly(back,'#a7aeaa','#768382',.011);
  poly(front,'#121715','#fff5da',.022,.011);
@@ -599,17 +659,10 @@ function orchard(){
    list.push(route.body);
  }
  // During camera motion retain all landmarks, sensors, flowers and flight
- // paths. Thin only repeated foliage and merge neighbouring soil facets.
- const leaves=new Set(foliage),moss=new Set(soil),grass=new Set(grasses);
+ // paths. Thin repeated foliage on the broad garden floor during drag.
+ const leaves=new Set(foliage),moss=new Set([...soil,...meadows]),grass=new Set(grasses);
  function moving(step){
-   const walls=under.filter(o=>o.pts),side=[];
-   for(let i=0;i<walls.length;i+=step){
-     const a=walls[i],b=walls[i+step-1];
-     const pts=[a.pts[0],b.pts[1],b.pts[2],a.pts[3]];
-     side.push({pts,col:a.col,center:lerp(a.center,b.center,.5),offset:0});
-   }
-   let index=0;
-   for(const o of under)if(o.asset&&++index%(step+1)===0)side.push(o);
+   const side=under;
    let clumps=0,dirt=0,blades=0,stones=0;
    return {under:side,list:list.filter(o=>!leaves.has(o.asset)||++clumps%step===0),
      turf:turf.filter(o=>{
@@ -620,13 +673,22 @@ function orchard(){
      })};
  }
  const levels=[{list,under,turf},moving(2),moving(3)];
- for(const objects of [list,under,...levels.slice(1).map(level=>level.under)]){
+ for(const objects of [list,under]){
    for(let i=0;i<objects.length;i++){objects[i].z=0;objects[i].order=i}
  }
  return {levels,flight,light,mic,bee};
 }
 function renderer(canvas){
  const ctx=canvas.getContext('2d',{alpha:true}),scene=orchard();
+ // Tiny highlights on the galvanised tin remain visible in an enlarged view.
+ const flecks=rng(263);
+ const tin=orchardSprite(96,c=>{
+   for(let i=0;i<2300;i++){
+    c.fillStyle=i%2?'#2a3c4b':'#fff6dc';
+    c.fillRect(2*flecks()-1,2*flecks()-1,.013+flecks()*.03,.019);
+   }
+ });
+ let zinc,preview;
  const dist=16;
  let yaw,tilt,t,w,h,scale,cx,cy,sy,ct,st,az;
  function depth(p){return (p[2]*cy-p[0]*sy)*ct+p[1]*st}
@@ -677,6 +739,7 @@ function renderer(canvas){
    }
    if(o.asset){
     const p=project(o.center),side=p[2]*o.size,ht=side*(o.stretch||1);
+    if(p[0]+side*.5<0||p[0]-side*.5>w||p[1]+ht*.5<0||p[1]-ht*.5>h)return;
     ctx.drawImage(o.asset,p[0]-side/2,p[1]-ht/2,side,ht);return;
    }
    if(o.echo){
@@ -709,6 +772,7 @@ function renderer(canvas){
    if(o.col){
     ctx.closePath();ctx.fillStyle=o.col;ctx.fill();
     if(o.sheet!=null){
+      if(!preview){ctx.globalAlpha=.21;ctx.fillStyle=zinc;ctx.fill();ctx.globalAlpha=1}
       const glint=cos(o.sheet+.32*sin(yaw)+.16);
       if(glint>.89){
        ctx.globalAlpha=.32*glint**39;ctx.fillStyle='#e1f5ff';ctx.fill();ctx.globalAlpha=1;
@@ -731,6 +795,7 @@ function renderer(canvas){
    for(const o of objects)if(!o.hidden)draw(o);
   }
  function drawOrchard(lod){
+  preview=lod;if(!zinc)zinc=ctx.createPattern(tin,'repeat');
   const {list,under,turf}=levels[lod] || levels[0];
   for(const o of mic){o.hidden=cos(yaw+o.angle)<=.2;o.activity=.08}
   for(const {entry,bloom,a,shift,period,size,body,pickup} of flight){
@@ -810,7 +875,7 @@ function renderer(canvas){
   const k=clamp((tilt-.17)/.55)*24,index=min(floor(k),23),fraction=k-index;
   const a=framing[index],b=framing[index+1];
   const top=a[0]+(b[0]-a[0])*fraction,bottom=a[1]+(b[1]-a[1])*fraction;
-  scale=min(w/7.65,h/(top+bottom));
+  scale=min(w/7.28,h/(top+bottom));
   cx=w*.5;az=h*.5+scale*(top-bottom)*.5;
   cy=cos(yaw);sy=sin(yaw);ct=cos(tilt);st=sin(tilt);
   ctx.lineJoin=ctx.lineCap='round';

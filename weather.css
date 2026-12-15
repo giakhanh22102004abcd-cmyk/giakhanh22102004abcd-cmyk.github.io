@@ -1,4 +1,4 @@
-@import url("garden.css?v=9");
+@import url("garden.css?v=11");
 /* Keep the large decorative bee out of the first paint, including on slow connections. */
 .edge-art, #dust, body>.btn.contact {display:none}
 .gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}

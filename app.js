@@ -62,7 +62,7 @@ function loadRenderer(file){
  if(!scripts.has(file)){
   const pending=new Promise((resolve,reject)=>{
    const script=document.createElement('script');
-   script.src=file+'?v=9';
+   script.src=file+'?v=11';
    script.onload=resolve;
    script.onerror=()=>{script.remove();scripts.delete(file);reject(new Error(file))};
    document.head.append(script);
@@ -99,7 +99,11 @@ sceneEl.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home'].includes(e.key)){e.pr
 // Move the live viewport so the renderer keeps its angle, clock and observers.
 const stage=$('.viewport'),zoomDialog=$('#scene-zoom'),zoomToggle=$('.scene-toggle');
 const stageSpace=document.createElement('div'),fieldImage=$('#orchardPhoto img');
-const originalSizes=fieldImage.sizes;
+// The legacy small image has a different composition. All pixel densities
+// use the same sharp, lazily loaded scene so the landing spots stay aligned.
+fieldImage.removeAttribute('srcset');
+fieldImage.removeAttribute('sizes');
+fieldImage.src='assets/field-dusk.webp';
 function zoomState(open){
  const label=open?'Thu nhỏ mô hình':'Mở rộng mô hình';
  zoomToggle.title=label;
@@ -114,7 +118,6 @@ zoomToggle.onclick=()=>{
  stage.before(stageSpace);
  zoomDialog.append(stage);
  $('#scene-title').textContent=kind==='orchard'?'Vườn sầu riêng và đàn ong':'Mô hình não bộ';
- if(kind==='orchard')fieldImage.sizes='min(96vw, 1536px)';
  zoomDialog.showModal();
  zoomState(true);
 };
@@ -125,7 +128,6 @@ zoomDialog.addEventListener('click',e=>{
 });
 zoomDialog.addEventListener('close',()=>{
  stageSpace.replaceWith(stage);
- fieldImage.sizes=originalSizes;
  zoomState(false);
 });
 setScene('orchard');
