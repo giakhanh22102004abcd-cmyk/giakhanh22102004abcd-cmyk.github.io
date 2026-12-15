@@ -31,7 +31,6 @@ main:before{
  background:radial-gradient(ellipse 62% 23% at 6% 44%,#0c363440,transparent),
  radial-gradient(ellipse 50% 15% at 96% 65%,#21463e36,transparent);
 }
-h1 em{background-image:linear-gradient(108deg,#aeeed4,#7aebc7 52%,#67d9c9)}
 h2 em{color:var(--mint);font-style:normal}
 h2{font-size:clamp(1.95rem,3.2vw,2.9rem);letter-spacing:-.039em}
 .btn{box-shadow:0 3px 16px #030e1a48,0 1px 0 #d7fff0 inset;border-color:#adf2d7}
@@ -166,9 +165,6 @@ footer .signature{display:flex;align-items:center;gap:11px;color:#d8eae8;font-we
 }
 
 /* Make the problem visible before the catalogue, with a single primary action. */
-.hero .statement .position{margin:0 auto 13px;letter-spacing:.01em;font-size:clamp(.94rem,1.25vw,1.18rem);gap:.32em}
-.hero .statement h1{font-size:clamp(2.15rem,3.95vw,4.05rem);letter-spacing:-.045em;line-height:1.12;word-spacing:.025em;margin:0 auto}
-.hero .statement p{max-width:min(42vw,554px);line-height:1.52;margin:18px auto 25px}
 .hero-actions .secondary{min-width:132px}
 body>.quick-contact{position:fixed;z-index:15;bottom:max(22px,env(safe-area-inset-bottom));right:max(22px,env(safe-area-inset-right));display:flex;gap:8px;margin:0;padding:12px 19px;font-size:.93rem;box-shadow:0 3px 20px #00141ca8}
 .quick-contact svg{width:20px;height:20px}
@@ -177,18 +173,11 @@ body>.quick-contact{position:fixed;z-index:15;bottom:max(22px,env(safe-area-inse
 
 footer.wrap{padding-bottom:95px}
 html{scroll-padding-bottom:78px}
-@media(max-width:1120px){
- .hero .statement p{max-width:50vw}
-}
 @media(max-width:1550px){
  body>.quick-contact{padding:0;width:46px;height:46px;right:12px;bottom:max(14px,env(safe-area-inset-bottom));justify-content:center}
  .quick-contact span{display:none}
 }
 @media(max-width:740px){
- .hero .statement .position{font-size:clamp(.86rem,3.62vw,1rem);margin-bottom:10px}
- .hero .statement .position:before,.hero .statement .position:after{display:none}
- .hero .statement h1{font-size:clamp(1.62rem,7.62vw,2.5rem)}
- .hero .statement p{max-width:min(88vw,420px);margin:14px auto 21px}
  .hero-actions .btn,.hero-actions .secondary{min-width:0;gap:7px;font-size:clamp(.8rem,3.6vw,.94rem);padding:13px 14px}
  .outro .reach button{padding:13px 15px;font-size:.94rem;gap:7px}
 }

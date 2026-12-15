@@ -1,17 +1,47 @@
 /* Recruitment introduction and the orchard stage */
-.statement{width:min(64%,900px);padding:106px 0 155px;display:flex;align-items:center;flex-direction:column}
-.avatar{position:relative;isolation:isolate;flex:none;overflow:hidden;border-radius:50%;width:clamp(86px,7.65vw,125px);aspect-ratio:1;margin:0 auto 18px;box-shadow:0 0 0 4px #071825,0 0 0 5px #8dffe29c,0 0 45px #26f5ce35;background:#153948}
+.statement{width:min(64%,70rem);padding:106px 0 155px;display:flex;align-items:center;flex-direction:column}
+.avatar{position:relative;isolation:isolate;flex:none;overflow:hidden;border-radius:50%;width:clamp(76px,6.1vw,100px);aspect-ratio:1;margin:0 auto 18px;box-shadow:0 0 0 4px #071825,0 0 0 5px #8dffe29c,0 0 45px #26f5ce35;background:#153948}
 .avatar img{position:absolute;max-width:none;width:391%;height:auto;left:-127%;top:-31%}
-h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045em}
-.position{display:flex;align-items:center;justify-content:center;gap:.55em;margin:10px auto 0;font:700 clamp(1.03rem,1.45vw,1.4rem)/1.45 var(--head);letter-spacing:.036em;color:#d3e3eb}
-.position strong{color:var(--mint);font-weight:700}
-.position::before,.position::after{content:"";height:1px;width:clamp(32px,3.2vw,60px);background:linear-gradient(to left,#6ee9c880,transparent);margin:0 .2em}
-.position::after{transform:scaleX(-1)}
-.statement p{max-width:min(43vw,613px);margin:17px 0 26px;line-height:1.58;font-size:clamp(1rem,1.18vw,1.17rem);font-weight:400;letter-spacing:-.009em;text-wrap:balance;color:#ccdde9}
-
-.statement p strong {color:#f1f8ff;white-space:nowrap}
-.statement h1 {font-kerning:normal;word-spacing:.032em}
-.hero-actions{display:flex;gap:15px;justify-content:center}
+@font-face{
+ font-family:Fraunces;src:url(assets/Fraunces-VI-BoldItalic.woff2) format('woff2');
+ font-weight:700;font-style:italic;font-display:swap;
+}
+.position,.position strong{display:flex;align-items:center;justify-content:center;gap:.9rem}
+.position{
+ margin:0 0 1.35rem;font:700 clamp(1rem,1.25vw,1.22rem)/1.45 var(--head);
+ letter-spacing:-.012em;color:#e7f2f7;flex-wrap:wrap;row-gap:.2rem;
+}
+.position strong{
+ font:700 clamp(.75rem,.91vw,.87rem)/1.5 Inter,sans-serif;
+ letter-spacing:.14em;text-transform:uppercase;color:var(--mint);
+}
+.position strong:before{content:"";width:4px;height:4px;background:var(--warm);transform:rotate(45deg)}
+.statement h1{
+ font-size:min(4.95vw,5.5rem);line-height:1.16;letter-spacing:-.049em;
+ word-spacing:.02em;font-kerning:normal;text-shadow:0 3px 22px #02101c66;
+}
+.statement h1 em{
+ display:inline-block;position:relative;
+ font:italic 700 1.18em/1.12 Fraunces,Georgia,serif;
+ letter-spacing:-.036em;word-spacing:.035em;color:#8df1cd;
+}
+.statement h1 span:last-child{display:block;font-size:1.15em;margin-top:.06em}
+/* A short brush stroke under “hóa”, clear of the Vietnamese diacritics. */
+.statement h1 em:after{
+ content:"";position:absolute;pointer-events:none;right:-.09em;bottom:-.065em;width:1.78em;height:.22em;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 22'%3E%3Cpath fill='%23ffd591' d='M1 18C31 5 118 -3 166 6Q176 8 179 12C121 6 45 13 3 21Q-1 22 1 18Z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+@media(prefers-reduced-motion:no-preference){
+ .statement h1 em:after{animation:ink .65s .15s cubic-bezier(.4,0,.2,1) backwards}
+}
+@keyframes ink{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.statement p{
+ max-width:min(46vw,37rem);margin:1.5rem auto 1.7rem;
+ font-size:clamp(1rem,1.22vw,1.16rem);line-height:1.57;letter-spacing:-.01em;
+ color:#d6e5ef;text-shadow:0 1px 6px #011627;text-wrap:balance;
+}
+.statement p strong{color:#fff;white-space:nowrap}
+.hero-actions{display:flex;flex-wrap:wrap;gap:15px;justify-content:center}
 .hero-actions .btn,.hero-actions .secondary{font-size:1rem;min-width:162px;margin:0;padding:16px 27px}
 .hero-actions .secondary{background:#0a2135c7;border-color:#8acecf80;}
 .hero-actions .secondary:hover{border-color:var(--mint);transform:translateY(-2px)}
@@ -68,18 +98,15 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
 .demo-details .secondary{padding-inline:15px}
 @keyframes reveal{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 .showcase:not([hidden]),#world:not([hidden]){animation:reveal .42s ease-out both}
-@media(min-width:1650px){.statement{padding-bottom:190px}.statement p{margin:24px auto 32px}}
 @media(max-width:1080px){
- .statement p{max-width:52vw}
  .flowers{top:47%}.beehouse{width:18%;right:2.5%}
  .demo-details{padding:27px 26px 30px 14px}
  .viewport{min-height:400px}
 }
 @media(max-width:910px){
+ .statement h1{font-size:5.43vw}
+ .statement p{max-width:54vw}
  .hero{min-height:625px}.statement{padding:112px 0 152px;width:69%}
- .statement h1{font-size:6.8vw}
- .statement p{max-width:56vw;font-size:.99rem}
- .avatar{width:80px}
  .beehouse{width:21%;right:1%;bottom:10%}
  .flowers{width:27%;top:58%;left:-4%}
  .hero-actions .btn,.hero-actions .secondary{min-width:146px;padding:14px 20px;font-size:.97rem}
@@ -91,9 +118,14 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
 @media(max-width:740px){
  .hero{min-height:665px}
  .statement{width:94%;padding:102px 0 212px}
- .statement h1{font-size:8.4vw}
- .statement p{max-width:min(77vw,415px)}
- .position{font-size:1.08rem}
+ .position,.position strong{column-gap:.68rem}
+ .position{font-size:.94rem;margin-bottom:1.1rem}
+ .position strong{font-size:.7rem;letter-spacing:.11em}
+ .statement h1{font-size:min(8.5vw,3.35rem)}
+ .statement h1 span:first-child{display:block;font-size:.91em}
+ .statement h1 em{font-size:1.7em;line-height:1.21}
+ .statement h1 em:after{bottom:-.015em}
+ .statement p{max-width:min(87vw,27rem);margin:1.3rem auto 1.5rem}
  .flowers{top:auto;bottom:15%;width:31%;left:-3%}
  .beehouse{width:min(26%,165px);bottom:7.5%;right:3.5%}
  .viewport{aspect-ratio:auto;height:auto;padding:12px 0 68px;max-height:none;min-height:calc(60vw + 80px)}
@@ -102,11 +134,6 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
 @media(max-width:540px){
  .hero{min-height:clamp(640px,78svh,700px)}
  .statement{padding:98px 0 205px}
- .avatar{width:81px;margin-bottom:22px}
- .statement h1{font-size:clamp(2rem,10.45vw,3.45rem);letter-spacing:-.043em}
- .position{font-size:clamp(.94rem,4.09vw,1.12rem);gap:.36em;margin:13px auto 0}
- .position::before,.position::after{width:6vw}
- .statement p{max-width:88vw;margin:15px auto 24px;font-size:.925rem;line-height:1.55}
  .hero-actions{gap:11px}
  .hero-actions .btn,.hero-actions .secondary{min-width:0;padding:13px 20px;font-size:.93rem;gap:9px}
  .hero-actions svg{width:19px;height:19px}
@@ -129,16 +156,17 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
  .displayModes svg{display:none}
  .orbit-tools button{width:33px;height:33px}
  .hero-actions .btn,.hero-actions .secondary{padding:13px 15px;font-size:.9rem}
- .statement p{font-size:.915rem}
 }
 
-.statement h1{word-spacing:.045em}
-.statement p strong{color:#f3f9ff;white-space:nowrap}
-.statement p{max-width:min(45.6vw,665px);text-shadow:0 1px 6px #011627}
 .case-row .meta{color:#bed1de}
 @media(min-width:911px){.case-row{grid-template-columns:.92fr 1.81fr 2.14fr 42px}}
-@media (min-width:741px) and (max-width:910px){.case-row{grid-template-columns:1.02fr 1.15fr 42px}.statement p{max-width:54vw}}
-@media(max-width:740px){.statement p{max-width:min(88vw,421px)}}
+@media (min-width:741px) and (max-width:910px){.case-row{grid-template-columns:1.02fr 1.15fr 42px}}
+@media(max-width:540px) and (max-height:640px){
+ .statement{padding-top:86px}
+ .avatar{width:60px;margin-bottom:13px}
+ .position{margin-bottom:.8rem}
+ .statement p{margin:1rem auto 1.1rem}
+}
 .hero-actions svg,.demo-controls svg{flex-shrink:0}
 .demo-details .credit{font-size:.875rem;line-height:1.5;margin-top:21px;color:#9bb3be}
 .credit a,.medical a{color:#9ae6d6;text-decoration:underline;text-decoration-color:#9ae6d65c;text-underline-offset:4px}
@@ -151,11 +179,9 @@ h1{font-size:clamp(3.7rem,6.04vw,6.55rem);line-height:1.17;letter-spacing:-.045e
 }
 @media(max-width:540px){
  .tools{gap:12px}
- .statement p{font-size:1rem}
 }
 @media(max-width:384px){
  .tools{gap:9px}.fx svg{display:none}.brand{gap:7px;font-size:.95rem}
- .statement p{font-size:.96rem}
 }
 @media(max-width:343px){.brand img{width:31px}.brand{font-size:.875rem}.tools{gap:6px}.bar{gap:5px;width:94%}}
 #panel:has(.medical){width:min(94vw,812px);max-height:91dvh}

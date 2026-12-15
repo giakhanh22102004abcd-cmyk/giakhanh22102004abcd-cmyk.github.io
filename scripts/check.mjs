@@ -31,8 +31,12 @@ for (const m of (html+app).matchAll(/data-detail="([a-z]+)"/g)) assert.ok(ids.ha
 for (const m of html.matchAll(/href="#([a-z-]+)"/g)) assert.ok(html.includes('id="'+m[1]+'"'),m[1]);
 for (const m of html.matchAll(/(?:src|href)="((?:assets\/|[a-z0-9-]+\.(?:js|css))[^"]*)"/g)) assert.ok(existsSync(m[1].split('?')[0]),m[1]);
 for (const f of readdirSync('.').filter(f=>/\.(css|js|html)$/.test(f))) {
-  for (const m of get(f).matchAll(/assets\/[\w.-]+\.(?:pdf|webp|svg|woff)/g)) assert.ok(existsSync(m[0]),m[0]);
+  for (const m of get(f).matchAll(/assets\/[\w.-]+\.(?:pdf|webp|svg|woff2?)\b/g)) assert.ok(existsSync(m[0]),m[0]);
 }
+const headlineFont = 'assets/Fraunces-VI-BoldItalic.woff2';
+assert.equal(read(headlineFont).subarray(0,4).toString(), 'wOF2');
+assert.ok(html.includes('href="'+headlineFont+'"') && get('portfolio.css').includes('url('+headlineFont+')'));
+assert.ok(existsSync('assets/fraunces-LICENSE.txt'));
 for (const src of ['models.js','brain3d.js']) {
   assert.ok(!html.includes('src="'+src+'"'));
   assert.ok(app.includes(src)&&existsSync(src));
