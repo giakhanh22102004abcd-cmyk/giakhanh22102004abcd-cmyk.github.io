@@ -5,68 +5,27 @@
 'use strict';
 const sky=document.querySelector('.hero .environment .sky');
 if(!sky)return;
-const root=document.documentElement,layer=document.createElement('div');
+const layer=document.createElement('div');
 layer.className='orchard-weather';
 layer.setAttribute('aria-hidden','true');
 sky.after(layer);
 const image=new Image();
-image.src='assets/orchard.webp';
-const {sin,cos,PI,max,min,sqrt,abs,exp,pow,floor}=Math;
+const {sin,cos,PI,max,min,sqrt,exp}=Math;
 const clamp=n=>min(1,max(0,n));
 const smooth=n=>(n=clamp(n),n*n*(3-2*n));
-const mix=(a,b,q)=>a+q*(b-a);
-let width=0,height=0,level=0,running=false,inView=true,last=0,elapsed=0,handle=0;
+let width=0,height=0,level=0,running=false,elapsed=0,lastLayout='';
 let streams=[];
-function atmosphere(low){
- const type=low?'low':'high';
- if(!running||(!low&&level<3)||layer.querySelector('.'+type))return;
- const deck=document.createElement('div'),canvas=document.createElement('canvas');
- deck.className='mist '+type;
- const w=low?640:736,h=low?100:165;
- canvas.width=2*w;canvas.height=h;
- let seed=low?68413:50342;
- const grid=new Float32Array(256*256);
- for(let i=0;i<grid.length;i++)grid[i]=((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
- function n(x,y,period){
-  const ix=floor(x),iy=floor(y),a=ix&(period-1),b=(ix+1)&(period-1),j=(iy&255)*256,k=((iy+1)&255)*256;
-  const u=smooth(x-ix),v=smooth(y-iy);
-  return mix(mix(grid[j+a],grid[j+b],u),mix(grid[k+a],grid[k+b],u),v);
+const clouds={};
+function atmosphere(type){
+ if(!clouds[type]){
+  const deck=document.createElement('div'),canvas=document.createElement('canvas');
+  deck.className='mist '+type;
+  // Repeat the original seamless density field with a CSS texture.
+  canvas.width=canvas.height=1;
+  canvas.style.background='url("assets/cloud-'+type+'.webp") repeat-x 0 0 / 50% 100%';
+  deck.append(canvas);layer.prepend(deck);
+  clouds[type]=deck;
  }
- const density=new Float32Array(w*h);
- for(let i=0;i<w;i++){
-  const x=i*4/w;
-  const mid=(low?.595:.53)+(low?.075:.10)*sin(PI*x)+(low?.09:.10)*(n(x*2,1,8)-.5);
-  for(let j=0;j<h;j++){
-   const y=j/h,delta=y-mid;
-   const a=x+.2*(n(x*2,y*2+32,8)-.5)+.11*y;
-   const b=y*2+.42*n(x*2+1,y*3,8)+.12*n(x*8,y*7,32);
-   const field=.43*n(a*2,b+6,8)+.25*n(a*4,b*2+19,16)+.14*n(a*8,b*4,32)+.09*n(a*16,b*8,64)+.055*n(a*32,b*16,128)+.035*n(a*64,b*32,256);
-   const mass=field-(low?.385:.397)-(delta*delta)*(delta<0?1.28:2.7);
-   const fluff=smooth((mass+.10)*2.15),thin=smooth((mass+.23)*1.7);
-   density[j*w+i]=(.85*fluff+.15*thin)*smooth(y*8)*smooth((1-y)*7);
-  }
- }
- const ctx=canvas.getContext('2d'),frame=ctx.createImageData(w,h),p=frame.data;
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const idx=y*w+x,z=density[idx];
-  if(z<=0)continue;
-  const shadow=(d)=>density[max(y-d,0)*w+((x+d)%w)];
-  const rim=clamp(.38+(z-shadow(2))*.83+(z-shadow(7))*.9+(z-shadow(17))*.51);
-  const lit=.23+.77*rim;
-  p[idx*4]=20+70*lit;
-  p[idx*4+1]=(low?101:72)+100*lit;
-  p[idx*4+2]=(low?116:111)+95*lit;
-  p[idx*4+3]=255*(low?.73:.55)*z*(.7+.3*rim);
- }
- ctx.putImageData(frame,0,0);ctx.putImageData(frame,w,0);
- deck.append(canvas);layer.prepend(deck);
-}
-let queued=false;
-function queueClouds(){
- if(queued||!running)return;
- queued=true;
- const defer=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:500}):setTimeout(fn,30);
- defer(()=>{atmosphere(true);defer(()=>{atmosphere(false);queued=false})});
 }
 // Pixel coordinates of the petiole tips. Height is the wet portion to replace.
 // The time columns are the nominal refill time and first release, in seconds.
@@ -116,7 +75,11 @@ function makeStream(tip,i,sx,sy,offset,mobile){
  streams.push({ctx,box,cover,u,v,dir,r0,R,end,half,period,release:release+elapsed,start:elapsed+release-period,cycle:0,seq:i,span,top,sx,sy,x,y,length,mobile,previous:0});
 }
 function resize(){
+ if(!running)return;
  const rect=sky.getBoundingClientRect();width=rect.width;height=rect.height;
+ const layout=[width,height,level,devicePixelRatio,image.naturalWidth].join('-');
+ if(lastLayout===layout)return;
+ lastLayout=layout;
  for(const d of streams)d.box.remove();
  streams=[];
  if(!width||!height||level<2)return;
@@ -209,28 +172,31 @@ function render(d,t){
   d.previous=dz;
  }
 }
-function frame(now){
- if(!running)return;
- handle=requestAnimationFrame(frame);
- const diff=now-last;
- if(diff<(level===3?23:38))return;
- elapsed+=min(.08,diff/1000);last=now;
- for(const d of streams)render(d,elapsed);
-}
-function sync(){
- const prev=level;
- level=Number(root.dataset.fx)||1;
- const active=level>1&&inView&&!document.hidden;
- if(level!==prev||(!streams.length&&active))resize();
- if(active===running){if(active)queueClouds();return}
- running=active;layer.classList.toggle('paused',!active);
- if(running){last=performance.now();handle=requestAnimationFrame(frame);queueClouds()}
- else cancelAnimationFrame(handle);
-}
+window.portfolioFX.watch(sky,(visible,quality)=>{
+ level=quality;
+ running=visible&&level>1;
+ layer.classList.toggle('paused',!running);
+ if(!running){
+  for(const d of streams)d.box.remove();
+  streams=[];
+  lastLayout='';
+  return;
+ }
+ if(!image.src)image.src='assets/orchard.webp';
+ atmosphere('low');
+ if(level===3)atmosphere('high');
+ if(clouds.high)clouds.high.hidden=level<3;
+ resize();
+},dt=>{
+ elapsed+=dt;
+ for(const d of streams){
+  // A stationary bead grows slowly. The final neck and fall need full cadence.
+  const age=elapsed-d.release;
+  if((age<-.32||age>1.1)&&elapsed-d.painted<.085)continue;
+  render(d,elapsed);d.painted=elapsed;
+ }
+ return level===3?60:30;
+});
 new ResizeObserver(resize).observe(sky);
-new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-fx']});
-if(window.IntersectionObserver)new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;sync()}).observe(sky);
-document.addEventListener('visibilitychange',sync);
 image.addEventListener('load',resize);
-sync();
 })();

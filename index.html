@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Đặng Gia Khánh · Hồ sơ ứng tuyển AI Engineer Intern</title>
 <meta name="description" content="Hồ sơ của Đặng Gia Khánh, sinh viên ngành Trí tuệ Nhân tạo tại Đại học FPT Đà Nẵng. Xem CV, kinh nghiệm dẫn dắt 9 dự án AI, mã nguồn và kết quả thử nghiệm.">
+<link rel="canonical" href="https://giakhanh22102004abcd-cmyk.github.io/">
+<meta property="og:title" content="Đặng Gia Khánh · AI Engineer Intern">
+<meta property="og:type" content="profile">
+<meta property="og:description" content="CV một trang, 9 dự án AI và kết quả thử nghiệm có nguồn đối chiếu.">
+<meta property="og:url" content="https://giakhanh22102004abcd-cmyk.github.io/">
+<meta property="og:image" content="https://raw.githubusercontent.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk/main/assets/cover/notion.jpg">
 <meta name="theme-color" content="#06121c">
 <link rel="icon" href="assets/gk.svg" type="image/svg+xml">
 <link rel="preload" href="assets/Manrope_700Bold.woff" as="font" type="font/woff" crossorigin>
@@ -14,8 +20,8 @@
 <link rel="stylesheet" href="gallery.css">
 <link rel="stylesheet" href="contact.css">
 <link rel="stylesheet" href="weather.css">
-<script defer src="models.js"></script>
-<script defer src="brain3d.js"></script>
+<script defer src="performance.js"></script>
+<script defer src="projects.js"></script>
 <script defer src="app.js"></script>
 <script defer src="vessels.js"></script>
 <script defer src="contact.js"></script>
@@ -48,11 +54,11 @@
 <a href="#noi-dung" class="skip">Đến nội dung chính</a>
 <header id="header">
 <div class="bar">
-<a class="brand" href="#trang-chu"><img width="50" height="50" src="assets/gk.svg" alt=""><span>Đặng Gia Khánh<small>AI ENGINEER</small></span></a>
+<a class="brand" href="#trang-chu"><img width="50" height="50" src="assets/gk.svg" alt=""><span>Đặng Gia Khánh<small>AI ENGINEER INTERN</small></span></a>
 <nav id="nav" aria-label="Điều hướng chính">
 <a href="#trang-chu" aria-current="location">Trang chủ</a>
-<a href="#giai-phap">Khám phá</a>
 <a href="#du-an">Dự án</a>
+<a href="#mo-hinh">Mô hình</a>
 <a href="#ve-toi">Về tôi</a>
 </nav>
 <div class="tools">
@@ -61,20 +67,20 @@
 <button class="mobile-nav" aria-label="Mở trình đơn" aria-expanded="false" aria-controls="nav"><svg><use href="#menu"/></svg></button></div>
 </div>
 </header>
-<div aria-hidden="true" class="edge-art"><div class="wing"><img src="assets/bee.webp" alt=""></div></div>
+<div aria-hidden="true" class="edge-art"><div class="wing"><picture><source media="(min-width:1101px)" srcset="assets/bee.webp"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt=""></picture></div></div>
 <main id="noi-dung">
 <section class="hero" id="trang-chu">
 <div class="environment" aria-hidden="true">
  <div class="sky"></div><canvas id="dust"></canvas>
- <img class="flowers" src="assets/flowers.webp" alt="">
- <img class="beehouse" src="assets/hive.webp" alt="">
+ <img class="flowers" src="assets/flowers.webp" srcset="assets/flowers-small.webp 420w, assets/flowers.webp 820w" sizes="(max-width: 540px) 42vw, (max-width: 740px) 31vw, (max-width: 910px) 27vw, min(25vw,462px)" alt="">
+ <img class="beehouse" src="assets/hive.webp" srcset="assets/hive-small.webp 430w, assets/hive.webp 900w" sizes="(max-width: 740px) 30vw, (max-width: 910px) 21vw, min(18vw,311px)" alt="">
  <canvas id="foragers"></canvas>
 </div>
 <div class="statement">
- <div class="avatar"><img src="assets/portrait.webp" alt="Chân dung Đặng Gia Khánh" fetchpriority="high"></div>
+ <div class="avatar"><img src="assets/portrait.webp" alt="Chân dung Đặng Gia Khánh" width="1024" height="684" fetchpriority="high"></div>
  <h1>Đặng Gia <em>Khánh</em></h1>
  <div class="position">Ứng tuyển <strong>AI Engineer Intern</strong></div>
- <p>Tôi phụ trách bộ phận AI tại B Productions. Tôi đã dẫn dắt <strong>9 dự án AI</strong> và đưa <strong>4 công cụ</strong> vào sử dụng tại doanh nghiệp.</p>
+ <p>Tôi phụ trách bộ phận AI tại B Productions. Tôi đã dẫn dắt <strong>9 dự án AI</strong> và cùng nhóm phát triển <strong>4 công cụ</strong> cho doanh nghiệp.</p>
  <div class="hero-actions">
   <a href="assets/Dang-Gia-Khanh-CV.pdf" type="application/pdf" target="_blank" rel="noopener noreferrer" class="btn primary"><svg><use href="#book"/></svg>Xem CV</a>
   <a href="#du-an" class="secondary"><svg><use href="#code"/></svg>Xem dự án</a>
@@ -82,9 +88,17 @@
 </div>
 </section>
 <section class="gates wrap" id="giai-phap" aria-label="Khám phá theo nhu cầu">
-<button class="gate" data-door="profile"><img alt="" src="assets/business.svg"><strong>Nhà tuyển dụng</strong><span>Xem kinh nghiệm, kỹ năng <br>và học vấn của tôi.</span></button>
-<button class="gate" data-door="tech"><img alt="" src="assets/tech.svg"><strong>Mã nguồn dự án</strong><span>Xem công nghệ, cách kiểm thử <br>và kết quả từng dự án.</span></button>
+<button class="gate" data-door="profile"><img alt="" src="assets/business.svg"><strong>Kinh nghiệm &amp; kỹ năng</strong><span>Vai trò tại B Productions, <br>học vấn và chuyên môn.</span></button>
+<button class="gate" data-door="tech"><img alt="" src="assets/tech.svg"><strong>Mã nguồn dự án</strong><span>8 kho GitHub, cách kiểm thử <br>và kết quả từng dự án.</span></button>
 <button class="gate" data-door="visual"><img alt="" src="assets/model.svg"><strong>Mô hình tương tác</strong><span>Khám phá vườn sầu riêng <br>và mô hình não bộ 3D.</span></button>
+</section>
+<section class="wrap catalog" id="du-an">
+<p class="overline">Danh mục dự án</p>
+<div class="catalog-head"><h2 id="catalog-title">9 dự án AI tôi đã dẫn dắt</h2>
+<div class="seg" aria-label="Góc nhìn dự án" role="group"><button data-view="business" aria-pressed="true">Kết quả</button><button data-view="tech" aria-pressed="false">Kỹ thuật</button></div></div>
+<noscript><p><a href="https://github.com/giakhanh22102004abcd-cmyk">Xem các dự án trên GitHub</a> · <a href="mailto:giakhanh22102004abcd@gmail.com">Liên hệ qua email</a></p></noscript><div class="filters" role="group" aria-label="Lọc dự án theo lĩnh vực"></div>
+<div class="case-key"><span id="count" role="status"></span><a target="_blank" rel="noopener" href="https://github.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk.github.io/blob/main/KIEM-CHUNG.md">Nguồn số liệu ↗</a></div>
+<div id="cases"></div><button class="secondary" id="expand"></button>
 </section>
 <section class="wrap lab" id="mo-hinh">
 <div class="lab-head"><div><p class="overline">Mô hình tương tác</p><h2>Góc nhìn từ dự án</h2></div>
@@ -93,9 +107,10 @@
 <button data-model="health" aria-pressed="false"><svg><use href="#pulse"/></svg>Sức khỏe</button></div></div>
 <div class="demo">
 <div class="viewport">
-<div class="showcase" id="orchardPhoto"><img loading="lazy" src="assets/field.webp" alt="Vườn sầu riêng với camera hướng về phía cây và micro gắn dưới cửa tổ ong"><canvas id="fieldFlight" aria-hidden="true"></canvas></div>
+<div class="showcase" id="orchardPhoto"><img loading="lazy" src="assets/field.webp" srcset="assets/field-small.webp 820w, assets/field.webp 1536w" sizes="(max-width:740px) 90vw, min(52vw,660px)" alt="Vườn sầu riêng với camera hướng về phía cây và micro gắn dưới cửa tổ ong"><canvas id="fieldFlight" aria-hidden="true"></canvas></div>
 <div class="showcase" id="healthPhoto" hidden><img loading="lazy" src="assets/anatomy.webp" alt="Hình minh họa bán cầu đại não, tiểu não, thân não và mạch máu trên bề mặt não"></div>
 <canvas id="world" aria-label="Mô hình vườn sầu riêng, tổ ong và camera" tabindex="0" hidden></canvas>
+<div id="scene-status" role="status"></div>
 <div class="demo-controls">
 <div class="displayModes seg" role="group" aria-label="Chế độ xem">
 <button data-display="photo" aria-pressed="true">Cận cảnh</button>
@@ -109,18 +124,11 @@
 <div id="description" class="demo-details" aria-live="polite"></div>
 </div>
 </section>
-<section class="wrap catalog" id="du-an">
-<p class="overline">Danh mục dự án</p>
-<div class="catalog-head"><h2 id="catalog-title">9 dự án AI tôi đã dẫn dắt</h2>
-<div class="seg" aria-label="Góc nhìn dự án" role="group"><button data-view="business" aria-pressed="true">Kết quả</button><button data-view="tech" aria-pressed="false">Kỹ thuật</button></div></div>
-<div class="filters" role="group" aria-label="Lọc dự án theo lĩnh vực"></div>
-<div id="cases"></div><button class="secondary" id="expand"></button>
-</section>
 <section class="wrap about" id="ve-toi">
 <div class="portraits"><img id="portrait" src="assets/khanh.webp" alt="Đặng Gia Khánh mặc vest đen" loading="lazy"><div class="strip" role="group" aria-label="Ảnh cá nhân"></div></div>
 <div class="bio"><p class="overline">Về tôi</p><h2>Đặng Gia Khánh</h2>
 <p>Tôi học ngành Trí tuệ Nhân tạo tại Đại học FPT Đà Nẵng, dự kiến tốt nghiệp tháng 9/2027. Từ tháng 11/2026, tôi phụ trách bộ phận AI tại B Productions, cùng hai thành viên xây dựng quy trình sản xuất video quảng cáo.</p>
-<div class="insight">Tôi quan tâm đến cách mô hình xử lý dữ liệu mới. Khi thử trên ảnh lá sầu riêng từ một vườn khác, nhóm tôi nâng độ chính xác từ <strong>42,5%</strong> ở phiên bản 2 lên <strong>98,5%</strong> ở phiên bản 3.</div>
+<div class="insight">Khi đổi nguồn ảnh, mô hình phân loại bệnh cây gặp khó. Trên cùng 709 ảnh DurianLDD, bản cũ nhận đúng <strong>301 ảnh</strong>. Sau khi bổ sung dữ liệu huấn luyện từ nguồn này, bản mới nhận đúng <strong>698 ảnh</strong>. <button data-detail="leaf">Xem cách đánh giá ↗</button></div>
 <div class="bio-options" role="group" aria-label="Kỹ năng của Khánh">
 <button data-skills="expertise" aria-controls="expertise" aria-pressed="true">Chuyên môn</button>
 <button data-skills="team" aria-controls="team" aria-pressed="false">Cách làm việc</button>
@@ -135,7 +143,7 @@
 <div><svg><use href="#target"/></svg><strong>Đặt câu hỏi</strong><p>Từ chuyện thụ phấn, tôi tìm cách theo dõi cả cây lẫn đàn ong.</p></div>
 <div><svg><use href="#book"/></svg><strong>Tự nghiên cứu</strong><p>Tôi tự tìm hiểu dấu hiệu trên lá và cách phân tích tiếng ong.</p></div>
 <div><svg><use href="#network"/></svg><strong>Dẫn dắt nhóm</strong><p>Tôi phân công công việc và cùng hai thành viên đánh giá kết quả hằng tuần.</p></div>
-<div><svg><use href="#turn"/></svg><strong>Kiên trì thử nghiệm</strong><p>Tôi đã thử lại sau 7 lần thất bại với bài toán giám sát vườn và đàn ong.</p></div>
+<div><svg><use href="#turn"/></svg><strong>Kiên trì thử nghiệm</strong><p>Tôi so sánh các lần thử để tìm nguyên nhân mô hình hoạt động kém trên dữ liệu mới.</p></div>
 </div>
 <div class="links"><a href="assets/Dang-Gia-Khanh-CV.pdf" type="application/pdf" target="_blank" rel="noopener"><svg><use href="#book"/></svg>Xem CV</a><a href="https://github.com/giakhanh22102004abcd-cmyk" target="_blank" rel="noopener"><svg><use href="#github"/></svg>GitHub</a><a href="https://app.notion.com/p/Ch-ng-ch-1f69a2d4506983ffad7b81a46f72cde3?pvs=24" target="_blank" rel="noopener">Chứng chỉ</a><a href="https://app.notion.com/p/ng-Gia-Kh-nh-Portfolio-AI-Engineer-c419a2d4506983d0a53b01bd12ce4331" target="_blank" rel="noopener">Hồ sơ Notion</a></div>
 </div>

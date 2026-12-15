@@ -3,34 +3,39 @@
 'use strict';
 const {sin,cos,min,max,PI,abs,exp}=Math;
 const mix=(a,b,t)=>a+(b-a)*t,clip=t=>max(0,min(1,t)),ease=t=>(t=clip(t),t*t*(3-2*t));
-const root=document.documentElement;
 const bee=window.drawHoneybee;
 function animateFlight(stage,field){
- const canvas=document.querySelector(stage),ctx=canvas.getContext('2d');
+ const canvas=document.querySelector(stage),ctx=canvas?.getContext('2d');
  if(!ctx||!bee)return;
  const blossoms=field?[[.392,.31],[.431,.465],[.569,.35],[.585,.148],[.482,.22]]:[[.769,.435],[.768,.775],[.499,.807],[.311,.663]];
  const branch=document.querySelector('.flowers'),house=document.querySelector('.beehouse');
  const actions=document.querySelector('.hero-actions');
- let flowers,hive,w,h,zoom,small,limit,visible=false,level=1,time=0,last=0,handle=0;
+ let flowers,hive,w,h,zoom,small,limit,visible=false,level=1,time=0,ready=false;
+ const dirty=[];
  const point=(rect,x,y)=>[rect.x+rect.w*x,rect.y+rect.h*y];
  function measure(){
+  if(!visible)return;
   const base=canvas.getBoundingClientRect();
   w=base.width;h=base.height;
   if(w<1||h<1)return;
-  zoom=min(devicePixelRatio||1,field?2:level===3?1.65:1.25);
-  canvas.width=Math.round(w*zoom);canvas.height=Math.round(h*zoom);
+  zoom=min(devicePixelRatio||1,field?2:level===3?1.65:1.25,Math.sqrt((level===3?2100000:1050000)/(w*h)));
+  const width=Math.round(w*zoom),height=Math.round(h*zoom);
+  if(canvas.width!==width)canvas.width=width;
+  if(canvas.height!==height)canvas.height=height;
   ctx.setTransform(zoom,0,0,zoom,0,0);
   const local=el=>{const r=el.getBoundingClientRect();return {x:r.left-base.left,y:r.top-base.top,w:r.width,h:r.height}};
   flowers=field?{x:0,y:0,w,h}:local(branch);
   hive=field?flowers:local(house);
   small=w<741;
   limit=field?0:actions.getBoundingClientRect().bottom-base.top;
-  if(visible)draw();
+  draw();
  }
  function signal(t,activity){
   const [cx,cy]=field?point(hive,.68555,.45313):point(hive,.276,.610);
   const [sx,sy]=field?point(hive,.71549,.4541):point(hive,.397,.607);
   const r=hive.w*(field?.011:.041);
+  const pad=r*3.2+8;
+  dirty.push([cx-pad,cy-pad,sx-cx+2*pad,2*pad]);
   ctx.save();
   ctx.strokeStyle='#80ffe9';ctx.lineWidth=1.25;
   for(let k=0;k<2;k++){
@@ -52,9 +57,10 @@ function animateFlight(stage,field){
  }
  function draw(){
   if(!w||!h||!flowers)return;
-  ctx.clearRect(0,0,w,h);
+  for(const rect of dirty)ctx.clearRect(...rect);
+  dirty.length=0;
   let activity=.12;
-  const count=level===1?(field?4:3):field?(small&&w<380?7:10):small?7:level===2?8:13;
+  const count=level===1?(field?4:3):field?(level===2?6:small&&w<380?7:10):small?(level===2?5:7):level===2?8:13;
   const baseLength=field?min(25,w*.038):min(46,max(small?20:27,w*.031));
   const t=time;
   for(let i=0;i<count;i++){
@@ -91,6 +97,7 @@ function animateFlight(stage,field){
    const pitch=mix(.045*sin(t*5+seed)+.10*cos(u*9+seed),-.27+.08*cos(t*7),waiting);
    const al=min(ease(q/.024),ease((.934-q)/.024));
    ctx.globalAlpha=al*(1-.13*arc);
+   dirty.push([x-size-3,y-size-3,2*size+6,2*size+6]);
    bee(ctx,x,y,size,bearing,pitch,t,waiting,pack,i);
    ctx.globalAlpha=1;
    if(!back)activity=max(activity,exp(-(((q-.887)/.06)**2)),.6*exp(-(((q-.046)/.056)**2)));
@@ -103,32 +110,31 @@ function animateFlight(stage,field){
    const y=h*(baseY+.036*sin(.78*a)+.013*sin(2.4*a)+.004*cos(8.1*a));
    const len=min(108,w*(small?.091:.062))*(1+.073*cos(.74*a));
    const yaw=.19+.31*sin(a+.8)+.14*cos(t*1.5);
+   dirty.push([x-len-3,y-len-3,2*len+6,2*len+6]);
    bee(ctx,x,y,len,yaw,-.066+.065*cos(t*2),t,0,0,24);
   }
  }
- function frame(now){
-  handle=0;
-  if(!visible||document.hidden||level===1)return;
-  const dt=last?now-last:60;
-  if(dt>=(level===2?39:25)){
-   time+=min(.08,dt*.001);last=now;draw();
+ window.portfolioFX.watch(canvas,(active,quality)=>{
+  visible=active;
+  level=quality;
+  if(!visible){
+   dirty.length=0;
+   if(canvas.width>1)canvas.width=canvas.height=1;
+   return;
   }
-  handle=requestAnimationFrame(frame);
- }
- function update(){
-  level=Number(root.dataset.fx)||1;
-  if(handle)cancelAnimationFrame(handle);
-  handle=last=0;
-  if(!visible||document.hidden)return;
+  const atlas=bee.load();
+  if(!ready){
+   ready=true;
+   if(!atlas.complete)atlas.addEventListener('load',measure,{once:true});
+  }
   measure();
-  if(level>1)handle=requestAnimationFrame(frame);
- }
- new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;update()}).observe(canvas);
- new MutationObserver(update).observe(root,{attributes:true,attributeFilter:['data-fx']});
+ },dt=>{
+  time+=dt;draw();
+  return level===3?60:30;
+ });
  const sizes=new ResizeObserver(measure);
  sizes.observe(canvas);
  if(!field)[branch,house,actions].forEach(el=>sizes.observe(el));
- document.addEventListener('visibilitychange',update);
 }
 animateFlight('#foragers',false);
 animateFlight('#fieldFlight',true);

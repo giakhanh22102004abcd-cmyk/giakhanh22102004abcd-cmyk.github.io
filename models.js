@@ -10,7 +10,9 @@ function rng(s){return ()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296)}
 function circle(n,f){return Array.from({length:n},(_,i)=>f(T*i/n,i))}
 function ring(x,y,z,r,n=64,rz=r){return circle(n,a=>[x+cos(a)*r,y,z+sin(a)*rz])}
 function sprite(n,paint){
-  const el=document.createElement('canvas');el.width=el.height=n;
+  const el=typeof document==='undefined'?new OffscreenCanvas(n,n):document.createElement('canvas');
+  if(el.width!==n)el.width=n;
+  if(el.height!==n)el.height=n;
   const c=el.getContext('2d');c.translate(n/2,n/2);c.scale(n/2,n/2);paint(c);return el;
 }
 function aura(c,r,x,y,size,colors){
@@ -430,77 +432,10 @@ function orchard(){
  }
  return {list,under,turf,flight,gold,light,mic,bee};
 }
-function cortex(){
- const rnd=rng(106),skin=[],nodes=[],edges=[],sites=[];
- const shine=halo('#47ffe4'),spark=halo('#e2ffdd');
- // Smoothly warped cortical gyri. A narrow dark fold separates each neighboring region.
- for(let i=0;i<85;i++){
-  const x=2*(i+.5)/85-1,a=i*2.399963,r=sqrt(1-x*x);
-  sites.push([3.03*x+.1*(rnd()-.5),1.25*(.53+1.91*r*cos(a)-.22*x-.21*x*x)+.15*rnd(),abs(r*sin(a))*2.05+.037]);
- }
- function gyri(x,y,z){
-  let a=x+.18*sin(y*4+z*2)+.071*cos(5*z+x*4.6);
-  let b=1.25*y+.26*sin(2.1*x-z*3)+.1*sin(4.4*x+y*4+z);
-  let c=z+.17*sin(x*3-y*2.6);
-  let d=1e5,d2=1e5;
-  for(let q of sites){
-   const e=(q[0]-a)**2+(q[1]-b)**2+(q[2]-c)**2;
-   if(e<d){d2=d;d=e}else if(e<d2)d2=e;
-  }
-  const sylvian=abs(y+.33-.21*x+.13*cos(1.18+x*2.5))+.55*max(0,-1.69-x,x-1.04)+max(0,1.1-z);
-  const central=abs(x-.18-.25*y+.16*sin(y*3+z*4))+max(0,.07-y);
-  return clamp(min((sqrt(d2)-sqrt(d))*3.5,sylvian*4.8,central*4.3));
- }
- function point(p,normal,luminance,size=1,node=false){
-  const light=clamp(.52+.34*normal[1]-.19*normal[0]+rnd()*.35);
-  skin.push({p,n:normal,l:luminance*(light+.22),s:(.008+rnd()**2*.02)*size});
-  if(node)nodes.push({p:mul(p,.97),n:normal,phase:rnd()*T,size:.14+rnd()*.22});
- }
- for(let i=0;i<21300;i++){
-  const x=2*(i+.5)/21300-1,a=i*2.39996323+.003*rnd(),r=sqrt(1-x*x),y=cos(a)*r,z=sin(a)*r;
-  const X=3.03*x+.06*y,Y=.53+1.91*y-.22*x-.21*x*x+.16*Math.exp(-((x+.76)**2)*7)*min(0,-y);
-  const Z=abs(z)*(2.05-.09*x)+.037;
-  const fold=gyri(X,Y,Z);
-  const amp=.204*(fold-.46)+.034*sin(4*X+Y)+.02*sin(9*Y-3*Z);
-  const cleft=.25*Math.exp(-(Z**2)*15),front=clamp((-x-.44)*4);
-  const lateralBump=.29*Math.exp(-((x+.27)**2)*8)*clamp(-y*2);
-  const n=[x,y,z];
-  const pt=[X+amp*x,Y+y*(amp-cleft)-lateralBump+.32*front*clamp(-y*1.6),(Z+amp*abs(z))*(z>=0?1:-1)];
-  const l=(.044+1.22*pow(fold,.79))*clamp(Z*2+.18);
-  point(pt,n,l,1.18,fold>.37&&rnd()<.0105);
- }
- // Cerebellum and descending stem, placed behind the temporal lobes.
- for(let i=0;i<5000;i++){
-  const y=2*(i+.5)/5000-1,a=i*2.39996323,r=sqrt(1-y*y),x=cos(a)*r,z=sin(a)*r;
-  const ridges=.5+.5*cos(y*39+x*4+z*2);
-  if(y>0.62)continue;
-  let p=[1.37+x*(1.2+.052*ridges)+.15*y,-1.1+.87*y-.16*x,z*(1.59+ridges*.048)];
-  point(p,[x,y,z],(.26+.59*ridges),.89,rnd()<.0017);
- }
- for(let i=0;i<1400;i++){
-  let t=(i+.5)/1400,a=i*2.39996323,taper=.28+.34*(1-t)**1.5+.1*Math.exp(-((t-.3)**2)*41);
-  let p=[.02+.68*t+.11*cos(5*t)+cos(a)*taper,-.71-1.93*t,taper*sin(a)];
-  point(p,[cos(a),.16,sin(a)],.4+.4*cos(a*9)**2,.85,false);
- }
- nodes.forEach((a,i)=>{
-   const closest=nodes.map((b,j)=>[Math.hypot(...sub(a.p,b.p)),j]).filter(([d,j])=>j!==i&&d<1.61).sort((a,b)=>a[0]-b[0]).slice(0,4);
-   for(const [d,j] of closest)if(i<j)edges.push({a,b:nodes[j],phase:rnd()*T,speed:.095+rnd()*.17});
- });
- const shades=Array.from({length:32},(_,i)=>{
-  let u=i/31;return 'rgba('+Math.round(14+168*u**4)+','+Math.round(144+111*min(1,1.5*u))+','+Math.round(166+88*u)+','+(.11+u*.88).toFixed(2)+')';
- });
- return {skin,nodes,edges,shine,spark,shades};
-}
-window.mountScene=function mountScene(canvas,kind='orchard',motion=true){
- const ctx=canvas.getContext('2d',{alpha:true});
- if(!ctx)return {destroy(){},setMotion(){},rotate(){},reset(){}};
- const health=kind==='health',scene=health?cortex():orchard();
- const home=health?-.22:.104,level=health?.205:.367;
- let yaw=home,tilt=level,t=0,playing=!!motion,last=0,handle=0,drag=null,pausedUntil=0,current=true,alive=true,dirty=true;
- let w=0,h=0,scale=1,cx=0,cy=0,sy=0,ct=0,st=0,az=0;
- const dist=health?17:20;
- const previous=[canvas.style.touchAction,canvas.style.cursor];
- canvas.style.touchAction='none';canvas.style.cursor='grab';
+function renderer(canvas){
+ const ctx=canvas.getContext('2d',{alpha:true}),scene=orchard();
+ const dist=20;
+ let yaw,tilt,t,w,h,scale,cx,cy,sy,ct,st,az;
  function depth(p){return (p[2]*cy-p[0]*sy)*ct+p[1]*st}
  function project(p){
   const x=p[0]*cy+p[2]*sy,z=p[2]*cy-p[0]*sy,depth=z*ct+p[1]*st,mag=dist/(dist-depth)*scale;
@@ -519,9 +454,9 @@ window.mountScene=function mountScene(canvas,kind='orchard',motion=true){
  }
  const surface=(y,r,color,width=.011)=>strokePath(ring(0,y,0,r,112),color,width,true);
  function stage(){
-  const y=health?-2.82:-2.32,r=health?2.67:4.18;
+  const y=-2.32,r=4.18;
   aura(ctx,scale*4.92,w/2,h*.41,scale*5.0,[[0,'#137b754f'],[.64,'#08565f24'],[1,'#053e4700']]);
-  if(!health){
+  {
    ctx.save();const p=project([0,y,0]);ctx.translate(p[0],p[1]);ctx.scale(1,max(.16,st));aura(ctx,scale*4.6,0,0,scale*4.63,[[0,'#000d17db'],[.55,'#00161f94'],[1,'#000d1700']]);ctx.restore();
   }
   surface(y,r,'#57e7d344');
@@ -535,7 +470,7 @@ window.mountScene=function mountScene(canvas,kind='orchard',motion=true){
    const ang=i*T/3-t*.14;
    let trail=circle(14,(_,j)=>[(r+.17)*cos(ang+j*.026),y,(r+.17)*sin(ang+j*.026)]);
    strokePath(trail,'#7bfff0a0',.016);
-   stamp(project(trail[0]),health?scene.shine:scene.gold,.17);
+   stamp(project(trail[0]),scene.gold,.17);
   }
  }
  function drawOrchard(){
@@ -617,105 +552,20 @@ window.mountScene=function mountScene(canvas,kind='orchard',motion=true){
   }
   paint(objects);
  }
- function drawHealth(){
-  const {skin,nodes,edges,shine,spark,shades}=scene;
-  const bins=Array.from(shades,()=>[]),zoom=scale*dist;
-  ctx.globalCompositeOperation='lighter';
-  for(const o of skin){
-   const p=o.p,d=p[2]*cy-p[0]*sy,mag=zoom/(dist-d*ct-p[1]*st);
-   const X=cx+(p[0]*cy+p[2]*sy)*mag,Y=az+(d*st-p[1]*ct)*mag;
-   const facing=depth(o.n);
-   const b=clamp(o.l*(facing<-.1?.18:.74+.54*(1-abs(facing))));
-   const size=max(.77,mag*o.s*(.69+b*.57));
-   bins[(b*31)|0].push(X,Y,size);
-  }
-  for(let j=0;j<32;j++){
-   ctx.fillStyle=shades[j];let bucket=bins[j];
-   for(let k=0;k<bucket.length;k+=3){
-    const s=bucket[k+2];ctx.fillRect(bucket[k]-s*.5,bucket[k+1]-s*.5,s,s);
-   }
-  }
-  for(const node of nodes){node.pt=project(node.p);node.f=depth(node.n);node.pulse=sin(t*.96+node.phase)**6}
-  for(const e of edges){
-   const {a,b}=e;
-   const f=clamp(.24+(a.f+b.f)*.52),u=(t*e.speed+e.phase)%1;
-   ctx.globalAlpha=.045+f*.46;
-   ctx.strokeStyle='#59fbe8';ctx.lineWidth=max(.76,scale*.01);
-   ctx.beginPath();ctx.moveTo(...a.pt.slice(0,2));ctx.lineTo(...b.pt.slice(0,2));ctx.stroke();
-   if(f>.35&&e.phase<2.8){
-    ctx.globalAlpha=f;stamp(lerp(a.pt,b.pt,u),shine,.125);
-   }
-  }
-  for(const node of nodes){
-   ctx.globalAlpha=clamp(.24+.85*node.f,.12,.93);
-   stamp(node.pt,node.pulse>.8?spark:shine,node.size*(.68+node.pulse*.8));
-  }
-  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
- }
- function draw(){
-  if(!alive||w===0||h===0||!current)return;
+ return (angle,vertical,seconds)=>{
+  yaw=angle;tilt=vertical;t=seconds;w=canvas.width;h=canvas.height;
   ctx.clearRect(0,0,w,h);
-  cx=w*.5;az=h*(health?.442:.47);
-  scale=health?min(w/7.95,h/(7.27+max(0,st-.24)*1.32)):min(w/9.42,h/(8.99+max(0,sin(tilt)-.35)*2.63));
+  cx=w*.5;az=h*.47;
+  scale=min(w/9.42,h/(8.99+max(0,sin(tilt)-.35)*2.63));
   cy=cos(yaw);sy=sin(yaw);ct=cos(tilt);st=sin(tilt);
-  ctx.lineJoin=ctx.lineCap='round';stage();if(health)drawHealth();else drawOrchard();
-  dirty=false;
- }
- function schedule(){if(!handle&&alive&&current&&w&&h&&!document.hidden)handle=requestAnimationFrame(frame)}
- function frame(now){
-  handle=0;
-  if(!alive||!current||!w||!h||document.hidden)return;
-  if(playing&&!drag&&now>=pausedUntil&&now-last>=56){
-    const dt=last?min(.075,(now-last)/1000):0;
-    last=now;t+=dt;yaw+=dt*(health?.044:-.038);dirty=true;
-  }
-  if(dirty)draw();
-  if(playing&&!drag)schedule();
- }
- function invalidate(){dirty=true;schedule()}
- function resize(){
-  if(!alive)return;
-  const dpr=clamp(window.devicePixelRatio||1,1,1.45),nw=Math.round(canvas.clientWidth*dpr),nh=Math.round(canvas.clientHeight*dpr);
-  if(nw===w&&nh===h)return;
-  w=nw;h=nh;
-  if(w&&h){canvas.width=w;canvas.height=h;invalidate()}
- }
- function start(e){
-  if(e.button!==0||drag)return;
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.style.cursor='grabbing';canvas.setPointerCapture(e.pointerId);
- }
- function move(e){
-  if(!drag||drag.id!==e.pointerId)return;
-  yaw+=(e.clientX-drag.x)*4/max(200,canvas.clientWidth);
-  tilt=clamp(tilt+(e.clientY-drag.y)*1.65/max(200,canvas.clientHeight),health?-.15:.27,health?.76:.72);
-  drag.x=e.clientX;drag.y=e.clientY;invalidate();
- }
- function end(e){
-  if(!drag||drag.id!==e.pointerId)return;
-  drag=null;canvas.style.cursor='grab';pausedUntil=performance.now()+1400;schedule();
- }
- const listeners={pointerdown:start,pointermove:move,pointerup:end,pointercancel:end,lostpointercapture:end};
- for(const type in listeners)canvas.addEventListener(type,listeners[type]);
- const ro=new ResizeObserver(resize);ro.observe(canvas);
- const io=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
-  current=entries[entries.length-1].isIntersecting;
-  if(current){resize();invalidate()}
- }):null;
- io?.observe(canvas);
- document.addEventListener('visibilitychange',invalidate);window.addEventListener('resize',resize);
- resize();
- return {
-  destroy(){
-   if(!alive)return;
-   alive=false;cancelAnimationFrame(handle);ro.disconnect();io?.disconnect();
-   for(const type in listeners)canvas.removeEventListener(type,listeners[type]);
-   document.removeEventListener('visibilitychange',invalidate);window.removeEventListener('resize',resize);
-   [canvas.style.touchAction,canvas.style.cursor]=previous;
-   ctx.clearRect(0,0,w,h);
-  },
-  setMotion(value){playing=!!value;last=0;invalidate()},
-  rotate(radians){if(!Number.isFinite(radians))return;yaw+=radians;pausedUntil=performance.now()+1900;invalidate()},
-  reset(){yaw=home;tilt=level;t=0;pausedUntil=performance.now()+1900;invalidate()}
+  ctx.lineJoin=ctx.lineCap='round';
+  stage();
+  drawOrchard();
  };
+}
+if(typeof window==='undefined') self.prepareRenderer=renderer;
+else window.mountScene=(canvas,kind='orchard',motion=true)=>{
+ if(kind==='health'&&window.mountBrain)return window.mountBrain(canvas,motion);
+ return window.portfolioFX.orbit(canvas,'orchard',motion,renderer);
 };
 })();

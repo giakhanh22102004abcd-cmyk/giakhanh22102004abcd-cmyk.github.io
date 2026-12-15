@@ -161,3 +161,32 @@ h1{font-size:clamp(3.7rem,6.25vw,6.8rem);line-height:1.17;letter-spacing:-.055em
 .insight{margin-block:21px 24px}
 .about .traits p,.demo-details .note{font-size:1rem}
 @media(min-width:911px){.about{gap:clamp(40px,5vw,80px)}.about .traits{gap:19px 27px}}
+
+/* Project index and source notes */
+.case-key{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.88rem;margin:22px 4px 14px;color:var(--muted)}
+.case-key a,.insight button{color:var(--mint);font-weight:600}
+.insight button{font-size:.93em;display:inline;padding:0}
+.case-key a:hover,.insight button:hover{text-decoration:underline;text-underline-offset:4px}
+.case-row strong{text-wrap:pretty}
+.case-row .meta{line-height:1.6}
+.project-info h2{font-size:clamp(1.55rem,3.2vw,2.35rem);line-height:1.22;letter-spacing:-.035em}
+.project-info h3{font:700 1.05rem/1.48 var(--head);margin-top:22px;letter-spacing:-.01em}
+.project-info h3+p:not(.overline){margin-top:6px}
+.project-info .detail{margin-top:18px;padding:17px 0}
+.project-info .detail>strong{font-size:.9rem;color:var(--mint)}
+.project-info .scope{font-size:.92rem;margin-top:10px}
+.project-info p.stack{font-size:.9rem}
+.project-info .links{display:flex;gap:12px 22px;font-size:.94rem;flex-wrap:wrap}
+.project-info .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+.project-info .actions button{margin:0}
+.project-info .secondary svg{width:17px;height:17px;margin-right:7px}
+.share-status:not(:empty){display:block;color:var(--mint);font-size:.86rem;margin-top:11px;overflow-wrap:anywhere}
+#scene-status:not(:empty){position:absolute;inset:44% auto auto 50%;transform:translateX(-50%);min-width:190px;background:#09202ff0;border:1px solid var(--line);border-radius:12px;padding:12px 17px;text-align:center}
+.brand small{font-size:clamp(.61rem,.8vw,.73rem);letter-spacing:.13em}
+@media(max-width:740px){
+ .case-row{gap:6px 13px}
+ .case-row .meta{grid-column:1}
+ .project-info .actions button{width:100%;justify-content:center}
+ .brand small{font-size:.57rem}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.showcase:not([hidden]),#world:not([hidden]){animation:none}}

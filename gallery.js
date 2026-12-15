@@ -72,6 +72,7 @@
 
   // The progress ring is also the clock. Pausing it preserves the remaining time.
   function sync() {
+    if (document.hidden || panel?.open || !visible) settle();
     const running = canPlay() && current === target;
     gallery.classList.toggle('portrait-running', running);
     if (!timer) return;
@@ -130,7 +131,7 @@
     if (!automatic) announce.textContent = next.button.getAttribute('aria-label');
 
     // Keep an opaque outgoing layer beneath the moving one to avoid edge flashes.
-    if (!minimal && !document.hidden) {
+    if (!minimal && visible && !document.hidden && !panel?.open) {
       const timing = {duration: 800, easing: 'cubic-bezier(.23,.04,.22,1)', fill: 'both'};
       const out = prev.layer.animate([
         {transform: 'none'}, {transform: 'translateX(' + (-5 * direction) + '%) scale(1.115)'}

@@ -1,26 +1,47 @@
 # Đặng Gia Khánh · AI Engineer Intern
 
-Portfolio tiếng Việt gồm CV, kinh nghiệm, chín dự án AI và hai mô hình tương tác về nông nghiệp và sức khỏe.
+[**Mở website**](https://giakhanh22102004abcd-cmyk.github.io/) · [CV một trang](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf) · [Hồ sơ GitHub](https://github.com/giakhanh22102004abcd-cmyk) · [Notion](https://app.notion.com/p/ng-Gia-Kh-nh-Portfolio-AI-Engineer-c419a2d4506983d0a53b01bd12ce4331) · [Liên hệ](https://giakhanh22102004abcd-cmyk.github.io/#lien-he)
 
-## Chạy trên máy
+Portfolio tiếng Việt dành cho người tuyển dụng và kỹ sư muốn xem cách tôi giải quyết một bài toán. Mỗi dự án có câu hỏi, cách tiếp cận, kết quả, giới hạn và liên kết tới nguồn. Có 9 dự án, trong đó 8 dự án có kho mã riêng. Bài thực hành YOLO11 được trình bày trên Notion.
 
-Mở thư mục gốc của kho và chạy `python3 -m http.server 8080`, sau đó truy cập [trang xem thử](http://localhost:8080). Trang sử dụng HTML, CSS và JavaScript thuần, không cần cài thư viện hay biên dịch.
+## Đọc hồ sơ
 
-## Cấu trúc
+| Bạn quan tâm đến | Điểm bắt đầu |
+| --- | --- |
+| Vai trò và kinh nghiệm | [Giới thiệu](https://giakhanh22102004abcd-cmyk.github.io/#ve-toi) · [CV PDF](assets/Dang-Gia-Khanh-CV.pdf) |
+| Dữ liệu và phương pháp | [Dự án](https://giakhanh22102004abcd-cmyk.github.io/#du-an) · [Đối chiếu số liệu và phiên bản nguồn](KIEM-CHUNG.md) |
+| Mô hình minh họa | [Vườn cây, đàn ong và não bộ](https://giakhanh22102004abcd-cmyk.github.io/#mo-hinh) |
+| Trao đổi trực tiếp | [Mời phỏng vấn](https://giakhanh22102004abcd-cmyk.github.io/#lien-he) · [Email](mailto:giakhanh22102004abcd@gmail.com) |
 
-- `index.html`, `style.css`, `portfolio.css` và `app.js` chứa bố cục, nội dung dự án và điều hướng.
-- `bee3d.js`, `flight.js`, `weather.js` và `weather.css` điều khiển đàn ong, mây và giọt nước.
-- `models.js`, `brain3d.js` và `vessels.js` dựng mô hình và sơ đồ minh họa.
-- `gallery.js` và `gallery.css` điều khiển bộ ảnh cá nhân.
-- `contact.js` và `contact.css` tạo thư nháp. Người dùng kiểm tra nội dung và gửi bằng ứng dụng email của mình.
-- `assets/` chứa ảnh, biểu tượng, CV và phông chữ kèm giấy phép.
+## Chạy và kiểm tra
 
-## Cập nhật trang
+Mở thư mục gốc, chạy `python3 -m http.server 8080` rồi mở [trang cục bộ](http://localhost:8080). Trang dùng HTML, CSS và JavaScript thuần. Không cần cài thư viện hay khai báo khóa API.
 
-Để thay CV, cập nhật `assets/Dang-Gia-Khanh-CV.pdf`. Để chỉnh danh mục dự án, sửa `projects` và `highlights` trong `app.js`. Nếu dùng GitHub Pages, thư mục xuất bản là thư mục gốc của nhánh `main`.
+Chạy `node scripts/check.mjs` để kiểm tra cú pháp, tài nguyên, tệp PDF, số dự án, mã định danh và các đường dẫn nguồn trong tài liệu đối chiếu. Kiểm tra này không tải lại dữ liệu và không chạy lại các mô hình học máy.
+
+## Cập nhật nội dung
+
+1. Chỉnh `projects.js` và [bảng kiểm chứng](KIEM-CHUNG.md) khi có kết quả mới. Giữ nguyên mã định danh như `leaf` để các liên kết từ CV và GitHub còn hoạt động. Mỗi đường dẫn bằng chứng trỏ tới một phiên bản cụ thể.
+2. Dùng `index.html` cho phần giới thiệu và thay `assets/Dang-Gia-Khanh-CV.pdf` khi có CV mới. Các README và Notion liên kết đến địa chỉ CV này.
+3. Kiểm tra `/#du-an-leaf`, thử cả hai chế độ hiển thị, đóng bằng Escape rồi kiểm tra biểu mẫu. Thư chỉ được gửi khi người xem xác nhận trong ứng dụng email.
+4. GitHub Pages xuất bản từ thư mục gốc của nhánh `main`. Mỗi lần đổi số liệu, cần đối chiếu lại CV, hồ sơ GitHub và Notion.
+
+## Hiệu năng và khả năng tiếp cận
+
+- Trình duyệt chọn kích thước ảnh theo chiều rộng và mật độ điểm ảnh. Tổng dung lượng ba tệp hoa, tổ ong và vườn cây là **208.546 byte** ở bộ ảnh nhỏ và **819.746 byte** ở bộ gốc. Đây là kích thước tệp, không phải tổng lưu lượng của một lượt truy cập.
+- Hai tệp dựng mô hình 3D có tổng kích thước **41.072 byte** trước khi nén. Mỗi tệp chỉ được yêu cầu khi chọn xoay mô hình tương ứng. Trình duyệt hỗ trợ OffscreenCanvas có thể dựng ảnh trong Web Worker. Khi thiếu hỗ trợ, trang dùng Canvas trên luồng chính.
+- `performance.js` theo dõi vùng đang hiển thị, trạng thái tab, hộp thoại và nhịp khung hình. Người xem có thể tắt hiệu ứng và xoay mô hình thủ công bằng bàn phím hoặc cảm ứng.
+- Kiểm tra ngày 15/12/2026 trên các khung 390, 820 và 1.348 px. Trong mô phỏng 1.390 × 815 px ở DPR 2, hai vùng vẽ ong và hạt sáng dùng 2.761.172 thay vì 5.985.526 điểm ảnh, giảm **53,9%**. Con số này chỉ đo hai vùng vẽ. Chưa có dữ liệu Core Web Vitals từ người dùng thực.
 
 ## Phạm vi minh họa
 
 Sóng âm và đường bay của ong được mô phỏng. Trang không truy cập micro hay camera của người xem. Mô hình não bộ và sơ đồ mạch máu dùng để minh họa, không cung cấp chẩn đoán.
 
 Thiết kế thùng ong tham khảo [ảnh của Kim Sơ trên Báo Nông nghiệp và Môi trường](https://nongnghiepmoitruong.vn/nuoi-gan-3000-to-ong-du-thu-nhap-moi-nam-3-ty-dong-d779931.html). Sơ đồ đột quỵ tham khảo [Bệnh viện Đa khoa tỉnh Lạng Sơn](https://bvdklangson.com.vn/y-hoc-thuong-thuc/dot-quy-nao-nguyen-nhan-dau-hieu-nhan-biet-va-cach-phong-benh.html) và [WHO](https://www.who.int/vietnam/news/fact-sheets/detail/stroke).
+
+## Tài liệu tham khảo
+
+- [Hướng dẫn trình bày hồ sơ GitHub cho ứng viên](https://docs.github.com/en/account-and-profile/tutorials/using-your-github-profile-to-enhance-your-resume)
+- [Harvard College · Viết CV có trọng tâm](https://careerservices.fas.harvard.edu/resources/create-a-strong-resume/)
+- [web.dev · Đo trải nghiệm trang bằng Web Vitals](https://web.dev/articles/vitals)
+- [MDN · Tùy chọn giảm chuyển động](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion)

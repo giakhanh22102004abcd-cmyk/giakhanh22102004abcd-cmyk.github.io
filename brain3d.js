@@ -4,7 +4,6 @@
 const {PI,cos,sin,abs,min,max,sqrt,exp,floor,pow}=Math;
 const clamp=(x,a=0,b=1)=>min(b,max(a,x)),gauss=x=>exp(-x*x);
 function smooth(x){x=clamp(x);return x*x*(3-2*x)}
-let cached=null;
 function createAnatomy(){
   let seed=1259;
   const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
@@ -177,7 +176,7 @@ function createAnatomy(){
   return {n,q,xyz,norm,rgb,idx,vessels:new Float32Array(vessels)};
 }
 function renderer(canvas){
- const {n,q,xyz,norm,rgb,idx,vessels}=cached||(cached=createAnatomy());
+ const {n,q,xyz,norm,rgb,idx,vessels}=createAnatomy();
  const ctx=canvas.getContext('2d',{alpha:true});
  let w=0,h=0,img,zbuf;
  const projected=new Float32Array(6*n);
@@ -258,69 +257,6 @@ function renderer(canvas){
   ctx.putImageData(img,0,0);
  }
 }
-window.mountBrain=function(canvas,motionBoolean){
- if(motionBoolean==null)motionBoolean=!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
- const home=-.295,level=.159,render=renderer(canvas);
- let playing=!!motionBoolean,alive=true,drag=null,current=true,dirty=true,handle=0,last=0,w=0,h=0,pausedUntil=0,yaw=home,tilt=level;
- const lowPower=(window.navigator?.hardwareConcurrency||8)<6||(window.navigator?.deviceMemory||8)<4;
- const previous=[canvas.style.touchAction,canvas.style.cursor];
- canvas.style.touchAction='none';canvas.style.cursor='grab';
- const draw=()=>{render(yaw,tilt);dirty=false};
- function schedule(){if(!handle&&alive&&current&&w&&h&&!document.hidden)handle=requestAnimationFrame(frame)}
- function frame(now){
-  handle=0;
-  if(!alive||!current||!w||!h||document.hidden)return;
-  if(playing&&!drag&&now>=pausedUntil&&now-last>=(lowPower?100:64)){
-    const dt=last?min(.12,(now-last)/1000):0;
-    last=now;yaw+=dt*.062;dirty=true;
-  }
-  if(dirty)draw();
-  if(playing&&!drag)schedule();
- }
- function invalidate(){dirty=true;schedule()}
- function resize(){
-  if(!alive)return;
-  const dpr=min(clamp(window.devicePixelRatio||1,1,2),(lowPower?660:920)/(canvas.clientWidth||1),(lowPower?505:680)/(canvas.clientHeight||1)),nw=Math.round(canvas.clientWidth*dpr),nh=Math.round(canvas.clientHeight*dpr);
-  if(nw===w&&nh===h)return;
-  w=nw;h=nh;
-  if(w&&h){canvas.width=w;canvas.height=h;invalidate()}
- }
- function start(e){
-  if(e.button!==0||drag)return;
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.style.cursor='grabbing';canvas.setPointerCapture(e.pointerId);
- }
- function move(e){
-  if(!drag||drag.id!==e.pointerId)return;
-  yaw+=(e.clientX-drag.x)*4/max(200,canvas.clientWidth);
-  tilt=clamp(tilt+(e.clientY-drag.y)*1.65/max(200,canvas.clientHeight),-.78,1.46);
-  drag.x=e.clientX;drag.y=e.clientY;invalidate();
- }
- function end(e){
-  if(!drag||drag.id!==e.pointerId)return;
-  drag=null;canvas.style.cursor='grab';pausedUntil=performance.now()+1400;schedule();
- }
- const listeners={pointerdown:start,pointermove:move,pointerup:end,pointercancel:end,lostpointercapture:end};
- for(const type in listeners)canvas.addEventListener(type,listeners[type]);
- const ro=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;ro?.observe(canvas);
- const io=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
-  current=entries[entries.length-1].isIntersecting;
-  if(current){resize();invalidate()}
- }):null;
- io?.observe(canvas);
- document.addEventListener('visibilitychange',invalidate);window.addEventListener('resize',resize);
- resize();
- return {
-  destroy(){
-   if(!alive)return;
-   alive=false;cancelAnimationFrame(handle);ro?.disconnect();io?.disconnect();
-   for(const type in listeners)canvas.removeEventListener(type,listeners[type]);
-   document.removeEventListener('visibilitychange',invalidate);window.removeEventListener('resize',resize);
-   [canvas.style.touchAction,canvas.style.cursor]=previous;
-   canvas.getContext('2d').clearRect(0,0,w,h);
-  },
-  setMotion(value){playing=!!value;last=0;invalidate()},
-  rotate(radians){if(!Number.isFinite(radians))return;yaw+=radians;pausedUntil=performance.now()+1900;invalidate()},
-  reset(){yaw=home;tilt=level;pausedUntil=performance.now()+1900;invalidate()}
- };
-};
+if(typeof window==='undefined') self.prepareRenderer=renderer;
+else window.mountBrain=(canvas,motion=true)=>window.portfolioFX.orbit(canvas,'health',motion,renderer);
 })();

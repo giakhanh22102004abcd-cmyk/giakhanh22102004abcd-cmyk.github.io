@@ -4,113 +4,19 @@
 'use strict';
 const PI=Math.PI, TAU=2*PI, sin=Math.sin,cos=Math.cos, sqrt=Math.sqrt, abs=Math.abs,
   clamp=v=>Math.max(0,Math.min(1,v)), lerp=(a,b,t)=>a+(b-a)*t;
-const tilt=.235, st=sin(tilt),ct=cos(tilt), frames=new Map();
+const tilt=.235, st=sin(tilt),ct=cos(tilt);
 function canvas(w,h){
  const a=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(w,h):document.createElement('canvas');
  a.width=w;a.height=h;return a
 }
-const anatomy=[
- // x,y,z and three radii. +z is the insect's left side, +x toward the tail.
- [33,2,0,41,32,32,0],[-25,6,0,36,33,34,1],
- [-76,-1,0,24,29,27,2],[-83,3,-21,13,21,10,3],[-83,3,21,13,21,10,3],
- [-98,-4,0,5,10,11,4],[-89,-22,0,9,5,9,4],
- [47,0,0,38,30,30,0],[63,-2,0,30,25,25,0],[79,-6,0,20,17,17,0],[92,-10,0,10,9,9,0]
-];
-function body(index){
- if(frames.has(index))return frames.get(index);
- const a=index*PI/32,s=sin(a),c=cos(a),W=224,H=140,X=W/2,Y=H/2;
- const surf=canvas(W,H),ctx=surf.getContext('2d'),img=ctx.createImageData(W,H),pix=img.data,
-   depth=new Float32Array(W*H).fill(-1e5);
- let rng=21230;
- const random=()=>((rng=(Math.imul(rng,1664525)+1013904223)>>>0)/4294967296);
- const dx=-s*ct,dy=st,dz=c*ct;
- // Orthographic ray / quadric intersection, keeping the foremost surface.
- for(const [x,y,z,rx,ry,rz,k] of anatomy){
-  const u=X+x*c+z*s,v=Y-y*ct+(-x*s+z*c)*st,d=(-x*s+z*c)*ct+y*st,
-   rr=Math.max(rx,ry,rz)+1,xx=1/(rx*rx),yy=1/(ry*ry),zz=1/(rz*rz),
-   A=xx*dx*dx+yy*dy*dy+zz*dz*dz;
-  for(let j=Math.max(0,Math.floor(v-rr));j<Math.min(H,v+rr);j++)
-   for(let i=Math.max(0,Math.floor(u-rr));i<Math.min(W,u+rr);i++){
-    const U=i-u,V=j-v,ax=U*c-V*s*st,ay=-V*ct,az=U*s+V*c*st,
-     B=ax*xx*dx+ay*yy*dy+az*zz*dz,C=ax*ax*xx+ay*ay*yy+az*az*zz-1,D=B*B-A*C;
-    if(D<0) continue;
-    const t=(-B+sqrt(D))/A,b=j*W+i;
-    if(t+d<depth[b])continue;
-    const lx=ax+t*dx,ly=ay+t*dy,lz=az+t*dz;
-    const gx=lx*xx,gy=ly*yy,gz=lz*zz,q=1/sqrt(gx*gx+gy*gy+gz*gz),
-     nx=(gx*c+gz*s)*q,ny=(gy*ct+(gx*s-gz*c)*st)*q,nz=(gx*dx+gy*dy+gz*dz)*q;
-    const lit=clamp(.05-.37*nx+.85*ny+.46*nz),
-     spec=Math.pow(clamp(-.32*nx+.54*ny+.7784*nz),k===3?60:28),
-     edge=(1-clamp(nz))**2, rim=edge*clamp(.3+ny*.84+nx*.45),
-     blue=edge*clamp(.16-ny*.9-nx*.32),r=random();
-    let R,G,Bb;
-    if(k===0){
-     // Interlocking lamellae curve round the abdomen at each segment.
-     const w=(lx+x-46)/56,ang=Math.asin(Math.min(.9999,Math.max(-.9999,w)));
-     const p=(ang+w*.8)*1.65+.72+ly*.009+r*.05+.15*(ly/ry)**2;
-     const cycle=p-Math.floor(p);
-     const gold=clamp((cycle-.42-.11*w)*14)*clamp((.96-cycle)*20)*clamp((.79-w)*7);
-     const line=cycle>.88&&cycle<.95?1:0;
-     R=42+gold*210+line*31;G=26+gold*122+line*44;Bb=22+gold*13+line*29;
-    }else if(k===1){
-     R=201+r*52;G=100+r*66;Bb=14+r*32;
-    }else if(k===2){
-     const gold=.29+.45*clamp(ly/14)+r*.2;
-     R=181*gold;G=105*gold;Bb=33*gold;
-    }else if(k===3){R=16;G=13;Bb=19}
-    else{R=55;G=32;Bb=15}
-    let bright=(.36+lit*.85)*(k===3?1:.85+r*.29);
-    if(k===0)bright*=.83+.19*clamp((ly+12)*.045);
-    const sheen=k===3?58*Math.pow(clamp(.05*nx+.74*ny+.67*nz),7):0;
-    const shine=spec*(k===3?350:k===1?39:88)+sheen;
-    const m=4*b;
-    pix[m]=R*bright+shine+rim*222+blue*73;
-    pix[m+1]=G*bright+shine*.95+rim*167+blue*136;
-    pix[m+2]=Bb*bright+shine*.92+rim*83+blue*157;
-    pix[m+3]=255;depth[b]=t+d;
-   }
+let wingImage,atlas;
+function loadAtlas(){
+ if(!atlas){
+  atlas=new Image();
+  atlas.decoding='async';
+  atlas.src='assets/bee-atlas.webp';
  }
- // Individually lit, depth-tested hairs anchored to the surface.
- for(const [x,y,z,rx,ry,rz,k] of anatomy.slice(0,3)){
-  for(let i=0;i<[3200,6900,1750][k];i++){
-   const vy=random()*2-1,th=random()*TAU,r=sqrt(1-vy*vy),vx=r*cos(th),vz=r*sin(th);
-   const px=x+rx*vx,py=y+ry*vy,pz=z+rz*vz,
-    uu=px*c+pz*s,vv=-px*s+pz*c,
-    u=uu+X,v=Y-py*ct+vv*st,d=vv*ct+py*st,
-    h=random(),len=(.35+.65*random())*[3.2,8.7,4][k],
-    ex=vx*.78+.32+.5*(random()-.5),ey=vy*.85-.2+.5*(random()-.5),ez=vz+.4*(random()-.5),
-    ax=ex*c+ez*s,az=-ex*s+ez*c,ay=-ey*ct+az*st,ad=az*ct+ey*st,
-    L=.35+.85*clamp(.47+.83*vy-.22*ax)+.45*clamp(1-abs(ad));
-   const bright=(k===0?.72:k===2?.61:.91)*L*(.51+.70*h);
-   const red=245*bright,green=(117+h*63)*bright,blue=(28+h*59)*bright;
-   for(let n=0;n<len;n++){
-    const tx=Math.round(u+ax*n),ty=Math.round(v+ay*n);
-    if(tx<0||tx>=W||ty<0||ty>=H)continue;
-    const j=ty*W+tx;
-    if(depth[j]>d+ad*n+1.1)continue;
-    const m=j*4,f=(1-n/len*.65)*(k===0?.26:.6);
-    const p=pix[m+3]?f:1;
-    pix[m]=lerp(pix[m],red,p);pix[m+1]=lerp(pix[m+1],green,p);pix[m+2]=lerp(pix[m+2],blue,p);
-    pix[m+3]=Math.max(pix[m+3],255*f);
-   }
-  }
- }
- ctx.putImageData(img,0,0);frames.set(index,surf);return surf
-}
-let wingImage, warming=false;
-function warmCache(){
- if(warming || typeof requestIdleCallback!=='function')return;
- warming=true;
- let turn=0;
- function step(deadline){
-  if(turn>32 || frames.size===33)return;
-  if(deadline.timeRemaining()>=6){
-   const index=(turn%2===0?-1:1)*Math.ceil(turn/2);turn++;
-   body(index);
-  }
-  requestIdleCallback(step)
- }
- requestIdleCallback(step)
+ return atlas;
 }
 function wingTexture(){
  const cv=canvas(150,58),c=cv.getContext('2d');
@@ -138,7 +44,7 @@ function wingTexture(){
 }
 root.drawHoneybee=function(ctx,x,y,lengthPx,yaw,pitch,time,landed=0,pollen=0,seed=0){
  if(!(lengthPx>0))return;
- warmCache();
+ if(!atlas?.naturalWidth)return;
  const flip=cos(yaw)<0?-1:1,angle=Math.asin(sin(yaw)),c=cos(angle),s=sin(angle);
  const f=clamp(landed),p=clamp(pollen),scale=lengthPx/200,
   phase=time*(73+sin(seed*47)*5)+seed*12.8,drift=sin(8*time+seed*7.3);
@@ -151,6 +57,21 @@ root.drawHoneybee=function(ctx,x,y,lengthPx,yaw,pitch,time,landed=0,pollen=0,see
   ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()
  }
  function limbs(side){
+  // At distant bearings an entire leg is only a few screen pixels.
+  if(lengthPx<38){
+   ctx.beginPath();
+   for(let l=0;l<3;l++){
+    ctx.moveTo(...project(-50+17*l,-8,side*14));
+    ctx.lineTo(...project(-58+34*l-11*f,-28,side*28));
+    ctx.lineTo(...project(-51+48*l-18*f,-45-13*f,side*38));
+   }
+   ctx.strokeStyle='#8a481b';ctx.lineWidth=6;ctx.stroke();
+   if(p>.01){
+    ctx.fillStyle='#ffb20c';ctx.beginPath();
+    ctx.arc(...project(33-15*f,-39-7*f,side*38),12*sqrt(p),0,TAU);ctx.fill();
+   }
+   return;
+  }
   for(let l=0;l<3;l++){
    const flutter=(1-f)*sin(time*6+l*2+side+seed);
    const A=project(-50+17*l,-8,side*14);
@@ -170,6 +91,7 @@ root.drawHoneybee=function(ctx,x,y,lengthPx,yaw,pitch,time,landed=0,pollen=0,see
   }
  }
  function antenna(side){
+  if(lengthPx<25)return;
   const A=project(-94,8,side*10),B=project(-108,26+4*drift,side*21),C=project(-121,24+4*drift,side*35),D=project(-134,11+3*drift,side*39);
   ctx.beginPath();ctx.moveTo(...A);ctx.bezierCurveTo(...B,...C,...D);ctx.lineWidth=2.7;ctx.strokeStyle='#b97a41';ctx.stroke();
   ctx.fillStyle='#e9ad72';ctx.beginPath();ctx.arc(...D,2.2,0,TAU);ctx.fill()
@@ -195,8 +117,10 @@ root.drawHoneybee=function(ctx,x,y,lengthPx,yaw,pitch,time,landed=0,pollen=0,see
  limbs(-1);antenna(-1);wings(-1);
  const A=project(-94,-19,0),B=project(-100-8*f,-24-12*f,0),D=project(-100-10*f,-23-42*f,0);
  line(A,B,4,'#955521');line(B,D,2.8,'#de9359');
- ctx.drawImage(body(Math.round(angle*32/PI)),-112,-70);
+ const index=16+Math.round(angle*32/PI);
+ ctx.drawImage(atlas,index%6*112,Math.floor(index/6)*70,112,70,-112,-70,224,140);
  limbs(1);antenna(1);wings(1);
  ctx.restore()
 }
+root.drawHoneybee.load=loadAtlas;
 })(window);
