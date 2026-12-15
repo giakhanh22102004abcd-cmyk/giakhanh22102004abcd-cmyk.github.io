@@ -74,9 +74,8 @@ html[data-fx] .hero .environment .sky{animation:none;transform:none}
  border-radius:50%;background:none;touch-action:manipulation;
 }
 .landscape .bee-perch:focus-visible{outline:2px solid var(--mint);outline-offset:0}
-.landscape .bee-perch[aria-disabled="true"]{pointer-events:none;cursor:default}
 @media(hover:hover){
- .bee-perch:not([aria-disabled]):hover{box-shadow:inset 0 0 0 1px #ffefaf9c,0 0 14px #ffdb862b}
+ .bee-perch:hover{box-shadow:inset 0 0 0 1px #ffefaf9c,0 0 14px #ffdb862b}
 }
 .landscape .stamen{
  position:absolute;z-index:2;touch-action:manipulation;border-radius:50%;background:none;

@@ -4,7 +4,7 @@
 
 Tôi phụ trách bộ phận AI tại **B Productions** và ứng tuyển vị trí **AI Engineer Intern**. Đây là mã nguồn website giới thiệu công việc của tôi, từ chấm công theo tin nhắn đến sản xuất video.
 
-[**Mở website**](https://giakhanh22102004abcd-cmyk.github.io/) · [Trao đổi dự án](https://giakhanh22102004abcd-cmyk.github.io/#lien-he) · [Kinh nghiệm](https://giakhanh22102004abcd-cmyk.github.io/#ve-toi) · [CV có ảnh](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf?v=7) · [CV một cột](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV-ATS.pdf?v=7) · [Hồ sơ GitHub](https://github.com/giakhanh22102004abcd-cmyk) · [Nhật ký trên Notion](https://app.notion.com/p/ng-Gia-Kh-nh-Portfolio-AI-Engineer-c419a2d4506983d0a53b01bd12ce4331)
+[**Mở website**](https://giakhanh22102004abcd-cmyk.github.io/) · [Trao đổi dự án](https://giakhanh22102004abcd-cmyk.github.io/#lien-he) · [Kinh nghiệm](https://giakhanh22102004abcd-cmyk.github.io/#ve-toi) · [CV có ảnh](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf?v=8) · [CV một cột](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV-ATS.pdf?v=8) · [Hồ sơ GitHub](https://github.com/giakhanh22102004abcd-cmyk) · [Nhật ký trên Notion](https://app.notion.com/p/ng-Gia-Kh-nh-Portfolio-AI-Engineer-c419a2d4506983d0a53b01bd12ce4331)
 
 ## Bạn muốn xem gì trước?
 
@@ -27,7 +27,7 @@ python3 -m http.server 8080
 | Thành phần | Cách triển khai |
 | --- | --- |
 | Trang chủ | `portfolio.css` dùng đường viền trong `assets/desk-edge.svg` để ghép bàn làm việc vào thung lũng trên màn hình lớn. Đường viền bám theo cốc và máy tính để giữ nét ở chỗ nối. |
-| Ong và nhị hoa | `bee3d.js` vẽ thân, cánh và chân ong. `flight.js` gắn ba con ong vào ba bông hoa. Chạm từng con để nó rời nhị, lượn vòng và quay về. Một con khác bay về cửa tổ. `blossoms.js` thả nhị và phấn khi ong đậu hoặc khi người xem chạm hoa. |
+| Ong và nhị hoa | `bee3d.js` vẽ thân, cánh và chân ong. `flight.js` cho ba con ong lần lượt bò trên nhị, rung cánh, bay thăm hoa và đậu lại. Chạm một con khi nó đang đậu hoặc đang bay để nó lượn một vòng xa hơn. Một con khác bay về cửa tổ. `blossoms.js` thả nhị và phấn khi ong đậu hoặc khi người xem chạm hoa. |
 | Thung lũng | `weather.js` tạo giọt sương. `valley.js` đặt lớp sương trôi, đàn chim, đom đóm và ánh phản chiếu dọc theo con suối phía sau bàn. `leaves.js` xử lý lá rơi khi chạm. |
 | Danh sách dự án | `projects.js` lưu nội dung từng dự án. `app.js` mở đúng hồ sơ theo địa chỉ, chẳng hạn `/#du-an-leaf`. `garden.css` lấy từng ảnh thu nhỏ từ lưới 3 × 3 trong `assets/projects-hd.webp`. |
 | Cận cảnh | `app.js` hiển thị `assets/field-dusk.webp` ở góc nhìn cố định. Ảnh vườn lúc chạng vạng có độ phân giải 1.536 × 1.024 px. |
@@ -45,7 +45,7 @@ python3 -m http.server 8080
 ## Cập nhật nội dung
 
 - Ghi kết quả, phạm vi dữ liệu và giới hạn vào **TÓM TẮT** của dự án trên Notion trước. Chép đúng số liệu sang `projects.js`, [bảng kiểm chứng](KIEM-CHUNG.md), hồ sơ GitHub và CV. Dẫn đến phiên bản mã đã dùng để đo.
-- Cập nhật phần giới thiệu và ba lối vào trong `index.html`. Nội dung này hiển thị ngay cả khi JavaScript chưa tải xong. Giữ nguyên mã dự án như `leaf` và tên hai tệp PDF, gồm [CV một trang](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf?v=7) và bản một cột, để các đường dẫn từ CV, GitHub và Notion tiếp tục hoạt động.
+- Cập nhật phần giới thiệu và ba lối vào trong `index.html`. Nội dung này hiển thị ngay cả khi JavaScript chưa tải xong. Giữ nguyên mã dự án như `leaf` và tên hai tệp PDF, gồm [CV một trang](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf?v=8) và bản một cột, để các đường dẫn từ CV, GitHub và Notion tiếp tục hoạt động.
 - GitHub Pages xuất bản từ thư mục gốc của nhánh `main`.
 
 ## Phạm vi minh họa và nguồn

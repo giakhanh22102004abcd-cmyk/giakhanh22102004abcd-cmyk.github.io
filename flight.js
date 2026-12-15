@@ -25,7 +25,7 @@ function animateFlight(stage,field){
    matrix:transform==='none'?null:new DOMMatrixReadOnly(transform),next:time+.20};
   stamens?.layout(branch,w,h,level);
  }
- let hive,w,h,small,limit,right,visible=false,level=1,time=0,ready=false;
+ let hive,w,h,small,limit,right,safeX,visible=false,level=1,time=0,ready=false;
  const insects=Array.from({length:field?3:4},(_,i)=>({
   i,seed:i*5.398+1.09,home:field?fieldDoors[i]:[.355,.476,.031],size:0
  }));
@@ -53,6 +53,11 @@ function animateFlight(stage,field){
    if(flowers)locateFlowers(base);
    limit=buttons.bottom-base.top;
    right=buttons.right-base.left;
+   // Leave room for both wings and the moving 44 px hit area.
+   safeX=small?w*.59:w*.27;
+   if(!small)for(const el of document.querySelectorAll?.('.statement > *')||[]){
+    safeX=min(safeX,el.getBoundingClientRect().left-base.left-26);
+   }
   }
   for(const b of insects){
    if(!field)b.home=small?[.355,.476,.031]:[1756/2172,325/724,26/2172];
@@ -86,93 +91,116 @@ function animateFlight(stage,field){
   b.opacity=ease(p/.16)*(.37+.55*ease(u))*(1-inside**3);
   b.activity=ease((p-.805)/.13)*(1-inside);
  }
- // Three separate flowers. Anchor the mouth to each stamen, not the body centre.
- // Motion is entirely local to a bee, so all three can take off independently.
+ // Each bee walks a different part of its flower between short flights.
+ // Positions are anther coordinates on the original 820 × 547 photograph.
  const perches=[
-  {u:677,v:286,angle:.21,span:1.00,seconds:5.1,reach:.97,lift:1.01},
-  {u:388,v:484,angle:.05,span:.93,seconds:5.8,reach:.79,lift:.60},
-  {u:215,v:321,angle:.27,span:.88,seconds:4.7,reach:.56,lift:1.25}
+  {u:677,v:286,angle:.19,span:1,seconds:5.1,reach:.97,lift:1.01,first:.36,walk:56},
+  {u:388,v:484,angle:.05,span:.94,seconds:5.8,reach:.79,lift:.60,first:2.53,walk:43},
+  {u:215,v:321,angle:.27,span:.90,seconds:4.7,reach:.56,lift:1.25,first:4.76,walk:38}
  ];
- if(!field){
-  for(const b of insects.slice(1)){
-   b.perch=perches[b.i-1];
-   const button=document.createElement('button');
-   button.className='bee-perch';
-   button.hidden=true;
-   button.type='button';
-   button.setAttribute('aria-label','Cho ong '+b.i+' bay khỏi hoa');
-   button.title='Chạm để ong bay';
-   button.addEventListener('click',()=>{
-    if(!visible||b.takeoff!=null)return;
-    b.takeoff=time;b.arrived=false;
-    stamens?.release(b.i-1,b.anchorX,b.anchorY,true);
-    button.setAttribute('aria-disabled','true');
-   });
-   b.button=button;
-   canvas.parentElement.append(button);
-  }
+ function resetBee(b){
+  b.route=null;b.lap=0;b.next=time+b.perch.first;b.lastTap=-1;b.returned=-10;
  }
- function rest(b){
-  b.takeoff=null;
-  b.button.removeAttribute('aria-disabled');
+ // Preserve the current body pose, including any midair displacement, when
+ // a pointer or keyboard activation redirects a bee into a longer circuit.
+ function launch(b,manual){
+  const wide=manual||b.lap%3===1;
+  const phase=b.seed+2.399*b.lap++;
+  const duration=manual?b.perch.seconds:(wide?3.94:2.56)+.32*sin(phase);
+  b.route={manual,wide,phase,duration,start:time,
+   dx:(b.x-b.anchorX)/branch.w,dy:(b.y-b.anchorY)/branch.h,
+   bearing:b.yaw,pitch:b.pitch,contact:b.contact,
+   size:b.size/branch.w,pollen:b.pollen,opacity:b.opacity};
+  if(manual&&b.contact>.55)stamens?.release(b.i-1,b.anchorX,b.anchorY,true);
+ }
+ if(!field)for(const b of insects.slice(1)){
+  b.perch=perches[b.i-1];resetBee(b);
+  const button=document.createElement('button');
+  button.className='bee-perch';button.hidden=true;button.type='button';
+  button.setAttribute('aria-label','Cho ong '+b.i+' bay một vòng');
+  button.title='Chạm để ong bay';
+  // Keep a tap on the same insect even as it flies past the fingertip.
+  button.addEventListener('pointerdown',e=>{
+   if(e.button===0)button.setPointerCapture?.(e.pointerId);
+  });
+  button.addEventListener('click',()=>{
+   if(!visible||!b.size||time-b.lastTap<.24)return;
+   b.lastTap=time;launch(b,true);
+  });
+  b.button=button;canvas.parentElement.append(button);
  }
  function forage(b,t){
-  if(!branch?.w||!flowers.complete||!flowers.naturalWidth)return;
+  if(!branch?.w||!flowers.complete||!flowers.naturalWidth||!bee.load().naturalWidth)return;
   if(t>=branch.next)locateFlowers(canvas.getBoundingClientRect());
-  const {u,v,angle,span,seconds,reach,lift}=b.perch;
+  const {u,v,angle,span,reach,lift,walk}=b.perch;
   const scale=span*(small?max(18,min(23,branch.w*.122)):max(22,min(35,branch.w*.091)));
-  const dx=branch.w*(u/820-.5),dy=branch.h*(v/547-.5),m=branch.matrix;
-  const x=branch.x+(m?m.a*dx+m.c*dy:dx);
-  const y=branch.y+(m?m.b*dx+m.d*dy:dy);
+  // Short steps, a pause to probe and a fan of the wings. Keep the tip of
+  // the tongue against the flower even as the abdomen swings around it.
+  const seek=t*(1.55+.14*b.i)+b.seed,step=sin(4.76*seek);
+  const sweep=sin(seek+.46*sin(2*seek));
+  const U=u+walk*(.88*sweep+.12*step);
+  const V=v+walk*(.38*cos(1.57*seek)+.16*sin(2.36*seek));
+  const dx=branch.w*(U/820-.5),dy=branch.h*(V/547-.5),m=branch.matrix;
+  const x=branch.x+(m?m.a*dx+m.c*dy:dx),y=branch.y+(m?m.b*dx+m.d*dy:dy);
   b.anchorX=x;b.anchorY=y;
-  const age=b.takeoff==null?0:t-b.takeoff;
-  if(b.takeoff!=null&&age>=seconds*.981&&!b.arrived){
-   b.arrived=true;
+  if(b.route&&t>=b.route.start+b.route.duration){
    stamens?.release(b.i-1,x,y);
+   b.next=t+(b.route.manual?4.36:2.74)+.63*b.i+.63*sin(b.route.phase);
+   b.route=null;b.returned=t;
   }
-  if(age>=seconds)rest(b);
-  const f=b.takeoff==null?0:clip(age/seconds);
-  const air=ease(f/.047)*(1-ease((f-.933)/.067));
-  const flutter=.07*sin(3.3*t+b.seed)**8;
-  const feeding=1-air;
-  const yaw=angle+.097*sin(t*1.53+b.seed);
-  const pitch=-.29+.044*cos(4.7*t+b.seed);
-  b.pollen=.51+.15*sin(t*.61+b.seed);
-  bee.contact(probe,scale,yaw,pitch,t,1,b.pollen,b.i);
-  const startX=x-probe.tipX+scale*.048*sin(2*t+b.seed);
-  const startY=y-probe.tipY+scale*.026*sin(3*t+b.seed);
-  // The hidden hit area follows the stem, never the part of the page crossed
-  // during flight. A flying bee cannot block navigation or another insect.
-  const tapX=max(22,min(w-22,Math.round(startX))),tapY=Math.round(startY);
+  const yaw=angle+.48*cos(seek)+.14*sin(2.91*seek);
+  const pitch=-.30+.12*cos(2.75*seek)+.038*step;
+  const flutter=.28*max(0,sin(2.67*seek))**9+.026*step*step;
+  const feeding=1-flutter,pollen=.56+.31*(1-ease((t-b.returned)/2.73))+.05*sweep;
+  bee.contact(probe,scale,yaw,pitch,t,feeding,pollen,b.i);
+  const rootX=x-probe.tipX,rootY=y-probe.tipY;
+  b.size=scale;b.x=rootX;b.y=rootY;
+  b.yaw=yaw;b.pitch=pitch;b.pollen=pollen;
+  b.contact=feeding;b.inside=0;b.opacity=1;
+  if(!b.route&&t>=b.next)launch(b,false);
+  if(b.route){
+   const r=b.route,f=clip((t-r.start)/r.duration);
+   // A quick lift, a slower hovering inspection, a banking turn and
+   // a decelerating approach. The return point keeps swaying with the stem.
+   const leave=ease(f/.102),settle=ease((f-.853)/.147);
+   const liftOff=ease(f/.253),land=ease((f-.642)/.358);
+   const airborne=liftOff*(1-land),travel=ease((f-.054)/.45)*(1-ease((f-.552)/.406));
+   const swing=sin(2*PI*f),hover=sin(f*PI)**2;
+   const phase=r.phase;
+   const range=r.manual?branch.w*(small?.82:.65):r.wide?branch.w*.39:scale*1.42;
+   const ceiling=small?limit+25:max(90,branch.y-branch.h*.98);
+   const rise=r.manual?lift*min(157,branch.h*.77):r.wide?min(branch.h*.48,scale*3.11):scale*(1.48+.29*cos(phase));
+   // Stagger the vertical lanes so the centre bee stays below and
+   // between its neighbours while exploring the upper parts of the bloom.
+   const lane=b.i===1?safeX:branch.x+branch.w*(b.i===2?.118:-.126);
+   const distance=min(range*reach,max(0,(r.manual?safeX:lane)-rootX));
+   const offset=1-ease(f/.48);
+   const liftY=min(rise,max(0,rootY-ceiling));
+   const wobble=.26*sin(7.8*t+phase)+.12*sin(t*14.72+phase*2);
+   const bank=scale*((r.wide?.86:.49)*swing+.21*cos(4.28*t+phase))*
+     (r.manual||b.i===1?1:.62);
+   const skip=scale*.44*sin(PI*min(f/.29,1))**2;
+   b.x=rootX+offset*(x+branch.w*r.dx-rootX)+travel*distance+airborne*bank;
+   b.y=rootY+offset*(y+branch.h*r.dy-rootY)-airborne*liftY-skip+
+     hover*scale*(.44*swing+wobble);
+   b.size=mix(branch.w*r.size,scale,leave)*(1-(r.wide?.28:.115)*hover);
+   const turn=ease((f-.421)/.213);
+   const heading=PI*(1-turn)+.21*sin(6*t+phase);
+   b.yaw=mix(mix(r.bearing,heading,leave),yaw,settle);
+   b.pitch=mix(mix(r.pitch,.19*cos(f*PI)+.11*wobble,leave),pitch,settle);
+   b.contact=r.contact*(1-ease(f/.059))+feeding*ease((f-.91)/.09);
+   b.opacity=mix(r.opacity,1,leave)-.09*hover;
+   b.pollen=mix(r.pollen,.87+.05*sweep,ease((f-.33)/.57));
+  }
+  b.fold=b.contact;
+  b.x=max(22,min(safeX,b.x));
+  if(small)b.y=max(limit+24,min(h-23,b.y));
+  const tapX=Math.round(b.x),tapY=Math.round(b.y);
   if(b.tapX!==tapX||b.tapY!==tapY){
    b.button.style.transform='translate3d('+tapX+'px,'+tapY+'px,0)';
    b.tapX=tapX;b.tapY=tapY;
   }
-  if(b.button.hidden&&bee.load().naturalWidth)b.button.hidden=false;
-  b.size=scale;
-  b.x=startX;b.y=startY;
-  b.yaw=yaw;b.pitch=pitch;
-  b.fold=b.contact=feeding-flutter*feeding;b.inside=0;b.opacity=1;
-  if(!air)return;
-  // A short, almost vertical take-off, a banking circuit and a slower landing.
-  // Keep the desktop orbit to the left of the heading. On narrow screens,
-  // the safe route runs below the two calls to action.
-  const p=ease((f-.008)/.98),arc=sin(PI*p);
-  const side=small?min(w*.61,startX+w*.37*reach):min(w*.282,startX+branch.w*.76*reach);
-  const ceiling=small?limit+24:max(86,branch.y-branch.h*.98);
-  const top=max(ceiling,startY-lift*min(157,branch.h*.79));
-  const bank=sin(2*PI*p);
-  const away=sin(PI*min(1,p*1.04))**1.32;
-  const breeze=sin(10.4*f+b.seed)*.65+.35*cos(21*f+b.seed);
-  const bounce=sin(PI*min(1,f/.19));
-  b.x=mix(startX,side,away)+air*(scale*(.63*bank+.27*breeze)-min(12,startX*.18)*bounce);
-  b.y=mix(startY,top,arc)-air*(scale*.95*bounce+bank*min(29,branch.h*.155)+scale*.22*sin(25*f+b.seed));
-  if(small)b.y=max(limit+13,b.y);
-  b.x=max(scale*.58,min(w-scale*.58,b.x));
-  b.size=scale*(1-.47*arc+.13*bounce);
-  b.yaw=mix(yaw,PI*(1-ease((p-.42)/.18))+.23*sin(4*PI*f+b.seed),air);
-  b.pitch=mix(pitch,.27*cos(PI*p)+.11*breeze,air);
-  b.opacity=1-.13*arc;
+  b.button.hidden=false;
  }
  // The separate interactive orchard still demonstrates pollination.
  function pollinate(b,t){
@@ -264,7 +292,7 @@ function animateFlight(stage,field){
    stamens?.pause();
    if(!field)for(const b of insects.slice(1)){
     b.button.hidden=true;
-    if(quality===1)rest(b);
+    if(quality===1)resetBee(b);
    }
    dirty.length=0;
    if(canvas.width>1)canvas.width=canvas.height=1;
