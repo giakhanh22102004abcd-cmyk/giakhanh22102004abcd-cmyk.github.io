@@ -42,7 +42,7 @@ nav a[aria-current]:after{opacity:1;width:24px}
 .mobile-nav{display:none}
 .hero{position:relative;min-height:clamp(645px,50.5vw,855px);display:grid;place-items:center;text-align:center;isolation:isolate;overflow:hidden;background:#051422}
 .environment,.sky,#dust,.hero:after{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.sky{background:url(assets/orchard.webp) center center/100% 100% no-repeat;transform-origin:center 70%}
+.sky{background:url(assets/orchard.webp?v=5) center center/100% 100% no-repeat;transform-origin:center 70%}
 .environment{isolation:isolate}
 .hero:after{content:"";background:linear-gradient(transparent 75%,#06111b10 82%,#06111bb8 94%,var(--bg) 100%)}
 .wing{position:absolute;top:28%;right:12%;width:clamp(115px,10.3vw,190px);filter:drop-shadow(0px 12px 30px #f8bd4b24);transform:rotate(-9deg)}
@@ -185,7 +185,7 @@ h1{font-size:clamp(2.9rem,10.2vw,4.5rem)}.statement p{font-size:1.05rem;max-widt
 @media (max-width:540px){
 .hero{min-height:clamp(564px,71svh,660px)}.statement{padding:144px 0 136px}
 .sky{background-size:auto 100%;background-position:50% center}
-.sky:before,.sky:after{position:absolute;content:"";height:100%;width:45%;top:0;left:0;background:url(assets/orchard.webp) 1% center/auto 100% no-repeat;mask-image:linear-gradient(90deg,#000 5%,transparent 76%);opacity:.8}
+.sky:before,.sky:after{position:absolute;content:"";height:100%;width:45%;top:0;left:0;background:url(assets/orchard.webp?v=5) 1% center/auto 100% no-repeat;mask-image:linear-gradient(90deg,#000 5%,transparent 76%);opacity:.8}
 .sky:after{left:auto;right:0;background-position:100% center;mask-image:linear-gradient(-90deg,#000 5%,transparent 62%)}
 .statement p{max-width:270px;font-size:1.025rem;text-wrap:balance}.wing{width:20%;right:7%;top:17%}
 h1{font-size:clamp(2.55rem,11.62vw,3.65rem);line-height:1.13}.gate{grid-template-columns:89px 1fr;column-gap:10px;padding:17px 15px 17px 8px}.gate strong{font-size:1.13rem}.gate span{font-size:.92rem;line-height:1.5}
@@ -202,7 +202,7 @@ main,footer{position:relative}
 section[tabindex="-1"]{outline:none}
 .edge-art{opacity:0;position:fixed;inset:0;pointer-events:none;transition:opacity .6s}
 .below .edge-art{opacity:1}
-.edge-art:before,.edge-art:after{content:'';position:absolute;inset:8% auto auto 0;background:url(assets/orchard.webp) left top/auto 100% no-repeat;width:clamp(50px,calc((100vw - 1140px) * .5),220px);height:65%;mask-image:linear-gradient(90deg,#000,transparent),linear-gradient(180deg,transparent,#000 20%,#000 46%,transparent 80%);mask-composite:intersect;opacity:.32}
+.edge-art:before,.edge-art:after{content:'';position:absolute;inset:8% auto auto 0;background:url(assets/orchard.webp?v=5) left top/auto 100% no-repeat;width:clamp(50px,calc((100vw - 1140px) * .5),220px);height:65%;mask-image:linear-gradient(90deg,#000,transparent),linear-gradient(180deg,transparent,#000 20%,#000 46%,transparent 80%);mask-composite:intersect;opacity:.32}
 .edge-art:after{left:auto;right:0;top:26%;transform:scaleX(-1)}
 .edge-art .wing{width:clamp(56px,5.3vw,95px);right:min(1.1vw,26px);top:21%;opacity:.84}
 @media(max-width:1330px){.edge-art .wing{width:3.8vw;right:.7vw}}

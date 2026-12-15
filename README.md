@@ -2,7 +2,7 @@
 
 [**Mở website**](https://giakhanh22102004abcd-cmyk.github.io/) · [CV một trang](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf) · [Hồ sơ GitHub](https://github.com/giakhanh22102004abcd-cmyk) · [Notion](https://app.notion.com/p/ng-Gia-Kh-nh-Portfolio-AI-Engineer-c419a2d4506983d0a53b01bd12ce4331) · [Liên hệ](https://giakhanh22102004abcd-cmyk.github.io/#lien-he)
 
-Portfolio tiếng Việt dành cho người tuyển dụng và kỹ sư muốn xem cách tôi giải quyết một bài toán. Mỗi dự án có câu hỏi, cách tiếp cận, kết quả, giới hạn và liên kết tới nguồn. Có 9 dự án, trong đó 8 dự án có kho mã riêng. Bài thực hành YOLO11 được trình bày trên Notion.
+Tôi ứng tuyển vị trí AI Engineer Intern, tập trung vào AI ứng dụng và tự động hóa cho doanh nghiệp. Bốn công cụ đầu tiên hỗ trợ chấm công, sản xuất video, quản lý lịch thực tập và tra cứu tài liệu. Mỗi dự án có câu hỏi, cách tiếp cận, kết quả, giới hạn và liên kết tới nguồn. Có 9 dự án, trong đó 8 dự án có kho mã riêng. Bài thực hành YOLO11 được trình bày trên Notion.
 
 ## Đọc hồ sơ
 
@@ -35,7 +35,7 @@ Chạy `node scripts/check.mjs` để kiểm tra cú pháp, tài nguyên, tệp 
 
 ## Phạm vi minh họa
 
-Cụm hoa sầu riêng là hình minh họa tạo bằng AI. Ong có 7 điểm đậu trên 3 bông, với lớp nhị hoa phía trước khi ong cúi xuống. Sóng âm và đường bay của ong được mô phỏng. Trang không truy cập micro hay camera của người xem. Mô hình não bộ và sơ đồ mạch máu dùng để minh họa, không cung cấp chẩn đoán.
+Vườn cây và hoa sầu riêng là hình minh họa tạo bằng AI. Khi bật hiệu ứng, mỗi bông có cuống riêng và các sợi nhị đàn hồi. Vị trí chân và vòi của ong quyết định những sợi nào tách ra, độ cong và nhịp trở về sau khi ong rời hoa. Sóng âm và đường bay của ong được mô phỏng. Trang không truy cập micro hay camera của người xem. Mô hình não bộ và sơ đồ mạch máu dùng để minh họa, không cung cấp chẩn đoán.
 
 Thiết kế thùng ong tham khảo [ảnh của Kim Sơ trên Báo Nông nghiệp và Môi trường](https://nongnghiepmoitruong.vn/nuoi-gan-3000-to-ong-du-thu-nhap-moi-nam-3-ty-dong-d779931.html). Sơ đồ đột quỵ tham khảo [Bệnh viện Đa khoa tỉnh Lạng Sơn](https://bvdklangson.com.vn/y-hoc-thuong-thuc/dot-quy-nao-nguyen-nhan-dau-hieu-nhan-biet-va-cach-phong-benh.html) và [WHO](https://www.who.int/vietnam/news/fact-sheets/detail/stroke).
 

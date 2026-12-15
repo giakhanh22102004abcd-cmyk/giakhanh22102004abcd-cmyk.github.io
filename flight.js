@@ -27,6 +27,8 @@ function animateFlight(stage,field){
    sway:sin(seed),lift:sin(seed*2),size:0,x:0,y:0};
  });
  const order=insects.slice();
+ const busy=new Int16Array(blossoms.length);
+ busy.fill(-1);
  // Reuse small dirty regions, including the old region when a bee goes inside.
  const dirty=new Float32Array(4*(countMax+3));
  let used=0;
@@ -34,27 +36,13 @@ function animateFlight(stage,field){
   dirty[used++]=Math.floor(x);dirty[used++]=Math.floor(y);
   dirty[used++]=Math.ceil(w)+2;dirty[used++]=Math.ceil(h)+2;
  }
- // Cache a small, feathered depth plane made from the actual translucent
- // anther tips. Only the patch below a feeding bee is painted over her feet.
- let filaments,source;
+ let flowerRig,source;
  function cutStamens(){
-  if(field||!branch.naturalWidth||!branch.complete||branch.currentSrc===source&&filaments)return;
+  if(field||!branch.naturalWidth||!branch.complete||branch.currentSrc===source&&flowerRig)return;
   source=branch.currentSrc;
-  const sw=min(820,branch.naturalWidth),sh=Math.round(sw*2/3);
-  const layer=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(sw,sh):document.createElement('canvas');
-  layer.width=sw;layer.height=sh;
-  const g=layer.getContext('2d');
-  if(!g)return;
-  for(const [fx,fy] of blossoms){
-   const x=fx*sw,y=fy*sh+sw*.019,r=sw*.054;
-   const falloff=g.createRadialGradient(x,y,0,x,y,r);
-   falloff.addColorStop(0,'#fff');falloff.addColorStop(.4,'#fffffff2');falloff.addColorStop(1,'#ffffff00');
-   g.fillStyle=falloff;g.fillRect(x-r,y-r,r*2,r*2);
-  }
-  g.globalCompositeOperation='source-in';
-  g.drawImage(branch,0,0,sw,sh);
-  filaments?.close?.();
-  filaments=layer.transferToImageBitmap?layer.transferToImageBitmap():layer;
+  flowerRig?.dispose();
+  flowerRig=window.createBlossoms?.(branch);
+  branch.style.opacity=flowerRig?'0':'';
  }
  function measure(){
   if(!visible)return;
@@ -69,6 +57,7 @@ function animateFlight(stage,field){
   const local=el=>{const r=el.getBoundingClientRect();return {x:r.left-base.left,y:r.top-base.top,w:r.width,h:r.height}};
   flowers=field?{x:0,y:0,w,h}:local(branch);
   cutStamens();
+  if(flowerRig)branch.style.opacity='0';
   hive=field?flowers:local(house);
   small=w<741;
   limit=field?0:actions.getBoundingClientRect().bottom-base.top;
@@ -105,9 +94,29 @@ function animateFlight(stage,field){
  function locate(b,t){
   const {i,seed,sway,lift,hx,hy,scale,back}=b;
   const cycle=t/b.period+b.offset, lap=Math.floor(cycle), q=cycle-lap;
-  b.size=b.activity=0;
+  b.size=b.activity=b.contact=0;
+  if(!field&&b.site!=null&&(q>.91||q<.022)){
+   if(busy[b.site]===i)busy[b.site]=-1;
+   b.site=null;
+  }
   if(q>.954)return;
-  const idx=field?(back&&i!==6?(i+lap)%2:(2*i+lap+Math.floor(i/3))%blossoms.length):(3*i+2*lap)%blossoms.length;
+  let idx=field?(back&&i!==6?(i+lap)%2:(2*i+lap+Math.floor(i/3))%blossoms.length):(3*i+2*lap)%blossoms.length;
+  if(!field&&q>=.022&&q<=.91){
+   if(b.site==null){
+    const preferred=idx;
+    let j=0;
+    // Only reserve a site for overlapping visits, not the entire flight.
+    for(;j<blossoms.length;j++){
+     const other=insects[busy[idx]];
+     if(!other||Math.abs(other.arrival-(t+(.425-q)*b.period))>2.7)break;
+     idx=(idx+1)%blossoms.length;
+    }
+    if(j===blossoms.length)idx=preferred;
+    b.arrival=t+(.425-q)*b.period;
+    b.site=idx;busy[idx]=i;
+   }
+   idx=b.site;
+  }
   const loc=blossoms[idx], fx=flowers.x+flowers.w*loc[0],fy=flowers.y+flowers.h*loc[1];
   const returning=q>.554;
   // Briefly hesitate before contact, crawl on the stamens, then pirouette
@@ -148,7 +157,15 @@ function animateFlight(stage,field){
   const pitch=mix(.05*sin(t*4+seed)+.16*cos(u*7+seed)*weight,(field?-.29:loc[3])+.087*cos(t*7+seed),touchdown);
   b.x=x;b.y=y;b.size=size;b.pitch=pitch;b.yaw=yaw;b.contact=touchdown;
   b.pollen=ease((q-.386-.009*sway)/.112);b.fold=max(touchdown,door*.95);
-  b.occlusion=touchdown*(.84+.14*probe);
+  if(flowerRig&&touchdown>0&&bee.contact){
+   bee.contact(b,size,yaw,pitch,t,touchdown,b.pollen,i);
+   const anchor=ease((q-.324)/.051)*(1-ease((q-.486)/.054));
+   // Anchor the moving proboscis instead of pinning the body in space.
+   const px=fx+size*(.065*stride+.04*probe),py=fy+size*(.025*stride+.028*probe);
+   b.x=mix(b.x,px-b.tipX,anchor*.88);
+   b.y=mix(b.y,py-b.tipY,anchor*.88);
+   flowerRig.land(b,idx,probe);
+  }
   b.inside=inside;b.opacity=(1-.13*arc)*(1-.21*Number(back))*(1-inside**3);
   if(!back)b.activity=1-ease(min(q,abs(q-.932))/.11);
  }
@@ -166,15 +183,8 @@ function animateFlight(stage,field){
    ctx.arc(b.hx,b.hy,b.radius+size*(1-ease(inside*1.8)),0,PI*2);ctx.clip();
   }
   ctx.globalAlpha=b.opacity;
-  bee(ctx,x,y,size,b.yaw,b.pitch,t,b.fold,b.pollen,b.i);
+  bee(ctx,x,y,size,b.yaw,b.pitch,t,b.fold,b.pollen,b.i,field?0:b.contact);
   if(inside>.01)ctx.restore();
-  if(filaments&&b.occlusion>.01){
-   const r=.48*size,tx=x-size*.84,ty=y-size*.14;
-   const px=filaments.width/flowers.w,py=filaments.height/flowers.h;
-   ctx.globalAlpha=b.occlusion;
-   ctx.drawImage(filaments,(tx-flowers.x)*px,(ty-flowers.y)*py,2*r*px,1.5*r*py,
-     tx,ty,2*r,1.5*r);
-  }
   ctx.globalAlpha=1;
  }
  function scout(t){
@@ -188,12 +198,17 @@ function animateFlight(stage,field){
   touch(x-len-3,y-len-3,2*len+6,2*len+6);
   bee(ctx,x,y,len,yaw,-.065+.072*cos(t*1.3)+.059*sin(a),t,0,0,24);
  }
- function draw(){
+ function draw(dt=0){
   if(!w||!h||!flowers)return;
   for(let n=0;n<used;n+=4)ctx.clearRect(dirty[n],dirty[n+1],dirty[n+2],dirty[n+3]);
   used=0;
   let activity=.04;
+  flowerRig?.begin(flowers,time,level);
   const count=level===1?(field?4:3):field?(level===2?6:w<380?7:10):small?(level===2?5:7):level===2?8:12;
+  for(let n=count;n<insects.length;n++){
+   const b=insects[n];
+   if(b.site!=null){if(busy[b.site]===b.i)busy[b.site]=-1;b.site=null}
+  }
   for(let n=0;n<count;n++){
    const b=insects[n];
    locate(b,time);activity=max(activity,b.activity);
@@ -202,14 +217,21 @@ function animateFlight(stage,field){
    while(j>0&&order[j-1].size>b.size){order[j]=order[j-1];j--}
    order[j]=b;
   }
+  if(flowerRig){
+   touch(flowers.x-26,flowers.y-16,flowers.w+52,flowers.h+45);
+   flowerRig.step(dt);
+   flowerRig.paint(ctx,false);
+  }
   signal(time,activity);
   for(let i=0;i<count;i++)paint(order[i],time);
+  if(flowerRig)flowerRig.paint(ctx,true);
   if(!field)scout(time);
  }
  window.portfolioFX.watch(canvas,(active,quality)=>{
   visible=active; level=quality;
   if(!visible){
    used=0;
+   if(!field)branch.style.opacity='';
    if(canvas.width>1)canvas.width=canvas.height=1;
    return;
   }
@@ -221,7 +243,7 @@ function animateFlight(stage,field){
   measure();
  },dt=>{
   // Avoid a jump after an expensive layout or a dropped mobile frame.
-  time+=min(dt,level===3?.042:.056);draw();
+  time+=min(dt,level===3?.042:.056);draw(dt);
   return level===3?60:30;
  });
  const sizes=new ResizeObserver(measure);
