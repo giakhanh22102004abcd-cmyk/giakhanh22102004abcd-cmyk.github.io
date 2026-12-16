@@ -231,6 +231,63 @@
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.showcase:not([hidden]),#world:not([hidden]){animation:none}}
 
+/* About section refresh: concise profile, proof points and soft skills. */
+.about .bio{min-width:0}
+.bio-kicker{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.bio-kicker .overline{margin-bottom:0}
+.availability{display:inline-flex;align-items:center;gap:8px;color:#a8c6ca;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.availability i{display:block;width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 5px #68f5cf1c,0 0 18px #68f5cf88}
+.about .bio>h2{margin-top:13px}
+.role-line{display:flex;flex-wrap:wrap;gap:8px;color:var(--mint);font-size:.86rem;letter-spacing:.1em;text-transform:uppercase;margin-top:11px!important}
+.role-line span{color:#71939b}
+.quick-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:26px}
+.quick-facts span{display:flex;flex-direction:column;gap:3px;min-width:0;padding:12px 13px;border:1px solid #28444e;border-radius:14px;background:linear-gradient(145deg,#112a32aa,#0a1b27aa)}
+.quick-facts strong{font-size:.83rem;color:#e5f4f3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quick-facts small{font-size:.72rem;line-height:1.45;color:#8faab4}
+.lede{font:700 clamp(1.08rem,1.55vw,1.34rem)/1.42 var(--head)!important;letter-spacing:-.015em;color:#f4f9fd!important;margin:23px 0 18px!important;max-width:40rem}
+.proof-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:29px}
+.proof-row span{padding:6px 10px;border-radius:999px;border:1px solid #355a60;color:#bfe4dc;background:#0b272f;font-size:.76rem;line-height:1.2}
+.about .bio-options{margin-bottom:18px}
+.about .traits{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.about .skill-group,.about .workflow-card{min-width:0;padding:16px 16px 15px;border:1px solid #294650;border-radius:16px;background:linear-gradient(145deg,#0e2731b5,#091a26b5);transition:border-color .2s,transform .2s,background .2s}
+.about .skill-group:hover,.about .workflow-card:hover{border-color:#5dc6b2a8;transform:translateY(-2px);background:#102e37}
+.skill-group-title{display:flex;align-items:center;gap:9px}
+.skill-group-title svg{width:19px;height:19px;color:var(--mint);margin:0}
+.skill-group-title strong{font-size:.98rem;color:#edf8f5}
+.about .skill-group p{margin-top:9px;color:#a9c1c9;font-size:.83rem;line-height:1.6}
+.about .skill-group p b{color:#668f98;font-weight:400}
+.about .soft-skills{grid-column:1/-1}
+.skill-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.skill-tags span{padding:5px 9px;border:1px solid #44616a;border-radius:999px;color:#c3dfda;font-size:.76rem;line-height:1.25;background:#0b222c}
+.about .workflow-card{position:relative;padding-left:56px}
+.workflow-card>span{position:absolute;left:16px;top:16px;color:var(--mint);font:700 .78rem/1 var(--body);letter-spacing:.08em}
+.about .workflow-card strong{font-size:.96rem;color:#edf8f5}
+.about .workflow-card p{margin-top:7px;color:#a9c1c9;font-size:.82rem;line-height:1.55}
+.impact-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid #28414c}
+.impact-row span{display:flex;align-items:baseline;gap:7px;min-width:0}
+.impact-row strong{font:700 1.55rem/1 var(--head);color:var(--mint);letter-spacing:-.03em}
+.impact-row small{color:#96b0b9;font-size:.72rem;line-height:1.35}
+.about .links{margin-top:25px}
+@media(max-width:910px){
+ .quick-facts{gap:7px}.quick-facts span{padding:11px 10px}
+ .about .traits{gap:10px}.about .skill-group{padding:14px 13px}
+}
+@media(max-width:740px){
+ .bio-kicker{align-items:flex-start}.availability{font-size:.68rem}
+ .quick-facts{grid-template-columns:1fr 1fr;margin-top:20px}
+ .quick-facts span:last-child{grid-column:1/-1}
+ .lede{margin-top:20px!important}
+ .proof-row{margin-bottom:23px}
+ .about .traits{grid-template-columns:1fr}
+ .about .soft-skills{grid-column:auto}
+ .impact-row{margin-top:18px}
+}
+@media(max-width:400px){
+ .bio-kicker{display:block}.availability{margin-top:10px}
+ .quick-facts{grid-template-columns:1fr}.quick-facts span:last-child{grid-column:auto}
+ .impact-row{gap:6px}.impact-row span{display:block}.impact-row strong{display:block;font-size:1.4rem}.impact-row small{display:block;margin-top:3px}
+}
+
 /* A single photograph runs beneath three keyboard-accessible destinations. */
 .workbench{
 
