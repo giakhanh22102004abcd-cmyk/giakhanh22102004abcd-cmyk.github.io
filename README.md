@@ -46,8 +46,7 @@ python3 -m http.server 8080
 
 | Thành phần | Cách triển khai |
 | --- | --- |
-| Đại dương | `ocean.js` vẽ cá voi theo các tiết diện, chuyển động vây và bọt nước trên Canvas. `tide.css` định dạng giao diện mặc định. Dùng nút Cá voi vượt sóng để phát lại hoặc tắt hiệu ứng trên thanh điều hướng. |
-| Khu vườn (`?scene=garden`) | `portfolio.css` dùng đường viền trong `assets/desk-edge.svg` để ghép bàn làm việc vào thung lũng trên màn hình lớn. Đường viền bám theo cốc và máy tính để giữ nét ở chỗ nối. |
+| Trang chủ | `portfolio.css` dùng đường viền trong `assets/desk-edge.svg` để ghép bàn làm việc vào thung lũng trên màn hình lớn. Đường viền bám theo cốc và máy tính để giữ nét ở chỗ nối. |
 | Ong và nhị hoa | `bee3d.js` vẽ thân, cánh và chân ong. `flight.js` cho ba con ong lần lượt bò trên nhị, rung cánh, bay thăm hoa và đậu lại. Chạm một con khi nó đang đậu hoặc đang bay để nó lượn một vòng xa hơn. Một con khác bay về cửa tổ. `blossoms.js` thả nhị và phấn khi ong đậu hoặc khi người xem chạm hoa. |
 | Thung lũng | `weather.js` tạo giọt sương. `valley.js` đặt lớp sương trôi, đàn chim, đom đóm và ánh phản chiếu dọc theo con suối phía sau bàn. `leaves.js` xử lý lá rơi khi chạm. |
 | Danh sách dự án | `projects.js` lưu nội dung từng dự án. `app.js` mở đúng hồ sơ theo địa chỉ, chẳng hạn `/#du-an-leaf`. `garden.css` lấy từng ảnh thu nhỏ từ lưới 3 × 3 trong `assets/projects-hd.webp`. |

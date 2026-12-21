@@ -15,8 +15,8 @@
 <link rel="icon" href="assets/gk.svg" type="image/svg+xml">
 <link rel="preload" href="assets/Fraunces-VI-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/Fraunces-VI-BoldItalic.woff2" as="font" type="font/woff2" crossorigin>
-
-
+<link rel="preload" href="assets/orchard.webp?v=5" as="image">
+<link rel="preload" href="assets/valley.webp" as="image" media="(min-width:801px)">
 <link rel="stylesheet" href="style.css?v=20261215-2">
 <link rel="stylesheet" href="portfolio.css?v=20261216-about">
 <link rel="stylesheet" href="gallery.css?v=15">
@@ -25,18 +25,16 @@
 <link rel="stylesheet" href="garden.css?v=profile-contact-1">
 <link rel="stylesheet" href="navigation.css?v=2">
 <link rel="stylesheet" href="footer.css?v=20261215-2">
-<link rel="stylesheet" href="tide.css?v=5">
 <script defer src="performance.js?v=16"></script>
 <script defer src="projects.js?v=20261215-1507"></script>
 <script defer src="projects.en.js?v=20261215-1507"></script>
-<script defer src="ocean.js?v=5"></script>
 <script defer src="i18n.js?v=20261221-profile"></script>
 <script defer src="app.js?v=20261221-finder"></script>
 <script defer src="vessels.js?v=16"></script>
 <script defer src="contact.js?v=20261215-depth"></script>
 <script defer src="gallery.js?v=16"></script>
 <script defer src="weather.js?v=15"></script>
-<template id="valley-script"><script src="valley.js?v=15"></script></template>
+<script defer src="valley.js?v=15"></script>
 <script defer src="bee3d.js?v=15"></script>
 <script defer src="blossoms.js?v=16"></script>
 <script defer src="leaves.js?v=16"></script>
@@ -112,7 +110,7 @@
 <main id="noi-dung">
 <div class="landscape">
 <section class="hero" id="trang-chu">
-<template class="garden-only"><div class="environment" aria-hidden="true">
+<div class="environment" aria-hidden="true">
  <div class="sky">
   <picture class="valley">
    <source media="(max-width:800px)" srcset="assets/valley-small.webp">
@@ -121,13 +119,6 @@
  </div>
  <img class="flowers" src="assets/flowers.webp" srcset="assets/flowers-small.webp 420w, assets/flowers.webp 820w" sizes="(max-width: 540px) 42vw, (max-width: 740px) 31vw, (max-width: 910px) 27vw, min(25vw,462px)" alt="">
  <picture><source media="(max-width:740px)" srcset="assets/hive-small.webp"><img class="beehouse" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt=""></picture>
-</div>
-</template>
-<canvas id="ocean" aria-hidden="true"></canvas>
-<div class="moorea" aria-hidden="true"></div>
-<div class="sea-tools">
-<button id="breach" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8q3 3 6 0t6 0t6 0M3 15q3 3 6 0t6 0t6 0"/></svg><span></span></button>
-<a id="change-scene" href="?scene=garden" hidden></a>
 </div>
 <div class="statement">
  <div class="avatar"><img src="assets/portrait.webp" alt="Chân dung Đặng Gia Khánh" width="1024" height="684" fetchpriority="high"></div>
@@ -142,29 +133,24 @@
 </div>
 </section>
 <section class="workbench" id="giai-phap" aria-label="Khám phá theo nhu cầu">
-<template class="garden-only"> <picture aria-hidden="true">
+ <picture aria-hidden="true">
   <source media="(max-width: 740px)" srcset="assets/workbench-small.webp">
   <img src="assets/workbench.webp" alt="" width="2172" height="724" decoding="async">
  </picture>
-</template>
  <button type="button" data-door="business" aria-controls="du-an">
-  <svg class="door-symbol" aria-hidden="true"><use href="#cat-flow"/></svg>
   <strong>Giải pháp doanh nghiệp</strong>
   <span>Từ chấm công đến sản xuất video</span>
  </button>
  <button type="button" data-door="tech" aria-controls="du-an">
-  <svg class="door-symbol" aria-hidden="true"><use href="#code"/></svg>
   <strong>Mã nguồn dự án</strong>
   <span>8 kho GitHub và kết quả kiểm thử</span>
  </button>
  <button type="button" data-door="visual" aria-controls="mo-hinh">
-  <svg class="door-symbol" aria-hidden="true"><use href="#leaf"/></svg>
   <strong>Mô hình tương tác</strong>
   <span>Vườn sầu riêng và mô hình não bộ 3D</span>
  </button>
 </section>
- <template class="garden-only"><canvas id="foragers" aria-hidden="true"></canvas></template>
-
+ <canvas id="foragers" aria-hidden="true"></canvas>
 </div>
 <section class="wrap catalog" id="du-an" aria-labelledby="catalog-title">
  <div class="catalog-head">
@@ -269,13 +255,11 @@
   </div>
   <div class="reach">
    <button type="button" data-contact="consult" aria-haspopup="dialog" aria-labelledby="project-action" aria-describedby="project-hint">
-    <svg class="marine-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L3 20.5l1.6-5A8.3 8.3 0 1 1 20 12ZM8 10h8m-8 4h5"/></svg>
     <img class="reach-icon" src="assets/contact-message.webp" alt="" width="320" height="320" loading="lazy" decoding="async" draggable="false">
     <span class="reach-copy"><strong id="project-action">Trao đổi dự án</strong><span id="project-hint">Chia sẻ công việc bạn muốn tự&nbsp;động&nbsp;hóa và kết quả mong đợi.</span></span>
     <svg class="reach-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 19 14-14M5.5 5H19v13.5"/></svg>
    </button>
    <button type="button" data-contact="interview" aria-haspopup="dialog" aria-labelledby="interview-action" aria-describedby="interview-hint">
-    <svg class="marine-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6Q4 4 6 4H18Q20 4 20 6V18Q20 20 18 20H6Q4 20 4 18ZM4 9H20M8 2v4m8-4v4m-8 8 3 3 5-5"/></svg>
     <img class="reach-icon" src="assets/contact-schedule.webp" alt="" width="320" height="320" loading="lazy" decoding="async" draggable="false">
     <span class="reach-copy"><strong id="interview-action">Mời phỏng vấn</strong><span id="interview-hint">Giới thiệu vị trí tuyển dụng và đề xuất thời gian gặp.</span></span>
     <svg class="reach-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 19 14-14M5.5 5H19v13.5"/></svg>
@@ -340,7 +324,6 @@
    </div>
    <label class="language" hidden><svg aria-hidden="true"><use href="#globe"/></svg><span aria-hidden="true">Tiếng Việt</span><select aria-label="Ngôn ngữ"><option value="vi" lang="vi">Tiếng Việt</option><option value="en" lang="en">English</option></select></label>
  </div>
- <small class="photograph"><a href="https://commons.wikimedia.org/wiki/File:Humpback_whale_(Megaptera_novaeangliae)_calf_Moorea_2.jpg" target="_blank" rel="noopener">Moorea · Charles J. Sharp</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> <span>(ảnh đã thu nhỏ, chuyển sang WebP và phủ màu)</span></small>
  <div class="footnote"><small>© Đặng Gia Khánh</small><button data-contact="interview" type="button"><svg aria-hidden="true"><use href="#mail"/></svg>Mời phỏng vấn</button></div>
  <a href="#trang-chu" class="imprint" aria-label="Đặng Gia Khánh · Về đầu trang">
   <div class="seal" aria-hidden="true">
