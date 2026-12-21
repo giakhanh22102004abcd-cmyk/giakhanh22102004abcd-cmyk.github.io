@@ -549,3 +549,21 @@ html{scroll-padding-bottom:78px}
  .statement h1 em,html:lang(en) .statement h1 em{font-size:1.28em}
 }
 @media(max-width:365px){.hero-actions svg{display:none}}
+
+/* Project search shares the catalog grid on narrow screens. */
+.project-finder{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin:0 0 22px;color:#d1e6e0;font-size:.94rem}
+.project-query{display:flex;align-items:center;gap:10px;flex:1 1 260px;min-width:0;padding:0 14px;background:#0b222b;border:1px solid #456569;border-radius:14px}
+.project-query:focus-within{outline:2px solid var(--mint);outline-offset:2px}
+.project-query svg{width:19px;height:19px;fill:none;stroke:var(--mint);stroke-width:2;stroke-linecap:round;flex:none}
+.project-query input{min-width:0;width:100%;height:46px;padding:0;border:0;background:none;color:white;font:inherit;font-size:1rem;outline:none;color-scheme:dark}
+.project-query input::placeholder{color:#acc4c8;opacity:1}
+.source-choice{display:flex;align-items:center;gap:9px;cursor:pointer;min-height:44px}
+.source-choice input{width:18px;height:18px;accent-color:var(--mint);margin:0}
+.match-total{font-variant-numeric:tabular-nums}
+.match-total:empty,.project-finder button[hidden]{display:none}
+.project-finder button{color:var(--mint);text-decoration:underline;text-underline-offset:4px;min-height:44px}
+@media(max-width:805px){
+ .project-finder{margin:0;gap:8px 14px}
+ .project-query{flex-basis:100%}
+ .project-finder button{margin-left:auto}
+}
