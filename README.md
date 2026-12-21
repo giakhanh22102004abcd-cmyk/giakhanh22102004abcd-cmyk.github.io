@@ -5,7 +5,7 @@
 
 <h1 align="center">Đặng Gia Khánh · AI Engineer Intern</h1>
 <p align="center">
-  <a href="https://giakhanh22102004abcd-cmyk.github.io/"><strong>Mở website</strong></a> &nbsp; · &nbsp; <a href="https://app.notion.com/p/ng-Gia-Kh-nh-AI-Engineer-Intern-c419a2d4506983d0a53b01bd12ce4331">Hồ sơ Notion</a> &nbsp; · &nbsp; <a href="https://github.com/giakhanh22102004abcd-cmyk">GitHub</a> &nbsp; · &nbsp; <a href="https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf?v=8">CV có ảnh</a> &nbsp; · &nbsp; <a href="https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV-ATS.pdf?v=8">CV một cột</a> &nbsp; · &nbsp; <a href="https://giakhanh22102004abcd-cmyk.github.io/#lien-he">Liên hệ</a>
+  <a href="https://giakhanh22102004abcd-cmyk.github.io/"><strong>Mở website</strong></a> &nbsp; · &nbsp; <a href="https://app.notion.com/p/ng-Gia-Kh-nh-AI-Engineer-Intern-c419a2d4506983d0a53b01bd12ce4331">Hồ sơ Notion</a> &nbsp; · &nbsp; <a href="https://github.com/giakhanh22102004abcd-cmyk">GitHub</a> &nbsp; · &nbsp; <a href="https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf?v=9">CV có ảnh</a> &nbsp; · &nbsp; <a href="https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV-ATS.pdf?v=9">CV một cột</a> &nbsp; · &nbsp; <a href="https://giakhanh22102004abcd-cmyk.github.io/#lien-he">Liên hệ</a>
 </p>
 
 ## Bạn muốn tự động hóa công việc nào?
@@ -65,7 +65,7 @@ python3 -m http.server 8080
 ## Cập nhật nội dung
 
 - Ghi kết quả, phạm vi dữ liệu và giới hạn vào **TÓM TẮT** của dự án trên Notion trước. Chép đúng số liệu sang `projects.js`, [bảng kiểm chứng](KIEM-CHUNG.md), hồ sơ GitHub và CV. Dẫn đến phiên bản mã đã dùng để đo.
-- Cập nhật phần giới thiệu và ba lối vào trong `index.html`. Nội dung này hiển thị ngay cả khi JavaScript chưa tải xong. Giữ nguyên mã dự án như `leaf` và tên hai tệp PDF, gồm [CV một trang](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf?v=8) và bản một cột, để các đường dẫn từ CV, GitHub và Notion tiếp tục hoạt động.
+- Cập nhật phần giới thiệu và ba lối vào trong `index.html`. Nội dung này hiển thị ngay cả khi JavaScript chưa tải xong. Giữ nguyên mã dự án như `leaf` và tên hai tệp PDF, gồm [CV một trang](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf?v=9) và bản một cột, để các đường dẫn từ CV, GitHub và Notion tiếp tục hoạt động.
 - GitHub Pages xuất bản từ thư mục gốc của nhánh `main`.
 
 ## Phạm vi minh họa và nguồn
