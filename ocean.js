@@ -28,6 +28,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(garden)url.searchParams.delete('scene');else url.searchParams.set('scene','garden');
  url.hash='trang-chu';change.href=url;change.hidden=false;
  if(garden)return;
+ if(en)document.querySelector('.photograph span').textContent='(resized, WebP conversion and color overlay)';
+ const photo=new Image();
+ photo.onload=()=>root.classList.add('has-photo');
+ photo.src='assets/moorea.webp';
  play.querySelector('span').textContent=en?'Whale jump':'Cá voi vượt sóng';
  }
  const c=canvas?.getContext('2d');
@@ -36,7 +40,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const clamp=(n,a=0,b=1)=>min(b,max(a,n)),mix=(a,b,t)=>a+(b-a)*t;
  const sky=document.createElement('canvas'),s=sky.getContext('2d');
  let w,h,d,L,cx,water,mobile,t=0,seed=95,visible=false,frame=0,last=0,px=0,py=0,tx=0,ty=0;
- let motion=false,jump=-1,auto=14;
+ let motion=false,jump=-1;
  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
  function stops(g,values){values.forEach(([x,v])=>g.addColorStop(x,v));return g}
  function disk(ctx,x,y,r,color){
@@ -410,21 +414,23 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(dt>=1000/(root.dataset.fx==='3'?32:24)-1){
    last=now;const seconds=min(.07,dt/1000);t+=seconds;
    px+=(tx-px)*.085;py+=(ty-py)*.085;
-   if(jump>=0){jump+=seconds;if(jump>4.8){jump=-1;auto=t+17}}
-   else if(t>auto)jump=0;
-   render();
+   if(jump>=0){jump+=seconds;if(jump>4.8){jump=-1;root.classList.remove("breaching")}}
+
+   if(jump>=0||!root.classList.contains("has-photo"))render();
   }
   frame=requestAnimationFrame(tick);
  }
  function sync(){
   cancelAnimationFrame(frame);
   motion=root.dataset.fx!=='1';play.hidden=!motion;
-  if(!motion){jump=-1;px=py=0;t=0;auto=14;render()}
+  if(!motion){jump=-1;px=py=0;t=0;root.classList.remove("breaching");render()}
   if(motion&&visible&&!document.hidden){last=performance.now();frame=requestAnimationFrame(tick)}
  }
  function leap(){
   if(!motion)return;
-  if(jump<0)jump=0;
+  if(jump<0){
+   jump=0;root.classList.add('breaching');
+  }
 
  }
  play.onclick=leap;

@@ -172,3 +172,81 @@
  .tide .catalog-tools{margin-bottom:6px}
 }
 @media(max-width:370px){.tide #ve-toi .quick-facts span{flex-direction:column}}
+
+/* Real photograph at rest, interactive illustration during the breach. */
+.photograph,.moorea{display:none}
+.tide .photograph{display:block;width:var(--content);margin:0 auto 20px;font-size:.78rem;color:#abc6d8}
+.photograph a{text-decoration:underline;text-underline-offset:3px}
+.tide .moorea{
+ display:block;position:absolute;inset:0;pointer-events:none;z-index:-2;opacity:0;
+ background:
+  linear-gradient(90deg,#041327 32%,#04132773 44%,transparent 55%),
+  linear-gradient(#041327 0%,#04132744 21%,transparent 48%,#05183566 70%,#061425 93%),
+  url(assets/moorea.webp) right -3vw center / 70% auto no-repeat,#041327;
+ mask-image:linear-gradient(#000 84%,transparent);
+}
+.tide.has-photo:not(.breaching) .moorea{opacity:1}
+.tide .moorea:after{
+ content:"";position:absolute;inset:0;
+ background:repeating-linear-gradient(112deg,transparent 0 6%,#72fff719 8%,transparent 12% 16%);
+ mask-image:linear-gradient(#000,transparent 78%);background-size:140% 100%
+}
+.tide .workbench{
+ width:min(88%,var(--max));gap:6px;padding:8px;border-radius:25px;border:1px solid #8acde138;
+ background:linear-gradient(125deg,#102b42f5,#071b2ef5);box-shadow:0 16px 48px #020a192b;
+}
+.tide .workbench button{
+ grid-template-columns:auto minmax(0,1fr);box-shadow:none;background:transparent;
+ border:1px solid transparent;border-radius:17px;padding:19px clamp(12px,1.4vw,22px);gap:5px 13px
+}
+.tide .workbench button:is(:focus-visible,:hover){background:#1b425578;border-color:#8ee8df66}
+.tide .workbench :is(strong,span){text-wrap:pretty;overflow-wrap:anywhere}
+.tide .workbench span{color:#bed2e1;font-size:.87rem}
+.tide .workbench .door-symbol{width:26px;height:26px}
+@media(min-width:901px){
+ .tide .workbench button+button:before{
+  content:"";position:absolute;inset:16% auto 16% -5px;width:1px;opacity:1;background:#a2d6f229
+ }
+ .tide.has-photo .hero:after{background:linear-gradient(90deg,#041327dd 10%,#041327a6 34%,transparent 53%)}
+ .tide .statement{margin-left:max(6%,(100% - 1320px)/2)}
+ .tide .hero-actions a.secondary:last-child{background:none;border-color:transparent;color:#d2e3ef}
+ .tide .hero-actions a.secondary:last-child:hover{color:var(--mint)}
+ .tide .workbench{width:min(88%,1320px)}
+ .tide .workbench button{padding-block:22px}
+ .tide .statement p{max-width:46ch}
+ .tide .workbench button:after{content:"↗";position:static;grid-area:1/3/3/4;background:none;width:auto;height:auto;font:400 1.28rem/1 var(--body);color:var(--mint)}
+ .tide .workbench button{grid-template-columns:auto minmax(0,1fr) auto}
+
+}
+@media(max-width:900px){
+ .tide .moorea{
+  inset:auto 0 0;height:clamp(310px,72vw,490px);
+  background:linear-gradient(#041121,transparent 30%,transparent 63%,#061425 93%),url(assets/moorea.webp) center 54%/cover;
+  background-color:#041121;
+ }
+ .tide .workbench{width:min(90%,610px);gap:0;padding:6px;border-radius:21px}
+ .tide .workbench button{padding:15px 12px}
+ .tide .workbench button+button:before{content:"";position:absolute;inset:0 14px auto 52px;height:1px;opacity:1;background:#a2d6f229}
+}
+@media(prefers-reduced-motion:no-preference){
+ .tide:not([data-fx="1"]) .moorea{transition:opacity .62s}
+ .tide:not([data-fx="1"]) .moorea:after{animation:shimmer 12s ease-in-out infinite alternate}
+ @keyframes shimmer{to{background-position:100% 0;opacity:.45}}
+}
+
+@media(min-width:901px) and (max-width:1250px){
+ .tide .moorea{background:
+  linear-gradient(90deg,#041327 33%,transparent 54%),
+  linear-gradient(#041327 19%,transparent 40%,transparent 60%,#041327 81%),
+  url(assets/moorea.webp) right -3vw center/70% auto no-repeat,#041327}
+ .tide .workbench button:after{content:none}
+ .tide .workbench button{grid-template-columns:auto minmax(0,1fr)}
+}
+@media(max-width:460px){
+ .tide .moorea{background-size:100% 100%,100% auto;background-repeat:no-repeat;background-position:center,center 48%}
+ .tide .moorea:before{content:"";position:absolute;inset:0;background:linear-gradient(#041121 14%,transparent 33%,transparent 62%,#061425 83%)}
+}
+.tide .hero-actions a:first-child{box-shadow:0 7px 24px #62e3cc1f}
+.tide #cases[data-mode=overview] .project-measure strong{font-variant-numeric:tabular-nums}
+.tide .project-measure{align-items:baseline}
+.tide .project-entry h3 button:focus-visible{outline-color:var(--mint)}
