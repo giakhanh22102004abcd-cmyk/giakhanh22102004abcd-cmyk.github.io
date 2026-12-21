@@ -98,7 +98,7 @@
 .tide main:before,.tide .outro:before{content:none}
 .tide{--line:#78c8e343;--muted:#bbd6e3;--sub:#d2e5ee;--surface:#0b2438}
 .tide header.scrolled,.tide header.expanded{background:#041425ed;border-color:#71b7db32;backdrop-filter:blur(16px)}
-.tide .demo,.tide #ve-toi :is(.quick-facts span,.skill-group,.workflow-card){
+.tide .demo,.tide #ve-toi :is(.skill-group,.workflow-card){
  background:linear-gradient(125deg,#10344ae8,#081b2ef0);border-color:#78c3db45
 }
 .tide .project-entry{background:linear-gradient(125deg,#123349eb,#06192bef)}
@@ -135,3 +135,40 @@
 .tide .reach button{border-radius:17px}
 @media(max-width:740px){.tide .marine-icon{grid-row:1/3;align-self:start}}
 @media(max-width:365px){.tide .marine-icon{grid-row:1;width:24px}}
+
+/* One quiet surface for related facts and fewer competing outlines. */
+.tide #ve-toi .quick-facts{
+ gap:0;background:linear-gradient(115deg,#133449e6,#0b2035ed);
+ border:1px solid #91ccdf2e;border-radius:18px;padding:15px 0;
+}
+.tide #ve-toi .quick-facts span{background:none;border:0;padding:0 clamp(12px,1vw,18px);grid-column:auto}
+.tide #ve-toi .quick-facts span+span{border-left:1px solid #98dbea30}
+.tide #ve-toi .quick-facts small{color:#c1d5e1;line-height:1.55}
+.tide #ve-toi .role-line{text-transform:none;letter-spacing:.015em;gap:2px 9px;font-size:.95rem;color:#cee7ed}
+.tide #ve-toi .role-line span:first-child{color:var(--mint);font-weight:600}
+.tide #ve-toi :is(.proof-row,.skill-tags) span{background:#113047ba;color:#cee3ed;border:1px solid #96c9ec26;line-height:1.4}
+.tide #ve-toi :is(.skill-group,.workflow-card){padding:18px;border-radius:18px;border-color:#93d8f126}
+.tide #ve-toi :is(.skill-group,.workflow-card) p{line-height:1.65;color:#c9dce6}
+.tide :is(.workbench button,.demo,.reach button,.project-entry){
+ border-radius:20px;box-shadow:0 8px 24px #010b1829,inset 0 1px 0 #b2f2ff0d
+}
+.tide .project-entry{box-shadow:0 8px 24px #010b1829,inset 0 0 0 1px #a8d8ee2b}
+.tide .project-intro,.tide .project-measure span{line-height:1.55;color:#d5e4ed}
+.tide .project-entry h3{line-height:1.23}
+.tide .catalog-tools{margin-bottom:14px}
+.tide .project-finder{margin-bottom:18px}
+.tide .reach button{border-color:rgb(var(--light)/.29)}
+.tide .reach button:is(:hover,:focus-visible){border-color:var(--accent)}
+.sea-profile{--surface:#102b40;--border:#436276;--line:#83bbd435;--sub:#cee0ea}
+@media(max-width:1030px){
+ .tide #ve-toi .quick-facts{grid-template-columns:1fr;padding:4px 15px}
+ .tide #ve-toi .quick-facts span{padding:10px 0;flex-direction:row;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:2px 10px}
+ .tide #ve-toi .quick-facts span+span{border-left:none;border-top:1px solid #98dbea29}
+}
+@media(max-width:550px),(min-width:741px) and (max-width:880px){
+ .tide #ve-toi .role-line span:first-child{width:100%}
+ .tide #ve-toi .role-line span:nth-child(2):before{content:none}
+ .tide .project-finder{margin-bottom:10px}
+ .tide .catalog-tools{margin-bottom:6px}
+}
+@media(max-width:370px){.tide #ve-toi .quick-facts span{flex-direction:column}}
