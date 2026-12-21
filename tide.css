@@ -33,7 +33,7 @@
 .tide .workbench span{font-size:.9rem;color:#acc4d7}
 .tide .workbench button:nth-of-type(2) svg{color:#acbfff}
 .tide .workbench button:last-child svg{color:#ffcf96}
-.tide :is(.catalog,.lab,.about){scroll-margin-top:calc(var(--bar) + 24px)}
+.tide :is(.catalog,.lab,.about){scroll-margin-top:6px}
 .tide .project-entry{background-color:#0a2032}
 .tide .project-entry:focus-within{border-color:var(--mint)}
 @media(min-width:901px) and (max-width:1120px){
@@ -75,8 +75,6 @@
 .tide .project-entry:is(:hover,:focus-within){box-shadow:inset 0 0 0 1px #93efeb80,0 12px 30px #0003}
 .tide .demo{border-color:#26485f;background:linear-gradient(130deg,#0e2739,#081623)}
 .tide .profile-skills .traits article{background:linear-gradient(130deg,#10293c,#0a1d2b)}
-.tide .outro:before{background-image:linear-gradient(to bottom,var(--bg),transparent 37%,#06111b33 65%,var(--bg)),linear-gradient(110deg,#0410278f,#0b355266),url(assets/valley.webp)}
-@media(max-width:800px){.tide .outro:before{background-image:linear-gradient(to bottom,var(--bg),#02183342 32%,#06111b70 68%,var(--bg)),url(assets/valley-small.webp)}}
 @media(prefers-reduced-motion:no-preference){
  .tide:not([data-fx="1"]) .project-entry{transition:box-shadow .2s,translate .24s}
  .tide:not([data-fx="1"]) .project-entry:hover{translate:0 -3px}
@@ -91,3 +89,49 @@
 @media(max-width:540px){
  html:has(#nav [href="#trang-chu"][aria-current]) body>.quick-contact:not(:focus){visibility:hidden}
 }
+
+/* The surface fades into a single water column shared by all sections. */
+:is(.tide,.sea-profile) body{isolation:isolate}
+#depths{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.tide .hero{background:transparent}
+.tide #ocean,.tide .hero:after{mask-image:linear-gradient(#000 84%,transparent)}
+.tide main:before,.tide .outro:before{content:none}
+.tide{--line:#78c8e343;--muted:#bbd6e3;--sub:#d2e5ee;--surface:#0b2438}
+.tide header.scrolled,.tide header.expanded{background:#041425ed;border-color:#71b7db32;backdrop-filter:blur(16px)}
+.tide .demo,.tide #ve-toi :is(.quick-facts span,.skill-group,.workflow-card){
+ background:linear-gradient(125deg,#10344ae8,#081b2ef0);border-color:#78c3db45
+}
+.tide .project-entry{background:linear-gradient(125deg,#123349eb,#06192bef)}
+.tide .project-entry[data-project]{--base:#0a2032}
+.tide :is(.catalog-head,.lab-head,.bio,.directory,.footnote){text-shadow:0 2px 14px #010a19}
+.tide :is(.lab,.about,.catalog,.outro){margin-top:clamp(76px,9vw,145px)}
+.tide .outro{padding-block:clamp(45px,6vw,100px)}
+.tide .colophon{background:linear-gradient(transparent,#020b1c80)}
+.tide :is(#panel,#scene-zoom){background:linear-gradient(145deg,#0f334a,#061526 65%);border-color:#6fcce561}
+.tide[data-fx="1"]{scroll-behavior:auto}
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ ::view-transition-old(root){animation:recede .38s ease both}
+ ::view-transition-new(root){animation:arrive .48s ease both}
+ [data-fx="1"]::view-transition-group(*){animation-duration:0s}
+ [data-fx="1"]::view-transition-old(root),[data-fx="1"]::view-transition-new(root){animation:none}
+ @keyframes recede{to{opacity:0;transform:translateY(-2%) scale(1.025)}}
+ @keyframes arrive{from{opacity:0;transform:translateY(22px)}}
+ .tide:not([data-fx="1"]) :is(dialog[open],.skill-group:not([hidden]),.workflow-card:not([hidden])){animation:arrive .4s ease both}
+ @supports(animation-timeline:view()){
+  .tide:not([data-fx="1"]) :is(.workbench button,.project-entry,.demo,.profile-intro,.profile-skills,.contact-layout,.directory,.imprint){
+   animation:drift-in linear both;animation-timeline:view();animation-range:entry 0% entry 26%;
+  }
+  @keyframes drift-in{from{opacity:.45;translate:0 26px}}
+ }
+}
+@media(prefers-reduced-motion:reduce){.tide{scroll-behavior:auto}}
+@media print{#depths{display:none}}
+.sea-wash{position:fixed;inset:0;pointer-events:none;z-index:14;background:radial-gradient(ellipse 90% 28% at 26% 50%,#5bf2ee24,transparent),linear-gradient(170deg,transparent 18%,#10709340 38%,#061e3e85 52%,#10709344 65%,transparent 82%)}
+[data-fx="1"] .sea-wash{display:none}
+.marine-icon,.tide .reach-icon,.tide .contact-flight{display:none}
+.tide .marine-icon{display:block;width:clamp(31px,3vw,42px);height:auto;color:var(--accent);stroke-width:1.35}
+.tide .reach-arrow{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px currentColor}
+.tide .reach button{border-radius:17px}
+@media(max-width:740px){.tide .marine-icon{grid-row:1/3;align-self:start}}
+@media(max-width:365px){.tide .marine-icon{grid-row:1;width:24px}}
