@@ -375,11 +375,24 @@ function openDialog(html){
  inner.innerHTML=html;if(!panel.open)panel.showModal();
  panel.scrollTop=0;$('.dismiss').focus({preventScroll:true});
 }
+// Public README sections with instructions for running or evaluating each project.
+const projectGuides={
+ leaf:['chạy-thử-trên-cpu','Chạy trên CPU','Run on CPU'],
+ hive:['sổ-theo-dõi-trên-web','Nghe 29 bản ghi','Explore 29 recordings'],
+ pdf:['đo-lại','Đánh giá tìm kiếm','Evaluate retrieval'],
+ attend:['cách-kiểm-chứng','Thử dữ liệu mẫu','Test sample data'],
+ video:['chạy-thử-trên-máy','Chạy trên máy','Run locally'],
+ intern:['cách-kiểm-chứng','Thử 20.000 lịch','Test 20,000 schedules'],
+ retail:['cài-đặt-và-kiểm-thử','Chạy kiểm thử','Run tests'],
+ health:['cách-kiểm-chứng','Thử dữ liệu mẫu','Test sample data']
+};
 function showDetail(id,fromURL=false){
  const p=projects.find(x=>x.id===id);if(!p)return;
  const hash='#du-an-'+p.id;
  if(!fromURL&&location.hash!==hash)history.pushState({project:id,previous:location.hash},'',hash);
- const sources=(p.repo?ext(gh+'/'+p.repo,tr('Mã nguồn','Source code'),'github')+ext(p.proof,tr('Kiểm chứng kết quả','Check results'),'book')+(id==='health'?ext(gh+'/'+p.repo+'/blob/main/NGUON.md',tr('Nguồn dữ liệu','Data sources')):''):'')+ext(notion+p.notion+'?pvs=23',tr('Nhật ký Notion','Project notes'));
+ const guide=projectGuides[id];
+ const instructions=guide&&p.repo?ext(gh+'/'+p.repo+'#'+guide[0],tr(guide[1],guide[2]),'code'):'';
+ const sources=(p.repo?ext(gh+'/'+p.repo,tr('Mã nguồn','Source code'),'github')+instructions+ext(p.proof,tr('Kiểm chứng kết quả','Check results'),'book')+(id==='health'?ext(gh+'/'+p.repo+'/blob/main/NGUON.md',tr('Nguồn dữ liệu','Data sources')):''):'')+ext(notion+p.notion+'?pvs=23',tr('Nhật ký Notion','Project notes'));
  openDialog(`<div class="info project-info"><div class="project-title">${thumbnail(p.id)}<div><p class="overline">${categories[p.cat]} · ${p.domain}</p>
   <h2 id="panel-title">${p.name}</h2></div></div>
   <h3>${p.question}</h3><p>${p.approach}</p>

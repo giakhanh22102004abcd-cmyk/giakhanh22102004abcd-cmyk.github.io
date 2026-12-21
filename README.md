@@ -8,7 +8,7 @@
   <a href="https://giakhanh22102004abcd-cmyk.github.io/"><strong>Mở website</strong></a> &nbsp; · &nbsp; <a href="https://app.notion.com/p/ng-Gia-Kh-nh-AI-Engineer-Intern-c419a2d4506983d0a53b01bd12ce4331">Hồ sơ Notion</a> &nbsp; · &nbsp; <a href="https://github.com/giakhanh22102004abcd-cmyk">GitHub</a> &nbsp; · &nbsp; <a href="https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf?v=9">CV có ảnh</a> &nbsp; · &nbsp; <a href="https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV-ATS.pdf?v=9">CV một cột</a> &nbsp; · &nbsp; <a href="https://giakhanh22102004abcd-cmyk.github.io/#lien-he">Liên hệ</a>
 </p>
 
-## Bạn muốn tự động hóa công việc nào?
+## AI cho nông nghiệp và tự động hóa
 
 Tôi phụ trách nhóm AI tại **B Productions**. Đây là mã nguồn website giới thiệu các dự án của tôi. Bạn có thể thử mô hình 3D, đọc cách từng công cụ xử lý dữ liệu hoặc kiểm tra các phép đo ở đúng phiên bản mã nguồn.
 

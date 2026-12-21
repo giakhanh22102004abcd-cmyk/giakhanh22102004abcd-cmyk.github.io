@@ -106,7 +106,13 @@ assert.ok(!/mailto:[^" ]+@/.test(app+contact));
 console.log('OK: contact details, syntax, 9 projects, 8 source permalinks, local assets, routes, CV, on-demand 3D.');
 
 // Keep the landing page and its shared sources in step.
-assert.match(html, /href="#giai-phap"[^>]*>.*Khám phá giải pháp/);
+const hero = html.split('class="hero-actions"')[1].split('</div>')[0];
+assert.match(hero, /href="#du-an"[^>]*>.*Xem dự án/);
+assert.ok(hero.includes('Dang-Gia-Khanh-CV.pdf') && hero.includes('>GitHub</a>'));
+assert.ok(html.includes('id="giai-phap"'));
+const guides = new Script('(' + app.split('const projectGuides=')[1].split(';')[0] + ')').runInNewContext();
+assert.deepEqual(Object.keys(guides).sort(),catalog.filter(p=>p.repo).map(p=>p.id).sort());
+for(const entry of Object.values(guides)) assert.ok(entry.length===3 && entry.every(Boolean));
 assert.equal((html.match(/data-door=/g)||[]).length,3);
 assert.equal((html.match(/class="btn quick-contact"/g)||[]).length,1);
 assert.ok(!app.includes('introduceWork('));

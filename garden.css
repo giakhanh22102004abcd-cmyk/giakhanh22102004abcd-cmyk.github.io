@@ -540,3 +540,12 @@ html{scroll-padding-bottom:78px}
  .reach-arrow{width:32px;padding:7px}
  .contact-direct a{font-size:.88rem;gap:10px}
 }
+
+/* Keep all three portfolio links on the same row on compact screens. */
+@media(max-width:740px){
+ .hero-actions{width:100%;gap:clamp(5px,2vw,12px)}
+ .hero-actions .btn,.hero-actions .secondary{min-width:0;padding:13px clamp(9px,3vw,16px);font-size:clamp(.81rem,3.6vw,.95rem);gap:6px}
+ .hero-actions svg{width:17px;height:17px}
+ .statement h1 em,html:lang(en) .statement h1 em{font-size:1.28em}
+}
+@media(max-width:365px){.hero-actions svg{display:none}}

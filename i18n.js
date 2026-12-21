@@ -39,8 +39,8 @@ const tr=(vi,en)=>isEnglish?en:vi;
   Object.assign(project,englishProjects[project.id]);
   project.stack=project.stack.replace('Hồi quy logistic','Logistic regression');
  }
- document.title='Đặng Gia Khánh · Applied AI and automation';
- document.querySelector('meta[name="description"]').content='From time tracking to video production. Explore nine AI projects by Đặng Gia Khánh, their source code and test results.';
+ document.title='Đặng Gia Khánh · AI Engineer Intern | Da Nang';
+ document.querySelector('meta[name="description"]').content='AI student at FPT University in Da Nang seeking an AI engineering internship. Explore computer vision, hive audio analysis and PDF retrieval with code and evaluation results.';
  document.querySelector('meta[property="og:description"]').content='A one-page CV, nine AI projects and documented test results.';
  const copy={
   'Đến nội dung chính':'Skip to content',
@@ -87,13 +87,13 @@ const tr=(vi,en)=>isEnglish?en:vi;
   'Ngôn ngữ':'Language',
   'Mở trình đơn':'Open menu',
   'Chân dung Đặng Gia Khánh':'Portrait of Đặng Gia Khánh',
-  'Bạn muốn':'What would you',
-  'tự động hóa':'automate',
-  'công việc nào?':'at work?',
-  'Tại B Productions, tôi cùng nhóm phát triển':'At B Productions, my team and I built',
-  '4 công cụ':'four tools',
-  'để chấm công, quản lý thực tập sinh, tra cứu tài liệu và sản xuất video.':'for time tracking, intern management, document search and video production.',
-  'Khám phá giải pháp':'Explore solutions',
+  'AI cho':'AI for',
+  'nông nghiệp':'agriculture',
+  'và tự động hóa':'and automation',
+  'Tôi học AI tại FPT Đà Nẵng và đang tìm':'I study AI at FPT University in Da Nang and I’m looking for',
+  'vị trí thực tập':'an internship',
+  '. Tôi dùng AI để nhận diện bệnh trên cây sầu riêng và phân tích tiếng ong. Tại B Productions, tôi cùng nhóm xây dựng 4 công cụ nội bộ.':'. I use AI to identify durian diseases and analyze hive audio. My team at B Productions built four internal tools.',
+  'Xem dự án':'Projects',
   'Xem CV':'View CV',
   'Khám phá theo nhu cầu':'Explore by goal',
   'Giải pháp doanh nghiệp':'Business solutions',
