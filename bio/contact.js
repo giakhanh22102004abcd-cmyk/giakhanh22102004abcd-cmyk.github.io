@@ -7,9 +7,16 @@ const toast = get('.notice');
 const isEn = () => document.documentElement.lang === 'en';
 const labelled = [...document.querySelectorAll('[data-label]')];
 const translated = [...document.querySelectorAll('[data-en]')];
+const inquiries = [...document.querySelectorAll("[data-subject]")];
+for (const link of inquiries) link.dataset.viHref = link.href;
 for (const el of labelled) el.dataset.ariaVi = el.getAttribute('aria-label');
 for (const el of translated) el.dataset.vi = el.textContent;
 function changeLanguage(english) {
+  for (const link of inquiries) {
+    const url = new URL(link.dataset.viHref);
+    if (english) url.search = "?subject=" + encodeURIComponent(link.dataset.subject);
+    link.href = url.href;
+  }
   document.documentElement.lang = english ? 'en' : 'vi';
   document.title = english ? 'Đặng Gia Khánh · Contact & portfolio' : 'Đặng Gia Khánh · Liên hệ và hồ sơ';
   for (const el of translated) el.textContent = english ? el.dataset.en : el.dataset.vi;
