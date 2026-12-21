@@ -223,7 +223,13 @@ function openModel(){
 addEventListener('hashchange',openModel);
 if(restored.display==='orbit')setDisplay('orbit');
 else if(restored.display!=='photo')openModel();
-let view=restored.view==='tech'?'tech':'business';
+const listButton=document.createElement('button');
+listButton.type='button';
+listButton.dataset.view='list';
+listButton.setAttribute('aria-controls','cases');
+listButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13"/></svg>'+tr('Danh sách','List');
+$('.catalog-modes').append(listButton);
+let view=['tech','list'].includes(restored.view)?restored.view:'business';
 let cat=Number.isInteger(restored.cat)&&categories[restored.cat]?restored.cat:0;
 let showAll=restored.showAll===true;
 addEventListener('gk-switch',event=>{
@@ -231,7 +237,9 @@ addEventListener('gk-switch',event=>{
  try{sessionStorage.setItem('gk-switch',JSON.stringify(state))}catch{}
 });
 const filterBar=$('.filters'),caseList=$('#cases');
-const catalogToggle=$('#catalog-toggle'),featuredCount=3;
+const featuredIds=['leaf','attend','retail'];
+const catalogToggle=$('#catalog-toggle'),featuredCount=featuredIds.length;
+const orderedProjects=[...featuredIds.map(id=>projects.find(p=>p.id===id)),...projects.filter(p=>!featuredIds.includes(p.id))];
 const filterIcons=['cat-layout','cat-flow','leaf','cat-trend','cat-lab'];
 filterBar.innerHTML=categories.map((label,i)=>{
  const size=i===0?projects.length:projects.filter(p=>p.cat===i).length;
@@ -248,12 +256,12 @@ function thumbnail(id){
 
 // Short UI labels for the grid. The detail view still uses the complete case studies.
 const cardLabels=tr({
- attend:['Chấm công qua Chatwork','ca kiểm thử đạt'],
+ attend:['Từ tin nhắn Chatwork đến bảng công Excel','ca kiểm thử đạt'],
  video:['Dựng video quảng cáo','loại video'],
  intern:['Quản lý lịch thực tập','ca mô phỏng'],
  pdf:['Tìm đúng trang trong PDF','mục xếp đầu khi tìm theo tên'],
- leaf:['Nhận diện bệnh qua ảnh','ảnh kiểm thử phân loại đúng','Bệnh cây sầu riêng'],
- retail:['Dự báo doanh thu từng ngày','mức giảm sai số','Dự báo bán lẻ'],
+ leaf:['Phân loại 16 tình trạng qua ảnh lá, trái, cành và thân cây.','độ chính xác trên 2.637 ảnh kiểm thử','Nhận diện bệnh trên cây sầu riêng'],
+ retail:['Ước tính doanh thu từng ngày','mức giảm sai số qua 3 kỳ kiểm định','Dự báo bán lẻ'],
  hive:['Nhận biết dấu hiệu mất ong chúa','AUROC theo tổ và theo đợt'],
  health:['Giải thích điểm từ dữ liệu khảo sát','hồ sơ khảo sát'],
  yolo:['Ước tính khoảng cách tương đối','thị giác máy tính']
@@ -262,7 +270,7 @@ const cardLabels=tr({
  video:['Edit video ads','video types'],
  intern:['Manage intern schedules','simulations'],
  pdf:['Find the right page in a PDF','named sections ranked first'],
- leaf:['Identify disease from photos','accuracy on test images','Durian diseases'],
+ leaf:['Classify 16 conditions from photos of leaves, fruit, branches and trunks.','accuracy on 2,637 test images','Detecting disease in durian trees'],
  retail:['Predict daily sales','lower forecast error','Retail forecasts'],
  hive:['Flag possible queen loss by sound','AUROC by hive and trial'],
  health:['Explain survey-based scores','survey records'],
@@ -276,9 +284,9 @@ function projectCard(p,technical){
   :ext(notion+p.notion+'?pvs=23',tr('Bài thực hành trên Notion','Exercise on Notion'),'book'));
  const label=tr('Xem chi tiết','View details for')+' '+p.name;
  const action='<span class="project-open">'+icon('case-open')+'</span>';
- const field=technical?'<span class="project-field">'+icon(filterIcons[p.cat])+categories[p.cat]+'</span>':'';
+ const field=technical||!cat?'<span class="project-field">'+icon(filterIcons[p.cat])+categories[p.cat]+'</span>':'';
  // The button stretches across the art. Technical links stay independently focusable.
- return `<li class="project-entry" data-project="${p.id}" data-layout="${technical?'tech':'tile'}">
+ return `<li class="project-entry" data-project="${p.id}" data-layout="${technical?'tech':view==='list'?'row':'tile'}">
    <div class="project-art" aria-hidden="true">${thumbnail(p.id)}</div>
    ${field}
    <h3><button type="button" data-detail="${p.id}" aria-haspopup="dialog" aria-label="${label}">${title}${action}</button></h3>
@@ -292,7 +300,7 @@ function projectCard(p,technical){
 // Keep the featured group in place when the rest of the list opens.
 function updateProjectList(){
  const cards=caseList.children,total=cards.length;
- const canExpand=cat===0&&total>featuredCount;
+ const canExpand=view!=='list'&&cat===0&&total>featuredCount;
  const visible=canExpand&&!showAll?featuredCount:total;
  for(let i=featuredCount;i<total;i++)cards[i].hidden=i>=visible;
  catalogToggle.hidden=!canExpand;
@@ -304,7 +312,7 @@ function updateProjectList(){
    :tr('Xem thêm '+more+' dự án','Show '+more+' more '+(more===1?'project':'projects'));
  }
  const count=visible===total?total:visible+tr(' trên ',' of ')+total;
- const mode=view==='tech'?tr('Kỹ thuật','Technical'):tr('Kết quả','Results');
+ const mode=view==='list'?tr('Danh sách','List'):view==='tech'?tr('Kỹ thuật','Technical'):tr('Kết quả','Results');
  $('#count').textContent=mode+' · '+categories[cat]+' · '+count+tr(' dự án',total===1?' project':' projects');
  requestScrollState();
 }
@@ -321,11 +329,11 @@ catalogToggle.addEventListener('click',()=>{
  }
 });
 function catalog(){
- const technical=view==='tech',subset=projects.filter(p=>!cat||cat===p.cat);
+ const technical=view==='tech',subset=cat?projects.filter(p=>cat===p.cat):orderedProjects;
  if(cat)showAll=false;
  $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
  $$('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.cat)===cat));
- caseList.dataset.mode=technical?'tech':cat?'filtered':'overview';
+ caseList.dataset.mode=technical?'tech':view==='list'?'list':cat?'filtered':'overview';
  caseList.innerHTML=subset.map(p=>projectCard(p,technical)).join('');
  updateProjectList();
 }
