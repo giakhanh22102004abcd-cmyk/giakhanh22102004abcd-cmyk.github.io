@@ -233,7 +233,7 @@ let view=['tech','list'].includes(restored.view)?restored.view:'business';
 let cat=Number.isInteger(restored.cat)&&categories[restored.cat]?restored.cat:0;
 let showAll=restored.showAll===true;
 addEventListener('gk-switch',event=>{
- const state={url:event.detail,kind,display:stage.dataset.displayMode,view,cat,showAll,team:!$('#team').hidden};
+ const state={url:event.detail,kind,display:stage.dataset.displayMode,view,cat,showAll,query:query.value,sourceOnly:sourceOnly.checked,team:!$('#team').hidden};
  try{sessionStorage.setItem('gk-switch',JSON.stringify(state))}catch{}
 });
 const filterBar=$('.filters'),caseList=$('#cases');
@@ -245,6 +245,35 @@ filterBar.innerHTML=categories.map((label,i)=>{
  const size=i===0?projects.length:projects.filter(p=>p.cat===i).length;
  return `<button type="button" aria-controls="cases" data-cat="${i}">${label}<span aria-hidden="true">${size}</span></button>`;
 }).join('');
+
+const finder=document.createElement('div');
+finder.className='project-finder';
+finder.setAttribute('role','search');
+const searchLabel=tr('Tìm dự án hoặc công nghệ','Search projects or technologies');
+finder.innerHTML=`
+ <label class="project-query">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+  <input type="search" aria-label="${searchLabel}" placeholder="${tr('Tìm dự án, Python…','Search projects, Python…')}" aria-controls="cases" maxlength="100" autocomplete="off">
+ </label>
+ <label class="source-choice"><input type="checkbox" aria-controls="cases">${tr('Có mã nguồn GitHub','With GitHub source')}</label>
+ <span class="match-total" aria-hidden="true"></span>
+ <button type="button" hidden>${tr('Xóa bộ lọc','Reset filters')}</button>`;
+$('#count').before(finder);
+const query=finder.querySelector('[type=search]'),sourceOnly=finder.querySelector('[type=checkbox]');
+const resetFilters=finder.querySelector('button');
+query.value=typeof restored.query==='string'?restored.query:'';
+sourceOnly.checked=restored.sourceOnly===true;
+const normalizeQuery=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').trim();
+const searching=()=>query.value.trim()!==''||sourceOnly.checked;
+function resetSearch(){
+ query.value='';
+ sourceOnly.checked=false;
+ cat=0;
+ showAll=false;
+}
+query.addEventListener('input',catalog);
+sourceOnly.addEventListener('change',catalog);
+resetFilters.onclick=()=>{resetSearch();catalog();query.focus()};
 
 // A single atlas keeps each photograph paired with its project across filters.
 const previews=['attend','video','intern','pdf','leaf','retail','hive','health','yolo'];
@@ -276,6 +305,9 @@ const cardLabels=tr({
  health:['Explain survey-based scores','survey records'],
  yolo:['Estimate relative distance','in computer vision']
 });
+const searchIndex=new Map(projects.map(p=>[p.id,normalizeQuery([
+ p.name,p.domain,p.summary,p.stack,p.approach,p.card.title,p.card.method,categories[p.cat],...cardLabels[p.id]
+].join(' '))]));
 function projectCard(p,technical){
  const {metric,method}=p.card;
  const [description=p.card.description,context=p.card.context,title=p.card.title]=cardLabels[p.id]||[];
@@ -300,7 +332,7 @@ function projectCard(p,technical){
 // Keep the featured group in place when the rest of the list opens.
 function updateProjectList(){
  const cards=caseList.children,total=cards.length;
- const canExpand=view!=='list'&&cat===0&&total>featuredCount;
+ const canExpand=!searching()&&view!=='list'&&cat===0&&total>featuredCount;
  const visible=canExpand&&!showAll?featuredCount:total;
  for(let i=featuredCount;i<total;i++)cards[i].hidden=i>=visible;
  catalogToggle.hidden=!canExpand;
@@ -312,6 +344,10 @@ function updateProjectList(){
    :tr('Xem thêm '+more+' dự án','Show '+more+' more '+(more===1?'project':'projects'));
  }
  const count=visible===total?total:visible+tr(' trên ',' of ')+total;
+ resetFilters.hidden=!searching()&&!cat;
+ finder.querySelector('.match-total').textContent=searching()||cat
+  ?total?total+' / '+projects.length:tr('Không tìm thấy dự án','No matching projects')
+  :'';
  const mode=view==='list'?tr('Danh sách','List'):view==='tech'?tr('Kỹ thuật','Technical'):tr('Kết quả','Results');
  $('#count').textContent=mode+' · '+categories[cat]+' · '+count+tr(' dự án',total===1?' project':' projects');
  requestScrollState();
@@ -329,24 +365,29 @@ catalogToggle.addEventListener('click',()=>{
  }
 });
 function catalog(){
- const technical=view==='tech',subset=cat?projects.filter(p=>cat===p.cat):orderedProjects;
+ const technical=view==='tech';
+ const words=normalizeQuery(query.value).split(/\s+/).filter(Boolean);
+ const subset=(cat?projects:orderedProjects).filter(p=>
+  (!cat||cat===p.cat)&&(!sourceOnly.checked||p.repo)&&
+  words.every(word=>searchIndex.get(p.id).includes(word))
+ );
  if(cat)showAll=false;
  $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
  $$('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.cat)===cat));
- caseList.dataset.mode=technical?'tech':view==='list'?'list':cat?'filtered':'overview';
+ caseList.dataset.mode=technical?'tech':view==='list'?'list':cat||searching()?'filtered':'overview';
  caseList.innerHTML=subset.map(p=>projectCard(p,technical)).join('');
  updateProjectList();
 }
 function switchView(value){
  view=value;
  // The business shortcut opens all four tools. An unfiltered visit starts compact.
- showAll=false;
+ resetSearch();
  cat=value==='business'?1:0;
  catalog();
 }
 $$('[data-view]').forEach(b=>b.onclick=()=>{if(view!==b.dataset.view){view=b.dataset.view;catalog()}});
 $$('[data-cat]').forEach(b=>b.onclick=()=>{if(cat!==Number(b.dataset.cat)){cat=Number(b.dataset.cat);catalog()}});
-$$('a[href="#du-an"]').forEach(link=>link.addEventListener('click',()=>{if(cat!==0){cat=0;catalog()}}));
+$$('a[href="#du-an"]').forEach(link=>link.addEventListener('click',()=>{if(cat!==0||searching()){resetSearch();catalog()}}));
 catalog();
 function goToSection(id){
  const el=document.getElementById(id);
