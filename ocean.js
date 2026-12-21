@@ -92,76 +92,96 @@ document.addEventListener('DOMContentLoaded',()=>{
    s.fillRect(x,y,(.004+rand()*.053)*L,.45+a*2);
   }
  }
- // Ring sections of a humpback from rostrum through tail stock.
- const profile=[[0,.004],[.012,.029],[.04,.052],[.09,.073],[.17,.094],[.27,.11],[.38,.116],[.48,.104],[.6,.082],[.72,.058],[.84,.033],[.94,.018],[1,.014]];
- function radius(u){
-  const i=profile.findIndex(p=>p[0]>=u);
-  if(i<=0)return profile[0][1];
-  const [a,x]=profile[i-1],[b,y]=profile[i];
-  return mix(x,y,(u-a)/(b-a));
- }
- const ring=[0,.012,.028,.052,.085,.127,.175,.23,.29,.35,.42,.49,.56,.63,.7,.77,.83,.88,.93,.965,1];
- const marks=Array.from({length:150},()=>[rand()*.82+.02,rand()*1.28-1.47,.0005+rand()**3*.0022]);
+ // Humpback in profile. Coordinates are in thousandths of body length.
+ // The tail stock bends into the flukes while the paired flippers bank separately.
+ const freckles=Array.from({length:580},()=>[rand(),rand(),rand()]);
  function whale(x,y,pitch,roll,bend,beat){
-  const bank=sin(roll),level=cos(roll);
-  const spine=u=>.45*(u-.31)**2-.065+bend*pow(u,3);
-  function point(u,v,z){
-   return [(u-.42)*L,(spine(u)+v*level+z*bank)*L,(z*level-v*bank)*L];
+  const stroke=(path,color,width)=>{
+   c.lineWidth=width;c.strokeStyle=color;c.stroke(path);
+  };
+  const fill=(path,color)=>{c.fillStyle=color;c.fill(path)};
+  const grad=(x0,y0,x1,y1,...colors)=>stops(c.createLinearGradient(x0,y0,x1,y1),colors);
+  function speckle(x0,y0,width,height,scale,ink){
+   c.fillStyle=ink;c.beginPath();
+   for(const [u,v,r] of freckles){
+    const x1=x0+u*width,y1=y0+v*height,size=.25+scale*r**4;
+    c.moveTo(x1+size,y1);c.arc(x1,y1,size,0,TAU);
+   }
+   c.fill();
   }
-  function surface(u,a){
-   const r=radius(u);return point(u,r*sin(a),r*cos(a)*.9);
+  c.save();c.translate(x,y);c.rotate(pitch);c.scale(L/1000,L/1000);
+  c.translate(-420,-25);c.lineJoin=c.lineCap='round';
+  const tail=420*(bend+.18)+13*beat;
+  // Far flipper seen beyond the pleats.
+  c.save();c.translate(309,88);c.rotate(.19-.19*beat);
+  const far=new Path2D('M-42 -22 Q-60 22 -44 72 C-32 109 8 183 76 209 Q90 211 85 195 C73 144 58 124 57 77 Q56 23 38 -12Z');
+  fill(far,grad(-18,20,80,203,[0,'#09213d'],[.56,'#285e7d'],[1,'#9bd9dc']));
+  stroke(far,'#87d6ea',2);c.restore();
+  // Swept, notched flukes in a banked horizontal plane.
+  c.save();c.translate(866,tail);c.rotate(-.16+.18*beat);
+  c.transform(1,0,-.23+roll*.7,.83+.14*beat,0,0);
+  const flukes=new Path2D('M-42 0 C-1 -30 16 -106 99 -139 Q133 -151 165 -174 Q171 -172 165 -159 C140 -112 135 -67 98 -19 L80 1 Q109 61 87 128 Q80 163 86 203 Q86 217 75 208 C12 168 -15 103 -15 62 Q-16 32 -42 0Z');
+  fill(flukes,grad(12,-161,75,199,[0,'#83d2da'],[.19,'#327a99'],[.45,'#122d4b'],[.66,'#1d4868'],[.98,'#7abcca']));
+  stroke(flukes,grad(0,-130,0,177,[0,'#a6eaf1'],[.34,'#a6eaf100'],[.53,'#a6eaf100'],[1,'#a6eaf1']),2.5);
+  c.clip(flukes);
+  fill(new Path2D('M-24 1 Q69 -32 164 -172 Q98 -30 66 -2 Q66 101 83 214 Q23 88 24 24Z'),'#071d3999');
+  stroke(new Path2D('M-30 10 Q20 -90 102 -138 M-21 16 Q-4 147 81 210'),grad(0,-130,0,177,[0,'#eafff6'],[.36,'#eafff600'],[.52,'#eafff600'],[1,'#eafff6']),8);
+  speckle(-20,-175,190,390,3,'#c4f7ff44');
+  c.restore();
+  // High arched back, low falcate dorsal fin and broad blunt rostrum.
+  const back='M-10 -24 C-7 -62 45 -94 113 -111 Q131 -115 155 -122 C231 -160 368 -178 493 -144 Q536 -134 572 -115 C594 -103 618 -126 633 -117 Q615 -90 654 -72 C711 -38 798 '+(tail-19)+' 873 '+(tail-22);
+  const body=new Path2D(back+' Q956 '+tail+' 881 '+(tail+22)+' C723 '+(tail+19)+' 654 74 509 117 C384 154 238 168 118 128 C28 99 -27 24 -10 -24Z');
+  fill(body,grad(356,-175,330,149,[0,'#abf2ed'],[.075,'#529db3'],[.21,'#32698a'],[.46,'#143651'],[.67,'#0b213b'],[1,'#335a76']));
+  stroke(body,grad(758,0,871,0,[0,'#79bdcf'],[1,'#79bdcf00']),2.6);
+  c.save();c.clip(body);
+  glow(c,165,-124,215,'142,235,241',.31);
+  glow(c,721,-27,102,'21,130,172',.36);
+  for(const [u,v,a] of freckles){
+   disk(c,u*910-10,v*250-154,2+19*a,'rgba(4,32,66,'+(.055*a)+')');
   }
-  c.save();c.translate(x,y);c.rotate(pitch);c.lineJoin='round';
-  function facet(a,b,e,col){
-   c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(e[0],e[1]);c.closePath();
-   c.fillStyle=c.strokeStyle=col;c.lineWidth=.68;c.fill();c.stroke();
+  speckle(-10,-154,892,220,2.5,'#c4f5ff55');
+  speckle(0,-107,253,108,1.6,'#cdf9ef77');
+  const lip='M-15 -30 C37 -39 90 -8 161 2 Q211 12 263 2';
+  const bib=new Path2D(lip+' C350 25 405 66 542 59 Q626 53 764 26 Q610 56 510 148 L438 190 H-33Z');
+  fill(bib,grad(160,-10,163,157,[0,'#57849a'],[.13,'#aecbd0'],[.52,'#e3eee6'],[.86,'#8bbcc8'],[1,'#376c84']));
+  c.save();c.clip(bib);
+  // Ventral grooves fan around the lower jaw, converging behind the shoulder.
+  for(let i=0;i<17;i++){
+   const a=i/16;
+   const groove=new Path2D('M'+(-12+a*9)+' '+(-26+a*62)+' C'+(73-a*33)+' '+(-27+a*163)+' '+(182-a*14)+' '+(63+a*114)+' '+(565+a*58)+' '+(68+a*54));
+   stroke(groove,grad(385,0,565,0,[0,'#244966a8'],[1,'#24496600']),2.9);
+   c.translate(0,2);stroke(groove,grad(385,0,565,0,[0,'#f3fff6aa'],[1,'#f3fff600']),1.6);c.translate(0,-2);
   }
-  // Paired flukes and long pectoral fins articulate independently of the spine.
-  function fin(side,tail){
-   const near=side===1;
-   const path=tail?
-    [[.91,0,0],[.95,-.013,.07],[1.014,-.04,.133],[1.082,-.07,.187],[1.075,-.04,.116],[1.052,-.01,.056],[1.016,0,0]]:
-    [[.296,.014,.078],[.326,.078,.122],[.417,.142,.162],[.531,.179,.222],[.642,.182,.244],[.601,.155,.213],[.48,.104,.162],[.407,.048,.117],[.37,.018,.083]];
-   const mesh=path.map(([u,v,z])=>tail?point(u,v+z*(beat*.19+side*.86),side*z):point(u,v+z*(beat*.23+(near?0:-.34)),side*z));
-   const pivot=tail?point(1.012,-.02+.07*(beat*.19+side*.86),.07*side):point(.421,.093+beat*.04,.144*side);
-   for(let i=0;i<mesh.length;i++)facet(pivot,mesh[i],mesh[(i+1)%mesh.length],(near?['#173b60','#235885','#337c9e','#5ac7cf','#174067','#0e2648','#122e52','#215776','#193252']:['#0d2543','#16375c','#20526f','#42859d'])[i%(near?9:4)]);
-   line(c,mesh.slice(0,5),near?'#acefe9':'#509bb4',.0027*L);
-  }
-  fin(-1,false);fin(-1,true);fin(1,true);
-  facet(point(.535,-.077,0),point(.656,-.115,0),point(.64,-.055,0),'#163657');
-  const angles=[-1.57,-1.31,-1.04,-.8,-.56,-.32,-.08,.13,.32,.52,.76,1,1.26,1.57];
-  const grid=ring.map(u=>angles.map(a=>surface(u,a-roll)));
-  // Shade the visible hemisphere by its normal, with a pale pleated throat.
-  for(let i=0;i<ring.length-1;i++){
-   const u=ring[i];
-   for(let j=0;j<angles.length-1;j++){
-    const a=angles[j]-roll,shine=exp(-((a+1.28)**2)*3.4),light=exp(-((u-.37)**2)*12);
-    const pale=a>.035+u*.48&&u<.71;
-    const paint=q=>{
-     const f=sin(i*31+j*19+q*3.2)*3;
-     if(pale)return 'hsl(188 41% '+(30+light*19+sin(a)*28+f)+'%)';
-     return 'hsl('+(215-shine*28)+' '+(56+shine*8)+'% '+(13+shine*39+light*6+f)+'%)';
-    };
-    const a0=grid[i][j],a1=grid[i][j+1],b0=grid[i+1][j],b1=grid[i+1][j+1];
-    facet(a0,b0,b1,paint(0));facet(a0,b1,a1,paint(1));
+  speckle(-10,0,640,150,1.2,'#143a5738');
+  c.restore();
+  stroke(new Path2D(lip),'#041327',7);
+  stroke(new Path2D('M-9 -35 Q31 -46 111 -13 T246 -4'),'#73adbc',2);
+  stroke(new Path2D('M13 -13 Q88 12 159 20'),'#ecfff3a1',4);
+  stroke(new Path2D(back),grad(780,0,870,0,[0,'#b0fff2'],[1,'#b0fff200']),7);
+  stroke(new Path2D('M12 -54 Q68 -108 164 -118 Q320 -182 464 -143'),'#c7fffd77',5);
+  c.restore();
+  // Paired rows of rostral tubercles and a recessed eye near the mouth corner.
+  for(let i=0;i<14;i++){
+   const a=i/14,X=5+143*a,Y=-45-61*sqrt(a)+4*sin(i*11);
+   for(let j=0;j<2;j++){
+    const r=3.7+1.7*sin(11*i+j),yy=Y+j*(6+28*sqrt(a));
+    disk(c,X,yy,r+1,'#0d395b');disk(c,X,yy-2,r,'#5196a9');disk(c,X-1,yy-3,r*.46,'#b8f8f3');
    }
   }
-  line(c,grid.map(row=>row[0]),'#bafff6',.003*L);
-  for(let n=0;n<10;n++){
-   const path=[];
-   for(let k=0;k<=33;k++){
-    const u=.006+k*.018;
-    path.push(surface(u,.29+n*.115+u*.48+.14*sin(u*5)));
-   }
-   line(c,path,'#173d5a9c',.0017*L);
-  }
-  line(c,ring.filter(u=>u<=.29).map(u=>surface(u,.07+.21*sin(11*u))),'#031328',.0045*L);
-  for(const [u,a,r] of marks){
-   const [x1,y1]=surface(u,a);disk(c,x1,y1,r*L,'#affff1a6');
-  }
-  const [ex,ey]=surface(.25,-.026);
-  disk(c,ex,ey,L*.009,'#031020');disk(c,ex-.001*L,ey-.002*L,L*.0035,'#dffffa');
-  fin(1,false);
+  const eye=276;
+  stroke(new Path2D('M244 2 Q264 -18 294 -9'),'#5194ac',3);
+  stroke(new Path2D('M254 9 Q268 20 290 8'),'#406b88',3);
+  disk(c,eye,1,11,'#07162a');disk(c,eye,1,7.8,'#a77949');disk(c,eye,0,6.9,'#031121');disk(c,eye-2,-3,2.8,'#f7ffff');
+  // Tapered near flipper with a scalloped leading edge and mottled white underside.
+  c.save();c.translate(342,34);c.rotate(.14*beat+roll-.19);
+  const fin=new Path2D('M5 -15 C-34 1 -38 39 -25 67 Q-27 80 -11 94 Q-13 103 3 113 Q2 124 23 136 Q22 143 44 153 Q49 167 73 172 Q84 188 110 192 Q126 210 158 211 Q231 241 289 223 Q305 217 287 210 C233 185 168 144 135 99 Q108 64 86 18 C68 -15 35 -31 5 -15Z');
+  c.save();c.translate(4,7);fill(fin,'#031b3326');c.restore();
+  fill(fin,grad(47,144,145,32,[0,'#e3fff4'],[.13,'#a6d5de'],[.29,'#5797b0'],[.54,'#275775'],[.86,'#0e304e'],[1,'#193e59']));
+  c.save();c.clip(fin);
+  speckle(-34,35,332,190,3.4,'#ebfffa88');
+  fill(new Path2D('M-23 39 Q70 213 288 219 Q133 217 70 177 L-57 95Z'),'#e2fff6a1');
+  stroke(new Path2D('M25 22 Q96 174 271 217'),'#98dbe450',4);
+  c.restore();c.restore();
   c.restore();
  }
  const spray=Array.from({length:330},()=>[rand(),rand(),rand(),rand()]);
@@ -200,7 +220,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  function render(){
   c.drawImage(sky,0,0,w,h);
   const phase=t*.93;
-  let altitude=.378+.018*sin(phase),pitch=.49+.044*cos(phase),drift=0,beat=sin(phase*1.33),splash=.68;
+  let altitude=.39+.018*sin(phase),pitch=.36+.044*cos(phase),drift=0,beat=sin(phase*1.33),splash=.68;
   if(jump>=0){
    // Dive first, then follow a ballistic crest. The turn happens below water.
    const u=clamp(jump/4.8);
@@ -229,7 +249,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   // Water sheets separate into droplets trailing off the moving flukes.
   for(const [a,b,k,r] of spray){
    const age=(a+t*.58)%1, u=.22+b*.35;
-   const v=.45*(u+.11)**2-.065+(-.18+.059*sin(phase-.6))*(u+.42)**3;
+   const v=.08-.3*(u-.22)+.04*sin(phase-.6);
    const start=y+L*(u*sin(pitch)+v*cos(pitch));
    const X=x+L*(u*cos(pitch)-v*sin(pitch)+age*.082+(k-.5)*.036);
    const Y=mix(start,water,age*age);
