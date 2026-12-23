@@ -11,7 +11,7 @@ window.buildBodyMotion=function(T){
   const torso=sub(group),skull=sub(torso),faceAnchor=sub(skull),pelvis=sub(group);
   const mat=(color,roughness=.69)=>new T.MeshStandardMaterial({color,roughness,side:T.DoubleSide});
   const flat=color=>new T.MeshBasicMaterial({color});
-  const skin=mat(0xd89e76,.66),hair=mat(0x291e1b,.67),shirt=mat(0x127e93),trim=mat(0x09445d),mint=mat(0x7dd2ce),trousers=mat(0x273d55),seam=mat(0x152638),leather=mat(0x162235,.43),sole=mat(0x7e97a5);
+  const skin=mat(0xd29a75,.64),hair=mat(0x261c1b,.65),shirt=mat(0x1e8599,.82),trim=mat(0x11445a),mint=mat(0x85d4cd),trousers=mat(0x374b65,.84),seam=mat(0x152638),leather=mat(0x372820,.43),sole=mat(0x1d2027);
   const mesh=(parent,g,m)=>{const obj=new T.Mesh(g,m);parent.add(obj);return obj;};
   const oval=new T.RoundedBoxGeometry(2,2,2,3,1);
   function egg(parent,xyz,r,m){
@@ -31,10 +31,31 @@ window.buildBodyMotion=function(T){
   // Elliptic cross sections run down the bone, allowing a crease at each cuff.
   function cut(parent,profile,material,facets=20){
     const render=new T.CatmullRomCurve3(profile.map(([y,w,d])=>v(w,y,d||w)));
-    return surface(parent,facets,profile.length*3,material,(a,t)=>{
+    const cloth=(material===shirt||material===trousers);
+    const used=cloth?material.clone():material,shade=[];
+    const object=surface(parent,facets,profile.length*(cloth?5:3),used,(a,t)=>{
       const p=render.getPoint(t);
-      return v(p.x*sin(a),p.y,p.z*cos(a));
+      let fold=0;
+      if(cloth){
+        // Folds gather against the belt, at the cuff, and at the back of the knee.
+        const waist=parent===torso,front=cos(a),u=p.y;
+        const place=waist?exp(-(((u-.15)/.165)**2)):exp(-(((u+.85)/.26)**2));
+        const ripple=waist?sin(62*u+2.12*sin(a*2)+1.4*cos(a*4)):
+          sin(46*u+2.4*cos(a*2))+.38*sin(63*u-1.6*sin(3*a));
+        fold=.0027*sin(9*a+2*u)+place*ripple*(waist?.005:.0034);
+        const shadeAtWaist=waist?.16*exp(-((u/.18)**2)):0;
+        const occlusion=waist?.38*exp(-(((u-.69)/.22)**2+((abs(sin(a))-1)/.18)**2)):0;
+        const value=.965+fold*10-occlusion-shadeAtWaist;
+        shade.push(value,value,value);
+      }
+      return v((p.x+fold)*sin(a),p.y,(p.z+fold)*cos(a));
     });
+    if(cloth){
+      const geo=object.geometry;
+      geo.setAttribute('color',new geo.attributes.position.constructor(new Float32Array(shade),3));
+      used.vertexColors=true;
+    }
+    return object;
   }
   function read(data){
     const raw=atob(data),out=new Int16Array(raw.length/2);
@@ -51,40 +72,56 @@ window.buildBodyMotion=function(T){
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
     const lips=exp(-((x/.134)**4+((y-.60)/.038)**2))*min(1,max(0,(z-.372)*16));
-    const beard=.16*max(0,min(1,(.715-y)*13))*max(0,min(1,(z-.015)*7));
-    colors.push(1-beard,1-.50*lips-beard,1-.45*lips-beard);
+    const beard=.28*max(0,min(1,(.715-y)*13))*max(0,min(1,(z-.015)*7));
+    const side=abs(x);
+    const socket=.28*exp(-(((side-.147)/.11)**2+((y-.923)/.064)**2))*max(0,min(1,(z-.20)*8));
+    const flush=.095*exp(-(((side-.20)/.09)**2+((y-.76)/.102)**2));
+    const shade=1-socket-beard-.14*exp(-(((y-.458)/.072)**2));
+    colors.push(shade,shade-.48*lips-flush,shade-.40*lips-flush);
   }
   face.setAttribute('color',new Position(new Float32Array(colors),3));
   mesh(faceAnchor,face,faceMat);
-  const eye=mat(0xf0e4d1,.38),pupil=mat(0x201816,.28);
+  const eye=mat(0xdbcbb8,.38),pupil=mat(0x201816,.28);
   for(const s of [-1,1]){
     egg(faceAnchor,v(s*.147,.907,.320),v(.069,.064,.08),eye);
     egg(faceAnchor,v(s*.147,.907,.397),v(.028,.029,.009),pupil);
+    egg(faceAnchor,v(s*.147-.009,.918,.406),v(.005,.006,.003),flat(0xe6ecf2));
     tube(faceAnchor,[[.052,.97,.46],[.117,.984,.451],[.164,.987,.433],[.217,.977,.398],[.244,.961,.365]].map(([x,y,z])=>v(x*s,y,z)),.012,hair);
   }
   faceAnchor.scale.setScalar(.352);faceAnchor.position.set(0,-.104,-.005);
   // Close-cropped hair and parted crown.
-  surface(faceAnchor,42,18,hair,(a,t)=>{
-    const brim=1.83-.69*cos(a)+.09*cos(3*a)-.14*exp(-((sin(a)-.32)**2)*11);
-    const b=brim*t,wave=.008*sin(23*a+b*4);
-    return v((.405+wave)*sin(a)*sin(b)-.03*cos(b),1.043+.467*cos(b)+wave,.54*cos(a)*sin(b)-.04);
-  });
-  for(let i=0;i<7;i++){
-    const o=egg(faceAnchor,v((i-3)*.077,1.30+.054*sin(i*.78),.23),v(.115,.141,.241),hair);
-    o.rotation.x=-.12;o.rotation.z=.46;
+  function hairstyle(a,t){
+    const front=cos(a),side=sin(a);
+    const brim=1.82-.65*front+.055*cos(3*a)-.13*exp(-((side-.36)**2)*11);
+    const b=brim*t,wave=.004*sin(42*a+b*4)+.008*sin(13*a+3*b);
+    const swept=exp(-(((front*sin(b)-.62)/.41)**2+((side*sin(b)+.31)/.67)**2));
+    const groove=.06*exp(-(((side*sin(b)-.38)/.055)**2))*max(0,front);
+    return v((.414+wave)*side*sin(b)-.021*cos(b),
+     1.038+(.486+wave)*cos(b)+.084*swept-groove,
+     (.539+.084*swept-groove)*front*sin(b)-.031);
+  }
+  surface(faceAnchor,80,22,hair,hairstyle);
+  const strand=mat(0x41302a,.65);
+  for(let i=0;i<12;i++){
+    const a=-1.12+i*.12;
+    const points=Array.from({length:6},(_,j)=>hairstyle(a-.084*j,1-j*.11));
+    tube(faceAnchor,points,.009+i%3*.002,i%3?hair:strand);
   }
   const mark=egg(faceAnchor,v(.326,1.045,.266),v(.053,.053,.053),flat(0xffb338));
   const halo=mesh(faceAnchor,new T.TorusGeometry(.115,.011,7,32),flat(0xffd26c));
   halo.position.copy(mark.position);halo.rotation.y=.61;
   skull.position.set(0,.918,.008);
   const neckForm=egg(torso,v(0,.911,0),v(.116,.153,.118),skin);
-  cut(torso,[[.908,.119,.126],[.861,.269,.155],[.779,.369,.192],[.663,.386,.216],[.471,.357,.213],[.294,.322,.201],[.149,.312,.191],[.127,.322,.198],[.078,.322,.197],[.064,.318,.197],[-.012,.34,.226],[-.066,.332,.222],[-.083,.322,.214]],shirt,36);
+  cut(torso,[[.908,.119,.126],[.879,.189,.156],[.828,.31,.183],[.77,.376,.201],[.672,.367,.219],[.514,.343,.229],[.38,.305,.212],[.244,.296,.204],[.171,.297,.209],[.12,.311,.218],[.078,.305,.215],[.052,.315,.212],[.011,.31,.204],[-.009,.306,.198]],shirt,36);
   cut(torso,[[.923,.125,.13],[.91,.153,.148],[.874,.179,.168],[.859,.165,.139]],trim);
   cut(torso,[[.907,.155,.15],[.896,.165,.158]],mint);
   const placket=mesh(torso,new T.RoundedBoxGeometry(.042,.172,.019,2,.007),trim);
-  placket.position.set(0,.788,.194);placket.rotation.x=-.34;
-  for(const y of [.791,.737])egg(torso,v(0,y,.205-(y-.78)*.33),v(.009,.009,.005),mint);
-  cut(pelvis,[[.143,.271,.163],[.066,.311,.192],[-.043,.312,.192],[-.136,.243,.135],[-.173,.107,.062]],trousers);
+  placket.position.set(0,.769,.204);placket.rotation.x=-.31;
+  for(const y of [.791,.737])egg(torso,v(0,y,.216-(y-.78)*.31),v(.009,.009,.005),mint);
+  cut(pelvis,[[.143,.271,.163],[.066,.315,.21],[-.043,.316,.211],[-.136,.245,.17],[-.173,.107,.103]],trousers);
+  cut(pelvis,[[.034,.314,.207],[.025,.318,.212],[-.031,.318,.212],[-.034,.316,.205]],leather);
+  const buckle=mesh(pelvis,new T.RoundedBoxGeometry(.10,.056,.026,2,.008),mat(0x8995a0,.4));
+  buckle.position.set(0,-.005,.21);
   const axis=v(0,-1,0),floor=-1.30;
   function bone(part,a,b){
     const delta=b.clone().sub(a);
@@ -94,33 +131,59 @@ window.buildBodyMotion=function(T){
   const limbs=[];
   for(const s of [-1,1]){
     const arm=sub(group),forearm=sub(group),hand=sub(group),leg=sub(group),shin=sub(group),foot=sub(group);
-    cut(arm,[[.164,.003],[.099,.091],[0,.119],[-.34,.119],[-.605,.107],[-.66,.11]],shirt);
+    cut(arm,[[.176,.012],[.126,.076],[.055,.103],[-.119,.117],[-.34,.115],[-.549,.104],[-.605,.107],[-.66,.11]],shirt);
     cut(arm,[[-.609,.11],[-.667,.111],[-.681,.098]],trim);
     cut(arm,[[-.615,.111],[-.625,.111]],mint);
     cut(arm,[[-.62,.083],[-.75,.088],[-1,.073],[-1.072,.038]],skin);
-    cut(forearm,[[.11,.047],[0,.075],[-.22,.082],[-.58,.067],[-.98,.045],[-1.06,.039]],skin);
-    egg(hand,v(0,-.078,0),v(.047,.100,.058),skin);
-    for(let j=-1;j<=2;j++){
-      const finger=egg(hand,v(0,-.175+.008*abs(j),j*.024-.012),v(.019,.064-.006*abs(j),.015),skin);
-      finger.rotation.z=-.08*s;
+    cut(forearm,[[.11,.047],[.031,.073],[0,.076],[-.22,.082],[-.58,.067],[-.98,.045],[-1.06,.039]],skin);
+    egg(hand,v(0,-.071,0),v(.045,.099,.065),skin);
+    for(let j=0;j<4;j++){
+      const offset=(j-1.5)*.031,length=[.069,.091,.098,.084][j];
+      const top=v(0,-.125,offset);
+      const joint=v(-.008*s,-.125-length*.59,offset*1.08);
+      const tip=v(-.025*s,-.125-length,offset*1.14);
+      tube(hand,[top,joint,tip],.0135,skin);
+      egg(hand,tip,v(.013,.014,.013),skin);
     }
-    egg(hand,v(-s*.028,-.076,.048),v(.025,.062,.029),skin).rotation.x=-.42;
+    const thumb=v(-s*.038,-.118,.064);
+    tube(hand,[v(-s*.013,-.04,.038),v(-s*.027,-.083,.074),thumb],.022,skin);
+    egg(hand,thumb,v(.02,.022,.019),skin);
     cut(leg,[[.109,.089],[0,.145,.151],[-.22,.153,.169],[-.55,.138,.152],[-.82,.11,.13],[-.981,.111,.121],[-1.077,.095,.096],[-1.117,.038]],trousers);
     cut(shin,[[.112,.084],[.016,.107,.11],[-.148,.115,.126],[-.36,.111,.128],[-.69,.094,.101],[-.82,.082],[-.873,.092],[-.967,.088]],trousers);
     cut(shin,[[-.937,.088],[-.968,.09],[-.99,.085]],seam);
-    egg(foot,v(0,-.028,.067),v(.104,.094,.206),leather);
-    const base=mesh(foot,new T.RoundedBoxGeometry(.216,.052,.403,3,.023),sole);
-    base.position.set(0,-.103,.068);
-    for(let j=0;j<3;j++)tube(foot,[v(-.059,.035-.007*j,.078+.022*j),v(0,.064-.007*j,.078+.022*j),v(.059,.035-.007*j,.078+.022*j)],.007,sole);
+    // A last with a rounded toe, raised instep, stitching and layered outsole.
+    const upper=egg(foot,v(0,-.044,.055),v(.099,.072,.211),leather);
+    upper.rotation.x=.082;
+    egg(foot,v(0,-.021,-.014),v(.095,.094,.115),leather);
+    const stitching=mat(0x96705a,.73);
+    for(const [h,w,m] of [[-.109,.102,sole],[-.087,.104,stitching]]){
+      surface(foot,30,6,m,(a,t)=>{
+        const z=cos(a),x=sin(a),round=1-.05*cos(PI*(t-.5)*2+PI);
+        return v(x*w*round*(1+.14*z),h+(t-.5)*(h<-.10?.041:.011),z*(.21-.018*x*x)+.061);
+      });
+      egg(foot,v(0,h,.061),v(w,h<-.10?.02:.006,.203),m);
+    }
+    for(let j=0;j<3;j++)tube(foot,[v(-.055,.036-.012*j,.042+.024*j),v(0,.066-.013*j,.042+.024*j),v(.055,.036-.012*j,.042+.024*j)],.005,stitching);
     limbs.push({s,arm,forearm,hand,leg,shin,foot});
   }
-  const image=document.createElement('canvas');image.width=image.height=64;
-  const ctx=image.getContext('2d'),gradient=ctx.createRadialGradient(32,32,0,32,32,32);
-  gradient.addColorStop(0,'#01080fbf');gradient.addColorStop(.39,'#01080f84');gradient.addColorStop(1,'#01080f00');
-  ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);
-  const shade=new T.MeshBasicMaterial({map:new T.CanvasTexture(image),transparent:true,depthWrite:false});
-  const shadow=mesh(group,new T.PlaneGeometry(1,1),shade);
-  shadow.rotation.x=-PI/2;
+  // Soft floor irradiance and local occlusion shadows. Each contact stays
+  // on the ground plane even as an ankle lifts, or the knees buckle.
+  function disk(stops,depth){
+    const image=document.createElement('canvas');image.width=image.height=128;
+    const ctx=image.getContext('2d'),gradient=ctx.createRadialGradient(64,64,0,64,64,64);
+    for(const [fraction,col] of stops)gradient.addColorStop(fraction,col);
+    ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128);
+    const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(image),transparent:true,depthWrite:false});
+    const d=mesh(group,new T.PlaneGeometry(1,1),mat);
+    d.rotation.x=-PI/2;d.position.y=floor;d.renderOrder=depth;
+    return d;
+  }
+  const stage=disk([[0,'#2c5472bf'],[.46,'#18364998'],[.83,'#0c283821'],[1,'#09223200']],-3);
+  stage.scale.set(7.7,6.1,1);
+  const shadowMap=[[0,'#01060cdc'],[.39,'#0109169c'],[1,'#01080f00']];
+  const shadow=disk(shadowMap,-2);
+  const restShadow=disk(shadowMap,-2);
+  const contacts=[torso,skull,...limbs.flatMap(({foot,shin,hand})=>[foot,shin,hand])].map(part=>({part,d:disk(shadowMap,-1)}));
   const smooth=(a,b,t)=>{const f=max(0,min(1,(t-a)/(b-a)));return f*f*(3-2*f)};
   function pose(t,frames){
     let k=0;while(k<frames.length-2&&frames[k+1][0]<t)k++;
@@ -144,7 +207,7 @@ window.buildBodyMotion=function(T){
   function tick(t){
     t=min(1,max(0,t));
     const loss=smooth(.22,.46,t),fall=smooth(.519,.736,t);
-    const breath=.003*sin(17*t);
+    const breath=(.005+.007*loss)*sin(17*t);
     const [x,y,z,roll,tilt,pitch,neck]=pose(t,[
       [0,.37,.123,-.07,0,-.031,.034,-.02],
       [.19,.388,.127,-.065,.008,-.028,.034,.025],
@@ -163,13 +226,13 @@ window.buildBodyMotion=function(T){
       [1,-.036,-1.027,-.16,1.49,1.397,.11,.402]
     ]);
     const contact=smooth(.656,.683,t),settle=smooth(.693,.749,t);
-    torso.position.set(x,y+.065*contact+.009*settle,z);pelvis.position.copy(torso.position);
-    skull.position.x=-.209*settle;
+    torso.position.set(x+.011*sin(t*32)*loss*(1-fall),y+.065*contact+.009*settle,z);pelvis.position.copy(torso.position);
+    skull.position.x=-.249*settle;
     skull.position.y=.918-.065*settle;
-    neckForm.rotation.z=settle*.88;neckForm.position.x=-.107*settle;neckForm.position.y=.911-.038*settle;
+    neckForm.rotation.z=settle*.88;neckForm.position.x=-.131*settle;neckForm.position.y=.911-.038*settle;
     pelvis.rotation.set(0,-.105*(1-fall),roll,'ZYX');
     torso.rotation.set(pitch+breath,-.13*(1-fall),tilt,'ZYX');
-    skull.rotation.set(.052+loss*.10+.04*sin(t*12)*(1-fall),-.17-.18*fall,neck+.178*settle,'ZXY');
+    skull.rotation.set(.052+loss*.10+.04*sin(t*12)*(1-fall),-.17-.18*fall-.135*sin(t*17)*loss*(1-fall),neck+.178*settle,'ZXY');
     const anchored=p=>world(torso,world(skull,world(faceAnchor,p.multiplyScalar(faceAnchor.scale.x))));
     head.copy(anchored(v(0,.90,.025)));focus.copy(anchored(mark.position.clone()));
     halo.scale.setScalar(.82+.24*loss+.1*sin(t*26));halo.visible=t>.214;
@@ -181,12 +244,12 @@ window.buildBodyMotion=function(T){
         [.669,.695,-.237,.91],[.726,1.093,-.326,1.485],[.805,1.123,-.323,1.53],[1,1.123,-.323,1.53]
       ]:[[0,.686,.008,0],[.556,.686,.008,0],[.62,.692,-.013,.192],
         [.666,.755,-.113,.492],[.718,.86,-.114,1.1],[.78,.986,-.056,1.461],[1,.986,-.056,1.461]]);
-      const ankle=v(ax,floor+.131+(.065*sin(2*angle))+(left?-.008*fall:.237*fall),az);
-      const knee=solve(hip,ankle,v(.07*s,-.017+.12*s*fall,1));
+      const ankle=v(ax,floor+.130*cos(angle)+.104*sin(angle)+(left?.003:.206*fall),az);
+      const knee=solve(hip,ankle,v(.07*s,-.017+.10*s*fall,1));
       knee.y=max(floor+.117,knee.y);
       bone(leg,hip,knee);bone(shin,knee,ankle);
       foot.position.copy(ankle);foot.rotation.set(.045*fall,(s*.2-.12)*(1-fall),angle,'ZXY');
-      const shoulder=world(torso,v(s*(.334-.009*settle),.759,left ? .095*settle : 0));
+      const shoulder=world(torso,v(s*(.326-.017*settle),.744-.018*loss*(1-fall)*(left?0:1),left ? .095*settle : 0));
       const [ex,ey,ez,wx,wy,wz]=pose(t,left?[
         [0,-.118,-.97,-.08,.11,-.96,.26],[.22,-.131,-1,-.03,.105,-.95,.26],
         [.345,-.26,-.9,.08,-.22,-.625,.63],[.45,-.48,-.88,.03,-.54,-.678,.356],
@@ -207,9 +270,22 @@ window.buildBodyMotion=function(T){
       const fingers=wrist.clone().sub(elbow).normalize();
       fingers.y=max(fingers.y,(floor+.062-wrist.y)/.22);
       hand.position.copy(wrist);hand.quaternion.setFromUnitVectors(axis,fingers.normalize());
+      hand.rotateY(s*(.62-.43*fall+.22*sin(21*t)*loss*(1-fall)));
     }
     shadow.position.set(.389*(1-fall),floor-.003,-.008);
-    shadow.scale.set(1.63+2.05*fall,.94+.46*fall,1);
+    shadow.scale.set(1.68+2.14*fall,1.09+.64*fall,1);
+    restShadow.position.set(-.13,floor,.05);
+    restShadow.scale.set(3.09*fall,1.29*fall,1);
+    for(const {part,d} of contacts){
+      const q=part===skull?head:part.position;
+      const radius=part===skull?.13:part===torso?.35:.105;
+      const reach=1-smooth(radius,radius+.65,q.y-floor);
+      d.visible=reach>.34;
+      const hand=limbs.some(l=>l.hand===part),shoe=limbs.some(l=>l.foot===part);
+      const spot=hand||shoe?world(part,hand?v(0,-.111,0):v(0,-.089,.068)):q;
+      d.position.set(spot.x,floor+.001,spot.z);
+      d.scale.set((radius*3+.15)*reach,(radius*2+.57)*reach,1);
+    }
   }
   tick(0);return {group,tick,head,focus};
 };

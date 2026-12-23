@@ -38,14 +38,14 @@ window.buildStrokeModel = function(T){
   // Reflectance increases toward the silhouette. A thin front shell reveals
   // the brighter vessels inside but still reads as a human head in profile.
   const shell=new T.MeshStandardMaterial({
-    color:0x4099c1,roughness:.47,transparent:true,depthWrite:false
+    color:0x439dc5,roughness:.47,transparent:true,depthWrite:false
   });
   shell.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
       float rim=pow(1.0-max(dot(normal,normalize(vViewPosition)),0.0),2.2);
       float face=smoothstep(0.24,0.91,vViewPosition.x+smoothstep(0.24,0.48,vViewPosition.y)*0.30);
       outgoingLight=outgoingLight*0.54+vec3(0.16,0.77,1.0)*rim;
-      diffuseColor.a=min(1.0,0.14+0.86*rim+0.90*face);
+      diffuseColor.a=min(1.0,0.096+0.9*rim+0.90*face);
       #include <opaque_fragment>`);
   };
   add(face,shell).renderOrder=2;
@@ -59,17 +59,20 @@ window.buildStrokeModel = function(T){
     sphere(eye.clone().add(v(-.16,0,0)),.012,.067,.065,new T.MeshBasicMaterial({color:0x08233e}));
   }
   // A simplified folded cortex, with a shallow medial fissure.
-  const cortex=new T.PlaneGeometry(1,1,116,78);
+  const cortex=new T.PlaneGeometry(1,1,154,94);
   const pts=cortex.attributes.position,colors=[];
   for(let i=0;i<pts.count;i++){
     const u=2*PI*(pts.getX(i)+.5),a=PI*pts.getY(i);
     const x=cos(u)*cos(a),y=sin(a),z=sin(u)*cos(a);
-    const wave=sin(12*x+1.8*sin(6*y+z*2)+1.1*sin(10*z-4*y))+
-      .55*cos(16*y+2*sin(7*x-5*z))+.34*cos(12*z-4*x+sin(10*y));
+    const wave=sin(13*x+1.9*sin(6*y+z*2)+1.3*sin(10*z-4*y))+
+      .57*cos(17*y+2*sin(7*x-5*z))+.32*cos(12*z-4*x+sin(10*y));
+    const lateral=y-.126*sin(x*5)-.365*x+.274;
+    const fissure=exp(-145*lateral*lateral)*exp(-3*x*x);
+    const folds=sin(21*y-3*sin(x*5+z*4)+1.4*cos(13*x+y*8));
     const sulcus=exp(-16*wave*wave);
-    const r=1-.047*sulcus+.013*sin(7*z+5*x)-.045*exp(-220*z*z);
+    const r=1-.048*sulcus+.011*sin(7*z+5*x)-.045*exp(-220*z*z)-.038*fissure+.009*folds;
     pts.setXYZ(i,.137+1.055*r*x,.652+.685*r*y-.09*x,.735*r*z);
-    const c=new T.Color(0x366a92).multiplyScalar((1-.61*sulcus)*(.8+.15*y));
+    const c=new T.Color(0x5485aa).multiplyScalar((1-.64*sulcus-.21*fissure)*(.73+.19*y+.10*folds));
     colors.push(c.r,c.g,c.b);
   }
   cortex.setAttribute('color',new pts.constructor(new Float32Array(colors),3));
@@ -104,31 +107,48 @@ window.buildStrokeModel = function(T){
   vessel([[-.16,.5,.722],[-.256,.68,.696],[-.206,.829,.692],[-.237,1.018,.567],[-.114,1.135,.43],[-.11,1.256,.27]],.033,.007);
   vessel([[-.206,.829,.692],[-.108,.88,.688],[.012,.999,.624],[.14,1.035,.614],[.187,1.221,.405]],.017,.006);
   vessel([[-.28,.13,.41],[-.105,.162,.53],[.058,.143,.554],[.184,.218,.656],[.30,.24,.645]],.026,.008);
+  // Smaller cortical branches retain their colour upstream of the occlusion.
+  vessel([[-.256,.68,.696],[-.354,.736,.675],[-.419,.818,.603],[-.527,.835,.55]],.017,.004);
+  vessel([[-.237,1.018,.567],[-.34,1.034,.517],[-.399,1.086,.426]],.014,.005);
+  vessel([[-.108,.88,.688],[-.034,.818,.718],[.105,.846,.712],[.165,.934,.684]],.014,.005);
+  vessel([[-.763,.503,.406],[-.781,.633,.414],[-.785,.693,.397]],.014,.004);
   const distalStart=xyz.length/3;
   const downstream=vessel([[.158,.51,.748],[.326,.555,.74],[.54,.583,.68],[.713,.478,.602],[.896,.475,.47],[1.02,.37,.331]],.039,.007,distal);
   vessel([[.326,.555,.74],[.405,.72,.732],[.548,.85,.657],[.59,.957,.562],[.721,1.016,.386]],.028,.006,distal);
   vessel([[.405,.72,.732],[.28,.848,.68],[.34,.976,.607],[.291,1.102,.484]],.018,.006,distal);
   vessel([[.54,.583,.68],[.642,.673,.649],[.771,.70,.589],[.926,.791,.43]],.021,.006,distal);
   vessel([[.713,.478,.602],[.704,.346,.56],[.797,.219,.447],[.924,.192,.328]],.015,.005,distal);
+  vessel([[.59,.957,.562],[.472,1.057,.56],[.45,1.126,.473]],.014,.004,distal);
+  vessel([[.642,.673,.649],[.68,.769,.631],[.767,.819,.54]],.013,.004,distal);
+  vessel([[.896,.475,.47],[.932,.589,.449],[1.003,.635,.337]],.013,.005,distal);
   const tree=new T.PlaneGeometry(),Attr=tree.attributes.position.constructor;
   tree.deleteAttribute('uv');tree.deleteAttribute('normal');
   tree.setAttribute('position',new Attr(new Float32Array(xyz),3));
   tree.setAttribute('color',new Attr(new Float32Array(rgb),3));tree.setIndex(ii);
   tree.computeVertexNormals();
-  add(tree,new T.MeshStandardMaterial({vertexColors:true,roughness:.32,side:T.DoubleSide,emissive:0x690000}));
+  add(tree,new T.MeshStandardMaterial({vertexColors:true,roughness:.32,side:T.DoubleSide,emissive:0x360101}));
   const obstruction=carotid.getPointAt(1);
   const focus=obstruction.clone(),inflow=carotid.getPointAt(.63);
   const territory=v(.616,.686,.617);
-  const amber=new T.MeshBasicMaterial({color:0xffac20});
-  const clot=sphere(focus,.099,.054,.059,amber);
-  clot.rotation.z=.43;
+  const amber=new T.MeshStandardMaterial({color:0xd14619,emissive:0x8b2007,roughness:.42});
+  const clot=new T.Group();group.add(clot);
+  clot.position.copy(focus);clot.rotation.z=.31;
+  const lump=new T.RoundedBoxGeometry(2,2,2,3,1);
+  for(let i=0;i<11;i++){
+    const ball=new T.Mesh(lump,amber);
+    const x=(i-5)*.011;
+    const size=.048*(1-abs(i-5)*.051);
+    ball.scale.set(size*1.08,size,size*.98);
+    ball.position.set(x,.014*sin(i*2.4),.015*cos(i*3.5)+.015);
+    clot.add(ball);
+  }
   const ring=add(new T.TorusGeometry(.218,.006,7,64),new T.MeshBasicMaterial({color:0xffda83}));
   ring.material.transparent=true;
   ring.material.depthWrite=false;
   ring.renderOrder=4;
   const light=document.createElement('canvas');light.width=light.height=96;
   const ctx=light.getContext('2d'),g=ctx.createRadialGradient(48,48,0,48,48,48);
-  g.addColorStop(0,'#fff992');g.addColorStop(.17,'#ffaa15bd');g.addColorStop(.54,'#ff782737');g.addColorStop(1,'#ff590000');
+  g.addColorStop(0,'#ffcd5830');g.addColorStop(.17,'#ffab2570');g.addColorStop(.54,'#ff782727');g.addColorStop(1,'#ff590000');
   ctx.fillStyle=g;ctx.fillRect(0,0,96,96);
   const glow=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(light),depthWrite:false,transparent:true}));
   glow.position.copy(focus);glow.position.z+=.093;glow.renderOrder=3;group.add(glow);
@@ -136,7 +156,11 @@ window.buildStrokeModel = function(T){
   // A shared interpolated route keeps the first phase continuous through the
   // future obstruction. In the next phase the remaining particles clear the
   // distal branch while the upstream particles approach the occlusion.
-  const blood=new T.MeshBasicMaterial({color:0xffb0a1});
+  const blood=new T.MeshStandardMaterial({color:0xffb393,emissive:0xa63d32,roughness:.29});
+  function redCell(m,size,u,seconds){
+    m.rotation.set(.28*sin(u*12+seconds*2),.15+.39*cos(u*18+seconds*3),u*4+seconds*.9);
+    m.scale.set(size*.83,size*1.28,size*.62);
+  }
   const cells=Array.from({length:9},()=>sphere(v(0,0,0),.022,.027,.017,blood));
   const distalCells=Array.from({length:5},()=>sphere(v(0,0,0),.018,.024,.016,blood));
   function step(a,b,t){
@@ -190,12 +214,16 @@ window.buildStrokeModel = function(T){
     }
     clot.visible=block>0;
     clot.scale.copy(clotScale).multiplyScalar(block);
+    // The clot approaches along the feeder and comes to rest at the fork.
+    carotid.getPointAt(.826+.174*step(.985,1.27,phase||1.27),clot.position);
     focus.copy(scene===0?inflow:scene===1?obstruction:territory);
     ring.material.color.copy(scene===0?blue:orange);
     ring.material.depthTest=!guided;
+    if(scene===1)focus.copy(clot.position);
     ring.position.copy(focus);
     if(!guided)ring.position.z+=.08;
     ring.scale.setScalar((scene===0 ? .76 : scene===1 ? 1 : 1.27)*(.98+.08*pulse));
+    glow.position.copy(clot.position);glow.position.z+=.093;
     glow.visible=clot.visible;
     glow.material.opacity=block*(scene===2 ? .46 : 1);
     glow.scale.setScalar(.56+.15*pulse);
@@ -204,7 +232,7 @@ window.buildStrokeModel = function(T){
       const u=((k/cells.length+travel)%1+1)%1;
       carotid.getPointAt((1-.034*block)*u,m.position);
       m.position.z+=.069-.024*u;
-      m.scale.setScalar(.018*sqrt(1-block*pow(u,9))+.003);
+      redCell(m,.023*sqrt(1-block*pow(u,9))+.003,u,seconds);
     });
     // Initial offset is chosen so a new cell appears immediately beyond the
     // future clot whenever a cell from the feeder reaches the junction.
@@ -215,7 +243,7 @@ window.buildStrokeModel = function(T){
       if(!m.visible)return;
       downstream.getPointAt(u,m.position);
       m.position.z+=.044-.031*u;
-      m.scale.setScalar((.021-.011*u)*visible*sqrt(1-pow(u,9)));
+      redCell(m,(.024-.012*u)*visible*sqrt(1-pow(u,9)),u,seconds);
     });
   }
   tick(0);group.rotation.y=.102;

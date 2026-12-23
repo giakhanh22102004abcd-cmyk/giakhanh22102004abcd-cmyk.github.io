@@ -1,6 +1,7 @@
 // Shared viewer for the illustrations in the four featured research projects.
 (()=>{
 'use strict';
+const revision=new URL(document.currentScript.src).search;
 const files=new Map();
 function load(src){
  if(!files.has(src))files.set(src,new Promise((resolve,reject)=>{
@@ -17,8 +18,8 @@ const models={
  hive:['hive','buildHiveModel']
 };
 function preload(id){
- const files=[load('vendor/three.min.js?v=1'),load(models[id][0]+'-model.js?v=stories4')];
- if(id==='health')files.push(load('body-motion.js?v=stories4'));
+ const files=[load('vendor/three.min.js?v=1'),load(models[id][0]+'-model.js'+revision)];
+ if(id==='health')files.push(load('body-motion.js'+revision));
  return Promise.all(files);
 }
 function makeScene(id){
@@ -26,11 +27,20 @@ function makeScene(id){
  camera.position.z=5.55;
  const model=window[models[id][1]](T),pivot=new T.Group();
  pivot.add(model.group);
- scene.add(pivot,new T.HemisphereLight(0xfff9ee,0x668793,1.43));
+ scene.add(pivot,new T.HemisphereLight(0xfff9ee,0x668793,id==='m1'?1.27:1.43));
  function light(rgb,n,x,y,z){
-  const l=new T.DirectionalLight(rgb,n);l.position.set(x,y,z);scene.add(l);
+  const l=new T.DirectionalLight(rgb,n);l.position.set(x,y,z);scene.add(l);return l;
  }
- light(0xfff0d5,2.15,-3,5,4);light(0xc4eaff,.8,4,1,2);light(0xffde96,1.7,3,4,-4);
+ const key=light(0xfff0d5,2.15,-3,5,4);
+ light(0xc4eaff,.8,4,1,2);light(0xffde96,1.7,3,4,-4);
+ // A single soft shadow ties the helper's hands to the training prop.
+ if(id==='m1'){
+  key.castShadow=true;
+  key.shadow.mapSize.set(768,768);
+  Object.assign(key.shadow.camera,{near:1,far:12,left:-2.2,right:2.2,top:2.2,bottom:-2.2});
+  key.shadow.camera.updateProjectionMatrix();
+  key.shadow.normalBias=.014;key.shadow.bias=-.0003;key.shadow.radius=2;
+ }
  return {camera,scene,model,pivot};
 }
 
@@ -42,7 +52,7 @@ function previews(root){
  const play=video=>{
   if(!run||!video)return;
   video.muted=true;
-  if(!video.src)video.src=video.dataset.src;
+  if(!video.src)video.src=video.dataset.src+revision;
   video.play().catch(()=>video.classList.remove('playing'));
  };
  function leave(){
@@ -86,10 +96,14 @@ function previews(root){
      const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl2',{alpha:true,antialias:true});
      if(!gl)return leave();
      renderer=new THREE.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
-     renderer.setSize(232,232,false);canvas.classList.add('playing');
+     renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+     canvas.classList.add('playing');
      canvas.addEventListener('webglcontextlost',()=>{leave();renderer=null},{once:true});
     }
     if(!scenes.has(id))scenes.set(id,makeScene(id));
+    const size=Math.min(400,Math.max(224,Math.round(video.parentElement.clientWidth*devicePixelRatio)));
+    renderer.setSize(size,size,false);
+    renderer.shadowMap.enabled=id==='m1';
     t=video.currentTime;angle=0;
     video.parentElement.append(renderer.domElement);
     video.pause();video.classList.remove('playing');draw();
@@ -101,6 +115,7 @@ function previews(root){
   run=visible&&level>1;
   if(!run)leave();
   for(const video of videos){
+   if(active?.contains(video)&&renderer?.domElement.isConnected)continue;
    if(run)play(video);
    else {video.pause();if(level===1)video.classList.remove('playing')}
   }
@@ -113,6 +128,6 @@ const cards=document.querySelector('.field-projects');
 if(cards)previews(cards);
 
 window.openProjectViewer=function(root){
- return window.projectTour.mount(root,preload,makeScene,models[root.dataset.agri][0]);
+ return window.projectTour.mount(root,preload,makeScene,models[root.dataset.agri][0],revision);
 };
 })();

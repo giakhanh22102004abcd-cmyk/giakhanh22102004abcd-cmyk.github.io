@@ -180,6 +180,8 @@ for(const [id,photo] of [['leaf','durian-leaf'],['hive','hive-audio']]){
   assert.ok(card.includes('assets/'+photo+'.webp') && card.includes('aria-haspopup="dialog"'));
 }
 const viewer=get('agri-viewer.js');
+assert.equal((html.match(/class="model-cover"/g)||[]).length,4);
+assert.ok(html.includes('class="field-showcase"') && viewer.includes('video.dataset.src+revision'));
 const tour=get('project-tour.js');
 assert.match(html,/src="project-tour\.js(?:\?[^"]*)?"/);
 assert.ok(app.includes('projectTour.markup(') && viewer.includes('projectTour.mount('));
@@ -199,7 +201,7 @@ for (const language of [0,1]) {
     assert.deepEqual([...markup.matchAll(/data-phase="(\d+)"/g)].map(m=>+m[1]),Array.from({length:count},(_,i)=>i),id+' stages');
     if(id==='m1'){
       assert.doesNotMatch(markup,/\bhref\s*=|https?:|www\.|mailto:/i);
-      assert.deepEqual([...markup.matchAll(/\bsrc="([^"]+)"/g)].map(m=>m[1]),['assets/practice.webp']);
+      assert.deepEqual([...markup.matchAll(/\bsrc="([^"]+)"/g)].map(m=>m[1].split('?')[0]),['assets/practice.webp']);
     }
   }
 }
