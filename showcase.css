@@ -60,7 +60,7 @@ html[data-fx="3"] .hero .flowers{animation-name:orchard-sway}
 .field-projects strong{font-size:clamp(.91rem,1.12vw,1.32rem);text-wrap:balance}
 .field-projects small{font-size:clamp(.76rem,.88vw,1rem);color:#b6d8eb;text-wrap:balance}
 .field-projects .agri-work img{object-position:center}
-.field-projects .model-cover{position:relative;flex:none;width:36%;aspect-ratio:1;overflow:hidden;isolation:isolate;border-radius:12px;background:radial-gradient(circle,#1c5272,#031826)}
+.field-projects .model-cover{position:relative;flex:none;width:min(41%,157px);aspect-ratio:1;overflow:hidden;isolation:isolate;border-radius:12px;background:radial-gradient(circle,#1c5272,#031826)}
 .agri-work .model-cover{background:radial-gradient(circle,#195044,#041b1d)}
 .model-cover :is(video,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0}
 .model-cover .playing{opacity:1}
@@ -76,7 +76,7 @@ html[data-fx="3"] .hero .flowers{animation-name:orchard-sway}
 @media(min-width:741px) and (max-width:1080px){
  .field-projects{top:43%;row-gap:8px}
  .field-projects button{flex-direction:column;text-align:center;padding:10px 4px}
- .field-projects img,.field-projects .model-cover{width:80px}
+ .field-projects img,.field-projects .model-cover{width:clamp(84px,10.2vw,102px)}
  .field-projects small{font-size:.72rem}
 }
 @media(max-width:740px){
@@ -84,18 +84,18 @@ html[data-fx="3"] .hero .flowers{animation-name:orchard-sway}
  .field-projects button{padding:9px;gap:7px;min-height:76px;border-radius:13px}
  .field-projects strong{font-size:clamp(.78rem,3vw,.95rem)}
  .field-projects small{font-size:clamp(.68rem,2.5vw,.82rem)}
- .field-projects img,.field-projects .model-cover{width:35%;max-width:88px}
+ .field-projects img,.field-projects .model-cover{width:41%;max-width:112px}
  .field-projects button>span:last-child{gap:3px}
 }
 @media(max-width:479px){
  .field-projects button{padding:8px 6px;gap:7px}
  .field-projects small{display:none}
  .field-projects [data-detail=m1] small{display:block;color:#98e6d2;font-size:.67rem}
- .field-projects img,.field-projects .model-cover{width:37%}
+ .field-projects img,.field-projects .model-cover{width:44%}
 }
 @media(max-width:375px){
  .field-projects button{flex-direction:column;text-align:center;justify-content:center}
- .field-projects img,.field-projects .model-cover{width:62px}
+ .field-projects img,.field-projects .model-cover{width:85px}
 }
 .hero .environment{overflow-x:clip;overflow-y:visible}
 @media(min-width:741px) and (max-width:940px){
@@ -177,4 +177,94 @@ html[data-fx="3"] .hero .flowers{animation-name:orchard-sway}
 .agri-stage:has(video:not([hidden])) img{visibility:hidden}
 @media(max-width:540px){
  .agri-stage video{top:45px;height:calc(100% - 45px)}
+}
+
+/* Guided project illustrations. The projected line follows the corresponding 3D landmark. */
+#panel:has(.guided-project){width:min(94vw,800px);max-height:min(93dvh,940px)}
+#panel:has(.guided-project) #inner{padding:clamp(20px,4vw,36px)}
+.guided-project .project-title{display:block;padding-right:36px}
+.guided-project .project-title #panel-title{font-size:clamp(1.35rem,3.4vw,2.04rem)}
+.guided-project .project-title .overline{margin-bottom:6px;color:#9adeff}
+.guided-project .research-status{font-size:.94rem;margin-top:9px;color:var(--mint)}
+.project-tour{--spot:#99eaff;overflow:hidden;border:1px solid #4a819678;background:#0a2332;border-radius:20px;margin:18px 0}
+.project-tour[data-step="1"],.project-tour[data-step="2"]{--spot:#ffda97}
+.project-tour:has([data-agri=m1]){--spot:#ffda97}
+.project-tour[data-step="1"]:has([data-agri=m1]){--spot:#86f5d7}
+.project-tour .agri-stage[data-agri]{
+ height:clamp(270px,39dvh,366px);border:0;border-radius:0;
+ background:radial-gradient(ellipse at 42% 40%,#194762 0%,#0b2536 55%,#081e2c 87%);
+}
+.project-tour .agri-stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.21;background:radial-gradient(#9edafa70 .8px,transparent .9px) 50% 50% / 19px 19px;mask-image:linear-gradient(100deg,#000,transparent 42%,#000)}
+.project-tour .agri-stage :is(canvas,video){top:4px;left:0;width:87%;height:calc(100% - 53px)}
+.project-tour .agri-stage video{mask-image:radial-gradient(circle closest-side,#000 90%,transparent 101%)}
+.project-tour .agri-stage:has(video:not([hidden])){background:#0b2536}
+.project-tour .agri-stage .agri-status{background:none;border:none;color:#bbe0ef;font-size:.765rem;font-weight:500;top:8px;left:5px}
+.project-tour .agri-stage button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:39px;min-width:40px;padding:8px 12px;color:#d0edfd;background:#081c2bdd;border-color:#6da8bf6e;font-size:.82rem}
+.project-tour .agri-stage button:is(:hover,:focus-visible){color:#fff;border-color:#96eddb;background:#173f51}
+.project-tour .agri-controls{gap:7px;bottom:9px}
+.project-tour .agri-controls button:not([data-turn=auto]){padding:7px}
+.project-tour .agri-controls svg{width:17px;height:17px}
+.project-tour .agri-controls [data-turn=auto]{min-width:114px;color:#a8f2df}
+.project-tour [data-turn=auto] svg{stroke-width:2.6;width:15px}
+.project-tour .agri-stage [data-preview]{font-size:.76rem;min-height:35px;padding:7px 12px}
+.tour-tag{position:absolute;right:4%;top:39%;pointer-events:none;max-width:30%;padding:7px 12px;border:1px solid color-mix(in srgb,var(--spot) 54%,transparent);background:#071d2df5;box-shadow:0 3px 20px #00152566;border-radius:9px;font:700 .86rem/1.35 var(--body);color:var(--spot);text-align:center}
+.tour-pin{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;color:var(--spot);stroke-width:1.3;filter:drop-shadow(0 0 3px #052132)}
+.tour-pin circle{fill:currentColor;stroke:#072234;stroke-width:1.2}
+.project-tour figcaption{margin:0;color:#c6deea}
+.tour-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #355668;background:#081c2b}
+.tour-steps button{display:flex;min-width:0;align-items:center;justify-content:center;gap:9px;line-height:1.25;padding:14px 6px;position:relative;min-height:50px;font-weight:700;font-size:.895rem;color:#b4cad8;border-top:2px solid #36586d}
+.tour-steps b{font-size:.74rem;color:#86acbf;font-variant-numeric:tabular-nums}
+.tour-steps button+button{border-left:1px solid #315064}
+.tour-steps button:is(:hover,:focus-visible){background:#16394d;outline-offset:-4px}
+.tour-steps button[aria-pressed=true]{background:linear-gradient(180deg,#23516a99,#13324352);color:var(--spot)}
+.tour-steps [aria-pressed=true] b{color:inherit}
+.tour-steps [aria-pressed=true]::after{content:"";position:absolute;left:0;top:-2px;width:var(--fill,0%);height:3px;background:var(--spot)}
+.tour-copy{padding:17px 22px 13px}
+.tour-copy strong{display:block;font:700 clamp(1.06rem,2vw,1.27rem)/1.33 var(--head);color:#f3fbff}
+.project-info .tour-copy p{color:#d0e4ed;line-height:1.55;font-size:.96rem;margin:6px 0 0;text-wrap:pretty}
+.tour-note{margin:0 22px;padding:12px 0 15px;border-top:1px solid #51768861;color:#abc7d6;font-size:.84rem;line-height:1.55}
+.tour-photo :is(.tour-steps,.tour-copy){display:none}
+@media(max-width:640px){
+ #panel:has(.guided-project) #inner{padding:22px 15px}
+ #panel:has(.guided-project) .dismiss{margin:10px 10px 0 0;top:9px}
+ #panel:has(.guided-project) .overline{padding-right:0;font-size:.69rem}
+ .guided-project .project-title{padding:0 35px 0 2px}
+ .guided-project .project-title #panel-title{font-size:clamp(1.23rem,5.85vw,1.52rem)}
+ .project-tour{margin:14px 0;border-radius:15px}
+ .project-tour .agri-stage[data-agri]{height:clamp(276px,40dvh,355px)}
+ .project-tour .agri-stage :is(canvas,video){width:100%;top:39px;height:calc(100% - 89px)}
+ .project-tour .agri-stage .agri-status{display:none}
+ .tour-tag{top:10px;right:auto;left:10px;font-size:.76rem;padding:6px 9px;max-width:62%}
+ .project-tour .agri-stage [data-preview]{top:8px;right:8px;font-size:.73rem;padding:6px 10px}
+ .project-tour .agri-controls{bottom:7px;gap:4px}
+ .project-tour .agri-controls [data-turn=auto]{min-width:100px;font-size:.77rem;padding:7px 8px}
+ .tour-steps button{gap:4px;padding:9px 3px;font-size:clamp(.735rem,3.3vw,.875rem)}
+ .tour-steps b{font-size:.67rem}
+ .tour-copy{padding:13px 14px 11px}
+ .project-info .tour-copy p{font-size:.9rem}
+ .tour-note{margin:0 14px;font-size:.795rem;padding:10px 0 13px}
+}
+@media(max-width:440px){
+ .tour-steps button{flex-direction:column}
+}
+.project-tour:has([data-agri=health]) .tour-steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+.project-tour .tour-copy{display:grid}
+.tour-copy>div{grid-area:1/1}
+.tour-copy>div[aria-hidden=true]{visibility:hidden}
+@media(min-width:641px){
+ .project-tour:is([data-step="0"],[data-step="2"]) [data-agri=m1] .tour-tag{left:3%;right:auto;top:54%}
+}
+@media(max-width:540px){
+ .project-tour:has([data-agri=health]) .tour-steps button{flex-direction:column;gap:4px;font-size:clamp(.68rem,2.92vw,.85rem);letter-spacing:-.02em}
+}
+
+/* The farm scenes share a softer green background with their home cards. */
+.project-tour:has([data-agri=leaf],[data-agri=hive]){--spot:#92f2cd;background:#092b27;border-color:#63b4996e}
+.project-tour .agri-stage:is([data-agri=leaf],[data-agri=hive]){background:radial-gradient(ellipse at 42% 40%,#215247 0%,#092b27 55%,#051e1c 90%)}
+.project-tour [data-agri=leaf] canvas{mask-image:linear-gradient(transparent,#000 7%,#000 86%,transparent)}
+.project-tour .agri-stage:is([data-agri=leaf],[data-agri=hive]):has(video:not([hidden])){background:#092b27}
+.project-tour:has([data-agri=leaf],[data-agri=hive]) .tour-steps{background:#061f21}
+.project-tour:has([data-agri=leaf],[data-agri=hive]) .tour-steps [aria-pressed=true]{background:#174a40}
+@media(min-width:641px){
+ .project-tour[data-step="1"] [data-agri=m1] .tour-tag{top:58%}
 }

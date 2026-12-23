@@ -315,6 +315,12 @@ const searchIndex=new Map(projects.map(p=>[p.id,normalizeQuery([
  p.name,p.id==="health"?"Stroke Risk Explainer":"",p.domain,inCategory(p,biomedical)?categories[biomedical]:"",p.summary,p.stack,p.approach,p.card.title,p.card.method,categories[p.cat],...(cardLabels[p.id]||[])
 ].join(' '))]));
 function projectCard(p,technical){
+ if(p.id==='m1'&&technical){
+  return `<li class="project-entry" data-project="m1" data-layout="tech">
+   <h3><button type="button" data-detail="m1" aria-haspopup="dialog">${p.name}<span class="project-open">${icon('case-open')}</span></button></h3>
+   <p class="project-intro">${p.card.description}</p>
+  </li>`;
+ }
  const {metric,method}=p.card;
  const [description=p.card.description,context=p.card.context,title=p.card.title]=cardLabels[p.id]||[];
  const links=technical && (p.repo||p.notion) && (p.repo
@@ -442,33 +448,18 @@ const projectGuides={
  retail:['cài-đặt-và-kiểm-thử','Chạy kiểm thử','Run tests'],
  health:['cách-kiểm-chứng','Thử dữ liệu mẫu','Test sample data']
 };
+const guidedProjects={
+ leaf:['durian-leaf',tr('Từ tán sầu riêng đến các đốm nâu trên lá','From a durian tree to the brown spots on a leaf')],
+ hive:['hive-audio',tr('Thu tiếng ong, phân tích và minh họa cảnh báo cho người nuôi','Recording and analyzing hive sounds, with a sample alert')],
+ health:['stroke-survey',tr('Tắc mạch não và tình huống mất thăng bằng','A blocked brain artery and a possible loss of balance')],
+ m1:['practice',tr('Người hỗ trợ dùng thiết bị minh họa trên nộm có dị vật đường thở','A helper operates a fictional device on a manikin with an obstructed airway')]
+};
 function projectViewer(id){
- const info={
-  leaf:['durian-leaf',tr('Lá sầu riêng có đốm nâu','Durian leaf with brown spots'),
-   tr('Khung sáng minh họa vùng lá có đốm nâu để người trồng kiểm tra.','The marker illustrates brown spots for the grower to inspect.')],
-  hive:['hive-audio',tr('Ong mật trên tổ và sóng âm minh họa','Honeybee on a comb with an illustrative waveform'),
-   tr('Sóng âm minh họa tiếng ong. Nghiên cứu sử dụng bản ghi từ bốn tổ.','The waveform illustrates hive sounds. The study used recordings from four hives.')],
-  health:['stroke-survey',tr('Minh họa tắc mạch máu não','Illustration of a blocked blood vessel in the brain'),
-   tr('Hình minh họa đột quỵ do tắc mạch. Nghiên cứu phân tích tiền sử đột quỵ do người tham gia khảo sát tự khai.','The illustration shows an ischemic stroke. The study analyzes self-reported stroke history in survey data.')],
-  m1:['practice',tr('Nộm minh họa dị vật đường thở','Generic training manikin illustrating an airway obstruction')]
- }[id];
+ const info=guidedProjects[id];
  if(!info)return '';
- const [image,description,caption]=info;
- return `<figure class="agri-demo">
-  <div class="agri-stage" data-agri="${id}">
-   <img src="assets/${image}.webp" alt="${description}">
-   <canvas tabindex="0" hidden aria-label="${description}. ${tr('Dùng phím mũi tên trái và phải để xoay.','Use left and right arrow keys to rotate.')}"></canvas>
-   <span class="agri-status" role="status">${tr('Đang tải 3D…','Loading 3D…')}</span>
-   <button type="button" hidden data-preview>${tr('Xem ảnh','View image')}</button>
-   <div class="agri-controls" hidden>
-    <button data-turn="left" aria-label="${tr('Xoay trái','Rotate left')}">↶</button>
-    <button data-turn="auto">${tr('Tự xoay','Auto rotate')}</button>
-    <button data-turn="right" aria-label="${tr('Xoay phải','Rotate right')}">↷</button>
-    <button data-turn="reset">${tr('Đặt lại','Reset')}</button>
-   </div>
-  </div>
-  ${caption?'<figcaption>'+caption+'</figcaption>':''}
- </figure>`;
+ const [image,description]=info;
+ if(window.projectTour&&window.openProjectViewer)return window.projectTour.markup(id,image,description);
+ return `<figure class="agri-demo"><img src="assets/${image}.webp" alt="${description}"></figure>`;
 }
 // Raw counts and paired readings from KIEM-CHUNG.md, section 8.
 function projectEvidence(id){
@@ -479,17 +470,33 @@ function projectEvidence(id){
  </figure>`;
  return '';
 }
-function showDetail(id,fromURL=false){
+function showResearch(p,statusOnly){
+ const action=statusOnly
+  ?`<button type="button" class="secondary" data-detail="m1">${tr('Xem minh họa','View illustration')}</button>`
+  :`<button type="button" class="btn small-btn" data-contact="m1">${icon('chat')}${tr('Liên hệ tìm hiểu dự án','Ask about the project')}</button>`;
+ openDialog(`<div class="info project-info guided-project">
+  <div class="project-title"><h2 id="panel-title">${p.name}</h2></div>
+  <p class="research-status">${p.card.description}</p>
+  ${statusOnly?'':projectViewer('m1')}
+  <div class="actions">${action}</div>
+ </div>`);
+ const stage=inner.querySelector('.agri-stage');
+ if(stage)closeViewer=window.openProjectViewer(stage);
+}
+function showDetail(id,fromURL=false,statusOnly=false){
  const p=projects.find(x=>x.id===id);if(!p)return;
  const hash='#du-an-'+p.id;
- if(!fromURL&&location.hash!==hash)history.pushState({project:id,previous:location.hash},'',hash);
+ if(!fromURL&&location.hash!==hash)history.pushState({project:id,previous:location.hash,statusOnly},'',hash);
+ if(id==='m1')return showResearch(p,fromURL?history.state?.statusOnly:statusOnly);
  const guide=projectGuides[id];
  const instructions=guide&&p.repo?ext(gh+'/'+p.repo+'#'+guide[0],tr(guide[1],guide[2]),'code'):'';
  const sources=(p.repo?ext(gh+'/'+p.repo,tr('Mã nguồn','Source code'),'github')+instructions+ext(p.proof,tr('Kiểm chứng kết quả','Check results'),'book')+(id==='health'?ext(gh+'/'+p.repo+'/blob/main/NGUON.md',tr('Nguồn dữ liệu','Data sources')):''):'')+(p.notion?ext(notion+p.notion+'?pvs=23',tr('Nhật ký Notion','Project notes')):'');
- openDialog(`<div class="info project-info"><div class="project-title">${thumbnail(p.id)}<div><p class="overline">${categories[p.cat]} · ${p.domain}</p>
+ const guided=!!guidedProjects[id];
+ const field=id==='health'?tr('Y sinh · AI có thể giải thích','Biomedicine · Explainable AI'):categories[p.cat]+' · '+p.domain;
+ openDialog(`<div class="info project-info${guided?' guided-project':''}"><div class="project-title">${guided?'':thumbnail(p.id)}<div><p class="overline">${field}</p>
   <h2 id="panel-title">${p.name}</h2></div></div>
-  ${id==='m1'?`<p class="research-status">${p.card.description}</p>`:''}${projectViewer(id)}${id==='m1'?'':'<h3>'+p.question+'</h3><p>'+p.approach+'</p>'}${projectEvidence(id)}
-  ${id==='m1'?'':`<div class="detail"><strong>${tr('Kết quả và phạm vi','Results and scope')}</strong><p class="result">${p.result}</p><p class="scope">${p.limit}</p></div>`}
+  ${projectViewer(id)}<h3>${p.question}</h3><p>${p.approach}</p>${projectEvidence(id)}
+  <div class="detail"><strong>${tr('Kết quả và phạm vi','Results and scope')}</strong><p class="result">${p.result}</p><p class="scope">${p.limit}</p></div>
   ${p.stack?'<p class="stack">'+p.stack+'</p>':''}
   ${sources?'<div class="links">'+sources+'</div>':''}
   <div class="actions"><button class="btn small-btn" data-contact="${p.id}">${icon('chat')}${tr('Trao đổi dự án','Discuss a project')}</button><button class="secondary" data-share>${icon('copy')}${tr('Sao chép liên kết','Copy link')}</button></div>
@@ -521,7 +528,7 @@ document.addEventListener('click',async e=>{
 routeProject();
 document.addEventListener('click',e=>{
  const detail=e.target.closest('[data-detail]'),talk=e.target.closest('[data-contact]');
- if(e.target.closest('[data-vessels]'))window.showVessels();else if(detail)showDetail(detail.dataset.detail);else if(talk)window.contact(talk.dataset.contact);
+ if(e.target.closest('[data-vessels]'))window.showVessels();else if(detail)showDetail(detail.dataset.detail,false,!!detail.closest('[data-project=m1][data-layout=tech]'));else if(talk)window.contact(talk.dataset.contact);
 });
 $('.dismiss').onclick=()=>panel.close();
 panel.onclick=e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()}};

@@ -104,7 +104,8 @@ window.buildStrokeModel = function(T){
   vessel([[-.16,.5,.722],[-.256,.68,.696],[-.206,.829,.692],[-.237,1.018,.567],[-.114,1.135,.43],[-.11,1.256,.27]],.033,.007);
   vessel([[-.206,.829,.692],[-.108,.88,.688],[.012,.999,.624],[.14,1.035,.614],[.187,1.221,.405]],.017,.006);
   vessel([[-.28,.13,.41],[-.105,.162,.53],[.058,.143,.554],[.184,.218,.656],[.30,.24,.645]],.026,.008);
-  vessel([[.158,.51,.748],[.326,.555,.74],[.54,.583,.68],[.713,.478,.602],[.896,.475,.47],[1.02,.37,.331]],.039,.007,distal);
+  const distalStart=xyz.length/3;
+  const downstream=vessel([[.158,.51,.748],[.326,.555,.74],[.54,.583,.68],[.713,.478,.602],[.896,.475,.47],[1.02,.37,.331]],.039,.007,distal);
   vessel([[.326,.555,.74],[.405,.72,.732],[.548,.85,.657],[.59,.957,.562],[.721,1.016,.386]],.028,.006,distal);
   vessel([[.405,.72,.732],[.28,.848,.68],[.34,.976,.607],[.291,1.102,.484]],.018,.006,distal);
   vessel([[.54,.583,.68],[.642,.673,.649],[.771,.70,.589],[.926,.791,.43]],.021,.006,distal);
@@ -115,31 +116,170 @@ window.buildStrokeModel = function(T){
   tree.setAttribute('color',new Attr(new Float32Array(rgb),3));tree.setIndex(ii);
   tree.computeVertexNormals();
   add(tree,new T.MeshStandardMaterial({vertexColors:true,roughness:.32,side:T.DoubleSide,emissive:0x690000}));
-  const focus=carotid.getPointAt(1);
+  const obstruction=carotid.getPointAt(1);
+  const focus=obstruction.clone(),inflow=carotid.getPointAt(.63);
+  const territory=v(.616,.686,.617);
   const amber=new T.MeshBasicMaterial({color:0xffac20});
   const clot=sphere(focus,.099,.054,.059,amber);
   clot.rotation.z=.43;
   const ring=add(new T.TorusGeometry(.218,.006,7,64),new T.MeshBasicMaterial({color:0xffda83}));
-  ring.position.copy(focus);ring.position.z+=.08;
+  ring.material.transparent=true;
+  ring.material.depthWrite=false;
+  ring.renderOrder=4;
   const light=document.createElement('canvas');light.width=light.height=96;
   const ctx=light.getContext('2d'),g=ctx.createRadialGradient(48,48,0,48,48,48);
   g.addColorStop(0,'#fff992');g.addColorStop(.17,'#ffaa15bd');g.addColorStop(.54,'#ff782737');g.addColorStop(1,'#ff590000');
   ctx.fillStyle=g;ctx.fillRect(0,0,96,96);
   const glow=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(light),depthWrite:false,transparent:true}));
   glow.position.copy(focus);glow.position.z+=.093;glow.renderOrder=3;group.add(glow);
+  // The six-second intervals are storyboard beats, not a physiologic timescale.
+  // A shared interpolated route keeps the first phase continuous through the
+  // future obstruction. In the next phase the remaining particles clear the
+  // distal branch while the upstream particles approach the occlusion.
   const blood=new T.MeshBasicMaterial({color:0xffb0a1});
   const cells=Array.from({length:9},()=>sphere(v(0,0,0),.022,.027,.017,blood));
-  function tick(seconds){
+  const distalCells=Array.from({length:5},()=>sphere(v(0,0,0),.018,.024,.016,blood));
+  function step(a,b,t){
+    const u=Math.min(1,max(0,(t-a)/(b-a)));
+    return u*u*(3-2*u);
+  }
+  // Calculate the affected patch once in local cortex coordinates. Preserve
+  // the depth of its folds and attach the label to the actual tissue surface.
+  const tissue=[],sample=v(0,0,0),anchor=territory.clone();
+  let closest=Infinity;
+  for(let i=0;i<pts.count;i++){
+    sample.fromBufferAttribute(pts,i);
+    const d=sample.distanceToSquared(anchor);
+    if(d<closest){closest=d;territory.copy(sample)}
+    const x=(sample.x-anchor.x)/.383,y=(sample.y-anchor.y)/.362,z=(sample.z-anchor.z)/.465;
+    const r=sqrt(x*x+y*y+z*z)+.048*sin(x*7+2*y)*sin(y*5);
+    if(r>1.33)continue;
+    const base=new T.Color().fromArray(colors,3*i);
+    const shade=.41+.73*sqrt(base.b);
+    const affected=new T.Color(0x0b215d);
+    affected.lerp(new T.Color(0x6bb4f1),.62*step(.06,.74,r));
+    affected.lerp(new T.Color(0xffbb47),.96*exp(-((r-.83)**2)/.055));
+    affected.multiplyScalar(shade);
+    tissue.push({i,base,affected,weight:1-step(.91,1.33,r)});
+  }
+  const vesselColors=tree.attributes.color,cortexColors=cortex.attributes.color;
+  const clear=new T.Color(red),muted=new T.Color(distal),mix=new T.Color();
+  const blue=new T.Color(0x96f6ff),orange=new T.Color(0xffda83);
+  const clotScale=clot.scale.clone();
+  let lastTissue=0,lastPerfusion=0;
+  function tick(seconds,phase){
+    const guided=Number.isFinite(phase);
+    const scene=guided?Math.floor(phase):1;
     const pulse=.5+.5*sin(seconds*4.4);
+    const block=guided?step(.985,1.34,phase):1;
+    const perfusion=guided?1-step(1.15,1.63,phase):0;
+    const oxygen=scene===2?(.32+.68*step(2,2.34,phase))*(.93+.07*sin(2.4*seconds)):0;
+    if(perfusion!==lastPerfusion){
+      mix.copy(muted).lerp(clear,perfusion);
+      for(let i=distalStart;i<vesselColors.count;i++)vesselColors.setXYZ(i,mix.r,mix.g,mix.b);
+      vesselColors.needsUpdate=true;
+      lastPerfusion=perfusion;
+    }
+    if(oxygen!==lastTissue){
+      for(const t of tissue){
+        mix.copy(t.base).lerp(t.affected,t.weight*oxygen);
+        cortexColors.setXYZ(t.i,mix.r,mix.g,mix.b);
+      }
+      cortexColors.needsUpdate=true;
+      lastTissue=oxygen;
+    }
+    clot.visible=block>0;
+    clot.scale.copy(clotScale).multiplyScalar(block);
+    focus.copy(scene===0?inflow:scene===1?obstruction:territory);
+    ring.material.color.copy(scene===0?blue:orange);
+    ring.material.depthTest=!guided;
+    ring.position.copy(focus);
+    if(!guided)ring.position.z+=.08;
+    ring.scale.setScalar((scene===0 ? .76 : scene===1 ? 1 : 1.27)*(.98+.08*pulse));
+    glow.visible=clot.visible;
+    glow.material.opacity=block*(scene===2 ? .46 : 1);
     glow.scale.setScalar(.56+.15*pulse);
-    ring.scale.setScalar(.98+.08*pulse);
+    const travel=seconds*.228-.012*sin(seconds*4.4);
     cells.forEach((m,k)=>{
-      const u=(k/cells.length+seconds*.228-.012*sin(seconds*4.4))%1;
-      carotid.getPointAt(.966*u,m.position);
+      const u=((k/cells.length+travel)%1+1)%1;
+      carotid.getPointAt((1-.034*block)*u,m.position);
       m.position.z+=.069-.024*u;
-      m.scale.setScalar(.018*sqrt(1-pow(u,9))+.003);
+      m.scale.setScalar(.018*sqrt(1-block*pow(u,9))+.003);
+    });
+    // Initial offset is chosen so a new cell appears immediately beyond the
+    // future clot whenever a cell from the feeder reaches the junction.
+    distalCells.forEach((m,k)=>{
+      const u=((k/distalCells.length+travel*cells.length/distalCells.length)%1+1)%1;
+      const visible=guided?1-step(1.075+.21*u,1.26+.21*u,phase):0;
+      m.visible=visible>.001;
+      if(!m.visible)return;
+      downstream.getPointAt(u,m.position);
+      m.position.z+=.044-.031*u;
+      m.scale.setScalar((.021-.011*u)*visible*sqrt(1-pow(u,9)));
     });
   }
   tick(0);group.rotation.y=.102;
-  return {group,tick};
+  return {group,tick,focus};
+};
+
+// Move from the illustrative vascular cutaway to a possible outward symptom.
+// No scans or survey participants are depicted. The story's timing is illustrative.
+window.buildStrokeJourney=function(T){
+ const group=new T.Group(),flow=window.buildStrokeModel(T),body=window.buildBodyMotion(T);
+ const focus=new T.Vector3(),anchor=new T.Vector3(),inset=new T.Vector3();
+ group.add(flow.group,body.group);
+ function smooth(a,b,x){
+  const u=Math.max(0,Math.min(1,(x-a)/(b-a)));
+  return u*u*(3-2*u);
+ }
+ // Retain per-material transparencies (e.g. the translucent head).
+ function fadeable(obj){
+  const materials=new Map();
+  obj.traverse(o=>{
+   if(!o.material)return;
+   for(const m of [].concat(o.material))materials.set(m,{alpha:m.opacity,transparent:m.transparent});
+  });
+  let prev=1;
+  return opacity=>{
+   obj.visible=opacity>0;
+   if(!obj.visible||opacity===prev)return;
+   for(const [mat,initial] of materials){
+    mat.opacity=initial.alpha*opacity;
+    const transparent=initial.transparent||opacity<1;
+    if(mat.transparent!==transparent){mat.transparent=transparent;mat.needsUpdate=true}
+   }
+   prev=opacity;
+  };
+ }
+ const fadeHead=fadeable(flow.group),fadeBody=fadeable(body.group);
+ function tick(seconds,stage=seconds/6%4){
+  const reveal=smooth(2.97,3.17,stage);
+  const reset=smooth(3.94,4,stage);
+  const p=Math.max(0,Math.min(1,(stage-3.12)/.83));
+  if(reveal>0)body.tick(p);
+  if(reveal<1||reset>0)flow.tick(seconds,reset>0?0:Math.min(2.97,stage));
+  fadeHead(reset>0?reset:1-smooth(.46,.94,reveal));
+  fadeBody(smooth(.26,.78,reveal)*(1-reset));
+  const mix=reset>0?0:reveal;
+  if(mix>0){
+   anchor.set(0,.46,0).lerp(body.head,mix);
+   // Zoom around the head rather than the body's centre of mass.
+   body.group.scale.setScalar(1+2.2*(1-mix)**2);
+   body.group.position.copy(anchor).addScaledVector(body.head,-body.group.scale.x);
+   flow.group.scale.setScalar(1-.86*mix);
+   flow.group.position.copy(anchor);
+   flow.group.position.y-=.46*flow.group.scale.x;
+  }else{
+   flow.group.scale.setScalar(1);
+   flow.group.position.set(0,0,0);
+  }
+  flow.group.updateMatrix();body.group.updateMatrix();
+  focus.copy(flow.focus).applyMatrix4(flow.group.matrix);
+  if(reveal>0){
+   inset.copy(body.focus).applyMatrix4(body.group.matrix);
+   focus.lerp(inset,smooth(.42,.85,reveal)*(1-reset));
+  }
+ }
+ tick(0,0);
+ return {group,focus,tick};
 };

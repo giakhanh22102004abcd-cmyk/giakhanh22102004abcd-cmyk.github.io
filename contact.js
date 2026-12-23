@@ -2,6 +2,7 @@
 (()=>{
  'use strict';
  const invitation=tr('Mời phỏng vấn','Interview invitation');
+ const researchInquiry=tr('Tìm hiểu dự án','Project information request');
  const projectInquiry=tr('Trao đổi dự án','Project inquiry');
  const topics=[invitation,...tr(
   ['Tôi cần tư vấn','Tự động hóa công việc','Phân tích ảnh và âm thanh','Dự báo và phân tích dữ liệu','Sản xuất video bằng AI','Tìm kiếm trong tài liệu','Hợp tác nghiên cứu','Nhu cầu khác'],
@@ -229,8 +230,10 @@
  }
  function renderInquiry(id=''){
   const p=projects.find(entry=>entry.id===id);
+  const research=id==='m1';
   const existing=drafts.get(id)||{};
-  const current={topic:!id||id==='interview'?invitation:topics[category[id]||1],when:times[0],problem:'',goal:'',role:'',method:'',interviewDate:'',interviewTime:'',message:'',...existing,...profile};
+  const question=research?tr('Tôi muốn tìm hiểu mục tiêu của dự án hỗ trợ sơ cứu hóc dị vật và hoạt động minh họa trên nộm.','I’d like to learn about the goals of the choking first aid project and the manikin demonstration.'):'';
+  const current={topic:!id||id==='interview'?invitation:topics[category[id]||1],when:times[0],problem:question,goal:'',role:'',method:'',interviewDate:'',interviewTime:'',message:'',...existing,...profile};
   const field=(name,label,ph,type,auto,needed,max)=>`<div class="ask"><label for="iq-${name}">${label}${needed?' <b aria-hidden="true">*</b>':''}</label><input type="${type}" autocomplete="${auto}" name="${name}" id="iq-${name}" maxlength="${max}" placeholder="${ph}" ${needed?'required':''} aria-describedby="error-${name}"><span class="bad" id="error-${name}"></span></div>`;
   openDialog(`<div class="inquiry"><p class="overline">${tr('Liên hệ · Đặng Gia Khánh','Contact · Đặng Gia Khánh')}</p>
   <h2 id="panel-title"></h2>
@@ -240,7 +243,9 @@
     ${field('fullname',tr('Họ và tên','Full name'),tr('Nguyễn Minh Anh','Alex Nguyen'),'text','name',true,90)}
     ${field('reply',tr('Email nhận phản hồi','Your email address'),tr('anh@congty.vn','alex@example.com'),'email','email',true,160)}
    </div>
-   <div class="pair">
+   ${research?`<div class="ask"><label for="iq-problem">${tr('Lời nhắn','Message')} <b aria-hidden="true">*</b></label>
+     <textarea required aria-describedby="error-problem" rows="3" maxlength="650" name="problem" id="iq-problem"></textarea><span class="bad" id="error-problem"></span>
+   </div>`:`<div class="pair">
     <div class="ask"><label for="iq-topic">${tr('Mục đích liên hệ','Reason for contacting me')}</label><div class="select-cover"><select id="iq-topic" name="topic">${options(topics)}</select></div></div>
     <div class="interview-only">${field('role',tr('Vị trí tuyển dụng','Job title'),'AI Engineer','text','off',true,120)}</div>
     <div class="ask project-only"><label for="iq-when">${tr('Thời gian dự kiến','Project timeline')}</label><div class="select-cover"><select id="iq-when" name="when">${options(times)}</select></div></div>
@@ -252,7 +257,7 @@
    <div class="ask project-only"><label for="iq-problem">${tr('Bạn đang gặp khó khăn gì?','What challenge are you facing?')} <b aria-hidden="true">*</b></label>
    <textarea required aria-describedby="error-problem" rows="3" maxlength="650" name="problem" id="iq-problem"></textarea><span class="bad" id="error-problem"></span></div>
    <div class="ask project-only"><label for="iq-goal">${tr('Kết quả bạn mong muốn','Desired outcome')} <small>${tr('(không bắt buộc)','(optional)')}</small></label>
-   <textarea id="iq-goal" name="goal" rows="2" maxlength="350"></textarea></div>
+   <textarea id="iq-goal" name="goal" rows="2" maxlength="350"></textarea></div>`}
    <details><summary>${tr('Thêm công ty và số điện thoại','Add company and phone number')} <small>${tr('(không bắt buộc)','(optional)')}</small></summary>
     <div class="pair">${field('org',tr('Công ty hoặc tổ chức','Company or organization'),tr('Tên đơn vị của bạn','Organization name'),'text','organization',false,110)}${field('tel',tr('Số điện thoại','Phone number'),tr('Số điện thoại liên hệ','Your contact number'),'tel','tel',false,35)}</div>
    </details>
@@ -263,9 +268,14 @@
   </div>`);
   const form=$('#inquiry-form'),f=form.elements;
   for(const [name,v] of Object.entries(current)){if(f.namedItem(name)) f.namedItem(name).value=v}
-  const meeting=meetingPicker(form,collect);
+  const meeting=research?null:meetingPicker(form,collect);
   if(current.tel||current.org)$('.inquiry details').open=true;
   function examples(){
+   if(research){
+    $('.inquiry #panel-title').textContent=researchInquiry;
+    $('#iq-note').textContent=p.name+' · '+p.card.description;
+    return;
+   }
    const topic=f.namedItem('topic'),interview=topic.value===invitation;
    $('.inquiry #panel-title').textContent=interview?invitation:projectInquiry;
    $('#iq-note').textContent=interview?tr('Điền tên, email và vị trí tuyển dụng để tạo thư mời. Bạn có thể đề xuất thời gian gặp ngay bên dưới.','Enter your name, email and the position to draft an invitation. You can also suggest a time below.'):p?tr('Dự án bạn quan tâm · ','Project of interest · ')+p.name:tr('Điền các mục có dấu * để tạo thư. Bạn có thể xem lại trước khi gửi.','Complete the required fields (*) to draft an email. You can review it before sending.');
@@ -296,7 +306,7 @@
   }
   function validate(el){
    let error='';
-   if(el.required&&!el.value.trim())error={fullname:tr('Nhập tên bạn muốn tôi dùng khi liên hệ.','Enter the name you’d like me to use.'),reply:tr('Nhập email để tôi có thể phản hồi.','Enter an email address so I can reply.'),problem:tr('Mô tả ngắn gọn việc bạn đang cần hỗ trợ.','Briefly describe what you need help with.'),role:tr('Nhập tên vị trí bạn đang tuyển.','Enter the job title.')}[el.name];
+   if(el.required&&!el.value.trim())error={fullname:tr('Nhập tên bạn muốn tôi dùng khi liên hệ.','Enter the name you’d like me to use.'),reply:tr('Nhập email để tôi có thể phản hồi.','Enter an email address so I can reply.'),problem:research?tr('Nhập lời nhắn cho Khánh.','Enter a message for Khánh.'):tr('Mô tả ngắn gọn việc bạn đang cần hỗ trợ.','Briefly describe what you need help with.'),role:tr('Nhập tên vị trí bạn đang tuyển.','Enter the job title.')}[el.name];
    else if(el.name==='reply'&&(el.validity.typeMismatch||!/^.+@[^.\s@]+(?:\.[^.\s@]+)+$/.test(el.value.trim())))error=tr('Kiểm tra lại email, ví dụ anh@congty.vn.','Check the email address, for example alex@example.com.');
    const out=$('#error-'+el.name);if(out)out.textContent=error;
    if(error)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');
@@ -309,7 +319,7 @@
    ev.preventDefault();
    const fields=[...form.querySelectorAll('[required]:not(:disabled)')];
    const bad=fields.filter(el=>!validate(el));
-   if(f.namedItem('topic').value===invitation){
+   if(!research&&f.namedItem('topic').value===invitation){
     const invalid=meeting.validate();
     if(invalid)bad.push(invalid);
    }
@@ -319,7 +329,8 @@
  }
  function review(data,p,id){
   const interview=data.topic===invitation;
-  const title=(interview?invitation:projectInquiry)+' · '+(interview?data.role:p?p.name:data.topic);
+  const reason=interview?invitation:id==='m1'?researchInquiry:projectInquiry;
+  const title=reason+' · '+(interview?data.role:p?p.name:data.topic);
   const lines=[tr('Chào Khánh,','Hi Khánh,'),'',tr('Tôi là ','My name is ')+data.fullname+(data.org?tr(', đến từ ',', from ')+data.org:'')+'.'];
   if(interview){
    lines.push(tr('Tôi muốn mời Khánh phỏng vấn cho vị trí ','I’d like to invite you to interview for the position of ')+data.role+'.');
@@ -327,6 +338,8 @@
    if(data.method)lines.push('',tr('Hình thức hoặc địa điểm','Format or location'),data.method);
    if(data.interviewDate)lines.push('',tr('Thời gian phỏng vấn dự kiến','Proposed interview date and time'),dateText(data.interviewDate)+
     (data.interviewTime?tr(' lúc ',' at ')+data.interviewTime+tr(' (giờ Việt Nam, UTC+7)',' (Vietnam time, UTC+7)'):''));
+  }else if(id==='m1'){
+   lines.push('',data.problem);
   }else{
    if(p)lines.push(tr('Tôi đã xem dự án '+p.name+' và muốn trao đổi về một bài toán tương tự.','I saw your project '+p.name+' and would like to discuss a similar challenge.'));
    if(data.topic!==topics.at(-1)){
@@ -339,7 +352,7 @@
   lines.push('',tr('Bạn có thể liên hệ với tôi qua ','You can reach me at ')+data.reply+(data.tel?tr(' hoặc ',' or ')+data.tel:'')+'.','',tr('Cảm ơn Khánh,','Thank you,'),data.fullname);
   const body=lines.join('\n');
   const href='mailto:'+email+'?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(body);
-  openDialog(`<div class="inquiry review"><p class="overline">${interview?invitation:projectInquiry}</p><h2 id="panel-title">${tr('Xem trước email','Preview email')}</h2>
+  openDialog(`<div class="inquiry review"><p class="overline">${reason}</p><h2 id="panel-title">${tr('Xem trước email','Preview email')}</h2>
    ${emailLine()}
    <article class="letter"><h3></h3><div class="draft-body"></div></article>
    <p class="intro-note">${href.length>1900?tr('Thư dài có thể bị cắt khi mở ứng dụng. Hãy sao chép nội dung trước khi gửi.','Your email app may cut off long messages. Copy the text before sending.'):tr('Kiểm tra lại thông tin. Khi sẵn sàng, hãy mở ứng dụng email và nhấn Gửi.','Check your details. When ready, open your email app and select Send.')}</p>

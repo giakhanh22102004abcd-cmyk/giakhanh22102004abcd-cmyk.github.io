@@ -118,7 +118,7 @@ window.buildPracticeModel=function(T){
   }
   const obstruction=material(0xff7116,.34);
   obstruction.emissive.setHex(0xb83307);
-  ball(chest,v(0,.151,.250),v(.114,.096,.078),obstruction);
+  const object=ball(chest,v(0,.151,.250),v(.114,.096,.078),obstruction);
   const marker=mesh(chest,new T.TorusGeometry(.165,.009,7,52),flat(0xffda73));
   marker.position.set(0,.151,.327);
   const canvas=document.createElement('canvas');canvas.width=canvas.height=96;
@@ -127,14 +127,175 @@ window.buildPracticeModel=function(T){
   ctx.fillStyle=g;ctx.fillRect(0,0,96,96);
   const halo=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(canvas),transparent:true,depthWrite:false}));
   halo.position.set(0,.151,.358);chest.add(halo);
-  function tick(t){
+  // Original illustrative staging. The same pose drives the card and large viewer.
+  const focus=v(0,.151,.327);
+  const smooth=(a,b,x)=>{
+    const u=Math.min(1,Math.max(0,(x-a)/(b-a)));
+    return u*u*(3-2*u);
+  };
+  function sub(parent){
+    const part=new T.Group();parent.add(part);return part;
+  }
+  function buildStory(){
+    const story=sub(group),operator=sub(story),gear=sub(story),effects=sub(story);
+    const scrubs=material(0x118c80,.62),seam=material(0x08615d),mint=material(0x82efda);
+    const glove=material(0x73ccf8),cuff=material(0x2b9ecf),mask=material(0xe2fcf6);
+    const pearl=material(0xf1faf7,.35),navy=material(0x122f4c),trim=material(0x3c7187);
+    const lamp=flat(0xc1f4ff),neckMat=material(0xd59a73);
+    // The assistant's face reuses the neutral base mesh, with a separate pose and costume.
+    const helperHead=sub(operator),features=head.clone();
+    helperHead.add(features);features.position.y=-.29;
+    features.children[0].material=skin.clone();features.children[0].material.color.setHex(0xd7976f);
+    surface(52,22,(u,t)=>{
+      const a=u*tau,b=t*(1.78-.52*cos(a)),r=1+.012*sin(21*a+2*t);
+      return v(.437*r*sin(a)*sin(b),.993+.556*cos(b),-.044+.567*r*cos(a)*sin(b));
+    },scrubs,features);
+    ring(a=>{
+      const b=1.78-.52*cos(a);return v(.437*sin(a)*sin(b),.993+.556*cos(b),-.044+.567*cos(a)*sin(b))
+    },.017,seam,features);
+    surface(26,18,(u,t)=>{
+      const k=2*u-1;
+      return v(k*(.268+.053*t),.394+.433*t+(.06-.145*t)*k*k,.305+.242*sin(.69+t*1.72)-.231*k*k+.008*cos(t*7*PI));
+    },mask,features);
+    for(const s of [-1,1]){
+      tube(features,[v(s*.312,.741,.26),v(s*.388,.821,.032),v(s*.4,.801,-.073),v(s*.401,.658,-.029),v(s*.256,.446,.232)],.009,mask);
+    }
+    ball(operator,v(0,0,0),v(.26,.36,.251),neckMat);
+    const cut=(parent,rows,mat)=>{
+      const curve=new T.CatmullRomCurve3(rows.map(([y,w,d=w])=>v(w,y,d)));
+      surface(28,3*rows.length,(a,t)=>{
+        const r=curve.getPoint(t);return oval(a*tau,r.x,r.z,r.y);
+      },mat,parent);
+    };
+    cut(operator,[[.051,.235,.274],[-.032,.533,.346],[-.126,.848,.422],[-.321,1.027,.484],[-.87,.974,.491],[-1.52,.86,.425],[-1.56,.01,.01]],scrubs);
+    ring(a=>oval(a,.355,.314,-.004-.095*pow(Math.max(0,cos(a)),5)),.027,seam,operator);
+    const arms=[];
+    for(const s of [-1,1]){
+      const upper=sub(story),lower=sub(story),hand=sub(gear);
+      cut(upper,[[.195,.002],[.151,.15],[.062,.237],[-.12,.259],[-.527,.236],[-.76,.215],[-1,.174],[-1.073,.114],[-1.103,.001]],scrubs);
+      cut(upper,[[-.485,.247],[-.535,.239],[-.541,.21]],seam);
+      cut(upper,[[-.502,.246],[-.512,.245]],mint);
+      cut(lower,[[.118,.003],[.067,.16],[-.246,.203],[-.485,.181],[-.797,.14],[-1,.115]],scrubs);
+      cut(lower,[[-.746,.158],[-.786,.16],[-.831,.146],[-.95,.116],[-1.051,.103]],glove);
+      cut(lower,[[-.743,.158],[-.77,.162]],cuff);
+      ball(hand,v(.023*s,0,.044),v(.155,.174,.13),glove);
+      for(let i=0;i<4;i++){
+        const y=.089-i*.069,x=-s*(.151-.009*i);
+        tube(hand,[v(.067*s,y,.125),v(.005*s,y+.012,.176),v(x*.68,y+.023,.195),v(x,y+.02,.158)],.037-i*.0016,glove);
+        ball(hand,v(x,y+.02,.158),v(.035,.035,.036),glove);
+      }
+      tube(hand,[v(.068*s,.072,.066),v(.035*s,.15,.059),v(-.053*s,.195,.061),v(-.134*s,.163,.069)],.049,glove);
+      ball(hand,v(-.134*s,.163,.069),v(.045,.046,.052),glove);
+      arms.push({s,upper,lower,hand});
+    }
+    const down=v(0,-1,0),delta=v(0,0,0);
+    function aim(obj,a,b){
+      delta.subVectors(b,a);obj.position.copy(a);obj.scale.y=delta.length();
+      obj.quaternion.setFromUnitVectors(down,delta.normalize());
+    }
+    const block=(w,h,d,r,mat,x,y,z)=>{
+      const m=mesh(gear,new T.RoundedBoxGeometry(w,h,d,4,r),mat);
+      m.position.set(x,y,z);return m;
+    };
+    // A fictional handheld prop with a single, readable illuminated symbol.
+    block(.946,.474,.261,.119,trim,0,0,-.039);
+    block(.891,.522,.241,.104,pearl,0,0,.021);
+    block(.506,.393,.06,.03,navy,0,0,.128);
+    for(const s of [-1,1]){
+      block(.125,.395,.21,.061,navy,s*.51,0,.017);
+      block(.108,.119,.159,.041,trim,s*.436,0,0);
+    }
+    const status=mesh(gear,new T.TorusGeometry(.143,.015,8,40),lamp);
+    status.position.z=.17;
+    block(.052,.172,.012,.005,lamp,0,0,.173);
+    block(.172,.052,.012,.005,lamp,0,0,.173);
+    const ripple=mesh(gear,new T.TorusGeometry(.184,.009,7,42),flat(0x97fff1));
+    ripple.material.transparent=true;ripple.material.depthWrite=false;
+    ripple.position.z=.195;
+    const bright=new T.Color(0x6affe1),dim=new T.Color(0x719bb0);
+    const signal=mesh(effects,new T.TorusGeometry(.15,.012,8,48),flat(0x94f8df));
+    signal.material.transparent=true;signal.material.depthWrite=false;
+    signal.position.set(0,.151,.352);
+    const mouth=ball(effects,v(0,.601,.498),v(.094,.043,.016),material(0x69282a));
+    const path=new T.CatmullRomCurve3([v(0,.15,.25),v(0,.296,.29),v(0,.426,.35),v(0,.535,.437),v(0,.601,.532),
+      v(-.045,.646,.655),v(-.134,.709,.821),v(-.252,.705,.97),v(-.37,.603,1.105),v(-.469,.41,1.213),v(-.56,.129,1.294),v(-.635,-.275,1.35)]);
+    const trail=Array.from({length:8},()=>ball(effects,v(0,0,0),v(.01,.01,.01),flat(0xffdc8e)));
+    const shoulder=v(),elbow=v(),wrist=v();
+    function pose(stage){
+      const reach=smooth(.46,1.37,stage)*(1-smooth(2.61,3,stage));
+      const assist=smooth(1.36,1.89,stage)*(1-smooth(2.15,2.66,stage));
+      const bow=smooth(1.87,2.27,stage)*(1-smooth(2.36,2.87,stage));
+      const flash=.5+.5*cos(stage*tau*2);
+      operator.position.set(.504-.072*reach,.414-.028*reach-.054*assist,-1.17+.153*reach+.047*assist);
+      operator.rotation.set(.087+.093*assist,-.148-.065*reach,.035);
+      operator.updateMatrix();
+      helperHead.position.set(.246-.029*reach,.025,.059+.097*reach);
+      helperHead.rotation.set(.245+.18*reach-.226*bow,-.37+.144*reach,.04);
+      gear.position.set(0,-.946+.097*reach+.054*assist,.863-.154*reach-.092*assist);
+      for(const {s,upper,lower,hand} of arms){
+        const slack=1-reach;
+        hand.position.set(s*(.525+(s===1?.41:.035)*slack),-.016+.081*slack,.01-.179*slack);
+        hand.rotation.set(.06,-s*(.108+.3*slack),s*(.132+.36*slack));
+        shoulder.set(s*.897,-.29,.018).applyMatrix4(operator.matrix);
+        elbow.set(s*(1.49-.142*reach-.032*assist)+.06,-.775+.086*assist,-.082+.151*slack);
+        wrist.set(s*.091,0,0).add(hand.position).add(gear.position);
+        aim(upper,shoulder,elbow);aim(lower,elbow,wrist);
+      }
+      const pulse=smooth(1.22,1.59,stage)*(1-smooth(2.36,2.8,stage));
+      lamp.color.copy(dim).lerp(bright,pulse*(.84+.16*flash));
+      const wave=(stage*2)%1;
+      ripple.visible=pulse>.001;
+      ripple.scale.setScalar(1+1.74*wave);
+      ripple.material.opacity=pulse*.84*sin(PI*wave);
+      const clear=smooth(2.29,2.55,stage)*(1-smooth(2.85,3,stage));
+      signal.visible=clear>0;signal.scale.setScalar(1+flash*.17);signal.material.opacity=.88*clear;
+      const u=.42*smooth(2,2.23,stage)+.58*smooth(2.23,2.77,stage);
+      const exit=1-smooth(2.72,2.85,stage);
+      const open=smooth(2.04,2.202,stage)*(1-smooth(2.38,2.59,stage));
+      // A brief forward flex of the manikin follows the motion of the helper.
+      const nod=.162*bow;
+      head.rotation.x=nod;head.position.z=-.32*nod;
+      mouth.visible=open>.001;mouth.scale.y=.057*open;
+      mouth.position.set(0,.601-.48*nod,.498+.27*nod);
+      function trace(t,out){
+        path.getPoint(t,out);
+        const shift=smooth(.13,.36,t)*(1-smooth(.5,.87,t));
+        out.y-=.48*nod*shift;out.z+=.27*nod*shift;
+        return out;
+      }
+      trace(u,object.position);
+      const size=(1-.35*smooth(.04,.32,u)*(1-smooth(.45,.65,u)))*exit;
+      object.scale.set(.114*size,.096*size,.079*size);
+      object.rotation.set(3.7*u,2.1*u,-5*u);
+      const cutaway=u>.08&&u<.46;
+      object.renderOrder=cutaway?8:0;obstruction.depthTest=!cutaway;
+      marker.visible=stage<2.02;
+      halo.position.copy(object.position);halo.position.z+=.104;halo.scale.multiplyScalar(size);
+      trail.forEach((part,i)=>{
+        const q=u-(i+1)*.036;
+        part.visible=q>.4&&exit>0;
+        if(!part.visible)return;
+        trace(q,part.position);part.scale.setScalar((.021-i*.0017)*exit);
+      });
+      if(stage>=1&&stage<2)focus.set(0,0,.17).add(gear.position);
+      else{
+        focus.copy(object.position).multiply(chest.scale).add(chest.position);
+        focus.z+=.078*size;
+        focus.lerp(signal.position,smooth(2.71,2.85,stage));
+      }
+    }
+    return pose;
+  }
+  const pose=buildStory();
+  group.scale.setScalar(.87);group.position.set(-.174,-.089,0);group.rotation.set(.036,-.438,0);
+  function tick(t,phase=(t%9)/3){
     const breath=sin(t*1.98);
     chest.scale.set(1+.003*breath,1,1+.011*breath);
     chest.position.y=.004*breath;
     const wave=.5+.5*sin(t*3.42);
     halo.scale.setScalar(.55+.12*wave);
     marker.scale.setScalar(1+.087*wave);
+    pose((phase%3+3)%3);
   }
-  group.rotation.y=-.36;group.rotation.x=.036;
-  tick(0);return {group,tick};
+  tick(0);return {group,tick,focus};
 };

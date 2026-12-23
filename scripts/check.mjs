@@ -25,6 +25,8 @@ assert.equal(en.m1.card.description,'Research in progress');
 for (const entry of [m1,en.m1]) {
   assert.deepEqual(Object.keys(entry.card).sort(),['description','title']);
   assert.ok(Object.keys(entry).every(k=>['id','cat','name','domain','stack','card'].includes(k)));
+  assert.ok(!entry.stack);
+  assert.doesNotMatch(JSON.stringify(entry),/[<>/\\]|https?:|www\.|mailto:/i,'No links or file paths in the M1 catalog');
 }
 for(const id of ids){
   if(id==='m1')continue;
@@ -92,9 +94,16 @@ for (const m of directory.matchAll(/href="(https:[^"]+|assets\/[^"]+)"/g)) {
   assert.ok(profiles.includes(m[1]) || html.slice(0,html.indexOf('<footer ')).includes(m[0]), m[1]);
 }
 assert.ok(!html.includes('anatomy.webp')&&!app.includes('brain3d.js'));
-for (const name of ['index.html','app.js','i18n.js','projects.js','projects.en.js','agri-viewer.js','showcase.css','README.md','KIEM-CHUNG.md']) {
-  assert.doesNotMatch(get(name),/tn03|m1-viewer|m1-training|m1-photos|m1-video/i, name);
+const privateResearch = /tn03|m1-(?:viewer|training|photos|video|model)/i;
+for (const name of ['index.html','app.js','i18n.js','projects.js','projects.en.js','agri-viewer.js','contact.js','project-tour.js','practice-model.js','body-motion.js','showcase.css','README.md','KIEM-CHUNG.md']) {
+  assert.doesNotMatch(get(name),privateResearch,name);
 }
+for (const name of [...readdirSync('.'), ...readdirSync('assets',{recursive:true})]) {
+  assert.doesNotMatch(name,privateResearch,'Private project files must stay outside the site');
+  assert.doesNotMatch(name,/(?:^|[./_-])m1(?:[./_-]|$)/i,'Use only generic illustration assets for M1');
+}
+const researchNote=proof.split('#du-an-m1)')[1]?.split(/\n(?:## |---)/)[0].trim();
+assert.equal(researchNote,'Đang nghiên cứu.');
 for (const src of ['models.js']) {
   assert.ok(!html.includes('src="'+src+'"'));
   assert.ok(app.includes(src)&&existsSync(src));
@@ -171,15 +180,58 @@ for(const [id,photo] of [['leaf','durian-leaf'],['hive','hive-audio']]){
   assert.ok(card.includes('assets/'+photo+'.webp') && card.includes('aria-haspopup="dialog"'));
 }
 const viewer=get('agri-viewer.js');
-for(const [id,file] of Object.entries({health:'stroke',m1:'practice',leaf:'durian',hive:'hive'})){
+const tour=get('project-tour.js');
+assert.match(html,/src="project-tour\.js(?:\?[^"]*)?"/);
+assert.ok(app.includes('projectTour.markup(') && viewer.includes('projectTour.mount('));
+assert.ok(viewer.includes('body-motion.js') && get('stroke-model.js').includes('buildBodyMotion('));
+assert.match(get('body-motion.js'),/window\.buildBodyMotion\s*=/);
+assert.ok(tour.includes("file+'-guide.mp4'") && viewer.includes('models[root.dataset.agri][0]'));
+assert.ok(app.includes('data-contact="m1"') && app.includes('showResearch(p,statusOnly)'));
+const anchors=JSON.parse(tour.match(/const anchors\s*=\s*(\{[\s\S]*?\})\s*;/)[1]);
+const stages={health:4,hive:3,leaf:3,m1:3};
+assert.deepEqual(Object.keys(anchors).sort(),Object.keys(stages));
+for (const language of [0,1]) {
+  const context={window:{},tr:(...options)=>options[language]};
+  new Script(tour,{filename:'project-tour.js'}).runInNewContext(context);
+  for(const [id,count] of Object.entries(stages)){
+    const image={health:'stroke-survey',m1:'practice',leaf:'durian-leaf',hive:'hive-audio'}[id];
+    const markup=context.window.projectTour.markup(id,image,'');
+    assert.deepEqual([...markup.matchAll(/data-phase="(\d+)"/g)].map(m=>+m[1]),Array.from({length:count},(_,i)=>i),id+' stages');
+    if(id==='m1'){
+      assert.doesNotMatch(markup,/\bhref\s*=|https?:|www\.|mailto:/i);
+      assert.deepEqual([...markup.matchAll(/\bsrc="([^"]+)"/g)].map(m=>m[1]),['assets/practice.webp']);
+    }
+  }
+}
+// The generated, short MP4s carry a version 0 or 1 movie header.
+function checkVideo(path,seconds){
+  const bytes=read(path);
+  assert.equal(bytes.subarray(4,8).toString(),'ftyp',path);
+  if(!seconds)return;
+  const header=bytes.indexOf('mvhd');
+  assert.ok(header>0,path+' movie header');
+  const wide=bytes[header+4]===1;
+  const offset=header+(wide?24:16);
+  const rate=bytes.readUInt32BE(offset);
+  const ticks=wide?Number(bytes.readBigUInt64BE(offset+4)):bytes.readUInt32BE(offset+4);
+  assert.ok(Math.abs(ticks/rate-seconds)<.1,path+' must run for '+seconds+'s');
+}
+for(const [id,file] of Object.entries({m1:'practice',health:'stroke',leaf:'durian',hive:'hive'})){
   const card=(bioCards+agriCards).split('data-detail="'+id+'"')[1].split('</button>')[0];
-  assert.ok(card.includes('data-src="assets/'+file+'.mp4"') && card.includes('muted loop playsinline'));
-  assert.equal(read('assets/'+file+'.mp4').subarray(4,8).toString(),'ftyp');
+  const preview='assets/'+file+'-story.mp4';
+  assert.ok(card.includes('data-src="'+preview+'"') && card.includes('muted loop playsinline'),preview);
+  checkVideo(preview,stages[id]*3);
   assert.ok(viewer.includes(id+":['"+file+"'") && existsSync(file+'-model.js'));
+  const duration=stages[id]*6;
+  checkVideo('assets/'+file+'-guide.mp4',duration);
+  assert.equal(anchors[id].length,duration*5,id+' guide positions at 5 Hz');
+  for(const pair of anchors[id]) {
+    assert.ok(Array.isArray(pair) && pair.length===2 && pair.every(n=>Number.isFinite(n)&&n>=0&&n<=1000),id+' position');
+  }
 }
 assert.ok(bioCards.includes('Đang nghiên cứu') && agriCards.includes('lá sầu riêng'));
 assert.ok(!existsSync('assets/practice-result.svg'));
 const worker = get('performance.js');
 assert.equal(worker.match(/importScripts\(.*?(\?v=\d+)/)?.[1],app.match(/script.src=file\+'(\?v=\d+)/)?.[1]);
 for (const f of ['models.js','brain3d.js','performance.js'])assert.ok(get(f).includes('magnification'));
-console.log('OK: public project scope and routes, archived garden, interactive layers, responsive images, model and worker version.');
+console.log('OK: public project scope and routes, archived garden, interactive layers, project tours and fallback videos, responsive images, model and worker version.');
