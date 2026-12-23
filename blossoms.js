@@ -65,7 +65,7 @@ window.createBlossoms = function (canvas,ctx,flowers,dirty) {
       const rx=max(20,bud.r*scale),ry=max(19,bud.r*scale*.76);
       const left=max(0,x-rx);
       const button=bud.target;
-      Object.assign(button.style,{left:left+'px',top:y-ry+'px',width:(x+rx-left)+'px',height:2*ry+'px'});
+      Object.assign(button.style,{left:left+'px',top:y-ry+'px',width:(min(width,x+rx)-left)+'px',height:2*ry+'px'});
       button.hidden=false;
     }
   }

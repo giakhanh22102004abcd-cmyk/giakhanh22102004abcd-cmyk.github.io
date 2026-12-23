@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="vi" data-fx="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06121c">
+<title>Vườn sầu riêng · Đặng Gia Khánh</title>
+<meta name="description" content="Chạm vào lá, hoa và ong trong vườn sầu riêng của Khánh. Mở mô hình 3D để quan sát cây, tổ ong và camera.">
+<link rel="icon" href="assets/gk.svg" type="image/svg+xml">
+<link rel="preload" href="assets/orchard.webp?v=5" as="image">
+<link rel="preload" href="assets/Fraunces-VI-BoldItalic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=20261215-2">
+<link rel="stylesheet" href="portfolio.css?v=20261216-about">
+<link rel="stylesheet" href="weather.css?v=17">
+<link rel="stylesheet" href="garden.css?v=profile-contact-1">
+<style>
+:root{scrollbar-gutter:auto;scroll-padding:0}
+body{overflow-x:clip}
+.orchard-nav{position:absolute;top:0;inset-inline:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:80px;padding:max(18px,env(safe-area-inset-top)) 4.6vw 18px;background:linear-gradient(#031321bf,transparent)}
+.orchard-nav a,.orchard-nav button{display:inline-flex;align-items:center;justify-content:center;gap:10px;color:#f7fff9;min-height:42px;font-size:.93rem;font-weight:600;text-shadow:0 1px 6px #001421}
+.orchard-nav .home{margin-right:auto}
+.orchard-nav .home img{width:39px}
+.orchard-nav a:hover,.orchard-nav button:hover{color:var(--mint)}
+.orchard-nav .fx span{display:inline}
+.orchard-nav .switch{border-radius:30px;border:1px solid #d4f4fc5e;padding:0 14px;background:#071c27b0;margin-left:12px}
+.orchard-nav .switch svg{width:17px}
+.landscape{overflow:clip}
+.landscape .hero{min-height:max(480px,calc(100svh - 12.3333vw))}
+.landscape .hero .statement{padding:104px 0 max(155px,12vw);width:72%;pointer-events:none}
+.landscape .hero-actions{pointer-events:auto}
+.landscape .statement h1{font-size:clamp(3.1rem,6.7vw,7.7rem);line-height:1.12;letter-spacing:-.045em}
+.landscape .statement h1 em{font-size:1em}
+.landscape .statement p{margin:1.65rem auto;font-size:clamp(1rem,1.3vw,1.22rem);max-width:min(42vw,34rem);line-height:1.6;color:#eff7ff}
+.landscape .hero-actions .btn,.landscape .hero-actions .secondary{min-height:50px;min-width:0}
+.landscape .hero-actions .secondary{background:#08252ce0}
+.landscape .workbench{height:19.33333vw;pointer-events:none}
+#scene-zoom{width:min(95vw,1420px);height:min(91dvh,74vw,1010px);background:#112e32}
+#scene-zoom #scene-title{position:static;clip-path:none;overflow:visible;width:auto;height:auto;font:700 clamp(.94rem,1.65vw,1.25rem)/1.35 var(--head);letter-spacing:0}
+.orbit-heading{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px 30px 22px;z-index:4;pointer-events:none;background:linear-gradient(#041d29ee,transparent)}
+.orbit-heading button{display:grid;place-items:center;width:41px;height:41px;border-radius:50%;background:#071f2af5;border:1px solid #a5dacc77;pointer-events:auto}
+.orbit-heading button:hover{color:var(--mint)}
+#scene-zoom .demo-controls{flex-wrap:wrap}
+#scene-zoom .orbit-tools button{display:grid;place-items:center}
+#scene-zoom .drag-note{padding:8px 16px;color:#ecfaf9;border-radius:30px;background:#041c26e6;font-size:.9rem;line-height:1.4}
+#scene-zoom .viewport #world{inset:0;height:100%}
+#preview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#scene-status{pointer-events:none}
+[hidden]{display:none!important}
+@media(max-width:960px){
+ .landscape .statement p{max-width:min(50vw,29rem)}
+}
+@media(max-width:740px){
+ .orchard-nav{gap:12px;padding-inline:4vw}
+ .orchard-nav .switch{margin:0;padding:0 10px}
+ .orchard-nav a,.orchard-nav button{font-size:.86rem;gap:7px}
+ .orchard-nav .home img{display:none}
+ .landscape .hero{min-height:max(605px,100svh)}
+ .landscape .hero .statement{width:94%;padding:105px 0 clamp(205px,28svh,285px)}
+ .landscape .statement h1{font-size:clamp(2.6rem,10.2vw,4.2rem)}
+ .landscape .statement h1 em{font-size:1.28em}
+ .landscape .statement p{max-width:min(81vw,25rem);font-size:1rem;margin:1.4rem auto}
+ .landscape .hero-actions{width:auto}
+ .landscape .hero-actions .btn,.landscape .hero-actions .secondary{padding:12px 15px;min-height:46px}
+ .landscape .workbench{height:0;margin:0}
+ #scene-zoom{width:98vw;height:min(92dvh,132vw)}
+ #scene-zoom .demo-controls{flex-direction:column}
+ #scene-zoom .drag-note{font-size:.8rem}
+ .orbit-heading{padding:8px 10px 28px 16px}
+}
+@media(max-width:380px){
+ .orchard-nav .switch svg,.landscape .hero-actions svg{display:none}
+ .orchard-nav a,.orchard-nav button{font-size:.8rem}
+ .landscape .hero-actions .btn,.landscape .hero-actions .secondary{padding:11px 14px}
+}
+@media(max-height:480px){
+ #scene-zoom{height:98dvh}
+ #scene-zoom .drag-note{display:none}
+}
+</style>
+<script>
+const isEnglish=(()=>{
+ const lang=new URLSearchParams(location.search).get('lang');
+ if(lang==='en'||lang==='vi')return lang==='en';
+ try{return localStorage.getItem('gk-language')==='en'}catch{return false}
+})();
+const tr=(vi,en)=>isEnglish?en:vi;
+if(isEnglish){
+ document.documentElement.lang='en';
+ document.title='Durian orchard · Đặng Gia Khánh';
+ document.querySelector('meta[name=description]').content='Explore the durian orchard. Tap bees, flowers and leaves, or rotate the 3D model to see the trees, hive and camera.';
+}
+</script>
+<script defer src="performance.js?v=16"></script>
+<script defer src="weather.js?v=15"></script>
+<script defer src="valley.js?v=15"></script>
+<script defer src="bee3d.js?v=15"></script>
+<script defer src="blossoms.js?v=16"></script>
+<script defer src="leaves.js?v=16"></script>
+<script defer src="flight.js?v=18"></script>
+<script defer src="models.js?v=16"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12l9-5m-9 5L3 7"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="turn" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+<symbol id="case-open" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+</defs></svg>
+<div class="orchard-nav" role="navigation" aria-label="Điều hướng" data-label="Navigation">
+ <a class="home" href="./" data-home><img src="assets/gk.svg" alt="" width="39" height="39"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5l-7 7 7 7M3 12h18"/></svg><span data-en="Portfolio">Về hồ sơ</span></a>
+ <button class="fx" type="button" aria-pressed="false"><span data-en="Effects">Hiệu ứng</span><i aria-hidden="true"></i></button>
+ <a class="switch" href="?lang=en" hreflang="en" lang="en" aria-label="English"><svg aria-hidden="true"><use href="#globe"/></svg><span>EN</span></a>
+</div>
+<main class="landscape">
+<section class="hero" id="trang-chu" aria-labelledby="garden-title">
+<div class="environment" aria-hidden="true">
+ <div class="sky">
+  <picture class="valley">
+   <source media="(max-width:800px)" srcset="assets/valley-small.webp">
+   <img alt="" src="assets/valley.webp" width="2172" height="724">
+  </picture>
+ </div>
+ <img class="flowers" src="assets/flowers.webp" srcset="assets/flowers-small.webp 420w, assets/flowers.webp 820w" sizes="(max-width: 540px) 42vw, (max-width: 740px) 31vw, (max-width: 910px) 27vw, min(25vw,462px)" alt="">
+ <picture><source media="(max-width:740px)" srcset="assets/hive-small.webp"><img class="beehouse" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt=""></picture>
+</div>
+
+<div class="statement">
+ <h1 id="garden-title"><span data-en="Durian">Vườn</span> <em data-en="orchard">sầu riêng</em></h1>
+ <p id="garden-hint">Chạm vào ong để ong bay, vào nhị hoa để tung phấn hoặc vào tán cây để lá rơi.</p>
+ <div class="hero-actions">
+  <a class="btn primary" id="model" href="#mo-hinh" aria-controls="scene-zoom" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#cube"/></svg><span data-en="Open 3D orchard">Mở vườn 3D</span></a>
+  <a class="secondary" href="./#du-an" data-home><span data-en="View projects">Xem dự án</span><svg aria-hidden="true"><use href="#case-open"/></svg></a>
+ </div>
+</div>
+</section>
+<div class="workbench" aria-hidden="true">
+ <picture aria-hidden="true">
+  <source media="(max-width: 740px)" srcset="assets/workbench-small.webp">
+  <img src="assets/workbench.webp" alt="" width="2172" height="724" decoding="async">
+ </picture>
+</div>
+<canvas id="foragers" aria-hidden="true"></canvas>
+</main>
+<dialog id="scene-zoom" aria-labelledby="scene-title">
+ <div class="orbit-heading">
+  <h2 id="scene-title" data-en="Durian trees and honeybees">Vườn sầu riêng và đàn ong</h2>
+  <button class="return" type="button" aria-label="Đóng mô hình" data-label="Close model" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+ </div>
+ <div class="viewport" data-kind="orchard" data-display-mode="orbit">
+  <canvas id="world" tabindex="0" aria-label="Cây sầu riêng, tổ ong và camera. Dùng phím trái, phải để xoay, cộng và trừ để thu phóng." data-label="Durian trees, hive and camera. Use the left and right arrow keys to rotate and plus or minus to zoom."></canvas>
+  <img id="preview" hidden alt="Vườn sầu riêng và tổ ong">
+  <div id="scene-status" role="status"></div>
+  <div class="demo-controls">
+   <span class="drag-note" data-en="Drag to rotate the orchard.">Kéo để xoay khu vườn.</span>
+   <div class="orbit-tools" role="group" aria-label="Góc nhìn" data-label="View controls">
+    <button type="button" data-step="out" aria-label="Thu nhỏ" data-label="Zoom out"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+    <button type="button" data-step="in" aria-label="Phóng to" data-label="Zoom in"><svg aria-hidden="true"><use href="#plus"/></svg></button>
+    <button type="button" data-step="left" aria-label="Xoay trái" data-label="Rotate left"><svg aria-hidden="true"><use href="#turn"/></svg></button>
+    <button type="button" data-step="right" aria-label="Xoay phải" data-label="Rotate right"><svg aria-hidden="true" style="transform:scaleX(-1)"><use href="#turn"/></svg></button>
+    <button type="button" data-step="reset" aria-label="Đặt lại góc nhìn" data-label="Reset view"><svg aria-hidden="true"><use href="#cube"/></svg></button>
+   </div>
+  </div>
+ </div>
+</dialog>
+<script>
+(()=>{
+ const one=s=>document.querySelector(s);
+ const lang=one('.switch'),pref=matchMedia('(prefers-reduced-motion: reduce)');
+ const fx=one('.fx'),hint=one('#garden-hint'),modal=one('#scene-zoom'),cv=one('#world');
+ if(isEnglish){
+  for(const el of document.querySelectorAll('[data-en]'))el.textContent=el.dataset.en;
+  for(const el of document.querySelectorAll('[data-label]'))el.setAttribute('aria-label',el.dataset.label);
+  lang.href='?lang=vi';lang.hreflang=lang.lang='vi';lang.setAttribute('aria-label','Tiếng Việt');lang.querySelector('span').textContent='VI';
+ }
+ if(isEnglish||new URLSearchParams(location.search).has('lang')){
+  for(const a of document.querySelectorAll('[data-home]'))a.search='?lang='+tr('vi','en');
+ }
+ let preferred,scene,level;
+ try{preferred=localStorage.getItem('gk-effects')}catch{}
+ const eco=(navigator.hardwareConcurrency||6)<5||(navigator.deviceMemory||6)<4;
+ function sync(){
+  const on=preferred?preferred==='on':!pref.matches&&!navigator.connection?.saveData;
+  level=on?(eco?2:3):1;
+  document.documentElement.dataset.fx=level;
+  fx.setAttribute('aria-pressed',String(on));
+  hint.textContent=on?tr('Chạm vào ong để ong bay, vào nhị hoa để tung phấn hoặc vào tán cây để lá rơi.','Tap a bee to make it fly, a blossom to release pollen or the canopy to drop a leaf.'):
+   tr('Bật hiệu ứng để chạm vào ong, nhị hoa và lá. Bạn vẫn có thể xoay mô hình 3D khi tắt hiệu ứng.','Enable effects to interact with bees, blossoms and leaves. You can still rotate the 3D model with effects off.');
+ }
+ fx.onclick=()=>{
+  preferred=level===1?'on':'off';
+  try{localStorage.setItem('gk-effects',preferred)}catch{}
+  sync()
+ };
+ pref.addEventListener('change',()=>{preferred=null;sync()});sync();
+ const actions=one('.orbit-tools');
+ const status=one('#scene-status');
+ const rendered=new MutationObserver(clearLoading);
+ function clearLoading(){
+  rendered.disconnect();
+  status.textContent=''
+ }
+ function scale(step){
+  const value=step?scene.zoom(step):1;
+  one('[data-step=out]').disabled=value<=1;
+  one('[data-step=in]').disabled=value>=1.75;
+ }
+ function act(key){
+  if(!scene)return;
+  if(key==='reset'){scene.reset();scale(0)}
+  if(key==='left'||key==='right')scene.rotate(key==='left'?-.56:.56);
+  if(key==='out'||key==='in')scale(key==='out'?-1:1);
+ }
+ actions.onclick=e=>act(e.target.closest('button')?.dataset.step);
+ cv.onkeydown=e=>{
+  const key={ArrowLeft:'left',ArrowRight:'right',Home:'reset','+':'in','=':'in','-':'out'}[e.key];
+  if(key){e.preventDefault();act(key)}
+ };
+ function show(){
+  if(modal.open)return;
+  modal.showModal();
+  try{
+   cv.hidden=actions.hidden=false;
+   one('#preview').hidden=true;
+   one('.drag-note').textContent=tr('Kéo để xoay khu vườn.','Drag to rotate the orchard.');
+   status.textContent=tr('Đang tải vườn 3D…','Loading the 3D orchard…');
+   rendered.observe(cv,{attributeFilter:['width','height']});
+   if(!window.OffscreenCanvas?.prototype.transferToImageBitmap)window.loadOrchardMaterials?.();
+   scene=window.mountScene(cv,'orchard',level===3);
+   scale(0)
+  }catch{
+   clearLoading();
+   const photo=one('#preview');
+   cv.hidden=actions.hidden=true;photo.src='assets/field-dusk.webp';
+   photo.alt=tr('Vườn sầu riêng và tổ ong','Durian orchard and hive');photo.hidden=false;
+   one('.drag-note').textContent=tr('Không tải được mô hình. Đây là ảnh minh họa.','The model could not load. Showing a still image.')
+  }
+ }
+ function route(){
+  if(location.hash==='#mo-hinh')show();
+  else if(modal.open)modal.close()
+ }
+ modal.addEventListener('close',()=>{
+  clearLoading();
+  scene?.destroy();scene=null;
+  if(location.hash==='#mo-hinh')history.replaceState(history.state,'',location.pathname+location.search)
+ });
+ one('.return').onclick=()=>modal.close();
+ modal.onclick=e=>{if(e.target===modal)modal.close()};
+ window.addEventListener('hashchange',route);
+ window.addEventListener('DOMContentLoaded',route,{once:true});
+})();
+</script>
+</body>
+</html>

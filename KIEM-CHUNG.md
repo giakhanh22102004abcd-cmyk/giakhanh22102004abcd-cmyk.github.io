@@ -1,6 +1,6 @@
 # Đặng Gia Khánh · Kiểm chứng kết quả dự án
 
-[Portfolio](https://giakhanh22102004abcd-cmyk.github.io/) · [CV PDF](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf?v=10) · [Nguồn nghiên cứu đột quỵ](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/main/NGUON.md) · [Liên hệ](https://giakhanh22102004abcd-cmyk.github.io/#lien-he)
+[Portfolio](https://giakhanh22102004abcd-cmyk.github.io/) · [CV PDF](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf?v=11) · [Nguồn nghiên cứu đột quỵ](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/main/NGUON.md) · [Liên hệ](https://giakhanh22102004abcd-cmyk.github.io/#lien-he)
 
 Tài liệu này chỉ ra cách kiểm tra các con số trong hồ sơ ứng tuyển. Mỗi liên kết GitHub mở đúng phiên bản đã đối chiếu, kể cả khi nhánh chính thay đổi. Các kết quả dưới đây dựa trên báo cáo, bảng số liệu và mã nguồn đã lưu. Lần rà soát ngày 15/12/2026 kiểm tra lại phép tính và phạm vi đo, chưa huấn luyện lại mô hình hay chạy lại toàn bộ kiểm thử.
 
@@ -138,6 +138,10 @@ Nhóm phân tích 646.945 đơn hàng. **Sai số tuyệt đối trung bình the
 [Dự án trên website](https://giakhanh22102004abcd-cmyk.github.io/#du-an-yolo) · [Bài thực hành trên Notion](https://app.notion.com/p/YOLO11-ph-t-hi-n-ng-i-v-u-9229a2d45069824bb3a48124e712a372)
 
 Dự án thứ chín là bài thực hành thị giác máy tính về phát hiện người, vùng đầu và ước lượng khoảng cách tương đối. Hiện chỉ có bài trên Notion. Hồ sơ chưa công bố kho mã, tập đánh giá hay bảng kết quả có thể đối chiếu, nên chưa nêu độ chính xác, tốc độ hoặc sai số khoảng cách.
+
+## 10. [Hỗ trợ sơ cứu hóc dị vật](https://giakhanh22102004abcd-cmyk.github.io/#du-an-m1)
+
+Đang nghiên cứu.
 
 ---
 

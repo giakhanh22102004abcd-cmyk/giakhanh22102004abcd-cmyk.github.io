@@ -114,7 +114,7 @@ const englishProjects={
     }
   },
   "health": {
-    "name": "Stroke Risk Explainer",
+    "name": "AI study of stroke history",
     "summary": "Explore how the model scored 162,637 survey records on self-reported stroke history.",
     "approach": "My team used LightGBM to rank BRFSS survey records by the likelihood of a self-reported history of stroke. TreeSHAP shows how each feature affected the score.",
     "result": "Of 162,637 records from 2025, 34.9% met the 3.5% score threshold. This group included 5,125 of 6,396 respondents who reported a previous stroke (80.1% sensitivity). Among those who met the threshold, 9.0% reported a previous stroke.",
@@ -122,7 +122,7 @@ const englishProjects={
     "question": "Why can two people of the same age receive different model scores?",
     "domain": "Explainable AI",
     "card": {
-      "title": "Stroke Risk Explainer",
+      "title": "AI study of stroke history",
       "description": "Explain model scores for self-reported stroke history using survey responses.",
       "metric": "162,637",
       "context": "survey records from 2025",
@@ -143,6 +143,14 @@ const englishProjects={
       "metric": "Exercise",
       "context": "in computer vision",
       "method": "Compare bounding box sizes. The test set and distance errors have yet to be published."
+    }
+  },
+  "m1": {
+    "name": "Choking first aid support",
+    "domain": "First aid",
+    "card": {
+      "title": "Choking first aid support",
+      "description": "Research in progress"
     }
   }
 };

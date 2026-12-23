@@ -7,7 +7,7 @@
   ['Tôi cần tư vấn','Tự động hóa công việc','Phân tích ảnh và âm thanh','Dự báo và phân tích dữ liệu','Sản xuất video bằng AI','Tìm kiếm trong tài liệu','Hợp tác nghiên cứu','Nhu cầu khác'],
   ['AI consultation','Workflow automation','Image and audio analysis','Forecasting and data analysis','AI video production','Document search','Research collaboration','Other']
  )];
- const category={attend:2,leaf:3,hive:3,retail:4,video:5,pdf:6,health:7,intern:2,yolo:3};
+ const category={attend:2,leaf:3,hive:3,retail:4,video:5,pdf:6,health:7,intern:2,yolo:3,m1:7};
  const times=tr(['Chưa xác định','Trong 2 tuần tới','Trong tháng tới','Trong 1–3 tháng','Sau 3 tháng'],
   ['Not sure yet','Within two weeks','Within a month','In 1–3 months','In more than 3 months']);
  const samples=tr([
@@ -225,7 +225,7 @@
    </div>
    <div class="pair">
     <div class="ask"><label for="iq-topic">${tr('Mục đích liên hệ','Reason for contacting me')}</label><div class="select-cover"><select id="iq-topic" name="topic">${options(topics)}</select></div></div>
-    <div class="interview-only">${field('role',tr('Vị trí tuyển dụng','Job title'),'AI Engineer Intern','text','off',true,120)}</div>
+    <div class="interview-only">${field('role',tr('Vị trí tuyển dụng','Job title'),'AI Engineer','text','off',true,120)}</div>
     <div class="ask project-only"><label for="iq-when">${tr('Thời gian dự kiến','Project timeline')}</label><div class="select-cover"><select id="iq-when" name="when">${options(times)}</select></div></div>
    </div>
    <div class="interview-only">${field('method',tr('Hình thức hoặc địa điểm','Format or location'),tr('Google Meet hoặc tại văn phòng','Google Meet or in person'),'text','off',true,180)}</div>

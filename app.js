@@ -65,7 +65,7 @@ document.addEventListener('keydown',e=>{
  else if(header.classList.contains('expanded')){menuOpen(false);menu.focus()}
 });
 document.addEventListener('click',e=>{
- if(menu.contains(e.target)||e.target.closest('.disclose'))return;
+ if(e.composedPath().includes(menu)||e.target.closest('.disclose'))return;
  if(!nav.contains(e.target)||e.target.closest('a,button')){
   if(e.target.closest('#nav-projects'))(header.classList.contains('expanded')?menu:$('#nav-projects').previousElementSibling).focus();
   if(header.classList.contains('expanded'))menuOpen(false);
@@ -79,12 +79,12 @@ document.addEventListener('focusin',e=>{
 });
 // Contact forms use the same account URLs as the footer.
 const socialURL=key=>document.querySelector('.profile-icons use[href="#'+key+'"]').closest('a').href;
-const navigation=$$('#nav a[href^="#"]').map(a=>[a,$(a.hash)]);
+const navigation=$$('#nav a[href^="#"]:not(.m1-nav)').map(a=>[a,$(a.hash)]);
 let navId='';
 function scrollState(){
  header.classList.toggle('scrolled',scrollY>20);
  const showChoices=contactChoices.getBoundingClientRect().top<innerHeight-60;
- quickContact.hidden=showChoices && document.activeElement!==quickContact;
+ quickContact.hidden=scrollY<innerHeight*.8||showChoices && document.activeElement!==quickContact;
  const active=navigation.filter(([a,section])=>section.getBoundingClientRect().top<innerHeight*.33).at(-1)||navigation[0];
  if(active[0].hash!==navId){navId=active[0].hash;for(const [a] of navigation)if(a===active[0])a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}
 }
@@ -101,13 +101,12 @@ const detailButton=(id,title)=>'<button class="secondary" data-detail="'+id+'">'
 const sceneEl=$('#world');
 function setScene(mode){
  kind=mode;
- const orchard=mode==='orchard';
+
  stage.dataset.kind=mode;
  $$('[data-model]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.model===mode));
- $('#description').innerHTML=orchard?
- (isEnglish?'<p class="tag">Computer vision · Audio</p><h3>Durian trees and honeybees</h3><p>Bees pollinate durian flowers as they gather nectar. A camera records signs of disease in the trees, while a microphone at the hive entrance helps beekeepers decide which hives to inspect first.</p><p class="note">This scene shows where the devices go. We evaluated the image and audio models separately.</p><div class="actions">':'<p class="tag">Thị giác máy tính · Âm thanh</p><h3>Vườn sầu riêng và đàn ong</h3><p>Ong lấy mật từ hoa sầu riêng và giúp cây thụ phấn. Trong vườn, camera ghi lại dấu hiệu bệnh trên cây. Micro ở cửa tổ thu tiếng ong để người nuôi chọn tổ cần kiểm tra trước.</p><p class="note">Đây là mô phỏng cách đặt thiết bị. Hai mô hình ảnh và âm thanh được đánh giá riêng.</p><div class="actions">')+detailButton('leaf',tr('Phân tích ảnh cây','Plant images'))+detailButton('hive',tr('Phân tích tiếng ong','Bee sounds'))+'</div>':
- (isEnglish?'<p class="tag">Stroke Risk Explainer · SHAP</p><h3>Understanding survey scores</h3><p>Why might two people of the same age receive different model scores? Our team used SHAP to show how each survey response contributed to a score for self-reported stroke history.</p><p class="note">The brain model is illustrative. The study uses self-reported data. It cannot predict future strokes or replace a medical diagnosis.</p><div class="actions">':'<p class="tag">Stroke Risk Explainer · SHAP</p><h3>Giải thích điểm số từ khảo sát</h3><p>Vì sao hai người cùng tuổi có điểm mô hình khác nhau? Nhóm tôi dùng SHAP để chỉ ra đóng góp của từng yếu tố trong khảo sát về tiền sử đột quỵ.</p><p class="note">Hình não bộ chỉ để minh họa. Mô hình nghiên cứu dữ liệu tự khai, không dự báo đột quỵ trong tương lai và không thay thế chẩn đoán của bác sĩ.</p><div class="actions">')+detailButton('health',tr('Kết quả nghiên cứu','Study results'))+'<button class="secondary" data-vessels>'+tr('Hai thể đột quỵ','Types of stroke')+'</button></div>';
- sceneEl.setAttribute('aria-label',(orchard?tr('Mô hình vườn sầu riêng, tổ ong và camera.','Durian orchard with a hive and camera.'):tr('Mô hình bộ não minh họa nghiên cứu sức khỏe.','Brain model illustrating the health study.'))+tr(' Kéo hoặc dùng phím trái, phải để xoay. Dùng phím cộng, trừ để đổi độ phóng đại. Nhấn Home để đặt lại.',' Drag or use the left and right arrows to rotate. Zoom with plus and minus. Press Home to reset.'));
+ $('#description').innerHTML=
+ (isEnglish?'<p class="tag">Computer vision · Audio</p><h3>Durian trees and honeybees</h3><p>Bees pollinate durian flowers as they gather nectar. A camera records signs of disease in the trees, while a microphone at the hive entrance helps beekeepers decide which hives to inspect first.</p><p class="note">This scene shows where the devices go. We evaluated the image and audio models separately.</p><div class="actions">':'<p class="tag">Thị giác máy tính · Âm thanh</p><h3>Vườn sầu riêng và đàn ong</h3><p>Ong lấy mật từ hoa sầu riêng và giúp cây thụ phấn. Trong vườn, camera ghi lại dấu hiệu bệnh trên cây. Micro ở cửa tổ thu tiếng ong để người nuôi chọn tổ cần kiểm tra trước.</p><p class="note">Đây là mô phỏng cách đặt thiết bị. Hai mô hình ảnh và âm thanh được đánh giá riêng.</p><div class="actions">')+detailButton('leaf',tr('Phân tích ảnh cây','Plant images'))+detailButton('hive',tr('Phân tích tiếng ong','Bee sounds'))+'</div>';
+ sceneEl.setAttribute('aria-label',tr('Mô hình vườn sầu riêng, tổ ong và camera.','Durian orchard with a hive and camera.')+tr(' Kéo hoặc dùng phím trái, phải để xoay. Dùng phím cộng, trừ để đổi độ phóng đại. Nhấn Home để đặt lại.',' Drag or use the left and right arrows to rotate. Zoom with plus and minus. Press Home to reset.'));
  setDisplay('photo');
 }
 const scripts=new Map();
@@ -132,9 +131,8 @@ async function setDisplay(mode){
  if(mode==='orbit'){
   status.textContent=tr('Đang tải mô hình…','Loading model…');
   try{
-   const needMaterials=kind==='orchard';
-   await loadRenderer(needMaterials?'models.js':'brain3d.js');
-   if(needMaterials&&!(window.Worker&&window.OffscreenCanvas&&OffscreenCanvas.prototype.transferToImageBitmap)){
+   await loadRenderer('models.js');
+   if(!(window.Worker&&window.OffscreenCanvas&&OffscreenCanvas.prototype.transferToImageBitmap)){
      await window.loadOrchardMaterials?.();
    }
   }
@@ -147,11 +145,10 @@ async function setDisplay(mode){
  updateZoom(1);
  scene?.destroy();scene=null;
  $('#orchardPhoto').hidden=orbit||kind!=='orchard';
- $('#healthPhoto').hidden=orbit||kind!=='health';
  sceneEl.hidden=!orbit;
  $('.orbit-tools').hidden=!orbit;
  $$('[data-display]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.display===mode));
- if(orbit)scene=kind==='health'?window.mountBrain(sceneEl,tier===3):window.mountScene(sceneEl,kind,tier===3);
+ if(orbit)scene=window.mountScene(sceneEl,kind,tier===3);
 }
 $$('[data-display]').forEach(b=>b.onclick=()=>{if($('#scene-status').textContent||b.getAttribute('aria-pressed')!=='true')setDisplay(b.dataset.display)});
 $$('[data-model]').forEach(b=>b.onclick=()=>{if(b.dataset.model!==kind)setScene(b.dataset.model)});
@@ -193,7 +190,7 @@ zoomToggle.onclick=()=>{
  stageSpace.style.height=stage.getBoundingClientRect().height+'px';
  stage.before(stageSpace);
  zoomDialog.append(stage);
- $('#scene-title').textContent=kind==='orchard'?tr('Vườn sầu riêng và đàn ong','Durian trees and honeybees'):tr('Mô hình não bộ','Brain model');
+ $('#scene-title').textContent=tr('Vườn sầu riêng và đàn ong','Durian trees and honeybees');
  zoomDialog.showModal();
  zoomState(true);
 };
@@ -214,7 +211,7 @@ const restored=(()=>{
   return saved?.url===location.href ? saved : {};
  }catch{return {}}
 })();
-setScene(restored.kind==='health'?'health':'orchard');
+setScene('orchard');
 // A link from GitHub or Notion to the model opens the interactive scene.
 // Load the renderer only when a visitor reaches the model.
 function openModel(){
@@ -230,6 +227,10 @@ listButton.setAttribute('aria-controls','cases');
 listButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13"/></svg>'+tr('Danh sách','List');
 $('.catalog-modes').append(listButton);
 let view=['tech','list'].includes(restored.view)?restored.view:'business';
+// Both biomedical projects also appear under Research.
+const biomedical=categories.length;
+categories.push(tr('Y sinh','Biomedicine'));
+const inCategory=(p,id)=>id===biomedical ? ['health','m1'].includes(p.id) : p.cat===id;
 let cat=Number.isInteger(restored.cat)&&categories[restored.cat]?restored.cat:0;
 let showAll=restored.showAll===true;
 addEventListener('gk-switch',event=>{
@@ -237,12 +238,12 @@ addEventListener('gk-switch',event=>{
  try{sessionStorage.setItem('gk-switch',JSON.stringify(state))}catch{}
 });
 const filterBar=$('.filters'),caseList=$('#cases');
-const featuredIds=['leaf','attend','retail'];
+const featuredIds=['leaf','attend','m1'];
 const catalogToggle=$('#catalog-toggle'),featuredCount=featuredIds.length;
 const orderedProjects=[...featuredIds.map(id=>projects.find(p=>p.id===id)),...projects.filter(p=>!featuredIds.includes(p.id))];
 const filterIcons=['cat-layout','cat-flow','leaf','cat-trend','cat-lab'];
 filterBar.innerHTML=categories.map((label,i)=>{
- const size=i===0?projects.length:projects.filter(p=>p.cat===i).length;
+ const size=i===0?projects.length:projects.filter(p=>inCategory(p,i)).length;
  return `<button type="button" aria-controls="cases" data-cat="${i}">${label}<span aria-hidden="true">${size}</span></button>`;
 }).join('');
 
@@ -278,6 +279,9 @@ resetFilters.onclick=()=>{resetSearch();catalog();query.focus()};
 // A single atlas keeps each photograph paired with its project across filters.
 const previews=['attend','video','intern','pdf','leaf','retail','hive','health','yolo'];
 function thumbnail(id){
+ if(id==='leaf'||id==='hive')return '<span class="project-photo photo-'+id+'" aria-hidden="true"></span>';
+ if(id==='health')return '<span class="project-photo health-data" aria-hidden="true"></span>';
+ if(id==='m1')return '<span aria-hidden="true" class="project-photo photo-m1"></span>';
  const n=previews.indexOf(id);
  if(n===-1)return '';
  return '<span aria-hidden="true" class="project-photo" style="--x:'+(n%3)*50+'%;--y:'+Math.floor(n/3)*50+'%"></span>';
@@ -285,36 +289,36 @@ function thumbnail(id){
 
 // Short UI labels for the grid. The detail view still uses the complete case studies.
 const cardLabels=tr({
- attend:['Từ tin nhắn Chatwork đến bảng công Excel','ca kiểm thử đạt'],
- video:['Dựng video quảng cáo','loại video'],
- intern:['Quản lý lịch thực tập','ca mô phỏng'],
- pdf:['Tìm đúng trang trong PDF','mục xếp đầu khi tìm theo tên'],
+ attend:['Đối chiếu giờ làm với tin nhắn gốc trước khi xuất Excel.','ca kiểm thử đạt, 1 ca bỏ qua','Chấm công từ Chatwork'],
+ video:['Kiểm tra yêu cầu và duyệt từng cảnh trước khi xuất video.','loại video được hỗ trợ','Dựng video quảng cáo'],
+ intern:['Tính số buổi và xem lịch của thực tập sinh trong 12 tuần tới.','tình huống mô phỏng','Quản lý lịch thực tập'],
+ pdf:['Tìm quy định và mở đúng trang chứa kết quả.','lượt tìm theo tên xếp đúng mục lên đầu','Tra cứu tài liệu PDF'],
  leaf:['Phân loại 16 tình trạng qua ảnh lá, trái, cành và thân cây.','độ chính xác trên 2.637 ảnh kiểm thử','Nhận diện bệnh trên cây sầu riêng'],
- retail:['Ước tính doanh thu từng ngày','mức giảm sai số qua 3 kỳ kiểm định','Dự báo bán lẻ'],
- hive:['Nhận biết dấu hiệu mất ong chúa','AUROC theo tổ và theo đợt'],
- health:['Giải thích điểm từ dữ liệu khảo sát','hồ sơ khảo sát'],
- yolo:['Ước tính khoảng cách tương đối','thị giác máy tính']
+ retail:['So sánh dự báo từng ngày với doanh thu cùng ngày năm trước.','mức giảm sai số MAE qua 3 kỳ','Dự báo doanh thu bán lẻ'],
+ hive:['Tìm dấu hiệu đàn mất ong chúa để người nuôi kiểm tra lại.','AUROC khi tách theo tổ và theo đợt','Phân tích tiếng ong'],
+ health:['Giải thích cách câu trả lời trong khảo sát ảnh hưởng đến điểm AI.','hồ sơ khảo sát năm 2025'],
+ yolo:['Khoanh vùng người và đầu để ước tính khoảng cách tương đối.','thị giác máy tính','Phát hiện người trong ảnh']
 },{
- attend:['Track hours via Chatwork','tests passed'],
- video:['Edit video ads','video types'],
- intern:['Manage intern schedules','simulations'],
- pdf:['Find the right page in a PDF','named sections ranked first'],
+ attend:['Check hours against the original messages before exporting to Excel.','tests passed, 1 skipped','Time tracking from Chatwork'],
+ video:['Review the brief and approve each scene before exporting.','supported video types','Producing video ads'],
+ intern:['Count sessions and preview the next 12 weeks.','simulated cases','Scheduling interns'],
+ pdf:['Find a rule and open its source page.','top results correct for title searches','Searching PDF documents'],
  leaf:['Classify 16 conditions from photos of leaves, fruit, branches and trunks.','accuracy on 2,637 test images','Detecting disease in durian trees'],
- retail:['Predict daily sales','lower forecast error','Retail forecasts'],
- hive:['Flag possible queen loss by sound','AUROC by hive and trial'],
- health:['Explain survey-based scores','survey records'],
- yolo:['Estimate relative distance','in computer vision']
+ retail:['Compare daily forecasts with sales on the same day a year earlier.','lower MAE over 3 periods','Forecasting retail sales'],
+ hive:['Flag possible queen loss for beekeepers to investigate.','AUROC by hive and trial','Analyzing hive sounds'],
+ health:['Explain how survey responses affect model scores.','survey records from 2025'],
+ yolo:['Locate people and heads to estimate relative distance.','in computer vision','Detecting people in images']
 });
 const searchIndex=new Map(projects.map(p=>[p.id,normalizeQuery([
- p.name,p.domain,p.summary,p.stack,p.approach,p.card.title,p.card.method,categories[p.cat],...cardLabels[p.id]
+ p.name,p.id==="health"?"Stroke Risk Explainer":"",p.domain,inCategory(p,biomedical)?categories[biomedical]:"",p.summary,p.stack,p.approach,p.card.title,p.card.method,categories[p.cat],...(cardLabels[p.id]||[])
 ].join(' '))]));
 function projectCard(p,technical){
  const {metric,method}=p.card;
  const [description=p.card.description,context=p.card.context,title=p.card.title]=cardLabels[p.id]||[];
- const links=technical && (p.repo
+ const links=technical && (p.repo||p.notion) && (p.repo
   ?ext(gh+'/'+p.repo,tr('Mã nguồn','Source code'),'github')+ext(p.proof,tr('Kiểm chứng','Evidence'),'book')
   :ext(notion+p.notion+'?pvs=23',tr('Bài thực hành trên Notion','Exercise on Notion'),'book'));
- const label=tr('Xem chi tiết','View details for')+' '+p.name;
+ const label=title+' · '+tr('Xem chi tiết','View details');
  const action='<span class="project-open">'+icon('case-open')+'</span>';
  const field=technical||!cat?'<span class="project-field">'+icon(filterIcons[p.cat])+categories[p.cat]+'</span>':'';
  // The button stretches across the art. Technical links stay independently focusable.
@@ -322,10 +326,10 @@ function projectCard(p,technical){
    <div class="project-art" aria-hidden="true">${thumbnail(p.id)}</div>
    ${field}
    <h3><button type="button" data-detail="${p.id}" aria-haspopup="dialog" aria-label="${label}">${title}${action}</button></h3>
-   <p class="project-intro">${technical?method:description}</p>
-   ${technical
+   <p class="project-intro">${technical&&method?method:description}</p>
+   ${technical && links
     ?`<p class="project-tools">${p.stack.split(' · ').map(tool=>`<span>${tool}</span>`).join(' ')}</p><div class="project-references">${links}</div>`
-    :`<p class="project-measure"><strong>${metric}</strong><span>${context}</span></p>`}
+    :!metric?'':`<p class="project-measure"><strong>${metric}</strong><span>${context}</span></p>`}
   </li>`;
 }
 
@@ -368,7 +372,7 @@ function catalog(){
  const technical=view==='tech';
  const words=normalizeQuery(query.value).split(/\s+/).filter(Boolean);
  const subset=(cat?projects:orderedProjects).filter(p=>
-  (!cat||cat===p.cat)&&(!sourceOnly.checked||p.repo)&&
+  (!cat||inCategory(p,cat))&&(!sourceOnly.checked||p.repo)&&
   words.every(word=>searchIndex.get(p.id).includes(word))
  );
  if(cat)showAll=false;
@@ -394,6 +398,13 @@ function goToSection(id){
  if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
  el.setAttribute('tabindex','-1');el.focus({preventScroll:true});el.scrollIntoView();
 }
+$$('[data-field]').forEach(button=>button.onclick=()=>{
+ resetSearch();
+ cat=Number(button.dataset.field);
+ view='business';
+ catalog();
+ goToSection('du-an');
+});
 $$('[data-jump-model]').forEach(b=>b.onclick=()=>{
  if(b.dataset.jumpModel!==kind)setScene(b.dataset.jumpModel);
  goToSection('mo-hinh');
@@ -401,7 +412,7 @@ $$('[data-jump-model]').forEach(b=>b.onclick=()=>{
 });
 $$('[data-door]').forEach(b=>b.onclick=()=>{
  const d=b.dataset.door;
- if(d==='visual'){if(kind!=='orchard')setScene('orchard');goToSection('mo-hinh');openModel()}
+ if(d==='visual')goToSection('thuc-hanh');
  else{switchView(d);goToSection('du-an')}
 });
 $$('[data-skills]').forEach(b=>b.onclick=()=>{
@@ -412,7 +423,9 @@ $$('[data-skills]').forEach(b=>b.onclick=()=>{
 });
 if(restored.team) $('[data-skills="team"]').click();
 const panel=$('#panel'),inner=$('#inner');
+let closeAgri;
 function openDialog(html){
+ closeAgri?.();closeAgri=null;
  inner.innerHTML=html;if(!panel.open)panel.showModal();
  panel.scrollTop=0;$('.dismiss').focus({preventScroll:true});
 }
@@ -427,29 +440,61 @@ const projectGuides={
  retail:['cài-đặt-và-kiểm-thử','Chạy kiểm thử','Run tests'],
  health:['cách-kiểm-chứng','Thử dữ liệu mẫu','Test sample data']
 };
+function agriViewer(id){
+ if(id!=='leaf'&&id!=='hive')return '';
+ const isBee=id==='hive';
+ const description=isBee?tr('Ong trên tổ và dạng sóng âm minh họa','Honeybee on a comb with an illustrative waveform'):tr('Sầu riêng với vùng tổn thương minh họa','Durian with an illustrative lesion');
+ return `<figure class="agri-demo">
+  <div class="agri-stage" data-agri="${id}">
+   <img src="assets/${isBee?'hive-audio':'durian-disease'}.webp" alt="${description}">
+   <canvas tabindex="0" hidden aria-label="${description}. ${tr('Dùng phím mũi tên trái và phải để xoay.','Use left and right arrow keys to rotate.')}"></canvas>
+   <span class="agri-status" role="status">${tr('Đang tải 3D…','Loading 3D…')}</span>
+   <button type="button" hidden data-preview>${tr('Xem ảnh','View image')}</button>
+   <div class="agri-controls" hidden>
+    <button data-turn="left" aria-label="${tr('Xoay trái','Rotate left')}">↶</button>
+    <button data-turn="auto">${tr('Tự xoay','Auto rotate')}</button>
+    <button data-turn="right" aria-label="${tr('Xoay phải','Rotate right')}">↷</button>
+    <button data-turn="reset">${tr('Đặt lại','Reset')}</button>
+   </div>
+  </div>
+  <figcaption>${isBee?tr('Sóng âm minh họa tiếng ong. Nghiên cứu dùng bản ghi từ 4 tổ.','Illustrative waveform. The study used recordings from four hives.'):tr('Vùng đánh dấu minh họa dấu hiệu bệnh. Mô hình AI phân loại ảnh lá, trái, cành và thân.','The marker illustrates damage. The AI classifies images of leaves, fruit, branches and trunks.')}</figcaption>
+ </figure>`;
+}
+// Raw counts and paired readings from KIEM-CHUNG.md, section 8.
+function projectEvidence(id){
+ if(id==='health')return `<figure class="project-proof">
+  <figcaption>${tr('Khảo sát sức khỏe Hoa Kỳ · 2025','US health survey · 2025')}</figcaption>
+  <strong>${tr('6.396 trong 162.637 người','6,396 of 162,637 people')}</strong>
+  <span>${tr('tự khai từng bị đột quỵ. Đây là số liệu trong mẫu khảo sát, không phải dự báo nguy cơ.','reported a previous stroke. These are survey counts, not predictions of future risk.')}</span>
+ </figure>`;
+ return '';
+}
 function showDetail(id,fromURL=false){
  const p=projects.find(x=>x.id===id);if(!p)return;
  const hash='#du-an-'+p.id;
  if(!fromURL&&location.hash!==hash)history.pushState({project:id,previous:location.hash},'',hash);
  const guide=projectGuides[id];
  const instructions=guide&&p.repo?ext(gh+'/'+p.repo+'#'+guide[0],tr(guide[1],guide[2]),'code'):'';
- const sources=(p.repo?ext(gh+'/'+p.repo,tr('Mã nguồn','Source code'),'github')+instructions+ext(p.proof,tr('Kiểm chứng kết quả','Check results'),'book')+(id==='health'?ext(gh+'/'+p.repo+'/blob/main/NGUON.md',tr('Nguồn dữ liệu','Data sources')):''):'')+ext(notion+p.notion+'?pvs=23',tr('Nhật ký Notion','Project notes'));
+ const sources=(p.repo?ext(gh+'/'+p.repo,tr('Mã nguồn','Source code'),'github')+instructions+ext(p.proof,tr('Kiểm chứng kết quả','Check results'),'book')+(id==='health'?ext(gh+'/'+p.repo+'/blob/main/NGUON.md',tr('Nguồn dữ liệu','Data sources')):''):'')+(p.notion?ext(notion+p.notion+'?pvs=23',tr('Nhật ký Notion','Project notes')):'');
  openDialog(`<div class="info project-info"><div class="project-title">${thumbnail(p.id)}<div><p class="overline">${categories[p.cat]} · ${p.domain}</p>
   <h2 id="panel-title">${p.name}</h2></div></div>
-  <h3>${p.question}</h3><p>${p.approach}</p>
-  <div class="detail"><strong>${tr('Kết quả và phạm vi','Results and scope')}</strong><p class="result">${p.result}</p><p class="scope">${p.limit}</p></div>
-  <p class="stack">${p.stack}</p>
-  <div class="links">${sources}</div>
+  ${agriViewer(id)}${id==='m1'?'':'<h3>'+p.question+'</h3><p>'+p.approach+'</p>'}${projectEvidence(id)}
+  ${id==='m1'?`<p class="research-status">${p.card.description}</p>`:`<div class="detail"><strong>${tr('Kết quả và phạm vi','Results and scope')}</strong><p class="result">${p.result}</p><p class="scope">${p.limit}</p></div>`}
+  ${p.stack?'<p class="stack">'+p.stack+'</p>':''}
+  ${sources?'<div class="links">'+sources+'</div>':''}
   <div class="actions"><button class="btn small-btn" data-contact="${p.id}">${icon('chat')}${tr('Trao đổi dự án','Discuss a project')}</button><button class="secondary" data-share>${icon('copy')}${tr('Sao chép liên kết','Copy link')}</button></div>
   <span role="status" class="share-status"></span></div>`);
+ const stage=inner.querySelector(".agri-stage");
+ if(stage)closeAgri=window.openAgriViewer(stage);
 }
 function routeProject(){
- const id=location.hash.match(/^#du-an-([a-z]+)$/)?.[1];
+ const id=location.hash.match(/^#du-an-([a-z0-9]+)$/)?.[1];
  if(id&&projects.some(p=>p.id===id))showDetail(id,true);
  else if(panel.open)panel.close();
 }
 addEventListener('hashchange',routeProject);
 panel.addEventListener('close',()=>{
+ closeAgri?.();closeAgri=null;
  if(!location.hash.startsWith('#du-an-'))return;
  if(history.state?.project)history.back();
  else{
@@ -470,3 +515,5 @@ document.addEventListener('click',e=>{
 });
 $('.dismiss').onclick=()=>panel.close();
 panel.onclick=e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()}};
+
+if(isEnglish)document.querySelector('.pf-garden').href='garden.html?lang=en';

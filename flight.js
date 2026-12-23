@@ -12,6 +12,7 @@ function animateFlight(stage,field){
  const canvas=document.querySelector(stage),ctx=canvas?.getContext('2d');
  if(!ctx||!bee)return;
  const desk=document.querySelector('.workbench img'),house=document.querySelector('.beehouse'),actions=document.querySelector('.hero-actions');
+ const mirrored=!field&&!!document.querySelector('.bio-work');
  const flowers=field?null:document.querySelector('.flowers'),probe={};
  let branch;
  // Follow the slow CSS sway. The transformed box centre also gives the
@@ -56,7 +57,7 @@ function animateFlight(stage,field){
    // Leave room for both wings and the moving 44 px hit area.
    safeX=small?w*.59:w*.27;
    if(!small)for(const el of document.querySelectorAll?.('.statement > *')||[]){
-    safeX=min(safeX,el.getBoundingClientRect().left-base.left-26);
+    safeX=min(safeX,(mirrored?base.right-el.getBoundingClientRect().right:el.getBoundingClientRect().left-base.left)-26);
    }
   }
   for(const b of insects){
@@ -148,7 +149,8 @@ function animateFlight(stage,field){
    b.next=t+(b.route.manual?4.36:2.74)+.63*b.i+.63*sin(b.route.phase);
    b.route=null;b.returned=t;
   }
-  const yaw=angle+.48*cos(seek)+.14*sin(2.91*seek);
+  const direction=angle+.48*cos(seek)+.14*sin(2.91*seek);
+  const yaw=mirrored?PI-direction:direction;
   const pitch=-.30+.12*cos(2.75*seek)+.038*step;
   const flutter=.28*max(0,sin(2.67*seek))**9+.026*step*step;
   const feeding=1-flutter,pollen=.56+.31*(1-ease((t-b.returned)/2.73))+.05*sweep;
@@ -172,8 +174,8 @@ function animateFlight(stage,field){
    const rise=r.manual?lift*min(157,branch.h*.77):r.wide?min(branch.h*.48,scale*3.11):scale*(1.48+.29*cos(phase));
    // Stagger the vertical lanes so the centre bee stays below and
    // between its neighbours while exploring the upper parts of the bloom.
-   const lane=b.i===1?safeX:branch.x+branch.w*(b.i===2?.118:-.126);
-   const distance=min(range*reach,max(0,(r.manual?safeX:lane)-rootX));
+   const lane=b.i===1?safeX:(mirrored?w-branch.x:branch.x)+branch.w*(b.i===2?.118:-.126);
+   const distance=(mirrored?-1:1)*min(range*reach,max(0,(r.manual?safeX:lane)-(mirrored?w-rootX:rootX)));
    const offset=1-ease(f/.48);
    const liftY=min(rise,max(0,rootY-ceiling));
    const wobble=.26*sin(7.8*t+phase)+.12*sin(t*14.72+phase*2);
@@ -185,7 +187,7 @@ function animateFlight(stage,field){
      hover*scale*(.44*swing+wobble);
    b.size=mix(branch.w*r.size,scale,leave)*(1-(r.wide?.28:.115)*hover);
    const turn=ease((f-.421)/.213);
-   const heading=PI*(1-turn)+.21*sin(6*t+phase);
+   const heading=PI*(mirrored?turn:1-turn)+.21*sin(6*t+phase);
    b.yaw=mix(mix(r.bearing,heading,leave),yaw,settle);
    b.pitch=mix(mix(r.pitch,.19*cos(f*PI)+.11*wobble,leave),pitch,settle);
    b.contact=r.contact*(1-ease(f/.059))+feeding*ease((f-.91)/.09);
@@ -193,7 +195,7 @@ function animateFlight(stage,field){
    b.pollen=mix(r.pollen,.87+.05*sweep,ease((f-.33)/.57));
   }
   b.fold=b.contact;
-  b.x=max(22,min(safeX,b.x));
+  b.x=mirrored?min(w-22,max(w-safeX,b.x)):max(22,min(safeX,b.x));
   if(small)b.y=max(limit+24,min(h-23,b.y));
   const tapX=Math.round(b.x),tapY=Math.round(b.y);
   if(b.tapX!==tapX||b.tapY!==tapY){

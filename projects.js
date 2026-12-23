@@ -158,11 +158,11 @@ const projects=[
   },
   {
     "id": "health",
-    "name": "Stroke Risk Explainer",
+    "name": "Nghiên cứu AI về tiền sử đột quỵ",
     "cat": 4,
     "question": "Vì sao hai người cùng tuổi có điểm mô hình khác nhau?",
     "domain": "AI có thể giải thích",
-    "approach": "Nhóm tôi dùng LightGBM để xếp hạng hồ sơ theo tiền sử đột quỵ tự khai trong khảo sát BRFSS. TreeSHAP cho biết từng đặc trưng ảnh hưởng đến điểm số ra sao.",
+    "approach": "Ngoài tuổi, mô hình còn xét các câu trả lời khác trong khảo sát sức khỏe BRFSS của Hoa Kỳ. Nhóm tôi dùng LightGBM để xếp hạng hồ sơ theo tiền sử đột quỵ tự khai và TreeSHAP để giải thích từng câu trả lời làm điểm tăng hay giảm.",
     "stack": "LightGBM · TreeSHAP · Python",
     "result": "Trong 162.637 hồ sơ năm 2025, 34,9% đạt ngưỡng điểm 3,5%. Nhóm này gồm 5.125/6.396 người tự khai từng đột quỵ (độ nhạy 80,1%). Trong số hồ sơ đạt ngưỡng, 9,0% có tiền sử tự khai.",
     "notion": "Stroke-Risk-Explainer-f539a2d45069836bbbc0014ea7b398a5",
@@ -171,7 +171,7 @@ const projects=[
     "limit": "Kết quả chưa áp trọng số khảo sát. Độ nhạy ở nhóm đang đi làm là 55,2%. Nhóm nghiên cứu đã xem dữ liệu năm 2025 trước khi điều chỉnh quy tắc lần cuối. Mô hình không dùng để chẩn đoán hoặc dự báo đột quỵ tương lai.",
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/3ee4736c0221f10983fa7397618dc5d52da14116/reports/model_card.md",
     "card": {
-      "title": "Stroke Risk Explainer",
+      "title": "Nghiên cứu AI về tiền sử đột quỵ",
       "description": "Giải thích cách mô hình tính điểm từ khảo sát về tiền sử đột quỵ tự khai.",
       "metric": "162.637",
       "context": "hồ sơ khảo sát năm 2025",
@@ -197,6 +197,17 @@ const projects=[
       "metric": "Thực hành",
       "context": "thị giác máy tính",
       "method": "So sánh kích thước vùng phát hiện. Bài thực hành chưa công bố tập kiểm thử hay sai số."
+    }
+  },
+  {
+    "id": "m1",
+    "cat": 4,
+    "stack": "",
+    "name": "Hỗ trợ sơ cứu hóc dị vật",
+    "domain": "Sơ cứu",
+    "card": {
+      "title": "Hỗ trợ sơ cứu hóc dị vật",
+      "description": "Đang nghiên cứu"
     }
   }
 ];
