@@ -45,7 +45,7 @@ window.buildStrokeModel = function(T){
       float rim=pow(1.0-max(dot(normal,normalize(vViewPosition)),0.0),2.2);
       float face=smoothstep(0.24,0.91,vViewPosition.x+smoothstep(0.24,0.48,vViewPosition.y)*0.30);
       outgoingLight=outgoingLight*0.54+vec3(0.16,0.77,1.0)*rim;
-      diffuseColor.a=min(1.0,0.096+0.9*rim+0.90*face);
+      diffuseColor.a*=min(1.0,0.09+0.93*rim+0.89*face);
       #include <opaque_fragment>`);
   };
   add(face,shell).renderOrder=2;
@@ -70,9 +70,12 @@ window.buildStrokeModel = function(T){
     const fissure=exp(-145*lateral*lateral)*exp(-3*x*x);
     const folds=sin(21*y-3*sin(x*5+z*4)+1.4*cos(13*x+y*8));
     const sulcus=exp(-16*wave*wave);
-    const r=1-.048*sulcus+.011*sin(7*z+5*x)-.045*exp(-220*z*z)-.038*fissure+.009*folds;
+    // Fold intersections catch diffuse light, deeper fissures sit in shadow.
+    const fine=.5+.5*sin(38*x+2.3*cos(19*y-11*z)+1.2*sin(z*29+3*y));
+    const small=exp(-(((folds+fine*.46)*2.97)**2));
+    const r=1-.057*sulcus-.016*small+.011*sin(7*z+5*x)-.045*exp(-220*z*z)-.038*fissure+.009*folds;
     pts.setXYZ(i,.137+1.055*r*x,.652+.685*r*y-.09*x,.735*r*z);
-    const c=new T.Color(0x5485aa).multiplyScalar((1-.64*sulcus-.21*fissure)*(.73+.19*y+.10*folds));
+    const c=new T.Color(0x6490ad).multiplyScalar((1-.66*sulcus-.21*fissure-.11*small)*(.72+.2*y+.094*folds+.07*fine));
     colors.push(c.r,c.g,c.b);
   }
   cortex.setAttribute('color',new pts.constructor(new Float32Array(colors),3));
@@ -98,6 +101,16 @@ window.buildStrokeModel = function(T){
     }
     return path;
   }
+  // Thin x-ray peripheral branches merge under the larger cortical vessels.
+  const arterial=0xc84a50;
+  vessel([[-.419,.818,.603],[-.43,.90,.575],[-.366,.966,.562],[-.348,1.03,.53]],.012,.003,arterial);
+  vessel([[-.43,.90,.575],[-.525,.932,.504],[-.57,.995,.436]],.008,.002,arterial);
+  vessel([[-.034,.818,.718],[.016,.73,.748],[.064,.718,.749],[.133,.647,.751]],.011,.003,arterial);
+  vessel([[-.397,1.014,.382],[-.482,1.073,.347],[-.49,1.14,.265]],.011,.003,arterial);
+  vessel([[-.206,.829,.692],[-.148,.924,.658],[-.174,.973,.646],[-.103,1.09,.585]],.011,.003,arterial);
+  vessel([[.012,.999,.624],[.063,1.10,.544],[.097,1.125,.5],[.11,1.211,.417]],.011,.003,arterial);
+  vessel([[-.646,.758,.522],[-.67,.82,.504],[-.641,.87,.493]],.015,.003,arterial);
+  vessel([[.184,.218,.656],[.201,.33,.709],[.31,.37,.716],[.374,.462,.727]],.011,.003,arterial);
   const carotid=vessel([[.07,-1.38,.28],[.01,-1,.29],[-.035,-.55,.35],[-.19,-.14,.37],[-.28,.13,.41],[-.39,.35,.565],[-.352,.465,.646],[-.16,.50,.722],[.033,.468,.733],[.158,.51,.748]],.071,.044);
   vessel([[-.39,.35,.565],[-.545,.52,.57],[-.578,.69,.57],[-.54,.9,.454],[-.397,1.014,.382],[-.354,1.164,.304]],.043,.009);
   vessel([[-.578,.69,.57],[-.646,.758,.522],[-.79,.814,.35],[-.814,.95,.244]],.02,.006);
@@ -126,7 +139,7 @@ window.buildStrokeModel = function(T){
   tree.setAttribute('position',new Attr(new Float32Array(xyz),3));
   tree.setAttribute('color',new Attr(new Float32Array(rgb),3));tree.setIndex(ii);
   tree.computeVertexNormals();
-  add(tree,new T.MeshStandardMaterial({vertexColors:true,roughness:.32,side:T.DoubleSide,emissive:0x360101}));
+  add(tree,new T.MeshStandardMaterial({vertexColors:true,roughness:.275,side:T.DoubleSide,emissive:0x3a0101}));
   const obstruction=carotid.getPointAt(1);
   const focus=obstruction.clone(),inflow=carotid.getPointAt(.63);
   const territory=v(.616,.686,.617);
@@ -158,8 +171,8 @@ window.buildStrokeModel = function(T){
   // distal branch while the upstream particles approach the occlusion.
   const blood=new T.MeshStandardMaterial({color:0xffb393,emissive:0xa63d32,roughness:.29});
   function redCell(m,size,u,seconds){
-    m.rotation.set(.28*sin(u*12+seconds*2),.15+.39*cos(u*18+seconds*3),u*4+seconds*.9);
-    m.scale.set(size*.83,size*1.28,size*.62);
+    m.rotation.set(.36*sin(u*12+seconds*2),.15+.39*cos(u*18+seconds*3),u*4+seconds*.9);
+    m.scale.set(size*.76,size*1.33,size*.62);
   }
   const cells=Array.from({length:9},()=>sphere(v(0,0,0),.022,.027,.017,blood));
   const distalCells=Array.from({length:5},()=>sphere(v(0,0,0),.018,.024,.016,blood));
@@ -194,7 +207,8 @@ window.buildStrokeModel = function(T){
   function tick(seconds,phase){
     const guided=Number.isFinite(phase);
     const scene=guided?Math.floor(phase):1;
-    const pulse=.5+.5*sin(seconds*4.4);
+    const beat=(seconds*1.18)%1;
+    const pulse=.26+.74*exp(-((beat-.23)**2)/.018)+.24*exp(-((beat-.58)**2)/.009);
     const block=guided?step(.985,1.34,phase):1;
     const perfusion=guided?1-step(1.15,1.63,phase):0;
     const oxygen=scene===2?(.32+.68*step(2,2.34,phase))*(.93+.07*sin(2.4*seconds)):0;
@@ -222,12 +236,12 @@ window.buildStrokeModel = function(T){
     if(scene===1)focus.copy(clot.position);
     ring.position.copy(focus);
     if(!guided)ring.position.z+=.08;
-    ring.scale.setScalar((scene===0 ? .76 : scene===1 ? 1 : 1.27)*(.98+.08*pulse));
+    ring.scale.setScalar((scene===0 ? .76 : scene===1 ? 1 : 1.27)*(.96+.12*pulse));
     glow.position.copy(clot.position);glow.position.z+=.093;
     glow.visible=clot.visible;
     glow.material.opacity=block*(scene===2 ? .46 : 1);
     glow.scale.setScalar(.56+.15*pulse);
-    const travel=seconds*.228-.012*sin(seconds*4.4);
+    const travel=seconds*.244-.013*sin(seconds*7.413)-.003*sin(seconds*14.826);
     cells.forEach((m,k)=>{
       const u=((k/cells.length+travel)%1+1)%1;
       carotid.getPointAt((1-.034*block)*u,m.position);

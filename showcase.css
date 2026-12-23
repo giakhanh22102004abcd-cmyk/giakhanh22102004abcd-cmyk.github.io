@@ -1,5 +1,5 @@
 #catalog-title em{display:inline;vertical-align:super;font:600 .52em var(--body);letter-spacing:0}
-.project-photo.photo-m1{background:#081820 url('assets/practice.webp?v=closeup5') center/cover no-repeat!important;mask-image:none}
+.project-photo.photo-m1{background:#081820 url('assets/practice.webp?v=cinema6') center/cover no-repeat!important;mask-image:none}
 .hands-shot[data-detail=health] img{object-position:50% 35%}
 .project-entry[data-project=m1] .project-intro,.research-status{color:#9fe9dc;font-weight:700}
 .project-entry[data-project=m1] .project-intro::before,.research-status::before{content:"";display:inline-block;width:.5em;height:.5em;background:currentColor;border-radius:50%;margin-right:.55em;vertical-align:.1em}
@@ -261,4 +261,34 @@ html[data-fx="3"] .hero .flowers{animation-name:orchard-sway}
 .project-tour:has([data-agri=leaf],[data-agri=hive]) .tour-steps [aria-pressed=true]{background:#174a40}
 @media(min-width:641px){
  .project-tour[data-step="1"] [data-agri=m1] .tour-tag{top:58%}
+}
+
+/* A single 2×2 background atlas keeps live WebGL matched to the video loops.
+   Each quadrant has a slight inset so neighbouring frames never bleed in. */
+:is(.field-projects [data-detail=m1],[data-agri=m1]){--scene-x:99%;--scene-y:1%}
+:is(.field-projects [data-detail=hive],[data-agri=hive]){--scene-x:99%;--scene-y:99%}
+:is(.field-projects [data-detail=leaf],[data-agri=leaf]){--scene-x:1%;--scene-y:99%}
+:is(.model-cover,.project-tour .agri-stage) canvas{
+ background:radial-gradient(ellipse at 48% 44%,transparent 40%,#041a2c52),
+  url('assets/film-scenes.webp') var(--scene-x,1%) var(--scene-y,1%)/204% 204% no-repeat;
+}
+:is(.field-projects [data-detail=health],[data-agri=health]) canvas{
+ background:radial-gradient(circle at 44% 40%,rgb(30 84 124/var(--scan,1)),rgb(4 25 43/var(--scan,1)) 74%),
+  url('assets/film-scenes.webp') 1% 1%/204% 204% no-repeat;
+}
+.project-tour .agri-stage[data-agri]{container-type:size}
+.project-tour .agri-stage[data-agri] :is(canvas,video){
+ --side:min(87cqw,100cqh - 58px);width:var(--side);height:var(--side);
+ left:calc(43.5% - var(--side)/2);top:8px;mask-image:none;border-radius:14px;
+}
+.project-tour .agri-stage:has(:is(canvas,video):not([hidden]))::before{
+ background:url('assets/film-scenes.webp') var(--scene-x,1%) var(--scene-y,1%)/209% 209% no-repeat;
+ filter:blur(21px);opacity:.33;mask-image:none;
+}
+.project-tour .agri-stage[data-agri=health]::before{opacity:.075}
+@media(max-width:640px){
+ .project-tour .agri-stage[data-agri] :is(canvas,video){
+  --side:min(100cqw,100cqh - 97px);
+  left:calc((100% - var(--side))/2);top:46px;
+ }
 }
