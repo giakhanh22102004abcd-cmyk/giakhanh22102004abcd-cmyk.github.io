@@ -136,7 +136,7 @@ function previews(root){
    dy=.32*((e.clientY-rect.top)/rect.height-.5);
   });
   card.addEventListener('pointerenter',async e=>{
-   if(!run||e.pointerType!=='mouse')return;
+   if(!run||id==='m1'||e.pointerType!=='mouse')return;
    leave();active=card;dx=dy=tilt=0;
    try{
     await preload(id);

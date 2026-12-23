@@ -450,7 +450,7 @@ const projectGuides={
 };
 const guidedProjects={
  leaf:['durian-leaf',tr('Từ tán sầu riêng đến các đốm nâu trên lá','From a durian tree to the brown spots on a leaf')],
- hive:['hive-audio',tr('Thu tiếng ong, phân tích và minh họa cảnh báo cho người nuôi','Recording and analyzing hive sounds, with a sample alert')],
+ hive:['hive-audio',tr('Micro và máy ghi âm gắn trên thùng ong, kèm cảnh báo minh họa cho người nuôi','A hive-mounted microphone and recorder, with a sample alert for the beekeeper')],
  health:['stroke-survey',tr('Tắc mạch não và tình huống mất thăng bằng','A blocked brain artery and a possible loss of balance')],
  m1:['practice',tr('Người hỗ trợ dùng thiết bị minh họa trên nộm có dị vật đường thở','A helper operates a fictional device on a manikin with an obstructed airway')]
 };

@@ -308,7 +308,7 @@ window.buildHiveModel = function (T) {
     }
     return {insect,wings,direction:v(),scale:[1,.882,.588][i]};
   });
-  function fly(phase){
+  function fly(phase,zoom){
     bees.forEach(({insect,wings,direction,scale},i)=>{
       const rate=[2/3,1,5/3][i];
       const f=(phase*rate+[.501,.703,.398][i]+.009*sin(tau*phase*4+i))%1;
@@ -319,6 +319,10 @@ window.buildHiveModel = function (T) {
       insect.position.x+=[.066,.174,-.246][i]+flight*(.049*sin(phase*tau*4+i)-i*.057);
       insect.position.y+=flight*(sin(phase*tau*5+i)*.032-.206*i);
       insect.position.z-=flight*.379*i;
+      // At macro focus the flights skim the landing board, below the pickup.
+      const near=zoom*zoom*(3-2*zoom);
+      insect.position.y+=near*(-.64+(insect.position.y+.64)*.087-insect.position.y);
+      insect.position.z+=near*(.62+(insect.position.z-.62)*.206-insect.position.z);
       const cast=landingShadow[i];
       cast.visible=air<.55&&abs(insect.position.x)<.637;
       if(cast.visible){
@@ -328,7 +332,7 @@ window.buildHiveModel = function (T) {
       const yaw=Math.atan2(direction.z,-direction.x);
       const pitch=-.19*direction.y+.075*sin(phase*tau*3+i);
       insect.rotation.set(.182*sin(phase*tau*2+i),yaw,pitch,'YXZ');
-      insect.scale.setScalar(.039+scale*.134*air);
+      insect.scale.setScalar(.039+scale*.134*air*(1-.91*near));
       const beat=phase*tau*23+i;
       wings.forEach((wing,k)=>{
         wing.rotation.x=(k?1:-1)*(.54+.845*sin(beat));
@@ -337,8 +341,11 @@ window.buildHiveModel = function (T) {
       });
     });
   }
-  // Machined condenser capsule, swivel yoke and a wired field recorder.
-  const station=node(group),mic=node(station,-.827,-.102,.078),receiver=node(station,.64,-.233,0);
+  // The recorder is bolted to the hive. Its downward-facing capsule is
+  // suspended above the flight board, with the cable clear of the entrance.
+  const station=node(hive),mic=node(station,-.324,-.196,.804),receiver=node(station,.242,.077,.795);
+  mic.scale.setScalar(.28);mic.rotation.z=PI;
+  receiver.scale.setScalar(.276);
   const shellMat=mat(0x202526,.34,.28),rubber=mat(0x141816,.82),alloy=mat(0x9b9d96,.37,.32);
   const copper=mat(0xb87f38,.32,.26),led=flat(0x80f3b1);
   const grill=paint(768,384,(ctx,w,h)=>{
@@ -351,7 +358,7 @@ window.buildHiveModel = function (T) {
       ctx.fillStyle='#18201b';ctx.beginPath();ctx.arc(x,y+.2,5.9,0,tau);ctx.fill();
     }
   });
-  const meshwork=new T.MeshStandardMaterial({map:grill,bumpMap:grill,bumpScale:.0019,roughness:.41,metalness:.14});
+  const meshwork=new T.MeshStandardMaterial({map:grill,bumpMap:grill,bumpScale:.0019,roughness:.51,metalness:.1,emissive:0x1f211f});
   const capsule=new T.PlaneGeometry(1,1,54,24);
   const capsulePos=capsule.attributes.position;
   for(let i=0;i<=24;i++)for(let j=0;j<=54;j++){
@@ -369,7 +376,7 @@ window.buildHiveModel = function (T) {
   drum(mic,.303,.29,.518,iron,0,-.102,0);
   drum(mic,.292,.241,.062,shellMat,0,-.392,0);
   disk(mic,.079,.029,shellMat,0,-.029,.292);
-  const rec=disk(mic,.037,.036,flat(0xf02c16),0,-.029,.309);
+  const rec=disk(mic,.052,.036,flat(0xf02c16),0,-.029,.309);
   for(const y of [-.228,-.257,-.286,-.315])drum(mic,.299,.298,.01,shade,0,y,0);
   cord(mic,[[-.414,.015,0],[-.414,-.373,0],[-.332,-.532,0],[0,-.577,0],[.332,-.532,0],[.414,-.373,0],[.414,.015,0]],.046,alloy);
   for(const s of [-1,1]){
@@ -377,28 +384,38 @@ window.buildHiveModel = function (T) {
     drum(mic,.092,.092,.045,shellMat,s*.462,-.034,0).rotation.z=PI/2;
     drum(mic,.059,.059,.048,copper,s*.483,-.034,0).rotation.z=PI/2;
   }
-  drum(mic,.053,.053,.389,alloy,0,-.711,0);
-  drum(mic,.076,.076,.084,shellMat,0,-.62,0);
-  drum(mic,.088,.091,.112,iron,0,-.837,0);
-  drum(mic,.23,.396,.065,alloy,0,-.921,0);
-  drum(mic,.405,.41,.054,rubber,0,-.978,0);
-  // In the second shot the desk, cable and contact shadows share one moving rig.
-  box(station,4.35,.534,2.39,.026,plank,0,-1.375,.131);
-  box(station,4.37,.034,2.408,.012,walnut,0,-1.249,.134);
+  // Backplate and steel saddle connect the microphone yoke to the front plank.
+  box(station,.322,.252,.032,.016,iron,-.324,-.159,.682);
+  box(station,.302,.221,.018,.013,alloy,-.324,-.159,.701);
+  box(station,.194,.136,.105,.016,rubber,-.324,-.159,.751);
+  drum(mic,.052,.046,.142,iron,0,-.492,0);
+  box(station,.618,.28,.029,.012,iron,.242,.062,.681);
+  box(station,.591,.248,.021,.012,tin,.242,.062,.701);
+  for(const [x,y] of [[-.444,-.162],[-.204,-.162],[-.026,.063],[.51,.063]]){
+    disk(station,.019,.012,iron,x,y,.718);
+    disk(station,.014,.014,silver,x,y,.722);
+    box(station,.019,.003,.002,0,shade,x,y,.73).rotation.z=.72;
+  }
   const contact=paint(128,128,(ctx,w,h)=>{
     const falloff=ctx.createRadialGradient(64,64,4,64,64,64);
     falloff.addColorStop(0,'#1d1004f8');falloff.addColorStop(.53,'#261306c8');falloff.addColorStop(1,'#30180600');
     ctx.fillStyle=falloff;ctx.fillRect(0,0,w,h);
   });
   const shadow=new T.MeshBasicMaterial({map:contact,transparent:true,depthWrite:false});
-  for(const [x,w,d] of [[-.77,1.27,1.12],[.798,2.17,1.294]])mesh(station,new T.PlaneGeometry(w,d),shadow,x,-1.104,-.011).rotation.x=-PI/2;
-  cord(station,[[-.821,-.478,.089],[-.831,-.729,.23],[-.655,-1.057,.436],[-.087,-1.083,.709],[.268,-1.026,.58],[.237,-.782,.474]],.022,rubber);
-  drum(mic,.052,.046,.111,iron,0,-.477,0);
+  // Cast shadows follow the wood and stay behind the recording hardware.
+  for(const [x,y,w,h] of [[-.305,-.227,.46,.69],[.268,.043,.837,.665]]){
+    mesh(station,new T.PlaneGeometry(w,h),shadow,x,y,.675);
+  }
+  const wire=[[-.324,-.049,.804],[-.324,.031,.799],[-.29,.086,.78],
+    [-.178,.081,.763],[-.121,-.001,.764],[-.098,-.164,.77],
+    [-.024,-.246,.811],[.076,-.212,.896],[.11,-.101,.951],[.11,-.055,.932]];
+  cord(station,wire,.014,rubber);
+  cord(station,wire.map(([x,y])=>[x+.022,y-.022,.679]),.012,walnut);
   box(receiver,1.601,1.369,.712,.075,alloy,0,-.045,-.038);
   box(receiver,1.564,1.323,.134,.056,shellMat,0,-.035,.296);
   box(receiver,1.395,.849,.105,.032,rubber,0,.124,.343);
   for(const s of [-1,1]){
-    box(receiver,.252,.146,.471,.032,rubber,.539*s,-.796,0);
+
     for(const y of [-.595,.506])box(receiver,.145,.221,.736,.037,shellMat,.75*s,y,-.044);
   }
   for(const x of [-.739,.739])for(const y of [-.604,.515]){
@@ -430,7 +447,7 @@ window.buildHiveModel = function (T) {
       const envelope=37+24*sin(.021*u)+13*cos(.043*u);
       c.lineTo(x,96+signal*envelope);
     }
-    c.strokeStyle='#42eac8';c.lineWidth=3;c.stroke();
+    c.strokeStyle='#42eac8';c.lineWidth=6;c.stroke();
     c.strokeStyle='#d2fff2';c.lineWidth=1;c.stroke();
     c.fillStyle='#ebc059';c.fillRect((t*217)%512,8,2,274);
     trace.needsUpdate=true;
@@ -615,33 +632,32 @@ window.buildHiveModel = function (T) {
   }
   function tick(seconds,phase=(seconds%9)/3){
     const p=(phase%3+3)%3,theta=p*tau,shake=sin(theta*3);
-    const pan=smooth(.828,1.128,p),lift=smooth(1.857,2.13,p),lower=smooth(2.816,3,p);
-    const outbound=pan-lower;
-    // Pan off the hive, pass the recorder, then follow the phone as it is
-    // raised. The hand and chassis move together at fixed physical scale.
-    hive.visible=outbound<.96;
-    field.visible=outbound<.495;
+    const zoom=smooth(.72,1.284,p)*(1-smooth(1.766,1.985,p));
+    const lift=smooth(1.867,2.112,p),lower=smooth(2.816,3,p);
+    const outbound=lift-lower;
+    // Dolly toward the same capsule and waveform, then pan to the alert.
+    // All of the equipment stays in hive space, including during manual orbit.
+    hive.visible=outbound<.988;
     if(hive.visible){
       dapple.material.opacity=.57+.13*cos(theta*2.2);
-      pose(hive,-.536-3.68*outbound+.042*sin(theta),.029+.071*sin(theta-.33),-.298+.146*cos(theta),1.126,.158+.031*sin(theta),-.322-.053*cos(theta));
-      fly(p);
+      const scale=1.09+1.806*zoom;
+      const yaw=-.304-.041*cos(theta)+.196*zoom;
+      pose(hive,-.298-4.03*outbound+.035*sin(theta)+.363*zoom,
+        .047+.039*sin(theta-.33)+.273*zoom,-.292+.09*cos(theta)-1.827*zoom,
+        scale,.119+.024*sin(theta)-.053*zoom,yaw);
+      // Let the returning bee clear the lens before the close-up.
+      fly(p,zoom);
       field.rotation.z=.016*sin(theta*2);
       field.position.y=-1.238-.979*outbound;
       field.rotation.x=-.032+.01*cos(theta*3);
-    }
-    station.visible=pan>.007&&lift<.984;
-    if(station.visible){
-      pose(station,3.97*(1-pan)-4.32*lift+.024*sin(theta),-.008+.033*sin(theta-.4),-.106+.17*cos(theta),1.038,.125,.041+.082*cos(theta));
-      mic.rotation.y=.191+.064*sin(theta);
-      receiver.rotation.y=-.201+.032*cos(theta);
       sound(p);
       rec.material.color.setHex(cos(theta*3)>.2?0xff371b:0xff8e50);
       radio.forEach((o,i)=>{
-        o.visible=p>1.57&&p<2.06;
-        o.material.opacity=.8*Math.max(0,sin((p-1.57)*tau*3-i*.73));
+        o.visible=p>1.5&&p<1.985;
+        o.material.opacity=.91*Math.max(0,sin((p-1.50)*tau*3-i*.73));
       });
     }
-    const raise=smooth(1.923,2.193,p)-lower;
+    const raise=smooth(1.939,2.193,p)-lower;
     phone.visible=raise>.014;
     const deliver=smooth(2.244,2.405,p);
     if(phone.visible){
@@ -657,11 +673,9 @@ window.buildHiveModel = function (T) {
       chart.geometry.setDrawRange(0,Math.floor(progress*84)*7*6);
       reflection.material.opacity=.649+.301*cos(theta);
     }
-    if(p<1)pointAt(hive,.185,-.611,.743);
-    else if(p<2){
-      pointAt(receiver,.031,.161,.402);
-      focus.applyQuaternion(station.quaternion).multiply(station.scale).add(station.position);
-    }else pointAt(phone,-.374,-.632,.134);
+    if(p<1)pointAt(hive,.154,-.612,.743);
+    else if(p<2)pointAt(hive,-.324,-.338,.892);
+    else pointAt(phone,-.374,-.632,.134);
     focus.x=Math.max(-1.42,Math.min(1.42,focus.x));
     focus.y=Math.max(-1.24,Math.min(1.32,focus.y));
   }
