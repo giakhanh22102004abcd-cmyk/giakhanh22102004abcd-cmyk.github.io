@@ -138,13 +138,7 @@ assert.ok(html.includes('class="beehouse"') && html.includes('id="foragers"'));
 assert.ok(app.includes("['leaf','attend','m1']"));
 const route = app.match(/function routeProject\(\)\s*\{[\s\S]*?\n\}/)?.[0];
 assert.ok(route,'Project router');
-assert.equal(en.m1.card.description,'Research in progress');
-for (const entry of [m1,en.m1]) {
-  assert.deepEqual(Object.keys(entry.card).sort(),['description','title']);
-  assert.ok(Object.keys(entry).every(k=>['id','cat','name','domain','stack','card'].includes(k)));
-}
 for(const id of ids){
-  if(id==='m1')continue;
   let opened;
   new Script('('+route+')()').runInNewContext({
     location:{hash:'#du-an-'+id}, projects:catalog, panel:{open:false}, showDetail:target=>{opened=target}
@@ -172,10 +166,19 @@ const bioCards = html.split('class="bio-work"')[1].split('</div>')[0];
 assert.ok(bioCards.includes('tiền sử đột quỵ') && bioCards.includes('hóc dị vật'));
 assert.ok(bioCards.includes('assets/practice.webp') && bioCards.includes('assets/stroke-survey.webp'));
 const agriCards = html.split('class="agri-work"')[1].split('</div>')[0];
-for(const [id,photo] of [['leaf','durian-disease'],['hive','hive-audio']]){
+for(const [id,photo] of [['leaf','durian-leaf'],['hive','hive-audio']]){
   const card = agriCards.split('data-detail="'+id+'"')[1].split('</button>')[0];
   assert.ok(card.includes('assets/'+photo+'.webp') && card.includes('aria-haspopup="dialog"'));
 }
+const viewer=get('agri-viewer.js');
+for(const [id,file] of Object.entries({health:'stroke',m1:'practice',leaf:'durian',hive:'hive'})){
+  const card=(bioCards+agriCards).split('data-detail="'+id+'"')[1].split('</button>')[0];
+  assert.ok(card.includes('data-src="assets/'+file+'.mp4"') && card.includes('muted loop playsinline'));
+  assert.equal(read('assets/'+file+'.mp4').subarray(4,8).toString(),'ftyp');
+  assert.ok(viewer.includes(id+":['"+file+"'") && existsSync(file+'-model.js'));
+}
+assert.ok(bioCards.includes('Đang nghiên cứu') && agriCards.includes('lá sầu riêng'));
+assert.ok(!existsSync('assets/practice-result.svg'));
 const worker = get('performance.js');
 assert.equal(worker.match(/importScripts\(.*?(\?v=\d+)/)?.[1],app.match(/script.src=file\+'(\?v=\d+)/)?.[1]);
 for (const f of ['models.js','brain3d.js','performance.js'])assert.ok(get(f).includes('magnification'));

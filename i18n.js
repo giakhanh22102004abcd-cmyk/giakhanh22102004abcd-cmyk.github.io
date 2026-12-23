@@ -40,7 +40,7 @@ const tr=(vi,en)=>isEnglish?en:vi;
   project.stack=project.stack.replace('Hồi quy logistic','Logistic regression');
  }
  document.title='Đặng Gia Khánh · AI Engineer | Da Nang';
- document.querySelector('meta[name="description"]').content='Gia Khanh is seeking an AI engineering role in agriculture and biomedicine. Explore work on crop diseases, hive audio, stroke survey data and choking first aid research.';
+ document.querySelector('meta[name="description"]').content='Gia Khanh is seeking an AI engineering role in agriculture and biomedicine. Explore work on durian leaf diseases, hive audio, stroke survey data and choking first aid research.';
  document.querySelector('meta[property="og:description"]').content='A one-page CV, ten projects and documented test results.';
  const copy={
   "Chấm công từ Chatwork": "Time tracking from Chatwork",
@@ -48,8 +48,8 @@ const tr=(vi,en)=>isEnglish?en:vi;
   "Quản lý lịch thực tập": "Scheduling interns",
   "Tra cứu tài liệu PDF": "Searching PDFs",
   "Dự báo doanh thu bán lẻ": "Forecasting retail sales",
-  "Nhận diện bệnh trên cây sầu riêng": "Detecting disease in durian trees",
-  "Phân loại 16 tình trạng qua ảnh.": "Classify 16 conditions from photos.",
+  "Nhận diện bệnh trên lá sầu riêng": "Durian leaf disease detection",
+  "Đánh dấu vùng lá cần kiểm tra.": "Highlight areas to inspect.",
   "Tìm dấu hiệu đàn mất ong chúa.": "Listen for signs of queen loss.",
   "Phân tích tiếng ong": "Analyzing hive sounds",
   "Phát hiện người trong ảnh": "Detecting people in images",
@@ -57,7 +57,7 @@ const tr=(vi,en)=>isEnglish?en:vi;
   'Thông tin nhanh':'Quick facts',
 
   "Tôi đang tìm việc AI Engineer trong cả hai lĩnh vực.":"I’m looking for AI engineering roles in both fields.",
-  "Tôi nghiên cứu tiền sử đột quỵ qua dữ liệu khảo sát. Trong nông nghiệp, tôi cùng nhóm nhận diện bệnh trên cây sầu riêng và phân tích tiếng ong.":"I study self-reported stroke history in survey data. In agriculture, my team and I identify disease in durian trees and analyze hive sounds.",
+  "Tôi nghiên cứu tiền sử đột quỵ qua dữ liệu khảo sát. Trong nông nghiệp, tôi cùng nhóm nhận diện bệnh trên lá sầu riêng và phân tích tiếng ong.":"I study self-reported stroke history in survey data. In agriculture, my team and I identify disease on durian leaves and analyze hive sounds.",
   "Hỗ trợ sơ cứu hóc dị vật":"Choking first aid support",
   "Đang nghiên cứu":"Research in progress",
   "Dự án y sinh và nông nghiệp":"Biomedicine and agriculture projects",
@@ -82,8 +82,8 @@ const tr=(vi,en)=>isEnglish?en:vi;
   "Khám phá vườn 3D ↗": "Explore the 3D orchard ↗",
   "Nông nghiệp · Vị trí camera và micro (mô phỏng)": "Agriculture · Simulated camera and microphone",
   "Cây và tổ ong nào cần kiểm tra?": "Which tree or hive needs a closer look?",
-  "Mô hình minh họa vị trí đặt camera và micro trong vườn. Ở hai dự án riêng, tôi cùng nhóm phân loại 16 tình trạng của cây sầu riêng qua ảnh và tìm dấu hiệu đàn mất ong chúa qua âm thanh.": "The model illustrates camera and microphone placement. In two separate projects, my team and I classified 16 durian tree conditions from images and analyzed hive audio for signs of queen loss.",
-  "Ảnh sầu riêng ↗": "Durian images ↗",
+  "Mô hình minh họa vị trí đặt camera và micro trong vườn. Ở hai dự án riêng, tôi cùng nhóm nhận diện dấu hiệu bệnh trên lá sầu riêng và tìm dấu hiệu đàn mất ong chúa qua âm thanh.": "The model illustrates camera and microphone placement. In two separate projects, my team and I identified signs of disease on durian leaves and analyzed hive audio for signs of queen loss.",
+  "Ảnh lá sầu riêng ↗": "Durian leaf images ↗",
   "Tiếng ong ↗": "Hive audio ↗",
   "Xem dự án": "View projects",
   "Khu vườn AI ↗": "AI garden ↗",
@@ -137,7 +137,7 @@ const tr=(vi,en)=>isEnglish?en:vi;
   'và':'and','y sinh':'biomedicine','Y sinh':'Biomedicine',
   'Tôi học AI tại FPT Đà Nẵng và đang tìm':'I study AI at FPT University in Da Nang and I’m looking for',
   'vị trí AI Engineer':'an AI engineering role',
-  '. Tôi dùng AI để nhận diện bệnh trên cây sầu riêng và phân tích tiếng ong. Tại B Productions, tôi cùng nhóm xây dựng 4 công cụ nội bộ.':'. I use AI to identify durian diseases and analyze hive audio. My team at B Productions built four internal tools.',
+  '. Tôi dùng AI để nhận diện bệnh trên lá sầu riêng và phân tích tiếng ong. Tại B Productions, tôi cùng nhóm xây dựng 4 công cụ nội bộ.':'. I use AI to identify diseases on durian leaves and analyze hive audio. My team at B Productions built four internal tools.',
   
   'Xem CV':'View CV',
   'Khám phá theo nhu cầu':'Explore by goal',
@@ -200,10 +200,12 @@ const tr=(vi,en)=>isEnglish?en:vi;
   'CV một cột':'Single-column CV',
   'Chứng chỉ':'Certificates',
   'Hồ sơ Notion':'Notion profile',
-  'Làm việc':'Work',
-  'cùng Khánh':'with Khánh',
-  'Chia sẻ công việc bạn muốn tự động hóa và kết quả mong đợi.':'Describe the task you want to automate and the result you need.',
-  'Giới thiệu vị trí tuyển dụng và đề xuất thời gian gặp.':'Tell me about the role and suggest a time to meet.',
+  'với Khánh':'Khánh',
+  'Tôi đang tìm việc trong lĩnh vực AI ứng dụng cho nông nghiệp và y sinh.':'I’m looking for an AI engineering role in agriculture or biomedicine.',
+  'Sao chép địa chỉ email':'Copy email address',
+  'Sao chép số điện thoại':'Copy phone number',
+  'Giới thiệu vị trí và đề xuất thời gian gặp.':'Share the role and suggest a time to meet.',
+  'Chia sẻ bài toán và kết quả bạn mong đợi.':'Describe the challenge and your goals.',
   'Trao đổi dự án':'Discuss a project',
   'Mời phỏng vấn':'Invite for an interview',
   'Đặng Gia Khánh · Về đầu trang':'Đặng Gia Khánh · Back to top',
@@ -220,7 +222,7 @@ const tr=(vi,en)=>isEnglish?en:vi;
   'CV có ảnh':'CV with photo',
   'Dự án nổi bật':'Featured work',
   'Dự án khác':'Other projects',
-  'Bệnh cây sầu riêng':'Durian tree diseases',
+  'Bệnh trên lá sầu riêng':'Durian leaf diseases',
   'Dự báo bán lẻ':'Retail forecast',
   'Đóng':'Close'
  };

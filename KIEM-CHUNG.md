@@ -6,14 +6,16 @@ Tài liệu này chỉ ra cách kiểm tra các con số trong hồ sơ ứng tu
 
 | Câu hỏi khi đọc hồ sơ | Nên xem |
 | --- | --- |
-| Mô hình còn hiệu quả khi đổi nguồn dữ liệu? | [Sầu riêng](#1-phân-loại-bệnh-trên-cây-sầu-riêng) · [Nghe Tổ](#3-nghe-tổ) |
+| Mô hình còn hiệu quả khi đổi nguồn dữ liệu? | [Sầu riêng](#1-nhận-diện-bệnh-trên-lá-sầu-riêng) · [Nghe Tổ](#3-nghe-tổ) |
 | Mức cải thiện được tính so với phương án nào? | [Dự báo doanh thu](#2-dự-báo-doanh-thu-bán-lẻ) · [TTS Manager](#6-tts-manager) |
 | Chức năng nào đã được kiểm thử? | [AttendSift AI](#4-attendsift-ai) · [AI-bproduction](#5-ai-bproduction) |
 | Khi nào kết quả dễ bị hiểu sai? | [Khánh AI Notebook](#7-khánh-ai-notebook) · [Stroke Risk Explainer](#8-stroke-risk-explainer) |
 
-## 1. Phân loại bệnh trên cây sầu riêng
+## 1. Nhận diện bệnh trên lá sầu riêng
 
 [Dự án trên website](https://giakhanh22102004abcd-cmyk.github.io/#du-an-leaf) · [Nhật ký dự án](https://app.notion.com/p/Ph-n-lo-i-b-nh-l-s-u-ri-ng-1a99a2d450698315b3a981f905a10451) · [Phiên bản mã nguồn `e19fb34d`](https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/tree/e19fb34d4eb142bbc8fa6307c7c0791ecd44e26f)
+
+Trang giới thiệu tập trung vào ảnh lá. Các số liệu dưới đây được tính trên toàn bộ tập kiểm thử của dự án, gồm nhiều bộ phận của cây. Chưa có số đo riêng cho ảnh lá.
 
 **Bản 3 phân loại đúng 2.569/2.637 ảnh kiểm thử, tương đương 97,4%.** Nhóm tinh chỉnh ConvNeXt-Tiny cho 16 lớp trên bốn bộ dữ liệu với tổng cộng 13.133 ảnh sau làm sạch. Macro-F1 đạt 0,977 khi mỗi lớp có trọng số như nhau.
 

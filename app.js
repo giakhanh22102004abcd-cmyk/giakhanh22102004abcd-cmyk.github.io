@@ -6,7 +6,7 @@ const email=$('#profile-email').textContent.trim();
 const gh='https://github.com/giakhanh22102004abcd-cmyk';
 const notion='https://app.notion.com/p/';
 const ext=(url,title,ico)=>'<a href="'+url+'" rel="noopener noreferrer" target="_blank">'+(ico?icon(ico):'')+title+'</a>';
-const header=$('#header'),nav=$('#nav'),menu=$('.mobile-nav'),fx=$('.fx');
+const header=$('#header'),nav=$('#nav'),menu=$('.mobile-nav'),effectButtons=$$('button.fx');
 const prefer=matchMedia('(prefers-reduced-motion: reduce)');
 const cpus=navigator.hardwareConcurrency||6,mem=navigator.deviceMemory||6;
 const autoTier=navigator.connection?.saveData||cpus<3||mem<3?1:cpus<5||mem<4?2:3;
@@ -17,11 +17,15 @@ function setFX(){
  tier=selectedFx==='off'?1:selectedFx==='on'?Math.max(2,autoTier):prefer.matches?1:autoTier;
  document.documentElement.dataset.fx=tier;
  const label=tier===1?tr('Bật hiệu ứng','Enable effects'):tr('Tắt hiệu ứng','Disable effects');
- fx.querySelector('span').textContent=label;fx.setAttribute('aria-label',label);fx.title=label;fx.setAttribute('aria-pressed',tier>1);
+ for(const fx of effectButtons){
+  fx.querySelector('span').textContent=label;
+  fx.setAttribute('aria-label',label);
+  fx.title=label;fx.setAttribute('aria-pressed',tier>1);
+ }
 
  scene?.setMotion(tier===3);
 }
-fx.onclick=()=>{selectedFx=tier===1?'on':'off';try{localStorage.setItem('gk-effects',selectedFx)}catch{}setFX()};
+for(const fx of effectButtons)fx.onclick=()=>{selectedFx=tier===1?'on':'off';try{localStorage.setItem('gk-effects',selectedFx)}catch{}setFX()};
 prefer.addEventListener?.('change',()=>{selectedFx=null;setFX()});
 setFX();
 const contactChoices=$('#lien-he .reach'),quickContact=$('.quick-contact');
@@ -79,7 +83,7 @@ document.addEventListener('focusin',e=>{
 });
 // Contact forms use the same account URLs as the footer.
 const socialURL=key=>document.querySelector('.profile-icons use[href="#'+key+'"]').closest('a').href;
-const navigation=$$('#nav a[href^="#"]:not(.m1-nav)').map(a=>[a,$(a.hash)]);
+const navigation=$$('#nav a[href^="#"]').map(a=>[a,$(a.hash)]);
 let navId='';
 function scrollState(){
  header.classList.toggle('scrolled',scrollY>20);
@@ -105,7 +109,7 @@ function setScene(mode){
  stage.dataset.kind=mode;
  $$('[data-model]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.model===mode));
  $('#description').innerHTML=
- (isEnglish?'<p class="tag">Computer vision · Audio</p><h3>Durian trees and honeybees</h3><p>Bees pollinate durian flowers as they gather nectar. A camera records signs of disease in the trees, while a microphone at the hive entrance helps beekeepers decide which hives to inspect first.</p><p class="note">This scene shows where the devices go. We evaluated the image and audio models separately.</p><div class="actions">':'<p class="tag">Thị giác máy tính · Âm thanh</p><h3>Vườn sầu riêng và đàn ong</h3><p>Ong lấy mật từ hoa sầu riêng và giúp cây thụ phấn. Trong vườn, camera ghi lại dấu hiệu bệnh trên cây. Micro ở cửa tổ thu tiếng ong để người nuôi chọn tổ cần kiểm tra trước.</p><p class="note">Đây là mô phỏng cách đặt thiết bị. Hai mô hình ảnh và âm thanh được đánh giá riêng.</p><div class="actions">')+detailButton('leaf',tr('Phân tích ảnh cây','Plant images'))+detailButton('hive',tr('Phân tích tiếng ong','Bee sounds'))+'</div>';
+ (isEnglish?'<p class="tag">Computer vision · Audio</p><h3>Durian trees and honeybees</h3><p>Bees pollinate durian flowers as they gather nectar. A camera records signs of disease on durian leaves, while a microphone at the hive entrance helps beekeepers decide which hives to inspect first.</p><p class="note">This scene shows where the devices go. We evaluated the image and audio models separately.</p><div class="actions">':'<p class="tag">Thị giác máy tính · Âm thanh</p><h3>Vườn sầu riêng và đàn ong</h3><p>Ong lấy mật từ hoa sầu riêng và giúp cây thụ phấn. Trong vườn, camera ghi lại dấu hiệu bệnh trên lá. Micro ở cửa tổ thu tiếng ong để người nuôi chọn tổ cần kiểm tra trước.</p><p class="note">Đây là mô phỏng cách đặt thiết bị. Hai mô hình ảnh và âm thanh được đánh giá riêng.</p><div class="actions">')+detailButton('leaf',tr('Phân tích ảnh lá','Leaf images'))+detailButton('hive',tr('Phân tích tiếng ong','Bee sounds'))+'</div>';
  sceneEl.setAttribute('aria-label',tr('Mô hình vườn sầu riêng, tổ ong và camera.','Durian orchard with a hive and camera.')+tr(' Kéo hoặc dùng phím trái, phải để xoay. Dùng phím cộng, trừ để đổi độ phóng đại. Nhấn Home để đặt lại.',' Drag or use the left and right arrows to rotate. Zoom with plus and minus. Press Home to reset.'));
  setDisplay('photo');
 }
@@ -293,7 +297,6 @@ const cardLabels=tr({
  video:['Kiểm tra yêu cầu và duyệt từng cảnh trước khi xuất video.','loại video được hỗ trợ','Dựng video quảng cáo'],
  intern:['Tính số buổi và xem lịch của thực tập sinh trong 12 tuần tới.','tình huống mô phỏng','Quản lý lịch thực tập'],
  pdf:['Tìm quy định và mở đúng trang chứa kết quả.','lượt tìm theo tên xếp đúng mục lên đầu','Tra cứu tài liệu PDF'],
- leaf:['Phân loại 16 tình trạng qua ảnh lá, trái, cành và thân cây.','độ chính xác trên 2.637 ảnh kiểm thử','Nhận diện bệnh trên cây sầu riêng'],
  retail:['So sánh dự báo từng ngày với doanh thu cùng ngày năm trước.','mức giảm sai số MAE qua 3 kỳ','Dự báo doanh thu bán lẻ'],
  hive:['Tìm dấu hiệu đàn mất ong chúa để người nuôi kiểm tra lại.','AUROC khi tách theo tổ và theo đợt','Phân tích tiếng ong'],
  health:['Giải thích cách câu trả lời trong khảo sát ảnh hưởng đến điểm AI.','hồ sơ khảo sát năm 2025'],
@@ -303,7 +306,6 @@ const cardLabels=tr({
  video:['Review the brief and approve each scene before exporting.','supported video types','Producing video ads'],
  intern:['Count sessions and preview the next 12 weeks.','simulated cases','Scheduling interns'],
  pdf:['Find a rule and open its source page.','top results correct for title searches','Searching PDF documents'],
- leaf:['Classify 16 conditions from photos of leaves, fruit, branches and trunks.','accuracy on 2,637 test images','Detecting disease in durian trees'],
  retail:['Compare daily forecasts with sales on the same day a year earlier.','lower MAE over 3 periods','Forecasting retail sales'],
  hive:['Flag possible queen loss for beekeepers to investigate.','AUROC by hive and trial','Analyzing hive sounds'],
  health:['Explain how survey responses affect model scores.','survey records from 2025'],
@@ -423,9 +425,9 @@ $$('[data-skills]').forEach(b=>b.onclick=()=>{
 });
 if(restored.team) $('[data-skills="team"]').click();
 const panel=$('#panel'),inner=$('#inner');
-let closeAgri;
+let closeViewer;
 function openDialog(html){
- closeAgri?.();closeAgri=null;
+ closeViewer?.();closeViewer=null;
  inner.innerHTML=html;if(!panel.open)panel.showModal();
  panel.scrollTop=0;$('.dismiss').focus({preventScroll:true});
 }
@@ -440,13 +442,21 @@ const projectGuides={
  retail:['cài-đặt-và-kiểm-thử','Chạy kiểm thử','Run tests'],
  health:['cách-kiểm-chứng','Thử dữ liệu mẫu','Test sample data']
 };
-function agriViewer(id){
- if(id!=='leaf'&&id!=='hive')return '';
- const isBee=id==='hive';
- const description=isBee?tr('Ong trên tổ và dạng sóng âm minh họa','Honeybee on a comb with an illustrative waveform'):tr('Sầu riêng với vùng tổn thương minh họa','Durian with an illustrative lesion');
+function projectViewer(id){
+ const info={
+  leaf:['durian-leaf',tr('Lá sầu riêng có đốm nâu','Durian leaf with brown spots'),
+   tr('Khung sáng minh họa vùng lá có đốm nâu để người trồng kiểm tra.','The marker illustrates brown spots for the grower to inspect.')],
+  hive:['hive-audio',tr('Ong mật trên tổ và sóng âm minh họa','Honeybee on a comb with an illustrative waveform'),
+   tr('Sóng âm minh họa tiếng ong. Nghiên cứu sử dụng bản ghi từ bốn tổ.','The waveform illustrates hive sounds. The study used recordings from four hives.')],
+  health:['stroke-survey',tr('Minh họa tắc mạch máu não','Illustration of a blocked blood vessel in the brain'),
+   tr('Hình minh họa đột quỵ do tắc mạch. Nghiên cứu phân tích tiền sử đột quỵ do người tham gia khảo sát tự khai.','The illustration shows an ischemic stroke. The study analyzes self-reported stroke history in survey data.')],
+  m1:['practice',tr('Nộm minh họa dị vật đường thở','Generic training manikin illustrating an airway obstruction')]
+ }[id];
+ if(!info)return '';
+ const [image,description,caption]=info;
  return `<figure class="agri-demo">
   <div class="agri-stage" data-agri="${id}">
-   <img src="assets/${isBee?'hive-audio':'durian-disease'}.webp" alt="${description}">
+   <img src="assets/${image}.webp" alt="${description}">
    <canvas tabindex="0" hidden aria-label="${description}. ${tr('Dùng phím mũi tên trái và phải để xoay.','Use left and right arrow keys to rotate.')}"></canvas>
    <span class="agri-status" role="status">${tr('Đang tải 3D…','Loading 3D…')}</span>
    <button type="button" hidden data-preview>${tr('Xem ảnh','View image')}</button>
@@ -457,7 +467,7 @@ function agriViewer(id){
     <button data-turn="reset">${tr('Đặt lại','Reset')}</button>
    </div>
   </div>
-  <figcaption>${isBee?tr('Sóng âm minh họa tiếng ong. Nghiên cứu dùng bản ghi từ 4 tổ.','Illustrative waveform. The study used recordings from four hives.'):tr('Vùng đánh dấu minh họa dấu hiệu bệnh. Mô hình AI phân loại ảnh lá, trái, cành và thân.','The marker illustrates damage. The AI classifies images of leaves, fruit, branches and trunks.')}</figcaption>
+  ${caption?'<figcaption>'+caption+'</figcaption>':''}
  </figure>`;
 }
 // Raw counts and paired readings from KIEM-CHUNG.md, section 8.
@@ -478,14 +488,14 @@ function showDetail(id,fromURL=false){
  const sources=(p.repo?ext(gh+'/'+p.repo,tr('Mã nguồn','Source code'),'github')+instructions+ext(p.proof,tr('Kiểm chứng kết quả','Check results'),'book')+(id==='health'?ext(gh+'/'+p.repo+'/blob/main/NGUON.md',tr('Nguồn dữ liệu','Data sources')):''):'')+(p.notion?ext(notion+p.notion+'?pvs=23',tr('Nhật ký Notion','Project notes')):'');
  openDialog(`<div class="info project-info"><div class="project-title">${thumbnail(p.id)}<div><p class="overline">${categories[p.cat]} · ${p.domain}</p>
   <h2 id="panel-title">${p.name}</h2></div></div>
-  ${agriViewer(id)}${id==='m1'?'':'<h3>'+p.question+'</h3><p>'+p.approach+'</p>'}${projectEvidence(id)}
-  ${id==='m1'?`<p class="research-status">${p.card.description}</p>`:`<div class="detail"><strong>${tr('Kết quả và phạm vi','Results and scope')}</strong><p class="result">${p.result}</p><p class="scope">${p.limit}</p></div>`}
+  ${id==='m1'?`<p class="research-status">${p.card.description}</p>`:''}${projectViewer(id)}${id==='m1'?'':'<h3>'+p.question+'</h3><p>'+p.approach+'</p>'}${projectEvidence(id)}
+  ${id==='m1'?'':`<div class="detail"><strong>${tr('Kết quả và phạm vi','Results and scope')}</strong><p class="result">${p.result}</p><p class="scope">${p.limit}</p></div>`}
   ${p.stack?'<p class="stack">'+p.stack+'</p>':''}
   ${sources?'<div class="links">'+sources+'</div>':''}
   <div class="actions"><button class="btn small-btn" data-contact="${p.id}">${icon('chat')}${tr('Trao đổi dự án','Discuss a project')}</button><button class="secondary" data-share>${icon('copy')}${tr('Sao chép liên kết','Copy link')}</button></div>
   <span role="status" class="share-status"></span></div>`);
  const stage=inner.querySelector(".agri-stage");
- if(stage)closeAgri=window.openAgriViewer(stage);
+ if(stage)closeViewer=window.openProjectViewer(stage);
 }
 function routeProject(){
  const id=location.hash.match(/^#du-an-([a-z0-9]+)$/)?.[1];
@@ -494,7 +504,7 @@ function routeProject(){
 }
 addEventListener('hashchange',routeProject);
 panel.addEventListener('close',()=>{
- closeAgri?.();closeAgri=null;
+ closeViewer?.();closeViewer=null;
  if(!location.hash.startsWith('#du-an-'))return;
  if(history.state?.project)history.back();
  else{

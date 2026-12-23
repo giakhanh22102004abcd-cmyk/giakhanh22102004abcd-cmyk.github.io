@@ -66,19 +66,19 @@ const englishProjects={
     }
   },
   "leaf": {
-    "name": "Durian disease classification",
-    "summary": "The model correctly classified 2,569 of 2,637 test images from 4 sources, achieving 97.4% accuracy.",
-    "approach": "My team fine-tuned ConvNeXt-Tiny to classify 16 conditions in photos of leaves, fruit, branches and trunks. The app highlights the image regions that influenced each prediction so growers can inspect them.",
-    "result": "Version 3 correctly classified 2,569 of 2,637 test images (97.4%). Macro-F1 reached 0.977. Both the training and test sets included images from all four sources.",
-    "limit": "The model needs a separate evaluation on new orchards before wider use.",
-    "question": "Which trees should growers inspect first?",
+    "name": "Durian leaf disease detection",
+    "summary": "Analyze a durian leaf photo and highlight the regions that influenced the prediction.",
+    "approach": "My team fine-tuned ConvNeXt-Tiny to classify photos of durian leaves. The app highlights the image regions that influenced the prediction.",
+    "result": "Growers can review the predicted leaf condition and compare the highlighted areas with signs on the actual leaf.",
+    "limit": "The overall test results do not establish accuracy on leaf photos alone. Further evaluation on leaf photos from new orchards is needed.",
+    "question": "Which signs on the leaf influenced the model’s prediction?",
     "domain": "Computer vision",
     "card": {
-      "title": "Durian disease detection",
-      "description": "Classify 16 conditions from photos of durian leaves, branches, trunks and fruit.",
-      "metric": "97.4%",
-      "context": "of test images classified correctly",
-      "method": "Fine-tune ConvNeXt-Tiny on 16 classes and highlight image regions that influence each prediction."
+      "title": "Durian leaf disease detection",
+      "description": "See which signs on a leaf influenced the AI prediction.",
+      "metric": "Leaf photo",
+      "context": "prediction and highlighted regions",
+      "method": "Fine-tune ConvNeXt-Tiny to classify leaf photos and highlight the regions that influenced the prediction."
     }
   },
   "retail": {

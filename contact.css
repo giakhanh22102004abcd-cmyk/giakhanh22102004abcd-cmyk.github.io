@@ -103,3 +103,123 @@
 @media(max-width:320px){.cal-head strong{font-size:.84rem}.cal-foot{font-size:.76rem}}
 .direct .direct-phone {margin:6px 0 9px}
 .inquiry .direct-phone span {width:auto}
+
+/* Direct contact is always available alongside the two draft templates. */
+#lien-he{
+ position:relative;isolation:isolate;
+ margin-top:clamp(36px,5vw,80px);
+ padding-block:clamp(86px,10vw,158px) clamp(106px,12vw,184px);
+}
+#lien-he::before{
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:linear-gradient(to bottom,var(--bg),transparent 30%,transparent 68%,var(--bg)),
+ linear-gradient(100deg,#03121eef 2%,#03172490 46%,#09233420 82%),
+ url(assets/valley.webp) 63% 60% / cover no-repeat;
+}
+#lien-he .contact-desk{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ grid-template-areas:"heading actions" "channels actions";
+ gap:24px clamp(40px,6vw,100px);align-items:center;
+}
+.contact-heading{grid-area:heading;min-width:0}
+.contact-location{
+ display:flex;align-items:center;gap:12px;
+ font-size:.76rem;font-weight:700;letter-spacing:.14em;color:var(--mint);text-transform:uppercase;
+}
+.contact-location::before{
+ content:"";width:8px;height:8px;flex:none;border-radius:50%;background:var(--mint);
+ box-shadow:0 0 0 5px #85e9c724;
+}
+#contact-title{
+ margin:18px 0 14px;font-size:clamp(2.45rem,4.6vw,4.15rem);
+ line-height:1.14;letter-spacing:-.043em;text-wrap:pretty;
+}
+#contact-title em{white-space:nowrap}
+.contact-goal{font-size:clamp(1rem,1.32vw,1.14rem);line-height:1.58;color:#e2edf3;text-wrap:balance;max-width:42ch}
+.contact-channels{grid-area:channels;position:relative;max-width:390px;align-self:start}
+.contact-row{display:flex;justify-content:space-between;align-items:center;gap:4px;padding-block:3px}
+.contact-row+.contact-row{border-top:1px solid #c9eeff32}
+.contact-row a{
+ display:flex;align-items:center;gap:13px;min-height:44px;min-width:0;
+ font-size:clamp(.96rem,1.2vw,1.12rem);line-height:1.4;overflow-wrap:anywhere;
+ font-variant-numeric:tabular-nums;
+}
+.contact-row svg{color:var(--mint);stroke-width:1.7}
+.contact-row a:is(:hover,:focus-visible){color:var(--mint);text-decoration:underline;text-underline-offset:4px}
+.contact-row button:not([hidden]){
+ width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;
+}
+.contact-row button svg{width:18px;height:18px;color:#cee3eb}
+.contact-row button:is(:hover,:focus-visible,.copied){background:#285465a6}
+.contact-row button:is(:hover,:focus-visible,.copied) svg{color:var(--mint)}
+#channel-feedback:not(:empty){
+ position:absolute;top:100%;left:0;z-index:1;padding:6px 11px;border:1px solid #8adfc540;
+ border-radius:10px;font-size:.85rem;background:#062732;color:#adf4da;
+}
+#lien-he .reach{display:grid;min-width:0;grid-area:actions;grid-template-columns:minmax(0,1fr);gap:14px;margin:0}
+#lien-he .reach button{
+ display:grid;width:100%;align-items:center;position:relative;min-width:0;
+ grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto;
+ text-align:left;gap:clamp(12px,1.4vw,22px);padding:clamp(22px,2.35vw,32px) clamp(18px,2vw,30px);
+ background:#081f2eee;border:1px solid #b5dbee61;border-radius:20px;
+ color:#fafcfe;--mark:var(--mint);--hint:#cedfe9;--tint:#88e5c719;
+ box-shadow:0 8px 36px #03101d26;transform:none;
+}
+#lien-he .reach [data-contact="interview"]{
+ background:linear-gradient(112deg,#a2f2d9,#77e0c3);border-color:#c2ffe9;
+ color:#062d32;--mark:#064b46;--hint:#184941;--tint:#0a574712;
+}
+#lien-he .reach button::after{content:none}
+#lien-he .reach strong{
+ display:block;font:700 clamp(1.21rem,2.1vw,1.67rem)/1.25 var(--head);
+ color:inherit;letter-spacing:-.023em;text-wrap:balance;
+}
+#lien-he .reach button>span>span{display:block;font-size:.94rem;color:var(--hint);line-height:1.5;margin-top:5px;text-wrap:pretty}
+.contact-mark{width:48px;height:48px;padding:11px;color:var(--mark);border-radius:15px;stroke-width:1.65;background:var(--tint)}
+.contact-next{width:22px;height:22px;color:var(--mark)}
+#lien-he .reach button:is(:hover,:focus-visible){border-color:var(--mint);box-shadow:0 10px 32px #0313254d,0 0 0 2px #83eace42}
+#lien-he .reach [data-contact="interview"]:is(:hover,:focus-visible){border-color:#effffa;box-shadow:0 10px 32px #16443c4d,0 0 0 2px #a5f6dd70}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-fx="1"]) #lien-he :is(.reach button,.contact-mark,.contact-next,.contact-row button,.contact-row a){
+  transition:transform .24s ease,border-color .24s,box-shadow .24s,color .2s,background-color .2s;
+ }
+ html:not([data-fx="1"]) #lien-he .reach button:is(:hover,:focus-visible) .contact-next{transform:translate(3px,-3px)}
+ html:not([data-fx="1"]) #lien-he .reach button:is(:hover,:focus-visible) .contact-mark{transform:scale(1.08)}
+ html:not([data-fx="1"]) #lien-he .reach button:active{transform:scale(.99)}
+ html:not([data-fx="1"]) #channel-feedback:not(:empty){animation:channel-note .2s ease both}
+ @keyframes channel-note{from{transform:translateY(5px);opacity:0}}
+}
+@media(min-width:761px) and (max-width:990px){
+ #lien-he .contact-desk{column-gap:32px;width:92%}
+ #lien-he .contact-row a{font-size:clamp(.86rem,1.72vw,1rem);gap:10px}
+ .contact-mark{width:38px;height:38px;padding:8px;border-radius:11px}
+ #lien-he .reach button>span>span{font-size:.89rem}
+ #lien-he .reach button{gap:11px;padding:20px 15px}
+}
+@media(max-width:760px){
+ #lien-he{padding-block:72px 98px}
+ #lien-he::before{
+  background:linear-gradient(to bottom,var(--bg),#031622a6 29%,#03162555 76%,var(--bg)),
+   url(assets/valley-small.webp) 68% 54% / cover no-repeat;
+ }
+ #lien-he .contact-desk{
+  grid-template-areas:"heading" "actions" "channels";grid-template-columns:minmax(0,1fr);
+  gap:21px;width:min(90%,510px);
+ }
+ #contact-title{font-size:clamp(2.05rem,9.5vw,3.3rem);margin:14px 0 10px}
+ .contact-goal{font-size:1rem}
+ #lien-he .reach{gap:12px}
+ #lien-he .reach button{padding:19px 16px;gap:12px;border-radius:17px}
+ #lien-he .reach button>span>span{font-size:.9rem}
+ .contact-mark{width:39px;height:39px;padding:8px;border-radius:12px}
+ .contact-channels{max-width:none}
+ .contact-row a{font-size:clamp(.84rem,3.86vw,1rem);gap:9px}
+ .contact-next{width:19px;height:19px}
+}
+@media(max-width:360px){
+ #lien-he .reach button{gap:9px;padding-inline:12px}
+ #lien-he .reach button>span>span{font-size:.84rem}
+ .contact-row svg{width:16px}
+ .contact-row a{font-size:.805rem;gap:6px;letter-spacing:-.017em}
+ .contact-mark{width:32px;height:32px;padding:6px}
+}

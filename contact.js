@@ -33,15 +33,32 @@
  const profile={fullname:'',reply:'',org:'',tel:''};
  const options=list=>list.map(s=>'<option>'+s+'</option>').join('');
  const emailLine=()=>`<div class="address"><span>${tr('Gửi đến','To')}</span><a href="mailto:${email}">${email}</a><button type="button" class="copy" title="${tr('Sao chép email','Copy email address')}" aria-label="${tr('Sao chép email','Copy email address')}">${icon('copy')}</button></div>`;
- function listenCopy(button,value,source,feedback){
+ const feedbackTimers=new WeakMap();
+ function listenCopy(button,value,source,feedback,status=$('#copy-feedback')){
+  button.hidden=false;
+  const original=button.innerHTML;
+  let ready=true;
   button.onclick=async()=>{
-   const status=$('#copy-feedback');
-   try{await navigator.clipboard.writeText(value);status.textContent=feedback}
-   catch{
+   if(!ready)return;
+   ready=false;
+   clearTimeout(feedbackTimers.get(status));
+   status.textContent='';
+   let copied=false;
+   try{
+    await navigator.clipboard.writeText(value);
+    status.textContent=feedback;
+    copied=true;
+   }catch{
     const range=document.createRange();range.selectNodeContents(source);
     const selection=getSelection();selection.removeAllRanges();selection.addRange(range);
-    status.textContent=tr('Đã chọn nội dung. Bạn có thể dùng lệnh Sao chép trên thiết bị.','Text selected. Use the Copy command on your device.');
+    status.textContent=tr('Đã chọn nội dung. Dùng lệnh Sao chép để lưu.','Text selected. Use the Copy command to save it.');
    }
+   if(copied&&button.hasAttribute('data-copy-channel')){
+    button.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg>';
+    button.classList.add('copied');
+    setTimeout(()=>{button.classList.remove('copied');button.innerHTML=original;ready=true},1600);
+   }else ready=true;
+   feedbackTimers.set(status,setTimeout(()=>{status.textContent=''},copied?2600:7000));
   };
  }
  function copyEmail(){listenCopy($('.address .copy'),email,$('.address a'),tr('Đã sao chép email.','Email address copied.'))}
@@ -228,10 +245,10 @@
     <div class="interview-only">${field('role',tr('Vị trí tuyển dụng','Job title'),'AI Engineer','text','off',true,120)}</div>
     <div class="ask project-only"><label for="iq-when">${tr('Thời gian dự kiến','Project timeline')}</label><div class="select-cover"><select id="iq-when" name="when">${options(times)}</select></div></div>
    </div>
-   <div class="interview-only">${field('method',tr('Hình thức hoặc địa điểm','Format or location'),tr('Google Meet hoặc tại văn phòng','Google Meet or in person'),'text','off',true,180)}</div>
+   <div class="interview-only">${field('method',tr('Hình thức hoặc địa điểm (tùy chọn)','Format or location (optional)'),tr('Google Meet hoặc tại văn phòng','Google Meet or in person'),'text','off',false,180)}</div>
    ${meetingFields}
-   <div class="ask interview-only"><label for="iq-message">${tr('Lời mời phỏng vấn','Interview message')} <b aria-hidden="true">*</b></label>
-   <textarea required id="iq-message" aria-describedby="error-message" rows="3" maxlength="650" name="message" placeholder="${tr('Nhóm mình muốn trao đổi với Khánh về kinh nghiệm xử lý ảnh. Bạn có thể xác nhận lịch hẹn này không?','We’d like to discuss your experience with image processing. Could you confirm whether this time works for you?')}"></textarea><span class="bad" id="error-message"></span></div>
+   <div class="ask interview-only"><label for="iq-message">${tr('Lời nhắn','Message')} <small>${tr('(tùy chọn)','(optional)')}</small></label>
+   <textarea id="iq-message" aria-describedby="error-message" rows="3" maxlength="650" name="message" placeholder="${tr('Nhóm tôi muốn trao đổi thêm về kinh nghiệm xử lý ảnh của Khánh.','We’d like to hear more about your experience with image processing.')}"></textarea><span class="bad" id="error-message"></span></div>
    <div class="ask project-only"><label for="iq-problem">${tr('Bạn đang gặp khó khăn gì?','What challenge are you facing?')} <b aria-hidden="true">*</b></label>
    <textarea required aria-describedby="error-problem" rows="3" maxlength="650" name="problem" id="iq-problem"></textarea><span class="bad" id="error-problem"></span></div>
    <div class="ask project-only"><label for="iq-goal">${tr('Kết quả bạn mong muốn','Desired outcome')} <small>${tr('(không bắt buộc)','(optional)')}</small></label>
@@ -251,7 +268,7 @@
   function examples(){
    const topic=f.namedItem('topic'),interview=topic.value===invitation;
    $('.inquiry #panel-title').textContent=interview?invitation:projectInquiry;
-   $('#iq-note').textContent=interview?tr('Cho tôi biết vị trí tuyển dụng và cách tham gia phỏng vấn. Các mục có dấu * là bắt buộc.','Tell me about the role and how to join the interview. Fields marked * are required.'):p?tr('Dự án bạn quan tâm · ','Project of interest · ')+p.name:tr('Điền các mục có dấu * để tôi hiểu nhu cầu và có thể phản hồi bạn.','Fill in the fields marked * so I can understand your needs and get back to you.');
+   $('#iq-note').textContent=interview?tr('Điền tên, email và vị trí tuyển dụng để tạo thư mời. Bạn có thể đề xuất thời gian gặp ngay bên dưới.','Enter your name, email and the position to draft an invitation. You can also suggest a time below.'):p?tr('Dự án bạn quan tâm · ','Project of interest · ')+p.name:tr('Điền các mục có dấu * để tạo thư. Bạn có thể xem lại trước khi gửi.','Complete the required fields (*) to draft an email. You can review it before sending.');
    for(const group of form.querySelectorAll('.interview-only,.project-only')){
     const active=group.classList.contains('interview-only')===interview;
     group.hidden=!active;
@@ -279,7 +296,7 @@
   }
   function validate(el){
    let error='';
-   if(el.required&&!el.value.trim())error={fullname:tr('Nhập tên bạn muốn tôi dùng khi liên hệ.','Enter the name you’d like me to use.'),reply:tr('Nhập email để tôi có thể phản hồi.','Enter an email address so I can reply.'),problem:tr('Mô tả ngắn gọn việc bạn đang cần hỗ trợ.','Briefly describe what you need help with.'),role:tr('Nhập tên vị trí bạn đang tuyển.','Enter the job title.'),method:tr('Nhập hình thức gặp hoặc địa điểm phỏng vấn.','Enter the interview format or location.'),message:tr('Viết vài dòng về buổi phỏng vấn.','Include a short message about the interview.')}[el.name];
+   if(el.required&&!el.value.trim())error={fullname:tr('Nhập tên bạn muốn tôi dùng khi liên hệ.','Enter the name you’d like me to use.'),reply:tr('Nhập email để tôi có thể phản hồi.','Enter an email address so I can reply.'),problem:tr('Mô tả ngắn gọn việc bạn đang cần hỗ trợ.','Briefly describe what you need help with.'),role:tr('Nhập tên vị trí bạn đang tuyển.','Enter the job title.')}[el.name];
    else if(el.name==='reply'&&(el.validity.typeMismatch||!/^.+@[^.\s@]+(?:\.[^.\s@]+)+$/.test(el.value.trim())))error=tr('Kiểm tra lại email, ví dụ anh@congty.vn.','Check the email address, for example alex@example.com.');
    const out=$('#error-'+el.name);if(out)out.textContent=error;
    if(error)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');
@@ -305,14 +322,19 @@
   const title=(interview?invitation:projectInquiry)+' · '+(interview?data.role:p?p.name:data.topic);
   const lines=[tr('Chào Khánh,','Hi Khánh,'),'',tr('Tôi là ','My name is ')+data.fullname+(data.org?tr(', đến từ ',', from ')+data.org:'')+'.'];
   if(interview){
-   lines.push(tr('Tôi muốn mời Khánh phỏng vấn cho vị trí ','I’d like to invite you to interview for the position of ')+data.role+'.','',data.message,'',tr('Hình thức hoặc địa điểm','Format or location'),data.method);
+   lines.push(tr('Tôi muốn mời Khánh phỏng vấn cho vị trí ','I’d like to invite you to interview for the position of ')+data.role+'.');
+   if(data.message)lines.push('',data.message);
+   if(data.method)lines.push('',tr('Hình thức hoặc địa điểm','Format or location'),data.method);
    if(data.interviewDate)lines.push('',tr('Thời gian phỏng vấn dự kiến','Proposed interview date and time'),dateText(data.interviewDate)+
     (data.interviewTime?tr(' lúc ',' at ')+data.interviewTime+tr(' (giờ Việt Nam, UTC+7)',' (Vietnam time, UTC+7)'):''));
   }else{
    if(p)lines.push(tr('Tôi đã xem dự án '+p.name+' và muốn trao đổi về một bài toán tương tự.','I saw your project '+p.name+' and would like to discuss a similar challenge.'));
-   lines.push(tr('Nhu cầu của tôi là '+(data.topic===topics[1]?'tư vấn giải pháp AI':data.topic.toLocaleLowerCase('vi'))+'.','Topic: '+data.topic),'',tr('Khó khăn hiện tại','Current challenge'),data.problem);
+   if(data.topic!==topics.at(-1)){
+    lines.push(tr('Tôi muốn trao đổi về '+(data.topic===topics[1]?'giải pháp AI':data.topic.toLocaleLowerCase('vi'))+'.','I’d like to discuss '+data.topic+'.'));
+   }
+   lines.push('',tr('Khó khăn hiện tại','Current challenge'),data.problem);
    if(data.goal)lines.push('',tr('Kết quả mong muốn','Desired outcome'),data.goal);
-   lines.push('',tr('Thời gian dự kiến','Project timeline'),data.when);
+   if(data.when!==times[0])lines.push('',tr('Thời gian dự kiến','Project timeline'),data.when);
   }
   lines.push('',tr('Bạn có thể liên hệ với tôi qua ','You can reach me at ')+data.reply+(data.tel?tr(' hoặc ',' or ')+data.tel:'')+'.','',tr('Cảm ơn Khánh,','Thank you,'),data.fullname);
   const body=lines.join('\n');
@@ -327,28 +349,13 @@
   $('#revise').onclick=()=>renderInquiry(id);
   copyEmail();listenCopy($('#copy-body'),title+'\n\n'+body,$('.letter'),tr('Đã sao chép tiêu đề và nội dung email.','Email subject and message copied.'));
  }
- // Only track the two visible contact choices while a mouse is over them.
- const canTilt=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
- for(const card of document.querySelectorAll('#lien-he .reach button')){
-  let frame=0;
-  function resetTilt(){
-   cancelAnimationFrame(frame);
-   frame=0;
-   card.style.removeProperty('--dx');
-   card.style.removeProperty('--dy');
-  }
-  card.addEventListener('pointermove',event=>{
-   if(frame||event.pointerType!=='mouse'||!canTilt.matches||document.documentElement.dataset.fx==='1')return;
-   frame=requestAnimationFrame(()=>{
-    frame=0;
-    const box=card.getBoundingClientRect();
-    const unit=n=>Math.max(-1,Math.min(1,2*n-1)).toFixed(3);
-    card.style.setProperty('--dx',unit((event.clientX-box.left)/box.width));
-    card.style.setProperty('--dy',unit((event.clientY-box.top)/box.height));
-   });
-  });
-  card.addEventListener('pointerleave',resetTilt);
-  card.addEventListener('pointercancel',resetTilt);
+ // Keep phone numbers in international format for pasting into a dialler.
+ for(const button of document.querySelectorAll('[data-copy-channel]')){
+  const link=button.previousElementSibling;
+  const phone=button.dataset.copyChannel==='phone';
+  listenCopy(button,phone?link.getAttribute('href').slice(4):email,link,
+   phone?tr('Đã sao chép số điện thoại.','Phone number copied.'):tr('Đã sao chép email.','Email address copied.'),
+   $('#channel-feedback'));
  }
  window.contact=renderInquiry;
 })();

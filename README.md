@@ -22,7 +22,7 @@ Tôi phụ trách nhóm AI tại **B Productions**. Đây là mã nguồn websit
 | :--- | :--- |
 | Đối chiếu giờ công hoặc theo dõi lịch thực tập | [AttendSift AI](https://giakhanh22102004abcd-cmyk.github.io/#du-an-attend) · [TTS Manager](https://giakhanh22102004abcd-cmyk.github.io/#du-an-intern) |
 | Tìm trang PDF hoặc duyệt từng cảnh quảng cáo | [Khánh AI Notebook](https://giakhanh22102004abcd-cmyk.github.io/#du-an-pdf) · [AI-bproduction](https://giakhanh22102004abcd-cmyk.github.io/#du-an-video) |
-| Tìm hiểu cách đặt camera và micro trong vườn | [Phân loại ảnh cây](https://giakhanh22102004abcd-cmyk.github.io/#du-an-leaf) · [Phân tích tiếng ong](https://giakhanh22102004abcd-cmyk.github.io/#du-an-hive) |
+| Tìm hiểu cách đặt camera và micro trong vườn | [Phân loại ảnh lá sầu riêng](https://giakhanh22102004abcd-cmyk.github.io/#du-an-leaf) · [Phân tích tiếng ong](https://giakhanh22102004abcd-cmyk.github.io/#du-an-hive) |
 | Tìm hiểu các dự án nghiên cứu | [Dự báo doanh thu](https://giakhanh22102004abcd-cmyk.github.io/#du-an-retail) · [Stroke Risk Explainer](https://giakhanh22102004abcd-cmyk.github.io/#du-an-health) · [YOLO11](https://giakhanh22102004abcd-cmyk.github.io/#du-an-yolo) |
 
 Trong [10 dự án](https://giakhanh22102004abcd-cmyk.github.io/#du-an), 8 dự án có mã nguồn công khai trên GitHub. [Bài thực hành YOLO11](https://app.notion.com/p/YOLO11-ph-t-hi-n-ng-i-v-u-9229a2d45069824bb3a48124e712a372) có mô tả trên Notion và chưa công bố tập kiểm thử.
@@ -59,3 +59,7 @@ Ong lấy mật hoa sầu riêng và góp phần thụ phấn cho cây. Mô hìn
 Thiết kế thùng ong tham khảo [ảnh của Kim Sơ trên Báo Nông nghiệp và Môi trường](https://nongnghiepmoitruong.vn/nuoi-gan-3000-to-ong-du-thu-nhap-moi-nam-3-ty-dong-d779931.html). Sơ đồ đột quỵ tham khảo [Bệnh viện Đa khoa tỉnh Lạng Sơn](https://bvdklangson.com.vn/y-hoc-thuong-thuc/dot-quy-nao-nguyen-nhan-dau-hieu-nhan-biet-va-cach-phong-benh.html) và [WHO](https://www.who.int/vietnam/news/fact-sheets/detail/stroke).
 
 [**Kinh nghiệm của tôi**](https://giakhanh22102004abcd-cmyk.github.io/#ve-toi) · [Trao đổi dự án hoặc hẹn phỏng vấn](https://giakhanh22102004abcd-cmyk.github.io/#lien-he)
+
+## Minh họa dự án
+
+Bốn thẻ đầu trang dùng đoạn lặp ngắn dựng từ mô hình 3D. Khi mở chi tiết, người xem có thể xoay mô hình bằng chuột, thao tác chạm hoặc các phím mũi tên. Ảnh tĩnh thay thế chuyển động khi tắt hiệu ứng. Phần đầu người sử dụng lưới nền [MakeHuman hm08](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj) theo CC0. Hình minh họa y sinh chỉ dùng để giới thiệu chủ đề.

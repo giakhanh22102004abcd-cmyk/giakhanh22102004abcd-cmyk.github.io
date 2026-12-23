@@ -50,7 +50,7 @@ html[data-fx="3"] .hero .flowers{animation-name:orchard-sway}
 .field-projects .agri-work button{border-color:#75dcc354;background:linear-gradient(115deg,#0f3938f5,#061f27f5)}
 .field-projects .agri-work button:is(:hover,:focus-visible){border-color:#91edcb;background:#11403e}
 .field-projects .agri-work small{color:#b4dfd4}
-.project-photo.photo-leaf{background:#08241f url('assets/durian-disease.webp') center/cover no-repeat}
+.project-photo.photo-leaf{background:#08241f url('assets/durian-leaf.webp') center/cover no-repeat}
 .project-photo.photo-hive{background:#08241f url('assets/hive-audio.webp') center/cover no-repeat}
 #cases[data-mode=overview] .project-entry[data-project=leaf] .project-art:after{background:linear-gradient(180deg,#0619140d 5%,#06191430 38%,#041411ed 74%,#061a16)}
 
@@ -59,9 +59,12 @@ html[data-fx="3"] .hero .flowers{animation-name:orchard-sway}
 .field-projects button>span:last-child{display:grid;gap:5px;line-height:1.35}
 .field-projects strong{font-size:clamp(.91rem,1.12vw,1.32rem);text-wrap:balance}
 .field-projects small{font-size:clamp(.76rem,.88vw,1rem);color:#b6d8eb;text-wrap:balance}
-.field-projects .stroke-art{object-fit:contain;background:#03202c}
 .field-projects .agri-work img{object-position:center}
-.field-projects .model-cover{position:relative;flex:none;width:36%}
+.field-projects .model-cover{position:relative;flex:none;width:36%;aspect-ratio:1;overflow:hidden;isolation:isolate;border-radius:12px;background:radial-gradient(circle,#1c5272,#031826)}
+.agri-work .model-cover{background:radial-gradient(circle,#195044,#041b1d)}
+.model-cover :is(video,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0}
+.model-cover .playing{opacity:1}
+.model-cover:has(.playing) img{visibility:hidden}
 .field-projects .model-cover img{width:100%;display:block}
 .model-cover::after{content:"3D";position:absolute;top:5px;left:5px;color:#e3fff8;font:700 .67rem/1.5 var(--body);background:#042128eb;letter-spacing:.04em;padding:1px 5px;border-radius:5px}
 @media(max-width:740px){.model-cover::after{font-size:.55rem;top:3px;left:3px;padding:0 3px}}
@@ -87,6 +90,7 @@ html[data-fx="3"] .hero .flowers{animation-name:orchard-sway}
 @media(max-width:479px){
  .field-projects button{padding:8px 6px;gap:7px}
  .field-projects small{display:none}
+ .field-projects [data-detail=m1] small{display:block;color:#98e6d2;font-size:.67rem}
  .field-projects img,.field-projects .model-cover{width:37%}
 }
 @media(max-width:375px){
@@ -150,6 +154,7 @@ html[data-fx="3"] .hero .flowers{animation-name:orchard-sway}
 .agri-stage{position:relative;height:clamp(310px,42vh,425px);overflow:hidden;border:1px solid #83e4c447;border-radius:18px;background:radial-gradient(ellipse at 51% 44%,#184743,#061920 77%);isolation:isolate}
 .agri-stage img,.agri-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .agri-stage:has(canvas:not([hidden])) img{visibility:hidden}
+.agri-stage:is([data-agri=health],[data-agri=m1]){border-color:#8fd8ff55;background:radial-gradient(ellipse at 50% 40%,#194869,#061b2a 76%)}
 .agri-stage canvas{height:calc(100% - 46px);touch-action:pan-y;cursor:grab}
 .agri-stage canvas:active{cursor:grabbing}
 .agri-stage canvas:focus-visible{outline-offset:-4px}
@@ -167,4 +172,9 @@ html[data-fx="3"] .hero .flowers{animation-name:orchard-sway}
  .agri-controls{gap:4px}
  .agri-stage button{padding:6px 8px;font-size:.78rem}
  .agri-status{padding:7px}
+}
+.agri-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.agri-stage:has(video:not([hidden])) img{visibility:hidden}
+@media(max-width:540px){
+ .agri-stage video{top:45px;height:calc(100% - 45px)}
 }

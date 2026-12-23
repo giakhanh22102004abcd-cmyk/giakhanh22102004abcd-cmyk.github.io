@@ -92,24 +92,24 @@ const projects=[
   },
   {
     "id": "leaf",
-    "name": "Phân loại bệnh trên cây sầu riêng",
+    "name": "Nhận diện bệnh trên lá sầu riêng",
     "cat": 2,
-    "question": "Cây nào trong vườn cần được kiểm tra trước?",
+    "question": "Dấu hiệu nào trên lá khiến AI đưa ra dự đoán này?",
     "domain": "Thị giác máy tính",
-    "approach": "Nhóm tôi tinh chỉnh ConvNeXt-Tiny để phân loại 16 tình trạng trên ảnh lá, trái, cành và thân cây. Ứng dụng đánh dấu vùng ảnh ảnh hưởng đến dự đoán để người trồng kiểm tra lại.",
+    "approach": "Nhóm tôi tinh chỉnh ConvNeXt-Tiny để phân loại ảnh lá sầu riêng. Ứng dụng làm nổi bật những vùng ảnh ảnh hưởng đến dự đoán của mô hình.",
     "stack": "ConvNeXt-Tiny · PyTorch · FastAPI",
-    "result": "Phiên bản 3 phân loại đúng 2.569 trong 2.637 ảnh kiểm thử (97,4%). Macro-F1 đạt 0,977. Cả bốn nguồn ảnh đều góp mặt trong tập huấn luyện và tập kiểm thử.",
+    "result": "Người trồng có thể xem tình trạng lá mà mô hình dự đoán và đối chiếu vùng được đánh dấu với dấu hiệu trên lá thật.",
     "notion": "Ph-n-lo-i-b-nh-l-s-u-ri-ng-1a99a2d450698315b3a981f905a10451",
     "repo": "durian-leaf-disease-classification",
-    "summary": "Phân loại đúng 2.569/2.637 ảnh kiểm thử từ 4 nguồn, đạt 97,4%.",
-    "limit": "Cần đánh giá riêng trên vườn mới trước khi áp dụng ở nơi khác.",
+    "summary": "Phân tích ảnh lá sầu riêng và làm nổi bật vùng ảnh ảnh hưởng đến dự đoán.",
+    "limit": "Kết quả kiểm thử chung của dự án chưa cho biết độ chính xác riêng trên ảnh lá. Cần đánh giá thêm trên ảnh lá từ vườn mới.",
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/blob/e19fb34d4eb142bbc8fa6307c7c0791ecd44e26f/reports/more_data.json",
     "card": {
-      "title": "Bệnh trên cây sầu riêng",
-      "description": "Nhận diện 16 tình trạng từ ảnh lá, cành, thân và trái sầu riêng.",
-      "metric": "97,4%",
-      "context": "ảnh kiểm thử được phân loại đúng",
-      "method": "Tinh chỉnh ConvNeXt-Tiny để phân loại 16 tình trạng và làm nổi bật vùng ảnh chi phối dự đoán."
+      "title": "Nhận diện bệnh trên lá sầu riêng",
+      "description": "Xem dấu hiệu nào trên lá ảnh hưởng đến dự đoán của AI.",
+      "metric": "Ảnh lá",
+      "context": "dự đoán kèm vùng ảnh nổi bật",
+      "method": "Tinh chỉnh ConvNeXt-Tiny để phân loại ảnh lá và làm nổi bật vùng ảnh ảnh hưởng đến dự đoán."
     }
   },
   {
