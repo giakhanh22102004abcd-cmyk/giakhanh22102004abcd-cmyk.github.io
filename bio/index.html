@@ -16,8 +16,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/gk.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="../assets/portrait.webp">
-<link rel="stylesheet" href="style.css?v=6">
-<script defer src="contact.js?v=5"></script>
+<script>
+  // Resolve the palette before first paint, even on a slow connection.
+  let savedTheme;
+  try { savedTheme = localStorage.getItem('gk-bio-theme'); } catch {}
+  if (savedTheme ? savedTheme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.classList.add('dark');
+  }
+</script>
+<link rel="stylesheet" href="style.css?v=7">
+<script defer src="contact.js?v=6"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true" width="0" height="0">
@@ -38,7 +46,22 @@
 <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1"/></symbol>
 <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<g id="silk">
+  <g id="strands">
+    <path id="thread" d="M-60 54C330 152 -46 400 394 565"/>
+    <use href="#thread" transform="rotate(-2 142 310)"/>
+    <use href="#thread" transform="rotate(-4 142 310)"/>
+    <use href="#thread" transform="rotate(-6 142 310)"/>
+  </g>
+  <use href="#strands" transform="rotate(-8 142 310)"/>
+  <use href="#strands" transform="rotate(-16 142 310)"/>
+  <use href="#strands" transform="rotate(-24 142 310)"/>
+</g>
 </svg>
+<div class="atmosphere" aria-hidden="true">
+  <svg viewBox="0 0 360 640"><use href="#silk"/></svg>
+  <svg viewBox="0 0 360 640"><use href="#silk"/></svg>
+</div>
 <header>
   <a class="brand" href="../" aria-label="Website của Đặng Gia Khánh" data-label="Đặng Gia Khánh’s website">
     <svg aria-hidden="true" viewBox="0 0 60 60"><path fill="currentColor" stroke="none" d="M29.5 1 54 15l-6.9 4L29.5 9 11 19.5v21L26 49V35H16v-7h17v31L4 44V15zM54 21v8l-9 5 11 9-7 4-10-9v15l-4 2V20l4 2v8z"/></svg>
@@ -57,7 +80,9 @@
   </div>
   <section class="intro" aria-labelledby="name">
     <p class="role">AI Engineer</p>
-    <h1 id="name">Đặng Gia <em>Khánh</em></h1>
+    <h1 id="name">Đặng Gia <em>Khánh<svg aria-hidden="true" viewBox="0 0 216 18">
+      <path d="M3 14C29 5 134 -4 206 6Q216 8 210 10C159 4 73 8 8 17Q1 18 3 14Z"/>
+    </svg></em></h1>
     <p class="story" data-en="At B Productions, my team and I build AI tools that help colleagues log hours via chat, search documents and edit videos.">Tại B Productions, mình cùng nhóm phát triển công cụ AI giúp chấm công qua tin nhắn, tra cứu tài liệu và dựng video.</p>
     <div class="portfolio">
       <a href="../" id="home"><svg aria-hidden="true"><use href="#globe"/></svg><span data-en="Portfolio">Xem portfolio</span></a>

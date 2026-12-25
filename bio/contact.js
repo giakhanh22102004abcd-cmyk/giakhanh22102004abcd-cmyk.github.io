@@ -4,6 +4,7 @@ const pageURL = get('link[rel="canonical"]').href;
 const panel = get('#sharePanel');
 const lang = get('#lang');
 const toast = get('.notice');
+const motion = matchMedia('(prefers-reduced-motion: no-preference)');
 const isEn = () => document.documentElement.lang === 'en';
 const labelled = [...document.querySelectorAll('[data-label]')];
 const translated = [...document.querySelectorAll('[data-en]')];
@@ -68,6 +69,7 @@ const copyMessages = {
   link: ['Đã sao chép liên kết', 'Link copied']
 };
 for (const button of document.querySelectorAll('[data-copy]')) {
+  let resetTimer;
   button.addEventListener('click', async () => {
     const key = button.dataset.copy;
     const value = key === 'link' ? pageURL : button.parentElement.querySelector('a').getAttribute('href').split(':')[1];
@@ -80,7 +82,8 @@ for (const button of document.querySelectorAll('[data-copy]')) {
     }
     const mark = button.querySelector('use');
     mark.setAttribute('href', '#check');
-    setTimeout(() => mark.setAttribute('href', '#copy'), 1600);
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => mark.setAttribute('href', '#copy'), 1600);
     message(copyMessages[key][Number(isEn())]);
   });
 }
@@ -119,13 +122,17 @@ function applyTheme(dark) {
   theme.setAttribute('aria-pressed', String(dark));
   get('meta[name="theme-color"]').content = dark ? '#06111b' : '#f8f7f1';
 }
-let preference;
-try { preference = localStorage.getItem('gk-bio-theme'); } catch {}
-applyTheme(preference ? preference === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+applyTheme(document.documentElement.classList.contains('dark'));
 theme.addEventListener('click', () => {
-  const dark = !document.documentElement.classList.contains('dark');
-  applyTheme(dark);
-  try { localStorage.setItem('gk-bio-theme', dark ? 'dark' : 'light'); } catch {}
+  function toggle() {
+    const dark = !document.documentElement.classList.contains('dark');
+    applyTheme(dark);
+    try { localStorage.setItem('gk-bio-theme', dark ? 'dark' : 'light'); } catch {}
+  }
+  if (!motion.matches || !document.startViewTransition) return toggle();
+  const {left, top, width, height} = theme.getBoundingClientRect();
+  document.documentElement.style.setProperty('--origin', (left + width/2) + 'px ' + (top + height/2) + 'px');
+  document.startViewTransition(toggle);
 });
 
 const clock = new Intl.DateTimeFormat('vi-VN', {
@@ -137,3 +144,40 @@ function updateTime() {
 updateTime();
 setInterval(updateTime, 15000);
 document.body.classList.add('enhanced');
+
+// Pause only the entrances that would otherwise play below the fold.
+if (motion.matches && 'IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.replace('queued', 'arrived');
+      observer.unobserve(entry.target);
+    }
+  }, {rootMargin:'0px 0px 32px'});
+  for (const el of document.querySelectorAll('.contact, .social, #featured, .cards a')) {
+    if (el.getBoundingClientRect().top < innerHeight) continue;
+    el.classList.add('queued');
+    observer.observe(el);
+  }
+}
+
+// Focusing a control must never wait for the entrance or replay it on blur.
+get('main').addEventListener('focusin', event => {
+  event.target.closest('.portfolio, .contact, .social, .cards a')?.classList.add('seen');
+});
+
+// The image and the reflected light move in opposite directions within the frame.
+const portrait = get('.portrait');
+const tracking = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+portrait.addEventListener('pointermove', event => {
+  if (!tracking.matches || event.pointerType === 'touch') return;
+  const bounds = portrait.getBoundingClientRect();
+  portrait.style.setProperty('--x', (event.clientX - bounds.left) / bounds.width - .5);
+  portrait.style.setProperty('--y', (event.clientY - bounds.top) / bounds.height - .5);
+});
+function resetPortrait() {
+  portrait.style.removeProperty('--x');
+  portrait.style.removeProperty('--y');
+}
+portrait.addEventListener('pointerleave', resetPortrait);
+portrait.addEventListener('pointercancel', resetPortrait);
