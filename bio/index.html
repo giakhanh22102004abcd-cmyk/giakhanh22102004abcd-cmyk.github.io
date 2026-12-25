@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Đặng Gia Khánh · Liên hệ và hồ sơ</title>
-<meta name="theme-color" content="#06121c">
+<meta name="theme-color" content="#f8f7f1">
 <meta name="description" content="Liên hệ với Đặng Gia Khánh, AI Engineer tại Đà Nẵng. Lưu danh bạ, xem CV và khám phá các dự án AI của Khánh.">
 <link rel="canonical" href="https://giakhanh22102004abcd-cmyk.github.io/bio/">
 <meta property="og:type" content="profile">
@@ -16,8 +16,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/gk.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="../assets/portrait.webp">
-<link rel="stylesheet" href="style.css?v=5">
-<script defer src="contact.js?v=4"></script>
+<link rel="stylesheet" href="style.css?v=6">
+<script defer src="contact.js?v=5"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true" width="0" height="0">
@@ -43,19 +43,24 @@
   <a class="brand" href="../" aria-label="Website của Đặng Gia Khánh" data-label="Đặng Gia Khánh’s website">
     <svg aria-hidden="true" viewBox="0 0 60 60"><path fill="currentColor" stroke="none" d="M29.5 1 54 15l-6.9 4L29.5 9 11 19.5v21L26 49V35H16v-7h17v31L4 44V15zM54 21v8l-9 5 11 9-7 4-10-9v15l-4 2V20l4 2v8z"/></svg>
   </a>
+  <button class="tool js" id="theme" aria-label="Chế độ tối" data-label="Dark mode" aria-pressed="false">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+  </button>
   <button id="lang" class="tool js" lang="en" aria-label="Switch to English"><svg aria-hidden="true"><use href="#globe"/></svg><span>EN</span></button>
   <a href="qr.svg" class="tool" id="showQR"><svg aria-hidden="true"><use href="#qr"/></svg><span data-en="Share">Chia sẻ</span></a>
 </header>
 <main>
   <div class="portrait">
     <img src="../assets/portrait.webp" width="1024" height="684" alt="Đặng Gia Khánh" fetchpriority="high">
+    <div class="location"><svg aria-hidden="true"><use href="#pin"/></svg><span data-en="Da Nang, Vietnam">Đà Nẵng, Việt Nam</span><time class="js"></time></div>
   </div>
   <section class="intro" aria-labelledby="name">
+    <p class="role">AI Engineer</p>
     <h1 id="name">Đặng Gia <em>Khánh</em></h1>
-    <p class="role"><strong>AI Engineer</strong><span class="sep"></span><span><svg aria-hidden="true"><use href="#pin"/></svg><span data-en="Da Nang, Vietnam">Đà Nẵng, Việt Nam</span></span></p>
     <p class="story" data-en="At B Productions, my team and I build AI tools that help colleagues log hours via chat, search documents and edit videos.">Tại B Productions, mình cùng nhóm phát triển công cụ AI giúp chấm công qua tin nhắn, tra cứu tài liệu và dựng video.</p>
     <div class="portfolio">
-      <a href="../" id="home"><svg aria-hidden="true"><use href="#globe"/></svg><span data-en="Explore my website">Khám phá website</span></a>
+      <a href="../" id="home"><svg aria-hidden="true"><use href="#globe"/></svg><span data-en="Portfolio">Xem portfolio</span></a>
       <a href="../assets/Dang-Gia-Khanh-CV.pdf?v=11" target="_blank" rel="noopener noreferrer" type="application/pdf"><svg aria-hidden="true"><use href="#file"/></svg><span data-en="View CV">Xem CV</span></a>
     </div>
   </section>
@@ -84,6 +89,26 @@
     <a href="https://github.com/giakhanh22102004abcd-cmyk" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
     <a href="https://app.notion.com/p/ng-Gia-Kh-nh-Portfolio-AI-Engineer-c419a2d4506983d0a53b01bd12ce4331" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#notion"/></svg>Notion</a>
   </nav>
+  <section class="projects" aria-labelledby="featured">
+    <h2 id="featured" data-en="Featured projects">Dự án nổi bật</h2>
+    <div class="cards">
+      <a href="../#du-an-hive">
+        <img src="../assets/hive-audio.webp" width="72" height="72" alt="">
+        <span data-en="Bee sound analysis">Phân tích tiếng ong</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg>
+      </a>
+      <a href="../#du-an-leaf">
+        <img src="../assets/durian-leaf.webp" width="72" height="72" alt="">
+        <span data-en="Durian leaf diseases">Bệnh trên lá sầu riêng</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg>
+      </a>
+      <a href="../#du-an-health">
+        <img src="../assets/stroke-survey.webp" width="72" height="72" alt="">
+        <span data-en="Stroke research">Nghiên cứu đột quỵ</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg>
+      </a>
+    </div>
+  </section>
 </main>
 <dialog id="sharePanel" aria-labelledby="share-title">
   <button id="dismiss" aria-label="Đóng" data-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>

@@ -21,8 +21,8 @@ function changeLanguage(english) {
   lang.lang = english ? 'vi' : 'en';
   lang.querySelector('span').textContent = english ? 'VI' : 'EN';
   lang.setAttribute('aria-label', english ? 'Chuyển sang tiếng Việt' : 'Switch to English');
-  for (const link of document.querySelectorAll('.brand, #home')) {
-    link.href = english ? '../?lang=en' : '../?lang=vi';
+  for (const link of document.querySelectorAll('.brand, #home, .cards a')) {
+    link.href = '../?lang=' + document.documentElement.lang + link.hash;
   }
   get('.code').alt = english ? 'QR code for Đặng Gia Khánh' : 'Mã QR của Đặng Gia Khánh';
 }
@@ -113,4 +113,27 @@ if (navigator.share) {
     }
   });
 }
+const theme = get('#theme');
+function applyTheme(dark) {
+  document.documentElement.classList.toggle('dark', dark);
+  theme.setAttribute('aria-pressed', String(dark));
+  get('meta[name="theme-color"]').content = dark ? '#06111b' : '#f8f7f1';
+}
+let preference;
+try { preference = localStorage.getItem('gk-bio-theme'); } catch {}
+applyTheme(preference ? preference === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+theme.addEventListener('click', () => {
+  const dark = !document.documentElement.classList.contains('dark');
+  applyTheme(dark);
+  try { localStorage.setItem('gk-bio-theme', dark ? 'dark' : 'light'); } catch {}
+});
+
+const clock = new Intl.DateTimeFormat('vi-VN', {
+  timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+});
+function updateTime() {
+  get('.location time').textContent = clock.format(new Date());
+}
+updateTime();
+setInterval(updateTime, 15000);
 document.body.classList.add('enhanced');
