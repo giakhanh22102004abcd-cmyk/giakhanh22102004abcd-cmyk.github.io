@@ -1,81 +1,95 @@
 'use strict';
 const get = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
-const root = document.documentElement, desk = get('.desk'), card = get('.card'), flip = get('#flip');
+const root = document.documentElement, desk = get('.desk'), plate = get('#plate'), pass = get('.pass');
 const pageURL = get('link[rel="canonical"]').href;
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), mouse = matchMedia('(hover: hover) and (pointer: fine)'), broad = matchMedia('(min-width: 760px) and (min-aspect-ratio: 9/10)');
 const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
   set(key, value) { try { localStorage.setItem(key, value); } catch {} }
 };
-let live = null, front = true, dialling = false;          // live: the card as an object, once the browser draws it; dialling: its back shows a code that rings him
+let live = null, asked = '';                        // live: the room as a place, once the browser draws it; asked: which code is up, '' being the way to this page
 
 /* Language ---------------------------------------------------------------- */
 const lang = get('#lang');
 const isEn = () => root.lang === 'en';
 const say = (vi, en) => isEn() ? en : vi;
-const translated = all('[data-en]'), labelled = all('[data-label]'), portrait = get('.things');
+const NUMBER = ['0941 761 768', '+84 941 761 768'], EMAIL = 'khanhdgqe180087@fpt.edu.vn';
+const translated = all('[data-en]'), labelled = all('[data-label]'), pictures = all('[data-alt]');
 for (const el of translated) el.dataset.vi = el.textContent;
 for (const el of labelled) el.dataset.ariaVi = el.getAttribute('aria-label');
-portrait.dataset.altVi = portrait.alt;
-const words = () => ({
-  name: 'Đặng Gia Khánh', role: 'AI Engineer', phone: say('0941 761 768', '+84 941 761 768'), email: 'khanhdgqe180087@fpt.edu.vn',
-  dial: dialling, scan: dialling ? say(['Quét để', 'gọi ngay'], ['Scan to', 'call me']) : say(['Quét để', 'liên hệ'], ['Scan to', 'contact me']), city: dialling ? say('0941 761 768', '+84 941 761 768') : say('Đà Nẵng, Việt Nam', 'Da Nang, Vietnam')
-});
+for (const el of pictures) el.dataset.altVi = el.alt;
 function changeLanguage(english) {
   root.lang = english ? 'en' : 'vi';
-  document.title = say('Đặng Gia Khánh · Danh thiếp', 'Đặng Gia Khánh · Business card');
   for (const el of translated) el.textContent = english ? el.dataset.en : el.dataset.vi;
   for (const el of labelled) {
     const label = english ? el.dataset.label : el.dataset.ariaVi;
     el.setAttribute('aria-label', label);
     if (el.tagName === 'BUTTON') el.title = label;
   }
-  portrait.alt = english ? portrait.dataset.alt : portrait.dataset.altVi;
+  for (const el of pictures) el.alt = english ? el.dataset.alt : el.dataset.altVi;
   lang.lang = english ? 'vi' : 'en';
   lang.querySelector('span').textContent = english ? 'VI' : 'EN';
   lang.setAttribute('aria-label', say('EN, switch to English', 'VI, chuyển sang tiếng Việt'));
   get('.more a').href = '../?lang=' + root.lang;
   const mail = get('[data-mail]');
   mail.href = `${mail.href.split('?')[0]}?subject=${encodeURIComponent(say('Trao đổi công việc', 'Let’s talk about work'))}&body=${encodeURIComponent(say('Chào Khánh,\n\n', 'Hi Khánh,\n\n'))}`;
-  showSide(front);
-  nameCall();
-  live?.speak(words());
+  get('#text').href = `sms:+84941761768?&body=${encodeURIComponent(say('Chào Khánh, mình xem trang của bạn và muốn trao đổi. Mình là ', 'Hi Khánh, I found your page and would like to talk. I am '))}`;
+  nameCodes();
 }
 
-/* Two sides of a card ------------------------------------------------------- */
-let settled;
-function showSide(state) {
-  front = state;
-  desk.classList.toggle('turned', !front);
-  flip.lastElementChild.textContent = front ? say('Mã QR', 'QR code') : say('Lật lại', 'Flip back');
-  card.setAttribute('aria-label', front
-    ? say('Danh thiếp của Đặng Gia Khánh, AI Engineer. Lật xem mã QR', 'Business card of Đặng Gia Khánh, AI Engineer. Flip to see the QR code')
-    : dialling ? say('Mặt sau danh thiếp, có mã QR gọi số 0941 761 768. Lật lại mặt trước', 'Back of the card, with a QR code that calls +84 941 761 768. Flip to the front')
-    : say('Mặt sau danh thiếp, có mã QR mở trang này. Lật lại mặt trước', 'Back of the card, with a QR code that opens this page. Flip to the front'));
-  clearTimeout(settled);
-  if (front) settled = setTimeout(() => setCode(false), 1300); else fetchPicture();
+/* A computer hands over to the telephone in the visitor's hand ------------------
+   The sign on the wall turns over and shows a code that rings him, writes to him or keeps his number. Pressed again while its
+   code is up, a key does the same from the computer itself. Where there is no sign, the code comes up on a sheet. */
+const CODES = {                                             // how many dots wide, the dots, how far the sign in the middle reaches, the sign
+    call: [29, '/suL/Bd9UG6XkLt1wDXbrRyuwW85B/qqr+APsAASJEHfzSLk0fXihbD3y+XxOTXKM4igraIJPreHMEdakMEMcsFp3RGmEkUOOChm/oBoxFf5WKuQSicfujxP3dQ4vW6EY2METmev5fAnAA==', 3, 'M7 3H4.9a2 2 0 0 0-2 2.3A18.4 18.4 0 0 0 18.7 21a2 2 0 0 0 2.3-2v-2.5a2 2 0 0 0-1.6-2l-3.4-.8a1.9 1.9 0 0 0-1.8.5l-1.6 1.6a15.4 15.4 0 0 1-4.5-4.5l1.5-1.5a2 2 0 0 0 .6-1.9L9 4.4A2 2 0 0 0 7 3Z'],
+    text: [33, '/ucOv8EdqFButO3rt0/Q9duu3rrsEor1B/qqqv4BhIQABhI5qtp/Xby4gr0ihSpsGEjzl3cKACqvixsDQo2rtdJb/nHIenCMVclI9kxAJ66hZPd2m5yuSd4MSvik81kJyCEl4whk+IBS+ET/m7lqEFdkUdugOF+t0NUqlukhF6cEeR6g/koC6QA=', 3, 'M6 3.5h12a3.5 3.5 0 0 1 3.5 3.5v7a3.5 3.5 0 0 1-3.5 3.5h-6.5L6.5 21.5v-4H6A3.5 3.5 0 0 1 2.5 14V7A3.5 3.5 0 0 1 6 3.5ZM8 10.5v.01M12 10.5v.01M16 10.5v.01'],
+    save: [49, '/pHkNsi/wT81kX/Qbpwixvprt11s0cKl262YPzTC7BXisaQxB/qqqqqq/gGjvGk3AIu6k/O8/K5dRQdonjyvaSkQaJkXCVWUvVB+bq758KWqCMcQG4Q5ZkooRGkYNYz0etciaTWw3aqCrfbfjRql3KJnMdaWpfPzuYNc+lf9PPedR/h5UruVvqlf1eP4EYBMbVsSyv5StOaonG5nG0JHQ+q1/7d/BTU5QzivYyOrz92qLo0OFVjd5hrDpMoHCHLoNvAzXjeZFtO+dsxkduWhhhex/RLj5BgLgHvzaW5rL84ewRuu0102HEEb+bVR9kTg3Vwt0ojiFHfqhvoAWOUeLMY/uIavXKpQQ0bENvFLrD6+Ge+t00D5WD/O6CbWDh5PBIsPHXsu/vdUcK7XgA==', 4, 'M13.75 7.5a4.25 4.25 0 1 1-8.5 0a4.25 4.25 0 1 1 8.5 0M2 21v-1.5a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5V21M20 7v6m-3-3h6']
+};
+const SCAN = {
+  call: {key: get('.call'), title: ['Quét để gọi ngay', 'Scan to call me'], again: ['Gọi từ máy này', 'Call from here'], does: ['gọi số 0941 761 768', 'call +84 941 761 768'], told: ['Đã chép số. Quét mã để gọi bằng điện thoại', 'Number copied. Scan the code to call']},
+  text: {key: get('#text'), title: ['Quét để nhắn tin', 'Scan to text me'], again: ['Từ máy này', 'From here'], does: ['nhắn tin cho số 0941 761 768', 'text +84 941 761 768'], told: ['Đã chép số. Quét mã để nhắn tin', 'Number copied. Scan the code to text']},
+  save: {key: get('.save'), title: ['Quét để lưu số', 'Scan to save me'], again: ['Tải tệp', 'Get file'], does: ['lưu tên, số và email của Khánh', 'save my name, phone and email'], told: ['Quét mã để lưu số vào điện thoại', 'Scan the code to save my number']}
+};
+const nameCodes = () => {
+  for (const which in SCAN) { const word = SCAN[which].key.querySelector('span'); word.textContent = asked === which ? say(...SCAN[which].again) : say(word.dataset.vi, word.dataset.en); }
+  const {title, does} = SCAN[asked] || {title: ['Quét để liên hệ', 'Scan to contact me'], does: ['mở trang này trên điện thoại', 'open this page on a phone']};
+  get('#scan').textContent = say(...title); get('#hint').textContent = asked ? say(...NUMBER) : say('Đưa mã này cho người bên cạnh', 'Show this to whoever is beside you');
+  if (asked) get('.back b').textContent = say(...title);
+  plate.title = say('Xem mã to hơn', 'See a larger code'); plate.setAttribute('aria-label', say(`${title[0]}. Mã QR để ${does[0]}, bấm để xem to hơn`, `${title[1]}. QR code to ${does[1]}, press to see it larger`));
+};
+function drawCode(svg, which) {
+  const [n, code, half, sign] = CODES[which], bits = atob(code), mid = (n - 1) / 2, k = (2 * half + .1) / 24; let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const at = y * n + x, eye = (x < 7 || x > n - 8) && y < 7 || x < 7 && y > n - 8;
+    if (!eye && !(Math.abs(x - mid) <= half && Math.abs(y - mid) <= half) && bits.charCodeAt(at >> 3) >> 7 - at % 8 & 1) d += `M${x} ${y}h1v1h-1z`;
+  }
+  const eyes = [[0, 0], [n - 7, 0], [0, n - 7]].map(([x, y]) => `<rect class="line" x="${x + .5}" y="${y + .5}" width="6" height="6" rx="1.1" stroke-width="1"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx=".7"/>`).join('');
+  svg.setAttribute('viewBox', '0 0 53.4 53.4');
+  svg.innerHTML = `<rect class="line" x=".75" y=".75" width="51.9" height="51.9" rx="3.7" stroke-width="1.1"/><g transform="translate(6.2 6.2) scale(${41 / n})"><path shape-rendering="crispEdges" d="${d}"/>${eyes}<path class="line" transform="translate(${n / 2 - 12 * k} ${n / 2 - 12 * k}) scale(${k})" stroke-width="2.5" d="${sign}"/></g>`;
 }
-const turn = () => live ? live.flip() : showSide(!front);
-const bringCard = () => { if (card.getBoundingClientRect().top < 0) scrollTo({top: 0, behavior: calm.matches ? 'auto' : 'smooth'}); };
-/* The code on the back opens this page or, for a visitor at a computer, rings him from the visitor's telephone. */
-const calling = get('.call small');
-const nameCall = () => { calling.textContent = dialling ? say('Gọi từ máy này', 'Call from here') : say(calling.dataset.vi, calling.dataset.en); };
-function setCode(calls) {
-  if (dialling === calls) return;
-  dialling = calls;
-  desk.classList.toggle('calls', calls);
-  nameCall();
-  live?.code(words());
+function setCode(which) {
+  asked = which;
+  if (which) for (const svg of all('.code')) drawCode(svg, which);
+  desk.classList.toggle('turned', !!which && broad.matches);
+  pass.classList.toggle('asked', !!which);
+  nameCodes();
 }
-card.addEventListener('turned', event => showSide(event.detail.front));
-card.addEventListener('click', () => { if (!live) turn(); });
-flip.addEventListener('click', () => {
-  turn();
-  bringCard();
-});
-addEventListener('keydown', event => { if (event.key === 'Escape' && !front) turn(); });
-const openQR = () => { if (location.hash === '#qr' && front) turn(); };
+const openPass = which => { if (!pass.showModal || pass.open) return; setCode(which); pass.showModal(); };
+function handOver(which, event) {
+  if (!mouse.matches || !pass.showModal || asked === which && (pass.open || desk.classList.contains('turned'))) return false;
+  event.preventDefault();
+  if (broad.matches) { setCode(which); live?.nod(); if (plate.getBoundingClientRect().top < 0) scrollTo({top: 0, behavior: calm.matches ? 'auto' : 'smooth'}); }
+  else openPass(which);
+  return true;
+}
+pass.addEventListener('close', () => { if (!broad.matches) setCode(''); });
+pass.addEventListener('click', event => { if (event.target === pass || event.target.closest('.close')) pass.close(); });      // beside it, or the cross
+plate.addEventListener('click', () => { if (pass.open || !pass.showModal) return; const which = asked; openPass(which); });
+get('#show').addEventListener('click', () => openPass(''));
+addEventListener('keydown', event => { if (event.key === 'Escape' && asked && !pass.open) setCode(''); });
+broad.addEventListener?.('change', () => setCode(''));
+const openQR = () => { if (location.hash === '#qr') openPass(''); };
 addEventListener('hashchange', openQR);
 
 /* Save, copy, share --------------------------------------------------------- */
@@ -96,15 +110,15 @@ function briefly(el, state, time) {
   clearTimeout(running[state]); el.classList.remove(state); void el.getBoundingClientRect(); el.classList.add(state);
   running[state] = setTimeout(() => el.classList.remove(state), time);
 }
-for (const el of all('.reach a, .reach button, .tools button, .reachable>*, .picture')) el.addEventListener('pointerdown', event => { if (!event.button) briefly(el, 'act', 950); });
+for (const el of all('.reach a, .reach button, .places a, .places button, .tools button, .reachable>*, .ways>*')) el.addEventListener('pointerdown', event => { if (!event.button) briefly(el, 'act', 950); });
 // iPhones open the contact sheet straight away when the card is a plain link.
 // Browsers inside Facebook, Zalo and the like may hold files back, so there the way out is named as well.
 const keep = get('.save'), iPhone = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 const inApp = /FBA[NV]|FB_IAB|Instagram|Zalo|TikTok|musical_ly|BytedanceWebview|Line\//i.test(navigator.userAgent);
 if (iPhone) keep.removeAttribute('download');
-keep.addEventListener('click', () => {
+keep.addEventListener('click', event => {
+  if (handOver('save', event)) return message(say(...SCAN.save.told), {time: 4200});
   briefly(keep, 'did', 2600);
-  live?.offer();                                              // the card on the desk is held out to whoever takes it
   if (inApp) message(say('Chưa lưu được? Bấm dấu ba chấm, chọn mở bằng trình duyệt', 'Not saved? Tap the three dots and open in your browser'), {time: 7000});
   else if (!iPhone) message(say('Mở tệp vừa tải để lưu số của Khánh', 'Open the downloaded file to save my number'), {done: true, time: 3600});
 });
@@ -120,9 +134,8 @@ function legacyCopy(value) {
 }
 async function copy(value, done, time) {
   try { await navigator.clipboard.writeText(value); }
-  catch { if (!legacyCopy(value)) { window.prompt(say('Sao chép nội dung này', 'Copy this text'), value); return false; } }
+  catch { if (!legacyCopy(value)) { message(say('Máy không cho chép: ', 'Copying is blocked: ') + value, {time: 9000}); return false; } }
   message(done, {done: true, time});
-  if (front) live?.glance();
   return true;
 }
 for (const button of all('[data-copy]')) {
@@ -130,30 +143,34 @@ for (const button of all('[data-copy]')) {
     const phone = button.dataset.copy === 'phone', value = phone ? say('0941761768', '+84941761768') : button.parentElement.querySelector('a').getAttribute('href').split(/[:?]/)[1];
     if (!await copy(value, phone ? say('Đã sao chép số điện thoại', 'Phone number copied') : say('Đã sao chép email', 'Email copied'))) return;
     briefly(button, 'did', 1900);
-    const name = button.querySelector('small');
+    const name = button.querySelector('span');
     if (name) { name.textContent = say('Đã chép', 'Copied'); clearTimeout(button.timer); button.timer = setTimeout(() => { name.textContent = say(name.dataset.vi, name.dataset.en); }, 1900); }
   });
 }
-// A computer often has nothing to make a call with. There the number is copied, and the card turns to a code that rings him
-// from the visitor's telephone. Pressed again while the code is up, the computer tries to call by itself.
-get('.call').addEventListener('click', async event => {
-  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  const show = live && !(dialling && !front);
-  if (show) { event.preventDefault(); setCode(true); if (front) turn(); else showSide(false); bringCard(); }
-  await copy(say('0941761768', '+84941761768'), show ? say('Đã chép số. Quét mã trên thẻ để gọi', 'Number copied. Scan the code to call') : say('Đã chép số 0941 761 768', 'Copied +84 941 761 768'), 4200);
+// At a computer, which often has nothing to call or to write with, the number or the address is copied as well.
+for (const which of ['call', 'text']) SCAN[which].key.addEventListener('click', event => {
+  if (!mouse.matches) return;
+  const shown = handOver(which, event);
+  copy(say('0941761768', '+84941761768'), shown ? say(...SCAN[which].told) : say('Đã chép số ', 'Copied ') + say(...NUMBER), 4200);
 });
+get('[data-mail]').addEventListener('click', () => { if (mouse.matches) copy(EMAIL, say('Đã chép email. Dán vào Gmail là gửi được', 'Email copied. Paste it where you write'), 3600); });
 
-// Whoever gets it sees his name and his number at once. A computer copies the same words and turns the card to the QR code.
+// The large number does what the key below it does.
+get('.number').addEventListener('click', event => { if (mouse.matches) { event.preventDefault(); if (asked === 'call') setCode(''); SCAN.call.key.click(); } });
+
+// Whoever gets it sees his name and his number at once. A telephone hands it on by itself, a computer shows what there is to pass on.
+const about = () => say(`Đặng Gia Khánh, AI Engineer. Gọi ${NUMBER[0]} hoặc xem ở đây:`, `Đặng Gia Khánh, AI Engineer. Call ${NUMBER[1]} or have a look:`);
 const send = async () => {
-  const {name, role, phone} = words(), text = say(`${name}, ${role}. Gọi ${phone} hoặc xem ở đây:`, `${name}, ${role}. Call ${phone} or have a look:`);
   if (navigator.share && matchMedia('(hover: none)').matches) {
-    try { return await navigator.share({title: `${name} · ${role}`, text, url: pageURL}); }
+    try { return await navigator.share({title: 'Đặng Gia Khánh · AI Engineer', text: about(), url: pageURL}); }
     catch (error) { if (error.name === 'AbortError') return; }
   }
-  if (innerWidth >= 760) { setCode(false); if (front) turn(); }
-  copy(`${text} ${pageURL}`, say('Đã chép tên, số và link. Dán là gửi được', 'Name, number and link copied. Paste to send'));
+  if (pass.showModal) openPass(''); else get('#words').click();
 };
 get('#send').addEventListener('click', send);
+get('#words').addEventListener('click', async () => {
+  if (await copy(`${about()} ${pageURL}`, say('Đã chép tên, số và link. Dán là gửi được', 'Name, number and link copied. Paste to send')) && pass.open) pass.close();
+});
 
 /* The card as a picture, for a chat. A telephone hands it on to Zalo or Messenger, a computer saves it. Browsers inside other
    apps often can do neither: there it is shown large, to be held and saved. */
@@ -163,6 +180,7 @@ function fetchPicture() {
   if (photo || !touch.matches) return;
   photo = fetch(picture.href).then(answer => answer.ok ? answer.blob() : null).then(blob => { photo = blob && new File([blob], picture.download, {type: 'image/jpeg'}); }).catch(() => { photo = null; });
 }
+get('#show').addEventListener('click', fetchPicture);
 picture.addEventListener('click', async event => {
   if (!touch.matches) { message(say('Đã lưu ảnh danh thiếp. Kéo vào Zalo, Messenger là gửi được', 'Card picture saved. Drop it into any chat to send'), {done: true, time: 4200}); return; }
   if (!sheet.showModal) return;
@@ -181,14 +199,15 @@ const bar = get('.reachable');
 bar.querySelector('button').addEventListener('click', send);
 if (window.IntersectionObserver) {
   bar.classList.add('away'); bar.hidden = false;
-  new IntersectionObserver(([entry]) => bar.classList.toggle('away', entry.isIntersecting), {threshold: .55}).observe(get('.call'));
+  const inSight = new Set(), watch = new IntersectionObserver(entries => { for (const {target, isIntersecting} of entries) inSight[isIntersecting ? 'add' : 'delete'](target); bar.classList.toggle('away', inSight.size > 0); }, {threshold: .55});
+  for (const el of all('.number, .call')) watch.observe(el);
 }
 
 /* What he worked on last, straight from GitHub. Without an answer the line stays as it is written in the page. */
 const WORK = {
-  'beehive-audio-classification': ['AI nghe tiếng tổ ong', 'beehive audio AI'], 'durian-leaf-disease-classification': ['AI xem bệnh lá sầu riêng', 'durian leaf AI'], 'D-n-y-sinh': ['dự án y sinh', 'health AI project'],
-  'stroke-risk-explainer': ['AI về nguy cơ đột quỵ', 'stroke risk AI'], 'AI-bproduction': ['AI dựng video quảng cáo', 'AI for ad videos'], 'AttendSift-AI': ['AI chấm công', 'attendance AI'], 'aio-main-': ['AI tra cứu PDF', 'PDF search AI'],
-  'D-n-HR-Hoanh-': ['quản lý thực tập sinh', 'intern manager'], 'Retail-Analytics-Forecasting-main': ['dự báo doanh thu', 'sales forecasting'], 'D-n-coffee': ['dự án cà phê', 'coffee project']
+  'beehive-audio-classification': ['AI nghe tổ ong', 'beehive AI'], 'durian-leaf-disease-classification': ['AI sầu riêng', 'durian AI'], 'D-n-y-sinh': ['AI y sinh', 'health AI'], 'stroke-risk-explainer': ['AI đột quỵ', 'stroke AI'],
+  'AI-bproduction': ['AI dựng video', 'video AI'], 'AttendSift-AI': ['AI chấm công', 'attendance AI'], 'aio-main-': ['AI tra PDF', 'PDF AI'], 'D-n-HR-Hoanh-': ['quản lý nhân sự', 'HR app'],
+  'Retail-Analytics-Forecasting-main': ['dự báo bán hàng', 'sales AI'], 'D-n-coffee': ['dự án cà phê', 'coffee app']
 };
 async function latest() {
   let repos = null;
@@ -201,32 +220,14 @@ async function latest() {
   }
   if (!repos.length) return;
   const [name, when] = repos[0], day = time => Math.floor((time + 7 * 36e5) / 864e5), ago = day(Date.now()) - day(Date.parse(when));       // days as they are counted in Vietnam
-  if (!(ago >= 0 && ago < 14)) return;
-  const line = get('#github small'), vi = ['Hôm nay', 'Hôm qua'][ago] || `${ago} ngày trước`, en = ['Today', 'Yesterday'][ago] || `${ago} days ago`;
+  if (!(ago >= 0 && ago < 7)) return;
+  const line = get('#github small'), vi = ['Hôm nay', 'Hôm qua'][ago] || 'Tuần này', en = ['Today', 'Yesterday'][ago] || 'This week';
   line.dataset.vi = `${vi}: ${WORK[name][0]}`; line.dataset.en = `${en}: ${WORK[name][1]}`; line.textContent = say(line.dataset.vi, line.dataset.en);
 }
 addEventListener('load', () => setTimeout(() => latest().catch(() => {}), 600));
 
-/* A tick in the hand when something is pressed, on phones that can; and when the card that was turned lies still again. */
-if (navigator.vibrate) card.addEventListener('rested', () => { if (matchMedia('(hover: none)').matches && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(8); });
-if (navigator.vibrate) for (const el of all('.reach a, .reach button, .card, .reachable>*')) el.addEventListener('click', event => { if (event.detail && matchMedia('(hover: none)').matches) navigator.vibrate(12); });
-
-/* Day and night ------------------------------------------------------------- */
-const theme = get('#theme');
-function applyTheme(dark) {
-  root.classList.toggle('dark', dark);
-  theme.setAttribute('aria-pressed', dark);
-  get('meta[name="theme-color"]').content = dark ? '#2b221b' : '#d9d1c8';
-  live?.night(dark);
-}
-// A page that stays open lights the lamp when evening comes, unless the visitor has chosen the light.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !store.get('gk-bio-theme') && evening() !== root.classList.contains('dark')) applyTheme(evening()); });
-theme.addEventListener('click', () => {
-  const dark = !root.classList.contains('dark');
-  briefly(root, 'dusk', 700);                                 // the words change with the light, not before it
-  applyTheme(dark);
-  store.set('gk-bio-theme', dark ? 'dark' : 'light');
-});
+/* A tick in the hand when something is pressed, on phones that can. */
+if (navigator.vibrate) for (const el of all('.reach a, .reach button, .places a, .places button, .reachable>*')) el.addEventListener('click', event => { if (event.detail && matchMedia('(hover: none)').matches) navigator.vibrate(12); });
 
 // Someone abroad whose device knows no Vietnamese starts in English.
 const abroad = ![...navigator.languages || []].some(code => /^vi/i.test(code)) && new Date().getTimezoneOffset() !== -420 && !/bot|crawl|spider/i.test(navigator.userAgent);
@@ -239,7 +240,6 @@ lang.addEventListener('click', () => {
   url.searchParams.set('lang', root.lang);
   try { history.replaceState(null, '', url); } catch {}
 });
-applyTheme(root.classList.contains('dark'));
 openQR();
 
 /* iPhones want a yes before a page may know how they are held. */
@@ -247,15 +247,17 @@ const tilt = get('#tilt');
 tilt.addEventListener('click', async () => {
   const yes = await live?.follow();
   tilt.hidden = true;
-  message(yes ? say('Nghiêng máy để nhìn quanh', 'Tilt your phone to look around') : say('Máy chưa cho phép. Bạn vuốt ngang trên ảnh nhé', 'Not allowed here. Swipe across the photo instead'), {time: 3600});
+  message(yes ? say('Nghiêng máy để nhìn quanh', 'Tilt your phone to look around') : say('Máy chưa cho phép. Bạn vuốt ngang trên ảnh nhé', 'Not allowed here. Swipe across the picture instead'), {time: 3600});
 });
 
-/* The living picture. If it cannot be drawn, or takes too long, the photographed card is shown. */
-const settle = () => { live = null; setCode(false); tilt.hidden = true; card.style.translate = ''; root.classList.remove('arriving'); desk.classList.remove('alive'); };
-card.addEventListener('lost', settle);
-card.addEventListener('landed', () => briefly(get('.call'), 'act', 950));       // once, when everything has come to rest, the telephone rings
+/* The living room. If it cannot be drawn, or takes too long, the photograph of it stays. */
+const settle = () => { live = null; tilt.hidden = true; root.classList.remove('arriving'); desk.classList.remove('alive'); };
+desk.addEventListener('lost', settle);
+// Once, when everything has come to rest, a light runs over the number and the telephone rings.
+const greet = () => { briefly(get('.number'), 'shine', 1400); briefly(get('.call'), 'act', 950); };
+desk.addEventListener('landed', greet, {once: true});
 if (root.classList.contains('arriving')) {
   setTimeout(() => root.classList.remove('arriving'), 3500);
-  Promise.resolve().then(() => window.liveDesk({desk, things: portrait, card, reach: get('.reach'), words, still: calm.matches, state: () => ({dark: root.classList.contains('dark'), front, landed: !root.classList.contains('arriving')})}))
-    .then(picture => { live = picture; tilt.hidden = !live.asks; }).catch(settle);
+  Promise.resolve().then(() => window.liveRoom({desk, things: get('.things'), name: get('#name'), sign: plate, still: calm.matches}))
+    .then(room => { live = room; tilt.hidden = !live.asks; }).catch(() => { settle(); setTimeout(greet, 600); });
 }
