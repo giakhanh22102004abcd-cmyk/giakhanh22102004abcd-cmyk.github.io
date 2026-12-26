@@ -1,0 +1,29 @@
+# Tạm thời: mở gói mã nguồn và dựng lại ảnh chia sẻ, sẽ xóa ngay sau khi dùng
+name: Mo goi ma nguon
+on:
+  push:
+    branches: [bio-7]
+    paths: ["goi-*"]
+permissions:
+  contents: write
+jobs:
+  mo-goi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: |
+          node goi-bio.js
+          npm i --silent --prefix /tmp/pw playwright
+          mkdir -p /tmp/ra
+          node goi-anh.mjs . /tmp/ra /tmp/pw/node_modules/
+          python3 -m pip install --quiet --break-system-packages pillow
+          python3 -c "from PIL import Image; [Image.open('/tmp/ra/' + t + '.png').convert('RGB').resize(k, Image.LANCZOS).save('bio/' + t + '.jpg', quality=q) for t, k, q in (('og', (1200, 630), 90), ('danh-thiep', (1080, 1350), 91))]"
+          rm goi-*
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Bio: vừa cửa sổ hẹp, ảnh chia sẻ và ảnh danh thiếp mới"
+          git push
