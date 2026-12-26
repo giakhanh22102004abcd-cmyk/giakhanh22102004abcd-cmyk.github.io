@@ -32,10 +32,10 @@ html:not(.ready) .js{display:none}
   --c:min(100vw/10.2,max(55*var(--vh),452px)/13.2); --scene:calc(13.2*var(--c));
   --ox:calc(50vw + 2.05*var(--c)); --oy:calc(7.85*var(--c)); --x:-2; --y:-.95; --z:2.3; --lean:.2; --turn:2.6deg; --fx:15; --fy:3; --tall:1;
   --ex:-1.5; --ey:-8.5; --ed:27;                           /* the eye: over which point of the desk, and how far from it */
-  --lx:-2.1; --ly:.6; --lr:5;                              /* the evening lamp: where, and how wide its light is */
+  --lx:-1.8; --ly:1.2; --lr:5.4;                              /* the evening lamp: where, and how wide its light is */
   --bx:-8.4; --by:.9; --bs:.23; --bt:36;                   /* the twig in front: where it hangs in, how far above the edge, how large, at what angle */
   --tx:-12.6; --ty:7.4; --tw:15.2; --th:13.2;              /* the still picture of the portrait: left, top, width, height */
-  position:relative;overflow:hidden;min-height:100vh;min-height:100svh;padding:var(--scene) 22px max(26px,env(safe-area-inset-bottom));
+  position:relative;overflow:hidden;overflow:clip;min-height:100vh;min-height:100svh;padding:var(--scene) 22px max(26px,env(safe-area-inset-bottom));
   background:var(--stone) url('mat-ban.webp?v=1') var(--ox) var(--oy) / calc(22*var(--c)) calc(16*var(--c));
 }
 .things{position:absolute;left:calc(var(--ox) + var(--tx)*var(--c));top:calc(var(--oy) - var(--ty)*var(--c));width:calc(var(--tw)*var(--c));height:calc(var(--th)*var(--c));max-width:none;user-select:none;-webkit-user-drag:none}
@@ -50,7 +50,7 @@ html:not(.ready) .js{display:none}
 .live{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:appear .5s both}
 @keyframes appear{from{opacity:0}}
 .lamp{display:none}
-.dark .lamp{display:block;position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background:radial-gradient(circle at calc(var(--ox) + var(--lx)*var(--c)) calc(var(--oy) - var(--ly)*var(--c)),#f7c48a 0,#c18f5c calc(.55*var(--lr)*var(--c)),#5f4632 calc(1.2*var(--lr)*var(--c)),#29231f calc(2.1*var(--lr)*var(--c)))}
+.dark .lamp{display:block;position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background:radial-gradient(circle at calc(var(--ox) + var(--lx)*var(--c)) calc(var(--oy) - var(--ly)*var(--c)),#ffe2be 0,#ddb588 calc(.5*var(--lr)*var(--c)),#856a50 calc(.95*var(--lr)*var(--c)),#44372d calc(1.45*var(--lr)*var(--c)),#29231f calc(2*var(--lr)*var(--c)))}
 /* Once the live picture is there, the still one steps back; while it is on its way, the card waits. */
 .arriving .card img,.alive .card img{display:none}
 .alive .things,.alive .lamp{visibility:hidden}
@@ -68,6 +68,18 @@ html:not(.ready) .js{display:none}
 .alive .key>*{translate:calc(var(--px,0px)*.168) calc(var(--py,0px)*.168)}
 .alive .way span,.alive .way .copy,.alive .channels span,.alive .channels a>svg{translate:calc(var(--px,0px)*.115) calc(var(--py,0px)*.115)}
 .alive .keys>:active{transform:none}
+
+/* The card as a picture to send: at hand under the card while its back is up */
+.picture{position:absolute;z-index:2;left:calc(var(--ox) + var(--x)*var(--c));top:calc(var(--oy) + (2.75 - var(--y))*var(--c));translate:-50% 0;display:flex;align-items:center;gap:.56em;height:2.75em;padding:0 1.06em 0 .88em;border-radius:12px;color:#fbe9c4;background:#0b4a37;border:1.5px solid #e2b564;box-shadow:0 3px 0 #a9772a,0 8px 14px -3px rgba(40,26,12,.5);font-weight:700;font-size:16px;white-space:nowrap;text-decoration:none;visibility:hidden;opacity:0;transition:translate .25s,opacity .2s,visibility 0s .2s}
+.picture svg{width:1.5em;height:1.5em}
+.turned:not(.calls) .picture{visibility:visible;opacity:1;transition:translate .3s .6s cubic-bezier(.2,.8,.3,1),opacity .2s .6s,visibility 0s .6s}
+.desk:not(.turned) .picture,.calls .picture{translate:-50% -14px}
+.picture:active{translate:-50% 2px!important;box-shadow:0 1px 0 #a9772a;transition:none}
+.sheet{border:0;padding:0;margin:auto;background:none;color:#fff3da;text-align:center;max-width:none;max-height:none}
+.sheet::backdrop{background:rgba(24,18,13,.96)}
+.sheet img{display:block;width:min(100vw - 28px,80vh - 104px);width:min(100vw - 28px,80svh - 104px);height:auto;margin:auto;border-radius:10px}
+.sheet p{margin:14px 0 10px;font-weight:700}
+.sheet button{height:46px;padding:0 30px;border-radius:12px;font-weight:700;color:#0f352b;background:#ece4d6}
 
 /* Corner tools */
 .tools{position:absolute;z-index:2;top:max(8px,env(safe-area-inset-top));right:10px;display:flex;gap:2px;color:var(--ink)}
@@ -126,7 +138,7 @@ h2{margin:19px 0 8px;font:700 18px/1.3 Inter,system-ui,sans-serif;color:var(--in
 }
 
 /* Every action answers in its own way: what one touches moves the way the thing it stands for does. */
-.tick,.plus,.up,.flap,.copy g,.copy rect{transform-box:fill-box;transform-origin:center}
+.tick,.plus,.up,.down,.flap,.copy g,.copy rect{transform-box:fill-box;transform-origin:center}
 .tick{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;stroke-width:2.5}
 .did .tick{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .32s .1s cubic-bezier(.3,.7,.3,1),opacity .05s .1s}
 .copy g,.save .plus{transition:scale .2s,opacity .16s}
@@ -140,11 +152,13 @@ h2{margin:19px 0 8px;font:700 18px/1.3 Inter,system-ui,sans-serif;color:var(--in
 .channels .act>svg{animation:leave .46s cubic-bezier(.5,0,.3,1)}
 .channels .act .coin svg,.way .act .coin svg{animation:pop .42s}
 .tools .act svg{animation:pop .42s}
+.picture.act .down{animation:drop .5s cubic-bezier(.4,0,.3,1)}
 .dusk *{transition:color .5s,background-color .5s!important}
 #lang.act svg{animation:roll .6s cubic-bezier(.3,.6,.3,1)}
 #flip.act svg{animation:turn .6s cubic-bezier(.4,0,.3,1)}
 @keyframes ring{0%,64%,100%{rotate:0deg}8%,24%,40%{rotate:-15deg}16%,32%,48%{rotate:13deg}56%{rotate:-6deg}}
 @keyframes leap{45%{translate:0 -7px;opacity:0}46%{translate:0 7px;opacity:0}}
+@keyframes drop{45%{translate:0 6px;opacity:0}46%{translate:0 -6px;opacity:0}}
 @keyframes slide{40%{translate:-5px -5px}}
 @keyframes leave{45%{transform:translate(9px,-9px);opacity:0}46%{transform:translate(-9px,9px);opacity:0}}
 @keyframes pop{35%{scale:.8}70%{scale:1.13}}
@@ -172,6 +186,8 @@ h2{margin:19px 0 8px;font:700 18px/1.3 Inter,system-ui,sans-serif;color:var(--in
 .notice.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
 .notice svg{display:none;width:22px;height:22px;color:#e9bd6b}
 .notice.did svg{display:block}
+/* On a wide page there is room above the portrait; below it lie the card and what it offers. */
+@media (min-width:760px){.notice{top:16px;bottom:auto;left:33vw;max-width:60vw;transform:translate(-50%,-24px)}}
 
 @media (max-width:365px){.desk{--bs:.165}.tilt{padding:0 11px}.tilt span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 @media (max-width:345px){.desk{padding-inline:14px}}
@@ -180,7 +196,7 @@ h2{margin:19px 0 8px;font:700 18px/1.3 Inter,system-ui,sans-serif;color:var(--in
 @media (min-width:760px){
   .desk{
     --panel:clamp(304px,30vw,420px); --gap:clamp(26px,4.2vw,84px); --room:calc(100vw - var(--panel) - 1.5*var(--gap));
-    --c:min(var(--room)/11,100*var(--vh)/13.7); --ox:calc(var(--room)/2 + 1.5*var(--c)); --oy:calc(50*var(--vh) + .1*var(--c)); --y:-3.2; --fx:-2; --fy:-17; --tall:0; --ex:-1; --ey:-10; --ed:29; --lx:-2.2; --ly:-.4; --lr:5.2; --bx:2.55; --by:1.5; --bs:.2; --bt:-24;
+    --c:min(var(--room)/11,100*var(--vh)/13.7); --ox:calc(var(--room)/2 + 1.5*var(--c)); --oy:calc(50*var(--vh) + .1*var(--c)); --y:-3.2; --fx:-2; --fy:-17; --tall:0; --ex:-1; --ey:-10; --ed:29; --lx:-2.3; --ly:1.7; --lr:6.4; --bx:2.55; --by:1.5; --bs:.2; --bt:-24;
     --th:17.6;
     display:grid;align-items:center;justify-items:end;min-height:max(100*var(--vh),600px);padding:64px var(--gap) 34px;
   }
@@ -189,11 +205,11 @@ h2{margin:19px 0 8px;font:700 18px/1.3 Inter,system-ui,sans-serif;color:var(--in
 }
 @media (min-width:760px) and (max-height:770px){.desk{padding-block:61px 18px}.keys{margin-top:10px}.who+.keys{margin-top:12px}.call{min-height:62px}.key{min-height:50px;padding-block:3px}.way{margin-top:14px}.way a{min-height:52px;padding:4px 0}h2{margin:13px 0 7px}.channels a{min-height:45px;padding-block:3px}.more{margin-top:11px}}
 @media (min-width:1000px){
-  .desk{--c:min(var(--room)/14.1,100*var(--vh)/14.6);--ox:max(var(--room)/2 + .45*var(--c),var(--room) - 9.5*var(--c));--oy:calc(50*var(--vh) + .2*var(--c));--x:1.75;--y:-3.05;--z:2.4;--turn:3.2deg;--fx:-6;--ex:1.5;--ey:-10;--ed:30;--lx:-1;--ly:.3;--lr:7;--bx:3.5;--by:2.4;--bs:.32;--bt:-9}
+  .desk{--c:min(var(--room)/14.1,100*var(--vh)/14.6);--ox:max(var(--room)/2 + .45*var(--c),var(--room) - 9.5*var(--c));--oy:calc(50*var(--vh) + .2*var(--c));--x:1.75;--y:-3.05;--z:2.4;--turn:3.2deg;--fx:-6;--ex:1.5;--ey:-10;--ed:30;--lx:-1.8;--ly:1.1;--lr:8;--bx:3.5;--by:2.4;--bs:.32;--bt:-9}
   .tools{top:14px;right:calc(var(--gap) - 12px)}
 }
 /* On a large screen the words grow with the picture. */
-@media (min-width:1800px) and (min-height:960px){.desk{--panel:clamp(450px,25vw,640px);--big:1.2}.tools{zoom:1.2}}
-@media (min-width:2400px) and (min-height:1250px){.desk{--big:1.5}.tools{zoom:1.5}}
+@media (min-width:1800px) and (min-height:960px){.desk{--panel:clamp(450px,25vw,640px);--big:1.2}.tools{zoom:1.2}.picture,.notice{font-size:19px}}
+@media (min-width:2400px) and (min-height:1250px){.desk{--big:1.5}.tools{zoom:1.5}.picture,.notice{font-size:24px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@media print{.tools,.notice,.reachable{display:none}}
+@media print{.tools,.notice,.reachable,.picture{display:none}}

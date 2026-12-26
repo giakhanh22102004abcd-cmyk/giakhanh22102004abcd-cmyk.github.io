@@ -12,26 +12,28 @@
 <meta property="og:title" content="Đặng Gia Khánh · AI Engineer">
 <meta property="og:description" content="Gọi 0941 761 768, gửi email hoặc xem Khánh đang làm gì trên Facebook, TikTok, GitHub, Notion.">
 <meta property="og:url" content="https://giakhanh22102004abcd-cmyk.github.io/bio/">
-<meta property="og:image" content="https://giakhanh22102004abcd-cmyk.github.io/bio/og.jpg">
+<meta property="og:image" content="https://giakhanh22102004abcd-cmyk.github.io/bio/og.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Đặng Gia Khánh bước ra khỏi khung ảnh, phía trước là danh thiếp AI Engineer có số điện thoại và email">
+<meta property="og:image:alt" content="Chân dung và danh thiếp của Đặng Gia Khánh, AI Engineer, bên cạnh là số điện thoại 0941 761 768 và biểu tượng Facebook, Instagram, TikTok, GitHub, Notion">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/gk.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preload" as="font" type="font/woff2" href="../assets/Fraunces-VI-Bold.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="Inter-VI-Bold.woff2" crossorigin>
 <script>
-  // Settle the light before the first paint, and hold the still card back while the live one gets ready.
+  // Settle the light before the first paint: as the visitor left it, else as the device likes it, else by the clock.
+  // And hold the still card back while the live one gets ready.
   let night;
+  const evening = () => { const now = new Date(), hour = now.getHours() + now.getMinutes() / 60; return hour >= 18 || hour < 5.5 || matchMedia('(prefers-color-scheme: dark)').matches; };
   try { night = localStorage.getItem('gk-bio-theme'); } catch {}
-  document.documentElement.classList.toggle('dark', night ? night === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('dark', night ? night === 'dark' : evening());
   document.documentElement.classList.add('ready');
   if (window.WebGL2RenderingContext && !navigator.connection?.saveData) document.documentElement.classList.add('arriving');
 </script>
-<link rel="stylesheet" href="style.css?v=14">
-<script defer src="the.js?v=5"></script>
-<script defer src="contact.js?v=14"></script>
+<link rel="stylesheet" href="style.css?v=15">
+<script defer src="the.js?v=6"></script>
+<script defer src="contact.js?v=15"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -84,6 +86,7 @@
     <img class="front" src="the-truoc.webp?v=1" width="1250" height="890" alt="" loading="lazy">
     <img class="back" src="the-sau.webp?v=1" width="1250" height="890" alt="" loading="lazy">
   </button>
+  <a class="picture" href="danh-thiep.jpg?v=1" download="Danh-thiep-Dang-Gia-Khanh.jpg"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h7"/><path d="m3 17 5-5 9 9"/><circle cx="8.6" cy="7.8" r="1.1"/><path class="down" d="M19 2v7m-3-3 3 3 3-3"/></svg><span data-en="Save card picture">Lưu ảnh danh thiếp</span></a>
 
   <button class="tilt" id="tilt" hidden><svg aria-hidden="true"><use href="#phone-tilt"/></svg><span data-en="Tilt for 3D">Nghiêng 3D</span></button>
   <div class="tools js">
@@ -128,6 +131,12 @@
   <a href="tel:+84941761768"><svg aria-hidden="true"><use href="#phone"/></svg><span data-en="+84 941 761 768">0941 761 768</span></a>
   <button aria-label="Chia sẻ danh thiếp" data-label="Share this card"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 10H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1"/><path class="up" d="M12 15V2m-5 5 5-5 5 5"/></svg></button>
 </div>
+<!-- The card as a picture, for browsers that can neither save nor share a file -->
+<dialog class="sheet" aria-labelledby="hold">
+  <img alt="Ảnh danh thiếp của Đặng Gia Khánh, số điện thoại 0941 761 768, có mã QR" width="1080" height="1350">
+  <p id="hold" data-en="Press and hold to save, or take a screenshot">Nhấn giữ ảnh để lưu, hoặc chụp màn hình</p>
+  <button autofocus data-en="Close">Đóng</button>
+</dialog>
 <div class="notice" role="status"><svg aria-hidden="true" viewBox="0 0 24 24"><path class="tick" pathLength="1" d="m4 12.5 5 5L20 6.5"/></svg><span></span></div>
 </body>
 </html>

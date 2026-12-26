@@ -45,7 +45,17 @@ window.cardArt = function ({side, size, words, qr}) {
     }
   } else {
     i.fillStyle = '#fffcf3'; i.fillRect(0, 0, W, H);
-    if (qr) { i.globalCompositeOperation = 'multiply'; i.drawImage(qr, 5.6, 5.6, 43.8, 43.8); i.globalCompositeOperation = 'source-over'; }
+    if (words.dial) {                                      // a code that rings him: what a computer shows to a telephone
+      const bits = atob('/suL/Bd9UG6XkLt1wDXbrRyuwW85B/qqr+APsAASJEHfzSLk0fXihbD3y+XxOTXKM4igraIJPreHMEdakMEMcsFp3RGmEkUOOChm/oBoxFf5WKuQSicfujxP3dQ4vW6EY2METmev5fAnAA=='), n = 29;
+      const box = (x, y, w, r) => { i.beginPath(); i.roundRect ? i.roundRect(x, y, w, w, r) : i.rect(x, y, w, w); };
+      i.save(); i.translate(5.6, 5.6); i.scale(43.8 / 53.4, 43.8 / 53.4); i.fillStyle = i.strokeStyle = '#b8331f'; i.lineWidth = 1.1; box(.75, .75, 51.9, 3.7); i.stroke(); i.translate(6.2, 6.2); i.scale(41 / n, 41 / n);
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const at = y * n + x, eye = (x < 7 || x > 21) && y < 7 || x < 7 && y > 21, sign = Math.abs(x - 14) < 4 && Math.abs(y - 14) < 4;
+        if (!eye && !sign && bits.charCodeAt(at >> 3) >> 7 - at % 8 & 1) i.fillRect(x, y, 1.02, 1.02);
+      }
+      for (const [x, y] of [[0, 0], [22, 0], [0, 22]]) { i.lineWidth = 1; box(x + .5, y + .5, 6, 1.1); i.stroke(); box(x + 2, y + 2, 3, .7); i.fill(); }
+      i.translate(11.45, 11.45); i.scale(.254, .254); i.lineWidth = 2.5; i.lineJoin = 'round'; i.stroke(new Path2D('M7 3H4.9a2 2 0 0 0-2 2.3A18.4 18.4 0 0 0 18.7 21a2 2 0 0 0 2.3-2v-2.5a2 2 0 0 0-1.6-2l-3.4-.8a1.9 1.9 0 0 0-1.8.5l-1.6 1.6a15.4 15.4 0 0 1-4.5-4.5l1.5-1.5a2 2 0 0 0 .6-1.9L9 4.4A2 2 0 0 0 7 3Z')); i.restore();
+    } else if (qr) { i.globalCompositeOperation = 'multiply'; i.drawImage(qr, 5.6, 5.6, 43.8, 43.8); i.globalCompositeOperation = 'source-over'; }
     const line = (text, x, y, family, s, colour) => { i.fillStyle = colour; write(i, text, x, y, family, s); p.fillStyle = 'rgb(0,60,0)'; write(p, text, x, y, family, s); };
     const s = Math.min(6.4, ...words.scan.map(text => 6.4 * 30 / span(text, SERIF, 6.4)));
     words.scan.forEach((text, n) => line(text, 54.4, 9.2 + s + n * s * 1.156, SERIF, s, '#0d4537'));
@@ -89,7 +99,7 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
     }`;
   const LIGHT = `
     const float PI = 3.14159265; const vec3 SUNLIGHT = vec3(3.89, 3.44, 2.80), DESK = vec3(1.08, .90, .69);
-    uniform sampler2D leaf, room; uniform vec4 wind; uniform vec3 lamp, sun, SH[9]; uniform float evening, open;
+    uniform sampler2D leaf, room; uniform vec4 wind; uniform vec3 lamp, sun, hour, SH[9]; uniform float evening, open;
     uniform mat3 M; uniform vec3 P; uniform vec2 span; uniform vec4 plain;
     float leaves(vec2 p) {                    // how much sun comes through the tree: a near twig and a far one
       if (plain.a > .5) return 1.;            // (a plain sheet, for cutting pictures out)
@@ -144,12 +154,14 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
       vec3 s = SUNLIGHT * direct * nl * F * a2 / (PI*d*d) * .25 / ((nl*(1. - k) + k) * (nv*(1. - k) + k));
       vec4 r4 = sheen.x * vec4(-1., -.0275, -.572, .022) + vec4(1., .0425, 1.04, -.04);
       vec2 ab = vec2(-1.04, 1.04) * (min(r4.x*r4.x, exp2(-9.28*nv)) * r4.x + r4.y) + r4.zw;
-      return s + mirror(reflect(-E, n), mix(.4, 6.5, smoothstep(.12, .9, sheen.x)), sheen.y > .5 ? vec2(-.085, .095) : vec2(.09, -.12)) * mix(.5, 1., direct) * sky * (sheen.y * ab.x + ab.y);
+      s += mirror(reflect(-E, n), mix(.4, 6.5, smoothstep(.12, .9, sheen.x)), sheen.y > .5 ? vec2(-.085, .095) : vec2(.09, -.12)) * mix(.5, 1., direct) * sky * (sheen.y * ab.x + ab.y);
+      return sheen.y > .5 ? s * mix(vec3(1.), vec3(1.06, .78, .47), evening) : s;         // gold stays gold under the lamp
     }
     vec3 body(vec3 base, vec3 n, float direct, float sky, float floor_) { return base * (SUNLIGHT * max(dot(n, sun), 0.) * direct + soft(n) * sky + DESK * PI * (.5 - .5*n.z) * floor_) / PI; }
     vec3 develop(vec3 c, vec2 p, float dusk) {            // in the evening the sun is a lamp; then the grain of the film
-      vec2 d = (p - lamp.xy) / lamp.z; float glow = 1. / pow(1. + dot(d, d), 2.1);
-      vec3 l = pow(max(c, 0.), vec3(2.2)) * mix(vec3(1.), vec3(1.22, .77, .39) * glow + vec3(.0135, .0155, .0195), dusk);
+      vec2 d = (p - lamp.xy) / lamp.z; float glow = 1.45 / pow(1. + dot(d, d), 2.6);
+      vec3 l = pow(max(c, 0.), vec3(2.2)) * mix(hour, vec3(1.2, .87, .56) * glow + vec3(.0135, .0155, .0195), dusk);
+      l = mix(l, min(l, .8 + .2 * (1. - exp(5. * (.8 - max(l, .8))))), dusk);      // close to the lamp the paper keeps its drawing
       vec2 s = fract(gl_FragCoord.xy * vec2(.1031, .1030)); s += dot(s, s.yx + 33.33);
       return pow(l, vec3(1. / 2.2)) + (fract((s.x + s.y) * s.x) - .5) * .006;
     }`;
@@ -637,6 +649,10 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
   const spring = (value, stiff, damp) => ({x: value, v: 0, to: value, stiff, damp, step(dt) { this.v += ((this.to - this.x) * this.stiff - this.v * this.damp) * dt; this.x += this.v * dt; return abs(this.v) + abs(this.to - this.x); }});
   const lift = spring(low, 70, 13), pitch = spring(0, 90, 13), yaw = spring(0, 90, 13), spin = spring(0, 62, 11.5), eyeX = spring(0, 26, 9), eyeY = spring(0, 26, 9), sink = spring(0, 420, 30), forth = spring(0, 60, 8.5), sway = spring(0, 34, 2.6);      // the eye: how far from its usual place
   let under = [0, 0, 0, 0], flash = [0, 0, 0, 0], run = 0, rolling = false, turning = null, nod = 0, drift = still ? 0 : 1, flicker = 9, known = false, deep_ = .2, tap = .5, time = 0, last = 0, frame = 0, over = false, held = null, breeze = still ? 0 : 1, entrance = 1, night = 0, nightGoal = 0, visible = true, slow = 0, pace = 26, told = true, M = [], P = [], eye = [0, 0, 30];
+  // The light on the desk goes by the visitor's own clock: a little pale early in the morning, clear all day, golden before dusk.
+  const HOURS = [[0, 1, 1, 1], [5.4, 1.03, .955, .90], [7, 1.035, .99, .93], [9, 1, 1, 1], [15.4, 1, 1, 1], [16.6, 1.06, .975, .83], [17.6, 1.10, .93, .70], [18.6, 1.04, .86, .64], [24, 1, 1, 1]];
+  const daylight = () => { const d = new Date(), t = d.getHours() + d.getMinutes() / 60, n = HOURS.findIndex(h => h[0] > t), [a, b] = [HOURS[n - 1], HOURS[n]], k = ease((t - a[0]) / (b[0] - a[0])); return [1, 2, 3].map(i => mix(a[i], b[i], k)); };
+  let hour = daylight();
   function pose() {
     // The card comes in from beside the visitor, turning over once and a half, and stops above the desk.
     const land = 1 - (1 - entrance) ** 3, far = 1 - land;
@@ -684,7 +700,7 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
     if (rolling) { gl.bindBuffer(gl.ARRAY_BUFFER, rolled); gl.bufferSubData(gl.ARRAY_BUFFER, 0, roll); }
     const {turn: a, wx, wy0, wy1} = FRAME, swing = sway.x + .012 * breeze * sin(time * 1.3), hang = [...quad];
     for (let i = 0; i < 16; i += 4) { const x = quad[i] - tip[0], y = quad[i + 1] - tip[1]; hang[i] = tip[0] + x * cos(swing) - y * sin(swing); hang[i + 1] = tip[1] + x * sin(swing) + y * cos(swing); }
-    const values = {view: [wide, high, ox + aside[0], oy + aside[1]], c, eye, lamp, sun: SUN, SH: SKY.flat(), evening: night * (1 - .6 * Math.exp(-flicker * 5) * (.5 + .5 * sin(flicker * 47)) * (flicker < 1.2)), open: posed && posed.bare ? 0 : ease(entrance * 1.6), M, P, span: [W / 2 * fit, H / 2 * fit], fit,
+    const values = {view: [wide, high, ox + aside[0], oy + aside[1]], c, eye, lamp, hour, sun: SUN, SH: SKY.flat(), evening: night * (1 - .6 * Math.exp(-flicker * 5) * (.5 + .5 * sin(flicker * 47)) * (flicker < 1.2)), open: posed && posed.bare ? 0 : ease(entrance * 1.6), M, P, span: [W / 2 * fit, H / 2 * fit], fit,
       wind: [breeze * (.011 * sin(time * .9) + .006 * sin(time * 2.3 + 1)), breeze * .16 * sin(time * .7 + 2), breeze * (.014 * sin(time * .62 + 1.4) + .005 * sin(time * 1.7)), breeze * .3 * sin(time * .5)],
       frame: [FRAME.x, FRAME.y, cos(a), sin(a)], opening: [-wx + bevel, wy0 + bevel, wx - bevel, wy1 - bevel], high: FRAME.high, near, field, quad: hang, board, under, flash, run, level: grade, plain: posed && posed.plain || [0, 0, 0, 0], down: sink.x * deep_, tap, up: posed && (posed.bare || posed.alone) ? 0 : ease((entrance - .25) * 1.5), swell: (.15 + .85 * ease((entrance - .1) * 1.5)) * (1 + .6 * forth.x), texels, age: time, dots: w / wide, air: ease(breeze * 1.4) * ease(entrance * 3 - .6),
       bend: clamp(-spin.v * .035 + (1 - entrance) * .5, -.5, .5), relief_: ease((entrance - .55) * 2.4)};
@@ -783,6 +799,7 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
   let posed = null;                                           // set while a picture of the page is being made
   const wake = air => {
     if (posed) return;
+    hour = daylight();
     if (still) { for (const s of [lift, pitch, yaw, spin, eyeX, eyeY, sink, forth, sway]) { s.to = s === spin ? s.to : s === lift ? low : 0; s.x = s.to; s.v = 0; } night = nightGoal; entrance = 1; breeze = drift = looks = 0; flicker = 9; drawn = false; }
     else breeze = max(breeze, air || 0);
     if (!frame && visible && !document.hidden) { last = performance.now(); again(); }
@@ -925,10 +942,11 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
     asks: !!asks,                                                    // whether this phone wants a yes before it tells how it is held
     follow: () => DeviceOrientationEvent.requestPermission().then(answer => { if (answer === 'granted') { hear(window, 'deviceorientation', tilt); return true; } return false; }, () => false),
     night(state) { if (state && !nightGoal && !still) flicker = 0; nightGoal = state ? 1 : 0; wake(.6); },
+    code(text) { words = text; print(true); sketch(); wake(); },                                 // another code on the back
     speak(text) { words = text; print(true); emboss(); sketch(); wake(); },
     emboss() { emboss(); sketch(); wake(); },
     glance() { yaw.v += 2.2; pitch.v -= 1; wake(.4); },                // the light runs over the gold once
     offer() { if (still) return; lift.v += 46; pitch.v -= 3.4; yaw.v += 1.1; sway.v += .22; wake(.6); },      // the card is held out to the visitor for a moment
-    pose(o) { posed = o; Object.assign(lift, {x: o.z ?? low, to: o.z ?? low}); pitch.x = pitch.to = o.pitch || 0; yaw.x = yaw.to = o.yaw || 0; spin.x = spin.to = o.spin || 0; eyeX.x = eyeX.to = o.ex || 0; eyeY.x = eyeY.to = o.ey || 0; entrance = o.entrance ?? 1; breeze = o.air || 0; time = o.time || time; forth.x = forth.to = o.forth || 0; sway.x = sway.to = o.sway || 0; run = o.run || 0; if (o.flash) flash = place(keys[o.flash - 1]); drift = o.drift || 0; flicker = 9; night = nightGoal = o.night || 0; cancelAnimationFrame(frame); frame = 0; looks = 0; drawn = false; if (o.moving) return sketch(); for (let n = o.looks || 6; n--;) look(); }      // for pictures of it
+    pose(o) { posed = o; hour = o.hour || [1, 1, 1]; Object.assign(lift, {x: o.z ?? low, to: o.z ?? low}); pitch.x = pitch.to = o.pitch || 0; yaw.x = yaw.to = o.yaw || 0; spin.x = spin.to = o.spin || 0; eyeX.x = eyeX.to = o.ex || 0; eyeY.x = eyeY.to = o.ey || 0; entrance = o.entrance ?? 1; breeze = o.air || 0; time = o.time || time; forth.x = forth.to = o.forth || 0; sway.x = sway.to = o.sway || 0; run = o.run || 0; if (o.flash) flash = place(keys[o.flash - 1]); drift = o.drift || 0; flicker = 9; night = nightGoal = o.night || 0; cancelAnimationFrame(frame); frame = 0; looks = 0; drawn = false; if (o.moving) return sketch(); for (let n = o.looks || 6; n--;) look(); }      // for pictures of it
   };
 };
