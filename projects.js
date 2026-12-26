@@ -1,5 +1,6 @@
 'use strict';
 // Hồ sơ dùng chung cho danh mục, liên kết trực tiếp và biểu mẫu trao đổi.
+// "page" là địa chỉ trang riêng của dự án, do scripts/pages/make.mjs dựng.
 // Mỗi nhóm có một mục tiêu. Mỗi dự án có mục tiêu và kết quả riêng trong "card".
 const groups=[
  {"name": "Nông nghiệp", "goal": "Giúp người trồng và người nuôi ong biết chỗ cần kiểm tra trước.", "projects": ["leaf", "hive"]},
@@ -10,6 +11,7 @@ const groups=[
 const projects=[
   {
     "id": "leaf",
+    "page": "du-an/benh-la-sau-rieng/",
     "role": "Dự án nhóm",
     "name": "Nhận diện bệnh trên lá sầu riêng",
     "question": "Dấu hiệu nào trên lá khiến AI đưa ra dự đoán này?",
@@ -31,6 +33,7 @@ const projects=[
   },
   {
     "id": "hive",
+    "page": "du-an/nghe-tieng-ong/",
     "role": "Trưởng nhóm",
     "name": "Nghe Tổ · Phân loại âm thanh tổ ong",
     "question": "Nghe tiếng ong có giúp chọn tổ cần kiểm tra trước?",
@@ -52,6 +55,7 @@ const projects=[
   },
   {
     "id": "health",
+    "page": "du-an/uu-tien-kham-dot-quy/",
     "role": "Trưởng nhóm",
     "name": "Nghiên cứu AI về tiền sử đột quỵ",
     "question": "Suất khám có hạn thì nên mời ai trước?",
@@ -83,6 +87,7 @@ const projects=[
   },
   {
     "id": "attend",
+    "page": "du-an/cham-cong-tu-tin-nhan/",
     "role": "Trưởng nhóm",
     "name": "AttendSift AI · Chấm công từ Chatwork",
     "question": "Một tin báo tăng ca cho nhiều người được tính thế nào?",
@@ -104,6 +109,7 @@ const projects=[
   },
   {
     "id": "intern",
+    "page": "du-an/lich-thuc-tap/",
     "role": "Phụ trách chính",
     "name": "TTS Manager · Quản lý thực tập sinh",
     "question": "Tuần nào đội ngũ sẽ thiếu thực tập sinh?",
@@ -125,6 +131,7 @@ const projects=[
   },
   {
     "id": "pdf",
+    "page": "du-an/tra-cuu-pdf/",
     "role": "Trưởng nhóm",
     "name": "Khánh AI Notebook · Tra cứu PDF",
     "question": "Quy định cần tìm nằm ở trang nào trong tệp PDF?",
@@ -146,6 +153,7 @@ const projects=[
   },
   {
     "id": "video",
+    "page": "du-an/dung-video-quang-cao/",
     "role": "Phụ trách nhóm AI",
     "name": "AI-bproduction · Sản xuất video",
     "question": "Làm sao giữ đúng hình ảnh sản phẩm trong từng cảnh?",
@@ -167,6 +175,7 @@ const projects=[
   },
   {
     "id": "retail",
+    "page": "du-an/du-bao-doanh-thu/",
     "role": "Trưởng nhóm",
     "name": "Dự báo doanh thu bán lẻ",
     "question": "Dự báo doanh thu mỗi ngày chính xác hơn được bao nhiêu?",
@@ -188,6 +197,7 @@ const projects=[
   },
   {
     "id": "yolo",
+    "page": "du-an/phat-hien-nguoi/",
     "role": "Bài thực hành",
     "name": "YOLO11 · Phát hiện người và vùng đầu",
     "question": "Làm sao nhận biết người ở gần hoặc xa trong ảnh?",

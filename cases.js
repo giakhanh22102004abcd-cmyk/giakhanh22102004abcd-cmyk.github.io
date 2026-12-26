@@ -1,0 +1,226 @@
+'use strict';
+/* What stands behind each project: the way the data takes, three engineering decisions, where the result
+   still falls short and what comes next. The project page reads it in the browser, scripts/pages.mjs reads it
+   to write one page with its own address per project. Every pair is [Vietnamese, English]. Every fact comes
+   from the file that "at" points to, at a fixed version of that repository.
+   Kinds of steps: in = input, ai = a trained model, rule = plain code, man = a person, out = output. */
+(()=>{
+const cases={
+ leaf:{
+  at:'6f50f06a9988da795a489f1dd73c9228bc6b965c',
+  flow:[
+   {is:'in',t:['Một ảnh lá, thân hoặc quả','A photo of a leaf, stem or fruit'],d:['chụp bằng điện thoại','taken with a phone']},
+   {is:'ai',t:['ConvNeXt-Tiny chấm 16 tình trạng','ConvNeXt-Tiny scores 16 conditions'],d:['ảnh 320 × 320 px, chạy trên CPU','320 × 320 px, runs on a CPU']},
+   {is:'rule',t:['Đủ chắc mới nêu tên bệnh','Names a disease only when sure enough'],d:['điểm cao nhất từ 0,76 trở lên','top score of 0.76 or more'],side:{t:['Chưa đủ chắc','Not sure enough'],d:['nhờ chụp lại: 52 trong 2.637 ảnh thử','asks for another photo: 52 of 2,637 test photos']}},
+   {is:'ai',t:['Tô sáng vùng ảnh hưởng dự đoán','Highlights what drove the answer'],d:['tính từ chính mô hình đó','computed from the same model']},
+   {is:'man',t:['Người trồng so với lá thật','The grower checks the real leaf'],d:['rồi mới quyết định xử lý','and decides what to do']}
+  ],
+  picks:[
+   {q:['Thêm ảnh vườn mới, không chỉnh mô hình','Add new orchard photos, leave the model alone'],
+    a:['Bản 2 đúng 98,0% trên ảnh quen nhưng chỉ 42,5% trên 709 ảnh từ vườn khác. Học thêm ảnh của chính vườn đó, bản 3 đúng 98,4% trên cùng 709 ảnh. Cái giá là bản 3 sai thêm 11 ảnh trong 1.472 ảnh cũ.','Version 2 was right on 98.0% of familiar photos but only 42.5% of 709 photos from another orchard. After learning from that orchard’s own photos, version 3 got 98.4% of the same 709 right. The price is 11 more mistakes in the 1,472 old photos.'],
+    src:'README.md#vì-sao-bổ-sung-ảnh-từ-hai-nguồn-mới'},
+   {q:['Huấn luyện lại cả mạng, không chỉ lớp cuối','Fine-tune the whole network, not just the last layer'],
+    a:['Kiểm định chéo năm phần trên 15 lớp: macro-F1 đạt 0,971 khi huấn luyện lại cả mạng, 0,940 khi chỉ học lớp cuối của ConvNeXt-Tiny và 0,928 với DINOv2.','Five-fold cross-validation on 15 classes: macro-F1 is 0.971 with the whole network trained, 0.940 with only the last layer of ConvNeXt-Tiny and 0.928 with DINOv2.'],
+    src:'README.md#khi-nào-ứng-dụng-đề-nghị-chụp-lại'},
+   {q:['Gỡ ảnh trùng trước khi chia tập','Remove duplicates before the split'],
+    a:['122 ảnh của bộ mới trùng với bộ cũ, trong đó 23 ảnh đã nằm trong tập kiểm thử. Nhóm bỏ cả 122 ảnh. Các bản xoay hoặc lật của cùng một ảnh nằm về cùng một phía, để điểm kiểm thử không đẹp giả.','122 photos in the new set were copies of old ones, 23 of them already in the test set. The team dropped all 122. Rotated or flipped copies of one photo stay on the same side of the split, so the test score is not flattered.'],
+    src:'reports/phan-tich-du-lieu-moi.md#1-bốn-bộ-ảnh'}
+  ],
+  miss:{a:['Kiểu ảnh chưa từng học vẫn là điểm yếu: chỉ đúng 30–45%, mà mô hình vẫn tỏ ra chắc chắn. Nâng ngưỡng tin cậy không cứu được: nếu giữ 95% ảnh quen thì chỉ chặn được 41% ảnh vườn lạ.','Photo styles it never learned are still the weak spot: only 30–45% right, while the model looks confident. A stricter threshold does not save it: keeping 95% of familiar photos stops only 41% of the unfamiliar ones.'],src:'reports/phan-tich-du-lieu-moi.md#3-tổng-hợp-những-gì-đã-chứng-minh-không-cần-thử-lại'},
+  next:{a:['Xin ảnh thật từ vườn của người dùng, thêm nút báo đúng hoặc sai rồi học lại. Trong 11 lần huấn luyện, chưa cách nào khác giúp được nhiều như vậy.','Collect real photos from users’ orchards, add a right-or-wrong button and train again. In 11 training runs nothing else helped as much.'],src:'reports/phan-tich-du-lieu-moi.md#4-muốn-tốt-hơn-nữa-thì-làm-gì'}
+ },
+ hive:{
+  at:'3fe725984f1c80e229303b42c4a89f6f198d72a3',
+  flow:[
+   {is:'in',t:['Micro trong tổ, máy ghi ngoài vách','Microphone inside, recorder outside'],d:['mỗi giờ ghi năm phút','five minutes every hour']},
+   {is:'rule',t:['Mỗi phút thành 522 con số','Each minute becomes 522 numbers'],d:['tả tiếng ong dao động ra sao','that describe how the sound fluctuates']},
+   {is:'ai',t:['Hai mô hình cùng chấm','Two models score together'],d:['hồi quy logistic và rừng ngẫu nhiên','logistic regression and a random forest']},
+   {is:'rule',t:['So với chính tổ đó lúc còn khỏe','Compared with the same hive when healthy'],d:['rồi lấy trung bình 24 giờ','then averaged over 24 hours'],side:{t:['Tiếng hơi lạ','Slightly odd'],d:['đèn vàng, ghi thêm 1–2 ngày','yellow light, record 1–2 more days']}},
+   {is:'out',t:['Đèn đỏ kèm lý do','A red light with its reason'],d:['tổ nào, nghi chuyện gì','which hive, what is suspected']},
+   {is:'man',t:['Người nuôi mở tổ xem','The beekeeper opens the hive'],d:['rồi ghi lại điều đã thấy','and writes down what is there']}
+  ],
+  picks:[
+   {q:['So tổ ong với chính nó','Compare a hive with itself'],
+    a:['Tiếng ong đổi theo ngày và đêm. Trừ đi điểm lúc tổ còn khỏe rồi gộp cả ngày đưa AUROC trên tổ chưa từng nghe từ 0,60 lên 0,81.','The sound changes between day and night. Subtracting the score from the healthy period and pooling a full day lifts AUROC on an unheard hive from 0.60 to 0.81.'],
+    src:'README.md#cách-hoạt-động'},
+   {q:['Bỏ mô hình có điểm cao hơn','Drop the model with the higher score'],
+    a:['Có mô hình đạt 0,84 trên bốn tổ này. Đem sang trại khác, nó chỉ còn 0,47, thấp hơn đoán mò. Nhóm giữ mô hình 0,81.','One model reached 0.84 on these four hives. At another apiary it fell to 0.47, worse than guessing. The team kept the one at 0.81.'],
+    src:'README.md#kết-quả'},
+   {q:['Không dùng cảm biến nhiệt độ, độ ẩm','Leave out the temperature and humidity sensors'],
+    a:['Chỉ học từ hai cảm biến này, AUROC trên tổ lạ được 0,46. Chúng không giúp được gì nên mô hình chỉ nghe tiếng.','Trained on those two sensors alone, AUROC on an unheard hive was 0.46. They did not help, so the model only listens.'],
+    src:'README.md#mục-tiêu-và-đã-tới-đâu'}
+  ],
+  miss:{a:['Dữ liệu gốc có lỗi: 1.135 trong 7.100 phút là một đoạn 4,2 giây lặp lại. Bỏ các phút đó khi chấm, 0,81 còn 0,78. Ở mức theo dõi, máy cũng bỏ sót 35% số giờ có vấn đề.','The source data has a fault: 1,135 of its 7,100 minutes are one 4.2-second clip on repeat. Without those minutes 0.81 becomes 0.78. At the watch level the system also misses 35% of the hours with a problem.'],src:'README.md#giới-hạn'},
+  next:{a:['Thử ở một trại thật theo luật chấm đã viết trước: mở 40 tổ đèn đỏ và 40 tổ đèn xanh để đối chứng. Nhóm chỉ xét thay mô hình khi có thêm 5 lần mất chúa độc lập, hiện có 2.','Try it at a real apiary under scoring rules written in advance: open 40 red hives and 40 green ones as a control. The team will consider a new model only after 5 more independent queen losses; it has 2 so far.'],src:'docs/thu_o_trai.md'}
+ },
+ health:{
+  at:'d2f42128924647a09c9b7e39e75efbcfc2c155d6',
+  flow:[
+   {is:'in',t:['Danh sách người, mỗi người 19 thông tin','A list of people, 19 facts each'],d:['tệp Excel, bắt buộc tuổi và giới tính','an Excel file; age and sex are required']},
+   {is:'ai',t:['LightGBM chấm từng hồ sơ','LightGBM scores each record'],d:['học từ 647.463 hồ sơ khảo sát','learned from 647,463 survey records']},
+   {is:'ai',t:['TreeSHAP nói rõ vì sao','TreeSHAP says why'],d:['các lý do cộng lại đúng bằng điểm','the reasons add up to the score'],side:{t:['Lý do trái y khoa','Reasons against medical advice'],d:['bị giữ lại, không nêu cho bác sĩ','are held back from the doctor']}},
+   {is:'rule',t:['Mời từ trên xuống cho đủ suất','Invites from the top until slots are full'],d:['ai từng đột quỵ được mời trước','a past stroke always goes first']},
+   {is:'man',t:['Bác sĩ khám và quyết định','The doctor examines and decides'],d:['có lý do của từng người bên cạnh','with each person’s reasons at hand']}
+  ],
+  picks:[
+   {q:['Giữ một mô hình cây, không ghép nhiều mô hình','Keep one tree model, do not blend'],
+    a:['Nhóm so 12 mô hình. Ghép thêm chỉ hơn 0,0004 đến 0,0015 AUC-PR, dưới mốc 0,005 đã định trước. Đổi lại sẽ mất lời giải thích chính xác cho từng người.','The team compared 12 models. Blending added only 0.0004 to 0.0015 AUC-PR, below the 0.005 set in advance, and would cost the exact explanation for each person.'],
+    src:'docs/02_huan_luyen_va_kiem_dinh.md#5-so-sánh-mô-hình'},
+   {q:['Chia kiểm định theo vùng đô thị','Split the validation by metro area'],
+    a:['145 vùng đô thị được giữ nguyên khối, nên mô hình luôn bị thử trên vùng chưa từng thấy. Luật chọn mô hình chỉ đọc kết quả này, không đọc kết quả năm 2025.','145 metro areas are kept whole, so the model is always tested on areas it has not seen. The selection rule reads only these results, not those of 2025.'],
+    src:'README.md#chọn-từ-12-mô-hình-giải-thích-được-từng-người'},
+   {q:['Ngưỡng riêng cho người đang đi làm','A separate cut-off for working people'],
+    a:['Ngưỡng chung 3,5% bắt được 80,1% số ca trên mọi người trưởng thành, nhưng chỉ 55,2% ở người đang đi làm. Vì vậy ứng dụng có thêm bộ ngưỡng riêng cho họ.','The shared 3.5% cut-off catches 80.1% of cases among all adults but only 55.2% among working people, so the app has a separate set of cut-offs for them.'],
+    src:'README.md#chọn-từ-12-mô-hình-giải-thích-được-từng-người'}
+  ],
+  miss:{a:['Nhóm đặt mốc tìm đủ 80% số ca và chưa đạt: mời 37% danh sách mới gặp 79,4%. Chưa bác sĩ nào duyệt câu chữ và hình 3D của trang bệnh nhân.','The team aimed to find 80% of cases and has not reached it: inviting 37% of the list finds 79.4%. No doctor has yet reviewed the wording or the 3D pictures of the patient page.'],src:'reports/goal_report.md'},
+  next:{a:['Đưa phiếu duyệt 10 trang đã làm sẵn cho bác sĩ. Sau đó cần dữ liệu người Việt để thử lại, vì mô hình mới học từ người Mỹ.','Give doctors the ten-page review sheet that is ready. After that it needs Vietnamese data for a new test, because the model has only learned from Americans.'],src:'README.md#bác-sĩ-duyệt-được-từng-câu-từng-hình'}
+ },
+ attend:{
+  at:'f5b8a5485300e65a048f5652fe2110e373f57377',
+  flow:[
+   {is:'in',t:['Tin nhắn Chatwork và danh sách nhân sự','Chatwork messages and the staff list'],d:['lưu nguyên trạng theo từng kỳ','kept as they were for each period']},
+   {is:'ai',t:['Mô hình ngôn ngữ gợi ý từng dòng công','A language model suggests each entry'],d:['người nào, ngày nào, bao nhiêu phút','who, which day, how many minutes']},
+   {is:'rule',t:['Đối chiếu từng dòng với tin gốc','Each entry is checked against its message'],d:['người, ngày, số phút phải có căn cứ','person, date and minutes need evidence'],side:{t:['Chưa đủ căn cứ','Not enough evidence'],d:['sang trang Cần kiểm tra, chưa cộng công','goes to the review sheet, not counted']}},
+   {is:'man',t:['Nhân sự chọn đúng người','HR picks the right person'],d:['tin gốc mở ngay bên cạnh','with the message open beside it']},
+   {is:'out',t:['Tệp Excel 5 trang tính','An Excel file with 5 sheets'],d:['cộng tác viên có trang riêng','freelancers get their own sheet']}
+  ],
+  picks:[
+   {q:['AI gợi ý, quy tắc quyết định','AI suggests, rules decide'],
+    a:['Tin nhắn viết đủ kiểu nên cần AI để đọc. Nhưng một dòng chỉ được cộng công khi tìm thấy căn cứ trong tin gốc. AI có tỏ ra chắc chắn cũng không được bỏ qua bước này.','People write messages in every possible way, so AI is needed to read them. But an entry counts only when the original message backs it. The AI’s confidence never lets it skip that step.'],
+    src:'docs/articles/02-AI_VA_BANG_CHUNG.md'},
+   {q:['Trùng tên thì chờ người chọn','Wait for a person when names clash'],
+    a:['Danh sách có Minh Quân và Đức Quân, tin chỉ ghi “Quân OT 1h”. Dòng đó đứng chờ nhân sự. Tài khoản của người báo hộ cũng không được dùng để đoán.','The list has Minh Quân and Đức Quân, the message only says “Quân OT 1h”. That entry waits for HR. The account of the person who reported it is not used to guess either.'],
+    src:'README.md#một-tình-huống-dễ-tính-sai'},
+   {q:['Vẫn xuất Excel khi còn dòng chưa rõ','Export even with open entries'],
+    a:['Chặn cả tệp thì cả kỳ công đứng lại vì một dòng. Nhóm chọn xuất kèm trang Cần kiểm tra. Cái giá là có thể quên dòng chưa tính, nên trang đó ghi nhãn rõ và phiên có thể mở lại.','Blocking the file would stop a whole period because of one entry. The team exports it with a review sheet. The price is that an open entry can be forgotten, so the sheet is clearly labelled and the session can be reopened.'],
+    src:'docs/articles/05-LUA_CHON_VA_DANH_DOI.md#bảng-quyết-định-có-điều-kiện-thay-đổi'}
+  ],
+  miss:{a:['Mỗi lần gọi, Chatwork chỉ trả về một số tin nhất định. Kỳ nào tải thiếu thì bảng công thiếu theo, nên phải xem khoảng thời gian đã đồng bộ trước khi chốt.','Chatwork returns only a limited number of messages per request. If a period was not fully fetched, its timesheet is short too, so the synced range must be checked before closing.'],src:'README.md#từ-tin-nhắn-đến-bảng-công'},
+  next:{a:['Đo trên tin nhắn thật đã được người khác gán nhãn. Có phép đo đó mới nêu được AI đọc đúng bao nhiêu phần trăm và tiết kiệm mấy giờ.','Measure on real messages labelled by someone else. Only then can the project say how often the AI reads correctly and how many hours it saves.'],src:'README.md#kết-quả-và-phạm-vi'}
+ },
+ intern:{
+  at:'4b5aed441a7263a39d112c397a1c8a89001f67a0',
+  flow:[
+   {is:'in',t:['Hồ sơ trên Google Sheets','Records in Google Sheets'],d:['ngày vào, lịch sáng chiều, nghỉ, làm bù','start date, shifts, absences, make-up shifts']},
+   {is:'rule',t:['Đếm từng buổi theo lịch','Counts every shift on the calendar'],d:['mặc định 88 buổi, bỏ ngày lễ','88 shifts by default, holidays skipped']},
+   {is:'rule',t:['Đồng bộ hai chiều với bản máy tính','Two-way sync with the desktop app'],d:['khoảng 20 giây một lần khi đang mở','about every 20 seconds while open']},
+   {is:'rule',t:['Đếm người cho 12 tuần tới','Headcount for the next 12 weeks'],d:['theo lịch vào và lịch kết thúc','from start and end dates'],side:{t:['Thấp hơn định biên','Below the target'],d:['báo tuần đầu tiên bị thiếu','flags the first short week']}},
+   {is:'man',t:['Nhân sự tuyển thêm hoặc dời lịch','HR recruits or reschedules'],d:['trước khi tuần đó tới','before that week arrives']}
+  ],
+  picks:[
+   {q:['Viết thêm một bộ tính độc lập để soát','Write a second calculator as a check'],
+    a:['Bộ tính Python được viết lại từ chữ của quy định, không chép mã của ứng dụng. So trên 20.000 lịch giả lập, nó chỉ ra 379 ca ứng dụng đếm thừa buổi.','The Python calculator was written again from the wording of the rules, not from the app’s code. On 20,000 simulated schedules it exposed 379 cases where the app counted too many shifts.'],
+    src:'kiem-chung/KET-QUA.md#bộ-ca-ngẫu-nhiên-20000-ca'},
+   {q:['Đếm từng ngày, không ước theo tuần','Count days, do not estimate weeks'],
+    a:['Trên 1.498 hồ sơ giả lập, ước theo số tuần cho ngày kết thúc sai ở 93,5% hồ sơ. Quên ngày lễ sai ở 92,4%, có hồ sơ lệch 19 ngày.','On 1,498 simulated records, estimating by weeks gave the wrong end date for 93.5% of them. Forgetting holidays was wrong for 92.4%, by up to 19 days.'],
+    src:'kiem-chung/KET-QUA.md#cách-tính-tay-nhanh-sai-bao-nhiêu'},
+   {q:['Một quy tắc đếm cho cả ba phiên bản','One counting rule for all three versions'],
+    a:['Bản web, bản máy tính và Apps Script phải cho cùng một ngày kết thúc. Sau khi sửa, cả ba khớp với bộ tính độc lập trên 20.000/20.000 lịch.','The web app, the desktop app and Apps Script must give the same end date. After the fix all three match the independent calculator on 20,000 of 20,000 schedules.'],
+    src:'kiem-chung/KET-QUA.md#bộ-ca-ngẫu-nhiên-20000-ca'}
+  ],
+  miss:{a:['Nếu hai nơi cùng sửa một ô, giá trị ghi sau được giữ lại. Bản máy tính chạy trong mạng nội bộ và chưa có đăng nhập theo từng người.','If two places edit the same cell, the later value stays. The desktop app runs on the local network and has no personal sign-in yet.'],src:'README.md#giới-hạn-và-tài-liệu'},
+  next:{a:['Chạy thử Apps Script 1.14.1 trên bản sao bảng tính thật trước khi dùng chính thức. Phép so 20.000 lịch mới chạy trên dữ liệu giả lập.','Try Apps Script 1.14.1 on a copy of the real sheet before regular use. The comparison on 20,000 schedules has only run on simulated data.'],src:'README.md#cách-kiểm-chứng'}
+ },
+ pdf:{
+  at:'8d0940f5f4f9fa25b022e47c9ee124969e58ad83',
+  flow:[
+   {is:'in',t:['Tệp PDF có lớp chữ','A PDF with real text'],d:['tối đa 50 MB','up to 50 MB']},
+   {is:'rule',t:['Dựng lại đoạn văn từ tọa độ chữ','Rebuilds paragraphs from letter positions'],d:['đo khoảng hở thật giữa hai ký tự','measures the real gap between letters']},
+   {is:'rule',t:['Nhận ra mục và mục lục','Finds headings and the contents list'],d:['gõ “III.2” là mở đúng mục','type “III.2” to open that section']},
+   {is:'rule',t:['BM25 xếp hạng đoạn văn','BM25 ranks the paragraphs'],d:['gõ không dấu vẫn tìm được','works without Vietnamese accents too'],side:{t:['Khớp chưa quá nửa số từ','Half the words or fewer match'],d:['không đưa đoạn đó ra','that paragraph is left out']}},
+   {is:'out',t:['Nguyên văn kèm số trang','The original words and page number'],d:['tối đa năm kết quả','five results at most']},
+   {is:'man',t:['Người đọc xem lại trên trang gốc','The reader checks the original page'],d:['không phải tin một câu viết lại','no rewritten answer to trust']}
+  ],
+  picks:[
+   {q:['Trích nguyên văn, không dùng mô hình ngôn ngữ','Quote the document, no language model'],
+    a:['Câu trả lời là chữ của chính tài liệu kèm số trang, nên không thể bịa. Ứng dụng chạy trọn trên máy và không cần khóa API.','The answer is the document’s own text with its page number, so nothing can be made up. The app runs entirely on the computer and needs no API key.'],
+    src:'docs/ARCHITECTURE.md#10-các-quyết-định-thiết-kế'},
+   {q:['Tự viết BM25 cho tiếng Việt','Write BM25 for Vietnamese'],
+    a:['Khoảng 300 dòng mã, không thêm thư viện. Gõ “gia ma” vẫn ra “giả mã”. Nếu người dùng gõ có dấu mà đoạn văn chỉ khớp phần không dấu, trọng số của từ đó giảm một nửa.','About 300 lines of code and no extra library. Typing “gia ma” still finds “giả mã”. If the query has accents and the text matches only without them, that word counts half.'],
+    src:'docs/ARCHITECTURE.md#5-tìm-theo-nội-dung-bm25'},
+   {q:['Đo từ tọa độ, không đoán','Measure positions, do not guess'],
+    a:['PDF tiếng Việt hay mất dấu cách khi trích chữ, ví dụ “nhịphân”. Ứng dụng đo khoảng hở và bề rộng của từ từ tọa độ. Cách ước lượng cũ từng cắt vụn 155 trong 800 đoạn văn của tài liệu thử.','Vietnamese PDFs often lose spaces on extraction, as in “nhịphân”. The app measures gaps and word widths from positions. The old estimate broke 155 of 800 paragraphs in the test document into pieces.'],
+    src:'docs/ARCHITECTURE.md#4-đọc-pdf'}
+  ],
+  miss:{a:['Nhóm hỏi 10 câu mà tài liệu không có đáp án. Với 4 câu, ứng dụng vẫn đưa ra một đoạn chỉ trùng từ.','The team asked 10 questions the document cannot answer. For 4 of them the app still returned a paragraph that merely shares the words.'],src:'docs/BENCHMARK.md'},
+  next:{a:['Thêm tìm theo ý nghĩa rồi ghép với BM25, để câu hỏi diễn đạt tự nhiên cũng ra đúng đoạn. Phần tách đoạn kèm trang và tên mục đã đủ đầu vào cho bước này.','Add search by meaning and combine it with BM25, so that naturally worded questions find their paragraph too. The paragraphs with page and heading are already what that step needs.'],src:'docs/ARCHITECTURE.md#11-mở-rộng'}
+ },
+ video:{
+  at:'4c1ca89ab066fd58da860c2cbcf33f0852aa7012',
+  flow:[
+   {is:'in',t:['Phiếu yêu cầu và ảnh thật của khách','The client’s brief and real photos'],d:['9 loại video, 4 loại ảnh','9 video types, 4 kinds of photo']},
+   {is:'ai',t:['AI lập kịch bản từng cảnh','AI drafts the shots'],d:['người dựng sửa được từng cảnh','the editor can change each shot']},
+   {is:'rule',t:['32 luật soát trước khi trả tiền','32 rules check before anything is paid for'],d:['hai mức: chặn và lưu ý','two levels: block and warn'],side:{t:['Bị chặn','Blocked'],d:['sửa lại, hoặc ghi lý do rồi mới gửi','fix it, or write down why it goes anyway']}},
+   {is:'ai',t:['Veo tạo cảnh từ ảnh thật','Veo makes the shot from the real photo'],d:['khung đầu dựng từ ảnh sản phẩm','the first frame comes from the product photo']},
+   {is:'man',t:['Người dựng duyệt theo 5 câu hỏi','The editor approves on 5 questions'],d:['AI chỉ soi giúp vài khung hình','AI only helps to look at a few frames'],side:{t:['Không đạt','Rejected'],d:['quay lại sửa chỉ dẫn','back to the instructions']}},
+   {is:'out',t:['Ghép chữ, logo và tiếng bằng FFmpeg','FFmpeg adds text, logo and sound'],d:['chữ và logo không do AI vẽ','text and logo are never drawn by AI']}
+  ],
+  picks:[
+   {q:['Soát bằng luật trước khi trả tiền','Check with rules before paying'],
+    a:['Trước đây Xưởng gửi bất cứ chỉ dẫn nào cho mô hình. Nay mỗi lần báo giá đều qua 32 loại lỗi. Muốn vượt mức chặn phải ghi lý do, và lý do được lưu vào dự án.','The studio used to send any instruction to the model. Now every quote passes 32 kinds of mistakes first. Overriding a block needs a written reason, which is kept with the project.'],
+    src:'docs/DANH_GIA.md#5-khâu-kiểm-soát-trước-khi-gửi-model'},
+   {q:['Sản phẩm phải bắt đầu từ ảnh thật','Products start from a real photo'],
+    a:['Khi khách đã gửi ảnh, cảnh có sản phẩm mà không bám ảnh thật nào sẽ bị chặn. Mục tiêu là nhãn, màu và hình dáng trong phim giống sản phẩm khách bán.','Once the client has sent photos, a product shot that is not tied to one of them is blocked. The aim is that label, colour and shape match what the client sells.'],
+    src:'OpenMontage/workshop/control.py#L202-L224'},
+   {q:['Chữ và logo ghép sau, không để AI vẽ','Text and logo are added later, not drawn by AI'],
+    a:['Số điện thoại, địa chỉ web hay giá nằm trong chỉ dẫn hình đều bị chặn. Chữ lấy từ kịch bản, sửa được từng dòng và chỉ ghép khi xuất phim.','Phone numbers, web addresses or prices inside an image instruction are blocked. Text comes from the script, can be edited line by line and is added only at export.'],
+    src:'docs/DANH_GIA.md#7-kiểm-định-take-chữ-ghép-mẫu-dựng'}
+  ],
+  miss:{a:['Phần đọc chữ là luật từ khóa, nên có thể bắt nhầm hoặc bỏ sót câu viết lạ. Luật cũng không nhìn ảnh: ảnh sai phải chờ người duyệt loại.','Reading the text is keyword rules, so they can flag a harmless sentence or miss an unusual one. The rules do not look at pictures either: a wrong image waits for the person who approves it.'],src:'docs/DANH_GIA.md#5-khâu-kiểm-soát-trước-khi-gửi-model'},
+  next:{a:['Chạy trọn một dự án thật trên Vertex AI, chấm theo 5 câu hỏi và ghi tỉ lệ cảnh đạt. Trong kho mã, phần gọi mô hình mới được thử bằng bộ giả lập.','Run one real project on Vertex AI from start to end, score it on the 5 questions and record the share of shots that pass. In the repository, calls to the model have only been tested with a simulator.'],src:'docs/DANH_GIA.md#11-việc-nên-làm-tiếp'}
+ },
+ retail:{
+  at:'1889db482ac47049f104fc2562ff744a89335149',
+  flow:[
+   {is:'in',t:['646.945 đơn hàng cũ','646,945 past orders'],d:['cộng lại thành doanh thu từng ngày','added up to revenue per day']},
+   {is:'rule',t:['80 đặc trưng rút từ ngày tháng','80 features taken from the calendar'],d:['mùa, kỳ lương, Tết, khuyến mãi','season, payday, Tết, promotions']},
+   {is:'ai',t:['Trộn ba mô hình','Three models blended'],d:['LightGBM 75%, Ridge 15%, mùa vụ 10%','LightGBM 75%, Ridge 15%, seasonal 10%']},
+   {is:'rule',t:['Chấm cạnh cách làm đơn giản nhất','Scored beside the simplest method'],d:['lấy lại số cùng ngày năm trước','reuse the same day of last year']},
+   {is:'out',t:['548 ngày kèm khoảng dao động','548 days, each with a range'],d:['mức 80% và mức 95%','80% and 95% levels']},
+   {is:'man',t:['Người phụ trách lên kế hoạch','A manager makes the plan'],d:['theo tuần và tháng, chưa theo từng ngày','by week and month, not yet by day']}
+  ],
+  picks:[
+   {q:['Chỉ nhìn lịch, không nhìn doanh thu hôm trước','Look at the calendar, not at yesterday'],
+    a:['Phải dự báo trước 548 ngày nên không có số của hôm trước để dùng. Mỗi ngày được tính thẳng từ lịch, nên sai số không cộng dồn từ ngày này sang ngày khác.','The forecast reaches 548 days ahead, so there is no figure of the day before to use. Each day is computed straight from the calendar, so errors do not pile up from one day to the next.'],
+    src:'docs/04-phuong-phap-du-bao.md#41-ý-tưởng-chung'},
+   {q:['Không để mô hình tự chấm điểm','Never let the blend grade itself'],
+    a:['Trọng số trộn dùng để chấm một kỳ được chọn từ hai kỳ còn lại. Chọn trên chính kỳ đang chấm thì điểm sẽ đẹp hơn thật.','The blend weights used to score one period are chosen on the other two. Choosing them on the same period would make the score look better than it is.'],
+    src:'docs/04-phuong-phap-du-bao.md#47-ensemble-trộn-rồi-hiệu-chỉnh'},
+   {q:['Đưa ra khoảng, không chỉ một con số','Give a range, not just one number'],
+    a:['Khoảng 80% được thử trên kỳ giữ lại và chứa đúng 77,0–79,5% số ngày doanh thu. Người lập kế hoạch biết con số có thể lệch bao nhiêu.','The 80% range was tested on a held-out period and contained 77.0–79.5% of the revenue days. Whoever plans knows how far off a figure can be.'],
+    src:'docs/05-ket-qua.md#b4-khoảng-dự-báo-và-độ-phủ'}
+  ],
+  miss:{a:['Mô hình giỏi về hình dạng, yếu về mức. Tổng doanh thu năm 2022 bị dự báo thấp hơn thực tế 12,3%. Lấy lại số năm trước còn lệch ít hơn: 10,8%. Chỉ nhìn lịch thì không biết trước năm nào hồi phục.','The model is good at shape and weak at level. It forecast total revenue for 2022 12.3% too low. Simply reusing last year was closer: 10.8% too low. A calendar alone cannot tell that a year will recover.'],src:'docs/05-ket-qua.md#b3-đọc-kết-quả-một-cách-trung-thực'},
+  next:{a:['Thêm tín hiệu ngoài lịch như giá và nguồn hàng. Khoảng dự báo cũng cần được chấm lại, vì đến nay mới kiểm chứng trong 12 tháng.','Add signals beyond the calendar, such as prices and supply. The ranges need another test too: so far they are verified for 12 months only.'],src:'docs/04-phuong-phap-du-bao.md#412-giới-hạn'}
+ },
+ yolo:{
+  flow:[
+   {is:'in',t:['Một bức ảnh','One photo'],d:['có nhiều người đứng xa gần khác nhau','with people at different distances']},
+   {is:'ai',t:['YOLO11 tìm người và vùng đầu','YOLO11 finds people and heads'],d:['mỗi người một khung, mỗi đầu một khung','a box per person, a box per head']},
+   {is:'rule',t:['So kích thước các khung','Compares the size of the boxes'],d:['khung lớn hơn thường ở gần hơn','a larger box is usually nearer']},
+   {is:'out',t:['Thứ tự gần, xa','An order from near to far'],d:['so sánh tương đối, chưa phải mét','relative, not yet in metres']}
+  ]
+ }
+};
+const kinds={in:['Đầu vào','Input'],ai:['AI','AI'],rule:['Quy tắc','Rules'],man:['Con người','Person'],out:['Đầu ra','Output']};
+const words={
+ way:['Cách làm','How it works'],wayGoal:['Bước nào dùng AI, bước nào là quy tắc, và ai quyết định cuối cùng.','Which steps use AI, which are plain rules, and who has the last word.'],
+ picks:['Ba quyết định kỹ thuật','Three engineering decisions'],source:['Xem tài liệu gốc','Read the source'],
+ miss:['Còn yếu ở đâu','Where it still falls short'],next:['Bước tiếp theo','What comes next']
+};
+const esc=text=>text.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+/* The same markup serves the project page in the browser and the pages with their own address. */
+function render(id,lang,repo){
+ const item=cases[id];if(!item)return null;
+ const n=lang==='en'?1:0,say=pair=>esc(pair[n]).replace(/macro-F1/g,'<span class="nb">macro-F1</span>'),word=key=>say(words[key]);
+ const link=(src,label)=>`<a class="src" href="${encodeURI(repo+'/blob/'+item.at+'/'+src)}" target="_blank" rel="noopener">${word('source')}<span class="sr">: ${say(label)}</span></a>`;
+ const node=step=>`<li class="is-${step.is}"><div class="step"><p class="kind">${say(kinds[step.is])}</p><h4>${say(step.t)}</h4><p class="what">${say(step.d)}</p></div>${step.side?`<div class="branch"><strong>${say(step.side.t)}</strong> <span>${say(step.side.d)}</span></div>`:''}</li>`;
+ const flow=`<ol class="flow" style="--steps:${item.flow.length}">${item.flow.map(node).join('')}</ol>`;
+ if(!item.picks)return{flow,goal:word('wayGoal'),more:''};
+ const more=`<section class="picks"><h3>${word('picks')}</h3><div>${item.picks.map(p=>`<article><h4>${say(p.q)}</h4><p>${say(p.a)}</p>${link(p.src,p.q)}</article>`).join('')}</div></section>
+ <section class="after"><div><h3>${word('miss')}</h3><p>${say(item.miss.a)}</p>${link(item.miss.src,words.miss)}</div><div><h3>${word('next')}</h3><p>${say(item.next.a)}</p>${link(item.next.src,words.next)}</div></section>`;
+ return{flow,goal:word('wayGoal'),more};
+}
+(typeof window==='undefined'?globalThis:window).cases={list:cases,kinds,words,render};
+})();

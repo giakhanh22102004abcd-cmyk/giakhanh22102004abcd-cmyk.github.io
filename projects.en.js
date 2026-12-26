@@ -7,6 +7,7 @@ const englishGroups=[
 ];
 const englishProjects={
   "leaf": {
+    "page": "en/projects/durian-leaf-disease/",
     "role": "Team project",
     "name": "Durian leaf disease detection",
     "approach": "My team fine-tuned ConvNeXt-Tiny to classify photos of durian leaves. The app highlights the image regions that influenced the prediction.",
@@ -23,6 +24,7 @@ const englishProjects={
     }
   },
   "hive": {
+    "page": "en/projects/beehive-sounds/",
     "role": "Team lead",
     "name": "Nghe Tổ · Beehive audio classification",
     "approach": "Each minute of sound becomes 522 numbers. Logistic regression and a random forest together score how likely it is that a colony has lost its queen or has yet to accept a new one. The score is compared with the same hive when it was healthy, then averaged over a day. The beekeeper sees which hive in which area to open and why, and a 3D model shows the eight moves of opening it.",
@@ -39,6 +41,7 @@ const englishProjects={
     }
   },
   "health": {
+    "page": "en/projects/stroke-check-up-priority/",
     "role": "Team lead",
     "name": "AI study of stroke history",
     "approach": "LightGBM scores each record from 19 pieces of information, by how closely it resembles people who reported a past stroke in the US BRFSS survey. The software invites from the top of the list until the slots are filled. TreeSHAP states why each person is invited. Patients get a page of their own that shows their conditions on a 3D body.",
@@ -64,6 +67,7 @@ const englishProjects={
     }
   },
   "attend": {
+    "page": "en/projects/timesheets-from-chat/",
     "role": "Team lead",
     "name": "AttendSift AI · Chatwork time tracking",
     "approach": "My team and I extracted names, dates and hours worked from Chatwork messages. HR staff can open the original message to check any entry before finalizing the timesheet.",
@@ -80,6 +84,7 @@ const englishProjects={
     }
   },
   "intern": {
+    "page": "en/projects/intern-scheduling/",
     "role": "Main developer",
     "name": "TTS Manager · Intern scheduling",
     "approach": "I reviewed the rules for counting internship sessions, designed the sync process and verified the web, desktop and Google Apps Script versions. HR can view the schedule for the next 12 weeks.",
@@ -96,6 +101,7 @@ const englishProjects={
     }
   },
   "pdf": {
+    "page": "en/projects/pdf-search/",
     "role": "Team lead",
     "name": "Khánh AI Notebook · PDF search",
     "approach": "My team and I extracted the table of contents and text from each page, built a search index and ranked passages with BM25. Each result links to the original PDF page.",
@@ -112,6 +118,7 @@ const englishProjects={
     }
   },
   "video": {
+    "page": "en/projects/ad-video-studio/",
     "role": "AI team lead",
     "name": "AI-bproduction · Video production",
     "approach": "At B Productions, I led the AI team that designed the workflow for collecting briefs and sorting assets by purpose. The production team can review each scene, revise prompts and approve a version before export.",
@@ -128,6 +135,7 @@ const englishProjects={
     }
   },
   "retail": {
+    "page": "en/projects/revenue-forecast/",
     "role": "Team lead",
     "name": "Retail sales forecasting",
     "approach": "My team analyzed 646,945 orders and combined Ridge and LightGBM with seasonal forecasts. I compared the daily sales forecasts against a baseline that used sales from the same day a year earlier.",
@@ -144,6 +152,7 @@ const englishProjects={
     }
   },
   "yolo": {
+    "page": "en/projects/person-detection/",
     "role": "Exercise",
     "name": "YOLO11 · Person and head detection",
     "approach": "I used YOLO11 to detect people and heads in images, then compared the sizes of the bounding boxes to illustrate relative distance.",

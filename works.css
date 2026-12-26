@@ -17,11 +17,11 @@
 .project-row{position:relative}
 .project-row .film{border-radius:var(--radius);background:#16242a;box-shadow:none}
 .project-row h4{color:var(--strong);text-wrap:balance}
-.project-row h4 button{font:inherit;letter-spacing:inherit;text-align:left;text-wrap:inherit;text-decoration:underline #0000;text-decoration-thickness:1px;text-underline-offset:.16em;transition:text-decoration-color .2s}
-.project-row h4 button:after{content:"";position:absolute;inset:0}
-.project-row h4 button:focus-visible{outline:none}
-.project-row h4 button:focus-visible:after{outline:2px solid var(--accent);outline-offset:6px;border-radius:8px}
-.project-row:has(h4 button:hover) h4 button{text-decoration-color:currentColor}
+.project-row h4 :is(a,button){font:inherit;letter-spacing:inherit;text-align:left;text-wrap:inherit;text-decoration:underline #0000;text-decoration-thickness:1px;text-underline-offset:.16em;transition:text-decoration-color .2s}
+.project-row h4 :is(a,button):after{content:"";position:absolute;inset:0}
+.project-row h4 :is(a,button):focus-visible{outline:none}
+.project-row h4 :is(a,button):focus-visible:after{outline:2px solid var(--accent);outline-offset:6px;border-radius:8px}
+.project-row:has(h4 :is(a,button):hover) h4 :is(a,button){text-decoration-color:currentColor}
 .project-name{color:var(--muted);font:400 .96rem/1.45 var(--body)}
 .project-result{color:var(--sub);line-height:1.45;font-variant-numeric:tabular-nums;text-wrap:pretty}
 .project-result strong{margin-right:5px;color:var(--strong);font:500 1.5rem/1.2 var(--head);letter-spacing:-.01em;white-space:nowrap}
@@ -92,15 +92,18 @@ html:lang(en) .page #panel-title{font-size:clamp(2.2rem,min(4.1vw,8.2vh),4.4rem)
 .page .film-steps .on button:after{background:#fff}
 .page .film-steps button:hover{background:none;color:#fff}
 
-.page-body{padding:clamp(52px,5.6vw,88px) var(--edge) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,310px);gap:48px clamp(40px,7vw,128px)}
+.page-body{padding:clamp(52px,5.6vw,88px) var(--edge) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,310px);gap:clamp(52px,5.4vw,84px) clamp(40px,7vw,128px)}
+.page-way,.page-case{grid-column:1/-1;min-width:0}
+.page-way h3{font-size:clamp(1.8rem,2.6vw,2.5rem);font-weight:400;letter-spacing:-.018em}
+.page-way .lead{max-width:68ch;margin-top:14px;font-size:1.14rem;line-height:1.66;color:var(--text);text-wrap:pretty}
 .page-text{min-width:0;max-width:800px}
 .page-text section+section{margin-top:54px}
 .page-text h3{font-size:clamp(1.6rem,2.1vw,2rem);font-weight:400;letter-spacing:-.016em}
 .page-text h3:not(:first-child){margin-top:38px}
-.page-text section>p{margin-top:12px;font-size:1.14rem;line-height:1.66;color:var(--text);text-wrap:pretty}
+.page-text section>p{margin-top:18px;font-size:1.14rem;line-height:1.66;color:var(--text);text-wrap:pretty}
 .page-text .detail .scope{color:var(--sub);font-size:1.06rem}
 /* The model to turn takes the whole width: the scene on the left, its stages on the right. */
-.page-model{grid-column:1/-1;min-width:0;margin-top:clamp(12px,2vw,36px)}
+.page-model{grid-column:1/-1;min-width:0}
 .page-model h3{font-size:clamp(1.8rem,2.6vw,2.5rem);font-weight:400;letter-spacing:-.018em}
 /* The research topic has no text of its own: the model comes first, the facts stand in a row under it. */
 .page-body.brief{gap:clamp(32px,3.4vw,52px)}

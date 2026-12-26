@@ -166,6 +166,23 @@ Dự án thứ chín là bài thực hành thị giác máy tính về phát hi�
 
 Đang nghiên cứu.
 
+## Quyết định kỹ thuật và điểm yếu
+
+Trang của mỗi dự án có sơ đồ đường đi của dữ liệu, ba quyết định kỹ thuật, phần còn yếu và bước tiếp theo. Mỗi ý kèm liên kết “Xem tài liệu gốc” mở đúng mục trong kho mã, ở đúng phiên bản dưới đây.
+
+| Dự án | Phiên bản đã đối chiếu | Tài liệu |
+| --- | --- | --- |
+| Sầu riêng | [`6f50f06a`](https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/tree/6f50f06a9988da795a489f1dd73c9228bc6b965c) | README, phân tích 11 lần huấn luyện |
+| Nghe Tổ | [`3fe72598`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/tree/3fe725984f1c80e229303b42c4a89f6f198d72a3) | README, luật thử ở trại |
+| Stroke Risk Explainer | [`d2f42128`](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/tree/d2f42128924647a09c9b7e39e75efbcfc2c155d6) | README, tài liệu huấn luyện, báo cáo mục tiêu |
+| AttendSift AI | [`f5b8a548`](https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/tree/f5b8a5485300e65a048f5652fe2110e373f57377) | README, loạt bài thiết kế |
+| TTS Manager | [`4b5aed44`](https://github.com/giakhanh22102004abcd-cmyk/D-n-HR-Hoanh-/tree/4b5aed441a7263a39d112c397a1c8a89001f67a0) | README, báo cáo kiểm chứng |
+| Khánh AI Notebook | [`8d0940f5`](https://github.com/giakhanh22102004abcd-cmyk/aio-main-/tree/8d0940f5f4f9fa25b022e47c9ee124969e58ad83) | Kiến trúc, kết quả đo |
+| AI-bproduction | [`4c1ca89a`](https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/tree/4c1ca89ab066fd58da860c2cbcf33f0852aa7012) | Báo cáo rà soát, mã kiểm soát |
+| Dự báo doanh thu | [`1889db48`](https://github.com/giakhanh22102004abcd-cmyk/Retail-Analytics-Forecasting-main/tree/1889db482ac47049f104fc2562ff744a89335149) | Phương pháp dự báo, kết quả |
+
+Trong sơ đồ, nhãn “AI” chỉ dành cho bước dùng mô hình đã huấn luyện. Bước tính bằng mã viết tay ghi là “Quy tắc”. TreeSHAP không tự học, được xếp vào “AI” vì đọc trực tiếp mô hình LightGBM.
+
 ## Mô hình giải phẫu
 
 [Xem trên website](https://giakhanh22102004abcd-cmyk.github.io/#y-sinh)

@@ -1,0 +1,39 @@
+/* The page of one project with its own address, see scripts/pages. The project itself looks as it does inside
+   the site (works.css, cases.css). Here are only the line on top and the end of the page. */
+.alone-bar{position:absolute;z-index:5;inset:0 0 auto;display:flex;align-items:center;gap:6px clamp(18px,2.4vw,38px);width:min(90%,1392px);height:var(--bar);margin:auto;font:400 .97rem/1.3 var(--body);white-space:nowrap}
+.alone-bar>a:not(.brand){color:#dfe8e8}
+.alone-bar>a:not(.brand,.invite){padding:12px 0}
+.alone-bar>a:not(.brand,.invite):hover{color:#fff;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.alone-bar .brand{margin-right:auto}
+.alone-bar .invite{padding:11px 18px;border:1px solid #ffffff59;border-radius:8px;font-weight:600;color:#fff}
+.alone-bar .invite:hover{background:#fff;color:#0b151a}
+/* The film can be bright under the links on top. */
+.alone .page-top:before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:128px;background:linear-gradient(#0b151aeb,#0b151a00);pointer-events:none}
+.alone .page-words{padding-top:calc(var(--bar) + 26px)}
+.alone main{outline:none}
+.alone .page-facts .share+.share{margin-top:0}
+.alone .page-facts .share-status{order:9}
+.project-nav a{padding:28px 0 56px;border-top:1px solid var(--line);font:400 clamp(1.3rem,1.9vw,1.75rem)/1.2 var(--head);letter-spacing:-.014em;color:var(--strong);text-wrap:balance}
+.project-nav a:last-child{text-align:right}
+.project-nav a:hover{color:var(--accent)}
+.alone .directory h2{font:500 1.5rem/1.3 var(--head);letter-spacing:-.012em;color:#fff}
+.alone .directory{grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr))}
+@media(max-width:939px){
+ .alone .page-top{padding-top:calc(var(--bar) + 12px)}
+ .alone .page-words>.page-name{padding-right:0}
+}
+@media(max-width:640px){
+ .alone-bar{height:66px}
+ .alone-bar .invite,.alone-bar .brand small{display:none}
+ .alone-bar .brand{font-size:1.1rem}
+ .alone .page-top{padding-top:78px}
+ .alone .directory{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .project-nav a,.project-nav a:last-child{padding:22px 0;text-align:left}
+ .project-nav a:last-child{padding-bottom:44px}
+}
+@media(max-width:430px){.alone-bar .to-all{display:none}}
+@media print{
+ .alone-bar,.film-toggle,.actions,.share,.project-nav,.skip{display:none!important}
+ .page-top{background:none}.page-top *{color:#000!important}
+ .page .film{display:none}.page-top{display:block}
+}

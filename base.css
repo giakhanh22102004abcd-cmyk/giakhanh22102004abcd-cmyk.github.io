@@ -14,7 +14,7 @@
  color-scheme:dark;--ink:#0b151a;--paper:#f5f6f2;--mint:#8fdcc3;
  --head:Roman,'Times New Roman',Times,serif;--read:var(--head);--body:Inter,'Segoe UI',Arial,sans-serif;
  --bar:76px;--radius:10px;
- scrollbar-gutter:stable;scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 8px);
+ scrollbar-gutter:stable;scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) - 1px);
  background:var(--ink);font:100%/1.6 var(--body);
 }
 :root{

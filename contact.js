@@ -371,4 +371,7 @@
    $('#channel-feedback'));
  }
  window.contact=renderInquiry;
+ // The pages of single projects lead here: index.html#trao-doi-leaf or index.html#moi-phong-van.
+ const asked=location.hash==='#moi-phong-van'?'interview':location.hash.match(/^#trao-doi-([a-z0-9]+)$/)?.[1];
+ if(asked){history.replaceState(null,'',location.pathname+location.search);renderInquiry(asked)}
 })();

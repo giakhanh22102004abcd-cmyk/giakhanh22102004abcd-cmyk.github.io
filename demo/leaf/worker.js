@@ -9,14 +9,15 @@ let session=null;
 // A file with a progress report. The browser keeps a copy, so the second visit does not download it again.
 async function fetchPart(url,total,report){
  let store=null,answer=null;
- try{store=await caches.open('gk-leaf-model-1');answer=await store.match(url)}catch{}
+ // A browser that guards its storage may never answer. The download does not wait for it.
+ try{answer=await Promise.race([caches.open('gk-leaf-model-1').then(kept=>(store=kept).match(url)),new Promise(late=>setTimeout(late,1500))])}catch{}
  if(!answer){
   answer=await fetch(url);if(!answer.ok)throw Error(url+' '+answer.status);
   const parts=[],reader=answer.body.getReader();let got=0;
   for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;report(got)}
   const blob=new Blob(parts);
   if(blob.size<total*.9)throw Error(url+' is incomplete');
-  try{await store?.put(url,new Response(blob))}catch{}
+  store?.put(url,new Response(blob)).catch(()=>{});
   answer=new Response(blob);
  }else report(total);
  // Both files are packed with zlib, whose first byte is 0x78.

@@ -126,12 +126,15 @@ const tryIt=(id,look)=>projectDemos[id]?`<a class="${look}" href="${projectDemos
 // the reasons wait on the page of the project.
 const names={goal:tr('Mục tiêu','Goal'),source:tr('Mã nguồn','Source code')};
 const resultOf=({metric,context,status})=>status?`<span class="research-status">${status}</span>`:`<strong>${metric}</strong> <span>${context}</span>`;
+// The headline is a link to the page of its own, so it opens in a new tab or can be copied. A plain click
+// opens the same project right here.
+const openerOf=({id,page},content)=>page?`<a href="${page}" data-detail="${id}">${content}</a>`:`<button type="button" data-detail="${id}" aria-haspopup="dialog">${content}</button>`;
 const sourceOf=({repo,card})=>repo?`<a class="source" href="${gh}/${repo}" target="_blank" rel="noopener noreferrer" aria-label="${names.source}: ${card.title}">${icon('github')}${names.source}</a>`:'';
 $('#cases').innerHTML=groups.map((group,i)=>`<section class="project-group" data-group="${i}" aria-labelledby="goal-${i}">
   <div class="group-goal"><h3 id="goal-${i}">${group.name}</h3><p>${group.goal}</p></div>
   <ul role="list">${group.projects.map(projectOf).map(p=>`<li class="project-row" data-project="${p.id}">
    ${window.projectFilms?.still(p.id)??''}
-   <div><h4><button type="button" data-detail="${p.id}" aria-haspopup="dialog">${p.card.headline}</button></h4><p class="project-name">${p.card.title}</p></div>
+   <div><h4>${openerOf(p,p.card.headline)}</h4><p class="project-name">${p.card.title}</p></div>
    <p class="project-result">${resultOf(p.card)}</p>
    <p class="project-ways">${tryIt(p.id,'try')}${sourceOf(p)}</p>
   </li>`).join('')}</ul>
@@ -259,21 +262,37 @@ function projectPage(p){
    ${film?`<div class="film-stage">${film.picture}${film.steps}</div>`:''}
   </div>
   <div class="page-body paper${research?' brief':''}">
-   ${research?'':`<div class="page-text">
-    <section><h3>${tr('Cách làm','How it works')}</h3><p>${p.approach}</p>
-    ${id==='health'?(window.evidence?.render('invite',true)||'')+`<h3>${tr('Vì sao một người được mời?','Why is someone invited?')}</h3>`:''}${window.evidence?.render(id,true)||''}</section>
-    <section class="detail"><h3>${tr('Kết quả và phạm vi','Results and scope')}</h3><p class="result">${p.result}</p><p class="scope">${p.limit}</p></section>
+   ${research?'':`<section class="page-way"><h3>${tr('Cách làm','How it works')}</h3><p class="lead">${p.approach}</p><div data-case="flow"></div></section>
+   <div class="page-text">
+    <section class="detail"><h3>${tr('Kết quả và phạm vi','Results and scope')}</h3>${window.evidence?.render(id==='health'?'invite':id,true)||''}<p class="result">${p.result}</p><p class="scope">${p.limit}</p></section>
+    ${id==='health'?`<section><h3>${tr('Vì sao một người được mời?','Why is someone invited?')}</h3>${window.evidence?.render(id,true)||''}</section>`:''}
    </div>`}
    <aside class="page-facts" aria-label="${tr('Thông tin thêm','More about it')}">
     <dl>${fact(tr('Vai trò','Role'),p.role)}${fact(tr('Công cụ','Tools'),p.stack?.replaceAll(' · ',', '))}${fact(tr('Tự kiểm tra','Check it yourself'),sources&&`<span class="links">${sources}</span>`)}</dl>
     ${film?film.real+film.note:''}
     <button type="button" class="share" data-share>${icon('copy')}${tr('Sao chép liên kết','Copy link')}</button><span role="status" class="share-status"></span>
    </aside>
+   ${research?'':'<div class="page-case" data-case="more"></div>'}
    ${model?`<section class="page-model"><h3>${tr('Tự xoay mô hình 3D','Turn the 3D model yourself')}</h3>${tourOf(id,model)}</section>`:''}
   </div>
   ${neighbours(id)}
  </article>`;
 }
+/* The way of the data, the decisions and the weak spots come from cases.js. It loads when the list of
+   projects comes near, or when a project opens before that. */
+let caseFile;
+function loadCases(){
+ return caseFile??=Promise.all([['script','src','cases.js?v=20261227a'],['link','href','cases.css?v=20261227a']].map(([tag,key,file])=>new Promise((done,failed)=>
+  document.head.append(Object.assign(document.createElement(tag),{[key]:file,onload:done,onerror:failed},tag==='link'?{rel:'stylesheet'}:{}))))).catch(()=>{caseFile=null});
+}
+async function fillCase(p){
+ await loadCases();
+ const page=inner.querySelector(`.page[data-project="${p.id}"]`),parts=page&&window.cases?.render(p.id,isEnglish?'en':'vi',gh+'/'+p.repo);
+ if(!parts)return;
+ page.querySelector('[data-case=flow]').innerHTML=parts.flow;
+ page.querySelector('[data-case=more]').innerHTML=parts.more;
+}
+new IntersectionObserver(([entry],watcher)=>{if(entry.isIntersecting){watcher.disconnect();loadCases()}},{rootMargin:'600px'}).observe($('#du-an'));
 function showDetail(id,fromURL=false){
  const p=projectOf(id);if(!p)return;
  const hash='#du-an-'+p.id;
@@ -283,7 +302,7 @@ function showDetail(id,fromURL=false){
   if(panel.open)history.replaceState(history.state?.project?state:null,'',hash);
   else history.pushState(state,'',hash);
  }
- openDialog(projectPage(p));
+ openDialog(projectPage(p));fillCase(p);
  const stage=inner.querySelector('.agri-stage'),film=inner.querySelector('.film-stage');
  if(stage)closeViewer=window.openProjectViewer(stage);
  if(film)closeFilm=window.projectFilms.mount(film);
@@ -305,14 +324,19 @@ panel.addEventListener('close',()=>{
 });
 document.addEventListener('click',async e=>{
  if(!e.target.closest('[data-share]'))return;
- const display=$('.share-status'),url='https://giakhanh22102004abcd-cmyk.github.io/'+(isEnglish?'?lang=en':'')+location.hash;
+ const open=projectOf(location.hash.replace('#du-an-','')),display=$('.share-status');
+ // A shared link leads to the page of its own, which carries a picture and a summary of the project.
+ const url='https://giakhanh22102004abcd-cmyk.github.io/'+(open?.page||(isEnglish?'?lang=en':'')+location.hash);
  try{await navigator.clipboard.writeText(url);display.textContent=tr('Đã sao chép liên kết.','Link copied.')}
  catch{display.textContent=url}
 });
 routeProject();
 document.addEventListener('click',e=>{
  const detail=e.target.closest('[data-detail]'),talk=e.target.closest('[data-contact]');
- if(detail)showDetail(detail.dataset.detail);else if(talk)window.contact(talk.dataset.contact);
+ if(detail){
+  if(detail.href){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault()}
+  showDetail(detail.dataset.detail);
+ }else if(talk)window.contact(talk.dataset.contact);
 });
 $('.dismiss').onclick=()=>panel.close();
 panel.onclick=e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()}};

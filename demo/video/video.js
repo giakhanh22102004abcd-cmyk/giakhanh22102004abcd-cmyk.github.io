@@ -73,6 +73,9 @@ function fields(){
  $$('.fields textarea').forEach(fit);
 }
 const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+/* The marks lie under their words only while both layers break their lines at the same place. A line with marks
+   can measure a hair wider, so the layer below gets a little more or less room until the heights agree. */
+const align=t=>{const u=t.previousElementSibling;for(const room of [11,12,10,13,8,15]){u.style.paddingRight=room+'px';if(Math.abs(u.offsetHeight-t.scrollHeight)<4)break}};
 function judge(){
  const s=state.shots[at],found=answer.shots[at],whole=$('.whole'),stop=answer.project.filter(i=>i.level==='block');
  whole.hidden=!answer.project.length;whole.innerHTML=answer.project.map(i=>`<b>${esc(say(i)[0])}</b> ${esc(say(i)[1])}`).join('<br>');
@@ -87,7 +90,7 @@ function judge(){
    else if(i.code!=='SAFETY_UNDECLARED'&&words)add(text.toLowerCase().indexOf(words.toLowerCase()),text.toLowerCase().indexOf(words.toLowerCase())+words.length);
   }
   spots.sort((a,b)=>a[0]-b[0]);let out='',from=0;for(const [a,b,block] of spots){out+=esc(text.slice(from,a))+`<mark${block?' class="stop"':''}>${esc(text.slice(a,b))}</mark>`;from=b}
-  ink.className='ink '+bad;ink.querySelector('.under').innerHTML=out+esc(text.slice(from))+'\n';
+  ink.className='ink '+bad;ink.querySelector('.under').innerHTML=out+esc(text.slice(from))+'\n';align(ink.querySelector('textarea'));
  }
  $('.tick')?.classList.toggle('bad',found.some(i=>i.code==='NO_FIRST_FRAME'));
  const mend=start.fixes[at]&&Object.keys(start.fixes[at]).length&&found.length;
@@ -102,10 +105,10 @@ document.addEventListener('click',e=>{
  if(b.dataset.shot!==undefined){at=+b.dataset.shot;fields();judge();return}
  if(b.dataset.mend!==undefined){Object.assign(state.shots[at],start.fixes[at]);fields();check()}
 });
-$('.fields').addEventListener('input',e=>{const t=e.target;if(t.dataset.field){state.shots[at][t.dataset.field]=t.value;fit(t);t.previousElementSibling.textContent=t.value}else if(t.dataset.first!==undefined)state.shots[at].first=t.checked;later()});
+$('.fields').addEventListener('input',e=>{const t=e.target;if(t.dataset.field){state.shots[at][t.dataset.field]=t.value;fit(t);t.previousElementSibling.textContent=t.value;align(t)}else if(t.dataset.first!==undefined)state.shots[at].first=t.checked;later()});
 $('.customer').addEventListener('change',e=>{state[e.target.name]=e.target.value;check()});
 for(const s of ['.customer','.edit','.findings'])for(const e of ['pointerenter','focusin'])$(s).addEventListener(e,warm,{once:true});
-addEventListener('resize',()=>$$('.fields textarea').forEach(fit));
+addEventListener('resize',()=>$$('.fields textarea').forEach(t=>{fit(t);align(t)}));
 for(const [name,list] of Object.entries(CHOICES))$(`[name=${name}]`).innerHTML=list.map(([value,text])=>`<option value="${esc(value)}">${esc(text)}</option>`).join('');
 fetch(`data/${english?'en':'vi'}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
  start=d;state=JSON.parse(JSON.stringify(d.request));answer=d.answer;for(const name of Object.keys(CHOICES))$(`[name=${name}]`).value=state[name];

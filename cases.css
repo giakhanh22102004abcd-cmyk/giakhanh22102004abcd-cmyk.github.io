@@ -1,0 +1,55 @@
+/* What stands behind a project: the way of the data, three decisions, the weak spot and the next step.
+   Used by the project page (app.js) and by the pages with their own address (scripts/pages.mjs).
+   In the way of the data, plain code is white, a trained model is tinted, a person is solid. */
+.way-goal{margin-top:12px;max-width:62ch;color:var(--sub);font-size:1.06rem;line-height:1.6;text-wrap:pretty}
+.flow{--gap:30px;--wire:#9aa8a1;list-style:none;margin:clamp(24px,2.6vw,36px) 0 0;padding:0;display:grid;grid-template-columns:repeat(var(--steps),minmax(0,1fr));grid-template-rows:auto auto;column-gap:var(--gap)}
+.flow li{position:relative;display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
+.flow .step{position:relative;display:flex;flex-direction:column;padding:16px 16px 18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+/* The wire and its arrow head sit in the gap before every step but the first. */
+.flow li+li .step:before{content:"";position:absolute;right:calc(100% + 1px);top:34px;width:var(--gap);height:1px;background:var(--wire)}
+.flow li+li .step:after{content:"";position:absolute;right:calc(100% + 3px);top:31px;width:6px;height:6px;border:solid var(--wire);border-width:1px 1px 0 0;transform:rotate(45deg)}
+.flow .kind{font:600 .86rem/1.4 var(--body);color:var(--muted)}
+.flow h4{margin-top:6px;font:600 1rem/1.36 var(--body);letter-spacing:0;color:var(--strong);text-wrap:pretty}
+.flow .what{margin-top:8px;font:400 .94rem/1.45 var(--body);color:var(--sub);text-wrap:pretty}
+.flow .is-in .step,.flow .is-out .step{background:none;border-style:dashed;border-color:#aab4ae}
+.flow .is-ai .step{background:#e3eee7;border-color:#a9c9ba}
+.flow .is-ai .kind{color:#0d5f4d}
+.flow .is-man .step{background:#0d5f4d;border-color:#0d5f4d}
+.flow .is-man :is(.kind,.what){color:#d5e8e0}
+.flow .is-man h4{color:#fff}
+.flow .branch{position:relative;margin:26px 0 0;padding:12px 14px 13px;border-radius:var(--radius);background:#f3e6d6;font:400 .92rem/1.45 var(--body);color:#50361a}
+.flow .branch:before{content:"";position:absolute;left:24px;bottom:100%;width:1px;height:26px;background:#b98a52}
+.flow .branch strong{display:block;font-weight:600;color:#3d280f}
+
+.picks h3,.after h3{font-size:clamp(1.8rem,2.6vw,2.5rem);font-weight:400;letter-spacing:-.018em}
+.picks>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(28px,3.4vw,56px);margin-top:clamp(22px,2.4vw,34px)}
+.picks article{padding-top:18px;border-top:1px solid var(--strong)}
+.picks h4{margin-top:0;font-size:1.4rem;font-weight:500;line-height:1.24;letter-spacing:-.01em;text-wrap:balance}
+.picks article>p,.after p{margin-top:12px;font-size:1.08rem;line-height:1.62;color:var(--text);text-wrap:pretty}
+.after{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(40px,6vw,104px);margin-top:clamp(52px,5.4vw,84px)}
+.after h3{font-size:clamp(1.6rem,2.1vw,2rem)}
+.nb{white-space:nowrap}
+.src{display:inline-block;min-height:32px;margin-top:10px;font:400 .96rem/1.5 var(--body);color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.src:hover{text-decoration-thickness:2px}
+
+@media(max-width:1080px){
+ /* One step under the other. The wire runs down between them. */
+ .flow{--gap:24px;grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:var(--gap)}
+ .flow li{display:block;grid-row:auto}
+ .flow li+li .step:before{right:auto;left:24px;top:auto;bottom:calc(100% + 1px);width:1px;height:var(--gap)}
+ .flow li+li .step:after{right:auto;left:21px;top:auto;bottom:calc(100% + 3px);transform:rotate(135deg)}
+ .flow .branch{margin:0 0 0 48px;border-radius:0 0 var(--radius) var(--radius)}
+ .flow .branch:before{display:none}
+ .flow li:has(.branch) .step{border-bottom-left-radius:var(--radius)}
+ /* The wire to the next step passes beside the branch. */
+ .flow li:has(.branch):before{content:"";position:absolute;left:24px;top:0;bottom:0;width:1px;background:var(--wire)}
+}
+@media(min-width:601px) and (max-width:1080px){
+ .flow .step{display:grid;grid-template-columns:7.2rem minmax(0,1fr);column-gap:16px}
+ .flow .step>.kind{grid-row:span 2}
+ .flow h4{margin-top:0}
+}
+@media(max-width:860px){
+ .picks>div,.after{grid-template-columns:minmax(0,1fr)}
+ .picks>div{gap:32px}
+}

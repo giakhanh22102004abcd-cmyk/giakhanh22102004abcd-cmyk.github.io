@@ -108,7 +108,7 @@ for (const m of directory.matchAll(/href="(https:[^"]+|assets\/[^"]+)"/g)) {
 assert.ok(!html.includes('anatomy.webp')&&!app.includes('brain3d.js'));
 const privateResearch = /tn03|m1-(?:viewer|training|photos|video|model)/i;
 for (const name of ['index.html','app.js','i18n.js','projects.js','projects.en.js','agri-viewer.js','contact.js','project-tour.js','practice-model.js','body-motion.js','showcase.css','README.md','KIEM-CHUNG.md',
-  'base.css','gallery.css','contact.css','footer.css','opening.js','opening-marks.js','opening.css','works.css','films.js','films.css','world-kit.js','field.js','field-world.js','field.css','atlas.js','atlas-names.js','atlas-world.js','atlas-model.js','chest-model.js','anatomy-kit.js','atlas.css','stroke-model.js','sections.css','evidence.js','ask.js','garden.html','404.html','site.webmanifest','sitemap.xml']) {
+  'base.css','gallery.css','contact.css','footer.css','opening.js','opening-marks.js','opening.css','works.css','films.js','films.css','world-kit.js','field.js','field-world.js','field.css','atlas.js','atlas-names.js','atlas-world.js','atlas-model.js','chest-model.js','anatomy-kit.js','atlas.css','stroke-model.js','sections.css','evidence.js','ask.js','cases.js','cases.css','project.js','project.css','garden.html','404.html','site.webmanifest','sitemap.xml']) {
   assert.doesNotMatch(get(name),privateResearch,name);
 }
 for (const name of [...readdirSync('.'), ...readdirSync('assets',{recursive:true})]) {
@@ -427,5 +427,53 @@ const card = read('assets/share.jpg');
 assert.equal(card.readUInt16BE(0),0xffd8);
 assert.ok(html.includes('content="https://giakhanh22102004abcd-cmyk.github.io/assets/share.jpg"'));
 JSON.parse(html.split('<script type="application/ld+json">')[1].split('</script>')[0]);
-console.log('OK: garden story, two biomedical figures, chart figures against KIEM-CHUNG.md, English for every Vietnamese text, four films of the first screen, ten project films and their overview, eight apps to try, search and sharing files.');
+// What stands behind each project (cases.js) and the pages with their own address (scripts/pages/make.mjs).
+let counted;
+{
+const cased = {window:{}};
+new Script(get('cases.js'),{filename:'cases.js'}).runInNewContext(cased);
+const {list:reasons,kinds} = cased.window.cases;
+const catalog = {vi:new Script(get('projects.js')+';({projects,groups})').runInNewContext(),en:new Script(get('projects.en.js')+';englishProjects').runInNewContext()};
+const paged = catalog.vi.projects.filter(p=>p.page);
+assert.equal(JSON.stringify(Object.keys(reasons).sort()),JSON.stringify(paged.map(p=>p.id).sort()));
+const both = (pair,where) => assert.ok(pair?.length===2 && pair.every(t=>typeof t==='string'&&t.trim()),'Two languages: '+where);
+let sourced = 0;
+for(const [id,c] of Object.entries(reasons)){
+  assert.ok(c.flow.length>=4 && c.flow.length<=6 && c.flow[0].is==='in' && c.flow.every(step=>kinds[step.is]),id+' flow');
+  for(const step of c.flow)for(const pair of [step.t,step.d,...(step.side?[step.side.t,step.side.d]:[])])both(pair,id);
+  if(!catalog.vi.projects.find(p=>p.id===id).repo){assert.ok(!c.picks);continue}
+  assert.ok(/^[0-9a-f]{40}$/.test(c.at) && c.picks.length===3 && c.flow.some(step=>step.is==='man'),id+' decisions');
+  for(const part of [...c.picks,c.miss,c.next]){both(part.a,id);if(part.q)both(part.q,id);assert.match(part.src,/^[\w./-]+(#.+)?$/,id);sourced++}
+  assert.ok(proof.includes(c.at.slice(0,8)),'KIEM-CHUNG.md names the version of '+id);
+}
+const map = get('sitemap.xml'), root = 'https://giakhanh22102004abcd-cmyk.github.io/';
+const bare = s => s.replace(/<[^>]+>/g,'').replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,'\u00a0').replace(/&amp;/g,'&').replace(/\s+/g,' ');
+for(const lang of ['vi','en'])for(const p of paged){
+  const q = lang==='vi'?p:catalog.en[p.id], other = lang==='vi'?catalog.en[p.id]:p, file = q.page+'index.html', n = lang==='vi'?0:1;
+  assert.match(q.page,lang==='vi'?/^du-an\/[a-z-]+\/$/:/^en\/projects\/[a-z-]+\/$/);
+  const page = get(file), body = bare(page), c = reasons[p.id], late = file+' is out of date: run scripts/pages/make.mjs';
+  for(const text of [q.name,q.card.headline,q.card.goal,q.card.context,q.approach,q.result,q.limit])assert.ok(body.includes(bare(text).trim()),late+' ('+text.slice(0,40)+')');
+  for(const step of c.flow)for(const pair of [step.t,step.d,...(step.side?[step.side.t,step.side.d]:[])])assert.ok(body.includes(pair[n]),late+' ('+pair[n]+')');
+  for(const part of c.picks?[...c.picks,c.miss,c.next]:[]){assert.ok(body.includes(part.a[n]),late+' ('+part.a[n].slice(0,40)+')');assert.ok(page.includes(encodeURI(c.at+'/'+part.src)),file+' source '+part.src)}
+  assert.ok(page.includes('<link rel="canonical" href="'+root+q.page+'">') && page.includes('hreflang="'+(lang==='vi'?'en':'vi')+'" href="'+root+other.page+'"'),file+' addresses');
+  assert.ok(map.includes('<loc>'+root+q.page+'</loc>'),file+' in sitemap.xml');
+  assert.ok(lang==='en'||html.includes('<li><a href="'+q.page+'">'),file+' in the list without scripts');
+  const facts = JSON.parse(page.split('<script type="application/ld+json">')[1].split('</script>')[0]);
+  assert.equal(facts['@graph'][0].url,root+q.page);
+  assert.equal(page.match(/<h1\b/g).length,1);
+  // <base> makes every address start at the root of the site.
+  assert.ok(page.includes('<base href="'+'../'.repeat(q.page.split('/').length-1)+'">'));
+  for(const [,at] of page.matchAll(/ (?:href|src|srcset)="([^"#][^"]*)"/g)){
+    if(/^(https?:|mailto:|tel:|\.\.\/)/.test(at))continue;
+    const local = decodeURI(at.split(/[?#]/)[0]);
+    assert.ok(existsSync(local.endsWith('/')?local+'index.html':local),file+' leads to '+at);
+  }
+  const picture = page.match(/og:image" content="https:\/\/giakhanh22102004abcd-cmyk\.github\.io\/([^"?]+)/)[1];
+  assert.equal(read(picture).readUInt16BE(0),0xffd8,picture);
+  assert.doesNotMatch(page,privateResearch,file);
+}
+assert.equal(sourced,40);
+counted = [paged.length,sourced];
+}
+console.log('OK: garden story, two biomedical figures, chart figures against KIEM-CHUNG.md, English for every Vietnamese text, four films of the first screen, ten project films and their overview, eight apps to try, '+counted[0]+' project pages in two languages, '+counted[1]+' decisions with their source, search and sharing files.');
 await import('./match.mjs');
