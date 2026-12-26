@@ -68,11 +68,11 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
   let words = say(), kind = said('--tall') ? 'tall' : 'wide';
   const canvas = document.createElement('canvas');
   canvas.className = 'live'; canvas.setAttribute('aria-hidden', 'true');
-  const gl = canvas.getContext('webgl2', {alpha: false, antialias: true, powerPreference: 'high-performance'});
+  const gl = canvas.getContext('webgl2', {alpha: false, antialias: false, depth: false, powerPreference: 'high-performance'});
   if (!gl) throw new Error('no WebGL 2');
   const light = which => picture(which === 'tall' ? 'bong-doc.webp?v=1' : 'bong-ngang.webp?v=1');
   const [qr, room, stone, leaf, glow, person, relief, garden, silk, twig] = await Promise.all([picture('qr.svg?v=2'), picture('phong.webp?v=1'), picture('mat-ban.webp?v=1'), picture('la.webp?v=1'),
-    light(kind), picture(things.getBoundingClientRect().width / 15.2 * Math.min(devicePixelRatio || 1, 2) < 96 ? 'nguoi-nho.webp?v=1' : 'nguoi.webp?v=1'), picture('sau.webp?v=1'), picture('vuon.webp?v=1'), picture('tua.webp?v=1'), picture('canh.webp?v=1'),
+    light(kind), picture(things.getBoundingClientRect().width / 15.2 * Math.min(devicePixelRatio || 1, 3) < 90 ? 'nguoi-nho.webp?v=1' : 'nguoi.webp?v=1'), picture('sau.webp?v=1'), picture('vuon.webp?v=1'), picture('tua.webp?v=1'), picture('canh.webp?v=1'),
     document.fonts.load('700 40px Fraunces', words.name), document.fonts.load('700 40px Inter', words.email)]);
 
   /* Light, measured in the room the desk was modelled in */
@@ -151,7 +151,7 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
       vec2 d = (p - lamp.xy) / lamp.z; float glow = 1. / pow(1. + dot(d, d), 2.1);
       vec3 l = pow(max(c, 0.), vec3(2.2)) * mix(vec3(1.), vec3(1.22, .77, .39) * glow + vec3(.0135, .0155, .0195), dusk);
       vec2 s = fract(gl_FragCoord.xy * vec2(.1031, .1030)); s += dot(s, s.yx + 33.33);
-      return pow(l, vec3(1. / 2.2)) + (fract((s.x + s.y) * s.x) - .5) * .014;
+      return pow(l, vec3(1. / 2.2)) + (fract((s.x + s.y) * s.x) - .5) * .006;
     }`;
   // The graphics driver translates these programs on the side, while the page goes on.
   const making = [], program = (vertex, fragment) => {
@@ -167,9 +167,8 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
       for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const {name} = gl.getActiveUniform(p, i); at[name.replace('[0]', '')] = gl.getUniformLocation(p, name); }
     }
   };
-  // Five looks at one dot of the screen, for a picture that stays. How coarse a pattern is there is worked out once.
-  const LOOKS = `
-    const vec2 NEXT = vec2(-1., 1.); vec2 spot_(int i) { vec2 s = i == 0 ? vec2(0.) : vec2(.33, .17); if (i > 2) s = -s; return i == 2 || i == 4 ? s.yx * NEXT : s; }
+  // How coarse a pattern may be where one dot of the screen covers this much of it
+  const COARSE = `
     float coarse(vec2 x, vec2 y) { return .5 * log2(max(max(dot(x, x), dot(y, y)), 1e-8)); }`;
 
   /* The desk top: the whole page. The words and buttons of the contact board stand out of it. */
@@ -177,7 +176,7 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
     out vec2 xy;
     void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1); xy = (q * view.xy - view.zw) / c * vec2(1., -1.); gl_Position = vec4(q.x*2. - 1., 1. - q.y*2., seen(vec3(0.)).z, 1.); }`, `
     in vec2 xy; out vec4 o;
-    uniform sampler2D stone, fibre, glow, rise, tone; uniform vec4 field, board, under; uniform float down, tap, up, fine; uniform vec3 eye; float stones, threads;` + LOOKS + `
+    uniform sampler2D stone, fibre, glow, rise, tone; uniform vec4 field, board, under, flash; uniform float down, tap, up, level, run; uniform vec3 eye; float stones, threads;` + COARSE + `
     const float TALL = .28;                                // the highest thing on the board, in centimetres
     vec2 onto(vec2 p) { return vec2(p.x - board.x, board.y - p.y) / board.zw; }
     float high(vec2 p) {
@@ -194,8 +193,8 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
       if (plain.a > .5) c = plain.rgb; if (plain.a > 1.5) baked = vec2(1.);
       vec3 here = vec3(xy, 0.); float direct = sunny(here) * baked.x, sky = free(here) * baked.y; vec2 q = onto(xy); vec3 halo = vec3(0.);
       if (plain.a < .5 && q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1.) {
-        halo = vec3(1., .70, .36) * (textureLod(rise, q, 3.4).b * .30 + textureLod(rise, q, 5.).b * .34 + textureLod(rise, q, 6.4).b * .5) * up * evening * .55 * smoothstep(0., .09, min(min(q.x, 1. - q.x), min(q.y, 1. - q.y)));
-        if (textureLod(rise, q, 5.2).r > .004) {
+        halo = vec3(1., .70, .36) * (textureLod(rise, q, 3.4 + level).b * .30 + textureLod(rise, q, 5. + level).b * .34 + textureLod(rise, q, 6.4 + level).b * .5) * up * evening * .55 * smoothstep(0., .09, min(min(q.x, 1. - q.x), min(q.y, 1. - q.y)));
+        if (textureLod(rise, q, 5.2 + level).r > .004) {
           vec2 way = (eye.xy - xy) / eye.z, b = xy; float h = 0., over = TALL; const float N_ = 18.;
           for (float i = 1.; i <= N_; i++) {               // the ray from the eye comes down until it meets something
             h = TALL * (1. - i / N_);
@@ -205,13 +204,16 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
           b = xy + way * h; h = max(high(b), 0.); vec2 to = sun.xy / sun.z; float shut = 0.;
           for (float i = 1.; i < 12.; i++) { float z = (TALL + .02 - h) * i / 11.; shut = max(shut, (high(b + to * z) - h - z) / (.010 + z * .13)); }
           direct *= 1. - clamp(shut, 0., 1.);
-          vec2 s = onto(b); float nook = 1. - clamp((textureLod(rise, s, 4.6).r * TALL * up - h) * 4.2, 0., .5); sky *= nook;
+          vec2 s = onto(b); float nook = 1. - clamp((textureLod(rise, s, 4.6 + level).r * TALL * up - h) * 4.2, 0., .5); sky *= nook;
           if (max(h, textureLod(rise, s, 0.).r * TALL * .2) > .012) {           // (before it rises, a thing lies there as a print)
             float px = board.z / float(textureSize(rise, 0).x) * 1.3; vec3 m = textureLod(rise, s, 0.).rgb, E = normalize(eye - vec3(b, h));
             vec3 n = normalize(vec3(high(b - vec2(px, 0.)) - high(b + vec2(px, 0.)), high(b - vec2(0., px)) - high(b + vec2(0., px)), px * 2.6));
             float gold = smoothstep(.25, .75, m.g); direct *= mix(1., smoothstep(-.1, .55, dot(n, sun)), gold); vec3 base = pow(textureLod(tone, s, .4).rgb, vec3(2.2)), gleam = shine(n, E, mix(mix(vec2(.17, .05), vec2(.42, .04), m.b), vec2(.27, 1.), gold), direct, sky);
             c = rich(film((body(base, n, direct, sky, .5) + gleam * mix(.15, .45, m.b)) * 1.266), 1.25) + base * (.05 + .05 * m.b);
             c = mix(c, goldleaf(dot(gleam, vec3(.3, .55, .15)) * 1.1) * mix(.7, 1., nook), gold);
+            if (run > 0. && b.x > flash.x && b.x < flash.z && b.y > flash.y && b.y < flash.w) {      // a light passes over it, from one side to the other
+              float at = b.x - (b.y - flash.y) * .45 - mix(flash.x - 1.3, flash.z + .4, run); c += vec3(1., .93, .76) * exp(-at * at * 9.) * mix(.075 + .03 * m.b, .62, gold) * smoothstep(0., .5, n.z);
+            }
             vec3 day = develop(c, xy, evening), lit = mix(vec3(1., .90, .70), vec3(1., .80, .46), gold) * (.62 + .38 * n.z);
             return mix(day, lit, smoothstep(.3, .8, m.b) * evening);
           }
@@ -220,11 +222,9 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
       return develop(c * dim(direct, sky), xy, evening) + halo * c;
     }
     void main() {
-      vec2 q = onto(xy), dx = dFdx(xy), dy = dFdy(xy), wide = vec2(textureSize(stone, 0)) / vec2(22., 16.); vec3 c = vec3(0.);
+      vec2 dx = dFdx(xy), dy = dFdy(xy), wide = vec2(textureSize(stone, 0)) / vec2(22., 16.);
       stones = max(coarse(dx * wide, dy * wide) - .35, 0.); threads = max(coarse(dx * 222.6, dy * 222.6), 0.);
-      int n = fine > .5 && q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1. && textureLod(rise, q, 5.2).r > .004 ? 5 : 1;
-      for (int i = 0; i < n; i++) { vec2 s = spot_(i); c += desk(xy + dx * s.x + dy * s.y); }
-      o = vec4(c / float(n), 1.);
+      o = vec4(desk(xy), 1.);
     }`);
 
   /* The frame: white lacquer with a gilded slope around the opening. Beads and the man himself throw their shadow on it. */
@@ -286,7 +286,8 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
     }`, `
     in vec3 here; in vec2 uv; in float up; out vec4 o; uniform sampler2D person, relief; uniform vec4 frame;
     void main() {
-      vec4 t = texture(person, uv, -.4); if (t.a < .02) discard;
+      vec4 t = texture(person, uv, -.6); if (t.a < .02) discard;
+      vec4 far = texture(person, uv, 1.5); t.rgb = clamp(t.rgb + (t.rgb - far.rgb) * .30 * smoothstep(.93, 1., far.a), 0., t.a);
       vec2 e = vec2(1. / 150., 1. / 200.); vec2 g = vec2(textureLod(relief, uv + vec2(e.x, 0.), 1.).r - textureLod(relief, uv - vec2(e.x, 0.), 1.).r, textureLod(relief, uv - vec2(0., e.y), 1.).r - textureLod(relief, uv + vec2(0., e.y), 1.).r);
       vec3 n = normalize(vec3(-g * 1.6, 1.)); float turnedTo = clamp(dot(n, sun) / sun.z, .55, 1.25);
       float direct = sunny(here), foot = smoothstep(-.12, .22, up);
@@ -296,10 +297,10 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
 
   /* Beads, turned from dark wood; one of red lacquer, and the thread */
   const bead = program(`
-    layout(location=0) in vec3 at; layout(location=1) in vec3 nor; layout(location=2) in vec4 spot; layout(location=3) in vec3 before; layout(location=4) in vec3 after; layout(location=5) in vec3 make;
+    layout(location=0) in vec3 at; layout(location=1) in vec3 nor; layout(location=2) in vec4 spot; layout(location=3) in vec3 before; layout(location=4) in vec3 after; layout(location=5) in vec3 make; layout(location=6) in float roll;
     out vec3 here, N, inside; flat out vec4 own; flat out vec3 prev, next; flat out float seed;
     void main() {
-      vec3 x = normalize(after - before), z = normalize(cross(x, vec3(0., 1., .3))), y = cross(z, x); float r = make.x * 40.;
+      vec3 x = normalize(after - before), z = normalize(cross(x, vec3(0., 1., .3))), y = cross(z, x); float r = make.x * 40. + roll;
       mat3 B = mat3(x, y * cos(r) + z * sin(r), z * cos(r) - y * sin(r)); vec3 s = vec3(make.y, make.z, make.z);
       here = spot.xyz + B * (at * s); N = normalize(B * (nor / s)); inside = at; own = spot; prev = before; next = after; seed = make.x; gl_Position = seen(here);
     }`, FRAMED + `
@@ -370,7 +371,7 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
       gl_Position = seen(here);
     }`, `
     in vec3 here, N, U, V; in vec2 st; flat in float side; out vec4 o;
-    uniform sampler2D ink, plate, fibre; uniform vec2 texels; uniform vec3 eye; uniform float relief_, fine; float threads;` + LOOKS + `
+    uniform sampler2D ink, plate, fibre; uniform vec2 texels; uniform vec3 eye; uniform float relief_; float threads;` + COARSE + `
     const float TOP = .135;                                // the highest letter, in centimetres
     float high(vec2 a) { return (textureLod(plate, a, max(log2(texels.x / 1900.) + 1.15, 0.)).g * .75 + textureLod(plate, a, max(log2(texels.x / 1900.) + 2.4, .6)).g * .25) * TOP * relief_; }
     vec3 card(vec2 st, vec3 here) {
@@ -411,10 +412,8 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
       return develop(c, here.xy, side == 1. ? evening * .86 : evening);      // a code has to be read at night, too
     }
     void main() {
-      vec2 sx = dFdx(st), sy = dFdy(st); vec3 hx = dFdx(here), hy = dFdy(here), c = vec3(0.); int n = fine > .5 ? 5 : 1;
-      threads = max(coarse(sx * vec2(2194., 1341.), sy * vec2(2194., 1341.)), 0.);
-      for (int i = 0; i < n; i++) { vec2 s = spot_(i); c += card(st + sx * s.x + sy * s.y, here + hx * s.x + hy * s.y); }
-      o = vec4(c / float(n), 1.);
+      vec2 sx = dFdx(st), sy = dFdy(st); threads = max(coarse(sx * vec2(2194., 1341.), sy * vec2(2194., 1341.)), 0.);
+      o = vec4(card(st, here), 1.);
     }`);
 
   // The board is drawn with knife edges. Worked over once, it has the soft ones of a cast thing; its height then takes two bytes.
@@ -436,6 +435,17 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
       float turn = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))) * 6.283; vec3 c = vec3(0.);
       for (float i = .5; i < 20.; i++) c += textureLod(scene, uv + wide * sqrt(i / 20.) * vec2(cos(i * 2.4 + turn), sin(i * 2.4 + turn)), 0.).rgb;
       o = vec4(c / 20., 1.);
+    }`);
+
+  /* The last lens. It lays a picture on the dots of the screen, and brings back the edge that a grid of dots takes away:
+     more where there is room for it, none where it would leave a halo (contrast adaptive sharpening). */
+  const lens = program(`out vec2 uv; void main() { uv = vec2(gl_VertexID & 1, gl_VertexID >> 1); gl_Position = vec4(uv * 2. - 1., 0., 1.); }`, `
+    in vec2 uv; out vec4 o; uniform sampler2D scene; uniform vec2 dot_; uniform float keen;
+    vec3 at(float x, float y) { return textureLod(scene, uv + vec2(x, y) * dot_, 0.).rgb; }
+    void main() {
+      vec3 e = at(0., 0.); if (keen <= 0.) { o = vec4(e, 1.); return; }
+      vec3 a = at(0., 1.), b = at(-1., 0.), d = at(1., 0.), f = at(0., -1.), lo = min(e, min(min(a, b), min(d, f))), hi = max(e, max(max(a, b), max(d, f)));
+      vec3 k = sqrt(clamp(min(lo, 1. - hi) / max(hi, 1e-3), 0., 1.)) * -keen; o = vec4(clamp((e + (a + b + d + f) * k) / (1. + 4. * k), 0., 1.), 1.);
     }`);
 
   await breathe();
@@ -479,7 +489,7 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
     for (let i = 0; i < rings; i++) for (let s = 0; s < seg; s++) { const a = i * (seg + 1) + s; index.push(a, a + 1, a + seg + 1, a + seg + 1, a + 1, a + seg + 2); }
     return mesh(data, [3, 3], index);
   })();
-  const beads = gl.createBuffer(); let strung = 0, near = [], quad = [], field = [0, 0, 1, 1];
+  const beads = gl.createBuffer(), rolled = gl.createBuffer(); let strung = 0, near = [], quad = [], field = [0, 0, 1, 1], wooden = [], roll = new Float32Array(1), tip = [0, 0, 0, 0];
   function string() {                                         // lay out the beads of this arrangement
     const {beads: list, guru, tassel} = SETS[kind], R = .36, at = Array.from({length: list.length / 3}, (_, i) => list.slice(i * 3, i * 3 + 3)), rows = [], sub = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
     const dice = i => fract(sin(i * 12.9898 + 4.1) * 43758.5453), fract = v => v - Math.floor(v);
@@ -488,10 +498,13 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
     thread(at[at.length - 1], guru); if (kind === 'wide') thread(at[0], guru);
     const d = tassel * PI / 180; rows.push([...guru, .43, guru[0] - 30 * cos(d), guru[1] - 30 * sin(d), guru[2], guru[0] + 30 * cos(d), guru[1] + 30 * sin(d), guru[2], 2, .43, .43]);
     strung = rows.length; gl.bindVertexArray(ball.vao); gl.bindBuffer(gl.ARRAY_BUFFER, beads); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(rows.flat()), gl.STATIC_DRAW);
-    [[2, 4, 0], [3, 3, 16], [4, 3, 28], [5, 3, 40]].forEach(([slot, n, from]) => { gl.enableVertexAttribArray(slot); gl.vertexAttribPointer(slot, n, gl.FLOAT, false, 52, from); gl.vertexAttribDivisor(slot, 1); }); gl.bindVertexArray(null);
+    [[2, 4, 0], [3, 3, 16], [4, 3, 28], [5, 3, 40]].forEach(([slot, n, from]) => { gl.enableVertexAttribArray(slot); gl.vertexAttribPointer(slot, n, gl.FLOAT, false, 52, from); gl.vertexAttribDivisor(slot, 1); });
+    wooden = rows.map(([x, y, , , ax, ay, , bx, by, , seed], i) => { const l = hypot(bx - ax, by - ay) || 1; return {i, x, y, px: (by - ay) / l, py: (ax - bx) / l, v: 0, wood: seed >= 0 && seed < 1.5}; }).filter(bead => bead.wood); roll = new Float32Array(rows.length);
+    gl.bindBuffer(gl.ARRAY_BUFFER, rolled); gl.bufferData(gl.ARRAY_BUFFER, roll, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(6); gl.vertexAttribPointer(6, 1, gl.FLOAT, false, 4, 0); gl.vertexAttribDivisor(6, 1); gl.bindVertexArray(null);
     near = at.map(p => [...p, R]).sort((a, b) => gap(a) - gap(b)).slice(0, 10).flat(); function gap([x, y]) { const q = inFrame(x, y); return hypot(max(abs(q[0]) - FRAME.hx, 0), max(abs(q[1]) - FRAME.hy, 0)); }
     const home = SETS.wide, a = (tassel - home.tassel) * PI / 180, [l, b, r, t] = [-5.2, -10.2, -.2, -6];
     quad = [[l, t], [r, t], [l, b], [r, b]].flatMap(([x, y]) => { x -= home.guru[0]; y -= home.guru[1]; return [guru[0] + x * cos(a) - y * sin(a), guru[1] + x * sin(a) + y * cos(a), .2, 1]; });
+    tip = [guru[0], guru[1], cos(d), sin(d)];                 // where the tassel hangs from, and which way it lies
     field = kind === 'wide' ? [-12.8, 7.2, 18.4, 17.6] : [-12.6, 7.2, 18.2, 13.8];
   }
   const inFrame = (x, y) => { x -= FRAME.x; y -= FRAME.y; return [x * cos(FRAME.turn) + y * sin(FRAME.turn), -x * sin(FRAME.turn) + y * cos(FRAME.turn)]; };
@@ -537,7 +550,7 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
   await breathe();
   let printed = 0, texels = [1, 1];
   function print(force) {
-    const size = clamp(round(W * c * full() * 1.25), 760, 2000);
+    const size = clamp(round(W * c * max(full(), 2) * 1.3), 900, 2000);
     if (!force && abs(size - printed) < printed * .12) return;
     printed = size;
     const sides = ['front', 'back'].map(side => window.cardArt({side, size, words, qr})), one = sides[0].ink, both = document.createElement('canvas');
@@ -550,9 +563,9 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
   /* The contact board: what the page says there, cut out as a height and a colour. Every thing is moved so
      that its top, seen from the usual place of the eye, lies exactly where the page has it. */
   const keys = [...reach.querySelectorAll('[data-rise]')], ROW = .115, NEAR = 4.8;
-  let board = [0, 0, 1, 1], rough = null, trying = false;
+  let board = [0, 0, 1, 1], rough = null, trying = false, grade = 0;
   function emboss() {
-    const box = desk.getBoundingClientRect(), it = reach.getBoundingClientRect(), pad = 30, k = full(), w = it.width + pad * 2, h = it.height + pad * 2, x0 = it.left - box.left - pad, y0 = it.top - box.top - pad;
+    const box = desk.getBoundingClientRect(), it = reach.getBoundingClientRect(), pad = 30, w = it.width + pad * 2, h = it.height + pad * 2, k = min(full(), sqrt(3.6e6 / (w * h))), x0 = it.left - box.left - pad, y0 = it.top - box.top - pad;
     const sheets = ['rise', 'tone'].map(() => { const s = document.createElement('canvas'); s.width = round(w * k); s.height = round(h * k); const g = s.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, s.width, s.height); g.lineJoin = g.lineCap = 'round'; return g; });
     // high: in centimetres. The colour reaches a little further than the height does, so that the sides have it too.
     const at = (high, draw, {gold = 0, light = 0, colour = '#0b3d31', side = 0}) => {
@@ -563,28 +576,17 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
       up.fillStyle = up.strokeStyle = `rgb(${round(high / .28 * 255)},${gold * 255},${light * 255})`; draw(up);
     };
     const slab = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
-    const sign = (g, name, x, y, size) => {                // an icon of the page
-      g.save(); g.translate(x - size / 2, y - size / 2); g.scale(size / 24, size / 24); const symbol = document.querySelector(name), num = (e, n) => +e.getAttribute(n) || 0; g.lineWidth = num(symbol, 'stroke-width') || 1.9;
-      for (const e of symbol.children) {
-        g.beginPath(); let path = null;
-        if (e.tagName === 'path') path = new Path2D(e.getAttribute('d'));
-        else if (e.tagName === 'rect') slab(g, num(e, 'x'), num(e, 'y'), num(e, 'width'), num(e, 'height'), num(e, 'rx'));
-        else g.arc(num(e, 'cx'), num(e, 'cy'), num(e, 'r'), 0, TAU);
-        const fill = e.getAttribute('fill') === 'currentColor'; path ? fill ? g.fill(path) : g.stroke(path) : fill ? g.fill() : g.stroke();
-      }
-      g.restore();
-    };
     const tablet = (x, y, r) => (g, around) => { const e = around ? -5 : 0; slab(g, x + e, y + e, r.width - 2 * e, r.height - 2 * e, 13 - e); g.fill(); };
     for (const key of keys) {
       const r = key.getBoundingClientRect(), x = r.left - box.left, y = r.top - box.top, kind = key.dataset.rise;
       if (kind === 'letters') {
         const node = key.firstChild, range = document.createRange(), style = getComputedStyle(key);
-        // Like a good shop sign: a brass letter with a face of green enamel.
+        // Like a good shop sign: a brass letter with a face of green enamel. The face is the page's own type, which nothing can draw more sharply.
         const text = edge => (g, around) => {
           g.font = `700 ${style.fontSize} ${style.fontFamily}`; const m = g.measureText('H'), up = m.fontBoundingBoxAscent, all = up + m.fontBoundingBoxDescent; if (!around) g.lineWidth = edge || 1;
           for (let i = 0; i < node.length; i++) { range.setStart(node, i); range.setEnd(node, i + 1); const l = range.getBoundingClientRect(); if (l.width && node.data[i].trim()) { const spot = [node.data[i], l.left - box.left, l.top - box.top + up * l.height / all]; if (around || edge) g.strokeText(...spot); if (!around) g.fillText(...spot); } }
         };
-        at(.09, text(1.3), {gold: 1, light: 1, side: 1}); at(.078, text(0), {light: 1});
+        at(.068, text(1), {gold: 1, light: 1, side: 1}); at(.06, text(0), {light: 1});
       } else if (kind === 'row') {
         // A lacquered plate, with a hollow for the thumb where the number can be copied.
         const dish = key.querySelector('.copy').getBoundingClientRect();
@@ -596,23 +598,22 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
       } else if (kind === 'coin') {
         const X = x + r.width / 2, Y = y + r.height / 2, R = r.width / 2, rim = key.closest('[data-rise=row], [data-rise=tray]') ? 2.4 : 5, disc = R => (g, around) => { g.beginPath(); g.arc(X, Y, R + (around ? rim : 0), 0, TAU); g.fill(); };
         at(.165, disc(R), {gold: 1, light: .5, side: 1}); at(.140, disc(R - 2.1), {});
-        at(.172, g => sign(g, key.querySelector('use').getAttribute('href'), X, Y, R * 1.06), {colour: '#fff3d9', light: 1});
       } else if (kind !== 'slot') {
         const main = kind === 'main', high = main ? .245 : .19, plate = d => (g, around) => { const e = around ? -5 : d; slab(g, x + e, y + e, r.width - 2 * e, r.height - 2 * e, 13 - e); g.fill(); };
         at(high, plate(0), {gold: 1, light: .9, side: 1}); at(high - .022, plate(main ? 2.4 : 2), {colour: main ? '#0b3d31' : '#fbf4e4'});
       }
     }
-    riseBoard(sheets[0].canvas); toneBoard(sheets[1].canvas); board = [(x0 - ox) / c, (oy - y0) / c, w / c, h / c]; rough = [round(w * k), round(h * k), k * c / 122];
+    riseBoard(sheets[0].canvas); toneBoard(sheets[1].canvas); board = [(x0 - ox) / c, (oy - y0) / c, w / c, h / c]; rough = [round(w * k), round(h * k), k * c / 122]; grade = Math.log2(k / 2);
   }
 
   /* Where things are on the page: the picture of the portrait gives the scale, the button gives the card its place */
-  let c = 50, dpr = 1, share = 1, able = 1, wide = 1, high = 1, ox = 0, oy = 0, turn = 0, low = 2.4, lean = .2, from = [2, -16], rest = [0, 0], home = [0, -9, 30], fit = 1, lamp = [0, 0, 7], room_ = [9, 9], bough = [0, 9, .3, 0];
-  const full = () => clamp(devicePixelRatio || 1, 1.5, 2);
+  let c = 50, dpr = 1, dense = 1, able = 1, swift = false, looks = 0, exact = [0, 0], wide = 1, high = 1, ox = 0, oy = 0, turn = 0, low = 2.4, lean = .2, from = [2, -16], rest = [0, 0], home = [0, -9, 30], fit = 1, lamp = [0, 0, 7], room_ = [9, 9], bough = [0, 9, .3, 0];
+  const full = () => clamp(devicePixelRatio || 1, 1.5, 3);       // for what is printed and cast
+  // The canvas has exactly the dots of the screen. What moves is drawn as finely as this device can (flow); what rests always has every dot.
   function size() {
-    dpr = full() * share;
-    if (wide * high * dpr * dpr > 6.5e6) dpr = sqrt(6.5e6 / (wide * high));
-    const w = round(wide * dpr), h = round(high * dpr);
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const most = sqrt(8.4e6 / (wide * high)), own = devicePixelRatio || 1; dense = min(clamp(own, 1, 3), most) * (forced || 1); dpr = min(clamp(own, 1.5, swift ? 2.5 : 2), most) * able;
+    const [w, h] = [wide, high].map((v, i) => { const own = round(v * dense), told = exact[i]; return abs(told - own) < 2 && !forced ? told : own; });
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; looks = 0; }
   }
   function measure() {
     const box = desk.getBoundingClientRect(), it = things.getBoundingClientRect(); card.style.translate = ''; const own = card.getBoundingClientRect();
@@ -630,39 +631,43 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
   }
 
   let forced = 0; try { forced = +localStorage.getItem('gk-bio-3d') || 0; } catch {}      // how sharp, whatever the device can do (for testing)
-  if (forced) share = able = forced;
+  if (forced) able = forced;
 
   /* How it moves: every number is pulled towards its goal by a spring */
   const spring = (value, stiff, damp) => ({x: value, v: 0, to: value, stiff, damp, step(dt) { this.v += ((this.to - this.x) * this.stiff - this.v * this.damp) * dt; this.x += this.v * dt; return abs(this.v) + abs(this.to - this.x); }});
-  const lift = spring(low, 70, 13), pitch = spring(0, 90, 13), yaw = spring(0, 90, 13), spin = spring(0, 62, 11.5), eyeX = spring(0, 26, 9), eyeY = spring(0, 26, 9), sink = spring(0, 420, 30), forth = spring(0, 60, 8.5);      // the eye: how far from its usual place
-  let under = [0, 0, 0, 0], deep = .2, tap = .5, time = 0, last = 0, frame = 0, over = false, held = null, breeze = still ? 0 : 1, entrance = 1, night = 0, nightGoal = 0, visible = true, slow = 0, pace = 26, told = true, M = [], P = [], eye = [0, 0, 30];
+  const lift = spring(low, 70, 13), pitch = spring(0, 90, 13), yaw = spring(0, 90, 13), spin = spring(0, 62, 11.5), eyeX = spring(0, 26, 9), eyeY = spring(0, 26, 9), sink = spring(0, 420, 30), forth = spring(0, 60, 8.5), sway = spring(0, 34, 2.6);      // the eye: how far from its usual place
+  let under = [0, 0, 0, 0], flash = [0, 0, 0, 0], run = 0, rolling = false, turning = null, nod = 0, drift = still ? 0 : 1, flicker = 9, known = false, deep_ = .2, tap = .5, time = 0, last = 0, frame = 0, over = false, held = null, breeze = still ? 0 : 1, entrance = 1, night = 0, nightGoal = 0, visible = true, slow = 0, pace = 26, told = true, M = [], P = [], eye = [0, 0, 30];
   function pose() {
     // The card comes in from beside the visitor, turning over once and a half, and stops above the desk.
     const land = 1 - (1 - entrance) ** 3, far = 1 - land;
-    const drift = breeze * (over || held ? .35 : 1);
-    const a = lean + pitch.x + drift * .04 * sin(time * 1.1) + far * 1.1, b = yaw.x + drift * .06 * sin(time * .83 + .6) + spin.x - far * PI * 3, r = turn + far * 1.2;
+    const adrift = ease(drift);
+    const a = lean + pitch.x + nod + adrift * .04 * sin(time * 1.1) + far * 1.1, b = yaw.x + adrift * .06 * sin(time * .83 + .6) + spin.x - far * PI * 3, r = turn + far * 1.2;
     const [sa, ca, sb, cb, sr, cr] = [sin(a), cos(a), sin(b), cos(b), sin(r), cos(r)];
     // columns of Rz(r) Rx(a) Ry(b)
     const about = ([x, y, w]) => [cr * x - sr * y, sr * x + cr * y, w];
     M = [...about([cb, sa * sb, -ca * sb]), ...about([0, ca, sa]), ...about([sb, -sa * cb, ca * cb])];
     const reach = (abs(M[2]) * W + abs(M[5]) * H) / 2 * fit;            // never through what lies beneath
-    P = [rest[0] + far * from[0], rest[1] + far * from[1], max(lift.x + drift * .09 * sin(time * 1.3) + far * 13 + 6 * far * land, reach + .9 * min(1, reach / 2))];
+    P = [rest[0] + far * from[0], rest[1] + far * from[1], max(lift.x + adrift * .09 * sin(time * 1.3) + far * 13 + 6 * far * land, reach + .9 * min(1, reach / 2))];
     const walk = (1 - ease(entrance * 1.05)) ** 1.5;
-    eye = [home[0] + eyeX.x - walk * 13 + drift * 1.5 * sin(time * .55), home[1] + eyeY.x - walk * 5 + drift * 1 * sin(time * .41 + 1), home[2]];
+    eye = [home[0] + eyeX.x - walk * 13 + adrift * 1.5 * sin(time * .55), home[1] + eyeY.x - walk * 5 + adrift * sin(time * .41 + 1), home[2]];
   }
   const give = (at, values) => { for (const name in values) if (at[name]) { const v = values[name], l = at[name]; if (name === 'M') gl.uniformMatrix3fv(l, false, v); else if (typeof v === 'number') gl.uniform1f(l, v); else gl[`uniform${name === 'SH' ? 3 : v.length > 4 ? 4 : v.length}fv`](l, v); } };
   const use = ({p, at}, values) => { gl.useProgram(p); units.forEach((name, unit) => at[name] && gl.uniform1i(at[name], unit)); give(at, values); };
   const shape = ({vao, count}, many) => { gl.bindVertexArray(vao); many ? gl.drawElementsInstanced(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0, many) : gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0); };
   const square = () => { gl.bindVertexArray(nothing); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
-  let veil = null;                                             // a smaller canvas for everything that is out of focus
-  function veiled(w, h) {
-    if (veil && veil.w === w && veil.h === h) return veil;
-    if (veil) { gl.deleteFramebuffer(veil.f); gl.deleteRenderbuffer(veil.d); gl.deleteTexture(veil.t); }
-    const f = gl.createFramebuffer(), t = gl.createTexture(), d = gl.createRenderbuffer(); gl.activeTexture(gl.TEXTURE0 + units.indexOf('scene')); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  /* Canvases behind the canvas: what is drawn there is a picture that can be used again */
+  const behind = {}, samples = min(4, gl.getParameter(gl.MAX_SAMPLES)), fine = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float') ? gl.RGBA16F : gl.RGB10_A2, SCENE = gl.TEXTURE0 + units.indexOf('scene');
+  function hidden(name, w, h, form, depth, many) {
+    const old = behind[name], s = {w, h, frames: [], stores: [], t: null}; if (old && old.w === w && old.h === h) return old;
+    if (old) { old.frames.forEach(f => gl.deleteFramebuffer(f)); old.stores.forEach(r => gl.deleteRenderbuffer(r)); gl.deleteTexture(old.t); }
+    gl.activeTexture(SCENE); gl.bindTexture(gl.TEXTURE_2D, s.t = gl.createTexture()); gl.texStorage2D(gl.TEXTURE_2D, 1, form, w, h);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-    gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d);
-    return veil = {f, t, d, w, h};
+    const frame = () => { const f = gl.createFramebuffer(); s.frames.push(f); gl.bindFramebuffer(gl.FRAMEBUFFER, f); return f; }, store = (kind, at) => { const r = gl.createRenderbuffer(); s.stores.push(r); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, many || 0, kind, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r); };
+    const painted = () => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, s.t, 0);
+    s.f = frame(); if (many) store(form, gl.COLOR_ATTACHMENT0); else painted(); if (depth) store(gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('no canvas behind the canvas');
+    if (many) { s.r = frame(); painted(); }
+    return behind[name] = s;
   }
   const cast = gl.createTexture(), mould = gl.createFramebuffer();
   function polish() {
@@ -674,12 +679,14 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
     use(press, {grain}); square(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.generateMipmap(t);
     gl.activeTexture(gl.TEXTURE0 + units.indexOf('rise')); gl.bindTexture(t, cast);
   }
-  function draw(resting = true) {                              // a picture that stays may take its time
+  function paint(to, w, h, aside = [0, 0]) {                   // the whole place, drawn into one of those canvases; aside: by how much of a dot it is shifted
     pose(); if (rough && !trying) polish();
-    const w = canvas.width, h = canvas.height, {turn: a, hx, wx, wy0, wy1} = FRAME;
-    const values = {view: [wide, high, ox, oy], c, eye, lamp, sun: SUN, SH: SKY.flat(), evening: night, open: posed && posed.bare ? 0 : ease(entrance * 1.6), M, P, span: [W / 2 * fit, H / 2 * fit], fit,
+    if (rolling) { gl.bindBuffer(gl.ARRAY_BUFFER, rolled); gl.bufferSubData(gl.ARRAY_BUFFER, 0, roll); }
+    const {turn: a, wx, wy0, wy1} = FRAME, swing = sway.x + .012 * breeze * sin(time * 1.3), hang = [...quad];
+    for (let i = 0; i < 16; i += 4) { const x = quad[i] - tip[0], y = quad[i + 1] - tip[1]; hang[i] = tip[0] + x * cos(swing) - y * sin(swing); hang[i + 1] = tip[1] + x * sin(swing) + y * cos(swing); }
+    const values = {view: [wide, high, ox + aside[0], oy + aside[1]], c, eye, lamp, sun: SUN, SH: SKY.flat(), evening: night * (1 - .6 * Math.exp(-flicker * 5) * (.5 + .5 * sin(flicker * 47)) * (flicker < 1.2)), open: posed && posed.bare ? 0 : ease(entrance * 1.6), M, P, span: [W / 2 * fit, H / 2 * fit], fit,
       wind: [breeze * (.011 * sin(time * .9) + .006 * sin(time * 2.3 + 1)), breeze * .16 * sin(time * .7 + 2), breeze * (.014 * sin(time * .62 + 1.4) + .005 * sin(time * 1.7)), breeze * .3 * sin(time * .5)],
-      frame: [FRAME.x, FRAME.y, cos(a), sin(a)], opening: [-wx + bevel, wy0 + bevel, wx - bevel, wy1 - bevel], high: FRAME.high, near, field, quad, board, under, plain: posed && posed.plain || [0, 0, 0, 0], fine: resting ? 1 : 0, down: sink.x * deep, tap, up: posed && (posed.bare || posed.alone) ? 0 : ease((entrance - .25) * 1.5), swell: (.15 + .85 * ease((entrance - .1) * 1.5)) * (1 + .6 * forth.x), texels, age: time, dots: w / wide, air: ease(breeze * 1.4) * ease(entrance * 3 - .6),
+      frame: [FRAME.x, FRAME.y, cos(a), sin(a)], opening: [-wx + bevel, wy0 + bevel, wx - bevel, wy1 - bevel], high: FRAME.high, near, field, quad: hang, board, under, flash, run, level: grade, plain: posed && posed.plain || [0, 0, 0, 0], down: sink.x * deep_, tap, up: posed && (posed.bare || posed.alone) ? 0 : ease((entrance - .25) * 1.5), swell: (.15 + .85 * ease((entrance - .1) * 1.5)) * (1 + .6 * forth.x), texels, age: time, dots: w / wide, air: ease(breeze * 1.4) * ease(entrance * 3 - .6),
       bend: clamp(-spin.v * .035 + (1 - entrance) * .5, -.5, .5), relief_: ease((entrance - .55) * 2.4)};
     const scene = () => {
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
@@ -689,12 +696,12 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
       use(bead, values); shape(ball, strung);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); use(tuft, values); square(); use(man, values); shape(skin); gl.disable(gl.BLEND);
     };
-    const blur = clamp((P[2] - low - 2) * .03, 0, .32) * ease(entrance * 4);
+    const blur = clamp((P[2] - low - 2) * .03, 0, .32) * ease(entrance * 4), frame = () => { gl.bindFramebuffer(gl.FRAMEBUFFER, to); gl.viewport(0, 0, w, h); };
     if (blur > .012) {
-      const s = blur > .1 ? .4 : .62, v = veiled(max(1, round(w * s)), max(1, round(h * s)));
-      gl.bindFramebuffer(gl.FRAMEBUFFER, v.f); gl.viewport(0, 0, v.w, v.h); scene();
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); use(haze, {...values, wide: [blur * c / wide, blur * c / high]}); square();
-    } else { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); scene(); }
+      const s = blur > .1 ? .4 : .62, v = hidden('veil', max(1, round(w * s)), max(1, round(h * s)), gl.RGBA8, true, samples);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, v.f); gl.viewport(0, 0, v.w, v.h); scene(); settle(v);
+      frame(); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.activeTexture(SCENE); gl.bindTexture(gl.TEXTURE_2D, v.t); use(haze, {...values, wide: [blur * c / wide, blur * c / high]}); square();
+    } else { frame(); scene(); }
     // A twig of the tree reaches in at the window, so close to the eye that it is out of focus.
     const twigs = () => {
       if (posed && (posed.bare || posed.plain || posed.alone)) return;
@@ -708,36 +715,77 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
     if (entrance > 0 && !(posed && posed.bare)) { gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.CULL_FACE); use(paper, values); shape(sheet); }
     if (P[2] <= NEAR) twigs();
     if (values.air > .01) { gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); use(mote, values); gl.bindVertexArray(nothing); gl.drawArrays(gl.POINTS, 0, 54); gl.disable(gl.BLEND); gl.depthMask(true); }
-    { const k = low / (home[2] - low) * c; card.style.translate = `${(home[0] - eye[0]) * k}px ${(eye[1] - home[1]) * k}px`; const d = c / home[2] * min(1, values.up); reach.style.setProperty('--px', `${((home[0] - eye[0]) * d).toFixed(2)}px`); reach.style.setProperty('--py', `${((eye[1] - home[1]) * d).toFixed(2)}px`); }
+    // The words of the page lie on top of the things, and go with them.
+    { const k = low / (home[2] - low) * c, d = c / home[2] * min(1, values.up); card.style.translate = `${(home[0] - eye[0]) * k}px ${(eye[1] - home[1]) * k}px`; reach.style.setProperty('--px', `${((home[0] - eye[0]) * d).toFixed(2)}px`); reach.style.setProperty('--py', `${((eye[1] - home[1]) * d).toFixed(2)}px`); }
+  }
+  const flat = () => { for (const what of [gl.BLEND, gl.DEPTH_TEST, gl.CULL_FACE]) gl.disable(what); };
+  const lay = (s, to, w, h, keen) => { gl.bindFramebuffer(gl.FRAMEBUFFER, to); gl.viewport(0, 0, w, h); gl.activeTexture(SCENE); gl.bindTexture(gl.TEXTURE_2D, s.t); use(lens, {dot_: [1 / min(s.w, w), 1 / min(s.h, h)], keen}); square(); };
+  const show = (s, keen) => { flat(); lay(s, null, canvas.width, canvas.height, keen); };
+  // Where every edge was looked at several times, the looks are laid together
+  const settle = s => { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, s.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, s.r); gl.blitFramebuffer(0, 0, s.w, s.h, 0, 0, s.w, s.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]); };
+  // One frame of a movement
+  let drawn = false;
+  function sketch() {
+    if (gl.isContextLost()) return;
+    const w = round(wide * dpr), h = round(high * dpr), s = hidden('flow', w, h, gl.RGBA8, true, dpr > 2.1 ? min(2, samples) : samples);
+    paint(s.f, w, h); settle(s); show(s, .15); looks = 0; drawn = true;
+  }
+  /* What rests is looked at again and again, each time from a fraction of a dot aside, and all the looks are laid over one another.
+     So the picture comes into focus within a few frames, and ends finer than any single one could be. */
+  const spread = (i, b) => { let f = 1, r = 0; for (; i; i = i / b | 0) { f /= b; r += f * (i % b); } return r - .5; };
+  function look(most = 99) {
+    if (gl.isContextLost()) return;
+    const w = canvas.width, h = canvas.height, s = hidden('look', w, h, gl.RGBA8, true), m = hidden('memory', w, h, fine);
+    if (!looks && drawn) { flat(); lay(behind.flow, m.f, w, h, .1); looks = 2; }
+    const n = min(looks++, most); paint(s.f, w, h, [spread(looks, 2) / dense, spread(looks, 3) / dense]);
+    flat(); gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, 1 / (n + 1)); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); lay(s, m.f, w, h, 0);
+    show(m, .185);
   }
   // How long one picture takes, from the first line to the last
-  const pixel = new Uint8Array(4), once = () => { const t = performance.now(); draw(false); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel); return performance.now() - t; };
+  const pixel = new Uint8Array(4), once = (act = sketch) => { const t = performance.now(); act(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel); return performance.now() - t; };
+  const again = () => { frame = requestAnimationFrame(loop); };
   function loop(now) {
-    frame = 0;
-    const gap = now - last, dt = clamp(gap / 1000, 0, .05); last = now; time += dt;
+    const gap = now - last, dt = clamp(gap / 1000, 0, .05); last = now; time += dt; flicker += dt;
     // A device that cannot keep up gets a softer picture while things move, or goes back to the still one.
     // Frames also come late when the browser holds them back (battery saver, a window out of sight): then nothing is wrong with the picture.
-    slow = gap > pace ? slow + min(gap, 400) / 26 : max(0, slow - 1);
+    slow = gap > pace && !looks ? slow + min(gap, 400) / 26 : max(0, slow - 1);
     if (slow > 40) {
       slow = 0;
-      if (!forced) { const cost = min(once(), once()); if (cost > 170) return lose(); if (cost > 14 && able > .5) { share = able *= .72; size(); } else if (cost > 33) return lose(); else pace = clamp(gap * 1.3, 26, 60); }
+      if (!forced) { const cost = min(once(), once()); if (cost > 170) return lose(); if (cost > 14 && able > .5) { able *= .72; size(); } else if (cost > 33) return lose(); else pace = clamp(gap * 1.3, 26, 60); }
     }
-    if (entrance < 1) { const was = entrance; entrance = min(1, entrance + dt / 2.1); if (was < .5 && entrance >= .5) forth.v = 6.5; }      // he steps out of the picture, a little too far at first
+    if (entrance < 1) { const was = entrance; entrance = min(1, entrance + dt / 2.1); if (was < .5 && entrance >= .5) forth.v = 6.5; if (entrance === 1) landed(); }      // he steps out of the picture, a little too far at first
+    else drift = max(0, drift - dt / 1.5);
     if (abs(nightGoal - night) > .002) night += (nightGoal - night) * (1 - Math.exp(-dt * 6)); else night = nightGoal;
-    lift.to = low + (held ? 2.4 : over ? .7 : breeze * .25);
-    if (over || held) breeze = min(1, breeze + dt * .8); else { pitch.to = yaw.to = 0; if (entrance === 1) breeze = max(0, breeze - dt / 5); }
-    if (abs(spin.to - spin.x) > .05) lift.to = max(lift.to, low + 2.6 * abs(sin(spin.x)));
+    lift.to = low + (held ? 2.4 : over ? .7 : ease(drift) * .25);
+    if (!over && !held) pitch.to = yaw.to = 0;
+    if (entrance === 1) breeze = max(0, breeze - dt / (swift ? 5 : 2.2));
+    if (turning) {                                             // it draws back a little, is lifted, turns over with the far edge first, goes a little too far, and settles
+      const x = turning.t = min(1, turning.t + dt / .88), was = spin.x, u = 2 * x ** .86, w = u - 2, over_ = .6;
+      spin.x = mix(turning.from, spin.to, u < 1 ? u * u * ((over_ + 1) * u - over_) / 2 : (w * w * ((over_ + 1) * w + over_) + 2) / 2); spin.v = dt ? (spin.x - was) / dt : 0;
+      lift.to = low + 3.5 * sin(PI * ease(x * 1.08)); nod = -.17 * sin(PI * x);
+      if (x === 1) { turning = null; nod = spin.v = 0; sway.v += .24; card.dispatchEvent(new Event('rested')); }
+    } else if (abs(spin.to - spin.x) > .05) lift.to = max(lift.to, low + 2.6 * abs(sin(spin.x)));
+    if (run > 0 && (run += dt / .85) > 1) run = 0;
+    if (rolling) { rolling = false; const rub = Math.exp(-dt * 3.4); for (const one of wooden) if (one.v) { roll[one.i] += one.v * dt; one.v *= rub; if (abs(one.v) < .04) one.v = 0; else rolling = true; } }
     let busy = 0;
-    for (let n = 4; n--;) for (const s of [lift, pitch, yaw, spin, eyeX, eyeY, sink, forth]) busy = max(busy, s.step(dt / 4));
-    if (visible && !document.hidden && (busy > .003 || entrance < 1 || breeze > 0 || over || held || night !== nightGoal)) { draw(false); frame = requestAnimationFrame(loop); }
-    else { if (share < 1 && !forced) { share = 1; size(); } draw(); }
+    for (let n = 4; n--;) for (const s of [lift, pitch, yaw, spin, eyeX, eyeY, sink, forth, sway]) if (s !== spin || !turning) busy = max(busy, s.step(dt / 4));
+    frame = 0;                                                 // only now may a new one be asked for
+    if (!visible || document.hidden) return;
+    const lives = breeze > 0 || night !== nightGoal;
+    // Only the light still changes: then the picture may already come into focus. Otherwise it is a movement.
+    if (busy > .003 || entrance < 1 || drift > 0 || held || turning || run > 0 || rolling || flicker < 1.2 || lives && !swift) { sketch(); again(); }
+    else if (lives || looks < (swift ? 26 : 12)) { look(lives ? 9 : 99); again(); }
+    else if (!known && !forced) {                              // at rest there is time to find out how fast this device really is
+      known = true; const cost = min(once(look), once(look)), move = min(once(), once()); swift = cost < 11.5; if (move > 10.5) able *= max(.6, sqrt(10 / move));
+      size(); looks = 99; show(behind.memory, .185);
+    }
   }
   let posed = null;                                           // set while a picture of the page is being made
   const wake = air => {
     if (posed) return;
-    if (still) { for (const s of [lift, pitch, yaw, spin, eyeX, eyeY, sink, forth]) { s.to = s === spin ? s.to : s === lift ? low : 0; s.x = s.to; s.v = 0; } night = nightGoal; entrance = 1; breeze = 0; return draw(); }
-    if (share !== able) { share = able; size(); }
-    breeze = max(breeze, air || 0); if (!frame && visible && !document.hidden) { last = performance.now(); frame = requestAnimationFrame(loop); }
+    if (still) { for (const s of [lift, pitch, yaw, spin, eyeX, eyeY, sink, forth, sway]) { s.to = s === spin ? s.to : s === lift ? low : 0; s.x = s.to; s.v = 0; } night = nightGoal; entrance = 1; breeze = drift = looks = 0; flicker = 9; drawn = false; }
+    else breeze = max(breeze, air || 0);
+    if (!frame && visible && !document.hidden) { last = performance.now(); again(); }
   };
 
   // Going back to the still picture: nothing here may listen or draw any more.
@@ -752,22 +800,42 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
   // Two small trials tell how long a whole picture would take. Without a graphics chip it would crawl, and the still picture serves better.
   if (!forced) {
     trying = true;
-    const at = s => { share = s; size(); return min(once(), once()); };
-    share = .25; size(); once(); await breathe(); const a = at(.25), b = at(.5); share = 1; size(); trying = false;
+    const at = s => { able = s; size(); return min(once(), once()); }, area = () => wide * high * dpr * dpr;
+    able = .25; size(); once(); await breathe(); const a = at(.25), few = area(), b = at(.5), many = area(), each = max(0, b - a) / (many - few); able = 1; size(); trying = false;
     if (a + 5 * max(0, b - a) > 95) { lose(); throw new Error('no graphics chip'); }
+    swift = a + each * (canvas.width * canvas.height - few) < 11.5; size();
   }
-  draw();
+  sketch();
 
   /* The hand */
+  const tallness = key => ({main: .245, side: .19}[key.dataset.rise] || ROW);
+  const place = key => {                                       // where on the desk a thing of the board lies: left, bottom, right, top
+    const b = desk.getBoundingClientRect(), r = key.getBoundingClientRect(), h = tallness(key) / home[2], m = 3, q = 1 - h, sx = c * home[0] * h, sy = -c * home[1] * h, [l, t, R, B] = [r.left - b.left - m, r.top - b.top - m, r.right - b.left + m, r.bottom - b.top + m];
+    return [((l - ox) * q + sx) / c, -((B - oy) * q + sy) / c, ((R - ox) * q + sx) / c, -((t - oy) * q + sy) / c];
+  };
+  const sweep = key => { if (still) return; flash = place(key); run = .001; wake(); };
+  // The card has come to rest: once, a light runs over the button with the number.
+  const landed = () => { const main = keys.find(key => key.dataset.rise === 'main'); if (main) sweep(main); card.dispatchEvent(new Event('landed')); };
+  // Wooden beads roll under the hand, each about the thread; the tassel gives way and swings back.
+  let hand = null;
+  const stroke = event => {
+    const b = desk.getBoundingClientRect(), x = (event.clientX - b.left - ox) / c, y = (oy - event.clientY + b.top) / c, t = event.timeStamp, gone = hand ? (t - hand.t) / 1000 : 0;
+    if (gone > .002 && gone < .12) {
+      const vx = (x - hand.x) / gone, vy = (y - hand.y) / gone, dx = x - tip[0], dy = y - tip[1], along = dx * tip[2] + dy * tip[3];
+      for (const one of wooden) { const near = 1 - hypot(one.x - x, one.y - y) / .8; if (near > 0) { one.v = clamp(mix(one.v, (vx * one.px + vy * one.py) / .36, min(.7, near * 1.4)), -26, 26); rolling = true; } }
+      if (along > .3 && along < 5 && abs(dy * tip[2] - dx * tip[3]) < .8) sway.v = clamp(sway.v + (vy * tip[2] - vx * tip[3]) * along * .003, -1.1, 1.1);
+    }
+    hand = {x, y, t};
+  };
   const faceUp = () => cos(spin.to) > 0;
   let dragged = false;
   const tell = () => { if (told !== faceUp()) { told = faceUp(); card.dispatchEvent(new CustomEvent('turned', {detail: {front: told}})); } };
-  const flip = (way = 1) => { spin.to = (round(spin.to / PI) + way) * PI; wake(.6); tell(); };
+  const flip = (way = 1) => { spin.to = (round(spin.to / PI) + way) * PI; if (!still) turning = {from: spin.x, t: 0}; wake(.6); tell(); };
   const aim = (x, y) => {
     const box = card.getBoundingClientRect(), u = clamp((x - box.left) / box.width * 2 - 1, -1.6, 1.6), v = clamp((y - box.top) / box.height * 2 - 1, -1.6, 1.6);
     yaw.to = u * .22; pitch.to = v * .18;
   };
-  const look = (x, y) => { eyeX.to = clamp(x, -1, 1) * room_[+(x > 0)]; eyeY.to = clamp(y, -1, 1) * 7; };        // where the visitor's eye goes
+  const gaze = (x, y) => { eyeX.to = clamp(x, -1, 1) * room_[+(x > 0)]; eyeY.to = clamp(y, -1, 1) * 7; };        // where the visitor's eye goes
   hear(card, 'pointerdown', event => {
     if (event.button) return;
     held = {id: event.pointerId, x: event.clientX, y: event.clientY, from: spin.x, moved: 0, px: event.clientX, v: 0};
@@ -778,7 +846,7 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
     if (!held || held.id !== event.pointerId) return;
     const dx = event.clientX - held.x, dy = event.clientY - held.y;
     held.moved = max(held.moved, hypot(dx, dy)); held.v = mix(held.v, event.clientX - held.px, .5); held.px = event.clientX;
-    if (held.moved > 7) { spin.to = held.from + dx / (W * c) * PI * 1.15; pitch.to = clamp(dy / (H * c), -1, 1) * .5; yaw.to = 0; }
+    if (held.moved > 7) { turning = null; nod = 0; spin.to = held.from + dx / (W * c) * PI * 1.15; pitch.to = clamp(dy / (H * c), -1, 1) * .5; yaw.to = 0; }
   });
   const release = event => {
     if (!held || held.id !== event.pointerId) return;
@@ -796,19 +864,20 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
   if (!still) {
     hear(window, 'pointermove', event => {
       if (event.pointerType === 'touch' || held) return;
-      look(event.clientX / innerWidth * 2 - 1, 1 - event.clientY / innerHeight * 2);
+      gaze(event.clientX / innerWidth * 2 - 1, 1 - event.clientY / innerHeight * 2);
       const box = card.getBoundingClientRect(), gap = hypot(max(box.left - event.clientX, 0, event.clientX - box.right), max(box.top - event.clientY, 0, event.clientY - box.bottom));
       over = gap < box.width * .12;
       if (over) aim(event.clientX, event.clientY);
+      if (gap > 0) stroke(event); else hand = null;
       forth.to = !over && atHim(event) ? 1 : 0;
       wake(.4);
     }, {passive: true});
-    hear(document.documentElement, 'pointerleave', () => { over = false; forth.to = 0; look(0, 0); wake(); });
+    hear(document.documentElement, 'pointerleave', () => { over = false; hand = null; forth.to = 0; gaze(0, 0); wake(); });
     // On a phone a finger drawn across the desk walks the eye around it; the page still scrolls up and down.
     let finger = null;
     hear(desk, 'pointerdown', event => { if (event.pointerType === 'touch' && !held) { finger = {id: event.pointerId, x: event.clientX, y: event.clientY}; if (atHim(event)) forth.v = 9; } wake(.6); }, {passive: true});
-    hear(desk, 'pointermove', event => { if (finger && finger.id === event.pointerId && !held) { look((event.clientX - finger.x) / 130, (finger.y - event.clientY) / 160); wake(.4); } }, {passive: true});
-    for (const end of ['pointerup', 'pointercancel']) hear(window, end, event => { if (finger && finger.id === event.pointerId) { finger = null; if (!level) look(0, 0); wake(.4); } });
+    hear(desk, 'pointermove', event => { if (finger && finger.id === event.pointerId && !held) { stroke(event); gaze((event.clientX - finger.x) / 130, (finger.y - event.clientY) / 160); wake(.4); } }, {passive: true});
+    for (const end of ['pointerup', 'pointercancel']) hear(window, end, event => { if (finger && finger.id === event.pointerId) { finger = hand = null; if (!level) gaze(0, 0); wake(.4); } });
     hear(window, 'scroll', () => { if (!level) eyeY.to = -clamp(scrollY / 260, 0, 1) * 6; wake(.4); }, {passive: true});
   }
   hear(card, 'focus', () => { if (card.matches(':focus-visible')) { over = true; pitch.to = -.06; yaw.to = .1; wake(); } });
@@ -816,21 +885,19 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
   // Things come up to meet the pointer and go down under the finger, most on the side where it presses.
   if (!still) for (const key of keys) {
     const kind = key.dataset.rise, row = key.closest('[data-rise=row], [data-rise=slot]'); if (kind === 'letters' || kind === 'tray' || row && row !== key) continue;
-    const place = row || key.closest('a, button'), tall = {main: .245, side: .19}[kind] || ROW;
-    const set = (to, event) => {
-      const b = desk.getBoundingClientRect(), r = key.getBoundingClientRect(), h = tall / home[2], m = 3, q = 1 - h, sx = c * home[0] * h, sy = -c * home[1] * h, [l, t, R, B] = [r.left - b.left - m, r.top - b.top - m, r.right - b.left + m, r.bottom - b.top + m];
-      under = [((l - ox) * q + sx) / c, -((B - oy) * q + sy) / c, ((R - ox) * q + sx) / c, -((t - oy) * q + sy) / c]; deep = tall; tap = clamp((event.clientX - r.left) / r.width); sink.to = to; wake();
-    };
-    hear(place, 'pointerenter', event => { if (event.pointerType !== 'touch') { sink.x = 0; set(-.032 / tall, event); } }); hear(place, 'pointerdown', event => set(.62, event));
-    for (const end of ['pointerup', 'pointercancel']) hear(place, end, event => { sink.to = event.pointerType === 'touch' ? 0 : -.032 / tall; wake(); }); hear(place, 'pointerleave', () => { sink.to = 0; wake(); });
+    const own = row || key.closest('a, button'), tall = tallness(key);
+    const set = (to, event) => { const r = key.getBoundingClientRect(); under = place(key); deep_ = tall; tap = clamp((event.clientX - r.left) / r.width); sink.to = to; wake(); };
+    hear(own, 'pointerenter', event => { if (event.pointerType !== 'touch') { sink.x = 0; sweep(key); set(-.032 / tall, event); } }); let since = 0, up = 0; hear(own, 'pointerdown', event => { clearTimeout(up); since = performance.now(); if (event.pointerType === 'touch') sweep(key); set(.66, event); });
+    const release = to => { clearTimeout(up); up = setTimeout(() => { sink.to = to; wake(); }, max(0, 130 - performance.now() + since)); };      // even the shortest tap is seen to press
+    for (const end of ['pointerup', 'pointercancel']) hear(own, end, event => release(event.pointerType === 'touch' ? 0 : -.032 / tall)); hear(own, 'pointerleave', () => release(0));
   }
   // A phone held at an angle is an eye that moves around the desk.
-  let level = null;
+  let level = null, felt_ = null;
   const tilt = ({beta, gamma}) => {
     if (beta === null || gamma === null || held) return;
-    level = level ? {beta: mix(level.beta, beta, .012), gamma: mix(level.gamma, gamma, .012)} : {beta, gamma};
-    const x = clamp((gamma - level.gamma) / 22, -1, 1), y = clamp((beta - level.beta) / 22, -1, 1);
-    if (hypot(x - eyeX.to / room_[+(x > 0)], y + eyeY.to / 7) > .025) { look(x, -y); yaw.to = -x * .12; wake(.3); }
+    level = level ? {beta: mix(level.beta, beta, .012), gamma: mix(level.gamma, gamma, .012)} : {beta, gamma}; felt_ = felt_ ? {beta: mix(felt_.beta, beta, .16), gamma: mix(felt_.gamma, gamma, .16)} : {beta, gamma};      // (a hand trembles)
+    const x = clamp((felt_.gamma - level.gamma) / 22, -1, 1), y = clamp((felt_.beta - level.beta) / 22, -1, 1);
+    if (hypot(x - eyeX.to / room_[+(x > 0)], y + eyeY.to / 7) > .035) { gaze(x, -y); yaw.to = -x * .12; wake(.3); }
   };
   const asks = !still && window.DeviceOrientationEvent && matchMedia('(hover: none)').matches && DeviceOrientationEvent.requestPermission && CSS.supports('-webkit-touch-callout', 'none');      // only iPhones and iPads do
   if (!still && !asks && window.DeviceOrientationEvent && matchMedia('(hover: none)').matches) hear(window, 'deviceorientation', tilt);
@@ -841,21 +908,27 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
     if (ears.signal.aborted) return;
     const next = said('--tall') ? 'tall' : 'wide';
     if (next !== kind) { const image = await light(next).catch(() => null); if (!image) return; kind = next; lit(image); string(); }
-    if (measure()) { draw(); wake(); }
+    if (measure()) { sketch(); wake(); }
   };
   let later; eyes.push(new ResizeObserver(() => { clearTimeout(later); later = setTimeout(refit, 60); }), new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); })); eyes.forEach(e => e.observe(desk));
+  // Where a dot of the page is not a whole number of dots of the screen, only the browser knows how many the canvas covers. One too few, and all of it would be blurred.
+  try {
+    const count = new ResizeObserver(([entry]) => { const its = entry.devicePixelContentBoxSize?.[0]; if (!its || ears.signal.aborted) return; exact = [its.inlineSize, its.blockSize]; const was = canvas.width + canvas.height; size(); if (canvas.width + canvas.height !== was) { sketch(); wake(); } });
+    count.observe(canvas, {box: 'device-pixel-content-box'}); eyes.push(count);
+  } catch {}
   hear(things, 'load', refit);
-  hear(document, 'visibilitychange', () => { if (!document.hidden && !still) { eyeX.v += 26; wake(.8); } });          // welcome back
+  hear(document, 'visibilitychange', () => { if (document.hidden) return; if (!still) eyeX.v += 26; wake(.8); });          // welcome back
   hear(canvas, 'webglcontextlost', lose);
   wake();
   return {
     flip,
     asks: !!asks,                                                    // whether this phone wants a yes before it tells how it is held
     follow: () => DeviceOrientationEvent.requestPermission().then(answer => { if (answer === 'granted') { hear(window, 'deviceorientation', tilt); return true; } return false; }, () => false),
-    night(state) { nightGoal = state ? 1 : 0; wake(.6); },
-    speak(text) { words = text; print(true); emboss(); draw(); wake(); },
-    emboss() { emboss(); draw(); wake(); },
+    night(state) { if (state && !nightGoal && !still) flicker = 0; nightGoal = state ? 1 : 0; wake(.6); },
+    speak(text) { words = text; print(true); emboss(); sketch(); wake(); },
+    emboss() { emboss(); sketch(); wake(); },
     glance() { yaw.v += 2.2; pitch.v -= 1; wake(.4); },                // the light runs over the gold once
-    pose(o) { posed = o; Object.assign(lift, {x: o.z ?? low, to: o.z ?? low}); pitch.x = pitch.to = o.pitch || 0; yaw.x = yaw.to = o.yaw || 0; spin.x = spin.to = o.spin || 0; eyeX.x = eyeX.to = o.ex || 0; eyeY.x = eyeY.to = o.ey || 0; entrance = o.entrance ?? 1; breeze = o.air || 0; time = o.time || time; forth.x = forth.to = o.forth || 0; night = nightGoal = o.night || 0; cancelAnimationFrame(frame); frame = 0; draw(); }      // for pictures of it
+    offer() { if (still) return; lift.v += 46; pitch.v -= 3.4; yaw.v += 1.1; sway.v += .22; wake(.6); },      // the card is held out to the visitor for a moment
+    pose(o) { posed = o; Object.assign(lift, {x: o.z ?? low, to: o.z ?? low}); pitch.x = pitch.to = o.pitch || 0; yaw.x = yaw.to = o.yaw || 0; spin.x = spin.to = o.spin || 0; eyeX.x = eyeX.to = o.ex || 0; eyeY.x = eyeY.to = o.ey || 0; entrance = o.entrance ?? 1; breeze = o.air || 0; time = o.time || time; forth.x = forth.to = o.forth || 0; sway.x = sway.to = o.sway || 0; run = o.run || 0; if (o.flash) flash = place(keys[o.flash - 1]); drift = o.drift || 0; flicker = 9; night = nightGoal = o.night || 0; cancelAnimationFrame(frame); frame = 0; looks = 0; drawn = false; if (o.moving) return sketch(); for (let n = o.looks || 6; n--;) look(); }      // for pictures of it
   };
 };

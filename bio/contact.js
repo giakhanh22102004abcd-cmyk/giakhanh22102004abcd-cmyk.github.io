@@ -65,19 +65,33 @@ addEventListener('hashchange', openQR);
 /* Save, copy, share --------------------------------------------------------- */
 const toast = get('.notice');
 let noticeTimer;
-function message(value, time = 2600) {
+function message(value, {done = false, time = 2600} = {}) {
   clearTimeout(noticeTimer);
-  toast.textContent = value;
+  toast.classList.remove('did');
+  toast.lastElementChild.textContent = value;
   toast.classList.add('show');
+  if (done) { void toast.offsetWidth; toast.classList.add('did'); }
   noticeTimer = setTimeout(() => toast.classList.remove('show'), time);
 }
+// A state that lasts for a moment, and starts anew when it is asked for again
+const states = new WeakMap();
+function briefly(el, state, time) {
+  const running = states.get(el) || {}; states.set(el, running);
+  clearTimeout(running[state]); el.classList.remove(state); void el.getBoundingClientRect(); el.classList.add(state);
+  running[state] = setTimeout(() => el.classList.remove(state), time);
+}
+for (const el of all('.reach a, .reach button, .tools button, .reachable>*')) el.addEventListener('pointerdown', event => { if (!event.button) briefly(el, 'act', 950); });
 // iPhones open the contact sheet straight away when the card is a plain link.
 // Browsers inside Facebook, Zalo and the like may hold files back, so there the way out is named as well.
 const keep = get('.save'), iPhone = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 const inApp = /FBA[NV]|FB_IAB|Instagram|Zalo|TikTok|musical_ly|BytedanceWebview|Line\//i.test(navigator.userAgent);
 if (iPhone) keep.removeAttribute('download');
-if (inApp) keep.addEventListener('click', () => message(say('Chưa lưu được? Bấm dấu ba chấm, chọn mở bằng trình duyệt', 'Not saved? Tap the three dots and open in your browser'), 7000));
-else if (!iPhone) keep.addEventListener('click', () => message(say('Mở tệp vừa tải để lưu số của Khánh', 'Open the downloaded file to save my number')));
+keep.addEventListener('click', () => {
+  briefly(keep, 'did', 2600);
+  live?.offer();                                              // the card on the desk is held out to whoever takes it
+  if (inApp) message(say('Chưa lưu được? Bấm dấu ba chấm, chọn mở bằng trình duyệt', 'Not saved? Tap the three dots and open in your browser'), {time: 7000});
+  else if (!iPhone) message(say('Mở tệp vừa tải để lưu số của Khánh', 'Open the downloaded file to save my number'), {done: true, time: 3600});
+});
 
 function legacyCopy(value) {
   const area = document.createElement('textarea'), previous = document.activeElement;
@@ -91,19 +105,17 @@ function legacyCopy(value) {
 async function copy(value, done) {
   try { await navigator.clipboard.writeText(value); }
   catch { if (!legacyCopy(value)) { window.prompt(say('Sao chép nội dung này', 'Copy this text'), value); return false; } }
-  message(done);
+  message(done, {done: true});
   live?.glance();
   return true;
 }
 for (const button of all('[data-copy]')) {
-  let reset;
   button.addEventListener('click', async () => {
     const phone = button.dataset.copy === 'phone', value = phone ? say('0941761768', '+84941761768') : button.parentElement.querySelector('a').getAttribute('href').split(/[:?]/)[1];
     if (!await copy(value, phone ? say('Đã sao chép số điện thoại', 'Phone number copied') : say('Đã sao chép email', 'Email copied'))) return;
-    const mark = button.querySelector('use');
-    mark.setAttribute('href', '#check');
-    clearTimeout(reset);
-    reset = setTimeout(() => mark.setAttribute('href', '#copy'), 1600);
+    briefly(button, 'did', 1900);
+    const name = button.querySelector('small');
+    if (name) { name.textContent = say('Đã chép', 'Copied'); clearTimeout(button.timer); button.timer = setTimeout(() => { name.textContent = say(name.dataset.vi, name.dataset.en); }, 1900); }
   });
 }
 // A computer often has nothing to make a call with: the number is copied as well, so that the click never leads nowhere.
@@ -151,7 +163,8 @@ async function latest() {
 }
 addEventListener('load', () => setTimeout(() => latest().catch(() => {}), 600));
 
-/* A tick in the hand when something is pressed, on phones that can. */
+/* A tick in the hand when something is pressed, on phones that can; and when the card that was turned lies still again. */
+if (navigator.vibrate) card.addEventListener('rested', () => { if (matchMedia('(hover: none)').matches && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(8); });
 if (navigator.vibrate) for (const el of all('.reach a, .reach button, .card, .reachable>*')) el.addEventListener('click', event => { if (event.detail && matchMedia('(hover: none)').matches) navigator.vibrate(12); });
 
 /* Day and night ------------------------------------------------------------- */
@@ -164,6 +177,7 @@ function applyTheme(dark) {
 }
 theme.addEventListener('click', () => {
   const dark = !root.classList.contains('dark');
+  briefly(root, 'dusk', 700);                                 // the words change with the light, not before it
   applyTheme(dark);
   store.set('gk-bio-theme', dark ? 'dark' : 'light');
 });
@@ -187,12 +201,13 @@ const tilt = get('#tilt');
 tilt.addEventListener('click', async () => {
   const yes = await live?.follow();
   tilt.hidden = true;
-  message(yes ? say('Nghiêng máy để nhìn quanh', 'Tilt your phone to look around') : say('Máy chưa cho phép. Bạn vuốt ngang trên ảnh nhé', 'Not allowed here. Swipe across the photo instead'), 3600);
+  message(yes ? say('Nghiêng máy để nhìn quanh', 'Tilt your phone to look around') : say('Máy chưa cho phép. Bạn vuốt ngang trên ảnh nhé', 'Not allowed here. Swipe across the photo instead'), {time: 3600});
 });
 
 /* The living picture. If it cannot be drawn, or takes too long, the photographed card is shown. */
 const settle = () => { live = null; tilt.hidden = true; card.style.translate = ''; root.classList.remove('arriving'); desk.classList.remove('alive'); };
 card.addEventListener('lost', settle);
+card.addEventListener('landed', () => briefly(get('.call'), 'act', 950));       // once, when everything has come to rest, the telephone rings
 if (root.classList.contains('arriving')) {
   setTimeout(() => root.classList.remove('arriving'), 3500);
   Promise.resolve().then(() => window.liveDesk({desk, things: portrait, card, reach: get('.reach'), words, still: calm.matches, state: () => ({dark: root.classList.contains('dark'), front, landed: !root.classList.contains('arriving')})}))
