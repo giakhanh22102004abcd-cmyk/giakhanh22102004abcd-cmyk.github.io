@@ -36,6 +36,8 @@ function changeLanguage(english) {
   lang.querySelector('span').textContent = english ? 'VI' : 'EN';
   lang.setAttribute('aria-label', say('EN, switch to English', 'VI, chuyển sang tiếng Việt'));
   get('.more a').href = '../?lang=' + root.lang;
+  const mail = get('[data-mail]');
+  mail.href = `${mail.href.split('?')[0]}?subject=${encodeURIComponent(say('Trao đổi công việc', 'Let’s talk about work'))}&body=${encodeURIComponent(say('Chào Khánh,\n\n', 'Hi Khánh,\n\n'))}`;
   showSide(front);
   live?.speak(words());
 }
@@ -71,7 +73,7 @@ function message(value, time = 2600) {
 }
 // iPhones open the contact sheet straight away when the card is a plain link.
 // Browsers inside Facebook, Zalo and the like may hold files back, so there the way out is named as well.
-const keep = get('.keep'), iPhone = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+const keep = get('.save'), iPhone = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 const inApp = /FBA[NV]|FB_IAB|Instagram|Zalo|TikTok|musical_ly|BytedanceWebview|Line\//i.test(navigator.userAgent);
 if (iPhone) keep.removeAttribute('download');
 if (inApp) keep.addEventListener('click', () => message(say('Chưa lưu được? Bấm dấu ba chấm, chọn mở bằng trình duyệt', 'Not saved? Tap the three dots and open in your browser'), 7000));
@@ -96,21 +98,61 @@ async function copy(value, done) {
 for (const button of all('[data-copy]')) {
   let reset;
   button.addEventListener('click', async () => {
-    const value = button.parentElement.querySelector('a').getAttribute('href').split(':')[1];
-    if (!await copy(value, button.dataset.copy === 'phone' ? say('Đã sao chép số điện thoại', 'Phone number copied') : say('Đã sao chép email', 'Email copied'))) return;
+    const phone = button.dataset.copy === 'phone', value = phone ? say('0941761768', '+84941761768') : button.parentElement.querySelector('a').getAttribute('href').split(/[:?]/)[1];
+    if (!await copy(value, phone ? say('Đã sao chép số điện thoại', 'Phone number copied') : say('Đã sao chép email', 'Email copied'))) return;
     const mark = button.querySelector('use');
     mark.setAttribute('href', '#check');
     clearTimeout(reset);
     reset = setTimeout(() => mark.setAttribute('href', '#copy'), 1600);
   });
 }
-get('#send').addEventListener('click', async () => {
-  if (navigator.share) {
-    try { return await navigator.share({title: say('Danh thiếp của Đặng Gia Khánh', 'Business card of Đặng Gia Khánh'), url: pageURL}); }
+// A computer often has nothing to make a call with: the number is copied as well, so that the click never leads nowhere.
+get('.call').addEventListener('click', () => { if (matchMedia('(hover: hover) and (pointer: fine)').matches) copy(say('0941761768', '+84941761768'), say('Đã chép số 0941 761 768', 'Copied +84 941 761 768')); });
+
+// Whoever gets it sees his name and his number at once. A computer copies the same words and turns the card to the QR code.
+const send = async () => {
+  const {name, role, phone} = words(), text = say(`${name}, ${role}. Gọi ${phone} hoặc xem ở đây:`, `${name}, ${role}. Call ${phone} or have a look:`);
+  if (navigator.share && matchMedia('(hover: none)').matches) {
+    try { return await navigator.share({title: `${name} · ${role}`, text, url: pageURL}); }
     catch (error) { if (error.name === 'AbortError') return; }
   }
-  copy(pageURL, say('Đã sao chép liên kết', 'Link copied'));
-});
+  if (await copy(`${text} ${pageURL}`, say('Đã chép tên, số và link. Dán là gửi được', 'Name, number and link copied. Paste to send')) && front && innerWidth >= 760) turn();
+};
+get('#send').addEventListener('click', send);
+
+/* The small call button of a phone: there only while the large one is not. */
+const bar = get('.reachable');
+bar.querySelector('button').addEventListener('click', send);
+if (window.IntersectionObserver) {
+  bar.classList.add('away'); bar.hidden = false;
+  new IntersectionObserver(([entry]) => bar.classList.toggle('away', entry.isIntersecting), {threshold: .55}).observe(get('.call'));
+}
+
+/* What he worked on last, straight from GitHub. Without an answer the line stays as it is written in the page. */
+const WORK = {
+  'beehive-audio-classification': ['AI nghe tiếng tổ ong', 'beehive audio AI'], 'durian-leaf-disease-classification': ['AI xem bệnh lá sầu riêng', 'durian leaf AI'], 'D-n-y-sinh': ['dự án y sinh', 'health AI project'],
+  'stroke-risk-explainer': ['AI về nguy cơ đột quỵ', 'stroke risk AI'], 'AI-bproduction': ['AI dựng video quảng cáo', 'AI for ad videos'], 'AttendSift-AI': ['AI chấm công', 'attendance AI'], 'aio-main-': ['AI tra cứu PDF', 'PDF search AI'],
+  'D-n-HR-Hoanh-': ['quản lý thực tập sinh', 'intern manager'], 'Retail-Analytics-Forecasting-main': ['dự báo doanh thu', 'sales forecasting'], 'D-n-coffee': ['dự án cà phê', 'coffee project']
+};
+async function latest() {
+  let repos = null;
+  try { const kept = JSON.parse(store.get('gk-bio-work')); if (Date.now() - kept.at < 36e5) repos = kept.repos; } catch {}      // asked once an hour at most
+  if (!repos) {
+    const answer = await fetch('https://api.github.com/users/giakhanh22102004abcd-cmyk/repos?sort=pushed&per_page=12', {signal: AbortSignal.timeout?.(5000)});
+    if (!answer.ok) return;
+    repos = (await answer.json()).filter(repo => WORK[repo.name]).map(repo => [repo.name, repo.pushed_at]);
+    store.set('gk-bio-work', JSON.stringify({at: Date.now(), repos}));
+  }
+  if (!repos.length) return;
+  const [name, when] = repos[0], day = time => Math.floor((time + 7 * 36e5) / 864e5), ago = day(Date.now()) - day(Date.parse(when));       // days as they are counted in Vietnam
+  if (!(ago >= 0 && ago < 14)) return;
+  const line = get('#github small'), vi = ['Hôm nay', 'Hôm qua'][ago] || `${ago} ngày trước`, en = ['Today', 'Yesterday'][ago] || `${ago} days ago`;
+  line.dataset.vi = `${vi}: ${WORK[name][0]}`; line.dataset.en = `${en}: ${WORK[name][1]}`; line.textContent = say(line.dataset.vi, line.dataset.en);
+}
+addEventListener('load', () => setTimeout(() => latest().catch(() => {}), 600));
+
+/* A tick in the hand when something is pressed, on phones that can. */
+if (navigator.vibrate) for (const el of all('.reach a, .reach button, .card, .reachable>*')) el.addEventListener('click', event => { if (event.detail && matchMedia('(hover: none)').matches) navigator.vibrate(12); });
 
 /* Day and night ------------------------------------------------------------- */
 const theme = get('#theme');
@@ -126,7 +168,9 @@ theme.addEventListener('click', () => {
   store.set('gk-bio-theme', dark ? 'dark' : 'light');
 });
 
-changeLanguage((new URL(location.href).searchParams.get('lang') || store.get('gk-bio-language')) === 'en');
+// Someone abroad whose device knows no Vietnamese starts in English.
+const abroad = ![...navigator.languages || []].some(code => /^vi/i.test(code)) && new Date().getTimezoneOffset() !== -420 && !/bot|crawl|spider/i.test(navigator.userAgent);
+changeLanguage((new URL(location.href).searchParams.get('lang') || store.get('gk-bio-language') || (abroad ? 'en' : 'vi')) === 'en');
 lang.addEventListener('click', () => {
   changeLanguage(!isEn());
   store.set('gk-bio-language', root.lang);
@@ -138,11 +182,19 @@ lang.addEventListener('click', () => {
 applyTheme(root.classList.contains('dark'));
 openQR();
 
+/* iPhones want a yes before a page may know how they are held. */
+const tilt = get('#tilt');
+tilt.addEventListener('click', async () => {
+  const yes = await live?.follow();
+  tilt.hidden = true;
+  message(yes ? say('Nghiêng máy để nhìn quanh', 'Tilt your phone to look around') : say('Máy chưa cho phép. Bạn vuốt ngang trên ảnh nhé', 'Not allowed here. Swipe across the photo instead'), 3600);
+});
+
 /* The living picture. If it cannot be drawn, or takes too long, the photographed card is shown. */
-const settle = () => { live = null; card.style.translate = ''; root.classList.remove('arriving'); desk.classList.remove('alive'); };
+const settle = () => { live = null; tilt.hidden = true; card.style.translate = ''; root.classList.remove('arriving'); desk.classList.remove('alive'); };
 card.addEventListener('lost', settle);
 if (root.classList.contains('arriving')) {
   setTimeout(() => root.classList.remove('arriving'), 3500);
   Promise.resolve().then(() => window.liveDesk({desk, things: portrait, card, reach: get('.reach'), words, still: calm.matches, state: () => ({dark: root.classList.contains('dark'), front, landed: !root.classList.contains('arriving')})}))
-    .then(picture => { live = picture; }).catch(settle);
+    .then(picture => { live = picture; tilt.hidden = !live.asks; }).catch(settle);
 }
