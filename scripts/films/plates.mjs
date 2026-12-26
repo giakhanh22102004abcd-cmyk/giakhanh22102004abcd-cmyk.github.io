@@ -8,7 +8,7 @@ import fs from 'node:fs';import path from 'node:path';import {open,picture,site}
 // The second of the film, the room around the thing (more than 1 leaves more), and the point of the
 // picture, from 0 to 1, where the middle of the scene stands.
 const plates={
- leaf:[14.9,1.02],hive:[2.6,.98],health:[18.72,1.1],airway:[8.5,1.09,.5,.556],
+ leaf:[14.9,1.02],hive:[2.6,.98],health:[19.6,.99,.5,.485],airway:[8.5,1.09,.5,.556],
  attend:[12.6,.98,.5,.5],intern:[14.9,.98,.5,.5],pdf:[15.9,1.05,.5,.5],video:[21.7,1.1,.6,.5],
  retail:[10.9,.92,.5,.52],yolo:[11.3,1.04]
 };

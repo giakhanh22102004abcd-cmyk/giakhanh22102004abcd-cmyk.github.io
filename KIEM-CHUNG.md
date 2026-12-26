@@ -74,6 +74,8 @@ Nhóm phân tích 646.945 đơn hàng. **Sai số tuyệt đối trung bình the
 
 **Lời nhắc tới sau bao lâu.** Khi chạy lại luật nhắc trên sổ của bốn tổ, cả bốn lần mất chúa đều được nhắc, sau 5, 20, 39 và 45 giờ. Đổi lại, 6 trong 16 lời nhắc là nhầm. Bảng từng tổ nằm trong [tài liệu Trạm ở trại](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/cf0ac786432d7c07e6f41527b915284b744b11a5/docs/tram_o_trai.md). Dòng Montréal đem nguyên mô hình sang 3 tổ khác, 1.315 bản ghi được chấm, theo [README bản ngày 26/12/2026](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/cf0ac786432d7c07e6f41527b915284b744b11a5/README.md). Hướng dẫn tám động tác mở tổ trên trang của dự án lấy từ tài liệu nuôi ong, chưa có người nuôi nào dùng thử ngoài trại.
 
+**Hai chỗ yếu đo thêm ngày 26 và 27/12/2026.** Nhóm phủ tiếng mưa và tiếng gió do máy tính dựng lên 1.222 bản ghi thật. Mưa to ngang tiếng ong trong sáu giờ làm đèn đổi màu ở 53 trong 100 giờ, gió thì 16. Chưa có bản ghi mưa thật nào để thử. Nhóm cũng cho chọn một trong 24 con số mà không nhìn tổ đem chấm: ở tổ lạ được 0,67, kém mô hình; ở máy ghi lạ được 0,69, ngang mô hình. Xem câu 7 và câu 27 của [tài liệu phản biện](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/4242e49b4fb4fea25bdc69fa2f2d487956da8547/docs/phan_bien.md).
+
 **Giới hạn.** AUROC đo khả năng xếp giờ có vấn đề cao hơn giờ ổn định. Khi giữ riêng một tổ, dữ liệu huấn luyện vẫn có thể chứa tổ cùng đợt ghi. Khoảng ước lượng khi giữ riêng cả đợt chứa mức ngẫu nhiên 0,50. Cần thêm đợt ghi độc lập trước khi đánh giá khả năng áp dụng tại trại mới.
 
 ## 4. AttendSift AI
@@ -119,20 +121,27 @@ Nhóm phân tích 646.945 đơn hàng. **Sai số tuyệt đối trung bình the
 
 ## 7. Khánh AI Notebook
 
-[Dự án trên website](https://giakhanh22102004abcd-cmyk.github.io/#du-an-pdf) · [Nhật ký dự án](https://app.notion.com/p/Kh-nh-AI-Notebook-2759a2d4506982cca336811d545effdb) · [Phiên bản mã nguồn `19892d57`](https://github.com/giakhanh22102004abcd-cmyk/aio-main-/tree/19892d57ececb566a8671412f6ca800921bee2a5)
+[Dự án trên website](https://giakhanh22102004abcd-cmyk.github.io/#du-an-pdf) · [Nhật ký dự án](https://app.notion.com/p/Kh-nh-AI-Notebook-2759a2d4506982cca336811d545effdb) · [Phiên bản mã nguồn `401adef7`](https://github.com/giakhanh22102004abcd-cmyk/aio-main-/tree/401adef7ff9995b2e4f856fb7f98c19b08f1dc00)
 
-**Tìm trong PDF mẫu 200 trang mất 1.226 ms ở lần đầu và 4,04 ms khi dùng lại chỉ mục.** Đây là trung vị của 7 lượt đo trên Windows 11, Python 3.11.9, PyMuPDF 1.24.0, Streamlit 1.35.0. Lần đầu bao gồm cả phân tích tệp và lập chỉ mục cho 840 đoạn văn.
+**Bản 2.1, ngày 27/12/2026: hỏi bằng lời của mình.** Phần mềm trả dấu và sửa chữ gõ sai cho câu hỏi, so theo chữ bằng BM25 và so theo nghĩa bằng multilingual-e5-small chạy trên máy. Kết quả nằm trong [báo cáo đo](https://github.com/giakhanh22102004abcd-cmyk/aio-main-/blob/401adef7ff9995b2e4f856fb7f98c19b08f1dc00/docs/BENCHMARK.md).
 
-| Loại câu hỏi | Số câu | Kết quả |
-| --- | ---: | --- |
-| Theo tên mục | 26 | Mở đúng mục ở vị trí đầu với 25/26 câu |
-| Theo nội dung | 27 | Recall@5 đạt 0,660 và MRR đạt 0,796 |
-| Câu tự nhiên | 20 | 12/20 câu có đoạn liên quan trong 5 kết quả đầu |
-| Tài liệu không có đáp án | 10 | 6/10 câu được xử lý đúng, 4 câu còn trả về đoạn trùng từ |
+57 câu hỏi như khi nói chuyện trên một tài liệu có thật, [viết và khóa lại](https://github.com/giakhanh22102004abcd-cmyk/aio-main-/blob/401adef7ff9995b2e4f856fb7f98c19b08f1dc00/scripts/evaluate_questions_kiem_tra.json) trước khi sửa phần tìm kiếm:
 
-**Cách kiểm tra.** Đối chiếu [bảng thời gian ngày 05/12](https://github.com/giakhanh22102004abcd-cmyk/aio-main-/blob/19892d57ececb566a8671412f6ca800921bee2a5/docs/BENCHMARK.md#L5-L31) với [mã đo tốc độ](https://github.com/giakhanh22102004abcd-cmyk/aio-main-/blob/19892d57ececb566a8671412f6ca800921bee2a5/scripts/benchmark.py). [Bộ 83 câu hỏi](https://github.com/giakhanh22102004abcd-cmyk/aio-main-/blob/19892d57ececb566a8671412f6ca800921bee2a5/scripts/evaluate_questions.json) và [kết quả ngày 07/12](https://github.com/giakhanh22102004abcd-cmyk/aio-main-/blob/19892d57ececb566a8671412f6ca800921bee2a5/docs/BENCHMARK.md#L39-L51) dùng các PDF mẫu do dự án tự dựng. Recall@5 đo phần đoạn liên quan xuất hiện trong năm kết quả đầu. MRR đo thứ hạng nghịch đảo trung bình của kết quả đúng đầu tiên.
+| Phép đo | Bản trước | Chỉ so chữ | Chữ và nghĩa |
+| --- | ---: | ---: | ---: |
+| Có đoạn đúng trong 5 kết quả đầu | 24/45 | 42/45 | 45/45 |
+| Đoạn đúng đứng ngay đầu | 22/45 | 30/45 | 30/45 |
+| Recall@5 | 0,489 | 0,870 | 0,959 |
+| MRR | 0,507 | 0,750 | 0,803 |
+| Tài liệu không có đáp án, ứng dụng nhận ra | 8/12 | 8/12 | 8/12 |
 
-**Giới hạn.** Mỗi lượt hỏi áp dụng cho tệp đang chọn và cần PDF có lớp chữ. [Nhật ký kiểm thử](https://github.com/giakhanh22102004abcd-cmyk/aio-main-/blob/19892d57ececb566a8671412f6ca800921bee2a5/CHANGELOG.md#L90-L92) ghi 506 ca đạt, 1 bỏ qua và độ phủ dòng mã 96,6%. Độ phủ mô tả phần mã được chạy trong kiểm thử, còn chất lượng tra cứu được đánh giá bằng các câu hỏi có nhãn.
+578 câu hỏi công khai do người khác viết (nửa lẻ của XQuAD-vi), tỉ lệ đoạn đúng đứng đầu: 96,0% khi gõ nguyên văn, 95,2% khi gõ không dấu, 95,5% khi sai một chữ. Chỉ so nghĩa mà không trả dấu thì câu không dấu tụt từ 94,5% xuống 31,1%, trả dấu trước thì lên lại 92,4%.
+
+83 câu của bộ phát triển, là bộ đã dùng để chọn trọng số: mở đúng mục 26/26 câu, bản trước 25/26.
+
+**Cách kiểm tra.** Trong kho dự án, chạy `python scripts/evaluate.py --details` và `python scripts/evaluate_xquad.py`. Cột “Chỉ so chữ” chạy lại được ngay trong trình duyệt ở [bản chạy thử](https://giakhanh22102004abcd-cmyk.github.io/demo/pdf/), nút “Chạy lại 140 câu hỏi”. Recall@5 đo phần đoạn liên quan xuất hiện trong năm kết quả đầu. MRR đo thứ hạng nghịch đảo trung bình của kết quả đúng đầu tiên.
+
+**Giới hạn.** Hai bộ câu hỏi đều nhỏ và do phía dự án soạn. Mỗi lượt hỏi áp dụng cho một tệp PDF có lớp chữ. Biết là tài liệu không có đáp án vẫn yếu: 8/12 câu, khoảng một nửa trên XQuAD-vi. Trên máy 2 nhân không có card đồ họa, một câu hỏi tính cả chữ lẫn nghĩa mất 27 ms với tài liệu 200 trang, sau lần đọc đầu tiên 20 giây. [Bộ kiểm thử](https://github.com/giakhanh22102004abcd-cmyk/aio-main-/blob/401adef7ff9995b2e4f856fb7f98c19b08f1dc00/README.md) có 636 ca, 635 đạt và 1 bỏ qua.
 
 ## 8. Stroke Risk Explainer
 
@@ -203,11 +212,11 @@ Trang của mỗi dự án có sơ đồ đường đi của dữ liệu, ba quy
 | Dự án | Phiên bản đã đối chiếu | Tài liệu |
 | --- | --- | --- |
 | Sầu riêng | [`7307cf60`](https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/tree/7307cf60ddf733933a7f1fce3c446bfb19c769a4) | README, phân tích 11 lần huấn luyện, báo cáo ngoài phòng thí nghiệm |
-| Nghe Tổ | [`3fe72598`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/tree/3fe725984f1c80e229303b42c4a89f6f198d72a3) | README, luật thử ở trại |
-| Stroke Risk Explainer | [`d2f42128`](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/tree/d2f42128924647a09c9b7e39e75efbcfc2c155d6) | README, tài liệu huấn luyện, báo cáo mục tiêu |
+| Nghe Tổ | [`4242e49b`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/tree/4242e49b4fb4fea25bdc69fa2f2d487956da8547) | README, luật thử ở trại |
+| Stroke Risk Explainer | [`4c39688e`](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/tree/4c39688e0beada1e6bad49d63e7d6de6426573f1) | README, tài liệu huấn luyện, báo cáo mục tiêu |
 | AttendSift AI | [`f5b8a548`](https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/tree/f5b8a5485300e65a048f5652fe2110e373f57377) | README, loạt bài thiết kế |
 | TTS Manager | [`4b5aed44`](https://github.com/giakhanh22102004abcd-cmyk/D-n-HR-Hoanh-/tree/4b5aed441a7263a39d112c397a1c8a89001f67a0) | README, báo cáo kiểm chứng |
-| Khánh AI Notebook | [`8d0940f5`](https://github.com/giakhanh22102004abcd-cmyk/aio-main-/tree/8d0940f5f4f9fa25b022e47c9ee124969e58ad83) | Kiến trúc, kết quả đo |
+| Khánh AI Notebook | [`401adef7`](https://github.com/giakhanh22102004abcd-cmyk/aio-main-/tree/401adef7ff9995b2e4f856fb7f98c19b08f1dc00) | Kiến trúc, kết quả đo |
 | AI-bproduction | [`4c1ca89a`](https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/tree/4c1ca89ab066fd58da860c2cbcf33f0852aa7012) | Báo cáo rà soát, mã kiểm soát |
 | Dự báo doanh thu | [`1889db48`](https://github.com/giakhanh22102004abcd-cmyk/Retail-Analytics-Forecasting-main/tree/1889db482ac47049f104fc2562ff744a89335149) | Phương pháp dự báo, kết quả |
 
@@ -252,11 +261,11 @@ Mỗi dự án có một phim 3D dài 25 đến 29 giây, chia thành năm bư�
 | --- | --- | --- |
 | Lá sầu riêng | Màn hình ứng dụng chạy với ảnh mẫu của dự án, trả lời “Thán thư”, độ chắc 99,1% | Camera đặt trong vườn, dải băng khoanh vùng. Vòng khoanh trên lá thể hiện vùng ảnh mà mô hình dựa vào, ứng dụng thật tô nổi vùng này ở mục “Chỗ công cụ nhìn vào”. Hiện người trồng tự chụp và gửi ảnh |
 | Tiếng ong | Trang Nghe Tổ bản ngày 25/12/2026, ở cỡ điện thoại, với tổ mẫu S4. Bảng cột có đúng 522 cột, bằng số đặc trưng của mỗi phút âm thanh. Vòng 24 đoạn là 24 giờ gần nhất | Chiều cao từng cột, máy ghi gắn phía trước tổ, cảnh mở tổ |
-| Tiền sử đột quỵ | Hồ sơ mẫu 0142: 6,3%, mức nền 3,8%, ngưỡng cần lưu ý 3,5%, ngưỡng cao 7,8%. Tăng huyết áp +1,6, hút thuốc +1,5, tuổi +0,9, mỡ máu cao +0,7, phần kéo xuống cộng lại −2,1. Mô hình triển khai có 300 cây ([tham số](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/c3f0ce1b2e17768643411ddceaaf661c67fb1250/reports/tables/best_params.json)) | Đường đi trong từng cây, tỉ lệ lá đỏ và lá xanh, cuộc gặp ở phòng khám |
+| Tiền sử đột quỵ | Hồ sơ mẫu 0142: 6,3%, mức nền 3,8%, ngưỡng cần lưu ý 3,5%, ngưỡng cao 7,8%. Kéo điểm lên: tăng huyết áp +1,6, hút thuốc +1,5, tuổi +0,9, mỡ máu cao +0,7. Kéo điểm xuống: không trầm cảm −0,5, không bệnh phổi tắc nghẽn −0,4, chưa từng nhồi máu cơ tim −0,3, không đái tháo đường −0,3, 11 yếu tố còn lại −0,6. Các số đã làm tròn nên cộng lại lệch 0,1 so với 6,3%. Mô hình triển khai có 300 cây ([tham số](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/c3f0ce1b2e17768643411ddceaaf661c67fb1250/reports/tables/best_params.json)) | Mỗi bàn bi gỗ thay cho một cây quyết định. Đường bi rơi, tỉ lệ ô đỏ và ô xanh chỉ để minh họa, mỗi cây thật có tối đa 19 ô kết quả còn bàn trong phim chỉ vẽ 8. Mặt cân chia đều từ 0 đến 10%, quả cân và bóng bay to theo số phần trăm. Cuộc gặp ở phòng khám là dựng |
 | Hóc dị vật | Mô hình thân trên ở mục Mô hình giải phẫu | Toàn bộ tình huống. Phim không phải hướng dẫn sơ cứu |
 | Chấm công | Tin nhắn có hai người tên Quân lấy từ ca kiểm thử của dự án: Minh Quân 120 phút, Đức Quân 120 phút, Lan 30 phút, “Quân” 60 phút chờ xác nhận. Tệp Excel có 5 trang tính | Kệ thẻ chấm công, tên của những người không có trong tin. Việc chọn Đức Quân ở bước xác nhận |
 | Lịch thực tập | Mặc định 88 buổi. Số người theo 12 tuần là 7, 6, 5, 5, 5, 5, 4, 3, 3, 3, 3, 2 như trên màn hình mẫu | Vị trí ngày nghỉ trên lịch, mức cần 4 người mỗi tuần, lịch treo tường và mô hình trên bàn |
-| Tra cứu PDF | Ba trang giấy là sổ tay mẫu của dự án, chia thành 38 đoạn. Câu hỏi “nộp hoàn ứng” cho đúng ba đoạn 26, 25 và 36, điểm BM25 là 6,71, 5,77 và 4,65. Thanh đồng dưới mỗi đoạn dài theo điểm. Số trên ba thẻ là các đoạn có từ “nộp”, “hoàn” và “ứng”. [Bản chạy thử](https://giakhanh22102004abcd-cmyk.github.io/demo/pdf/index.html) trả lời giống như vậy | Tủ phích thay cho bảng từ khóa trong máy. Chỉ 16 từ được vẽ khi bay vào ngăn |
+| Tra cứu PDF | Ba trang giấy là sổ tay mẫu của dự án, chia thành 38 đoạn. Câu gõ “nop hoan ung” được trả dấu thành “nộp hoàn ứng” và cho đúng ba đoạn 26, 25 và 36, điểm so chữ là 5,46, 2,85 và 2,59. Thanh đồng dưới mỗi đoạn dài theo điểm. Số trên ba thẻ là các đoạn có từ “nộp”, “hoàn” và “ứng”. [Bản chạy thử](https://giakhanh22102004abcd-cmyk.github.io/demo/pdf/index.html) trả lời giống như vậy | Tủ phích thay cho bảng từ khóa trong máy. Chỉ 16 từ được vẽ khi bay vào ngăn |
 | Video quảng cáo | Sản phẩm, sáu cảnh, logo và bảng kiểm định từ phim mẫu “Lam Ngọc” | Buổi chụp ảnh, bàn xoay với sáu cảnh thu nhỏ, chai bị méo và mục “Không đạt” trên bảng kiểm. Bảng kiểm trong ảnh gốc ghi góc 1, lần 1 và đạt cả |
 | Doanh thu bán lẻ | Chiều cao 120 chồng thùng là doanh thu từng tháng 2013–2022, 12 chồng thùng kính cam là dự báo 2023 cộng theo tháng. Ở cả mười năm, tháng 4, 5 và 6 đều cao hơn trung bình tháng của năm đó ít nhất 26%. Ba cặp chồng thùng trên kệ gỗ là MAE 837.704 → 643.700, 704.202 → 542.232 và 799.740 → 604.593 | Cửa hàng, nhà kho và số thùng trong mỗi chồng |
 | Phát hiện người | Các bước của bài thực hành: khung người, khung đầu, so kích thước | Đường phố và người trong phim. Khung và chùm sáng được tính từ vị trí thật của nhân vật trong cảnh dựng, theo phép chiếu của một máy ảnh có góc nhìn dọc 39 độ. Đây không phải kết quả chạy YOLO11 |
@@ -286,7 +295,7 @@ Chín dự án chạy trọn trong trình duyệt. [Thư mục demo](demo/README
 | --- | --- | --- |
 | [Nhận bệnh lá sầu riêng](https://giakhanh22102004abcd-cmyk.github.io/demo/leaf/) | Mô hình trong trình duyệt giữ trọng số ở 8 bit, bản gốc giữ 16 bit. Trên 68 ảnh (17 ảnh mẫu của kho, mỗi ảnh thêm bản cắt, xoay và làm tối), hai bản cho cùng kết luận ở 68/68 ảnh, xác suất lệch nhiều nhất 0,026. Với mười ảnh mẫu trên trang, xác suất cao nhất trong trình duyệt lệch bản gốc không quá 0,2 điểm phần trăm. Bước hỏi “trong ảnh có cây không” dùng nguyên tệp 5 KB của dự án: cả 68 ảnh cây đều được nhận, điểm lệch bản gốc nhiều nhất 0,07, và ảnh ly cà phê bị từ chối ở cả hai bản | Con số 97,4% thuộc về mô hình gốc, chưa đo lại trên toàn bộ 2.637 ảnh với bản nhẹ. Mô hình trả lời sai một trong mười ảnh mẫu, trang nói rõ |
 | [Xếp thứ tự mời khám đột quỵ](https://giakhanh22102004abcd-cmyk.github.io/demo/health/) | Chép nguyên trang của dự án. Bộ kiểm thử của dự án giữ cho trang này cho cùng con số với phần mềm. Hồ sơ nhập vào được tính ngay trong trình duyệt | 50 người trong danh sách là hồ sơ mẫu. Hình cơ thể 3D từ Z-Anatomy chỉ để minh họa. Không dùng để chẩn đoán |
-| [Tra cứu PDF](https://giakhanh22102004abcd-cmyk.github.io/demo/pdf/) | Phần tìm kiếm viết lại từ Python sang JavaScript. Với 83 câu hỏi có nhãn và 1.000 câu tạo ngẫu nhiên, hai bản trả lời giống hệt ở 1.083/1.083 câu, điểm BM25 lệch dưới 0,0001. Chạy lại 83 câu trong trình duyệt ra đúng 25/26, Recall@5 0,660, MRR 0,796, 12/20 và 6/10. Kiểm tra bằng `node scripts/pdf.mjs` | Tệp của người xem được đọc bằng pdf.js thay cho PyMuPDF. Hai tệp mẫu đọc ra 65/65 đoạn văn giống bản Python. Trên tám tệp khác xuất từ Word, Chrome và LaTeX, 91–100% đoạn văn giống, khác nhiều nhất ở bảng biểu. Chưa cắt riêng từng hình như ứng dụng gốc |
+| [Tra cứu PDF](https://giakhanh22102004abcd-cmyk.github.io/demo/pdf/) | Phần tìm theo chữ của bản 2.1, gồm cả trả dấu và sửa chữ, viết lại từ Python sang JavaScript. Với 140 câu hỏi có nhãn và 1.000 câu tạo ngẫu nhiên, hai bản trả lời giống hệt ở 1.140/1.140 câu, điểm lệch dưới 0,0001. Chạy lại 140 câu trong trình duyệt ra đúng cột “Chỉ so chữ” của báo cáo: 42/45, 30/45, 8/12 và 26/26. Kiểm tra bằng `node scripts/pdf.mjs` | Chưa có phần so theo nghĩa vì mô hình nặng 135 MB. Tệp của người xem được đọc bằng pdf.js thay cho PyMuPDF. Ba tệp mẫu đọc ra 134/134 đoạn văn giống bản Python. Trên tám tệp khác xuất từ Word, Chrome và LaTeX, 91–100% đoạn văn giống, khác nhiều nhất ở bảng biểu. Chưa cắt riêng từng hình như ứng dụng gốc |
 | [Chấm công từ tin nhắn](https://giakhanh22102004abcd-cmyk.github.io/demo/attend/) | Chạy nguyên các tệp Python của dự án về đối chiếu tin gốc, nhận diện nhân viên, kiểm tra và xuất Excel. Trên 240 tin tạo ngẫu nhiên, 340 dòng công giống hệt khi chạy bằng Python thường. Tệp Excel có đủ năm trang. Kiểm tra bằng `node scripts/attend/check.mjs` | Không gọi mô hình AI, nên chỉ đọc được câu có đủ người, ngày và thời lượng. Tin và tên người là giả |
 | [Soát cảnh video](https://giakhanh22102004abcd-cmyk.github.io/demo/video/) | Chạy nguyên `control.py` cùng các tệp nó dùng. Trên 180 cảnh tạo ngẫu nhiên, lỗi báo ra và câu lệnh gửi đi giống hệt khi chạy bằng Python thường. Kiểm tra bằng `node scripts/video/check.mjs` | Không dựng video. Luật tìm theo từ ngữ nên có thể bỏ sót ý viết cách khác |
 | [Nghe Tổ](https://giakhanh22102004abcd-cmyk.github.io/demo/hive/), [bán lẻ](https://giakhanh22102004abcd-cmyk.github.io/demo/retail/), [TTS Manager](https://giakhanh22102004abcd-cmyk.github.io/demo/intern/) | Chép nguyên mã từ kho dự án. TTS Manager chạy ở chế độ dữ liệu mẫu có sẵn của ứng dụng, tên thực tập sinh là tên giả | Giao diện chỉ có tiếng Việt |

@@ -531,11 +531,6 @@ export function start(app) {
     unsure: 'chưa rõ',
   };
   const lostQueen = (c) => ['none', 'cells', 'laying'].includes(c.found);
-  const lastDay = (h) => {
-    const last = Math.max(...h.entries.map((e) => wall(e.t)));
-    return h.entries.filter((e) => wall(e.t) > last - DAY && Number.isFinite(e.score_raw));
-  };
-  let remark = null; // the hive whose last day may become its new healthy sound
   const today_ = () => app.B.localTime(Date.now()).slice(0, 10);
   function found(h, what, { way = 0, again = '', ask = '' } = {}) {
     const s = stateOf(h),
@@ -550,17 +545,15 @@ export function start(app) {
       ...(h.lot === today_() ? { pick: 1 } : {}), // drawn by lot, not by its lamp
       ...(again ? { way, again, ask } : {}), // the day to look again, and what for
     });
-    remark = what === 'queen' && h.entries.length && lastDay(h).length >= R.mark_min_recordings ? h.id : null;
     app.save(h);
   }
-  function renew(h) {
-    const fresh = new Set(lastDay(h).map((e) => e.id));
-    for (const e of h.entries) e.mark = fresh.has(e.id);
+  /** Another microphone, or another place for it, hears another sound: the healthy sound of before says nothing any more.
+   *  Only then. After an inspection the first healthy sound stays (docs/phan_bien.md, question 28). */
+  function startAgain(h) {
+    for (const e of h.entries) e.mark = false;
     h.told = 'ok';
-    remark = null;
     app.save(h);
     app.redraw();
-    return fresh.size;
   }
   /** The only honest measure of "right": the lamp against what the keeper found when he opened. */
   function kept(list) {
@@ -574,13 +567,15 @@ export function start(app) {
       ? `${warned.length ? `mở theo lời nhắc ${warned.length} lần, đúng ${hit} lần` : 'chưa lần nào mở theo lời nhắc'}${quiet.length ? `; mở khi đèn xanh ${quiet.length} lần, ${miss ? `${miss} lần máy để sót` : 'không sót lần nào'}` : ''}${ill ? `; ${ill} lần thấy bệnh, loại máy chưa nghe ra` : ''}`
       : '';
   }
+  const TRIED = 30; // days: the oldest healthy sound in the data (scripts/experiments/healthy_sound_age.py)
   /** One hive's own page: its lamp, why, what to do, how the lamp went, and its recordings. */
   function notebook() {
     const box = $('[data-lampday]');
     if (!box) return;
     let h = null, // a hive of the keeper's
       d = null, // or a sample notebook
-      sure = false; // asked whether the whole hive may go
+      shown = '', // the hive whose page was painted last
+      sure = ''; // what the keeper is being asked to confirm: 'gone', the whole hive; 'micro', its healthy sound
     box.innerHTML = `<div data-one-say></div><div class="fd-one__line" data-one-line hidden><p class="hv-block__t">Đèn của tổ từ đầu tới giờ</p><div class="fd-play__line"><div class="fd-track" data-one-track aria-hidden="true"></div><input type="range" data-one-range aria-label="Thời điểm xem sổ"><div class="fd-play__days" data-one-days aria-hidden="true"></div></div><p class="hv-hint" data-one-log></p></div><div data-one-rest></div>`;
     const say = $('[data-one-say]', box),
       line = $('[data-one-line]', box),
@@ -645,12 +640,16 @@ export function start(app) {
       const s = stateOf(h),
         all = h.entries.slice().sort((a, b) => wall(b.t) - wall(a.t)),
         marks = all.filter((e) => e.mark).length,
+        age = marks ? Math.floor((wall(all[0].t) - wall(all.find((e) => e.mark).t)) / DAY) : 0, // of the healthy sound
+        fromStation = h.id.startsWith('tram:'), // its notebook is the station's: what is changed here would be gone with the next recording
         // without a healthy sound the rule counts nothing yet; the keeper still wants to see what he has brought
         lately = marks
           ? s.mon.recordings || 0
           : all.filter((e) => e.score_raw != null && wall(e.t) > wall(all[0].t) - R.monitor_hours * HOUR).length,
         c = h.checks || [],
-        score = kept(c);
+        score = kept(c),
+        unfolded = shown === h.id && $('.fd-one__recs', rest)?.open; // painting again must not fold what the keeper has opened
+      shown = h.id;
       html(say, words({ state: s.state, name: inZone(h), title: s.words[0], reason: s.reason || '', how: s.words[1] }));
       const lamps = s.mon.series.map((x) => ({
         ms: wall(x.t),
@@ -667,6 +666,7 @@ export function start(app) {
       html(
         rest,
         `<dl class="hv-facts"><div><dt>Bản ghi 24 giờ cuối</dt><dd>${lately}<span> bản, cần ${R.monitor_min_recordings}</span></dd></div><div><dt>Tiếng lúc khỏe</dt><dd>${marks}<span> bản, cần ${R.mark_min_recordings}</span></dd></div><div><dt>Bản ghi cuối</dt><dd>${all[0] ? stamp(all[0].t) : '–'}</dd></div></dl>
+        ${age > TRIED ? `<p class="hv-hint">Tiếng lúc khỏe đã ${age} ngày. Nhóm mới thử tới ${TRIED} ngày; lâu hơn thì chưa ai biết đèn còn đúng tới đâu, nên vẫn mở tổ theo lịch.</p>` : ''}
         <div class="fd-one__do"><button type="button" class="hv-btn hv-btn--go" data-one-visit="1">Mở tổ ra xem</button><button type="button" class="hv-btn" data-one-visit="4">Đã mở, ghi điều thấy</button></div>
         ${c.at(-1)?.again ? `<p class="hv-hint"><b>Hẹn xem lại ${dayOf(c.at(-1).again)}:</b> ${esc(c.at(-1).ask)}</p>` : ''}
         ${
@@ -681,24 +681,28 @@ export function start(app) {
                 .join('')}</ul>${score ? `<p class="hv-hint">Ở tổ này: ${score}.</p>` : ''}</div>`
             : ''
         }
-        <details class="fd-one__recs"${all.length && all.length < 4 ? ' open' : ''}><summary>${all.length} bản ghi trong sổ</summary><ul>${all
+        <details class="fd-one__recs"${unfolded || (all.length && all.length < 4) ? ' open' : ''}><summary>${all.length} bản ghi trong sổ</summary><ul>${all
           .slice(0, 60)
-          .map(
-            (e) =>
-              `<li><span>${stamp(e.t)}</span><button type="button" class="hv-btn hv-btn--sm" data-one-mark="${esc(e.id)}" aria-pressed="${!!e.mark}">Lúc khỏe</button><button type="button" class="hv-btn hv-btn--sm" data-one-del="${esc(e.id)}" aria-label="Xóa bản ghi ${stamp(e.t)}">Xóa</button></li>`,
+          .map((e) =>
+            fromStation
+              ? `<li><span>${stamp(e.t)}</span>${e.mark ? '<b>Lúc khỏe</b>' : ''}</li>`
+              : `<li><span>${stamp(e.t)}</span><button type="button" class="hv-btn hv-btn--sm" data-one-mark="${esc(e.id)}" aria-pressed="${!!e.mark}">Lúc khỏe</button><button type="button" class="hv-btn hv-btn--sm" data-one-del="${esc(e.id)}" aria-label="Xóa bản ghi ${stamp(e.t)}">Xóa</button></li>`,
           )
           .join(
             '',
           )}</ul>${all.length > 60 ? `<p class="hv-hint">Còn ${all.length - 60} bản cũ hơn, xem ở <a href="#vi-du">phần kỹ thuật</a>.</p>` : ''}
+          ${fromStation ? '<p class="hv-hint">Tổ này do trạm nghe. Đổi micro thì thay các tệp trong thư mục “khoe” của tổ.</p>' : ''}
           <div class="fd-one__do">${
-            sure
+            sure === 'gone'
               ? `<span>Xóa ${esc(h.name)} cùng ${all.length} bản ghi?</span><button type="button" class="hv-btn hv-btn--sm" data-one-gone="yes">Xóa</button><button type="button" class="hv-btn hv-btn--sm" data-one-gone="no">Giữ lại</button>`
-              : '<button type="button" class="hv-btn hv-btn--sm" data-one-csv>Tải sổ ra tệp</button><button type="button" class="hv-btn hv-btn--sm" data-one-gone="ask">Xóa tổ này</button>'
+              : sure === 'micro'
+                ? '<span>Micro mới nghe khác micro cũ. Bỏ tiếng lúc khỏe cũ, ghi lại như một tổ mới?</span><button type="button" class="hv-btn hv-btn--sm" data-one-micro="yes">Bỏ tiếng cũ</button><button type="button" class="hv-btn hv-btn--sm" data-one-micro="no">Giữ lại</button>'
+                : `<button type="button" class="hv-btn hv-btn--sm" data-one-csv>Tải sổ ra tệp</button>${marks && !fromStation ? '<button type="button" class="hv-btn hv-btn--sm" data-one-micro="ask">Đã đổi micro</button>' : ''}<button type="button" class="hv-btn hv-btn--sm" data-one-gone="ask">Xóa tổ này</button>`
           }</div></details>`,
       );
     }
     document.addEventListener('nghe-to:day', (ev) => {
-      if (h !== ev.detail.hive) sure = false;
+      if (h !== ev.detail.hive) sure = '';
       h = ev.detail.hive;
       d = ev.detail.demo;
       if (h || d) paint();
@@ -713,9 +717,13 @@ export function start(app) {
       else if (k.oneDel) app.removeEntry(h, k.oneDel);
       else if ('oneCsv' in k) app.saveCsv(h);
       else if (k.oneGone === 'yes') app.removeHive(h);
-      else if (k.oneGone) {
-        sure = k.oneGone === 'ask';
+      else if (k.oneMicro === 'yes') {
+        sure = '';
+        startAgain(h);
+      } else if (k.oneGone || k.oneMicro) {
+        sure = k.oneGone === 'ask' ? 'gone' : k.oneMicro === 'ask' ? 'micro' : '';
         paint();
+        $(sure ? `[data-one-${sure}="no"]` : `[data-one-${k.oneGone ? 'gone' : 'micro'}="ask"]`, rest)?.focus(); // the button that was pressed is no longer there
       }
     });
     app.redraw();
@@ -737,7 +745,7 @@ export function start(app) {
         mon,
         words: [
           'Ghi tiếng lúc khỏe',
-          `Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại, ghi ít nhất ${R.mark_min_recordings} bản và đánh dấu “Tổ đang khỏe”.`,
+          `Chọn ngày khô ráo. Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại, ghi ít nhất ${R.mark_min_recordings} bản và đánh dấu “Tổ đang khỏe”.`,
         ],
       };
     if (mon.status === 'need_recordings')
@@ -780,6 +788,12 @@ export function start(app) {
       words: [first(DO[state][0]), doubt ? `${DO[state][1]} Chưa chắc lắm: ${doubt}` : DO[state][1]],
     };
   }
+  /** Words as they are said: "3-4 cm" is "3 đến 4 xăng ti mét". */
+  const said = (t) =>
+    t
+      .replace(/<[^>]+>/g, '')
+      .replace(/(\d) ?[-–] ?(?=\d)/g, '$1 đến ')
+      .replace(/(\d) (cm|mm|ml)\b/g, (_, n, u) => `${n} ${{ cm: 'xăng ti mét', mm: 'mi li mét', ml: 'mi li lít' }[u]}`);
   /** The phone reads aloud where it has a Vietnamese voice: for wet hands and tired eyes. */
   const reader = (() => {
     const on = 'speechSynthesis' in window,
@@ -792,11 +806,14 @@ export function start(app) {
       },
       say(text) {
         speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.voice = find();
-        u.lang = 'vi-VN';
-        u.rate = 0.95;
-        speechSynthesis.speak(u);
+        // one sentence at a time: a long text in one piece is cut off after some seconds in Chrome
+        for (const part of said(text).match(/[^.?!]+[.?!]*/g) || []) {
+          const u = new SpeechSynthesisUtterance(part.trim());
+          u.voice = find();
+          u.lang = 'vi-VN';
+          u.rate = 0.95;
+          speechSynthesis.speak(u);
+        }
       },
       /** Now, and again whenever the list of voices has come in. */
       ready(f) {
@@ -831,6 +848,8 @@ export function start(app) {
       msg = $('[data-today-msg]'),
       score = $('[data-score]'),
       note = $('[data-yard-note]'),
+      key = $('[data-board-key]'),
+      keyText = key.textContent, // what the example yard shows
       tagBox = $('[data-yard-tags]'),
       plan = $('[data-yard-plan]'),
       whole = $('[data-yard-all]'),
@@ -853,7 +872,7 @@ export function start(app) {
         tagBox.append(t);
         return t;
       });
-    // the painted boards in the scene are too small to read on a phone: there each zone carries its name in letters
+    // the painted boards in the scene are too small to read: each zone carries its name in letters
     const signs = Array.from({ length: 12 }, () => {
       const t = document.createElement('div');
       t.className = 'fd-sign';
@@ -964,6 +983,7 @@ export function start(app) {
           b.textContent = `Trại của tôi${app.hives().length ? ` (${app.hives().length})` : ''}`;
       }
       note.hidden = own;
+      key.textContent = own ? 'Mở tổ đèn đỏ trước. Đèn xanh vẫn có thể sót, nên giữ lịch mở định kỳ.' : keyText;
       for (const el of $$('[data-own]', box)) el.hidden = !own || !rows.length;
       foot.hidden = !rows.length;
       const red = rows.filter((r) => r.state === 'alarm' && !r.due).length; // a hive that is due stands in its own group
@@ -1213,7 +1233,14 @@ export function start(app) {
     $('[data-today-send]').addEventListener('click', async () => {
       msg.textContent = await share(letter());
     });
-    $('[data-today-print]').addEventListener('click', () => paper(rows, round()));
+    box.addEventListener('click', async (ev) => {
+      const what = ev.target.closest('[data-print]')?.dataset.print;
+      if (!what) return;
+      const p = await paper();
+      if (what === 'list') await p.list(rows, round());
+      else if (what === 'sheet') await p.sheet();
+      else msg.textContent = await p.labels(rows);
+    });
     $('[data-lab-m]')?.addEventListener('input', () => {
       if (walking) draw();
     });
@@ -1242,12 +1269,13 @@ export function start(app) {
       if (pick('watch').length) l.push(`GHI ÂM THÊM 1–2 ngày: ${pick('watch').map(inZone).join('; ')}.`);
       if (pick('none').length) l.push(`Chưa đủ bản ghi: ${names(pick('none'))}.`);
       if (pick('ok').length) l.push(`Chưa cần mở: ${names(pick('ok'))}.`);
-      l.push('Máy có thể nhầm. Mở tổ mới biết chắc.');
+      l.push('Máy có thể nhầm, nhất là sau mưa to, gió lớn. Mở tổ mới biết chắc.');
       return l.join('\n');
     }
     app.letter = letter;
     document.addEventListener('click', (ev) => {
       if (ev.target.closest('[data-own-go]')) card?.open('pick'); // "put the whole card in", from anywhere on the page
+      if (ev.target.closest('[data-visit-miss] [data-book-open]')) card?.unpack((t) => (msg.textContent = t));
     });
     reader.ready(() => {
       speak.hidden = !reader.can();
@@ -1332,13 +1360,11 @@ export function start(app) {
           ...(well ? { well: { url: at(well.file), when: well.time, at: null } } : {}),
         };
       },
-      /** What the keeper saw goes into the notebook; true when the last day may become the hive's new healthy sound. */
+      /** What the keeper saw goes into the notebook. */
       found(r, what, next) {
         found(r.hive, what, next);
         app.redraw();
-        return remark === r.hive.id;
       },
-      renew: (r) => renew(r.hive),
       /** The day to look again, for the phone's own calendar: what to look for, and what each answer means. */
       book(r, day, ask, then) {
         const [h, m] = ($('[data-cal-time]')?.value || '06:30').split(':').map(Number),
@@ -1355,19 +1381,31 @@ export function start(app) {
       },
     });
     let wanted = new URLSearchParams(location.search).get('to'); // a tap on a reminder names its hive
+    const byName = (h) => [h.zone, h.name].filter(Boolean).map(app.B.keyOf).join('/'); // as the label on its box writes it
     const seek = () => {
-      if (!wanted || ![...app.hives(), ...D.yard.hives].some((h) => h.id === wanted)) return false;
-      app.goVisit(wanted);
+      const h =
+        wanted && [...app.hives(), ...D.yard.hives].find((x) => x.id === wanted || (x.name && byName(x) === wanted));
+      if (!h) return false;
+      $('[data-visit-miss]').hidden = true;
+      app.goVisit(h.id);
       wanted = null;
       return true;
     };
+    // a label read by a phone that does not hold this yard's notebook: say so, rather than show the example as if it were that hive
+    const missing = () =>
+      setTimeout(() => {
+        $('[data-visit-miss]').hidden = !wanted;
+      }, 4000);
     if (!seek()) visit.refresh();
+    if (wanted) missing();
     document.addEventListener('nghe-to:book', seek); // the station's own hives come in a moment later
     /** A tap on a reminder while the page is open: the hive it names, or the list of the day. */
     app.follow = (url) => {
       const to = new URL(url, location.href);
       wanted = to.searchParams.get('to');
-      if (!seek()) app.go($(to.hash || '#hom-nay') || $('#hom-nay'));
+      if (seek()) return;
+      app.go($(to.hash || '#hom-nay') || $('#hom-nay'));
+      if (wanted) missing();
     };
     navigator.serviceWorker?.addEventListener('message', (e) => {
       if (!e.data?.go) return;
@@ -1535,30 +1573,16 @@ export function start(app) {
     paint();
   }
 
-  /** The list on paper: first the hives to open, numbered in the order of the round, with boxes to tick beside each. */
-  function paper(rows, round) {
-    const turn = (r) => (round.includes(r) ? round.indexOf(r) : 1e3 + RANK[r.state] * 100);
-    $('.fd-paper')?.remove();
-    const d = new Date(),
-      el = document.createElement('div');
-    el.className = 'fd-paper';
-    el.innerHTML = `<h1>Trại hôm nay, ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}</h1><p>Máy chỉ nhắc, có thể sai. Mở tổ xong, đánh dấu vào ô để so lại.</p><table><thead><tr><th>Thứ tự</th><th>Tổ</th><th>Khu</th><th>Đèn</th><th>Vì sao, làm gì</th><th class="fd-tick">Thấy chúa, trứng mới</th><th class="fd-tick">Không thấy chúa</th><th class="fd-tick">Nghi bệnh</th></tr></thead><tbody>${rows
-      .slice()
-      .sort((a, b) => turn(a) - turn(b))
-      .map(
-        (r) =>
-          `<tr><td>${round.includes(r) ? round.indexOf(r) + 1 : ''}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.zone || '')}</td><td>${LAMP[r.state]}</td><td><b>${esc(r.title)}.</b> ${r.due ? `Tới hẹn: ${esc(r.due.ask)} ` : ''}${esc(r.reason)} ${esc(r.how)}</td><td></td><td></td><td></td></tr>`,
-      )
-      .join('')}</tbody></table>`;
-    document.body.append(el);
-    document.documentElement.classList.add('fd-print');
-    const done = () => {
-      document.documentElement.classList.remove('fd-print');
-      el.remove();
-    };
-    addEventListener('afterprint', done, { once: true });
-    print();
-  }
+  /** What goes on paper (paper.js): the list of the day, the labels, the sheet for the shed. Fetched when somebody prints. */
+  const paper = async () => {
+    const [m, { drawn }, acts] = await Promise.all(['paper', 'qr', 'acts'].map((k) => import(at(D.files[k]))));
+    return m.start({
+      ...{ esc, keyOf: app.B.keyOf, LAMP, RANK, DO, drawn, acts },
+      least: R.monitor_min_recordings,
+      day: R.monitor_hours,
+      picture: (id) => `${base}move-${id}.webp${tag}`,
+    });
+  };
 
   // ================================================================ hours saved, counted with the keeper's own numbers
   function labour() {
@@ -1572,6 +1596,7 @@ export function start(app) {
       key = $('[data-lab-key]'),
       cap = $('[data-lab-cap]'),
       host = $('[data-lab3d]'),
+      kits = JSON.parse($('[data-pay]').dataset.kits),
       most = touch ? 60 : 150;
     let hives = [];
     const yard = lazy3d(host, (S) => S.mountYard(host, { base, tag, hives, max: most, el: 0.62, az: 0.5, bees: 0 })),
@@ -1585,16 +1610,21 @@ export function start(app) {
       const n = Number(get('n').value),
         m = Number(get('m').value),
         r = Number(get('r').value),
-        c = Number(get('c').value);
+        c = Number(get('c').value),
+        wage = Number(get('w').value);
       $('[data-lab-n-out]').textContent = n;
       $('[data-lab-m-out]').textContent = `${m} phút`;
       $('[data-lab-r-out]').textContent = `${r} lượt`;
       $('[data-lab-c-out]').textContent = c ? `${h(c)} phút` : '0, có trạm';
+      $('[data-lab-w-out]').textContent = dong(wage);
       const full = (n * m * r) / 60,
         some = (f) => (n * (m * (1 + (r - 1) * f) + c * r)) / 60,
         a = Math.round(n * lo),
         b = Math.round(n * hi);
       html(out, saved({ n, r, c, full, best: some(lo), worst: some(hi), a, b, h, span }));
+      const pay = worth({ n, full, best: some(lo), worst: some(hi), wage, kits });
+      $('[data-pay-sum]').textContent = pay.sum;
+      html($('[data-pay-bars]'), pay.bars);
       key.textContent =
         r < 2
           ? 'Mỗi tháng chỉ mở một lượt thì không đỡ giờ nào; cái được là biết sớm hơn giữa hai lần mở.'
@@ -1615,7 +1645,7 @@ export function start(app) {
       yard.with(put);
       cap.innerHTML = `Một lượt: máy nhắc <b>${a === b ? a : `${a} đến ${b}`} tổ</b>, không phải mở cả ${n} tổ.${each > 1 ? ` Mỗi thùng trong hình là ${each} tổ.` : ''}`;
     }
-    for (const k of ['n', 'm', 'r', 'c']) get(k).addEventListener('input', draw);
+    for (const k of ['n', 'm', 'r', 'c', 'w']) get(k).addEventListener('input', draw);
     draw();
   }
 
@@ -1661,10 +1691,13 @@ export function start(app) {
   /** Served by a yard's own station: its hives come into the notebook by themselves, every minute. */
   function station() {
     if (!app.server) return;
+    let have = ''; // the stamp of the notebook that this page has: the station answers 304 until it has written a newer one
     const pull = async () => {
       try {
-        const r = await fetch('api/yard');
-        if (r.ok) app.fromStation((await r.json()).hives);
+        const r = await fetch('api/yard', have ? { headers: { 'If-None-Match': have } } : {});
+        if (!r.ok) return;
+        app.fromStation((await r.json()).hives);
+        have = r.headers.get('ETag') || '';
       } catch {
         /* the station is asleep: the last hives stand */
       }
@@ -1692,4 +1725,34 @@ export function saved({ n, r, c, full, best, worst, h, span }) {
   const w = (x) => `${Math.min(100, Math.max(1, (x / full) * 100)).toFixed(1)}%`,
     left = (x) => Math.max(0, full - x);
   return `<p class="fd-save"><b>${r > 1 ? `${span(left(worst), left(best))} giờ` : '0 giờ'}</b><span>đỡ được mỗi tháng cho trại ${n} tổ</span></p><ul class="fd-bars"><li><p><span>Mở cả trại mọi lượt</span><b>${h(full)} giờ</b></p><div class="fd-bar"><i style="--w:100%"></i></div></li><li><p><span>Một lượt cả trại, còn lại mở theo lời nhắc${c ? ', cộng công lấy thẻ' : ''}</span><b>${span(best, worst)} giờ</b></p><div class="fd-bar fd-bar--with"><u style="--w:${w(worst)}"></u><i style="--w:${w(best)}"></i></div></li></ul>`;
+}
+
+/** Money given in thousands of dong, as the page rounds it: to ten thousand below a million, then to a hundred thousand. */
+export function dong(low, high = low) {
+  const one = (k) =>
+      k < 995
+        ? [k >= 5 ? `${Math.floor(k / 10 + 0.5) * 10}.000` : '0', 'đồng']
+        : [String(Math.floor(k / 100 + 0.5) / 10).replace('.', ','), 'triệu đồng'],
+    [a, unit] = one(low),
+    [b, last] = one(high);
+  return a === b && unit === last
+    ? `${b} ${last}`
+    : unit === last
+      ? `${a} đến ${b} ${last}`
+      : `${a} ${unit} đến ${b} ${last}`;
+}
+
+/** What the hours of two years are worth at one hive, and how much of the price of each recorder they pay for. */
+export function worth({ n, full, best, worst, wage, kits }) {
+  const two = [worst, best].map((x) => (Math.max(0, full - x) / n) * 12 * 2 * wage),
+    w = (x, price) => `${Math.min(100, (x / price) * 100).toFixed(1)}%`;
+  return {
+    sum: dong(...two),
+    bars: kits
+      .map(([name, price]) => {
+        const [a, b] = two.map((x) => Math.min(100, Math.floor((x / price) * 100 + 0.5)));
+        return `<li><p><span>${name}</span><b>${a === 100 ? 'trả hết' : a === b ? `${b}%` : `${a} đến ${b}%`}</b></p><div class="fd-bar fd-bar--with"><u style="--w:${w(two[1], price)}"></u><i style="--w:${w(two[0], price)}"></i></div></li>`;
+      })
+      .join(''),
+  };
 }

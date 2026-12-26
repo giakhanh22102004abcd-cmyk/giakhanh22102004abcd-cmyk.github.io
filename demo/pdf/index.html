@@ -21,13 +21,14 @@
 <main>
  <header>
   <h1 data-en="Ask a question, land on the right page">Hỏi một câu, mở đúng trang</h1>
-  <p data-en="In a long document the answer is often a single line. The search finds that line and marks it on the original page. It never rewrites anything.">Trong tài liệu dài, câu trả lời thường chỉ là một dòng. Máy tìm dòng đó và tô ngay trên trang gốc, không viết lại câu nào.</p>
+  <p data-en="Type as you do on a phone, without accents or with a slip. The search puts the accents back, finds the line that answers and marks it on the original page. It never rewrites anything.">Gõ như trên điện thoại cũng được, không dấu hay sai một chữ. Máy tự trả dấu, tìm dòng trả lời rồi tô ngay trên trang gốc, không viết lại câu nào.</p>
  </header>
  <div class="desk">
   <section class="ask" aria-labelledby="ask-title">
    <h2 id="ask-title" class="sr" data-en="Ask the document">Hỏi tài liệu</h2>
    <fieldset class="docs"><legend data-en="Document">Tài liệu</legend>
     <label><input type="radio" name="doc" value="so-tay-nhan-vien" checked><span><b data-en="Staff handbook">Sổ tay nhân viên</b><small data-en="3 pages, a made-up company">3 trang, công ty hư cấu</small></span></label>
+    <label><input type="radio" name="doc" value="huong-dan-tts-manager"><span><b data-en="Guide to TTS Manager">Hướng dẫn TTS Manager</b><small data-en="5 pages, a real program">5 trang, phần mềm có thật</small></span></label>
     <label><input type="radio" name="doc" value="tim-kiem-nhi-phan"><span><b data-en="A reading on algorithms">Bài đọc thuật toán</b><small data-en="2 pages, with code">2 trang, có mã lệnh</small></span></label>
     <label class="own"><input type="file" accept="application/pdf,.pdf"><span><b data-en="Your own PDF">Tệp PDF của bạn</b><small data-en="It never leaves this device">Tệp không rời khỏi máy này</small></span></label>
    </fieldset>
@@ -49,19 +50,20 @@
   <h2 id="trust-title" data-en="How far can you trust it?">Tin được tới đâu?</h2>
   <div class="trust-grid">
    <div class="exam">
-    <p data-en="The project scores itself on 83 questions with a known answer. Your browser can run the same test now.">Dự án tự chấm bằng 83 câu hỏi đã biết đáp án. Trình duyệt của bạn chạy lại được phép chấm đó ngay bây giờ.</p>
-    <button type="button" class="run" data-en="Run the 83 questions">Chạy lại 83 câu hỏi</button>
+    <p data-en="The project scores itself on 140 questions with a known answer. Your browser can run the same test now.">Dự án tự chấm bằng 140 câu hỏi đã biết đáp án. Trình duyệt của bạn chạy lại được phép chấm đó ngay bây giờ.</p>
+    <button type="button" class="run" data-en="Run the 140 questions">Chạy lại 140 câu hỏi</button>
     <div class="score" aria-live="polite"></div>
    </div>
    <ul>
-    <li data-en="It compares words, not meaning. A question in other words than the document can miss, and a word that happens to match can mislead.">Máy so theo chữ, chưa hiểu nghĩa. Hỏi bằng từ khác với tài liệu thì có thể trượt, và một từ trùng ngẫu nhiên có thể dẫn sai chỗ.</li>
+    <li data-en="This page compares words. The full application also compares meanings with a model of 135 MB that runs on your computer, so it finds answers in other words as well.">Trang này so theo chữ. Ứng dụng đầy đủ còn so theo nghĩa, bằng một mô hình nặng 135 MB chạy ngay trên máy, nên hỏi bằng từ khác với tài liệu vẫn tìm ra.</li>
+    <li data-en="Knowing that a document has no answer is still the weakest part: 8 of 12 questions. So it always shows the original line and its page.">Biết là tài liệu không có câu trả lời vẫn là phần yếu nhất: nhận ra 8 trong 12 câu. Vì vậy máy luôn hiện nguyên văn kèm số trang.</li>
     <li data-en="No language model writes the answer, so what you read is always a line of the document.">Không có mô hình ngôn ngữ viết câu trả lời, nên điều bạn đọc luôn là một dòng có thật trong tài liệu.</li>
-    <li data-en="The search gives the same answers as the Python version on 1,083 test questions. Your own file is read with pdf.js, so tables may be split a little differently.">Phần tìm kiếm trả lời giống bản Python ở cả 1.083 câu thử. Tệp của bạn được đọc bằng pdf.js nên bảng biểu có thể được chia đoạn hơi khác.</li>
+    <li data-en="The search gives the same answers as the Python version on 1,140 test questions. Your own file is read with pdf.js, so tables may be split a little differently.">Phần tìm kiếm trả lời giống bản Python ở cả 1.140 câu thử. Tệp của bạn được đọc bằng pdf.js nên bảng biểu có thể được chia đoạn hơi khác.</li>
     <li data-en="A scanned document without a text layer cannot be read yet.">Bản scan không có lớp chữ thì chưa đọc được.</li>
    </ul>
   </div>
   <details class="misses" hidden></details>
-  <p class="credit" data-en="Both sample documents were written for the project. The company and its rules are invented. ">Hai tài liệu mẫu do dự án tự soạn, công ty và quy định trong đó là hư cấu. <a href="lib/LICENSE" target="_blank">pdf.js</a>, Apache 2.0.</p>
+  <p class="credit" data-en="The handbook and the reading were written for the project, and the company in them is invented. The guide belongs to another of his programs. ">Sổ tay và bài đọc do dự án tự soạn, công ty trong đó là hư cấu. Hướng dẫn là của TTS Manager, một dự án khác của Khánh. <a href="lib/LICENSE" target="_blank">pdf.js</a>, Apache 2.0.</p>
  </section>
 </main>
 <noscript><p class="need">Trang này cần JavaScript. <a href="https://github.com/giakhanh22102004abcd-cmyk/aio-main-">Xem dự án trên GitHub</a></p></noscript>

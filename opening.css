@@ -14,6 +14,8 @@
 /* Half a pixel narrower than the picture under it, so the picture stays the largest thing painted. */
 .reel video{left:.5px;width:calc(100% - 1px);opacity:0;transition:opacity .4s}
 .reel.live video{opacity:1}
+/* Once the film runs, its first picture would only show as a bright line at both edges. */
+.reel.live img{opacity:0;transition:opacity 0s .45s}
 /* The scene of the film, drawn live and turned by the visitor, lies between the film and the dark ground. */
 .screen .film-live{z-index:auto}
 .screen.turning .film-live{opacity:1}

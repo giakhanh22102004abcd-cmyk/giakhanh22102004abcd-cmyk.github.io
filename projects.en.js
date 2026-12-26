@@ -44,7 +44,7 @@ const englishProjects={
     "page": "en/projects/stroke-check-up-priority/",
     "role": "Team lead",
     "name": "AI study of stroke history",
-    "approach": "LightGBM scores each record from 19 pieces of information, by how closely it resembles people who reported a past stroke in the US BRFSS survey. The software invites from the top of the list until the slots are filled. TreeSHAP states why each person is invited. Patients get a page of their own that shows their conditions on a 3D body.",
+    "approach": "LightGBM scores each record from 19 pieces of information, by how closely it resembles people who reported a past stroke in the US BRFSS survey. The software invites from the top of the list until the slots are filled. People with a past stroke or atrial fibrillation go first. TreeSHAP states why each person is invited. Patients get a page of their own that shows their conditions on a 3D body and keeps the blood pressure they measure at home.",
     "result": "Tested on 83,382 employed people from the 2025 survey. When 5% of the list is invited, the AI finds 400 of the 1,224 people who had had a stroke (32.7%). Counting risk factors finds 312 (25.5%) and ranking by age finds 212 (17.3%). Across all 162,637 records, the 3.5% score threshold catches 80.1% of the people with a past stroke.",
     "limit": "The data comes from the US and nothing has been tested in Vietnam yet. Once 37% of the list can be invited, counting risk factors is only 1.8 percentage points behind. This comparison was added after the team had seen the 2025 data, so it was repeated on the 2019–2023 data and pointed the same way. The model is unsuitable for diagnosing strokes or predicting future strokes.",
     "question": "When check-up slots are limited, who should be invited first?",
@@ -104,17 +104,17 @@ const englishProjects={
     "page": "en/projects/pdf-search/",
     "role": "Team lead",
     "name": "Khánh AI Notebook · PDF search",
-    "approach": "My team and I extracted the table of contents and text from each page, built a search index and ranked passages with BM25. Each result links to the original PDF page.",
-    "result": "Our team wrote 83 test questions. The correct section ranked first for 25 of 26 queries that named a section. On 27 content-based questions, Recall@5 was 0.660.",
-    "limit": "The tool searches one PDF with selectable text at a time. For 12 of 20 natural-language questions, a relevant passage appeared in the top 5 results.",
+    "approach": "Typed without accents, with a slip or in other words, a question still finds its passage. My team puts the accents back, compares words with BM25 and compares meaning with a model that runs on the computer. Every result is the original text and links to its PDF page.",
+    "result": "For all 45 everyday questions the right passage is among the first five results. The version before found 24. On 578 public questions written by others, the right passage comes first in 96.0%, and in 95.2% when typed without accents.",
+    "limit": "The tool searches one PDF with selectable text at a time. When a document has no answer, it notices 8 of 12 questions, so readers should always check the original text.",
     "question": "Which page of the PDF contains the rule you need?",
     "domain": "Document search",
     "card": {
       "headline": "Type a question and open the page you need",
       "title": "Searching PDF documents",
       "goal": "Find a rule in a long document and open the page that contains it.",
-      "metric": "25/26",
-      "context": "questions that name a section found on the first try"
+      "metric": "45/45",
+      "context": "everyday questions find their passage among the first five"
     }
   },
   "video": {

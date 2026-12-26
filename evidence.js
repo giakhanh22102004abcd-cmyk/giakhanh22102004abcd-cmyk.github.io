@@ -119,14 +119,14 @@ const cases={
  },
  pdf:{
   section:'7-khánh-ai-notebook',
-  answer:['25/26','25/26',tr('câu hỏi theo tên mục mở đúng ngay lần đầu. Hỏi như nói chuyện thì khó hơn.','questions that name a section open the right one first. Conversational questions are harder.')],
-  read:tr('Mỗi chấm là một câu hỏi.','Each dot is one question.')+key('right',tr('tìm đúng','found'))+key('missed',tr('chưa đúng','missed')),
+  answer:['45/45','45/45',tr('câu hỏi như khi nói chuyện có đoạn đúng trong năm kết quả đầu. Bản trước chỉ được 24.','everyday questions have the right passage among the first five results. The version before found 24.')],
+  read:tr('Mỗi chấm là một câu hỏi.','Each dot is one question.')+key('right',tr('có đoạn đúng','found'))+key('missed',tr('chưa có','missed')),
   chart:()=>`<div class="asked">${[
-   [tr('Hỏi bằng tên mục','Names a section'),25,26],
-   [tr('Hỏi như nói chuyện','Asked in everyday words'),12,20],
-   [tr('Hỏi điều tài liệu không có','Asks for something the file lacks'),6,10]
+   [tr('Bản trước, chỉ giữ đoạn trùng quá nửa số từ','Before: only passages sharing more than half the words'),24,45],
+   [tr('Trả dấu, sửa chữ gõ sai, tính cả tên mục','Accents put back, slips mended, headings counted'),42,45],
+   [tr('Thêm mô hình so theo nghĩa','With a model that compares meaning'),45,45]
   ].map(([name,right,total])=>`<div><p><strong>${name}</strong><span>${right}/${total}</span></p>${dots(right,total)}</div>`).join('')}</div>`,
-  limit:tr('Nhóm tự soạn 83 câu hỏi này. 27 câu còn lại tìm theo nội dung, đạt Recall@5 0,660. Mỗi lượt chỉ tìm trong một tệp PDF có lớp chữ.','Our team wrote these 83 questions. The other 27 search by content and reach Recall@5 of 0.660. Each search covers one PDF with selectable text.')
+  limit:tr('Câu hỏi do phía dự án soạn, khóa lại trước khi sửa phần tìm kiếm. Trên 578 câu do người khác viết, đoạn đúng đứng đầu ở 96,0% số câu. Khi tài liệu không có đáp án, ứng dụng nhận ra 8/12 câu.','The project wrote these questions and locked them before the search was changed. On 578 questions written by others, the right passage comes first in 96.0%. When the document has no answer, the app notices 8 of 12.')
  },
  intern:{
   section:'6-tts-manager',

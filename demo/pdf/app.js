@@ -11,10 +11,11 @@ if(english){
  for(const e of $$('main [data-en]'))if(e.dataset.en){if(e.children.length)e.firstChild.data=e.dataset.en;else e.textContent=e.dataset.en}
  for(const e of $$('[data-en-label]'))e.setAttribute('aria-label',e.dataset.enLabel);
 }
-/* The last question of each list is one the search cannot answer. It stays on the page on purpose. */
+/* Many are typed without accents or with a slip, as on a phone. The last of a list asks for something the document does not say. */
 const TRIES={
- 'so-tay-nhan-vien':[['quên chấm công thì phải làm gì','I forgot to clock in, what now'],['mật khẩu phải dài bao nhiêu ký tự','how long must a password be'],['nộp hoàn ứng','claiming expenses, as in the film'],['hoàn ứng','expense refunds'],['mất laptop thì làm gì','I lost my laptop, what now',true]],
- 'tim-kiem-nhi-phan':[['đệ quy','recursion'],['O(log n)','O(log n)'],['gia ma','pseudocode, typed without accents'],['độ phức tạp thời gian','time complexity',true]],
+ 'so-tay-nhan-vien':[['quen cham cong thi phai lam gi','I forgot to clock in, what now (typed without accents)'],['mật khẩu phải dài bao nhiêu ký tự','how long must a password be'],['nộp hoàn ứng','claiming expenses, as in the film'],['tien an khi di cong tac la bao nhieu','meal money on a business trip (typed without accents)'],['công ty có chỗ gửi xe miễn phí không','is there free parking',true]],
+ 'huong-dan-tts-manager':[['nghi mot buoi thi ngay ket thuc co bi lui khong','does a missed day move the end date (typed without accents)'],['88 buổi có phải do luật quy định không','are the 88 days set by law'],['phím tăt để thêm thực tập sinh','a shortcut to add an intern (with a typing slip)'],['dien thoai khong vao duoc app','the phone cannot open the app (typed without accents)'],['có tính tiền lương cho thực tập sinh không','does it work out the pay',true]],
+ 'tim-kiem-nhi-phan':[['do phuc tap thoi gian la gi','what is the time complexity (typed without accents)'],['căn bậc hia','square root (with a typing slip)'],['đệ quy','recursion'],['gia ma','pseudocode (typed without accents)']],
 };
 const input=$('#q'),found=$('.found'),tries=$('.tries'),sheet=$('.sheet'),view=$('.window'),own=$('.own'),title=$('#page-title'),file=$('.file'),turn=$$('[data-turn]');
 let doc=null,answer=null,page=1,marks=null,job=0,pdfjs=null;
@@ -32,7 +33,7 @@ function use(next){
  own.classList.toggle('on',!!doc.pdf);if(doc.pdf)$$('[name=doc]').forEach(r=>r.checked=false);
  file.href=doc.pdf?doc.url:`tai-lieu/${doc.name}.pdf`;
  const list=doc.pdf?S.primary(doc.headings).slice(0,3).map(h=>[h.title,h.title]).concat(doc.headings.length?[['mục lục','contents']]:[]):TRIES[doc.name];
- tries.innerHTML=list.map(([q,en,miss])=>`<button type="button" class="${miss?'miss':''}" data-q="${esc(q)}">${esc(q)}${miss?`<small>${tr('câu này máy chưa tìm ra','it does not find this one yet')}</small>`:english&&en!==q?`<small>${esc(en)}</small>`:''}</button>`).join('');
+ tries.innerHTML=list.map(([q,en,miss])=>`<button type="button" class="${miss?'miss':''}" data-q="${esc(q)}">${esc(q)}${miss?`<small>${tr('tài liệu không nói về việc này','the document does not say')}${english&&en!==q?', '+esc(en):''}</small>`:english&&en!==q?`<small>${esc(en)}</small>`:''}</button>`).join('');
 }
 const fail=text=>{found.innerHTML=`<p class="said">${text}</p>`};
 
@@ -82,11 +83,11 @@ function openSection(section,at=section.start.page){
 
 // ---- how the score came about
 function scoring(hit){
- const all=S.words(S.nfc(answer.wanted)),kept=new Set(S.parseQuery(answer.wanted).map(t=>t.key)),left=[...new Set(all.filter(w=>!kept.has(w.key)).map(w=>w.surface))],best=Math.max(...hit.parts.map(p=>p.score),.001),n=doc.passages.length;
+ const all=S.words(S.nfc(answer.meant)),kept=new Set(S.parseQuery(answer.meant).map(t=>t.key)),left=[...new Set(all.filter(w=>!kept.has(w.key)).map(w=>w.surface))],best=Math.max(...hit.parts.map(p=>p.score),.001),n=doc.passages.length,sum=hit.parts.reduce((t,p)=>t+p.score,0),lent=hit.label&&hit.score-sum>.005;
  const shown=t=>t.accented||all.find(w=>w.key===t.key)?.surface||t.key,have=key=>doc.index.postings.get(key)?.length||0;
- return `<p>${left.length?tr(`Bỏ qua từ để hỏi: <b>${esc(left.join(', '))}</b>. `,`Question words are left out: <b>${esc(left.join(', '))}</b>. `):''}${tr('Từ càng hiếm trong tài liệu càng nặng điểm. Đoạn phải chứa quá nửa số từ còn lại mới được xét.','The rarer a word is in the document, the more it counts. A passage must hold more than half of the remaining words to be considered.')}</p>
- <table><thead><tr><th scope="col">${tr('Từ','Word')}</th><th scope="col">${tr('Có trong','Found in')}</th><th scope="col">${tr('Điểm góp','Points')}</th></tr></thead><tbody>${hit.parts.map(p=>`<tr><th scope="row">${esc(shown(p.term))}</th><td>${tr(`${have(p.term.key)}/${n} đoạn`,`${have(p.term.key)} of ${n} passages`)}</td><td>${p.score?`<i style="--part:${(p.score/best).toFixed(3)}">${number(p.score,2)}</i>`:`<span class="no">${tr('không có ở đoạn này','not in this passage')}</span>`}</td></tr>`).join('')}</tbody></table>
- <p style="margin-top:12px">${tr(`Tổng ${number(hit.score,2)} điểm, theo công thức BM25.`,`${number(hit.score,2)} points in all, by the BM25 formula.`)}</p>`;
+ return `<p>${left.length?tr(`Bỏ qua từ để hỏi: <b>${esc(left.join(', '))}</b>. `,`Question words are left out: <b>${esc(left.join(', '))}</b>. `):''}${tr('Từ càng hiếm trong tài liệu càng nặng điểm.','The rarer a word is in the document, the more it counts.')} ${answer.asked?tr('Đây là câu hỏi như khi nói chuyện nên đoạn nào cũng được xét.','This is a spoken question, so every passage is considered.'):tr('Với từ khóa, đoạn phải nhắc tới ít nhất 40% câu tìm mới được xét.','With keywords, a passage must mention at least 40% of them to be considered.')}</p>
+ <table><thead><tr><th scope="col">${tr('Từ','Word')}</th><th scope="col">${tr('Có trong','Found in')}</th><th scope="col">${tr('Điểm góp','Points')}</th></tr></thead><tbody>${hit.parts.map(p=>`<tr><th scope="row">${esc(shown(p.term))}</th><td>${tr(`${have(p.term.key)}/${n} đoạn`,`${have(p.term.key)} of ${n} passages`)}</td><td>${p.score?`<i style="--part:${(p.score/best).toFixed(3)}">${number(p.score,2)}</i>${p.title?`<span class="no">${tr('ở tên mục','in the title above')}</span>`:''}`:`<span class="no">${tr('không có ở đoạn này','not in this passage')}</span>`}</td></tr>`).join('')}</tbody></table>
+ <p style="margin-top:12px">${lent?tr(`Tổng ${number(sum,2)} điểm theo công thức BM25. Tiêu đề phụ “${esc(hit.label)}” ngay phía trên khớp hơn, nên đoạn này nhận điểm của tiêu đề đó: ${number(hit.score,2)}.`,`${number(sum,2)} points by the BM25 formula. The sub-heading “${esc(hit.label)}” right above matches better, so this passage takes over its score: ${number(hit.score,2)}.`):tr(`Tổng ${number(hit.score,2)} điểm, theo công thức BM25.`,`${number(hit.score,2)} points in all, by the BM25 formula.`)}</p>`;
 }
 const marked=hit=>{let out='',at=0;for(const [a,b] of hit.spans){out+=esc(hit.text.slice(at,a))+`<mark>${esc(hit.text.slice(a,b))}</mark>`;at=b}return out+esc(hit.text.slice(at))};
 
@@ -98,8 +99,8 @@ function ask(query,move){
  const quick=ms<.1?tr('dưới 0,1 ms','under 0.1 ms'):number(ms,1)+' ms';
  if(!doc.pdf){params.set('doc',doc.name);params.set('q',a.query);history.replaceState(null,'','?'+params)}
  if(a.kind==='search'){
-  const n=a.hits.length,lead=a.asked?tr('Máy so theo chữ, hãy đọc dòng được tô rồi mới dùng.','It compares words, so read the marked line before you rely on it.'):a.fallback?tr('Không có mục nào mang tên này, đây là các đoạn khớp nhất.','No section has this name, these passages match best.'):'';
-  found.innerHTML=`<p class="said"><b>${tr(`${n} đoạn khớp nhất`,n===1?'The best passage':`The ${n} best passages`)}</b>${tr(', tìm trong ',', found in ')}${quick}. ${lead}</p><ol class="hits">${a.hits.map((h,i)=>`<li><button type="button" class="hit" data-hit="${i}" aria-pressed="false"><span class="where">${tr('Trang','Page')} ${h.page}</span><span class="in">${esc(h.section||tr('Đầu tài liệu','Start of the document'))}</span><span class="line">${marked(h)}</span></button></li>`).join('')}</ol><details class="why"><summary>${tr('Xem cách chấm điểm đoạn đang mở','See how the open passage was scored')}</summary><div></div></details>`;
+  const n=a.hits.length,lead=!a.sure?tr('Có thể tài liệu này không nói về điều bạn hỏi. Đây là những đoạn gần nhất, hãy đọc kỹ trước khi dùng.','The document may not say anything about this. These are the closest passages, so read them with care.'):a.asked?tr('Bản này so theo chữ, hãy đọc dòng được tô rồi mới dùng.','This version compares words, so read the marked line before you rely on it.'):a.fallback?tr('Không có mục nào mang tên này, đây là các đoạn khớp nhất.','No section has this name, these passages match best.'):'';
+  found.innerHTML=`${a.corrected?`<p class="meant">${tr('Máy hiểu là:','Read as:')} <b>${esc(a.corrected)}</b></p>`:''}<p class="said${a.sure?'':' unsure'}"><b>${tr(`${n} đoạn ${a.sure?'khớp':'gần'} nhất`,a.sure?n===1?'The best passage':`The ${n} best passages`:n===1?'The closest passage':`The ${n} closest passages`)}</b>${tr(', tìm trong ',', found in ')}${quick}. ${lead}</p><ol class="hits">${a.hits.map((h,i)=>`<li><button type="button" class="hit" data-hit="${i}" aria-pressed="false"><span class="where">${tr('Trang','Page')} ${h.page}</span><span class="in">${esc((h.section||tr('Đầu tài liệu','Start of the document'))+(h.label?' · '+h.label:''))}</span><span class="line">${marked(h)}</span></button></li>`).join('')}</ol><details class="why"><summary>${tr('Xem cách chấm điểm đoạn đang mở','See how the open passage was scored')}</summary><div></div></details>`;
   pick(0,move);return;
  }
  if(a.kind==='section'){
@@ -140,14 +141,14 @@ async function take(chosen){
  }
 }
 
-// ---- the 83 questions
+// ---- the 140 labelled questions
 async function exam(button){
  button.disabled=true;
  try{
-  const [set,handbook,sample]=await Promise.all([load('cau-hoi'),load('so-tay-nhan-vien'),load('tim-kiem-nhi-phan')]),docs={handbook,sample,...set.docs},t=performance.now(),g=S.grade(set.questions,docs),ms=performance.now()-t,where={handbook:'so-tay-nhan-vien',sample:'tim-kiem-nhi-phan'};
-  const row=(name,value,note)=>`<div><dt>${name}</dt><dd>${value}</dd><small>${note}</small></div>`,missed=g.results.filter(r=>!r.right);
-  const reason=r=>r.q.kind==='section'?tr('không mở được mục','the section was not opened'):!r.q.relevant.length?tr(`không có đáp án, máy vẫn đưa ra ${r.said.hits?.length||0} đoạn`,`there is no answer, yet it showed ${r.said.hits?.length||0} passages`):!r.rank?tr('không ra đoạn đúng','the right passage did not come up'):r.rank>1?tr(`đoạn đúng đứng thứ ${r.rank}`,`the right passage came ${['second','third','fourth','fifth'][r.rank-2]}`):tr('đoạn đầu đúng, còn thiếu đoạn khác','the first passage is right, another one is missing');
-  $('.score').innerHTML=`<dl>${row(tr('Hỏi theo tên mục','By section title'),g.titles.join('/'),tr('mở đúng mục ngay lần đầu','the right section opened at once'))}${row(tr('Hỏi như khi nói chuyện','As one would say it'),`${g.asked.found}/${g.asked.n}`,tr('có đoạn đúng trong 5 kết quả đầu','the right passage is among the first five'))}${row(tr('Tìm theo từ khóa','By keyword'),number(g.typed.recall,3),tr(`Recall@5 trên ${g.typed.n} câu, MRR ${number(g.typed.mrr,3)}`,`recall@5 over ${g.typed.n} questions, MRR ${number(g.typed.mrr,3)}`))}${row(tr('Tài liệu không có đáp án','No answer in the document'),g.none.join('/'),tr('câu được xử lý đúng, tức là không đưa ra đoạn nào','handled right, which means that nothing was shown'))}</dl><p class="said" style="padding-top:12px">${tr(`Chấm xong 83 câu trong ${number(ms,0)} ms trên máy của bạn.`,`83 questions scored in ${number(ms,0)} ms on your device.`)}</p>`;
+  const [set,handbook,sample,guide]=await Promise.all(['cau-hoi','so-tay-nhan-vien','tim-kiem-nhi-phan','huong-dan-tts-manager'].map(load)),docs={handbook,sample,guide,...set.docs},t=performance.now(),{results,fresh,old}=S.grade(set.questions,docs),ms=performance.now()-t,where={handbook:'so-tay-nhan-vien',sample:'tim-kiem-nhi-phan',guide:'huong-dan-tts-manager'};
+  const row=(name,value,note)=>`<div><dt>${name}</dt><dd>${value}</dd><small>${note}</small></div>`,missed=results.filter(r=>!r.right);
+  const reason=r=>r.q.kind==='section'?tr('không mở được mục','the section was not opened'):!r.q.relevant.length?tr(`tài liệu không có đáp án, máy vẫn đưa ra ${r.said.hits?.length||0} đoạn mà không báo`,`the document has no answer, yet it showed ${r.said.hits?.length||0} passages without a warning`):!r.rank?tr('không ra đoạn đúng','the right passage did not come up'):r.rank>1?tr(`đoạn đúng đứng thứ ${r.rank}`,`the right passage came ${['second','third','fourth','fifth'][r.rank-2]}`):tr('đoạn đầu đúng, còn thiếu đoạn khác','the first passage is right, another one is missing');
+  $('.score').innerHTML=`<dl>${row(tr('Hỏi như khi nói chuyện','As one would say it'),`${fresh.asked.found}/${fresh.asked.n}`,tr('có đoạn đúng trong 5 kết quả đầu. Ứng dụng đầy đủ, có thêm mô hình hiểu nghĩa, đạt 45/45','the right passage is among the first five. The full application, with its model of meaning, reaches 45/45'))}${row(tr('Đoạn đúng đứng ngay đầu','The right passage comes first'),`${fresh.asked.first}/${fresh.asked.n}`,tr('cũng trên 45 câu đó','on the same 45 questions'))}${row(tr('Tài liệu không có đáp án','No answer in the document'),fresh.none.join('/'),tr('câu máy nhận ra và nói rõ','of these it noticed and said so'))}${row(tr('Hỏi theo tên mục','By section title'),old.titles.join('/'),tr('mở đúng mục ngay lần đầu','the right section opened at once'))}</dl><p class="took">${tr(`${results.length} câu, ${number(ms,0)} ms trên máy này. Ba dòng đầu là 57 câu viết và khóa lại trước khi sửa phần tìm kiếm.`,`${results.length} questions in ${number(ms,0)} ms on this device. The first three lines are 57 questions that were written and locked before the search was changed.`)}</p>`;
   $('.misses').innerHTML=`<summary>${tr(`Xem ${missed.length} câu chưa trọn vẹn`,`See the ${missed.length} questions that fell short`)}</summary><ul>${missed.map(r=>{const text=`${esc(r.q.query)}<small>${reason(r)}</small>`;return `<li>${where[r.q.doc]?`<button type="button" data-doc="${where[r.q.doc]}" data-q="${esc(r.q.kind==='section'||r.q.plain?r.q.query:'tìm: '+r.q.query)}">${text}</button>`:`<p>${text}</p>`}</li>`}).join('')}</ul>`;
   $('.misses').hidden=false;button.hidden=true;
  }catch{button.disabled=false;$('.score').textContent=tr('Chưa tải được bộ câu hỏi. Hãy thử lại.','The questions did not load. Please try again.')}
@@ -170,6 +171,9 @@ addEventListener('resize',()=>{if(doc?.pdf&&marks===null)return});
 
 (async()=>{
  const name=TRIES[params.get('doc')]?params.get('doc'):'so-tay-nhan-vien';$(`[value="${name}"]`).checked=true;
- try{use(await load(name));ask(params.get('q')||TRIES[name][0][0])}catch{fail(tr('Chưa tải được tài liệu mẫu. Hãy tải lại trang.','The sample document did not load. Please reload the page.'))}
+ try{
+  // Everyday words that help to put accents back. Without them the words of the document still do.
+  await fetch('data/tu-thuong-gap.txt').then(r=>r.ok?r.text():'').then(S.useCommonWords,()=>{});
+  use(await load(name));ask(params.get('q')||TRIES[name][0][0])}catch{fail(tr('Chưa tải được tài liệu mẫu. Hãy tải lại trang.','The sample document did not load. Please reload the page.'))}
 })();
 })();

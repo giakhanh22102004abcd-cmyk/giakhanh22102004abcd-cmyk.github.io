@@ -344,6 +344,10 @@ html[data-sun="on"] .fd-hero {
   right: max(var(--gut), (100% - 1280px) / 2);
   bottom: 204px;
 }
+.fd-visit__scene .fd-load {
+  top: auto;
+  bottom: 64px;
+}
 
 /* the nine days of one real hive, played through the lamp */
 .fd-play {
@@ -618,6 +622,17 @@ html[data-sun="on"] .fd-play {
   background: #ffb01f;
   color: #111;
 }
+/* a name lifted out of the way of another stays tied to its hive */
+.fd-tag::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: -1px;
+  width: 2px;
+  height: calc(var(--up, 0px) + 2px);
+  background: #fff;
+  box-shadow: 0 0 3px rgb(0 0 0 / 45%);
+}
 .fd-tag :is(em, i) {
   font-style: normal;
 }
@@ -631,9 +646,21 @@ html[data-sun="on"] .fd-play {
   background: #fff;
   color: #111;
 }
-:is(.fd-tag, .fd-sign)[data-out],
-.fd-sign {
+:is(.fd-tag, .fd-sign)[data-out] {
   display: none;
+}
+/* the painted boards are too small to read: each zone carries its name in letters, over its board or beside it */
+.fd-sign span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgb(17 17 17 / 82%);
+  color: #fff;
+  font: 600 14px/1.3 var(--font-text);
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
 }
 /* one's own yard from above, flat: a square a hive, ringed in the colour of its lamp */
 .fd-plan {
@@ -1088,6 +1115,20 @@ html[data-sun="on"] .fd-play {
 .fd-one__line .hv-hint:empty {
   display: none;
 }
+.fd-miss {
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  border: 1px solid #ffb020;
+  border-radius: 12px;
+  background: var(--u-bg);
+  color: var(--u-ink);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.fd-miss .fd-link {
+  color: inherit;
+  font-size: inherit;
+}
 .fd-score {
   max-width: 62em;
   margin-top: 16px;
@@ -1182,6 +1223,7 @@ html[data-sun="on"] .fd-walk__n {
   display: flex;
   gap: 10px;
   align-items: center;
+  margin-bottom: 10px;
 }
 .fd-walk__top .hv-in {
   width: 148px;
@@ -1260,6 +1302,38 @@ html[data-sun="on"] .fd-walk__n {
   font-size: 18px;
   font-weight: 600;
   line-height: 1.3;
+}
+/* the phone reads every step aloud: a button for a finger in a glove */
+.fd-visit__say {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  min-width: 68px;
+  padding: 8px 9px 9px;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(17 17 17 / 86%);
+  color: #fff;
+  font: 500 14.5px/1 var(--font-text);
+  cursor: pointer;
+}
+.fd-visit__say svg {
+  width: 26px;
+  height: 26px;
+}
+.fd-visit__say[aria-pressed="true"] {
+  background: #fff;
+  color: #111;
+}
+.fd-visit[data-step="1"] .fd-visit__say {
+  display: none;
+}
+.fd-visit:has(.fd-visit__say:not([hidden])):not([data-step="1"]) .fd-visit__who {
+  max-width: calc(100% - 28px - 76px);
 }
 .fd-visit__comb {
   position: absolute;
@@ -1743,6 +1817,13 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   justify-self: start;
   padding: 8px 20px;
   font-size: 17px;
+}
+.ui.fd-visit[data-loud] :is(.fd-act__go, .fd-visit__do, .fd-finds, .fd-choice) .hv-btn {
+  min-height: 72px;
+  font-size: 18.5px;
+}
+.fd-visit[data-loud] .fd-choice {
+  grid-template-columns: 1fr;
 }
 :is(.fd-finds, .fd-due) .hv-btn {
   justify-content: flex-start;
@@ -2341,6 +2422,42 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
 .fd-yard--many {
   min-height: 520px;
 }
+/* what those hours are worth in money, against the price of two recorders */
+.fd-pay {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+  gap: 28px 48px;
+  margin-top: 16px;
+  padding: 24px 24px 22px;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+.fd-pay > div {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.fd-pay h3 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.fd-pay .fd-save {
+  padding-bottom: 0;
+}
+.fd-pay .fd-save b {
+  font-size: clamp(26px, 2.5vw, 36px);
+}
+.fd-pay__sub {
+  font-size: 17px;
+  color: var(--u-text-2);
+}
+.fd-pay .hv-hint {
+  margin-top: auto;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
 .fd-yard__cap {
   position: absolute;
   right: 20px;
@@ -2496,12 +2613,9 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
     left: 50%;
     transform: translateX(-50%);
   }
-  .fd-visit__scene .fd-load {
-    top: auto;
-    bottom: 64px;
-  }
   .fd-today,
   .fd-labour,
+  .fd-pay,
   .fd-visit {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2513,12 +2627,11 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
     border-right: 0;
   }
   .fd-yard {
-    min-height: 420px;
+    min-height: clamp(420px, min(56vw, 60svh), 560px);
   }
   .fd-steps {
     grid-template-columns: minmax(0, 1fr);
     gap: 40px;
-    max-width: 640px;
   }
   .fd-steps > li {
     display: block;
@@ -2599,7 +2712,7 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
     position: sticky;
     z-index: 3;
     top: var(--nav);
-    height: clamp(300px, 43svh, 480px);
+    height: clamp(264px, 43svh, 480px);
     min-height: 0;
   }
 }
@@ -2698,21 +2811,6 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   [data-walking] .fd-tag > span > b {
     margin: 0;
   }
-  .fd-sign:not([data-out]) {
-    display: block;
-  }
-  .fd-sign span {
-    position: absolute;
-    top: 0;
-    right: 0;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: rgb(17 17 17 / 78%);
-    color: #fff;
-    font: 600 13.5px/1.3 var(--font-text);
-    white-space: nowrap;
-    transform: translateY(-50%);
-  }
   .fd-key {
     margin: 0;
     padding: 8px 11px;
@@ -2758,7 +2856,8 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   .fd-visit__do .hv-btn {
     flex: 1 1 auto;
   }
-  .fd-lab {
+  .fd-lab,
+  .fd-pay {
     padding: 20px 16px;
   }
   .fd-ways .btn {
@@ -2770,6 +2869,28 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   .fd-track b::before {
     font-size: 12px;
     letter-spacing: -0.02em;
+  }
+  .ui .fd-ask1 h3 button {
+    font-size: 14px;
+  }
+  .fd-visit:not([data-step="1"]) .fd-visit__who span {
+    display: none; /* what the lamp suspects stands in step 1; here the picture needs the room */
+  }
+  .fd-visit:not([data-step="1"]) .fd-visit__who b {
+    grid-row: span 2;
+  }
+  .ui .fd-pin--move span {
+    padding: 5px 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 1023px) and (max-height: 640px) {
+  .fd-visit[data-loud] .fd-moves {
+    display: none; /* the voice counts the movements; the little room is for the words */
+  }
+  .ui.fd-visit[data-loud] .fd-act__go .hv-btn {
+    min-height: 60px;
+    font-size: 17.5px;
   }
 }
 @media (max-width: 385px) {
@@ -2813,10 +2934,181 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   text-align: left;
   vertical-align: top;
 }
+/* the list of the day */
+.fd-paper .fd-reason {
+  width: 46%;
+}
 .fd-paper .fd-tick {
-  width: 90pt;
+  width: 13%;
+}
+.fd-paper--list table {
+  font-size: 12pt;
+}
+.fd-paper--list td:nth-child(-n + 4) {
+  white-space: nowrap;
+}
+/* a label for every hive: the number to be read from ten steps away, and a code that opens its notebook */
+.fd-paper--labels {
+  grid-template-columns: 1fr 1fr;
+}
+.fd-label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4mm;
+  align-items: center;
+  height: 65mm;
+  padding: 5mm;
+  border: 0.3mm dashed #777;
+  break-inside: avoid;
+}
+.fd-label__name {
+  display: grid;
+  align-content: center;
+  height: 100%;
+  overflow-wrap: anywhere;
+}
+.fd-label__name span {
+  min-height: 1em;
+  font: 600 18pt/1.1 var(--font-text);
+}
+.fd-label__name b {
+  font: 700 92pt/1.02 var(--font-text);
+  letter-spacing: -0.03em;
+}
+.fd-label__name[data-long="3"] b {
+  font-size: 62pt;
+}
+.fd-label__name[data-long="4"] b {
+  font-size: 46pt;
+}
+.fd-label__name[data-long="yes"] b {
+  font-size: 24pt;
+  letter-spacing: 0;
+}
+.fd-label__code {
+  display: grid;
+  justify-items: center;
+  width: 40mm;
+}
+.fd-label__code svg {
+  width: 40mm;
+  height: 40mm;
+}
+.fd-label__code span {
+  font: 500 8.5pt/1.25 var(--font-text);
+  text-align: center;
+}
+/* one page for the wall of the shed */
+.fd-paper--sheet {
+  font-size: 10pt;
+  line-height: 1.3;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.fd-paper--sheet h1 {
+  margin-bottom: 2mm;
+  font-size: 24pt;
+  line-height: 1.1;
+}
+.fd-paper--sheet h2 {
+  margin: 3.5mm 0 1.5mm;
+  font: 700 13pt/1.2 var(--font-text);
+}
+.fd-paper--sheet :is(ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fd-sheet__lamps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2mm 6mm;
+}
+.fd-sheet__lamps li {
+  display: grid;
+  grid-template-columns: 12mm minmax(0, 1fr);
+  gap: 3mm;
+  align-items: center;
+  font-size: 11.5pt;
+}
+.fd-sheet__lamps i {
+  display: grid;
+  place-items: center;
+  width: 12mm;
+  height: 12mm;
+  border: 0.5mm solid #000;
+  border-radius: 50%;
+  background: #bbb;
+  font: 700 18pt/1 var(--font-text);
+}
+.fd-sheet__lamps [data-st="alarm"] i {
+  background: #ff4f33;
+}
+.fd-sheet__lamps [data-st="watch"] i {
+  background: #ffb020;
+}
+.fd-sheet__lamps [data-st="ok"] i {
+  background: #37d08d;
+}
+.fd-sheet__rain {
+  margin-top: 3mm;
+  padding: 2mm 3mm;
+  border: 0.4mm solid #000;
+  border-radius: 2mm;
+  font-size: 10.5pt;
+}
+.fd-sheet__moves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2mm 6mm;
+}
+.fd-sheet__moves li {
+  display: grid;
+  grid-template-columns: 22.5mm minmax(0, 1fr);
+  gap: 3mm;
+  align-items: center;
+}
+.fd-sheet__moves img {
+  width: 22.5mm;
+  height: 22.5mm;
+  border-radius: 1.5mm;
+  object-fit: cover;
+}
+.fd-sheet__moves b {
+  display: block;
+  font-size: 11pt;
+}
+.fd-paper--sheet table {
+  margin-top: 0;
+  font-size: 9.25pt;
+  line-height: 1.22;
+}
+.fd-paper--sheet :is(th, td) {
+  padding: 1mm 2mm;
+  border-width: 0.3mm;
+}
+.fd-paper--sheet th {
+  width: 32%;
+}
+.fd-paper--sheet th + td {
+  width: 25%;
+}
+.fd-sheet__foot {
+  margin-top: 2.5mm;
+}
+.fd-sheet__who {
+  display: flex;
+  gap: 3mm;
+  align-items: end;
+  margin-top: 3mm;
+}
+.fd-sheet__who u {
+  flex: 1;
+  border-bottom: 0.3mm solid #000;
+  text-decoration: none;
 }
 @page {
+  size: A4;
   margin: 14mm;
 }
 @media print {
@@ -2835,5 +3127,8 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   }
   html.fd-print .fd-paper {
     display: block;
+  }
+  html.fd-print .fd-paper--labels {
+    display: grid;
   }
 }

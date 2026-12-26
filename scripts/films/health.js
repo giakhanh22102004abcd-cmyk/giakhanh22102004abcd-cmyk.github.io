@@ -1,19 +1,25 @@
-/* Health record: a member of the medical staff enters a record, 300 decision trees score it together,
-   the score lands on a dial, every answer shows how much it added or took away, and the staff compare
-   the reasons with the record and invite this person first. The screens are the project's own. */
+/* Health record: a member of the medical staff enters a record. Three hundred wooden boards, one for every decision
+   tree, let it fall as a ball through their questions. What the boards say is added up on a scale, and the needle
+   passes the mark from which someone should be looked at. Then every reason lies on the scale by itself: red
+   weights push the needle up, green balloons lift it down. The staff compare the reasons with the record and invite
+   this person first. Score, marks, reasons and screens are those of sample record 0142 of the project. */
 importScripts('/scripts/films/kit.js');
-const A=5.2,B=10.6,C=15,D=21,E=26.6;
+const A=5.2,B=10.6,C=15,D=21,E=26.6,CUTS=[A,B,D];
+/* Four scenes: the consulting room, the wall with three hundred boards, the scale, the consulting room again. */
+const WX=25,WY=12,BW=.170,BH=.205,PX=.188,PY=.226,WR=7,WALL2=v3(0,1.62,-2.2); // the wall: columns, rows, one board, the pitch, its bend
+const clinic=path([[0,-.12,1.02,.05,4.5,.14,-.72],[2.6,-.05,.98,.15,3.5,.20,-.20],[A-.5,-.02,1.18,.25,3.1,.16,.20],[A+1.2,.0,1.20,.25,3.0,.14,.30],
+ [D-.3,.04,1.20,1.42,4.2,.06,4.75],[D+1.5,.04,1.20,1.42,4.1,.06,4.95],[E-1.1,.04,1.20,1.42,3.9,.06,5.35],[E,-.12,1.02,.05,4.5,.14,2*PI-.72]]);
+const boards=path([[A-.2,WALL2.x-.050,WALL2.y+.004,WALL2.z,.90,.02,-.30],[A+.9,WALL2.x-.036,WALL2.y+.004,WALL2.z,.78,.02,-.16],[A+2.5,WALL2.x-.030,WALL2.y-.004,WALL2.z,.74,.03,.10],[A+4.0,WALL2.x+.02,WALL2.y+.113,WALL2.z+.12,7.55,.03,.10],[B+.7,WALL2.x,WALL2.y+.113,WALL2.z+.12,7.25,.02,.0]]);
+const counter=path([[B-.2,.0,1.13,.02,2.15,.10,-.34],[B+1.2,.0,1.11,.02,1.95,.08,-.12],[C-.3,.0,1.11,.02,1.86,.08,.12],[C+.9,.02,1.20,.02,2.40,.10,.20],[C+3.0,.02,1.255,.02,2.78,.08,.02],[C+4.4,.45,1.27,.02,3.10,.07,-.12],[D+.7,.47,1.27,.02,3.04,.07,-.20]]);
+// On the first screen the page itself names the reasons, so the view stays close to the scale.
+const near=path([[B-.2,.0,1.13,.02,2.15,.10,-.34],[B+1.2,.0,1.11,.02,1.95,.08,-.12],[C-.3,.0,1.11,.02,1.86,.08,.12],[C+.9,.02,1.19,.02,2.28,.10,.20],[C+3.0,.02,1.235,.02,2.50,.08,.02],[C+4.4,.02,1.24,.02,2.46,.07,-.12],[D+.7,.02,1.24,.02,2.40,.07,-.20]]);
+const sceneAt=t=>{for(const [i,c] of CUTS.entries()){if(t<c-.1)return [i,0];if(t<c+.6)return [i,S(c-.1,c+.6,t)]}return [3,0]};
 self.film={
  name:'health',tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.4,exposure:1.08,light:{sun:2.6,sky:1.5,fill:1.2,rim:1.9,warm:0xfff1dd,above:0xe6f4f4,below:0x5a5248},
- camera(t){
-  self.way??=path([
-   [0,-.12,1.02,.05,4.5,.14,-.72],[2.6,-.05,.98,.15,3.5,.20,-.20],[A-.5,-.02,1.18,.25,3.1,.16,.20],
-   [A+1.4,0,1.25,.2,4.2,.08,.42],[A+3.0,0,1.25,.2,4.2,.12,.60],[A+4.2,0,1.25,.2,4.2,.52,.80],[B-.3,0,1.25,.2,4.1,.50,1.05],[C-.3,0,1.25,.2,4.0,.08,1.50],[C+1.4,0,1.25,.2,4.2,.17,1.72],[D-.4,0,1.25,.2,4.1,.12,2.35],
-   [D+1.5,.04,1.20,1.42,4.1,.06,4.95],[E-1.1,.04,1.20,1.42,3.9,.06,5.35],[E,-.12,1.02,.05,4.5,.14,2*PI-.72]]);
-  return way(t);
- },
+ camera(t){const [i,x]=sceneAt(t),n=x?pass===1?i:pass===2?i+1:x>.5?i+1:i:i;return [clinic,boards,self.wide?near:counter,clinic][n](t)},
  async build(scene){
-  const room=await indoors(scene,{plate:1,power:1.02,wood:['#8b8f8e','#a5a9a6','#777c7b']}),hide=veil(scene,room.picture,{tone:.20,y:.2,tint:[.55,1,1.05]});
+  await useInter();
+  const room=await indoors(scene,{plate:1,power:1.02,wood:['#8b8f8e','#a5a9a6','#777c7b']}),hide=veil(scene,room.picture,{tone:.20,y:.2,tint:[.55,1,1.05]}),beyond=veil(scene,room.picture,{tone:.47,y:.2,tint:[.84,1,1.02]});
   const shot=await photoOf('/scripts/films/ui/health-08.webp'),why=texture(crop(shot,[634,12,684,612],1100)),answer=texture(crop(shot,[124,12,490,282],980)),both=texture(crop(shot,[112,8,1212,740],1212));
   const table=desk(1.6,.78,.74,{legs:0x3b4a50});scene.add(table);
   const pc=laptop(both);pc.position.set(.16,.74,.02);pc.rotation.y=PI-.05;scene.add(pc);const cup=mug(0x2b7f86);cup.position.set(.62,.74,.18);scene.add(cup);const pot=potPlant(.7);pot.position.set(.66,.74,-.20);scene.add(pot);
@@ -27,74 +33,111 @@ self.film={
   /* Nineteen answers leave the form. Four of them will push the score up. */
   const names=['calendar','person','heart','gauge','drop','heart','drop','cross','cross','cross','smoke'],chips=group(scene),chip=Array.from({length:19},(_,i)=>{const hot=[0,3,4,10].includes(i),r=hot?.082:i<11?.064:.036,g=plate3(2*r,2*r,sheet(160,160,(x,w)=>{x.fillStyle=hot?'#d8452f':'#1f8a80';x.fillRect(0,0,w,w);if(names[i]&&names[i]!=='cross')icon(x,names[i],w/2,w/2,104,'#fff')}),{r,edge:0xffffff,thick:.022,rim:.007});g.userData.nod=0;g.traverse(o=>{o.castShadow=false});scene.add(g);return g});
 
-  /* Three hundred trees. Every tree sends the record up one path to a leaf that adds or takes away. */
-  const NX=20,NZ=15,TREES=NX*NZ,GX=.185,GZ=.185,H=.23,forest=group(scene),edges=[],roads=[],ends=[],rnd=n=>abs(sin(n*127.1)*43758.5453)%1;
-  const node=(l,i,a)=>{const x=((i+.5)/2**l-.5)*.155*(l/4)**.3;return [x*cos(a),l/4*H*(1-.10*abs(x)*9),x*sin(a)]};
-  for(let n=0;n<TREES;n++){const cx=(n%NX-(NX-1)/2)*GX+.03*(rnd(n)-.5),cz=(floor(n/NX)-(NZ-1)/2)*GZ+.03*(rnd(n+500)-.5),a=-.5+rnd(n+90),leafAt=floor(rnd(n+7)*16);
-   for(let l=0;l<4;l++)for(let i=0;i<2**(l+1);i++){const p0=node(l,i>>1,a),p1=node(l+1,i,a),on=(leafAt>>(3-l))===i;(on?roads:edges).push([cx+p0[0],.05+p0[1],cz+p0[2],cx+p1[0],.05+p1[1],cz+p1[2],l,n])}
-   edges.push([cx,0,cz,cx,.05,cz,0,n]);const e=node(4,leafAt,a);ends.push([cx+e[0],.05+e[1],cz+e[2],rnd(n+33)<.62,n])}
-  const seg=new T.CylinderGeometry(.8,1,1,6),twigs=new T.InstancedMesh(seg,clay(0x8fd0c4,{roughness:.7}),edges.length),lights=new T.InstancedMesh(seg,lit(0xffffff,1),roads.length),dots=new T.InstancedMesh(ball3(1,14),lit(0xffffff,1.1),TREES);
-  const M=new T.Matrix4(),q=new T.Quaternion(),p=v3(),s=v3(),up=v3(0,1,0),dir=v3(),tone=new T.Color();
-  const lay=(mesh,i,e,r,k=1)=>{dir.set(e[3]-e[0],e[4]-e[1],e[5]-e[2]).multiplyScalar(k);const l=dir.length();p.set(e[0],e[1],e[2]).addScaledVector(dir,.5);dir.divideScalar(l||1);M.compose(p,q.setFromUnitVectors(up,l?dir:up),s.set(k>0?r:0,max(1e-6,l),k>0?r:0));mesh.setMatrixAt(i,M)};
-  edges.forEach((e,i)=>lay(twigs,i,e,.0032-.0005*e[6]));roads.forEach((e,i)=>{lay(lights,i,e,.0046,0);lights.setColorAt(i,tone.set(0xffd27a))});ends.forEach((e,i)=>dots.setColorAt(i,tone.set(e[3]?0xff6a4d:0x4fe0b0)));for(const m of [twigs,lights,dots])m.frustumCulled=false;twigs.castShadow=false;forest.add(twigs,lights,dots);
-  put(rbox(NX*GX+.16,.05,NZ*GZ+.16,.02),clay(0x0a2529,{roughness:.8}),0,-.026,0,forest);
-  // One tree, large: at every fork it asks one question about the record.
-  const giant=group(scene),fork=(l,i)=>v3(((i+.5)/2**l-.5)*2.0*(l/3)**.35,l*.44,0),bark2=clay(0x3e7f7b,{roughness:.6}),ask3=[['gauge'],['smoke','calendar'],['heart','drop','person','heart']],route=[[0,0],[1,0],[2,1],[3,2]];
-  link(v3(0,-.22,0),v3(0,0,0),.020,bark2,giant);
-  for(let l=0;l<3;l++)for(let i=0;i<2**(l+1);i++)link(fork(l,i>>1),fork(l+1,i),.017-.003*l,bark2,giant);
-  const shine=route.slice(1).map(([l,i],n)=>{const a=fork(...route[n]),b=fork(l,i),m=link(a,b,.026,lit(0xffd27a,1.1),giant);m.userData={a,b,l:a.distanceTo(b)};return m});
-  const plates=[];ask3.forEach((row,l)=>row.forEach((name,i)=>{const g=badge(name,'#1f7f7c',.24);g.position.copy(fork(l,i)).z=.03;giant.add(g);const hot=badge(name,'#d8452f',.27);hot.position.copy(fork(l,i)).z=.05;giant.add(hot);const n=route.findIndex(([a,b])=>a===l&&b===i);plates.push({hot,n})}));
-  for(let i=0;i<8;i++)put(ball3(.052,24),clay(i%3===1?0x3fae7d:0xe06a50,{roughness:.4}),fork(3,i).x,fork(3,i).y,0,giant);const fruit=put(ball3(.085,28),lit(0xff5a3c,1.15),fork(3,2).x,fork(3,2).y,.02,giant);giant.traverse(o=>{o.castShadow=false});
-  const runner=paper(form);runner.scale.setScalar(.62);giant.add(runner);
+  /* One decision tree is one wooden board: at every knob it asks one question about the record, and the ball falls
+     to the left or to the right until it lies in one of eight cups. Red cups raise the score, green ones lower it. */
+  const LEVEL=[.335,.115,-.105,-.345],nodeX=(l,i)=>((i+.5)/2**l-.5)*BW*(l<3?.86:.90),nodeY=l=>LEVEL[l]*BH,rnd=n=>abs(sin(n*127.1)*43758.5453)%1;
+  const asks=['gauge','smoke','calendar','heart','drop','person','heart'],cupTone=(k,v)=>{const q=clamp(.5+.62*sin(k*2.4+v*1.9)+.10*sin(k*5+v));return new T.Color(0x2f9f74).lerp(new T.Color(0xd8492f),q>.5?1:0).lerp(new T.Color(0xf0e6d2),.12)};
+  const face=(x,l,t,w,h,v,big)=>{ // the front of a board: grooves, knobs, cups
+   const X=q=>l+(q/BW+.5)*w,Y=q=>t+(.5-q/BH)*h,u=w/340;x.fillStyle='#efe4cf';x.fillRect(l,t,w,h);x.lineCap='round';
+   for(const [colour,wide] of [['#b9a57f',15],['#d9c9a6',9]]){x.strokeStyle=colour;x.lineWidth=wide*u;x.beginPath();x.moveTo(X(0),t);x.lineTo(X(0),Y(nodeY(0)));for(let q=0;q<3;q++)for(let i=0;i<2**(q+1);i++){x.moveTo(X(nodeX(q,i>>1)),Y(nodeY(q)));x.lineTo(X(nodeX(q+1,i)),Y(nodeY(q+1)))}x.stroke()}
+   for(let k=0;k<8;k++){x.fillStyle='#'+cupTone(k,v).getHexString(T.SRGBColorSpace);x.beginPath();x.roundRect(X(nodeX(3,k))-15*u,Y(nodeY(3))-4*u,30*u,36*u,7*u);x.fill()}
+   if(!big)for(let q=0,n=0;q<3;q++)for(let i=0;i<2**q;i++,n++){const cx=X(nodeX(q,i)),cy=Y(nodeY(q)),r=(23-2.4*q)*u;x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,r+3*u,0,2*PI);x.fill();x.fillStyle='#1f7f7c';x.beginPath();x.arc(cx,cy,r,0,2*PI);x.fill();icon(x,asks[(n*3+v*2)%7],cx,cy,r*1.35,'#fff')}
+  };
+  const wall=group(scene),VAR=6,oak2=clay(0xb98f5c,{roughness:.55}),HERO=6*WX+12,cells=[],seat=n=>{const c=n%WX-(WX-1)/2,r=(WY-1)/2-floor(n/WX)-.5,th=c*PX/WR;return {c,r,th,at:v3(WALL2.x+WR*sin(th),WALL2.y+r*PY,WALL2.z+WR*(1-cos(th)))}};
+  const HOME=seat(HERO).at.clone();
+  for(let n=0;n<WX*WY;n++){const q=seat(n);q.at.y-=HOME.y-WALL2.y;const m=new T.Matrix4().compose(q.at,new T.Quaternion().setFromEuler(new T.Euler(0,-q.th,0)),v3(1,1,1));cells.push({...q,m,v:n%VAR,cup:n===HERO?3:floor(rnd(n+7)*8),go:A+2.7+1.35*rnd(n+61)+.02*abs(q.c)})}
+  const frames2=new T.InstancedMesh(rbox(BW+.012,BH+.012,.016,.006),oak2,WX*WY),fronts=Array.from({length:VAR},(_,v)=>{const m=new T.InstancedMesh(new T.PlaneGeometry(BW,BH),new T.MeshStandardMaterial({map:sheet(425,512,(x,w,h)=>face(x,0,0,w,h,v)),roughness:.7}),WX*WY/VAR);m.receiveShadow=true;m.frustumCulled=false;wall.add(m);return m});
+  frames2.castShadow=frames2.receiveShadow=true;frames2.frustumCulled=false;wall.add(frames2);{const M0=new T.Matrix4(),z=new T.Matrix4();cells.forEach((q,n)=>{const own=n===HERO;frames2.setMatrixAt(n,own?M0.makeScale(0,0,0):q.m);fronts[q.v].setMatrixAt(floor(n/VAR),own?M0:M0.multiplyMatrices(q.m,z.makeTranslation(0,0,.0085)))})}
+  // The wall behind, bent like the rows of boards, and a plinth and a cornice of wood.
+  {const g=new T.CylinderGeometry(WR+.02,WR+.02,3.1,80,1,true,PI-.40,.80),m=new T.Mesh(g,new T.MeshStandardMaterial({color:0x24525a,roughness:.85,side:T.BackSide}));m.position.set(WALL2.x,WALL2.y+.113,WALL2.z+WR);m.receiveShadow=true;wall.add(m);
+   for(const s of [-1,1]){const e=new T.Mesh(new T.CylinderGeometry(WR-.03,WR-.03,.07,80,1,true,PI-.40,.80),new T.MeshStandardMaterial({color:0x9a7446,roughness:.6,side:T.DoubleSide}));e.position.set(WALL2.x,m.position.y+s*1.50,WALL2.z+WR);e.castShadow=e.receiveShadow=true;wall.add(e)}}
+  const ballR=.0062,steel2=new T.MeshStandardMaterial({color:0xdfe5e8,metalness:.85,roughness:.22}),balls=new T.InstancedMesh(ball3(1,16),steel2,WX*WY),lamps2=new T.InstancedMesh(new T.CircleGeometry(1,20),lit(0xffffff,1.15,{transparent:true,opacity:.95}),WX*WY);tints=new T.InstancedMesh(new T.PlaneGeometry(BW+.006,BH+.006),new T.MeshBasicMaterial({transparent:true,opacity:.50,depthWrite:false,toneMapped:false}),WX*WY);balls.frustumCulled=lamps2.frustumCulled=tints.frustumCulled=false;balls.castShadow=true;wall.add(tints,balls,lamps2);cells.forEach((q,n)=>{const tone2=cupTone(q.cup,q.v);lamps2.setColorAt(n,tone2.clone().lerp(new T.Color(0xffffff),.10));tints.setColorAt(n,tone2)});
+  // Where the ball of a board is at the moment u, from 0 (over the board) to 4 (in the cup).
+  const fallTo=(cup,u,out)=>{const k=min(3,floor(u)),f=min(1,u-k),y0=k?nodeY(k-1):.56*BH,y1=nodeY(k),x0=k?nodeX(k-1,cup>>(4-k)):0,x1=nodeX(k,cup>>(3-k)),e=f*f*(.4+.6*f);return out.set(mix(x0,x1,f*(1.6-.6*f)),mix(y0,y1,e)-(k===3?.012*f:0),.0145)};
+  // The board in the middle, seen close: raised knobs that turn red or green, a ball in a groove, the record beside it.
+  const hero=group(wall);hero.position.copy(cells[HERO].at);{const m=put(new T.PlaneGeometry(BW,BH),new T.MeshStandardMaterial({map:sheet(1360,1640,(x,w,h)=>face(x,0,0,w,h,0,true)),roughness:.65}),0,0,.0085,hero);m.castShadow=false;put(rbox(BW+.012,BH+.012,.016,.006),clay(0xb98f5c,{roughness:.55}),0,0,0,hero)}
+  const knobs=[];for(let q=0,n=0;q<3;q++)for(let i=0;i<2**q;i++,n++){const g=[0x1f7f7c,0xd8452f].map(c=>{const r=.0135-.0012*q,p=plate3(2*r,2*r,sheet(256,256,(x,w)=>{x.fillStyle='#'+c.toString(16).padStart(6,'0');x.fillRect(0,0,w,w);icon(x,asks[n],w/2,w/2,166,'#fff')}),{r,edge:0xffffff,thick:.006,rim:.0011,face:false});p.position.set(nodeX(q,i),nodeY(q),.0125);p.userData.body.castShadow=true;hero.add(p);return p});knobs.push({calm:g[0],hot:g[1],q,i})}
+  for(let k=0;k<8;k++){const g=group(hero),x=nodeX(3,k),y=nodeY(3)-.0075,m=clay(cupTone(k,0),{roughness:.45});g.position.set(x,y,.0125);put(rbox(.0165,.0022,.009,.0008),m,0,-.0088,0,g);for(const s of [-1,1])put(rbox(.0020,.0175,.009,.0008),m,s*.0078,0,0,g)}
+  const pearl=put(ball3(.0068,28),steel2,0,0,0,hero),slip=paper(form,.118,.167),bar=put(new T.PlaneGeometry(.110,.0078),new T.MeshBasicMaterial({color:0xffb52e,transparent:true,opacity:.55,depthWrite:false,toneMapped:false}),0,0,.0014,slip);bar.castShadow=false;slip.position.set(-.168,.004,.030);slip.rotation.set(-.05,.12,.025);hero.add(slip);{const p=put(ball3(.0045,18),clay(0xd8452f,{roughness:.35}),0,.078,.004,slip);p.castShadow=true}
+  const rowOf={gauge:3,smoke:10,drop:4},lineY=k=>.167*(.5-(112+k*39.5+6)/877),track=[[0,'gauge'],[1,'smoke'],[2,'drop']],T1=A+1.05,GAP=.52; // the knob is reached at T1, T1+GAP, T1+2 GAP
 
-  /* The dial of the app: low, to be watched, high. */
-  const arc=(r0,r1,a0,a1,color)=>{const sh=new T.Shape();sh.absarc(0,0,r1,a0,a1,false);sh.absarc(0,0,r0,a1,a0,true);const g=new T.ExtrudeGeometry(sh,{depth:.07,bevelEnabled:true,bevelSize:.008,bevelThickness:.008,bevelSegments:3,curveSegments:60});g.translate(0,0,-.035);return put(g,clay(color,{roughness:.4}))};
-  const dial=group(scene),angle=v=>PI-(v<3.5?v/3.5:v<7.8?1+(v-3.5)/4.3:2+min(1,(v-7.8)/42))*PI/3; // three equal parts, as in the app
-  dial.add(arc(.62,.86,2*PI/3+.02,PI,0x3fae7d),arc(.62,.86,PI/3+.02,2*PI/3-.02,0xf0b13c),arc(.62,.86,0,PI/3-.02,0xd9472f));
-  const hand=group(dial),needle=put(new T.ConeGeometry(.028,.70,24),clay(0xf5f8f8,{roughness:.3}),0,.35,.06,hand);needle.castShadow=true;const hub=put(new T.CylinderGeometry(.075,.075,.10,40),clay(0xf5f8f8,{roughness:.3}),0,0,.04,dial);hub.rotation.x=PI/2;
-  for(const v of [3.5,7.8]){const a=angle(v),m=put(rbox(.02,.34,.08,.006),clay(0xffffff),.74*cos(a),.74*sin(a),.012,dial);m.rotation.z=a-PI/2}
-  dial.traverse(o=>{o.castShadow=false});
-
-  /* Every answer as a step: red goes up, green comes down, exactly as in the chart of the app. */
-  const parts=[[1.6,'gauge'],[1.5,'smoke'],[.9,'calendar'],[.7,'drop'],[-.5],[-.4],[-.3],[-.3],[-.6]],stairs=group(scene),U=.125,BW=.20;let at=3.8;
-  const base=put(rbox(BW,3.8*U,BW,.012),clay(0x2d5d6b),-1.02,3.8*U/2,0,stairs);
-  const steps=parts.map(([v,name],i)=>{const g=group(stairs),h=abs(v)*U,lo=min(at,at+v)*U;at+=v;g.position.set(-1.02+(i+1)*.205,lo+h/2,0);const b=put(rbox(BW*.94,h,BW,.012),clay(v>0?0xe04a31:0x3aa777,{roughness:.42}),0,0,0,g);if(name){const tag=badge(name,'#d8452f',.17);tag.position.set(0,h/2+.13,0);g.add(tag);g.userData.tag=tag}return {g,v}});
-  const total=put(rbox(BW,6.3*U,BW,.012),clay(0xf0b13c),-1.02+10*.205,6.3*U/2,0,stairs);const deck=put(rbox(2.5,.03,.42,.012),clay(0x0f3a42),0,-.016,0,stairs);
-  self.show=[stairs];
+  /* The scale: a spring scale with a round face, as on every market. The face counts in per cent, from 0 to 10. */
+  const bench2=desk(2.5,.72,.74,{legs:0x3b4a50});scene.add(bench2);const scale=group(scene);scale.position.set(0,.74,0);
+  const shell=(()=>{const sh=new T.Shape(),w0=.235,w1=.185,h=.375,r=.05;sh.moveTo(-w0+r*.5,0);sh.lineTo(w0-r*.5,0);sh.quadraticCurveTo(w0,0,w0-.004,r*.5);sh.lineTo(w1+.004,h-r);sh.quadraticCurveTo(w1,h,w1-r,h);sh.lineTo(-w1+r,h);sh.quadraticCurveTo(-w1,h,-w1-.004,h-r);sh.lineTo(-w0+.004,r*.5);sh.quadraticCurveTo(-w0,0,-w0+r*.5,0);const g=new T.ExtrudeGeometry(sh,{depth:.19,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:4,curveSegments:14});g.translate(0,0,-.095);return g})();
+  const enamel=new T.MeshPhysicalMaterial({color:0x2b7f86,roughness:.38,clearcoat:.7,clearcoatRoughness:.25}),chrome=metal(0xcfd6d9,{metalness:.9,roughness:.22});put(shell,enamel,0,.022,0,scale);for(const x of [-.18,.18])for(const z of [-.07,.07])put(new T.CylinderGeometry(.016,.018,.022,20),clay(0x1c2326),x,.011,z,scale);
+  const turnOf=v=>(150-30*v)*PI/180,DY=.200,DR=.150,disc=sheet(1200,1200,(x,w)=>{const c=w/2,at=(v,r)=>{const a=(-240+30*v)*PI/180;return [c+r*cos(a),c+r*sin(a)]};x.fillStyle='#fbfaf5';x.fillRect(0,0,w,w);
+   for(const [a,b,colour] of [[0,3.5,'#1f9d6b'],[3.5,7.8,'#f0a019'],[7.8,10,'#d5341d']]){x.strokeStyle=colour;x.lineWidth=46;x.beginPath();x.arc(c,c,540,(-240+30*a)*PI/180,(-240+30*b)*PI/180);x.stroke()}
+   x.strokeStyle='#26343c';for(let v=0;v<=100;v+=2){const big=v%10===0,mid=v%5===0;x.lineWidth=big?9:mid?6:3.4;x.beginPath();x.moveTo(...at(v/10,506));x.lineTo(...at(v/10,big?446:mid?462:476));x.stroke()}
+   x.fillStyle='#26343c';x.textAlign='center';x.textBaseline='middle';x.font='700 84px Inter,sans-serif';for(let v=0;v<=10;v++){const [l,t]=at(v,384);x.fillText(String(v),l,t+4)}x.font='700 104px Inter,sans-serif';x.fillText('%',c,c+262)});
+  const dial=group(scale);dial.position.set(0,DY,.108);{const m=put(new T.CircleGeometry(DR,96),new T.MeshStandardMaterial({map:disc,roughness:.6}),0,0,.002,dial);m.castShadow=false;put(new T.TorusGeometry(DR+.004,.0105,20,120),chrome,0,0,.006,dial);const lid=put(new T.CircleGeometry(DR,64),new T.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.10,roughness:.05,clearcoat:1,depthWrite:false}),0,0,.020,dial);lid.castShadow=lid.receiveShadow=false;lid.renderOrder=3}
+  // The mark of the app from which a record gets attention: a pointer on the rim at 3.5, and a lamp that comes on.
+  const mark=group(dial);{const a=(-240+30*3.5)*PI/180,m=put(new T.ConeGeometry(.013,.030,3),lit(0xffa21f,1.05),(DR+.022)*cos(a),-(DR+.022)*sin(a),.012,mark);m.rotation.z=Math.atan2(-sin(a),cos(a))+PI/2;m.castShadow=false}
+  const hand=group(dial);hand.position.z=.012;{const sh=new T.Shape();sh.moveTo(-.0052,-.030);sh.lineTo(.0052,-.030);sh.lineTo(.0016,.122);sh.lineTo(-.0016,.122);const g=new T.ExtrudeGeometry(sh,{depth:.0022,bevelEnabled:false}),m=put(g,clay(0xd22f22,{roughness:.35}),0,0,0,hand);m.castShadow=true;const h=put(new T.CylinderGeometry(.013,.013,.009,36),chrome,0,0,.003,hand);h.rotation.x=PI/2}
+  const lamp2=put(ball3(.017,24),new T.MeshStandardMaterial({color:0x7c5a22,roughness:.25}),.150,.405,.06,scale);
+  const TOP2=.462;put(new T.CylinderGeometry(.034,.046,.052,36),chrome,0,.420,0,scale);const tray=group(scale);tray.position.y=TOP2;{const pts=[[0,-.014],[.20,-.014],[.262,-.004],[.282,.016],[.286,.017],[.284,.010],[.268,-.010],[.205,-.020],[0,-.020]].map(p=>new T.Vector2(...p)).reverse();const m=put(new T.LatheGeometry(pts,96),new T.MeshStandardMaterial({color:0xd5dbde,metalness:.8,roughness:.28,side:T.DoubleSide}),0,.008,0,tray)}
+  // Three hundred results fall into a glass bowl on the tray.
+  const bowl=group(tray),RB=.150,HB=.105;{const pts=Array.from({length:22},(_,i)=>{const h=HB*i/21;return new T.Vector2(RB*Math.sqrt(1-(1-h/HB*.92)**2)+.0015,h)});const m=put(new T.LatheGeometry(pts,72),new T.MeshPhysicalMaterial({color:0xe6fbff,transparent:true,opacity:.26,roughness:.04,clearcoat:1,side:T.DoubleSide,depthWrite:false}),0,.004,0,bowl);m.castShadow=false;m.renderOrder=2;const lip=put(new T.TorusGeometry(RB*Math.sqrt(1-.08**2)+.001,.0032,12,96),new T.MeshPhysicalMaterial({color:0xf2feff,transparent:true,opacity:.75,roughness:.05,clearcoat:1}),0,HB+.004,0,bowl);lip.rotation.x=PI/2;lip.castShadow=false}
+  const RS=.0118,heap=[];for(let k=0;heap.length<300;k++){const h=.010+RS+k*RS*1.62,room2=min(RB*Math.sqrt(max(0,1-(1-min(1,h/HB)*.92)**2))-RS*1.05,.150),n=max(1,floor(.74*(room2/RS)**2));for(let j=0;j<n&&heap.length<300;j++){const r=room2*Math.sqrt((j+.5)/n),a=j*2.39996+k*1.3;heap.push(v3(r*cos(a),h+.0025*sin(j*7.7),r*sin(a)))}}
+  const grains=new T.InstancedMesh(ball3(1,16),steel2,300);grains.castShadow=grains.receiveShadow=true;grains.frustumCulled=false;scale.add(grains);const pourAt=n=>B+.45+n/300*2.05,MOUTH=v3(-.05,1.02,0);
+  const gutter=group(scale);{const a=v3(-1.05,1.62,-.02),b=MOUTH.clone().add(v3(-.03,.012,0)),d=b.clone().sub(a),l=d.length(),m=clay(0xb98f5c,{roughness:.55});gutter.position.copy(a).add(b).multiplyScalar(.5);gutter.rotation.z=Math.atan2(d.y,d.x);put(rbox(l,.012,.062,.004),m,0,-.016,0,gutter);for(const s of [-1,1])put(rbox(l,.040,.010,.004),m,0,0,s*.034,gutter);gutter.userData={a,b}}
+  /* The reasons. Every weight is as large as what it adds: red raises the score, a green balloon lowers it. */
+  const parts=[[1.6,'gauge'],[1.5,'smoke'],[.9,'calendar'],[.7,'drop']],lifts=[.5,.4,.3,.3,.6],START2=C+.55,PUT=[.95,1.32,1.69,2.06].map(q=>C+q),TIE=[2.50,2.76,3.02,3.28,3.54].map(q=>C+q),HK=.075;
+  const cast=(r,h,color)=>{const e=min(.010,h*.25),pts=[[0,0],[r-e,0],[r,e],[r,h-e],[r-e,h],[0,h]].map(p=>new T.Vector2(...p)),g=group(tray);put(new T.LatheGeometry(pts,64),new T.MeshPhysicalMaterial({color,roughness:.40,clearcoat:.6,clearcoatRoughness:.3}),0,0,0,g);return g};
+  const average=cast(.078,3.8*HK*(.054/.078)**2,0x3d6f86);average.position.set(0,0,-.085);put(new T.CylinderGeometry(.010,.014,.022,24),chrome,0,3.8*HK*(.054/.078)**2+.010,0,average);put(ball3(.017,24),chrome,0,3.8*HK*(.054/.078)**2+.030,0,average);
+  const weights=parts.map(([v,name],i)=>{const h=v*HK,g=cast(.054,h,0xd23c28);g.userData.to=v3((i-1.5)*.121,0,i===0||i===3?.055:.098);const pin=put(new T.CylinderGeometry(.0026,.0026,.040,12),chrome,0,h+.020,0,g),tag=badge(name,'#d8452f',.092);tag.position.set(0,h+.080,0);tag.userData.nod=0;g.add(tag);g.userData.h=h;return g});
+  const rubber=new T.MeshPhysicalMaterial({color:0x2fb27c,roughness:.16,clearcoat:1,clearcoatRoughness:.08}),SPOT=[[-.36,.66,.02],[-.17,.80,-.05],[.05,.86,.02],[.385,.64,.03],[.235,.80,-.04]],balloons=lifts.map((v,i)=>{const r=.098*Math.cbrt(v/.6),g=group(scale),pts=Array.from({length:26},(_,k)=>{const a=k/25*PI,y=-cos(a),w=sin(a)*(y<0?1-.16*y*y*(1):1);return new T.Vector2(max(0,r*w),r*(y<0?1.22*y:1.04*y))}),m=put(new T.LatheGeometry(pts,44),rubber,0,0,0,g);const knot=put(new T.ConeGeometry(r*.11,r*.16,16),rubber,0,-r*1.27,0,g);return {g,r,v,at:v3(...SPOT[i]),tie:v3(.262*cos(2.72+[0,1,2,4,3][i]*.92),TOP2+.016,.262*sin(2.72+[0,1,2,4,3][i]*.92)),string:put(new T.CylinderGeometry(.0013,.0013,1,6),clay(0xe9efe9),0,0,0,scale)}});
+  self.show=[scale];self.floor=.741;
   const chart=tablet(why,1.10,.984);scene.add(chart);const card=tablet(answer,1.0,.575);scene.add(card);const page=tablet(both,.30,.186,{face:false});page.scale.setScalar(1/nurse.K);nurse.hand('R').add(page);
   const ask=badge('calendar','#0d7f86',.2),tick=badge('check','#2fa36f',.11);scene.add(ask,tick);
   const rest=v3(-.30,.742,.10);
-  self.anchors={record:p=>record.getWorldPosition(p),chip:p=>chip[3].getWorldPosition(p),fork0:p=>giant.localToWorld(p.copy(fork(0,0))),needle:p=>hand.localToWorld(p.set(0,.72,.06)),dial:p=>dial.getWorldPosition(p),r1:p=>steps[0].g.getWorldPosition(p),r2:p=>steps[1].g.getWorldPosition(p),r3:p=>steps[2].g.getWorldPosition(p),r4:p=>steps[3].g.getWorldPosition(p),low:p=>steps[6].g.getWorldPosition(p),chart:p=>chart.getWorldPosition(p),card:p=>card.getWorldPosition(p),ask:p=>ask.getWorldPosition(p),guest:p=>guest.root.getWorldPosition(p)};
+  self.anchors={record:p=>record.getWorldPosition(p),fork0:p=>hero.localToWorld(p.set(nodeX(0,0),nodeY(0),.02)),needle:p=>hand.localToWorld(p.set(0,.118,.004)),dial:p=>dial.getWorldPosition(p),...Object.fromEntries(weights.map((g,n)=>['r'+(n+1),p=>g.localToWorld(p.set(.030,g.userData.h+.106,0))])),base:p=>average.localToWorld(p.set(.078,3.8*HK*(.054/.078)**2*.55,0)),low:p=>balloons[3].g.getWorldPosition(p),chart:p=>chart.getWorldPosition(p),card:p=>card.getWorldPosition(p),ask:p=>ask.getWorldPosition(p),guest:p=>guest.root.getWorldPosition(p)};
+  const M=new T.Matrix4(),M2=new T.Matrix4(),q0=new T.Quaternion(),p0=v3(),p1=v3(),s0=v3(),UP=v3(0,1,0),HUB=v3(0,1.16,0),span=(o,a,b)=>{const d=p1.copy(b).sub(a),l=d.length();o.position.copy(a).add(b).multiplyScalar(.5);o.scale.set(1,max(1e-4,l),1);o.quaternion.setFromUnitVectors(UP,d.divideScalar(l||1))};
+  // What the needle shows: the results as they fall in, later the reasons one after the other.
+  const reading=t=>{if(t<C-.05)return 6.3*S(B+1.15,B+3.15,t);let v=3.8*pop(START2+.34,t,.5);parts.forEach(([w],n)=>{v+=w*pop(PUT[n]+.34,t,.5)});lifts.forEach((w,n)=>{v-=w*2.2/2.1*S(TIE[n]+.25,TIE[n]+.75,t)});return max(0,mix(6.3,0,S(C-.05,C+.30,t))+v)};
   return (t,i,c)=>{
-   aim(c);nurse.feel({smile:.5},hump(D+1.0,D+1.3,E-1.7,E-1.4,t));guest.feel({smile:t>D?.45:.15},hump(.5,.7,1.7,1.9,t));const talk=t>D-.6&&t<E-.02,show1=t<A+1.2||t>=E-.02,away=dissolve((self.wide?S(2.5,3.3,t):S(A+.2,A+1.1,t))*(1-S(D-.1,D+.7,t)));hide(away,c,-.55);if(self.wide)room.ground.visible=away<.98;
-   for(const o of [table,pc,cup,pot,c1,c2])o.visible=away<.98;
+   aim(c);nurse.feel({smile:.5},hump(D+1.0,D+1.3,E-1.7,E-1.4,t));guest.feel({smile:t>D?.45:.15},hump(.5,.7,1.7,1.9,t));
+   const [i0,x0]=sceneAt(t),now=i0+(dissolve(x0)>.5&&x0>0?1:0),office=now===0||now===3,talk=now===3&&t<E-.02;
+   // The words of the first screen stand on a calm ground while the answers fly up.
+   self.span=now===1?[-.95,.95]:null;self.pivot=now===2?HUB:null; // only the front of the boards is built; the scale turns round itself
+   const calm=!self.wide||now?0:x0>0?1:dissolve(S(2.5,3.3,t));if(now===1)hide(1,c,-.45);else hide(calm,c,-.55);beyond(now===2?1:0,c,-2.6);
+   for(const o of [table,pc,cup,pot,c1,c2])o.visible=office&&calm<.5;room.ground.visible=calm<.5&&now!==1;wall.visible=now===1;scale.visible=bench2.visible=now===2;lamp2.visible=true;for(const b of balloons)b.string.visible=now===2;
+   // Close to the boards the light needs a finer shadow, and a wide one for the whole wall.
+   {const k=now===1?clamp(c.far*.66,.42,4.2):now===2?1.7:3.4,q=sun.shadow.camera;if(abs(q.right-k)>.01){Object.assign(q,{left:-k,right:k,top:k,bottom:-k});q.updateProjectionMatrix()}sun.shadow.normalBias=.02*min(1,k/3.4)}
    // The record is entered at the desk, then rises.
-   const lift=Q(1.7,3.0,t),down=Q(A-.1,A+.8,t);record.visible=t<A+.8||t>E-.3;
+   const lift=Q(1.7,3.0,t),down=Q(A-.5,A+.4,t);record.visible=office&&(t<A+.8||t>E-.3);
    record.position.copy(rest);record.rotation.set(-PI/2,0,.25);if(lift>0&&t<E-.4){const o=new T.Object3D();place(o,-.44,.0,.9);record.position.lerp(o.position,lift);record.quaternion.slerp(camera.quaternion,lift);record.scale.setScalar(mix(1,2.35,lift)*(1-down)+.001)}else record.scale.setScalar(1);
-   chip.forEach((g,n)=>{const k=pop(2.9+n*.07,t,.5)*(1-S(A+.35+n*.02,A+.95+n*.02,t));const a=n<11?n:n-11,col=a%4,row=floor(a/4);show(g,k);if(k>.01){if(n<11)place(g,-.03+col*.185+(row%2)*.05,.30-row*.20,.92);else place(g,-.06+(n-11)*.098,-.30,.92);const m=Q(A+.2+n*.02,A+1.0+n*.02,t);if(m>0){const o=new T.Object3D();place(o,0,-.5,.6);g.position.lerp(o.position,m)}}});
-   if(show1||!talk){nurse.root.visible=away<.98;guest.root.visible=away<.98;nurse.root.position.set(.14,0,-.62);nurse.root.rotation.y=0;guest.root.position.set(-1.08,0,.36);guest.root.rotation.y=1.25;page.visible=false;
+   chip.forEach((g,n)=>{const k=office?pop(2.9+n*.07,t,.5)*(1-S(A-.45+n*.02,A+.15+n*.02,t)):0;const a=n<11?n:n-11,col=a%4,row=floor(a/4);show(g,t<E-1?k:0);if(k>.01&&t<E-1){if(n<11)place(g,-.03+col*.185+(row%2)*.05,.30-row*.20,.92);else place(g,-.06+(n-11)*.098,-.30,.92);const m=Q(A-.55+n*.02,A+.25+n*.02,t);if(m>0){const o=new T.Object3D();place(o,.0,.0,.8);g.position.lerp(o.position,m)}}});
+   nurse.root.visible=guest.root.visible=office&&calm<.5;
+   if(!talk){nurse.root.position.set(.14,0,-.62);nurse.root.rotation.y=0;guest.root.position.set(-1.08,0,.36);guest.root.rotation.y=1.25;page.visible=false;
     const w=.012*sin(t*13);nurse.pose(sit({hands:{L:{at:[.10,.80+w,.52],pole:[.7,-.6,-.4]},R:{at:[-.08,.80-w,.52],pole:[-.7,-.6,-.4]}},nod:.20,turn:-.35*S(.5,1.1,t)*(1-S(2,2.6,t))}));
     guest.pose(sit({hands:{L:{at:[.14,.56,.36],pole:[.6,-.4,-.6],point:[-.3,-.1,1]},R:{at:[-.14,.56,.36],pole:[-.6,-.4,-.6],point:[.3,-.1,1]}},nod:.04+.05*sin(t*2.2),bow:.02}))}
-   else{nurse.root.visible=guest.root.visible=away<.985;page.visible=true;page.position.set(-.07,-.19,.10);page.rotation.set(0,0,PI/2);
+   else{page.visible=true;page.position.set(-.07,-.19,.10);page.rotation.set(0,0,PI/2);
     const g=S(D+.3,D+1.2,t),e=S(D+2.3,D+3.0,t);nurse.root.position.set(.14,0,1.62);nurse.root.rotation.y=-1.95;guest.root.position.set(-.38,0,.86);guest.root.rotation.y=.0;
     nurse.pose({hands:{R:{at:[-.12,1.13,.33],pole:[-.6,-1,-.2],point:[.45,.42,.7],roll:-2.0},L:{at:[mix(.18,.24,e),mix(1.02,1.10,e)+.02*sin(t*3),mix(.34,.46,e)],pole:[.8,-1,-.2],point:[-.35*(1-e)+.2*e,.25,1]}},nod:mix(.30,.06,e),turn:mix(-.05,.12,e),bow:.03});
     guest.pose({hands:{L:{at:[.13,1.0,.24],pole:[.8,-.8,-.2],point:[-1,.1,.2]},R:{at:[-.24,.86,.06],pole:[-.6,-1,-.4]}},nod:.24-.10*e+.08*sin((t-D-3)*6)*e*(1-S(D+4.2,D+4.6,t)),turn:.05,bow:.03})}
-   // One tree first, then all of them.
-   const g0=pop(A+.5,t,.7)*(1-Q(A+3.0,A+3.8,t));giant.visible=g0>.01;if(giant.visible){place(giant,0,-.62,.2);giant.scale.setScalar(max(.01,g0*.92));giant.rotation.y=c.turn+.30*sin((t-A)*.9);
-    const w=clamp((t-A-1.0)/1.75)*3;shine.forEach((m,n)=>{const k=clamp(w-n),{a,b,l}=m.userData;m.visible=k>0;m.position.copy(a).lerp(b,k/2);m.scale.y=max(1e-4,l*k)});plates.forEach(({hot,n})=>{show(hot,n<0?0:pop(A+.95+n*.58,t,.3))});
-    const n=min(2,floor(w)),k=w-n;runner.position.copy(fork(...route[n])).lerp(fork(...route[n+1]),S(0,1,k)).add(v3(.16,.02,.12));show(runner,.62*(1-S(A+2.7,A+2.95,t))*S(A+.7,A+1,t));show(fruit,pop(A+2.72,t,.35))}
-   const f=Q(A+3.1,A+4.0,t)*(1-S(B+.6,B+1.3,t));forest.visible=f>.01;
-   if(forest.visible){place(forest,0,-.12,0);forest.scale.setScalar(max(.01,f)*.60);forest.rotation.y=c.turn+.5*sin((t-A)*.45)-.3;
-    const go=n=>A+3.7+.9*rnd(n+61);roads.forEach((e,i2)=>{const k=clamp((t-go(e[7])-e[6]*.13)/.14);lay(lights,i2,e,.0050,k)});lights.instanceMatrix.needsUpdate=true;
-    ends.forEach((e,n)=>{const k=pop(go(n)+.52,t,.3),fly=Q(B-.1+.35*rnd(n+3),B+.75+.35*rnd(n+3),t);M.compose(p.set(mix(e[0],0,fly),mix(e[1],.9,fly),mix(e[2],.4,fly)),q.identity(),s.setScalar(max(1e-5,.0165*k*(1-.6*fly))));dots.setMatrixAt(n,M)});dots.instanceMatrix.needsUpdate=true}
-   // The score.
-   const d=pop(B+.45,t,.8)*(1-S(C-.1,C+.5,t));place(dial,0,-.42,.35);show(dial,d*1.12);dial.rotation.y=c.turn+.34*sin((t-B)*.8);hand.rotation.z=angle(mix(mix(.4,3.8,Q(B+.6,B+1.4,t)),6.3,Q(B+1.7,B+3.0,t))+.05*sin(t*9)*(1-S(B+3,B+3.6,t)))-PI/2;
-   // The reasons.
-   const r=pop(C+.35,t,.7)*(1-S(D-.35,D+.25,t));const slide=Q(C+3.7,C+4.7,t);place(stairs,mix(0,-.60,slide),mix(-.60,-.36,slide),.2);show(stairs,r*mix(1.02,.62,slide));stairs.rotation.y=c.turn+.30*sin((t-C)*.6)-.12;
-   steps.forEach(({g},n)=>{const k=pop(C+1.0+n*.26,t,.45);g.visible=k>.01;g.scale.set(1,max(.01,k),1)});{const k=pop(C+3.4,t,.45);total.visible=k>.01;total.scale.y=max(.01,k);total.position.y=6.3*U/2*k}
-   place(chart,.50,.02,.75);show(chart,pop(C+3.9,t,.7)*(1-S(D-.3,D+.2,t))*.94);chart.userData.yaw=-.16;
+   // One board first: its ball asks three questions of the record. Then all of them.
+   if(now===1){
+    const lamp3=mix(.40,1,S(A+2.35,A+3.3,t));for(const f of fronts)f.material.color.setScalar(lamp3);oak2.color.setHex(0xb98f5c).multiplyScalar(lamp3);
+    const u=(t-(T1-GAP))/GAP;fallTo(3,clamp(u,0,4),pearl.position);pearl.visible=u>0;pearl.rotation.z=-u*2;
+    knobs.forEach(({calm:a,hot,q,i:n})=>{const mine=n===3>>(3-q),yes=q===0||q===1;const on=mine?S(T1+q*GAP-.05,T1+q*GAP+.08,t):0,turned=PI*on;a.visible=on<.5;hot.visible=on>=.5;a.rotation.y=turned;hot.rotation.y=turned-PI;const k=1+.16*(mine&&t>T1+q*GAP?Math.exp(-(t-T1-q*GAP)*6):0);a.scale.setScalar(k);hot.scale.setScalar(k)});
+    const w=clamp((t-T1+.38)/GAP,0,2.999),n=min(2,floor(w)),f=S(0,.45,w-n),from=lineY(rowOf[track[max(0,n-1)][1]]),to=lineY(rowOf[track[n][1]]);bar.position.y=n?mix(from,to,f):to;bar.material.opacity=.55*S(T1-.45,T1-.25,t)*(1-S(T1+2.4*GAP,T1+2.9*GAP,t));slip.position.z=.030+.002*sin(t*1.7);
+    cells.forEach((q,n)=>{const r=(t-q.go)/.27;{const k=S(0,.35,t-(n===HERO?A+3.4:q.go+1.08));M.multiplyMatrices(q.m,M2.compose(p0.set(0,0,.0160),q0.identity(),s0.setScalar(k>0?mix(.6,1,k):0)));tints.setMatrixAt(n,M)}if(n===HERO||r<=0){M.makeScale(0,0,0);balls.setMatrixAt(n,M);lamps2.setMatrixAt(n,n===HERO&&u>4?M.multiplyMatrices(q.m,M2.compose(p0.set(nodeX(3,3),nodeY(3)-.0085,.0090),q0.identity(),s0.setScalar(.0001))):M);return}
+     fallTo(q.cup,min(4,r),p0);p0.z=.0135;M.multiplyMatrices(q.m,M2.compose(p0,q0.identity(),s0.setScalar(ballR)));balls.setMatrixAt(n,M);const k=pop(q.go+1.08,t,.3);M.multiplyMatrices(q.m,M2.compose(p0.set(nodeX(3,q.cup),nodeY(3)-.0085,.0098),q0.identity(),s0.setScalar(max(1e-5,.0165*k*(1+.12*sin(t*5+n))))));lamps2.setMatrixAt(n,M)});balls.instanceMatrix.needsUpdate=lamps2.instanceMatrix.needsUpdate=tints.instanceMatrix.needsUpdate=true}
+   // The scale.
+   if(now===2){
+    const v=reading(t),shake=.07*sin(t*31)*(S(B+1,B+1.4,t)*(1-S(B+3.0,B+3.7,t)));hand.rotation.z=turnOf(v+shake);const lit2=S(3.45,3.7,v)*(1-S(D,D+.4,t));lamp2.material.color.setHex(lit2>.5?0xffb23a:0x7c5a22);lamp2.material.emissive.setHex(0xffa21f);lamp2.material.emissiveIntensity=lit2*(1.2+.35*sin(t*7));
+    tray.position.y=TOP2-.0022*v;
+    const off=Q(C-.15,C+.55,t);bowl.visible=grains.visible=off<.995;bowl.position.set(0,1.05*off,-.15*off);bowl.scale.setScalar(1);gutter.visible=t<C-.2+.6;gutter.position.x=-.555-1.2*Q(B+3.0,B+4.0,t);gutter.position.y=1.326+.5*Q(B+3.0,B+4.0,t);
+    if(grains.visible){const {a,b}=gutter.userData;heap.forEach((q,n)=>{const r=(t-pourAt(n)+.62);if(r<=0){M.makeScale(0,0,0);grains.setMatrixAt(n,M);return}
+      if(r<.42)p0.lerpVectors(a,b,(r/.42)**1.5).add(p1.set(0,.004+RS,.018*sin(n*5.3)));else{const f=clamp((r-.42)/.26),e=f*f,land=TOP2-.0022*v+.004+q.y;p0.set(mix(MOUTH.x+.02,q.x,f),mix(MOUTH.y,land,e)+.030*sin(PI*clamp((r-.68)/.18))*(r>.68?1:0),mix(.018*sin(n*5.3),q.z,f));if(f>=1)p0.y+=0}
+      p0.y+=1.05*off;p0.z-=.15*off;M.compose(p0,q0.identity(),s0.setScalar(RS));grains.setMatrixAt(n,M)});grains.instanceMatrix.needsUpdate=true}
+    const drop=(g,s,to)=>{const f=clamp((t-s)/.34),e=f*f;g.visible=t>s;g.position.set(to.x,to.y+.008+.55*(1-e)+.020*sin(PI*clamp((t-s-.34)/.16))*(t>s+.34?1:0),to.z);g.rotation.y=.25*(1-f)};
+    drop(average,START2,p0.set(0,0,-.085));weights.forEach((g,n)=>{drop(g,PUT[n],g.userData.to)});
+    balloons.forEach(({g,r,at,tie,string},n)=>{const k=S(TIE[n]-.05,TIE[n]+.55,t),sway=1-.6*S(D-.5,D,t);g.visible=k>.01;string.visible=k>.01;if(!g.visible)return;const x=at.x+.012*sin(t*1.3+n*2)*sway,y=mix(TOP2+.10,at.y,Q(0,1,k))+.010*sin(t*1.7+n)*sway,z=at.z+.012*cos(t*1.1+n*3)*sway;g.position.set(x,y,z);g.scale.setScalar(max(.001,S(0,.6,k)));g.rotation.z=-.10*(x-tie.x);p0.set(x,y-r*1.33,z);span(string,tie,p0)});
+   }
+   place(chart,.525,.03,.20);show(chart,now===2&&!self.wide?pop(C+3.95,t,.7)*.82:0);chart.userData.yaw=-.16;
    // What the staff read, and the invitation.
-   const v=pop(D+.8,t,.6)*(1-S(E-.9,E-.4,t));place(card,.74,.22,.35);show(card,v*.80);card.userData.yaw=-.12;const b=pop(D+2.6,t,.5)*(1-S(E-.9,E-.4,t));place(ask,-.10,.60,.5);show(ask,b*1.1);place(tick,.01,.52,.56);show(tick,pop(D+3.1,t,.4)*(1-S(E-.9,E-.4,t)));
+   const v=talk?pop(D+.8,t,.6)*(1-S(E-.9,E-.4,t)):0;place(card,.74,.22,.35);show(card,v*.80);card.userData.yaw=-.12;const b=talk?pop(D+2.6,t,.5)*(1-S(E-.9,E-.4,t)):0;place(ask,-.10,.60,.5);show(ask,b*1.1);place(tick,.01,.52,.56);show(tick,talk?pop(D+3.1,t,.4)*(1-S(E-.9,E-.4,t)):0);
   };
  }
 };

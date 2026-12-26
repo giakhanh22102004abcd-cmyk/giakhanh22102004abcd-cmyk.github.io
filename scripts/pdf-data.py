@@ -3,10 +3,11 @@
     pip install pymupdf pillow
     python scripts/pdf-data.py <clone of aio-main->
 
-Writes three things: what the Python version reads in the two sample documents (paragraphs, headings
-and the place of every word), pictures of their pages, and the 83 labelled questions. It also records
-how the Python version answers those questions and 1,000 random ones in scripts/pdf-answers.json, so
-that scripts/pdf.mjs can prove that the browser version gives the same answers.
+Writes four things: what the Python version reads in the three sample documents (paragraphs, headings
+and the place of every word), pictures of their pages, the 140 labelled questions and the list of
+everyday words that helps to put accents back. It also records how the Python version, comparing words
+only, answers those questions and 1,000 random ones in scripts/pdf-answers.json, so that
+scripts/pdf.mjs can prove that the browser version gives the same answers.
 """
 import io, json, random, shutil, sys, tempfile, unicodedata
 from pathlib import Path
@@ -20,14 +21,15 @@ import evaluate as ev  # noqa: E402
 import pymupdf  # noqa: E402
 from ai_notebook.config import Settings  # noqa: E402
 from ai_notebook.pdf import PdfDocument, collect_passages, detect_headings, extract_toc, primary_headings  # noqa: E402
-from ai_notebook.pdf.search import _is_code, words  # noqa: E402
+from ai_notebook.pdf.search import _is_code  # noqa: E402
+from ai_notebook.pdf.words import words  # noqa: E402
 from ai_notebook.services import NotebookService  # noqa: E402
 from PIL import Image  # noqa: E402
 
 OUT = SITE / "demo" / "pdf"
-SAMPLES = {"handbook": "so-tay-nhan-vien", "sample": "tim-kiem-nhi-phan"}
+SAMPLES = {"handbook": "so-tay-nhan-vien", "sample": "tim-kiem-nhi-phan", "guide": "huong-dan-tts-manager"}
 temporary = Path(tempfile.mkdtemp())
-settings = Settings(runtime_dir=temporary / "runtime")
+settings = Settings(runtime_dir=temporary / "runtime", semantic=False)  # the browser version compares words only
 service = NotebookService(settings)
 documents = ev.build_documents(temporary)
 nfc = lambda text: unicodedata.normalize("NFC", text)  # noqa: E731
@@ -86,7 +88,7 @@ def read(path, boxes):
     out = dict(
         pages=[dict(w=round(p.rect.width, 1), h=round(p.rect.height, 1)) for p in raw],
         headings=[dict(id=h.section_id, title=nfc(h.title), page=h.page, y0=round(h.y0, 1), styled=h.styled) for h in headings],
-        passages=[dict(text=nfc(p.text), page=p.page, section=nfc(p.section)) for p in passages],
+        passages=[dict(text=nfc(p.text), page=p.page, section=nfc(p.section), **({"label": nfc(p.label)} if p.label else {}), **({"head": True} if p.is_label else {})) for p in passages],
         toc=toc,
     )
     if boxes:
@@ -101,13 +103,14 @@ def read(path, boxes):
 
 
 def answer(doc, query, passages):
-    """A short form of the Python answer: the section opened, or the passages in order with their scores."""
+    """A short form of the Python answer: the section opened, or the passages in order with their scores,
+    whether the first one is close enough, and the question after its accents were put back."""
     result = service.answer(documents[doc], query, temporary / "images")
     if result.section:
         return "S " + nfc(result.section.title)
     if result.hits:
         ranked = passages.locate(result.hits)
-        return "H " + " ".join(f"{index}:{hit.score:.4f}" for index, hit in zip(ranked, result.hits, strict=True))
+        return "H " + " ".join(f"{index}:{hit.score:.4f}" for index, hit in zip(ranked, result.hits, strict=True)) + f"\t{int(result.sure)}\t{nfc(result.corrected)}"
     if result.toc:
         return "T " + str(len(result.toc))
     return "M " + "|".join(nfc(s) for s in result.suggestions)
@@ -125,19 +128,20 @@ def main():
             picture = Image.open(io.BytesIO(page.get_pixmap(matrix=pymupdf.Matrix(2, 2), alpha=False).tobytes("png"))).convert("RGB")
             picture.save(OUT / "tai-lieu" / f"{name}-{number}.webp", lossless=True, quality=100, method=6)
 
-    question_set = ev.load_questions()
+    shutil.copy(REPO / "ai_notebook/pdf/common_words.txt", OUT / "data" / "tu-thuong-gap.txt")
+    sets = [("cu", ev.load_questions()), ("moi", ev.load_questions(ev.HELD_OUT_FILE))]
     corpora = {key: ev.Corpus.load(path, settings) for key, path in documents.items()}
     questions, recorded = [], []
-    for q in question_set.questions:
+    for part, q in ((part, q) for part, found in sets for q in found.questions):
         corpus = corpora[q.document]
         relevant = sorted(corpus.resolve(q)) if q.kind == "search" else []
-        questions.append(dict(id=q.id, doc=q.document, kind=q.kind, variant=q.variant, query=nfc(q.query), section=q.section, plain=q.plain, relevant=relevant))
+        questions.append(dict(id=q.id, set=part, doc=q.document, kind=q.kind, variant=q.variant, query=nfc(q.query), section=q.section, plain=q.plain, relevant=relevant))
         recorded.append([q.document, q.query if q.kind == "section" or q.plain else "tìm: " + q.query])
-    dump(OUT / "data" / "cau-hoi.json", dict(variants=question_set.variants, questions=questions, docs={k: data[k] for k in documents if k not in SAMPLES}))
+    dump(OUT / "data" / "cau-hoi.json", dict(variants={k: v for _, found in sets for k, v in found.variants.items()}, questions=questions, docs={k: data[k] for k in documents if k not in SAMPLES}))
 
     rnd, tails = random.Random(20261226), ["bao nhiêu", "thế nào", "gì", "không", "ở đâu", "là gì", "được", "mấy", "khi nào"]
     bare = lambda t: "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn").replace("đ", "d").replace("Đ", "D")  # noqa: E731
-    while len(recorded) < 1083:
+    while len(recorded) < 1140:
         key = rnd.choice(list(documents))
         if rnd.random() < 0.6:
             text = rnd.choice(data[key]["passages"])["text"].split()

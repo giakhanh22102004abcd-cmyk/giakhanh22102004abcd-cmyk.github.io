@@ -31,7 +31,7 @@ const cases={
   next:{a:['Xin ảnh thật từ vườn của người dùng, thêm nút báo đúng hoặc sai rồi học lại. Trong 11 lần huấn luyện, chưa cách nào khác giúp được nhiều như vậy.','Collect real photos from users’ orchards, add a right-or-wrong button and train again. In 11 training runs nothing else helped as much.'],src:'reports/phan-tich-du-lieu-moi.md#4-muốn-tốt-hơn-nữa-thì-làm-gì'}
  },
  hive:{
-  at:'3fe725984f1c80e229303b42c4a89f6f198d72a3',
+  at:'4242e49b4fb4fea25bdc69fa2f2d487956da8547',
   flow:[
    {is:'in',t:['Micro trong tổ, máy ghi ngoài vách','Microphone inside, recorder outside'],d:['mỗi giờ ghi năm phút','five minutes every hour']},
    {is:'rule',t:['Mỗi phút thành 522 con số','Each minute becomes 522 numbers'],d:['tả tiếng ong dao động ra sao','that describe how the sound fluctuates']},
@@ -51,16 +51,16 @@ const cases={
     a:['Chỉ học từ hai cảm biến này, AUROC trên tổ lạ được 0,46. Chúng không giúp được gì nên mô hình chỉ nghe tiếng.','Trained on those two sensors alone, AUROC on an unheard hive was 0.46. They did not help, so the model only listens.'],
     src:'README.md#mục-tiêu-và-đã-tới-đâu'}
   ],
-  miss:{a:['Dữ liệu gốc có lỗi: 1.135 trong 7.100 phút là một đoạn 4,2 giây lặp lại. Bỏ các phút đó khi chấm, 0,81 còn 0,78. Ở mức theo dõi, máy cũng bỏ sót 35% số giờ có vấn đề.','The source data has a fault: 1,135 of its 7,100 minutes are one 4.2-second clip on repeat. Without those minutes 0.81 becomes 0.78. At the watch level the system also misses 35% of the hours with a problem.'],src:'README.md#giới-hạn'},
+  miss:{a:['Nhóm phủ thử tiếng mưa dựng trên máy, to ngang tiếng ong, suốt sáu giờ: đèn đổi màu ở 53 trong 100 giờ. Vì vậy phải chờ đủ 24 giờ khô ráo. Gặp máy ghi lạ, mô hình chỉ ngang một con số đơn giản, cùng 0,69. Ở mức theo dõi, máy bỏ sót 35% số giờ có vấn đề.','With six hours of computer-made rain, as loud as the bees, laid over the recordings, the light changed in 53 of 100 hours, so one has to wait for 24 dry hours. With an unfamiliar recorder the model is only level with one simple number, both at 0.69. At the watch level it misses 35% of the hours with a problem.'],src:'README.md#giới-hạn'},
   next:{a:['Thử ở một trại thật theo luật chấm đã viết trước: mở 40 tổ đèn đỏ và 40 tổ đèn xanh để đối chứng. Nhóm chỉ xét thay mô hình khi có thêm 5 lần mất chúa độc lập, hiện có 2.','Try it at a real apiary under scoring rules written in advance: open 40 red hives and 40 green ones as a control. The team will consider a new model only after 5 more independent queen losses; it has 2 so far.'],src:'docs/thu_o_trai.md'}
  },
  health:{
-  at:'d2f42128924647a09c9b7e39e75efbcfc2c155d6',
+  at:'4c39688e0beada1e6bad49d63e7d6de6426573f1',
   flow:[
    {is:'in',t:['Danh sách người, mỗi người 19 thông tin','A list of people, 19 facts each'],d:['tệp Excel, bắt buộc tuổi và giới tính','an Excel file; age and sex are required']},
    {is:'ai',t:['LightGBM chấm từng hồ sơ','LightGBM scores each record'],d:['học từ 647.463 hồ sơ khảo sát','learned from 647,463 survey records']},
    {is:'ai',t:['TreeSHAP nói rõ vì sao','TreeSHAP says why'],d:['các lý do cộng lại đúng bằng điểm','the reasons add up to the score'],side:{t:['Lý do trái y khoa','Reasons against medical advice'],d:['bị giữ lại, không nêu cho bác sĩ','are held back from the doctor']}},
-   {is:'rule',t:['Mời từ trên xuống cho đủ suất','Invites from the top until slots are full'],d:['ai từng đột quỵ được mời trước','a past stroke always goes first']},
+   {is:'rule',t:['Mời từ trên xuống cho đủ suất','Invites from the top until slots are full'],d:['ai từng đột quỵ hoặc có rung nhĩ được mời trước','a past stroke or atrial fibrillation goes first']},
    {is:'man',t:['Bác sĩ khám và quyết định','The doctor examines and decides'],d:['có lý do của từng người bên cạnh','with each person’s reasons at hand']}
   ],
   picks:[
@@ -75,7 +75,7 @@ const cases={
     src:'README.md#chọn-từ-12-mô-hình-giải-thích-được-từng-người'}
   ],
   miss:{a:['Nhóm đặt mốc tìm đủ 80% số ca và chưa đạt: mời 37% danh sách mới gặp 79,4%. Chưa bác sĩ nào duyệt câu chữ và hình 3D của trang bệnh nhân.','The team aimed to find 80% of cases and has not reached it: inviting 37% of the list finds 79.4%. No doctor has yet reviewed the wording or the 3D pictures of the patient page.'],src:'reports/goal_report.md'},
-  next:{a:['Đưa phiếu duyệt 10 trang đã làm sẵn cho bác sĩ. Sau đó cần dữ liệu người Việt để thử lại, vì mô hình mới học từ người Mỹ.','Give doctors the ten-page review sheet that is ready. After that it needs Vietnamese data for a new test, because the model has only learned from Americans.'],src:'README.md#bác-sĩ-duyệt-được-từng-câu-từng-hình'}
+  next:{a:['Đưa phiếu duyệt 12 trang đã làm sẵn cho bác sĩ. Sau đó cần dữ liệu người Việt để thử lại, vì mô hình mới học từ người Mỹ.','Give doctors the 12-page review sheet that is ready. After that it needs Vietnamese data for a new test, because the model has only learned from Americans.'],src:'README.md#bác-sĩ-duyệt-được-từng-câu-từng-hình'}
  },
  attend:{
   at:'f5b8a5485300e65a048f5652fe2110e373f57377',
@@ -124,28 +124,28 @@ const cases={
   next:{a:['Chạy thử Apps Script 1.14.1 trên bản sao bảng tính thật trước khi dùng chính thức. Phép so 20.000 lịch mới chạy trên dữ liệu giả lập.','Try Apps Script 1.14.1 on a copy of the real sheet before regular use. The comparison on 20,000 schedules has only run on simulated data.'],src:'README.md#cách-kiểm-chứng'}
  },
  pdf:{
-  at:'8d0940f5f4f9fa25b022e47c9ee124969e58ad83',
+  at:'401adef7ff9995b2e4f856fb7f98c19b08f1dc00',
   flow:[
    {is:'in',t:['Tệp PDF có lớp chữ','A PDF with real text'],d:['tối đa 50 MB','up to 50 MB']},
-   {is:'rule',t:['Dựng lại đoạn văn từ tọa độ chữ','Rebuilds paragraphs from letter positions'],d:['đo khoảng hở thật giữa hai ký tự','measures the real gap between letters']},
-   {is:'rule',t:['Nhận ra mục và mục lục','Finds headings and the contents list'],d:['gõ “III.2” là mở đúng mục','type “III.2” to open that section']},
-   {is:'rule',t:['BM25 xếp hạng đoạn văn','BM25 ranks the paragraphs'],d:['gõ không dấu vẫn tìm được','works without Vietnamese accents too'],side:{t:['Khớp chưa quá nửa số từ','Half the words or fewer match'],d:['không đưa đoạn đó ra','that paragraph is left out']}},
+   {is:'rule',t:['Dựng lại đoạn văn từ tọa độ chữ','Rebuilds paragraphs from letter positions'],d:['kèm số trang và tên mục','with the page number and the heading']},
+   {is:'rule',t:['Trả dấu, sửa chữ gõ sai','Puts accents back, mends slips'],d:['theo chữ có trong chính tài liệu','from the words of the document itself']},
+   {is:'ai',t:['So cả chữ lẫn nghĩa','Compares words and meaning'],d:['BM25 và multilingual-e5-small, chạy trên máy','BM25 and multilingual-e5-small, on the computer'],side:{t:['Đoạn gần nhất vẫn xa','The closest is still far off'],d:['nói rõ có thể tài liệu không nhắc tới','says the document may not cover it']}},
    {is:'out',t:['Nguyên văn kèm số trang','The original words and page number'],d:['tối đa năm kết quả','five results at most']},
    {is:'man',t:['Người đọc xem lại trên trang gốc','The reader checks the original page'],d:['không phải tin một câu viết lại','no rewritten answer to trust']}
   ],
   picks:[
-   {q:['Trích nguyên văn, không dùng mô hình ngôn ngữ','Quote the document, no language model'],
-    a:['Câu trả lời là chữ của chính tài liệu kèm số trang, nên không thể bịa. Ứng dụng chạy trọn trên máy và không cần khóa API.','The answer is the document’s own text with its page number, so nothing can be made up. The app runs entirely on the computer and needs no API key.'],
+   {q:['Trích nguyên văn, không để mô hình viết thay','Quote the document, let no model rewrite it'],
+    a:['Câu trả lời là chữ của chính tài liệu kèm số trang, nên không thể bịa. Mô hình chỉ dùng để tìm đoạn. Mọi thứ chạy trên máy: tài liệu nội bộ không rời khỏi công ty, không cần khóa API.','The answer is the document’s own text with its page number, so nothing can be made up. A model only helps to find the passage. Everything runs on the computer: internal documents stay in the company and no API key is needed.'],
     src:'docs/ARCHITECTURE.md#10-các-quyết-định-thiết-kế'},
-   {q:['Tự viết BM25 cho tiếng Việt','Write BM25 for Vietnamese'],
-    a:['Khoảng 300 dòng mã, không thêm thư viện. Gõ “gia ma” vẫn ra “giả mã”. Nếu người dùng gõ có dấu mà đoạn văn chỉ khớp phần không dấu, trọng số của từ đó giảm một nửa.','About 300 lines of code and no extra library. Typing “gia ma” still finds “giả mã”. If the query has accents and the text matches only without them, that word counts half.'],
-    src:'docs/ARCHITECTURE.md#5-tìm-theo-nội-dung-bm25'},
-   {q:['Đo từ tọa độ, không đoán','Measure positions, do not guess'],
-    a:['PDF tiếng Việt hay mất dấu cách khi trích chữ, ví dụ “nhịphân”. Ứng dụng đo khoảng hở và bề rộng của từ từ tọa độ. Cách ước lượng cũ từng cắt vụn 155 trong 800 đoạn văn của tài liệu thử.','Vietnamese PDFs often lose spaces on extraction, as in “nhịphân”. The app measures gaps and word widths from positions. The old estimate broke 155 of 800 paragraphs in the test document into pieces.'],
-    src:'docs/ARCHITECTURE.md#4-đọc-pdf'}
+   {q:['Trả dấu trước khi hỏi mô hình','Put the accents back before asking the model'],
+    a:['Mô hình đa ngữ gần như không đọc được tiếng Việt không dấu: đoạn đúng đứng đầu tụt từ 94,5% xuống 31,1%. Trả dấu trước thì lên lại 92,4%, cộng thêm điểm so chữ thành 95,2%. Đo trên 578 câu hỏi do người khác viết.','The multilingual model can hardly read Vietnamese without accents: the right passage comes first in 31.1% of cases instead of 94.5%. With the accents put back it is 92.4% again, and 95.2% together with the word score. Measured on 578 questions written by others.'],
+    src:'docs/BENCHMARK.md#đối-chiếu-trên-bộ-câu-hỏi-công-khai-xquad-vi'},
+   {q:['Khóa đề kiểm tra trước khi sửa','Lock the test before changing the search'],
+    a:['57 câu hỏi và đáp án được viết và lưu riêng trước khi sửa phần tìm kiếm. Trong 45 câu có đáp án, số câu có đoạn đúng ở năm kết quả đầu tăng từ 24 lên 45. Riêng các quy tắc, chưa cần mô hình, đã đưa lên 42.','57 questions with their answers were written and saved before the search was changed. Of the 45 that have an answer, those with the right passage among the first five rose from 24 to 45. The rules alone, without the model, reach 42.'],
+    src:'docs/BENCHMARK.md#bộ-kiểm-tra-57-câu'}
   ],
-  miss:{a:['Nhóm hỏi 10 câu mà tài liệu không có đáp án. Với 4 câu, ứng dụng vẫn đưa ra một đoạn chỉ trùng từ.','The team asked 10 questions the document cannot answer. For 4 of them the app still returned a paragraph that merely shares the words.'],src:'docs/BENCHMARK.md'},
-  next:{a:['Thêm tìm theo ý nghĩa rồi ghép với BM25, để câu hỏi diễn đạt tự nhiên cũng ra đúng đoạn. Phần tách đoạn kèm trang và tên mục đã đủ đầu vào cho bước này.','Add search by meaning and combine it with BM25, so that naturally worded questions find their paragraph too. The paragraphs with page and heading are already what that step needs.'],src:'docs/ARCHITECTURE.md#11-mở-rộng'}
+  miss:{a:['Biết là tài liệu không có câu trả lời vẫn là phần yếu nhất: nhận ra 8 trong 12 câu. Đoạn đúng đứng ngay đầu mới được 30 trong 45 câu, nên ứng dụng luôn hiện nguyên văn và số trang để người đọc tự chọn.','Knowing that a document has no answer is still the weakest part: 8 of 12 questions. The right passage comes first in only 30 of 45, so the app always shows the original text and the page and leaves the choice to the reader.'],src:'docs/BENCHMARK.md#đọc-kết-quả'},
+  next:{a:['Tìm trên nhiều tài liệu cùng lúc, rồi đưa các đoạn đã kèm trang, tên mục và độ chắc cho một mô hình ngôn ngữ để viết câu trả lời tổng hợp.','Search several documents at once, then hand the passages, which already carry page, heading and certainty, to a language model that writes a summary.'],src:'docs/ARCHITECTURE.md#11-mở-rộng'}
  },
  video:{
   at:'4c1ca89ab066fd58da860c2cbcf33f0852aa7012',

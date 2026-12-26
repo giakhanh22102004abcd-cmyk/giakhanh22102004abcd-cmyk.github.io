@@ -14,14 +14,16 @@
   const lots = seed => { let r = seed; return () => { r = (r * 16807) % 2147483647; return r / 2147483647; }; };      // số ngẫu nhiên lặp lại được
 
   // --- Giải nén lưới ---------------------------------------------------------------------------------------------------
+  // Mỗi lần gọi trả một bản hoàn toàn riêng: dựng cảnh có nắn lại lưới và đường tâm, nên hai khung hình trên cùng một trang không được dùng chung gì.
   async function unpack(packed) {
+    const meta = structuredClone(packed.meta);
     const raw = atob(packed.data), zipped = new Uint8Array(raw.length);
     for (let i = 0; i < raw.length; i += 1) zipped[i] = raw.charCodeAt(i);
     const stream = new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'));
     const bytes = new Uint8Array(await new Response(stream).arrayBuffer()), groups = {};
     let at = 0;
     const take = count => bytes.subarray(at, at += count);
-    for (const [name, info] of Object.entries(packed.meta.groups)) {
+    for (const [name, info] of Object.entries(meta.groups)) {
       const position = new Float32Array(info.v * 3), index = new Uint32Array(info.t * 3), step = info.size / (2 ** info.bits - 1), fields = {};
       for (let axis = 0; axis < 3; axis += 1) {
         const high = take(info.v), low = take(info.v);
@@ -43,7 +45,7 @@
       }
       groups[name] = info.mirror ? mirrored(position, index) : {position, index, fields, parts: info.parts};
     }
-    return {groups, lines: packed.meta.lines, stop: packed.meta.stop};
+    return {groups, lines: meta.lines, stop: meta.stop};
   }
 
   // Tệp chỉ giữ nửa trái của lớp da; nửa phải là ảnh gương. Đỉnh trên đường giữa (x = 0) dùng chung.
@@ -104,9 +106,17 @@
   // tới một chỗ cách tim một quãng `xa`; squeeze() là mức co của tâm thất.
   const GRAIN = 'float grain(vec3 p) { return (sin(p.x * 1.7 + sin(p.y * 2.3) * 1.3) + sin(p.y * 1.9 + sin(p.z * 2.1) * 1.2) + sin(p.z * 2.2 + sin(p.x * 1.6) * 1.4)) / 3.; }';
   const CLOUD = `float cloud(vec3 p) { float v = texture2D(uCloud, p.xy * .5).r + texture2D(uCloud, p.yz * .5 + .37).r + texture2D(uCloud, p.zx * .5 + .71).r;
-    return clamp((v / 3. - .5) * 1.75 + .5, 0., 1.); }`;
-  const BEAT = `float beatAt(float far) { float w = fract(uBeat - far * .3); return exp(-w * 4.6) * smoothstep(0., .05, w); }
-    float squeeze() { float p = fract(uBeat); return p < .4 ? pow(sin(3.14159 * p / .4), 1.4) : 0.; }`;
+    return clamp((v / 3. - .5) * 1.75 + .5, 0., 1.); }
+    float mist(vec2 p) { return clamp((texture2D(uCloud, p).r * .65 + texture2D(uCloud, p * 2.7 + .31).r * .35 - .5) * 1.3 + .5, 0., 1.); }
+    vec3 chance(vec2 p) { return fract(sin(vec3(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)), dot(p, vec2(419.2, 371.9)))) * 43758.5453); }`;
+  const BEAT = `float beatAt(float far) { float w = fract(uBeat - far * .3); return 1.3 * exp(-w * 4.6) * smoothstep(0., .17, w); }
+    float squeeze() { float p = fract(uBeat); return p < .4 ? pow(sin(3.14159 * p / .4), 1.4) : 0.; }
+    float kick() { float p = fract(uBeat); return p > .76 ? pow(sin(3.14159 * (p - .76) / .24), 2.) : 0.; }`;      // tâm nhĩ bóp ngay trước tâm thất
+  // Rung nhĩ: nhiều sóng điện nhỏ chạy loạn trên thành tâm nhĩ. shiver() là độ run của thành; wander() là vệt sáng của các sóng đó,
+  // trôi chậm chứ không nhấp nháy.
+  const FIBRILLATE = `float shiver(vec3 p) { float t = uTime * 44.; return (sin(dot(p, vec3(31., 19., -14.)) - t + sin(p.y * 11. + uTime * 3.1) * 2.) + sin(dot(p, vec3(-17., 33., 21.)) + t * .83 + sin(p.z * 9. - uTime * 2.3) * 2.)) * .5; }
+    float wander(vec3 p) { float t = uTime * 2.2; float w = sin(dot(p, vec3(15., 9., -7.)) - t * 1.7 + sin(p.y * 7. + t * .6) * 2.) + sin(dot(p, vec3(-8., 17., 11.)) + t * 1.3 + sin(p.z * 8. - t * .5) * 2.2) + sin(dot(p, vec3(11., -6., 18.)) - t * 1.9 + sin(p.x * 9. + t * .4) * 1.8);
+      return exp(-pow((w - 1.15) / .26, 2.)) + .35 * smoothstep(1.3, 2.4, w); }`;
 
   // Lưới vách giữa các tiểu thùy phổi, chiếu từ ba phía để không bị kéo giãn. .r: gần vách tới đâu; .g: mỗi tiểu thùy đậm nhạt một khác.
   const NET = `vec2 net(vec3 p) { vec3 w = pow(abs(v_out), vec3(4.)); w /= w.x + w.y + w.z + 1e-4; return texture2D(uNet, p.yz).rg * w.x + texture2D(uNet, p.zx).rg * w.y + texture2D(uNet, p.xy).rg * w.z; }`;
@@ -115,15 +125,16 @@
     normal = normalize(abs(area) * normal - sign(area) * (dFdx(high) * c + dFdy(high) * d)); }`;
 
   // Chèn thêm biến, một đoạn dời đỉnh (move), một đoạn tô màu và mặt gồ ghề (relief) vào vật liệu chuẩn, để vẫn dùng ánh sáng và phản chiếu của three.js.
+  // plain: chỉ cần hình dáng (lượt ghi độ sâu của cơ quan đang mờ), nên bỏ phần tính ánh sáng cho nhẹ.
   function tinted(T, options, attributes, uniforms, paint) {
-    const {after = '', move = '', relief = '', ...look} = options, material = new T.MeshPhysicalMaterial({roughness: .5, clearcoat: .35, clearcoatRoughness: .35, ...look});
+    const {after = '', move = '', relief = '', plain = false, ...look} = options, material = plain ? new T.MeshBasicMaterial(look) : new T.MeshPhysicalMaterial({roughness: .5, clearcoat: .35, clearcoatRoughness: .35, ...look});
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, uniforms);
       const sizes = {1: 'float', 3: 'vec3', 4: 'vec4'}, all = Object.entries(attributes), kind = u => typeof u.value === 'number' ? 'float' : u.value.isTexture ? 'sampler2D' : u.value.isColor || u.value.isVector3 ? 'vec3' : 'vec4';
-      const declare = Object.entries(uniforms).map(([n, u]) => `uniform ${kind(u)} ${n};`).join('\n') + '\n' + GRAIN + (uniforms.uBeat ? BEAT : '') + (uniforms.uCloud ? CLOUD : '') + '\n';
+      const declare = Object.entries(uniforms).map(([n, u]) => `uniform ${kind(u)} ${n};`).join('\n') + '\n' + GRAIN + (uniforms.uBeat ? BEAT : '') + (uniforms.uCloud ? CLOUD : '') + (uniforms.uQuiver ? FIBRILLATE : '') + '\n';
       const pass = all.map(([n, size]) => `varying ${sizes[size]} v_${n};`).join('\n') + '\nvarying vec3 v_at, v_out;\n' + (uniforms.uNet ? NET + '\n' : '');
       shader.vertexShader = declare + all.map(([n, size]) => `attribute ${sizes[size]} ${n};`).join('\n') + '\n' + pass + shader.vertexShader
-        .replace('#include <begin_vertex>', `#include <begin_vertex>\n${all.map(([n]) => `v_${n} = ${n};`).join(' ')} v_at = position; v_out = normal;\n${move}`);
+        .replace('#include <begin_vertex>', `${plain ? 'vec3 objectNormal = normal;' : ''}\n#include <begin_vertex>\n${all.map(([n]) => `v_${n} = ${n};`).join(' ')} v_at = position; v_out = normal;\n${move}`);
       shader.fragmentShader = declare + pass + shader.fragmentShader
         .replace('#include <color_fragment>', `#include <color_fragment>\n${paint}`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${relief && RELIEF.replace('HEIGHT', relief)}`)
@@ -260,9 +271,38 @@
   }
 
   // --- Mạch máu mở một cửa sổ trên thành, thấy lòng mạch và các lớp ------------------------------------------------------
+  // Mặt cắt của thành mạch, vẽ theo từng điểm ảnh. v_cut: x lớp của thành (0 nội mạc tới 1 mép ngoài, âm là mảng xơ vữa), y cách lòng mạch bao
+  // xa, z quãng dọc theo mạch, w cách tâm bao xa. Mảng xơ vữa có vỏ xơ, lõi mỡ lổn nhổn và khe tinh thể cholesterol hình kim, như trên tiêu bản.
+  // Vỏ xơ dày khoảng 0,5 mm, chỗ nứt mỏng còn khoảng 0,3 mm (Redgrave và cộng sự 2008, 526 mảng ở động mạch cảnh; 1 đơn vị là 100 mm).
+  const CUT = `float layer = v_cut.x, deep = v_cut.y, dot1 = length(vec2(dFdx(deep), dFdy(deep))) + 1e-5, edge = fwidth(layer) + 1e-4, near = clamp(1.6 - dot1 * 900., 0., 1.);
+    vec2 at = v_cut.zw; float big = mist(at * 6.), fine = mist(at * 27. + .4), wave = (mist(vec2(at.x * 5., at.y * 1.5 + .7)) - .5) * .14;
+    vec3 wall = mix(uIntima, uMedia * (1. - .16 * near * (.5 + .5 * sin(layer * 44. + wave * 20.))) * (.9 + .2 * fine), smoothstep(.16 - edge, .16 + edge, layer + wave * .3));
+    wall = mix(wall, uAdventitia * (.86 + .28 * fine), smoothstep(.64 - edge * 2., .70 + edge * 2., layer + wave));
+    wall *= 1. - .34 * near * (1. - smoothstep(.0, .035 + edge, abs(layer + wave * .3 - .16)));
+    float thick = (.0052 + .0034 * (big - .5)) * (1. - .45 * uTear * (1. - smoothstep(.01, .035, abs(at.x - uTearAt)))), below = deep - thick, crystal = 0., foam = 0.;
+    vec3 core = mix(uFat, uFatDark, smoothstep(.40, .80, big) * .8) * (.86 + .28 * fine); core = mix(core, uCap, smoothstep(.62, .86, mist(at * 13. + .2)) * .55);
+    for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
+      vec2 near1 = vec2(float(i), float(j)), g = at / .0105, o = floor(g) + near1; vec3 h = chance(o);
+      vec2 d = (g - o - h.xy) * .0105, e = vec2(cos(h.z * 6.283), sin(h.z * 6.283)); float along = dot(d, e), size = .0036 + .0044 * h.x, wide = .0010 * sqrt(max(0., 1. - along * along / (size * size)));
+      crystal = max(crystal, step(.42, h.y) * step(abs(along), size) * (1. - smoothstep(wide - dot1 * .5, wide + dot1, abs(dot(d, vec2(-e.y, e.x))))));
+      g = at / .0056; o = floor(g) + near1; h = chance(o + 40.); float far = length((g - o - h.xy * .8 - .1) * .0056), round = .0013 + .0010 * h.z;          // tế bào bọt: đọng ngay dưới vỏ xơ
+      foam = max(foam, step(.35, h.x) * (1. - smoothstep(round - dot1, round + dot1, far)) * (.55 + .45 * smoothstep(round * .35, round, far)));
+    }
+    core = mix(core, uLime, crystal * .92 * smoothstep(.36, .52, mist(at * 4. + .6)) * smoothstep(.0, .005, below));
+    core = mix(core, mix(uCap, uFat, .35), foam * near * .8 * (1. - smoothstep(.004, .013, below)));
+    vec3 cap = uCap * (1. - .13 * near * (.5 + .5 * sin(deep * 2300. + big * 7.)));
+    vec3 tone = mix(wall, mix(core, cap, 1. - smoothstep(-dot1, dot1 + .0008, below)), 1. - smoothstep(-edge, edge, layer));
+    tone = mix(tone, uLining, .8 * (1. - smoothstep(.0007, .0007 + dot1 * 1.5, deep)));
+    float rip = at.x - uTearAt + (mist(at * 9.) - .5) * .014, wide = .0075 * max(0., 1. - deep / .026);
+    float torn = max((1. - smoothstep(wide, wide + dot1 * 1.5 + .0004, abs(rip))) * step(deep, .026), .85 * (1. - smoothstep(.006, .026, length(vec2(rip, (deep - .013) * .8)) + (fine - .5) * .018)));
+    // Thành mạch hoá vôi: từng tấm trong áo giữa, và vài mảnh ở đáy mảng xơ vữa
+    float plate = mist(vec2(at.x * 4.2, at.y * .9 + v_at.x * 2.6) + .13), chalk = uHard * max(smoothstep(.47, .51, plate) * smoothstep(.13, .20, layer) * (1. - smoothstep(.58, .68, layer)), smoothstep(.60, .64, mist(at * 8. + .55)) * smoothstep(.006, .012, below) * step(layer, 0.));
+    tone = mix(tone, uLime * (.74 + .34 * fine), chalk * .95);
+    diffuseColor.rgb = mix(tone, uBlood, uTear * torn * step(layer, .02));`;
+
   class OpenVessel {
     // live: {uBeat, uTime, uPress, uHarm, uHard} dùng chung với cảnh: nhịp tim, sức ép, lớp lót bị hại, thành mạch bị cứng.
-    constructor(T, {curve, from, to, outer, wall, view, half, plaque, flow = () => 0, live}) {
+    constructor(T, {curve, from, to, outer, wall, view, half, plaque, flow = () => 0, live, cloud}) {
       Object.assign(this, {T, curve, from, to, outer, wall, half, plaque});
       this.length = curve.getLength();
       const NS = this.NS = 150, NP = this.NP = 64, NK = this.NK = 16;
@@ -281,17 +321,18 @@
         }
         return index;
       };
-      const make = (across, flip, options) => {
+      const make = (across, flip, options, more = {}, own = {}) => {
         const g = new T.BufferGeometry(), n = (NS + 1) * (across + 1);
         g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3));
         g.setAttribute('color', new T.BufferAttribute(new Float32Array(n * 3), 3));
         const axis = new Float32Array(n * 4);                                    // tâm của mạch tại đó, và quãng đường tới tim
         this.rows.forEach(({s, p}, i) => { for (let j = 0; j <= across; j += 1) axis.set([p.x, p.y, p.z, flow(s)], (i * (across + 1) + j) * 4); });
         g.setAttribute('axis', new T.BufferAttribute(axis, 4));
+        for (const [name, size] of Object.entries(more)) g.setAttribute(name, new T.BufferAttribute(new Float32Array(n * size), size));
         g.setIndex(grid(NS, across, flip));
         const {paint = '', ...look} = options;
         return new T.Mesh(g, tinted(T, {vertexColors: true, side: T.DoubleSide, roughness: .42, clearcoat: .5, clearcoatRoughness: .3,
-          move: 'float swell = uPress * beatAt(axis.w); transformed = axis.xyz + (transformed - axis.xyz) * (1. + swell);', ...look}, {axis: 4}, live, paint));
+          move: 'float swell = uPress * beatAt(axis.w); transformed = axis.xyz + (transformed - axis.xyz) * (1. + swell);', ...look}, {axis: 4, ...more}, {...live, ...own}, paint));
       };
       const hard = `float lime = uHard * smoothstep(.15, .6, sin(v_at.y * 61. + sin(v_at.x * 90.) * 2.) * sin(v_at.z * 74. + v_at.y * 33.));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93, .90, .80), lime * .85);`;
@@ -299,12 +340,15 @@
       this.shell = make(NP, false, {paint: press});
       this.lining = make(NP, true, {roughness: .35, paint: `float torn = smoothstep(.2, .75, sin(v_at.y * 47. + sin(v_at.z * 71.) * 2.2) * sin(v_at.x * 83. + v_at.y * 29.) + uHarm * .55 - .2) * uHarm;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .035, .03), torn * .75);${hard}${press}`});
-      this.faces = [make(NK, true, {roughness: .55, clearcoat: .25, paint: hard}), make(NK, false, {roughness: .55, clearcoat: .25, paint: hard})];
-      this.group = new T.Group();
-      this.group.add(this.shell, this.lining, ...this.faces);
       this.color = {};
       for (const [key, hex] of Object.entries({red: '#c5281f', adventitia: '#dba793', media: '#b4483c', intima: '#f1d5c4', lining: '#dc8d7f', cap: '#f4e4cf',
         fat: '#e9c45c', fatDark: '#b98431', lime: '#fbf7ea', blood: '#7d1014'})) this.color[key] = new T.Color(hex);
+      const own = {uCloud: cloud, uTearAt: {value: plaque ? plaque.crack : 0}, uTear: this.tear = {value: 0}};
+      for (const key of ['intima', 'media', 'adventitia', 'lining', 'cap', 'fat', 'fatDark', 'lime', 'blood']) own['u' + key[0].toUpperCase() + key.slice(1)] = {value: this.color[key]};
+      const cut = {vertexColors: false, roughness: .55, clearcoat: .3, relief: '.0016 * mist(v_cut.zw * 20.) * (1. - smoothstep(-.1, .1, v_cut.x))', paint: CUT};
+      this.faces = [true, false].map(flip => make(NK, flip, cut, {cut: 4}, own));
+      this.group = new T.Group();
+      this.group.add(this.shell, this.lining, ...this.faces);
       this.grow = -1;
       this.shape(0, 0);
     }
@@ -320,7 +364,7 @@
 
     shape(grow, crack) {
       if (grow === this.grow && crack === this.crack) return;
-      this.grow = grow; this.crack = crack;
+      this.grow = grow; this.crack = crack; this.tear.value = crack;
       const {rows, NS, NP, NK, color, plaque} = this, at = plaque ? plaque.angle : 0, tone = new this.T.Color();
       const set = (mesh, k, x, y, z, c) => { const g = mesh.geometry.attributes, i = k * 3; g.position.array[i] = x; g.position.array[i + 1] = y; g.position.array[i + 2] = z; g.color.array[i] = c.r; g.color.array[i + 1] = c.g; g.color.array[i + 2] = c.b; };
       for (let i = 0; i <= NS; i += 1) {
@@ -347,13 +391,9 @@
         [half, TAU - half].forEach((angle, side) => {
           const inner = spot(radius, angle, cx, cy), rim = spot(outer, angle, 0, 0);
           for (let j = 0; j <= NK; j += 1) {
-            const t = j / NK, a = mix(inner[3], rim[3], t), b = mix(inner[4], rim[4], t), r = Math.hypot(a, b), deep = Math.hypot(a - inner[3], b - inner[4]);
-            const layer = (r - free) / (outer - free), grain = rough(s * 120, a * 90, b * 90);
-            if (layer < 0) {
-              tone.copy(deep < .011 ? color.cap : color.fat);
-              if (deep >= .011) { tone.lerp(color.fatDark, clamp(.45 + grain)); if (grain > .52) tone.lerp(color.lime, .8); }
-            } else tone.copy(layer < .16 ? color.intima : layer < .66 ? color.media : color.adventitia).multiplyScalar(1 + grain * .08);
-            set(this.faces[side], i * (NK + 1) + j, mix(inner[0], rim[0], t), mix(inner[1], rim[1], t), mix(inner[2], rim[2], t), tone);
+            const t = j / NK, a = mix(inner[3], rim[3], t), b = mix(inner[4], rim[4], t), r = Math.hypot(a, b), {position: at, cut} = this.faces[side].geometry.attributes, k = i * (NK + 1) + j;
+            at.setXYZ(k, mix(inner[0], rim[0], t), mix(inner[1], rim[1], t), mix(inner[2], rim[2], t));
+            cut.setXYZW(k, (r - free) / (outer - free), Math.hypot(a - inner[3], b - inner[4]), s, r); cut.needsUpdate = true;
           }
         });
       }
@@ -371,6 +411,14 @@
       const a = -shift * Math.cos(at) + radius * part * Math.cos(angle), b = -shift * Math.sin(at) + radius * part * Math.sin(angle);
       return target.set(mix(A.p.x, B.p.x, k) + mix(A.e1.x, B.e1.x, k) * a + mix(A.e2.x, B.e2.x, k) * b, mix(A.p.y, B.p.y, k) + mix(A.e1.y, B.e1.y, k) * a + mix(A.e2.y, B.e2.y, k) * b,
         mix(A.p.z, B.p.z, k) + mix(A.e1.z, B.e1.z, k) * a + mix(A.e2.z, B.e2.z, k) * b);
+    }
+
+    // Giữa lõi mảng xơ vữa, trên mặt cắt nằm gần nó nhất: chỗ để nhãn chỉ vào.
+    core(target, s) {
+      const {p, e1, e2, half} = this.rows[Math.round(clamp((s - this.from) / (this.to - this.from)) * this.NS)], {free, radius, shift} = this.bore(s), at = this.plaque.angle;
+      const angle = Math.cos(at - half) > Math.cos(at + half) ? half : TAU - half;
+      const a = ((free + radius) * Math.cos(angle) - shift * Math.cos(at)) / 2, b = ((free + radius) * Math.sin(angle) - shift * Math.sin(at)) / 2;
+      return target.copy(p).addScaledVector(e1, a).addScaledVector(e2, b);
     }
   }
 
@@ -539,14 +587,156 @@
     }
   }
 
+  // Chia nhỏ và làm mịn một mảnh lưới thô (phép chia Loop): mỗi tam giác thành bốn, mép hở giữ nguyên đường mép. fields: số đi kèm từng
+  // đỉnh (độ tối, loại...), đỉnh mới lấy trung bình hai đầu cạnh của nó.
+  function refine({position, index, fields = {}}, rounds) {
+    fields = {...fields};
+    for (; rounds > 0; rounds -= 1) {
+      const n = position.length / 3, edges = new Map(), near = Array.from({length: n}, () => new Set()), rim = Array.from({length: n}, () => []), made = [], faces = [];
+      const key = (a, b) => a < b ? a * n + b : b * n + a, at = (i, k) => position[i * 3 + k];
+      for (let i = 0; i < index.length; i += 3) for (let k = 0; k < 3; k += 1) {
+        const a = index[i + k], b = index[i + (k + 1) % 3], c = index[i + (k + 2) % 3], id = key(a, b);
+        near[a].add(b); near[b].add(a);
+        if (!edges.has(id)) edges.set(id, {a, b, far: []});
+        edges.get(id).far.push(c);
+      }
+      for (const {a, b, far} of edges.values()) if (far.length === 1) { rim[a].push(b); rim[b].push(a); }
+      for (let i = 0; i < n; i += 1) {
+        const [ring, own] = rim[i].length === 2 ? [rim[i], 1 / 8] : rim[i].length ? [[], 0] : [[...near[i]], near[i].size === 3 ? 3 / 16 : 3 / (8 * (near[i].size || 1))];
+        for (let k = 0; k < 3; k += 1) made.push(at(i, k) * (1 - own * ring.length) + own * ring.reduce((sum, j) => sum + at(j, k), 0));
+      }
+      let next = n;
+      for (const edge of edges.values()) {
+        const {a, b, far} = edge; edge.id = next; next += 1;
+        for (let k = 0; k < 3; k += 1) made.push(far.length === 2 ? (at(a, k) + at(b, k)) * 3 / 8 + (at(far[0], k) + at(far[1], k)) / 8 : (at(a, k) + at(b, k)) / 2);
+      }
+      for (let i = 0; i < index.length; i += 3) {
+        const [a, b, c] = [index[i], index[i + 1], index[i + 2]], [p, q, r] = [key(a, b), key(b, c), key(c, a)].map(id => edges.get(id).id);
+        faces.push(a, p, r, p, b, q, r, q, c, p, q, r);
+      }
+      for (const [key, old] of Object.entries(fields)) { const all = fields[key] = new Float32Array(next); all.set(old); for (const {a, b, id} of edges.values()) all[id] = (old[a] + old[b]) / 2; }
+      position = Float32Array.from(made); index = Uint32Array.from(faces);
+    }
+    return {position, index, fields};
+  }
+
+  // Làm mịn vài mảnh của một nhóm lưới, như xương cổ hay quả tim: nhìn sát thì lưới gốc lộ góc cạnh. parts: [tên, số tam giác, ...] nối tiếp nhau.
+  function smooth({position, index, fields, parts, ...rest}, wanted, rounds = 1) {
+    const out = {position: [], index: []}, notes = Object.fromEntries(Object.keys(fields).map(key => [key, []])); let from = 0;
+    const kept = parts.map(([name, count, ...more]) => {
+      const own = new Map(), local = Uint32Array.from(index.subarray(from * 3, (from + count) * 3), v => own.has(v) ? own.get(v) : (own.set(v, own.size), own.size - 1)), ids = [...own.keys()];
+      const old = {position: Float32Array.from(ids.flatMap(v => [position[v * 3], position[v * 3 + 1], position[v * 3 + 2]])), index: local, fields: Object.fromEntries(Object.entries(fields).map(([key, all]) => [key, Float32Array.from(ids, v => all[v])]))};
+      const fine = wanted(name) ? refine(old, rounds) : old, first = out.position.length / 3;
+      for (const v of fine.position) out.position.push(v);
+      for (const v of fine.index) out.index.push(v + first);
+      for (const [key, all] of Object.entries(fine.fields)) for (const v of all) notes[key].push(v);
+      from += count;
+      return [name, fine.index.length / 3, ...more];
+    });
+    return {...rest, position: Float32Array.from(out.position), index: Uint32Array.from(out.index), fields: Object.fromEntries(Object.entries(notes).map(([key, all]) => [key, Float32Array.from(all)])), parts: kept};
+  }
+
+  // Một ống theo đường tâm points, bán kính radii đổi dần: dựng thêm đoạn mạch mà lưới gốc thiếu. Trả {position, index}.
+  function pipe(T, points, radii, sides = 16) {
+    const curve = new T.CatmullRomCurve3(points.map(p => new T.Vector3(...p)), false, 'centripetal'), steps = points.length * 5, {normals, binormals} = curve.computeFrenetFrames(steps), position = [], index = [], v = new T.Vector3();
+    for (let i = 0; i <= steps; i += 1) {
+      const t = i / steps, along = curve.getUtoTmapping(t) * (points.length - 1), k = Math.min(Math.floor(along), points.length - 2), r = mix(radii[k], radii[k + 1], ease(along - k)), at = curve.getPointAt(t);
+      for (let j = 0; j < sides; j += 1) { const a = j / sides * TAU; v.copy(at).addScaledVector(normals[i], Math.cos(a) * r).addScaledVector(binormals[i], Math.sin(a) * r); position.push(v.x, v.y, v.z); }
+      if (i) for (let j = 0; j < sides; j += 1) { const a = (i - 1) * sides + j, b = (i - 1) * sides + (j + 1) % sides; index.push(a, b, a + sides, b, b + sides, a + sides); }
+    }
+    return {position, index};
+  }
+
+  // Các mép hở của một mảnh lưới, mép dài đứng trước.
+  function rims(index) {
+    const next = new Map(), loops = [];
+    for (let i = 0; i < index.length; i += 3) for (let k = 0; k < 3; k += 1) next.set(`${index[i + k]}>${index[i + (k + 1) % 3]}`, [index[i + k], index[i + (k + 1) % 3]]);
+    const open = new Map([...next.values()].filter(([a, b]) => !next.has(`${b}>${a}`)));
+    while (open.size) { const loop = []; let at = open.keys().next().value; while (open.has(at)) { loop.push(at); const to = open.get(at); open.delete(at); at = to; } loops.push(loop); }
+    return loops.sort((a, b) => b.length - a.length);
+  }
+
+  // Lưới gốc của tâm nhĩ trái có hai lớp, mặt ngoài và mặt trong, nối nhau ở miệng các tĩnh mạch phổi. Giữ mặt ngoài (đỉnh nào đi theo
+  // mặt lưới tới mép ngoài gần hơn tới mép trong), rồi nối mép ngoài với vòng van hai lá bằng một dải tam giác: được một cái túi rỗng.
+  function sac({position, index}) {
+    const [outer, ring] = rims(index), far = (a, b) => Math.hypot(...[0, 1, 2].map(k => position[a * 3 + k] - position[b * 3 + k])), made = [];
+    const reach = loop => {
+      const away = new Float32Array(position.length / 3).fill(1e9);
+      for (const v of loop) away[v] = 0;
+      for (let moved = true; moved;) {
+        moved = false;
+        for (let i = 0; i < index.length; i += 3) for (let k = 0; k < 3; k += 1) { const a = index[i + k], b = index[i + (k + 1) % 3], long = far(a, b); if (away[a] + long < away[b] - 1e-6) { away[b] = away[a] + long; moved = true; } if (away[b] + long < away[a] - 1e-6) { away[a] = away[b] + long; moved = true; } }
+      }
+      return away;
+    };
+    const out = reach(outer), into = reach(ring);
+    for (let i = 0; i < index.length; i += 3) if ([0, 1, 2].every(k => out[index[i + k]] <= into[index[i + k]])) made.push(index[i], index[i + 1], index[i + 2]);
+    const p = [...outer].reverse(), from = ring.reduce((best, v, i) => far(v, p[0]) < far(ring[best], p[0]) ? i : best, 0), q = [...ring.slice(from), ...ring.slice(0, from)];
+    for (let i = 0, j = 0; i < p.length || j < q.length;) {
+      const a = p[i % p.length], b = q[j % q.length], a2 = p[(i + 1) % p.length], b2 = q[(j + 1) % q.length];
+      if (j >= q.length || (i < p.length && i / p.length <= j / q.length)) { made.push(a, a2, b); i += 1; } else { made.push(b2, b, a); j += 1; }
+    }
+    return {position, index: made, ring: ring[0]};
+  }
+
+  // Van hai lá trên một vòng van cho trước: lá trước (phía van động mạch chủ, front) cao, lá sau thấp và ôm phần vòng còn lại.
+  // turn(0) là khép, turn(1) là mở vào tâm thất theo hướng down.
+  class Valve {
+    constructor(T, ring, down, front) {
+      const mid = ring.reduce((sum, p) => sum.add(p), new T.Vector3()).divideScalar(ring.length), x = front.clone().sub(mid); x.addScaledVector(down, -x.dot(down)).normalize();
+      const y = down.clone().cross(x), around = ring.map(p => { const d = p.clone().sub(mid); return [Math.atan2(d.dot(y), d.dot(x)), p]; }).sort((a, b) => a[0] - b[0]), size = ring.reduce((sum, p) => sum + p.distanceTo(mid), 0) / ring.length;
+      const on = angle => { const w = Math.atan2(Math.sin(angle), Math.cos(angle)), i = around.findIndex(([a]) => a > w), [b, q] = around[(i < 0 ? 0 : i)], [a, p] = around[(i <= 0 ? around.length : i) - 1], turn = v => (v + Math.PI * 4) % (Math.PI * 2); return p.clone().lerp(q, clamp(turn(w - a) / (turn(b - a) || 1))); };
+      const horn = 62 * Math.PI / 180, K = [on(-horn), on(horn)].map(p => p.clone().sub(mid));
+      const meet = s => { const end = K[s < 0 ? 0 : 1], w = 1 - s * s; return mid.clone().addScaledVector(x, mix(end.dot(x), -.34 * size, w)).addScaledVector(y, mix(0, end.dot(y), Math.abs(s))).addScaledVector(down, mix(end.dot(down), .2 * size, w)); };
+      this.leaves = [[t => mix(-horn, horn, t), t => mix(-1, 1, t), 16], [t => mix(horn, Math.PI * 2 - horn, t), t => mix(1, -1, t), 26]].map(([angle, s, many]) => Array.from({length: many + 1}, (_, i) => {
+        const root = on(angle(i / many)), shut = meet(s(i / many)).sub(root), tall = shut.length(), inward = mid.clone().sub(root).normalize();
+        return {root, tall, inward, shut: shut.divideScalar(tall || 1), wide: down.clone().addScaledVector(inward, .22).normalize()};
+      }));
+      this.down = down; this.rows = 7;
+      const count = this.leaves.reduce((sum, leaf) => sum + leaf.length * (this.rows + 1), 0), faces = []; let base = 0;
+      for (const leaf of this.leaves) { for (let i = 0; i < leaf.length - 1; i += 1) for (let j = 0; j < this.rows; j += 1) { const a = base + i * (this.rows + 1) + j, b = a + this.rows + 1; faces.push(a, b, a + 1, b, b + 1, a + 1); } base += leaf.length * (this.rows + 1); }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(count * 3), 3)); g.setIndex(faces);
+      this.mesh = new T.Mesh(g, new T.MeshPhysicalMaterial({color: '#e9c8ae', roughness: .45, clearcoat: .4, side: T.DoubleSide, transparent: true}));
+      this.mesh.frustumCulled = false; this.point = new T.Vector3(); this.turn(0);
+    }
+
+    turn(open) {
+      const {position} = this.mesh.geometry.attributes, p = this.point; let i = 0;
+      for (const leaf of this.leaves) for (const {root, tall, inward, shut, wide} of leaf) for (let j = 0; j <= this.rows; j += 1) {
+        const r = j / this.rows, belly = Math.sin(Math.PI * r) * tall;
+        p.copy(shut).lerp(wide, open).normalize().multiplyScalar(r * tall).add(root).addScaledVector(this.down, -.12 * belly * (1 - open)).addScaledVector(inward, -.10 * belly * open);
+        position.setXYZ(i, p.x, p.y, p.z); i += 1;
+      }
+      position.needsUpdate = true; this.mesh.geometry.computeVertexNormals();
+    }
+  }
+
+  // Rung nhĩ làm tâm thất đập không đều: nhịp thứ i dài ngắn khác nhau, nhưng lần nào xem cũng như nhau. 1 là nhịp thường.
+  const uneven = i => .62 + .95 * Math.abs(Math.sin(i * 12.9898 + 4.1) * 43758.5453 % 1);
+  // Đường điện tim đi đúng theo nhịp của quả tim trong hình. beat: số nhịp đã qua; rate: nhịp mỗi giây; wild: 0 đều, 1 rung nhĩ
+  // (không còn sóng P, đường nền lăn tăn, khoảng cách giữa các nhịp dài ngắn khác nhau).
+  function heartline(ink, width, height, {beat, rate, wild, time, seconds = 5.2}) {
+    const wave = (x, at, wide) => Math.exp(-(((x - at) / wide) ** 2)), length = i => mix(1, 1 / uneven(i), wild) / rate, spots = [];
+    let i = Math.floor(beat), when = (beat - i) * length(i);                                     // giây đã trôi từ đầu mỗi nhịp tới bây giờ
+    for (; when < seconds + 1.2; i -= 1, when += length(i)) spots.push(when);
+    ink.clearRect(0, 0, width, height); ink.beginPath();
+    for (let x = 0; x <= width; x += 1) {
+      const ago = (1 - x / width) * seconds, base = wild * (.055 * Math.sin((time - ago) * 41) + .045 * Math.sin((time - ago) * 57 + 1.3) + .03 * Math.sin((time - ago) * 33 + 4));
+      let y = base;
+      for (const w of spots) { const t = w - ago; if (t > -.3 && t < .62) y += (1 - wild) * .13 * wave(t, -.16, .034) - .10 * wave(t, -.022, .011) + wave(t, 0, .013) - .22 * wave(t, .026, .012) + .20 * wave(t, .27, .058); }
+      ink.lineTo(x, height * (.72 - .60 * y));
+    }
+    ink.stroke();
+  }
+
   // Máu quẩn trong buồng tim cạnh vùng cơ đã chết: hồng cầu xoay chậm, càng vào giữa càng gần như đứng yên.
   class Swirl {
-    constructor(T, centre, across, along, count = 190) {
+    constructor(T, centre, across, along, deep = .15, count = 190) {
       const random = lots(53);
       Object.assign(this, {front: 0, alpha: 0, centre, across, along, over: across.clone().cross(along).normalize()});
       this.group = new T.InstancedMesh(redcell(T, .0135), new T.MeshPhysicalMaterial({color: '#d2201c', roughness: .38, clearcoat: .4, emissive: '#6a120c'}), count);
       this.group.frustumCulled = false; this.group.visible = false;
-      this.items = Array.from({length: count}, () => ({angle: random() * TAU, ring: Math.sqrt(.04 + .96 * random()) * 1.12, lift: (random() - .5) * .15, spin: random() * TAU, turn: random() * 2 - 1, pace: .7 + random() * .6}));
+      this.items = Array.from({length: count}, () => ({angle: random() * TAU, ring: Math.sqrt(.04 + .96 * random()) * 1.12, lift: (random() - .5) * deep, spin: random() * TAU, turn: random() * 2 - 1, pace: .7 + random() * .6}));
       this.tools = {at: new T.Vector3(), m: new T.Matrix4(), q: new T.Quaternion(), axis: new T.Vector3(), one: new T.Vector3()};
     }
     step(time, front, alpha) {
@@ -578,5 +768,5 @@
     return new T.Mesh(g, new T.MeshPhysicalMaterial({vertexColors: true, roughness: .45, clearcoat: .55, clearcoatRoughness: .35, transparent: true}));
   }
 
-  root.StrokeMechanismParts = {unpack, cloudTexture, netTexture, tinted, glass, OpenVessel, Cells, Agents, AGENTS, Trail, Swirl, Nerves, limbs, limbOf, raised, figure, clot, clamp, mix, ease, span, TAU, rough};
+  root.StrokeMechanismParts = {unpack, cloudTexture, netTexture, tinted, glass, OpenVessel, Cells, Agents, AGENTS, Trail, Swirl, Nerves, Valve, refine, smooth, pipe, rims, sac, uneven, heartline, limbs, limbOf, raised, figure, clot, clamp, mix, ease, span, TAU, rough};
 })(window);

@@ -60,7 +60,7 @@ const projects=[
     "name": "Nghiên cứu AI về tiền sử đột quỵ",
     "question": "Suất khám có hạn thì nên mời ai trước?",
     "domain": "AI có thể giải thích",
-    "approach": "LightGBM chấm mỗi hồ sơ sức khỏe từ 19 thông tin, theo mức giống người từng tự khai đột quỵ trong dữ liệu khảo sát BRFSS của Hoa Kỳ. Phần mềm mời từ trên xuống cho đủ số suất khám. TreeSHAP nói rõ vì sao từng người được mời. Bệnh nhân có trang riêng để xem bệnh của mình trên cơ thể 3D.",
+    "approach": "LightGBM chấm mỗi hồ sơ sức khỏe từ 19 thông tin, theo mức giống người từng tự khai đột quỵ trong dữ liệu khảo sát BRFSS của Hoa Kỳ. Phần mềm mời từ trên xuống cho đủ số suất khám. Ai từng đột quỵ hoặc có rung nhĩ được mời trước. TreeSHAP nói rõ vì sao từng người được mời. Bệnh nhân có trang riêng để xem bệnh của mình trên cơ thể 3D và ghi huyết áp đo ở nhà.",
     "stack": "LightGBM · TreeSHAP · Python · FastAPI · three.js",
     "result": "Thử trên 83.382 người đang đi làm trong khảo sát năm 2025. Khi mời 5% danh sách, AI tìm ra 400 trong 1.224 người từng đột quỵ (32,7%). Đếm yếu tố nguy cơ tìm ra 312 người (25,5%), xếp theo tuổi tìm ra 212 người (17,3%). Trên toàn bộ 162.637 hồ sơ, ngưỡng điểm 3,5% bắt được 80,1% số người từng đột quỵ.",
     "notion": "Stroke-Risk-Explainer-f539a2d45069836bbbc0014ea7b398a5",
@@ -136,19 +136,19 @@ const projects=[
     "name": "Khánh AI Notebook · Tra cứu PDF",
     "question": "Quy định cần tìm nằm ở trang nào trong tệp PDF?",
     "domain": "Tra cứu tài liệu",
-    "approach": "Tôi cùng nhóm trích xuất mục lục và nội dung từng trang, lập chỉ mục và dùng BM25 để xếp hạng đoạn văn. Mỗi kết quả dẫn về trang PDF gốc.",
-    "stack": "Python · PyMuPDF · Streamlit · BM25",
-    "result": "Trong 83 câu hỏi do nhóm xây dựng, hệ thống mở đúng mục ở vị trí đầu cho 25/26 câu hỏi theo tên mục. Với 27 câu hỏi theo nội dung, Recall@5 đạt 0,660.",
+    "approach": "Gõ không dấu, sai một chữ hay dùng từ khác tài liệu vẫn ra đúng đoạn. Nhóm tôi trả dấu cho câu hỏi, so theo chữ bằng BM25 và theo nghĩa bằng một mô hình chạy ngay trên máy. Mỗi kết quả là nguyên văn, dẫn về trang PDF gốc.",
+    "stack": "Python · PyMuPDF · Streamlit · BM25 · ONNX Runtime",
+    "result": "Với 45 câu hỏi như khi nói chuyện, cả 45 câu có đoạn đúng trong năm kết quả đầu, bản trước được 24. Trên 578 câu hỏi công khai do người khác viết, đoạn đúng đứng đầu ở 96,0% số câu, gõ không dấu là 95,2%.",
     "notion": "Kh-nh-AI-Notebook-2759a2d4506982cca336811d545effdb",
     "repo": "aio-main-",
-    "limit": "Mỗi lần tra cứu một tệp PDF có lớp văn bản. Với câu hỏi diễn đạt tự nhiên, 12/20 câu có đoạn liên quan trong 5 kết quả đầu.",
-    "proof": "https://github.com/giakhanh22102004abcd-cmyk/aio-main-/blob/19892d57ececb566a8671412f6ca800921bee2a5/docs/BENCHMARK.md",
+    "limit": "Mỗi lần tra cứu một tệp PDF có lớp chữ. Khi tài liệu không có đáp án, ứng dụng nhận ra 8/12 câu, nên người đọc luôn cần xem lại nguyên văn.",
+    "proof": "https://github.com/giakhanh22102004abcd-cmyk/aio-main-/blob/401adef7ff9995b2e4f856fb7f98c19b08f1dc00/docs/BENCHMARK.md",
     "card": {
       "headline": "Gõ một câu hỏi, mở đúng trang cần đọc",
       "title": "Tra cứu tài liệu PDF",
       "goal": "Tìm quy định trong tài liệu dài và mở đúng trang chứa câu trả lời.",
-      "metric": "25/26",
-      "context": "câu hỏi theo tên mục tìm đúng ngay lần đầu"
+      "metric": "45/45",
+      "context": "câu hỏi như khi nói chuyện ra đúng đoạn trong năm kết quả đầu"
     }
   },
   {

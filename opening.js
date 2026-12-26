@@ -44,12 +44,14 @@ const stories={
   short:tr(['Nhập hồ sơ','300 cây chấm','Ra điểm','Nói lý do','Mời khám'],['Record','300 trees','Score','Reasons','Invite']),
   note:tr('Phim 3D minh họa. Điểm giúp xếp thứ tự mời khám, không phải chẩn đoán.','A 3D illustration. The score helps decide whom to invite first. It is not a diagnosis.'),
   names:[
-   [tr('300 cây quyết định','300 decision trees'),[.79,.24],[.32,.16],'row'],
-   [tr('6,3%','6.3%'),[.90,.23],[.76,.13],'find',tr('vượt mức cần lưu ý 3,5%','above the 3.5% attention level')],
-   [tr('Tăng huyết áp +1,6','High blood pressure +1.6'),[.80,.215],[.56,.06],'row'],
-   [tr('Hút thuốc +1,5','Smoking +1.5'),[.80,.285],[.56,.125],'row'],
-   [tr('Tuổi +0,9','Age +0.9'),[.80,.355],[.56,.19],'row'],
-   [tr('Mỡ máu cao +0,7','High cholesterol +0.7'),[.80,.425],[.56,.255],'row'],
+   [tr('Một bảng là một cây quyết định','One board is one decision tree'),[.88,.15],[.68,.09]],
+   [tr('300 cây quyết định','300 decision trees'),[.70,.15],[.5,.10],'find'],
+   [tr('6,3%','6.3%'),[.90,.30],[.76,.13],'find',tr('vượt mức cần lưu ý 3,5%','above the 3.5% attention level')],
+   [tr('Tăng huyết áp +1,6','High blood pressure +1.6'),[.825,.16],[.62,.06],'row'],
+   [tr('Hút thuốc +1,5','Smoking +1.5'),[.825,.235],[.62,.13],'row'],
+   [tr('Tuổi +0,9','Age +0.9'),[.825,.31],[.62,.20],'row'],
+   [tr('Mỡ máu cao +0,7','High cholesterol +0.7'),[.825,.385],[.62,.27],'row'],
+   [tr('Không đái tháo đường −0,3','No diabetes −0.3'),[.90,.46],[.70,.075]],
    [tr('6,3%: nên mời\nkhám chuyên sâu','6.3%: invite for\na full check-up'),[.86,.56],[.74,.56],'say']
   ]},
  m1:{film:'airway',field:'bio',seconds:[4.4,4.4,4,4.6,4.6],
@@ -115,7 +117,11 @@ function tie(t){
 // The line from a name to the place x, y of its thing.
 function point(l,x,y){
  const dx=x-l.x,dy=y-l.y,cut=min(l.a/max(.01,abs(dx)),l.b/max(.01,abs(dy)));
- l.path.setAttribute('d',cut<1?`M${(l.x+dx*cut).toFixed(1)} ${(l.y+dy*cut).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`:'');
+ // The rows of a list have no ground of their own, so their lines leave from the left end and cross no other row.
+ // On a phone the rows stand too close to their things for lines. They come up together with them.
+ const row=l.tag.classList.contains('row');if(row&&shape()==='square'){l.path.setAttribute('d','');l.dot.style.opacity=0;return}
+ const from=!row?[l.x+dx*cut,l.y+dy*cut]:x<l.x-l.a-10?[l.x-l.a-7,l.y+2]:[max(x,l.x-l.a+4),l.y+l.b];
+ l.path.setAttribute('d',cut<1?`M${from[0].toFixed(1)} ${from[1].toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`:'');
  l.dot.setAttribute('cx',x.toFixed(1));l.dot.setAttribute('cy',y.toFixed(1));l.dot.style.opacity=hypot(dx,dy)>max(l.a,l.b)?1:0;
 }
 

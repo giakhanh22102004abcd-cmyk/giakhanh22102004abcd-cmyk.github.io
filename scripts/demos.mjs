@@ -64,7 +64,8 @@ let note=document.querySelector('#gk-sample');if(!note){note=document.createElem
 `,b,'demo.js')}
 
 // The durian page is written for this site. From the project come the sample photos and, by scripts/leaf-model.py, the model.
-{const from2=path.join(from,'durian-leaf-disease-classification/web/samples'),b=path.join(to,'leaf/samples');fs.mkdirSync(b,{recursive:true});for(const f of fs.readdirSync(b))if(f.endsWith('.jpg'))fs.copyFileSync(path.join(from2,f),path.join(b,f))}
+// The cup of coffee is not a sample of the project. It shows what the page says when there is no plant.
+{const from2=path.join(from,'durian-leaf-disease-classification/web/samples'),b=path.join(to,'leaf/samples');fs.mkdirSync(b,{recursive:true});for(const f of fs.readdirSync(b))if(f.endsWith('.jpg')&&f!=='coffee.jpg')fs.copyFileSync(path.join(from2,f),path.join(b,f))}
 // Every copy keeps the licence of its project.
 for(const [part,repo] of [['leaf','durian-leaf-disease-classification'],['hive','beehive-audio-classification'],['retail','Retail-Analytics-Forecasting-main'],['intern','D-n-HR-Hoanh-'],['health','stroke-risk-explainer']]){const f=path.join(from,repo,'LICENSE');if(fs.existsSync(f))fs.copyFileSync(f,path.join(to,part,'LICENSE'))}
 
@@ -78,14 +79,15 @@ ${[['hive','beehive-audio-classification','web/static'],['health','stroke-risk-e
 
 Trang \`leaf\` được viết riêng cho website này:
 
-- Mô hình \`leaf/model/durian-v3-web.bin\` làm từ \`models/durian_v3.onnx\` của [durian-leaf-disease-classification](${owner}durian-leaf-disease-classification/tree/${commit('durian-leaf-disease-classification')}) bằng \`scripts/leaf-model.py\`. Trọng số giữ ở 8 bit thay vì 16 bit, phép tính vẫn ở 32 bit. Trên 68 ảnh (17 ảnh mẫu của kho, mỗi ảnh thêm bản cắt, xoay và làm tối), hai bản cho cùng kết luận ở cả 68 ảnh, xác suất lệch nhiều nhất 0,026.
+- Mô hình \`leaf/model/durian-v3-web.bin\` làm từ \`models/durian_v3.onnx\` của [durian-leaf-disease-classification](${owner}durian-leaf-disease-classification/tree/${commit('durian-leaf-disease-classification')}) bằng \`scripts/leaf-model.py\`. Trọng số giữ ở 8 bit thay vì 16 bit, phép tính vẫn ở 32 bit. Trên 68 ảnh (17 ảnh mẫu của kho, mỗi ảnh thêm bản cắt, xoay và làm tối), hai bản cho cùng kết luận ở cả 68 ảnh, xác suất lệch nhiều nhất 0,026, điểm “trong ảnh có cây” lệch nhiều nhất 0,07. Chạy lại phép so sánh: \`python scripts/leaf-model.py <kho> --check\`.
+- \`leaf/model/durian-v3-scope.bin\` là nguyên tệp \`models/durian_v3.scope.onnx\` của bản 3.1. \`worker.js\` nối nó vào sau mô hình, nhờ vậy ảnh không có cây thì trang nói rõ và không gọi tên bệnh. Ảnh ly cà phê để thử: Rachel Michetti, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), lấy từ scikit-image.
 - Lời giải thích tiếng Việt trong \`leaf/conditions.js\` lấy nguyên từ \`serve/plain.py\`, bản tiếng Anh dịch theo. Ảnh thu nhỏ để chọn nằm trong \`leaf/samples/small\`.
 - Mười ảnh mẫu thuộc tập kiểm thử, nguồn CC BY 4.0: [Durian Leaf Disease Dataset](https://doi.org/10.17632/pxzvksbwnj.5), [Vĩnh Long](https://doi.org/10.17632/mhjwyb5p48.1), [DurianLDD](https://www.kaggle.com/datasets/cthng123/durian-leaf-disease-dataset). Mô hình trả lời sai một ảnh trong mười (nấm hồng), trang nói rõ điều này.
 - ONNX Runtime Web 1.31.1 chạy mô hình, giấy phép [MIT](leaf/ort/LICENSE).
 
-Trang \`pdf\` là phần tìm kiếm của [aio-main-](${owner}aio-main-/tree/${commit('aio-main-')}/ai_notebook/pdf), viết lại bằng JavaScript trong \`search.js\` và \`read.js\`:
+Trang \`pdf\` là phần tìm theo chữ của [aio-main-](${owner}aio-main-/tree/${commit('aio-main-')}/ai_notebook/pdf) bản 2.1, viết lại bằng JavaScript trong \`search.js\` và \`read.js\`:
 
-- \`python scripts/pdf-data.py <kho aio-main->\` xuất hai tài liệu mẫu, 83 câu hỏi có nhãn và câu trả lời của bản Python. \`node scripts/pdf.mjs\` so hai bản với nhau.
+- \`python scripts/pdf-data.py <kho aio-main->\` xuất ba tài liệu mẫu, 140 câu hỏi có nhãn, danh sách từ thường gặp dùng để trả dấu và câu trả lời của bản Python. \`node scripts/pdf.mjs\` so hai bản với nhau.
 - Tệp PDF của người xem được đọc ngay trong trình duyệt bằng pdf.js 6.5.438, giấy phép [Apache 2.0](pdf/lib/LICENSE).
 
 Trang \`attend\` và \`video\` chạy nguyên mã Python của dự án trong trình duyệt:

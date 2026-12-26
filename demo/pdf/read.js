@@ -135,14 +135,17 @@ function build(pages){ // pages: [{w,h,blocks}]
   if(toc[i]){for(const b of blocks)for(const r of b.rows){const e=S.parseTocLine(S.nfc(r.text));if(e)entries.push(e)}return}
   for(const b of blocks){if(b.mono)continue;const styled=b.bold||body>0&&b.size>=body*HEADING_SIZE;if(!S.looksLikeHeading(b.text,!styled))continue;const title=S.oneLine(b.text);headings.push({id:S.parseSectionId(title),title,page:i+1,y0:b.y0,styled,block:b})}
  });
- const main=new Map(S.primary(headings).map(h=>[h.block,h]));let section='';
+ // A whole short line in bold is a sub-heading: "Bài 3: Căn bậc hai". It is found by itself and named with what follows.
+ const isLabel=b=>{const t=b.text.trim();return b.bold&&!b.mono&&!b.rows.some(r=>r.number)&&[...t].length<=90&&!t.includes('\n')&&!/^(?:[•▪◦‣●]|[-*–]\s)/u.test(t)&&!/[:.;,]$/.test(t)};
+ const main=new Map(S.primary(headings).map(h=>[h.block,h]));let section='',label='';
  done.forEach((blocks,i)=>{if(toc[i])return;let inCode=false;
   for(const b of blocks){if(!b.text.trim()){inCode=false;continue}
-   const h=main.get(b);if(h&&!b.mono){section=h.title;inCode=false;continue}
+   const h=main.get(b);if(h&&!b.mono){section=h.title;label='';inCode=false;continue}
    const code=b.mono||b.rows.some(r=>r.number),rows=b.rows.map(r=>({x0:r.x0,y0:r.y0,x1:r.x1,y1:r.y1})),words=b.rows.flatMap(wordBoxes);
-   if(!code){passages.push({text:b.text,page:i+1,section,rows,words});inCode=false;continue}
+   if(isLabel(b)){passages.push({text:b.text,page:i+1,section,head:true,rows,words});label=b.text;inCode=false;continue}
+   if(!code){passages.push({text:b.text,page:i+1,section,label,rows,words});inCode=false;continue}
    const text=clean(S.nfc(b.rows.map(r=>r.number&&r.text.startsWith(r.number)?r.text.slice(r.number.length).trimStart():r.text).join('\n')));
-   if(inCode){const p=passages.at(-1);p.text+='\n'+text;p.rows.push(...rows);p.words.push(...words)}else passages.push({text,page:i+1,section,rows,words});
+   if(inCode){const p=passages.at(-1);p.text+='\n'+text;p.rows.push(...rows);p.words.push(...words)}else passages.push({text,page:i+1,section,label,rows,words});
    inCode=true}});
  return {pages:pages.map(p=>({w:p.w,h:p.h})),headings:headings.map(({block:_,...h})=>h),passages,toc:entries};
 }
