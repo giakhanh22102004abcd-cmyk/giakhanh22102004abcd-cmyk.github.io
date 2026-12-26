@@ -1,0 +1,29 @@
+# Tạm thời: mở gói mã nguồn đã tải lên nhánh này và dựng lại hai ảnh tĩnh, sẽ xóa ngay sau khi dùng
+name: Mo goi ma nguon
+on:
+  push:
+    branches: [bio-6]
+    paths: ["goi-*"]
+permissions:
+  contents: write
+jobs:
+  mo-goi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: |
+          node goi-bio.js
+          npm i --silent --prefix /tmp/pw playwright
+          mkdir -p /tmp/ra
+          node goi-anh.mjs . /tmp/ra /tmp/pw/node_modules/
+          python3 -m pip install --quiet --break-system-packages pillow
+          python3 -c "from PIL import Image; [Image.open('/tmp/ra/' + t + '.png').convert('RGB').save('bio/' + t + '.webp', quality=82, method=6) for t in ('bac-ngang', 'bac-doc')]"
+          rm goi-*
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Bio: năm kênh thành khối 3D trên kệ, tên đen rõ nét, danh sách gọn lại"
+          git push
