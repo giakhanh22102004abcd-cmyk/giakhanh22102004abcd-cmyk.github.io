@@ -24,11 +24,20 @@ function squares(total,wrong,columns){
 const key=(kind,label)=>`<span class="key"><i class="${kind}"></i>${label}</span>`;
 const dots=(right,total)=>`<span class="dots" aria-hidden="true">${'<i></i>'.repeat(right)}${'<i class="missed"></i>'.repeat(total-right)}</span>`;
 
+// A hundred people who once had a stroke, standing in rows. Those a list would have invited are filled in.
+const person='m3 .6a2.4 2.4 0 1 1 0 4.8a2.4 2.4 0 1 1 0-4.8zm-2.2 5.6h4.4a1.6 1.6 0 0 1 1.6 1.6v4.9h-1.5v5.5h-1.9v-4.9h-.8v4.9h-1.9v-5.5h-1.5v-4.9a1.6 1.6 0 0 1 1.6-1.6z';
+function crowd(found){
+ const columns=matchMedia('(max-width:560px)').matches?25:50,at=n=>`M${n%columns*10+2} ${Math.floor(n/columns)*22}`+person;
+ const draw=(from,to)=>Array.from({length:to-from},(_,n)=>at(from+n)).join('');
+ return `<svg class="crowd" viewBox="0 0 ${columns*10} ${100/columns*22-2}" aria-hidden="true"><path d="${draw(0,found)}"/><path class="left" d="${draw(found,100)}"/></svg>`;
+}
+
 const sources=[['Vĩnh Long',928,949],['DurianLDD',879,892],['Mendeley v5',503,523],['VNDurLeaf',259,273]];
 const batches=[
  [tr('Tổ ong chưa từng nghe','A hive it has never heard'),.81,.70,.91],
  [tr('Loại máy ghi chưa từng gặp','A recorder it has never met'),.69,.56,.82],
- [tr('Đợt ghi âm hoàn toàn mới','An entirely new recording season'),.59,.45,.73]
+ [tr('Đợt ghi âm hoàn toàn mới','An entirely new recording season'),.59,.45,.73],
+ [tr('Trại ong khác, ở Canada','Another apiary, in Canada'),.56,.45,.73]
 ];
 const seasons=[
  [tr('Năm 2022','2022'),837704,643700,23.2],
@@ -74,6 +83,17 @@ const cases={
   chart:()=>`<div class="sources">${sources.map(([name,right,total])=>`<div><p><strong>${name}</strong><span>${tr(`sai ${total-right} trong ${total} ảnh`,`${total-right} of ${total} wrong`)}</span></p>${squares(total,total-right,56)}</div>`).join('')}</div>`,
   limit:tr('Ảnh gồm lá, thân và quả, chưa có số riêng cho ảnh lá. Cả bốn nguồn ảnh đều có trong dữ liệu huấn luyện, nên cần thử thêm ở vườn mới.','The photos show leaves, stems and fruit, with no separate figure for leaves. All four sources also appear in the training data, so new orchards still need testing.')
  },
+ invite:{
+  project:'health',section:'8-stroke-risk-explainer',
+  answer:['33/100','33/100',tr('người từng đột quỵ được tìm ra khi chỉ đủ suất mời 5% danh sách. Xếp theo tuổi chỉ tìm ra 17.','people with a past stroke are found when only 5% of the list can be invited. Ranking by age finds only 17.')],
+  read:tr('Mỗi hình là một người từng đột quỵ.','Each figure is one person who once had a stroke.')+key('right',tr('được mời khám','invited'))+key('left',tr('bị bỏ sót','left out')),
+  chart:()=>`<div class="crowds">${[
+   [tr('AI của nhóm tôi','My team’s AI'),33],
+   [tr('Đếm yếu tố nguy cơ trên bảng tính','Counting risk factors in a spreadsheet'),25],
+   [tr('Mời người lớn tuổi trước','Inviting older people first'),17]
+  ].map(([name,found])=>`<div><p><strong>${name}</strong><span>${found}/100</span></p>${crowd(found)}</div>`).join('')}</div>`,
+  limit:tr('Thử trên 83.382 người Mỹ đang đi làm, trong đó 1.224 người từng đột quỵ. Khi mời được 37% danh sách, đếm yếu tố nguy cơ cũng gần bằng AI. Chưa thử ở Việt Nam.','Tested on 83,382 employed people in the US, 1,224 of whom had had a stroke. Once 37% of the list can be invited, counting risk factors does almost as well. Not yet tested in Vietnam.')
+ },
  health:{
   section:'8-stroke-risk-explainer',
   chart:()=>`<div class="people" role="group" aria-label="${tr('Chọn một hồ sơ mẫu','Choose a sample profile')}">${people.map((p,i)=>`<button type="button" data-person="${i}" aria-pressed="${i===1}"><strong>${p.name}</strong><span>${p.note}</span></button>`).join('')}</div><div class="person" aria-live="polite">${profile(1)}</div>`,
@@ -82,13 +102,13 @@ const cases={
  },
  hive:{
   section:'3-nghe-tổ',
-  answer:['0,59','0.59',tr('trên 1 khi gặp đợt ghi âm mới, gần như đoán bừa. Với tổ ong mới, kết quả tốt hơn: 0,81.','out of 1 on a new recording season, close to guessing. On a new hive it does better: 0.81.')],
+  answer:['0,59','0.59',tr('trên 1 khi gặp đợt ghi âm mới, gần như đoán bừa. Với tổ ong mới trong cùng đợt, kết quả tốt hơn: 0,81.','out of 1 on a new recording season, close to guessing. On a new hive in the same season it does better: 0.81.')],
   read:tr('1 là luôn xếp đúng tổ có vấn đề lên trước. Vạch ngang là khoảng ước lượng.','1 means a troubled hive always ranks first. The line shows the estimated range.'),
   chart:()=>{
    const at=v=>((v-.4)/.6*100).toFixed(2)+'%';
    return `<div class="ranges"><div class="range chance" aria-hidden="true"><span></span><span class="range-plot"><em>${tr('0,50 là đoán bừa','0.50 is guessing')}</em></span><span></span></div>${batches.map(([name,value,low,high])=>`<div class="range"><span class="range-name">${name}</span><span class="range-plot" aria-hidden="true"><i style="left:${at(low)};right:calc(100% - ${at(high)})"></i><b style="left:${at(value)}"></b></span><span class="range-value"><strong>${number(value,2)}</strong><small>${number(low,2)}–${number(high,2)}</small></span></div>`).join('')}<div class="range axis" aria-hidden="true"><span></span><span class="range-plot">${[.4,.6,.8,1].map(v=>`<em style="left:${at(v)}">${number(v,1)}</em>`).join('')}</span><span></span></div></div>`;
   },
-  limit:tr('Chỉ có 4 tổ ong trong 2 đợt ghi âm. Công cụ gợi ý tổ nên xem trước, người nuôi vẫn cần mở tổ kiểm tra.','The data covers 4 hives over 2 seasons. The tool suggests which hive to check first, and the beekeeper still has to open it.')
+  limit:tr('Mô hình học từ 4 tổ ong trong 2 đợt ghi âm. Công cụ gợi ý tổ nên xem trước, người nuôi vẫn cần mở tổ kiểm tra.','The model learned from 4 hives over 2 seasons. The tool suggests which hive to check first, and the beekeeper still has to open it.')
  },
  retail:{
   section:'2-dự-báo-doanh-thu-bán-lẻ',
@@ -167,7 +187,7 @@ if(!board)return;
 const panel=board.querySelector('.proof-panel'),buttons=[...board.querySelectorAll('[data-proof]')];
 function show(id){
  for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.proof===id));
- panel.innerHTML=render(id)+`<div class="proof-links"><button type="button" class="btn small-btn" data-detail="${id}" aria-haspopup="dialog">${tr('Mở dự án','Open the project')}${icon('case-open')}</button>${ext(window.evidence.source(id),tr('Xem số liệu gốc','Check the source figures'),'book')}</div>`;
+ panel.innerHTML=render(id)+`<div class="proof-links"><button type="button" class="btn small-btn" data-detail="${cases[id].project||id}" aria-haspopup="dialog">${tr('Mở dự án','Open the project')}${icon('case-open')}</button>${ext(window.evidence.source(id),tr('Xem số liệu gốc','Check the source figures'),'book')}</div>`;
 }
 for(const button of buttons)button.addEventListener('click',()=>{
  show(button.dataset.proof);

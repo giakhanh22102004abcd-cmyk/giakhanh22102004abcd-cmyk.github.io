@@ -288,14 +288,14 @@ assert.ok(html.includes('không dùng để chẩn đoán') && proof.includes('#
 for(const [figure] of chapters.replace(/<(svg|symbol)[\s\S]*?<\/\1>/g,'').matchAll(/\d{1,3}(?:\.\d{3})+|\d+,\d+/g))assert.ok(proof.includes(figure)||get('evidence.js').includes(figure.replace(',','.')),'Biomedical figure '+figure); // the sample record stands in the chart of the stroke study
 
 // The charts: every figure in them can be found in KIEM-CHUNG.md.
-const page = {window:{},document:{addEventListener(){}},isEnglish:false,tr:vi=>vi,URL,encodeURI};
+const page = {window:{},document:{addEventListener(){}},matchMedia:()=>({matches:false}),isEnglish:false,tr:vi=>vi,URL,encodeURI};
 new Script(get('evidence.js'),{filename:'evidence.js'}).runInNewContext(page);
 const {render,source} = page.window.evidence;
 const boards = [...html.matchAll(/data-proof="([a-z0-9]+)"/g)].map(m=>m[1]);
-assert.equal(boards.length,5);
+assert.equal(boards.length,6);
 const headings = new Set([...proof.matchAll(/^## (.+)$/gm)].map(m=>m[1].toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu,'').trim().replace(/\s/g,'-')));
 for(const id of new Set([...boards,'intern','attend','video'])){
-  assert.ok(ids.has(id) && render(id).includes('evidence-limit'),id);
+  assert.ok((ids.has(id)||id==='invite') && render(id).includes('evidence-limit'),id);
   assert.ok(headings.has(decodeURI(source(id).split('#')[1])),id+' source heading');
   if(id==='health')continue; // The three sample profiles come from a table in the project's own repository.
   const text = render(id).replace(/<(em|blockquote)\b[\s\S]*?<\/\1>/g,' ').replace(/<[^>]+>/g,' '); // without axis labels and the sample message
@@ -354,7 +354,7 @@ assert.ok(html.indexOf('src="films.js')>0 && html.indexOf('src="films.js')<html.
 }
 
 // The apps that run on this site: each one leads back to its project, keeps search engines away and asks no other site for files.
-for(const id of ['leaf','hive','retail','intern']){
+for(const id of ['leaf','hive','health','retail','intern']){
   const page = get('demo/'+id+'/index.html');
   assert.ok(ids.has(id) && page.includes('href="../../index.html#du-an-'+id+'"') && page.includes('content="noindex"') && page.includes('../bar.js'),'demo '+id);
   for(const [,address] of page.matchAll(/<(?:script|link|img|iframe)\b[^>]*?(?:src|href)="(https?:[^"]+)"/g))assert.fail('demo '+id+' loads '+address);
@@ -374,5 +374,5 @@ const card = read('assets/share.jpg');
 assert.equal(card.readUInt16BE(0),0xffd8);
 assert.ok(html.includes('content="https://giakhanh22102004abcd-cmyk.github.io/assets/share.jpg"'));
 JSON.parse(html.split('<script type="application/ld+json">')[1].split('</script>')[0]);
-console.log('OK: stage models, garden story, two biomedical figures, chart figures against KIEM-CHUNG.md, English for every Vietnamese text, ten project films and their overview, four apps to try, search and sharing files.');
+console.log('OK: stage models, garden story, two biomedical figures, chart figures against KIEM-CHUNG.md, English for every Vietnamese text, ten project films and their overview, five apps to try, search and sharing files.');
 await import('./match.mjs');

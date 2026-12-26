@@ -57,8 +57,11 @@ Nhóm phân tích 646.945 đơn hàng. **Sai số tuyệt đối trung bình the
 | Từng tổ | 0,81 | 0,70–0,91 |
 | Từng loại máy ghi | 0,69 | 0,56–0,82 |
 | Cả đợt ghi | 0,59 | 0,45–0,73 |
+| Trại khác, ở Montréal, Canada | 0,56 | 0,45–0,73 |
 
 **Cách kiểm tra.** Trong [kết quả mô hình](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/4711ecf91bba69c08fac63520215ba71c43f4db8/reports/final.json), mở `protocols`, đọc trường `own_mark_day` của `hive`, `device` và `cohort`. So sánh `auroc`, `ci_low`, `ci_high`, `n` và `n_alarm`. [Nhật ký huấn luyện](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/4711ecf91bba69c08fac63520215ba71c43f4db8/reports/nhat_ky_huan_luyen.md) mô tả cách thiết lập mốc âm thanh của từng tổ và gộp điểm theo thời gian.
+
+**Lời nhắc tới sau bao lâu.** Khi chạy lại luật nhắc trên sổ của bốn tổ, cả bốn lần mất chúa đều được nhắc, sau 5, 20, 39 và 45 giờ. Đổi lại, 6 trong 16 lời nhắc là nhầm. Bảng từng tổ nằm trong [tài liệu Trạm ở trại](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/cf0ac786432d7c07e6f41527b915284b744b11a5/docs/tram_o_trai.md). Dòng Montréal đem nguyên mô hình sang 3 tổ khác, 1.315 bản ghi được chấm, theo [README bản ngày 26/12/2026](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/cf0ac786432d7c07e6f41527b915284b744b11a5/README.md). Hướng dẫn tám động tác mở tổ trên trang của dự án lấy từ tài liệu nuôi ong, chưa có người nuôi nào dùng thử ngoài trại.
 
 **Giới hạn.** AUROC đo khả năng xếp giờ có vấn đề cao hơn giờ ổn định. Khi giữ riêng một tổ, dữ liệu huấn luyện vẫn có thể chứa tổ cùng đợt ghi. Khoảng ước lượng khi giữ riêng cả đợt chứa mức ngẫu nhiên 0,50. Cần thêm đợt ghi độc lập trước khi đánh giá khả năng áp dụng tại trại mới.
 
@@ -123,6 +126,16 @@ Nhóm phân tích 646.945 đơn hàng. **Sai số tuyệt đối trung bình the
 ## 8. Stroke Risk Explainer
 
 [Dự án trên website](https://giakhanh22102004abcd-cmyk.github.io/#du-an-health) · [Nhật ký dự án](https://app.notion.com/p/Stroke-Risk-Explainer-f539a2d45069836bbbc0014ea7b398a5) · [Phiên bản mã nguồn `3ee4736c`](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/tree/3ee4736c0221f10983fa7397618dc5d52da14116)
+
+**Suất khám có hạn thì nên mời ai trước?** Phép thử dùng 83.382 người đang đi làm trong khảo sát năm 2025, trong đó 1.224 người từng đột quỵ. Ba cách xếp danh sách nhận cùng số suất: 4.169 người, bằng 5% danh sách.
+
+| Cách xếp danh sách | Tìm ra / 1.224 người từng đột quỵ | Tỉ lệ | Khoảng tin cậy 95% | Vẽ trên trang |
+| --- | ---: | ---: | ---: | ---: |
+| AI của dự án | 400 | 32,7% | 29,9–35,2% | 33/100 |
+| Đếm yếu tố nguy cơ | 312 | 25,5% | 22,9–28,0% | 25/100 |
+| Xếp theo tuổi | 212 | 17,3% | 15,1–19,2% | 17/100 |
+
+Khi mời được 37% danh sách, đếm yếu tố nguy cơ chỉ còn kém 1,8 điểm phần trăm. Hai phép so được thêm sau khi nhóm đã xem dữ liệu năm 2025, nên nhóm lặp lại trên 344.224 người của các năm 2019, 2021, 2023 và kết quả cùng chiều: 31,4%, 24,4% và 17,1%. Số liệu lấy từ [báo cáo mục tiêu](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/af91a063f6951b6a4db0e70b2f26ac7be3ccc573/reports/goal_report.md) và [bảng số lượng](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/af91a063f6951b6a4db0e70b2f26ac7be3ccc573/reports/tables/goal_capacity.csv), [bản mã nguồn 2.2](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/tree/af91a063f6951b6a4db0e70b2f26ac7be3ccc573).
 
 **Bài toán nghiên cứu là xếp hạng hồ sơ theo tiền sử đột quỵ tự khai trong khảo sát Hoa Kỳ.** Nhóm dùng 647.463 hồ sơ các năm 2019, 2021 và 2023 để phát triển mô hình, sau đó phân tích 162.637 hồ sơ đủ điều kiện của năm 2025. Kết quả dưới đây dùng cùng ngưỡng điểm 3,5% và chưa áp trọng số khảo sát.
 
@@ -191,7 +204,7 @@ Mỗi dự án có một phim 3D dài 25 đến 27 giây, chia thành năm bư�
 | Phim | Lấy từ dự án | Chỉ để minh họa |
 | --- | --- | --- |
 | Lá sầu riêng | Màn hình ứng dụng chạy với ảnh mẫu của dự án, trả lời “Thán thư”, độ chắc 99,1% | Camera đặt trong vườn, dải băng khoanh vùng. Vòng khoanh trên lá thể hiện vùng ảnh mà mô hình dựa vào, ứng dụng thật tô nổi vùng này ở mục “Chỗ công cụ nhìn vào”. Hiện người trồng tự chụp và gửi ảnh |
-| Tiếng ong | Trang Nghe Tổ ở cỡ điện thoại với tổ mẫu S4. Bảng cột có đúng 522 cột, bằng số đặc trưng của mỗi phút âm thanh. Vòng 24 đoạn là 24 giờ gần nhất | Chiều cao từng cột, máy ghi gắn phía trước tổ, cảnh mở tổ |
+| Tiếng ong | Trang Nghe Tổ bản ngày 25/12/2026, ở cỡ điện thoại, với tổ mẫu S4. Bảng cột có đúng 522 cột, bằng số đặc trưng của mỗi phút âm thanh. Vòng 24 đoạn là 24 giờ gần nhất | Chiều cao từng cột, máy ghi gắn phía trước tổ, cảnh mở tổ |
 | Tiền sử đột quỵ | Hồ sơ mẫu 0142: 6,3%, mức nền 3,8%, ngưỡng cần lưu ý 3,5%, ngưỡng cao 7,8%. Tăng huyết áp +1,6, hút thuốc +1,5, tuổi +0,9, mỡ máu cao +0,7, phần kéo xuống cộng lại −2,1. Mô hình triển khai có 300 cây ([tham số](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/c3f0ce1b2e17768643411ddceaaf661c67fb1250/reports/tables/best_params.json)) | Đường đi trong từng cây, tỉ lệ lá đỏ và lá xanh, cuộc gặp ở phòng khám |
 | Hóc dị vật | Mô hình thân trên ở mục Mô hình giải phẫu | Toàn bộ tình huống. Phim không phải hướng dẫn sơ cứu |
 | Chấm công | Tin nhắn có hai người tên Quân lấy từ ca kiểm thử của dự án: Minh Quân 120 phút, Đức Quân 120 phút, Lan 30 phút, “Quân” 60 phút chờ xác nhận. Tệp Excel có 5 trang tính | Việc chọn Đức Quân ở bước xác nhận |
@@ -218,11 +231,12 @@ Phim “Cả 10 dự án trong một phút” ghép từ mười phim trên, m�
 
 ## Bản chạy thử trên trang
 
-Bốn dự án chạy trọn trong trình duyệt. [Thư mục demo](demo/README.md) ghi phiên bản mã của từng bản chép.
+Năm dự án chạy trọn trong trình duyệt. [Thư mục demo](demo/README.md) ghi phiên bản mã của từng bản chép.
 
 | Bản chạy thử | Điều đã kiểm tra | Giới hạn |
 | --- | --- | --- |
 | [Nhận bệnh lá sầu riêng](https://giakhanh22102004abcd-cmyk.github.io/demo/leaf/) | Mô hình trong trình duyệt giữ trọng số ở 8 bit, bản gốc giữ 16 bit. Trên 68 ảnh (17 ảnh mẫu của kho, mỗi ảnh thêm bản cắt, xoay và làm tối), hai bản cho cùng kết luận ở 68/68 ảnh, xác suất lệch nhiều nhất 0,026. Với mười ảnh mẫu trên trang, xác suất cao nhất trong trình duyệt lệch bản gốc không quá 0,2 điểm phần trăm | Con số 97,4% thuộc về mô hình gốc, chưa đo lại trên toàn bộ 2.637 ảnh với bản nhẹ. Mô hình trả lời sai một trong mười ảnh mẫu, trang nói rõ |
+| [Xếp thứ tự mời khám đột quỵ](https://giakhanh22102004abcd-cmyk.github.io/demo/health/) | Chép nguyên trang của dự án. Bộ kiểm thử của dự án giữ cho trang này cho cùng con số với phần mềm. Hồ sơ nhập vào được tính ngay trong trình duyệt | 50 người trong danh sách là hồ sơ mẫu. Hình cơ thể 3D từ Z-Anatomy chỉ để minh họa. Không dùng để chẩn đoán |
 | [Nghe Tổ](https://giakhanh22102004abcd-cmyk.github.io/demo/hive/), [bán lẻ](https://giakhanh22102004abcd-cmyk.github.io/demo/retail/), [TTS Manager](https://giakhanh22102004abcd-cmyk.github.io/demo/intern/) | Chép nguyên mã từ kho dự án. TTS Manager chạy ở chế độ dữ liệu mẫu có sẵn của ứng dụng, tên thực tập sinh là tên giả | Giao diện chỉ có tiếng Việt |
 
 ## Đối chiếu tin tuyển dụng

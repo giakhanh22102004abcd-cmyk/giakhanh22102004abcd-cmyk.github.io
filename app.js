@@ -132,7 +132,7 @@ function thumbnail(id){
 }
 
 // These four run entirely in the browser, so a visitor can try them on this site.
-const projectDemos=window.projectDemos=Object.fromEntries(['leaf','hive','retail','intern'].map(id=>[id,'demo/'+id+'/index.html'+(isEnglish?'?lang=en':'')]));
+const projectDemos=window.projectDemos=Object.fromEntries(['leaf','hive','health','retail','intern'].map(id=>[id,'demo/'+id+'/index.html'+(isEnglish?'?lang=en':'')]));
 const tryIt=(id,look)=>projectDemos[id]?`<a class="${look}" href="${projectDemos[id]}" target="_blank" rel="noopener">${tr('Dùng thử ngay','Try it now')}${icon('case-open')}</a>`:'';
 // Every group has one goal, and every project in it states its own goal and result.
 const names={goal:tr('Mục tiêu','Goal'),result:tr('Kết quả','Result'),source:tr('Mã nguồn','Source code')};
@@ -237,13 +237,13 @@ function openDialog(html){
 // Public README sections with instructions for running or evaluating each project.
 const projectGuides={
  leaf:['chạy-thử-trên-cpu','Chạy trên CPU','Run on CPU'],
- hive:['sổ-theo-dõi-trên-web','Nghe 29 bản ghi','Explore 29 recordings'],
+ hive:['dùng-thử-trên-máy-của-bạn','Chạy trên máy','Run locally'],
  pdf:['đo-lại','Đánh giá tìm kiếm','Evaluate retrieval'],
  attend:['cách-kiểm-chứng','Thử dữ liệu mẫu','Test sample data'],
  video:['chạy-thử-trên-máy','Chạy trên máy','Run locally'],
  intern:['cách-kiểm-chứng','Thử 20.000 lịch','Test 20,000 schedules'],
  retail:['cài-đặt-và-kiểm-thử','Chạy kiểm thử','Run tests'],
- health:['cách-kiểm-chứng','Thử dữ liệu mẫu','Test sample data']
+ health:['ai-cũng-tính-lại-được-các-con-số','Tính lại các con số','Recompute the figures']
 };
 const guidedProjects={
  leaf:['durian-leaf',tr('Từ tán sầu riêng đến các đốm nâu trên lá','From a durian tree to the brown spots on a leaf')],
@@ -299,7 +299,7 @@ function showDetail(id,fromURL=false){
  const guided=!!guidedProjects[id],{goal,metric,context}=p.card;
  openDialog(`<div class="info project-info${guided?' guided-project':''}"><div class="project-title">${guided?'':thumbnail(p.id)}<h2 id="panel-title">${p.name.replace(/ · (.+)$/,'\u00a0· <span>$1</span>')}</h2></div>
   <dl class="brief"><div><dt>${names.goal}</dt><dd>${goal}</dd></div><div><dt>${names.result}</dt><dd><strong>${metric}</strong> ${context}</dd></div><div><dt>${tr('Vai trò','Role')}</dt><dd>${p.role}</dd></div></dl>
-  ${projectViewer(id)}<h3>${tr('Cách làm','How it works')}</h3><p>${p.approach}</p>${window.evidence?.render(id,true)||''}
+  ${projectViewer(id)}<h3>${tr('Cách làm','How it works')}</h3><p>${p.approach}</p>${id==='health'?(window.evidence?.render('invite',true)||'')+`<h3>${tr('Vì sao một người được mời?','Why is someone invited?')}</h3>`:''}${window.evidence?.render(id,true)||''}
   <div class="detail"><strong>${tr('Kết quả và phạm vi','Results and scope')}</strong><p class="result">${p.result}</p><p class="scope">${p.limit}</p></div>
   ${p.stack?'<p class="stack">'+p.stack+'</p>':''}
   ${sources?'<div class="links">'+sources+'</div>':''}
@@ -344,5 +344,5 @@ if(isEnglish)for(const link of $$('.pf-garden,main a[href^="demo/"],a[href="bio/
  new IntersectionObserver(([entry],watcher)=>{
   if(!entry.isIntersecting)return;
   watcher.disconnect();
-  document.head.append(Object.assign(document.createElement('script'),{src:'match.js?v=20261226'}));
+  document.head.append(Object.assign(document.createElement('script'),{src:'match.js?v=20261226b'}));
  },{rootMargin:'1200px'}).observe(desk)}

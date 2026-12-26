@@ -18,7 +18,7 @@ const films={
    ['A microphone on the hive records the bees','Each minute of sound becomes 522 numbers','The AI compares the last 24 hours with when this hive was fine','The log on the phone alerts the beekeeper','The beekeeper opens that hive and looks for the queen']),
   say:[[16.6,19.7,tr('Nghi có vấn đề về ong chúa','Something may be wrong with the queen')]],
   real:[tr('Một nghiên cứu năm 2023 ghi nhận tiếng đàn ong đổi rõ chỉ một giờ sau khi ong chúa bị lấy ra.','A 2023 study found that the sound of a colony changes clearly within an hour of the queen’s removal.'),'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10669568/','Biology, 2023'],
-  note:tr('Màn hình điện thoại là trang thật của dự án, với dữ liệu mẫu của tổ S4. Vị trí micro trong phim chỉ để minh họa.','The phone shows the project’s real page with the sample data of hive S4. The place of the microphone is only an illustration.')},
+  note:tr('Màn hình điện thoại là trang của dự án ở bản ngày 25/12/2026, với dữ liệu mẫu của tổ S4. Vị trí micro trong phim chỉ để minh họa.','The phone shows the project’s page as of 25/12/2026 with the sample data of hive S4. The place of the microphone is only an illustration.')},
  health:{seconds:[5.2,5.4,4.4,6,5.6],
   steps:tr(['Cán bộ y tế nhập hồ sơ: tuổi, bệnh đã có, thói quen','300 cây quyết định cùng chấm hồ sơ này','Ra điểm 6,3%, vượt mức cần lưu ý 3,5%','AI nói rõ từng lý do đẩy điểm lên hoặc kéo xuống','Cán bộ y tế đối chiếu rồi mời người này khám trước'],
    ['Medical staff enter the record: age, illnesses, habits','300 decision trees score the record together','The score is 6.3%, above the 3.5% attention level','The AI states each reason that raised or lowered the score','The staff check the reasons and invite this person first']),

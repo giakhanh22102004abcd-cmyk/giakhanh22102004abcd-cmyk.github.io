@@ -1,7 +1,8 @@
 // Puts the apps that run entirely in the browser into demo/, so that visitors can try them:
 //   node scripts/demos.mjs <folder that holds the clones of the project repositories>
 // The code of the apps is not changed. Added are a bar that leads back to this site, a line that keeps
-// search engines on the main page, local fonts for the sales dashboard and the built-in demo mode of TTS Manager.
+// search engines on the main page, local fonts for the sales dashboard and the stroke page, and the built-in demo
+// mode of TTS Manager. Nghe Tổ can keep a copy for use without a network; the copy here does without it.
 import fs from 'node:fs';import path from 'node:path';import {execFileSync} from 'node:child_process';
 const from=process.argv[2];if(!from){console.log('node scripts/demos.mjs <folder with the clones>');process.exit(1)}
 const to=path.join(import.meta.dirname,'..','demo'),owner='https://github.com/giakhanh22102004abcd-cmyk/';
@@ -10,7 +11,12 @@ const read=(...p)=>fs.readFileSync(path.join(...p),'utf8'),write=(text,...p)=>{f
 const copy=(a,b,skip=()=>false)=>fs.cpSync(a,b,{recursive:true,filter:f=>!skip(path.relative(a,f))});
 const swap=(text,a,b)=>{if(!text.includes(a))throw Error('Not found: '+a.slice(0,80));return text.replace(a,()=>b)};
 const bar=(id,repo,what)=>`<div class="gk-try"><a href="../../index.html#du-an-${id}" data-gk="back">← Trang của Đặng Gia Khánh</a><span data-gk="what" data-en="${what[1]}">${what[0]}</span><a href="${owner}${repo}" target="_blank" rel="noopener" data-gk="code">Mã nguồn</a></div>`;
-for(const part of ['hive','retail','intern','fonts'])fs.rmSync(path.join(to,part),{recursive:true,force:true});
+// The three Geist files of the stroke page come from the npm package @fontsource-variable/geist and stay from one run to the next.
+const geist=['latin','latin-ext','vietnamese'].map(set=>{const f=path.join(to,'fonts','geist-'+set+'-wght-normal.woff2');return [set,fs.readFileSync(f)]}),geistLicence=read(to,'fonts','OFL-Geist.txt');
+for(const part of ['hive','retail','intern','health','fonts'])fs.rmSync(path.join(to,part),{recursive:true,force:true});
+for(const [set,data] of geist){fs.mkdirSync(path.join(to,'fonts'),{recursive:true});fs.writeFileSync(path.join(to,'fonts','geist-'+set+'-wght-normal.woff2'),data)}
+write(geistLicence,to,'fonts','OFL-Geist.txt');
+write([['latin','U+20-7E,U+A0-AC,U+AE-FF,U+131,U+152-153,U+2BC,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308-309,U+323,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212'],['latin-ext','U+20,U+A0,U+100-113,U+116-12B,U+12E-130,U+132-137,U+139-13E,U+141-148,U+14A-14D,U+150-151,U+154-17E,U+18F,U+192,U+1A0-1A1,U+1AF-1B0'],['vietnamese','U+20,U+A0,U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+308-309,U+323,U+1EA0-1EF9']].map(([set,range])=>`@font-face{font-family:Geist;font-style:normal;font-weight:100 900;font-display:swap;src:url(geist-${set}-wght-normal.woff2) format('woff2');unicode-range:${range}}`).join('\n')+'\n',to,'fonts/geist.css');
 write(`.gk-try{box-sizing:border-box;position:relative;z-index:60;display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;margin:0;padding:8px max(16px,env(safe-area-inset-left));background:#06121c;color:#c9d9dd;font:500 14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-align:left}
 .gk-try a{color:#7ff0c8;text-decoration:none;min-height:24px;display:inline-flex;align-items:center}.gk-try a:hover{text-decoration:underline}.gk-try a:focus-visible{outline:2px solid #7ff0c8;outline-offset:3px;border-radius:3px}
 .gk-try span{flex:1 1 220px;min-width:0}@media(max-width:560px){.gk-try{justify-content:space-between}.gk-try span{order:3;flex-basis:100%}}@media print{.gk-try{display:none}}
@@ -23,15 +29,20 @@ if(/[?&]lang=en/.test(location.search)){const q=n=>document.querySelector('[data
 const head='<meta name="robots" content="noindex">\n<link rel="stylesheet" href="../bar.css">\n';
 
 // Nghe Tổ: the page listens to a recording with the project's own model, in the browser.
-{const repo='beehive-audio-classification',a=path.join(from,repo,'web/static'),b=path.join(to,'hive');copy(a,b,f=>f==='index.html'||f==='share.jpg');
- let t=read(a,'index.html');t=t.replace(/^.*(?:rel="canonical"|property="og:|name="twitter:).*\n/gm,'');t=swap(t,'</head>',head+'<style>.nav{top:var(--gk,0px)}@media(max-width:1023px){.nav.is-open .nav__links{top:calc(var(--nav) + var(--gk,0px))}}</style>\n</head>');
- t=t.replace(/<body[^>]*>/,m=>m+'\n'+bar('hive',repo,['Bản chạy thử: chọn một bản ghi mẫu, trình duyệt của bạn tự phân tích.','Try it: pick a sample recording, your own browser analyses it. In Vietnamese.'])+'<script src="../bar.js"></script>');
+{const repo='beehive-audio-classification',a=path.join(from,repo,'web/static'),b=path.join(to,'hive');copy(a,b,f=>/^(index\.html|share\.jpg|sw\.js|manifest\.webmanifest)$/.test(f)||/^icons\/icon-(512|mask)/.test(f.replaceAll('\\','/')));
+ let t=read(a,'index.html');t=t.replace(/^.*(?:rel="canonical"|rel="manifest"|rel="apple-touch-icon"|property="og:|name="twitter:).*\n/gm,'');t=swap(t,'<meta charset="utf-8">\n','<meta charset="utf-8">\n<script>/* No copy for offline use here */delete Navigator.prototype.serviceWorker</script>\n');t=swap(t,'</head>',head+'<style>.nav{top:var(--gk,0px)}@media(max-width:1023px){.nav.is-open .nav__links{top:calc(var(--nav) + var(--gk,0px))}}</style>\n</head>');
+ t=t.replace(/<body[^>]*>/,m=>m+'\n'+bar('hive',repo,['Bản chạy thử: trang thật của dự án. Bản ghi được phân tích ngay trong trình duyệt của bạn.','Try it: the project’s real page. Recordings are analysed inside your own browser. In Vietnamese.'])+'<script src="../bar.js"></script>');
  write(t,b,'index.html');fs.copyFileSync(path.join(from,repo,'LICENSE'),path.join(b,'LICENSE'));fs.copyFileSync(path.join(from,repo,'NOTICE.md'),path.join(b,'NOTICE.md'))}
 
 // The sales dashboard, with its fonts next to it instead of on Google's servers.
 {const repo='Retail-Analytics-Forecasting-main',a=path.join(from,repo,'web'),b=path.join(to,'retail');copy(a,b,f=>f==='index.html');
  let t=read(a,'index.html');t=t.replace(/^.*(?:fonts\.googleapis\.com|fonts\.gstatic\.com|Phông Be Vietnam Pro).*\n/gm,'');t=swap(t,'<link rel="stylesheet" href="assets/css/styles.css">','<link rel="stylesheet" href="../fonts/fonts.css">\n  <link rel="stylesheet" href="assets/css/styles.css">');t=swap(t,'</head>',head+'</head>');
  t=t.replace(/<body[^>]*>/,m=>m+'\n'+bar('retail',repo,['Bản chạy thử: bảng điều khiển thật của dự án.','Try it: the project’s real dashboard. In Vietnamese.'])+'<script src="../bar.js"></script>');write(t,b,'index.html')}
+
+// The stroke page: a body in 3D, a form for one record and the project's own model, all inside the browser.
+{const repo='stroke-risk-explainer',a=path.join(from,repo,'docs'),b=path.join(to,'health');fs.mkdirSync(b,{recursive:true});fs.cpSync(path.join(a,'3d'),path.join(b,'3d'),{recursive:true});
+ let t=read(a,'index.html');t=t.replace(/^.*(?:fonts\.googleapis\.com|fonts\.gstatic\.com|name="claude:search").*\n/gm,'');t=swap(t,'</head>','<link rel="stylesheet" href="../fonts/geist.css">\n'+head+'</head>');
+ t=t.replace(/<body[^>]*>/,m=>m+'\n'+bar('health',repo,['Bản chạy thử: trang thật của dự án. Hồ sơ bạn nhập không rời khỏi máy này.','Try it: the project’s real page. What you enter stays on this device. In Vietnamese.'])+'<script src="../bar.js"></script>');write(t,b,'index.html')}
 
 // TTS Manager has a demo mode of its own: sample interns, nothing is stored and nothing is sent.
 {const repo='D-n-HR-Hoanh-',a=path.join(from,repo,'web'),b=path.join(to,'intern');copy(a,b,f=>/^(index\.html|sw\.js|Code\.gs\.txt|boot\.js|manifest\.webmanifest)$/.test(f)||f.startsWith('fonts'));
@@ -54,15 +65,15 @@ let note=document.querySelector('#gk-sample');if(!note){note=document.createElem
 // The durian page is written for this site. From the project come the sample photos and, by scripts/leaf-model.py, the model.
 {const from2=path.join(from,'durian-leaf-disease-classification/web/samples'),b=path.join(to,'leaf/samples');fs.mkdirSync(b,{recursive:true});for(const f of fs.readdirSync(b))fs.copyFileSync(path.join(from2,f),path.join(b,f))}
 // Every copy keeps the licence of its project.
-for(const [part,repo] of [['leaf','durian-leaf-disease-classification'],['hive','beehive-audio-classification'],['retail','Retail-Analytics-Forecasting-main'],['intern','D-n-HR-Hoanh-']]){const f=path.join(from,repo,'LICENSE');if(fs.existsSync(f))fs.copyFileSync(f,path.join(to,part,'LICENSE'))}
+for(const [part,repo] of [['leaf','durian-leaf-disease-classification'],['hive','beehive-audio-classification'],['retail','Retail-Analytics-Forecasting-main'],['intern','D-n-HR-Hoanh-'],['health','stroke-risk-explainer']]){const f=path.join(from,repo,'LICENSE');if(fs.existsSync(f))fs.copyFileSync(f,path.join(to,part,'LICENSE'))}
 
 write(`# Ứng dụng chạy thử
 
-Bốn ứng dụng trong thư mục này chạy trọn trong trình duyệt nên người xem trang có thể dùng thử ngay. Ba ứng dụng \`hive\`, \`retail\` và \`intern\` được chép từ kho của từng dự án bằng \`node scripts/demos.mjs <thư mục chứa các kho>\`. Muốn sửa ứng dụng, hãy sửa ở kho gốc rồi chạy lại lệnh này.
+Năm ứng dụng trong thư mục này chạy trọn trong trình duyệt nên người xem trang có thể dùng thử ngay. Bốn ứng dụng \`hive\`, \`health\`, \`retail\` và \`intern\` được chép từ kho của từng dự án bằng \`node scripts/demos.mjs <thư mục chứa các kho>\`. Muốn sửa ứng dụng, hãy sửa ở kho gốc rồi chạy lại lệnh này.
 
 | Thư mục | Kho gốc | Bản chép |
 | --- | --- | --- |
-${[['hive','beehive-audio-classification','web/static'],['retail','Retail-Analytics-Forecasting-main','web'],['intern','D-n-HR-Hoanh-','web']].map(([d,r,s])=>`| \`${d}\` | [${r}](${owner}${r}) | [\`${commit(r).slice(0,7)}\`](${owner}${r}/tree/${commit(r)}/${s}) |`).join('\n')}
+${[['hive','beehive-audio-classification','web/static'],['health','stroke-risk-explainer','docs'],['retail','Retail-Analytics-Forecasting-main','web'],['intern','D-n-HR-Hoanh-','web']].map(([d,r,s])=>`| \`${d}\` | [${r}](${owner}${r}) | [\`${commit(r).slice(0,7)}\`](${owner}${r}/tree/${commit(r)}/${s}) |`).join('\n')}
 
 Trang \`leaf\` được viết riêng cho website này:
 
@@ -71,7 +82,7 @@ Trang \`leaf\` được viết riêng cho website này:
 - Mười ảnh mẫu thuộc tập kiểm thử, nguồn CC BY 4.0: [Durian Leaf Disease Dataset](https://doi.org/10.17632/pxzvksbwnj.5), [Vĩnh Long](https://doi.org/10.17632/mhjwyb5p48.1), [DurianLDD](https://www.kaggle.com/datasets/cthng123/durian-leaf-disease-dataset). Mô hình trả lời sai một ảnh trong mười (nấm hồng), trang nói rõ điều này.
 - ONNX Runtime Web 1.31.1 chạy mô hình, giấy phép [MIT](leaf/ort/LICENSE).
 
-Phần thêm vào ba ứng dụng còn lại: thanh dẫn về trang chính, phông chữ đặt sẵn trên trang và chế độ dữ liệu mẫu của TTS Manager. Giấy phép và ghi công của Nghe Tổ nằm trong [hive/NOTICE.md](hive/NOTICE.md). Phông Be Vietnam Pro dùng giấy phép [OFL](fonts/OFL.txt).
+Phần thêm vào bốn ứng dụng còn lại: thanh dẫn về trang chính, phông chữ đặt sẵn trên trang và chế độ dữ liệu mẫu của TTS Manager. Bản Nghe Tổ ở đây không giữ bản dùng khi mất mạng. Giấy phép và ghi công của Nghe Tổ nằm trong [hive/NOTICE.md](hive/NOTICE.md). Hình cơ thể 3D trong \`health\` lấy từ Z-Anatomy, giấy phép CC BY-SA 4.0, ghi trong [health/3d/GIAY-PHEP.md](health/3d/GIAY-PHEP.md). Phông Be Vietnam Pro và Geist dùng giấy phép OFL ([Be Vietnam Pro](fonts/OFL.txt), [Geist](fonts/OFL-Geist.txt)).
 `,to,'README.md');
 const size=d=>fs.readdirSync(d,{withFileTypes:true}).reduce((s,e)=>s+(e.isDirectory()?size(path.join(d,e.name)):fs.statSync(path.join(d,e.name)).size),0);
-for(const d of ['hive','retail','intern','fonts'])console.log(d,Math.round(size(path.join(to,d))/1024)+' KB');
+for(const d of ['hive','retail','intern','health','fonts'])console.log(d,Math.round(size(path.join(to,d))/1024)+' KB');

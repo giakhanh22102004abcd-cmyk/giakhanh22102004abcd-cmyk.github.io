@@ -40,7 +40,7 @@ const passages=[
   text:tr('CV của Khánh dài một trang, có bản kèm ảnh và bản một cột dễ đọc bằng phần mềm tuyển dụng.','Khánh’s CV is one page long. There is a version with a photo and a single-column version that hiring software reads easily.'),
   keys:tr('sơ yếu lý lịch resume hồ sơ xin việc tải về pdf cv','resume curriculum vitae cv download pdf application')},
  {id:'try',title:tr('Dùng thử dự án ngay trên trang','Try the projects right here'),go:{kind:'link',href:'demo/leaf/index.html'+(isEnglish?'?lang=en':''),label:tr('Thử với một chiếc lá','Try it on a leaf')},
-  text:tr('Bốn dự án chạy ngay trong trình duyệt của bạn: nhận bệnh lá sầu riêng, Nghe Tổ, bảng điều khiển bán lẻ và TTS Manager. Nút “Dùng thử ngay” nằm ở từng dự án.','Four projects run inside your browser: durian leaf diseases, hive audio, the retail dashboard and TTS Manager. Each of them has a “Try it now” button.'),
+  text:tr('Năm dự án chạy ngay trong trình duyệt của bạn: nhận bệnh lá sầu riêng, trại ong Nghe Tổ, xếp lịch mời khám đột quỵ, bảng điều khiển bán lẻ và TTS Manager. Nút “Dùng thử ngay” nằm ở từng dự án.','Five projects run inside your browser: durian leaf diseases, the Nghe Tổ apiary, inviting people for stroke check-ups, the retail dashboard and TTS Manager. Each of them has a “Try it now” button.'),
   keys:tr('dùng thử chạy thử demo trải nghiệm bản chạy thử xem trực tiếp','demo try live hands-on playground run online')},
  {id:'match',title:tr('Hồ sơ có khớp với tin tuyển dụng không?','Does the profile fit your vacancy?'),go:{kind:'section',id:'tuyen-dung',label:tr('Dán tin tuyển dụng','Paste a job post')},
   text:tr('Bạn dán tin tuyển dụng, trang đối chiếu từng yêu cầu với dự án và chỉ ra cả phần còn thiếu.','Paste the vacancy and the page compares every requirement with the projects, including what is missing.'),
@@ -66,7 +66,7 @@ for(const p of projects){
   passages.push({id:'m1',title:p.name,go:open('m1'),text:p.name+'. '+p.card.status+'.',keys:tr('sơ cứu hóc dị vật nghẹn y sinh cấp cứu','first aid choking airway emergency biomedical')});
   continue;
  }
- passages.push({id:p.id,title:p.name,go:open(p.id),text:p.approach,keys:p.question+' '+p.domain+' '+p.stack+' '+extra[p.id]});
+ passages.push({id:p.id,title:p.name,go:open(p.id),text:p.approach+' '+p.card.goal,keys:p.question+' '+p.domain+' '+p.stack+' '+extra[p.id]});
  passages.push({id:p.id+'-result',title:p.name+tr(': kết quả',': results'),go:open(p.id),text:p.result+' '+p.limit,keys:tr('kết quả hiệu quả độ chính xác bao nhiêu phần trăm số liệu đo giới hạn hạn chế ','results performance accuracy how much percent figures measured limits limitation ')+extra[p.id]});
 }
 

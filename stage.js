@@ -30,7 +30,7 @@ const shapes={
 const about={
  leaf:[tr('Nhận diện bệnh trên lá sầu riêng','Durian leaf disease detection'),tr('AI chỉ ra vùng lá dẫn đến dự đoán.','The AI shows which part of the leaf led to its prediction.')],
  hive:[tr('Nghe tiếng ong tìm đàn mất chúa','Listening for hives without a queen'),tr('Gợi ý tổ nào nên mở kiểm tra trước.','Suggests which hive to open first.')],
- health:[tr('Nghiên cứu AI về tiền sử đột quỵ','AI study of stroke history'),tr('162.637 hồ sơ khảo sát, giải thích từng điểm số.','162,637 survey records, with a reason for every score.')],
+ health:[tr('Nghiên cứu AI về tiền sử đột quỵ','AI study of stroke history'),tr('Chọn người nên khám trước và nói rõ vì sao.','Picks who should be checked first and says why.')],
  m1:[tr('Hỗ trợ sơ cứu hóc dị vật','Choking first aid support'),tr('Đang nghiên cứu','Research in progress')]
 };
 const order=Object.keys(shapes);

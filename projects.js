@@ -3,7 +3,7 @@
 // Mỗi nhóm có một mục tiêu. Mỗi dự án có mục tiêu và kết quả riêng trong "card".
 const groups=[
  {"name": "Nông nghiệp", "goal": "Giúp người trồng và người nuôi ong biết chỗ cần kiểm tra trước.", "projects": ["leaf", "hive"]},
- {"name": "Y sinh", "goal": "Giải thích điểm số của mô hình và hỗ trợ người sơ cứu.", "projects": ["health", "m1"]},
+ {"name": "Y sinh", "goal": "Chỉ ra ai nên khám trước, nói rõ vì sao và hỗ trợ người sơ cứu.", "projects": ["health", "m1"]},
  {"name": "Tự động hóa cho doanh nghiệp", "goal": "Bớt việc làm tay mà người phụ trách vẫn kiểm tra lại được.", "projects": ["attend", "intern", "pdf", "video"]},
  {"name": "Dự báo và thị giác máy tính", "goal": "Dự báo doanh thu từ đơn hàng cũ và nhận ra người trong ảnh.", "projects": ["retail", "yolo"]}
 ];
@@ -34,12 +34,12 @@ const projects=[
     "name": "Nghe Tổ · Phân loại âm thanh tổ ong",
     "question": "Nghe tiếng ong có giúp chọn tổ cần kiểm tra trước?",
     "domain": "Phân tích âm thanh",
-    "approach": "Từ 522 đặc trưng âm thanh, nhóm tôi kết hợp hồi quy logistic và rừng ngẫu nhiên để tìm dấu hiệu đàn mất chúa hoặc chưa chấp nhận chúa mới.",
-    "stack": "Python · scikit-learn · Hồi quy logistic · Random Forest",
-    "result": "Với dữ liệu từ 4 tổ trong 2 đợt lấy ong chúa, AUROC sau khi gộp 24 giờ đạt 0,81 khi giữ riêng từng tổ để kiểm thử. Khi giữ riêng cả một đợt, chỉ số giảm còn 0,59.",
+    "approach": "Mỗi phút tiếng ong thành 522 con số. Hồi quy logistic và rừng ngẫu nhiên cùng chấm khả năng đàn mất chúa hoặc chưa chấp nhận chúa mới. Điểm được so với chính tổ đó lúc còn khỏe rồi gộp cả ngày. Người nuôi thấy tổ nào ở khu nào cần mở, vì sao, và xem hình 3D làm mẫu tám động tác mở tổ.",
+    "stack": "Python · scikit-learn · Hồi quy logistic · Random Forest · three.js",
+    "result": "Với dữ liệu từ 4 tổ trong 2 đợt lấy ong chúa, AUROC sau khi gộp 24 giờ đạt 0,81 khi giữ riêng từng tổ để kiểm thử. Khi giữ riêng cả một đợt, chỉ số giảm còn 0,59. Chạy lại luật nhắc trên bốn tổ này, cả bốn lần mất chúa đều được nhắc, chậm nhất sau 45 giờ. Đổi lại, 6 trong 16 lời nhắc là nhầm.",
     "notion": "Ph-n-lo-i-m-thanh-t-ong-71f9a2d45069831b8726812e0b46d84c",
     "repo": "beehive-audio-classification",
-    "limit": "Kết quả thay đổi nhiều theo cách chia dữ liệu. Người nuôi vẫn cần kiểm tra tại tổ.",
+    "limit": "Ở một trại khác tại Canada, kết quả chỉ 0,56, chưa hơn đoán bừa. Chưa có người nuôi ong nào dùng thử ngoài trại. Người nuôi vẫn cần mở tổ kiểm tra.",
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/4711ecf91bba69c08fac63520215ba71c43f4db8/reports/final.json",
     "card": {
       "title": "Phân tích tiếng ong",
@@ -52,20 +52,20 @@ const projects=[
     "id": "health",
     "role": "Trưởng nhóm",
     "name": "Nghiên cứu AI về tiền sử đột quỵ",
-    "question": "Vì sao hai người cùng tuổi có điểm mô hình khác nhau?",
+    "question": "Suất khám có hạn thì nên mời ai trước?",
     "domain": "AI có thể giải thích",
-    "approach": "Ngoài tuổi, mô hình còn xét các câu trả lời khác trong khảo sát sức khỏe BRFSS của Hoa Kỳ. Nhóm tôi dùng LightGBM để xếp hạng hồ sơ theo tiền sử đột quỵ tự khai và TreeSHAP để giải thích từng câu trả lời làm điểm tăng hay giảm.",
-    "stack": "LightGBM · TreeSHAP · Python",
-    "result": "Trong 162.637 hồ sơ năm 2025, 34,9% đạt ngưỡng điểm 3,5%. Nhóm này gồm 5.125/6.396 người tự khai từng đột quỵ (độ nhạy 80,1%). Trong số hồ sơ đạt ngưỡng, 9,0% có tiền sử tự khai.",
+    "approach": "LightGBM chấm mỗi hồ sơ sức khỏe từ 19 thông tin, theo mức giống người từng tự khai đột quỵ trong dữ liệu khảo sát BRFSS của Hoa Kỳ. Phần mềm mời từ trên xuống cho đủ số suất khám. TreeSHAP nói rõ vì sao từng người được mời. Bệnh nhân có trang riêng để xem bệnh của mình trên cơ thể 3D.",
+    "stack": "LightGBM · TreeSHAP · Python · FastAPI · three.js",
+    "result": "Thử trên 83.382 người đang đi làm trong khảo sát năm 2025. Khi mời 5% danh sách, AI tìm ra 400 trong 1.224 người từng đột quỵ (32,7%). Đếm yếu tố nguy cơ tìm ra 312 người (25,5%), xếp theo tuổi tìm ra 212 người (17,3%). Trên toàn bộ 162.637 hồ sơ, ngưỡng điểm 3,5% bắt được 80,1% số người từng đột quỵ.",
     "notion": "Stroke-Risk-Explainer-f539a2d45069836bbbc0014ea7b398a5",
     "repo": "stroke-risk-explainer",
-    "limit": "Kết quả chưa áp trọng số khảo sát. Độ nhạy ở nhóm đang đi làm là 55,2%. Nhóm nghiên cứu đã xem dữ liệu năm 2025 trước khi điều chỉnh quy tắc lần cuối. Mô hình không dùng để chẩn đoán hoặc dự báo đột quỵ tương lai.",
-    "proof": "https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/3ee4736c0221f10983fa7397618dc5d52da14116/reports/model_card.md",
+    "limit": "Dữ liệu là người Mỹ, chưa thử ở Việt Nam. Khi mời được 37% danh sách, đếm yếu tố nguy cơ chỉ kém 1,8 điểm phần trăm. Phép so này được thêm sau khi nhóm đã xem dữ liệu năm 2025, nên nhóm lặp lại trên dữ liệu 2019–2023 và kết quả cùng chiều. Mô hình không dùng để chẩn đoán hoặc dự báo đột quỵ tương lai.",
+    "proof": "https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/af91a063f6951b6a4db0e70b2f26ac7be3ccc573/reports/goal_report.md",
     "card": {
       "title": "Nghiên cứu AI về tiền sử đột quỵ",
-      "goal": "Giải thích vì sao hai người cùng tuổi lại có điểm khác nhau.",
-      "metric": "162.637",
-      "context": "hồ sơ khảo sát năm 2025 dùng để kiểm tra"
+      "goal": "Khi suất khám có hạn, chọn người nên mời trước và nói rõ vì sao.",
+      "metric": "33/100",
+      "context": "người từng đột quỵ được tìm ra khi chỉ mời 5%, xếp theo tuổi được 17"
     }
   },
   {

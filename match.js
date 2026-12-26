@@ -17,7 +17,8 @@ const code={
  intern:['D-n-HR-Hoanh-','4b5aed441a7263a39d112c397a1c8a89001f67a0'],
  video:['AI-bproduction','4c1ca89ab066fd58da860c2cbcf33f0852aa7012']
 };
-const file=(id,path)=>{const [repo,commit]=code[id];return owner+repo+'/'+(/\.\w+(?:#L\d+)?$|Dockerfile/.test(path)?'blob':'tree')+'/'+commit+'/'+path};
+const file=(id,path)=>{if(/^https:/.test(path))return path; // proof in a later version than the one above
+ const [repo,commit]=code[id];return owner+repo+'/'+(/\.\w+(?:#L\d+)?$|Dockerfile/.test(path)?'blob':'tree')+'/'+commit+'/'+path};
 const nlpCourse='https://www.coursera.org/verify/specialization/51HYKDNOJTGF',dataCourse='https://www.coursera.org/verify/specialization/SEMHHLSW9TDM',mathCourse='https://www.coursera.org/verify/specialization/BKLV4059JH0D';
 
 /* Every entry: name, words to look for (written without accents, lower case), state, and what to show.
@@ -89,7 +90,7 @@ const list=[
  // Shipping
  [['Đưa mô hình vào sử dụng','Model deployment'],/\b(?:model |ml )?(?:deploy(?:ment|ing|ed)?|serving)(?: (?:ml |ai )?models?)?\b|\b(?:trien khai|dua) (?:cac )?(?:mo hinh|san pham|he thong|ung dung)(?: (?:vao|len) (?:su dung|thuc te|production|van hanh))?\b|\binference\b|\bproduction[ -](?:ready|grade)\b/,yes,[['leaf','API trả kết quả từ ảnh, chạy trên CPU, không cần PyTorch.','An API answers from a photo, on a CPU, without PyTorch.','src/durian_leaf/serve/api.py#L42'],['hive','Mô hình chạy ngay trong trình duyệt của người xem.','The model runs inside the visitor’s own browser.','web/static/engine.js#L10']]],
  ['ONNX',/\bonnx(?:\s?runtime)?\b|\b(?:model )?quanti[sz]ation\b|\btoi uu (?:hoa )?mo hinh\b/,yes,[['leaf','Xuất mô hình sang ONNX để chạy bằng ONNX Runtime.','Exports the model to ONNX and runs it with ONNX Runtime.','src/durian_leaf/deep/export.py#L1']]],
- [['Thiết bị nhúng, TensorRT','Edge devices, TensorRT'],/\btensorrt\b|\bjetson\b|\braspberry\b|\bembedded\b|\bnhung\b(?= (?:thiet bi|he thong))|\bhe thong nhung\b|\biot\b|\bedge (?:ai|devices?|computing)\b|\bopenvino\b/,no,['Khánh đã chạy mô hình ONNX trên CPU.','Khánh has run an ONNX model on a CPU.']],
+ [['Thiết bị nhúng, TensorRT','Edge devices, TensorRT'],/\btensorrt\b|\bjetson\b|\braspberry\b|\bembedded\b|\bnhung\b(?= (?:thiet bi|he thong))|\bhe thong nhung\b|\biot\b|\bedge (?:ai|devices?|computing)\b|\bopenvino\b/,part,[['hive','Trạm ở trại ong chạy trên một máy tính nhỏ, nghe từng tổ rồi tự nhắn tin. Chưa thử trên Raspberry Pi hay thiết bị nhúng.','The apiary station runs on a small computer, listens to every hive and sends messages by itself. Not yet tried on a Raspberry Pi or an embedded device.','https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/cf0ac786432d7c07e6f41527b915284b744b11a5/docs/tram_o_trai.md']]],
  [['API, FastAPI','APIs, FastAPI'],/\bfast\s?api\b|\b(?:restful|rest)(?: apis?)?\b|\bapis?\b|\bback-?end\b/,yes,[['health','API và giao diện web cho công cụ chấm hồ sơ.','The API and web interface of the scoring tool.','src/stroke_advisor/web/app.py#L189']]],
  ['Flask',/\bflask\b/,yes,[['attend','Máy chủ của công cụ chấm công.','The server of the timesheet tool.','cloud/app.py#L150']]],
  ['Django',/\bdjango\b/,no,['Khánh dùng FastAPI và Flask.','Khánh uses FastAPI and Flask.']],
@@ -102,7 +103,7 @@ const list=[
  ['MongoDB, Redis',/\bmongo\s?(?:db)?\b|\bredis\b|\bno\s?sql\b|\belastic\s?search\b|\bdynamo\s?db\b/,no],
  ['Docker',/\bdocker(?:file|[ -]compose)?\b|\bcontainers?\b|\bcontaineri[sz]ation\b/,yes,[['health','Đóng gói bằng Docker, chạy bằng một lệnh compose.','Packaged with Docker, started with one compose command.','docker-compose.yml']]],
  ['Kubernetes',/\bkubernetes\b|\bk8s\b|\bhelm\b|\bterraform\b/,no,['Khánh dùng Docker và Docker Compose.','Khánh uses Docker and Docker Compose.']],
- ['CI/CD, GitHub Actions',/\bci\s?\/\s?cd(?: pipelines?)?\b|\bgithub actions\b|\bcontinuous integration\b|\bjenkins\b|\bgitlab[ -]ci\b/,yes,[['retail','GitHub Actions chạy kiểm thử mỗi lần đẩy mã lên nhánh chính.','GitHub Actions runs the tests on every push to the main branch.','.github/workflows/ci.yml']]],
+ ['CI/CD, GitHub Actions',/\bci\s?\/\s?cd(?: pipelines?)?\b|\bgithub actions\b|\bcontinuous integration\b|\bjenkins\b|\bgitlab[ -]ci\b/,yes,[['retail','GitHub Actions chạy kiểm thử mỗi lần đẩy mã lên nhánh chính.','GitHub Actions runs the tests on every push to the main branch.','.github/workflows/ci.yml'],['health','Mỗi lần mã thay đổi, GitHub Actions chạy bộ kiểm thử rồi tính lại các con số đã công bố.','On every change, GitHub Actions runs the tests and recomputes the published figures.','https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/af91a063f6951b6a4db0e70b2f26ac7be3ccc573/.github/workflows/ci.yml']]],
  ['MLOps',/\bml\s?ops\b|\bllm\s?ops\b|\bmodel monitoring\b|\bgiam sat mo hinh\b/,part,[['health','Có đóng gói Docker và kiểm thử tự động. Chưa dùng công cụ theo dõi thí nghiệm hay giám sát mô hình.','Docker packaging and automated tests are in place. No experiment tracking or model monitoring yet.','Dockerfile']]],
  ['MLflow, W&B, DVC',/\bml\s?flow\b|\bwandb\b|\bw&b\b|\bweights (?:&|and) biases\b|\bdvc\b|\bkubeflow\b|\btensorboard\b/,no],
  ['Google Cloud, Vertex AI',/\bgcp\b|\bgoogle cloud(?: platform)?\b|\bvertex(?: ai)?\b/,yes,[['video','Gọi Veo và Gemini qua Vertex AI.','Calls Veo and Gemini through Vertex AI.','OpenMontage/workshop/vertex.py#L1']]],
@@ -118,7 +119,7 @@ const list=[
  [['Tự động hóa việc văn phòng','Office automation'],/\bautomations?\b|\btu dong hoa\b|\brpa\b|\bapps script\b/,yes,[['intern','Đồng bộ hai chiều với Google Sheets bằng Apps Script.','Syncs both ways with Google Sheets through Apps Script.','apps-script/Code.gs#L835']]],
  ['n8n, Zapier, Make',/\bn8n\b|\bzapier\b|\bmake\.com\b|\buipath\b|\bpower automate\b/,no,['Khánh viết tự động hóa bằng Apps Script và Python.','Khánh writes automation in Apps Script and Python.']],
  [['Thu thập dữ liệu web','Web scraping'],/\b(?:web )?(?:scraping|scraper|crawling|crawler|crawl)\b|\bcao du lieu\b/,no],
- ['Three.js, WebGL',/\bthree\.?\s?js\b|\bwebgl\b/,yes,[['','Các mô hình 3D trên trang này dựng bằng three.js.','The 3D models on this site are built with three.js.',owner+'giakhanh22102004abcd-cmyk.github.io']]],
+ ['Three.js, WebGL',/\bthree\.?\s?js\b|\bwebgl\b/,yes,[['','Các mô hình 3D trên trang này dựng bằng three.js.','The 3D models on this site are built with three.js.',owner+'giakhanh22102004abcd-cmyk.github.io'],['hive','Trại ong 3D: bấm vào một tổ để xem từng động tác mở tổ.','A 3D apiary: choose a hive to see every move of opening it.','https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/cf0ac786432d7c07e6f41527b915284b744b11a5/web/scene/src/hive.js']]],
  ['React, Vue, Angular',/\breact(?:\.?js)\b|\bvue(?:\.?js)?\b|\bangular\b|\bnext\.?\s?js\b|\bsvelte\b/,no,['Khánh viết giao diện bằng JavaScript thuần.','Khánh builds interfaces in plain JavaScript.'],{cased:/\bReact\b(?! Native)/g}],
  ['Node.js',/\bnode\.?\s?js\b/,no],
  [['Ứng dụng di động','Mobile apps'],/\bandroid\b|\bios\b|\bflutter\b|\breact native\b|\bkotlin\b|\bmobile (?:apps?|development)\b|\bung dung di dong\b/,no,['Bản web TTS Manager cài được lên điện thoại như một ứng dụng.','The TTS Manager web app can be installed on a phone.']],
@@ -197,7 +198,7 @@ function link(p){
  if(!p.id)return p.at.startsWith('#')?`<a href="${p.at}">${tr('Xem kinh nghiệm','See the experience')}</a>`:`<a href="${p.at}" target="_blank" rel="noopener noreferrer">${/coursera/.test(p.at)?tr('Xem chứng chỉ','See the certificate'):'GitHub'}</a>`;
  // Proof that lives in the web part of a project can be tried right here.
  const demo=/^web\/|\/serve\//.test(p.at||'')&&window.projectDemos?.[p.id];
- return `<button type="button" data-detail="${p.id}" aria-haspopup="dialog">${short[p.id]}</button>`+(p.at?`<a href="${file(p.id,p.at)}" target="_blank" rel="noopener noreferrer">${p.at.startsWith('docs/')?tr('Tài liệu','Document'):tr('Đoạn mã','The code')}</a>`:'')+(demo?`<a href="${demo}" target="_blank" rel="noopener">${tr('Dùng thử','Try it')}</a>`:'');
+ return `<button type="button" data-detail="${p.id}" aria-haspopup="dialog">${short[p.id]}</button>`+(p.at?`<a href="${file(p.id,p.at)}" target="_blank" rel="noopener noreferrer">${/(?:^|\/)docs\//.test(p.at)?tr('Tài liệu','Document'):tr('Đoạn mã','The code')}</a>`:'')+(demo?`<a href="${demo}" target="_blank" rel="noopener">${tr('Dùng thử','Try it')}</a>`:'');
 }
 const count=n=>`<b>${n}</b>`;
 function summary(r){

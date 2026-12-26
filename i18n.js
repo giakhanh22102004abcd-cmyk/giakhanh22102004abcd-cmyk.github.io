@@ -219,6 +219,8 @@ const tr=(vi,en)=>isEnglish?en:vi;
   "Đột quỵ": "Stroke",
   "Hóc dị vật": "Choking",
   "AI nhận đúng bao nhiêu ảnh?": "How many photos does the AI get right?",
+  "Suất khám có hạn, AI mời đúng người không?": "With few check-up slots, does the AI invite the right people?",
+  "Nhập thử một hồ sơ": "Enter a record yourself",
   "Vì sao hai người có điểm khác nhau?": "Why do two people get different scores?",
   "Tiền sử đột quỵ": "Stroke history",
   "Nghe tiếng ong đã đủ tin chưa?": "Can we trust bee sounds yet?",

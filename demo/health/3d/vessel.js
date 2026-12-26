@@ -1,0 +1,496 @@
+// Phần 3D "Bệnh này dẫn tới đột quỵ thế nào": các khối dựng hình. Cảnh ở mechanism.js, nút bấm và lời kể ở player.js.
+// Lưới giải phẫu nằm trong anatomy.js và body.js (dựng bằng scripts/09_anatomy.py từ bộ Z-Anatomy, giấy phép CC BY-SA 4.0).
+// Lòng mạch mở, mảng xơ vữa, hồng cầu, thứ trôi trong máu và cục máu đông được dựng tại chỗ, đúng theo đường tâm và bán
+// kính của mạch thật.
+// Đơn vị của cảnh: 1 = 10 cm; x sang trái của người, y lên trên, z ra trước.
+(function (root) {
+  'use strict';
+
+  const TAU = Math.PI * 2;
+  const clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
+  const mix = (a, b, t) => a + (b - a) * t;
+  const ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+  const span = (t, from, to) => ease((t - from) / (to - from));
+  const lots = seed => { let r = seed; return () => { r = (r * 16807) % 2147483647; return r / 2147483647; }; };      // số ngẫu nhiên lặp lại được
+
+  // --- Giải nén lưới ---------------------------------------------------------------------------------------------------
+  async function unpack(packed) {
+    const raw = atob(packed.data), zipped = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i += 1) zipped[i] = raw.charCodeAt(i);
+    const stream = new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const bytes = new Uint8Array(await new Response(stream).arrayBuffer()), groups = {};
+    let at = 0;
+    const take = count => bytes.subarray(at, at += count);
+    for (const [name, info] of Object.entries(packed.meta.groups)) {
+      const position = new Float32Array(info.v * 3), index = new Uint32Array(info.t * 3), step = info.size / (2 ** info.bits - 1), fields = {};
+      for (let axis = 0; axis < 3; axis += 1) {
+        const high = take(info.v), low = take(info.v);
+        for (let i = 0, value = 0; i < info.v; i += 1) {
+          const code = high[i] << 8 | low[i];
+          value += (code >>> 1) ^ -(code & 1);
+          position[i * 3 + axis] = info.lo[axis] + value * step;
+        }
+      }
+      const a = take(index.length), b = take(index.length), c = take(index.length);
+      for (let i = 0, top = 0; i < index.length; i += 1) {
+        index[i] = top - (a[i] << 16 | b[i] << 8 | c[i]);
+        if (index[i] === top) top += 1;
+      }
+      for (const [key, scale] of info.fields) {
+        const codes = take(info.v), values = new Float32Array(info.v);
+        for (let i = 0, value = 0; i < info.v; i += 1) { value = value + codes[i] & 255; values[i] = value / 255 * scale; }
+        fields[key] = values;
+      }
+      groups[name] = {position, index, fields, parts: info.parts};
+    }
+    return {groups, lines: packed.meta.lines, stop: packed.meta.stop};
+  }
+
+  // Nhiễu mượt, dùng cho bề mặt cục máu đông và lõi mỡ của mảng xơ vữa.
+  function noise(x, y, z) {
+    const s = Math.sin, v = s(x * 1.7 + s(y * 2.3) * 1.3) + s(y * 1.9 + s(z * 2.1) * 1.2) + s(z * 2.2 + s(x * 1.6) * 1.4);
+    return v / 3;
+  }
+  const rough = (x, y, z) => noise(x, y, z) * .6 + noise(x * 2.3 + 4, y * 2.3, z * 2.3) * .28 + noise(x * 5.1, y * 5.1 + 7, z * 5.1) * .12;
+
+  // Ảnh nhiễu mây lặp được, để bề mặt cơ quan lốm đốm tự nhiên (phổi ám khói, thận xơ, sẹo cơ tim) thay vì hoa văn đều.
+  function cloudTexture(T, size = 128) {
+    const random = lots(20261), levels = [4, 8, 16, 32].map(n => ({n, v: Float32Array.from({length: n * n}, random)})), data = new Uint8Array(size * size * 4).fill(255), value = new Float32Array(size * size);
+    for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
+      let sum = 0, weight = .53;
+      for (const {n, v} of levels) {
+        const a = x / size * n, b = y / size * n, i = Math.floor(a), j = Math.floor(b), p = ease(a - i), q = ease(b - j), at = (m, k) => v[(k % n) * n + m % n];
+        sum += weight * mix(mix(at(i, j), at(i + 1, j), p), mix(at(i, j + 1), at(i + 1, j + 1), p), q); weight *= .5;
+      }
+      value[y * size + x] = sum;
+    }
+    const mean = value.reduce((a, b) => a + b) / value.length, spread = Math.sqrt(value.reduce((a, b) => a + (b - mean) ** 2, 0) / value.length);
+    value.forEach((v, i) => data.fill(Math.round(clamp(.5 + (v - mean) / spread * .2) * 255), i * 4, i * 4 + 3));
+    const texture = new T.DataTexture(data, size, size);
+    texture.wrapS = texture.wrapT = T.RepeatWrapping; texture.magFilter = T.LinearFilter; texture.minFilter = T.LinearMipmapLinearFilter;
+    texture.generateMipmaps = true; texture.needsUpdate = true;
+    return texture;
+  }
+
+  // Ảnh lưới tiểu thùy lặp được: chia ô ngẫu nhiên, ghi khoảng cách tới vách (r) và độ đậm riêng của từng ô (g).
+  function netTexture(T, size = 256, cells = 9) {
+    const random = lots(4177), seeds = Array.from({length: cells * cells}, () => [random(), random(), random()]), data = new Uint8Array(size * size * 4).fill(255);
+    for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
+      const a = x / size * cells, b = y / size * cells, i = Math.floor(a), j = Math.floor(b); let one = 9, two = 9, own = 0;
+      for (let q = -1; q <= 1; q += 1) for (let p = -1; p <= 1; p += 1) {
+        const [sx, sy, shade] = seeds[(j + q + cells) % cells * cells + (i + p + cells) % cells], far = Math.hypot(i + p + sx - a, j + q + sy - b);
+        if (far < one) { two = one; one = far; own = shade; } else if (far < two) two = far;
+      }
+      data[(y * size + x) * 4] = Math.round(clamp(1 - (two - one) / .34) * 255); data[(y * size + x) * 4 + 1] = Math.round(own * 255);
+    }
+    const texture = new T.DataTexture(data, size, size);
+    texture.wrapS = texture.wrapT = T.RepeatWrapping; texture.magFilter = T.LinearFilter; texture.minFilter = T.LinearMipmapLinearFilter;
+    texture.generateMipmaps = true; texture.needsUpdate = true;
+    return texture;
+  }
+
+  // --- Vật liệu --------------------------------------------------------------------------------------------------------
+  // Một nhịp tim, dùng chung cho mọi vật liệu: uBeat đếm nhịp (tăng 1 mỗi nhịp). beatAt(xa) là sức ép của sóng mạch khi nó
+  // tới một chỗ cách tim một quãng `xa`; squeeze() là mức co của tâm thất.
+  const GRAIN = 'float grain(vec3 p) { return (sin(p.x * 1.7 + sin(p.y * 2.3) * 1.3) + sin(p.y * 1.9 + sin(p.z * 2.1) * 1.2) + sin(p.z * 2.2 + sin(p.x * 1.6) * 1.4)) / 3.; }';
+  const CLOUD = `float cloud(vec3 p) { float v = texture2D(uCloud, p.xy * .5).r + texture2D(uCloud, p.yz * .5 + .37).r + texture2D(uCloud, p.zx * .5 + .71).r;
+    return clamp((v / 3. - .5) * 1.75 + .5, 0., 1.); }`;
+  const BEAT = `float beatAt(float far) { float w = fract(uBeat - far * .3); return exp(-w * 4.6) * smoothstep(0., .05, w); }
+    float squeeze() { float p = fract(uBeat); return p < .4 ? pow(sin(3.14159 * p / .4), 1.4) : 0.; }`;
+
+  // Lưới vách giữa các tiểu thùy phổi, chiếu từ ba phía để không bị kéo giãn. .r: gần vách tới đâu; .g: mỗi tiểu thùy đậm nhạt một khác.
+  const NET = `vec2 net(vec3 p) { vec3 w = pow(abs(v_out), vec3(4.)); w /= w.x + w.y + w.z + 1e-4; return texture2D(uNet, p.yz).rg * w.x + texture2D(uNet, p.zx).rg * w.y + texture2D(uNet, p.xy).rg * w.z; }`;
+  // Mặt gồ ghề: nghiêng pháp tuyến theo độ dốc của HEIGHT, cùng cách three.js làm với ảnh độ cao.
+  const RELIEF = `{ float high = HEIGHT; vec3 a = dFdx(-vViewPosition), b = dFdy(-vViewPosition), c = cross(b, normal), d = cross(normal, a); float area = dot(a, c);
+    normal = normalize(abs(area) * normal - sign(area) * (dFdx(high) * c + dFdy(high) * d)); }`;
+
+  // Chèn thêm biến, một đoạn dời đỉnh (move), một đoạn tô màu và mặt gồ ghề (relief) vào vật liệu chuẩn, để vẫn dùng ánh sáng và phản chiếu của three.js.
+  function tinted(T, options, attributes, uniforms, paint) {
+    const {after = '', move = '', relief = '', ...look} = options, material = new T.MeshPhysicalMaterial({roughness: .5, clearcoat: .35, clearcoatRoughness: .35, ...look});
+    material.onBeforeCompile = shader => {
+      Object.assign(shader.uniforms, uniforms);
+      const sizes = {1: 'float', 3: 'vec3', 4: 'vec4'}, all = Object.entries(attributes), kind = u => typeof u.value === 'number' ? 'float' : u.value.isTexture ? 'sampler2D' : u.value.isColor || u.value.isVector3 ? 'vec3' : 'vec4';
+      const declare = Object.entries(uniforms).map(([n, u]) => `uniform ${kind(u)} ${n};`).join('\n') + '\n' + GRAIN + (uniforms.uBeat ? BEAT : '') + (uniforms.uCloud ? CLOUD : '') + '\n';
+      const pass = all.map(([n, size]) => `varying ${sizes[size]} v_${n};`).join('\n') + '\nvarying vec3 v_at, v_out;\n' + (uniforms.uNet ? NET + '\n' : '');
+      shader.vertexShader = declare + all.map(([n, size]) => `attribute ${sizes[size]} ${n};`).join('\n') + '\n' + pass + shader.vertexShader
+        .replace('#include <begin_vertex>', `#include <begin_vertex>\n${all.map(([n]) => `v_${n} = ${n};`).join(' ')} v_at = position; v_out = normal;\n${move}`);
+      shader.fragmentShader = declare + pass + shader.fragmentShader
+        .replace('#include <color_fragment>', `#include <color_fragment>\n${paint}`)
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${relief && RELIEF.replace('HEIGHT', relief)}`)
+        .replace('#include <opaque_fragment>', `#include <opaque_fragment>\n${after}`);
+    };
+    material.customProgramCacheKey = () => move + paint + relief + after;      // mỗi đoạn tô màu là một chương trình riêng
+    return material;
+  }
+
+  // Lớp vỏ "kính": chỉ rõ ở viền, để thấy hình dáng đầu, sọ mà vẫn nhìn được mạch máu bên trong.
+  function glass(T, color, power, floor) {
+    return new T.ShaderMaterial({
+      transparent: true, depthWrite: false, side: T.FrontSide,
+      uniforms: {uColor: {value: new T.Color(color)}, uAlpha: {value: 0}, uPower: {value: power}, uFloor: {value: floor}, uLow: {value: -3.2}, uBreath: {value: 0}, uBelly: {value: 0}},
+      vertexShader: `attribute float ao; uniform float uBreath, uBelly; varying vec3 vN, vV; varying float vY, vAo, vBelly;
+        void main() { vec3 at = position; float front = smoothstep(-.7, .7, position.z), near = 1. - smoothstep(1.3, 1.75, abs(position.x));
+          vBelly = exp(-pow((position.y + 5.25) / .95, 2.)) * smoothstep(-.5, .9, position.z) * near;
+          at += normal * (uBreath * .055 * exp(-pow((position.y + 3.) / 1.1, 2.)) * front * near + uBelly * .34 * vBelly);
+          vec4 p = modelViewMatrix * vec4(at, 1.); vN = normalMatrix * normal; vV = -p.xyz; vY = position.y; vAo = ao; gl_Position = projectionMatrix * p; }`,
+      fragmentShader: `uniform vec3 uColor; uniform float uAlpha, uPower, uFloor, uLow, uBelly; varying vec3 vN, vV; varying float vY, vAo, vBelly;
+        void main() { vec3 n = normalize(vN), v = normalize(vV); float face = abs(dot(n, v)), rim = pow(1. - face, uPower);
+          float light = .55 + .45 * clamp(dot(n, normalize(vec3(-.35, .7, .6))), 0., 1.), fat = uBelly * vBelly;
+          float a = (uFloor + (1. - uFloor) * rim) * uAlpha * smoothstep(uLow, uLow + .9, vY) + fat * .3 * uAlpha;
+          gl_FragColor = vec4(mix(uColor, vec3(1., .74, .3), fat * .85) * light * (1. - .55 * vAo), a); }`,
+    });
+  }
+
+  // --- Thân người của chính bệnh nhân -------------------------------------------------------------------------------------
+  // Lưới da gốc là một người nam vóc trung bình. figure() trả về phép nắn theo giới tính và BMI: nữ thì vai, cổ, eo hẹp hơn, hông
+  // rộng hơn và có ngực; càng thừa cân thì bụng, hông, cổ, cánh tay càng đầy. Chỉ nắn lớp da để người xem nhận ra mình, nội tạng giữ nguyên.
+  const table = (...rows) => y => {          // tra theo chiều cao y, nối mềm giữa các mốc
+    if (y >= rows[0][0]) return rows[0][1];
+    for (let i = 1; i < rows.length; i += 1) if (y >= rows[i][0]) return mix(rows[i][1], rows[i - 1][1], ease((y - rows[i][0]) / (rows[i - 1][0] - rows[i][0])));
+    return rows[rows.length - 1][1];
+  };
+  const SHAPE = {
+    side: table([-2.2, 1.95], [-3, 1.74], [-3.8, 1.68], [-5, 1.64], [-6, 1.76], [-7, 1.95], [-7.4, 2.02]),          // ranh giới thân và cánh tay
+    arm: table([-2, 1.78], [-2.6, 1.9], [-3.4, 2], [-4.4, 2.1], [-5.2, 2.28], [-6.2, 2.4], [-7.4, 2.63]),            // trục cánh tay
+    her: {wide: table([-.2, 1], [-.75, .94], [-1.15, .85], [-1.7, .89], [-2.4, .90], [-3.4, .935], [-4.35, .935], [-5.15, .87], [-5.9, .95], [-6.5, 1.05], [-7.4, 1.08]),
+      deep: table([-.2, 1], [-1.15, .88], [-2.4, .94], [-3.4, .955], [-4.35, .95], [-5.15, .90], [-5.9, .95], [-6.6, 1.03], [-7.4, 1.05])},
+    fat: {wide: table([-.1, 0], [-.7, .11], [-1.15, .22], [-1.7, .12], [-2.4, .12], [-3.4, .19], [-4.3, .33], [-5.2, .44], [-6.2, .36], [-7.4, .31]),
+      front: table([-.2, 0], [-1.15, .20], [-2.4, .10], [-3.4, .20], [-4.3, .42], [-5.3, .70], [-6, .60], [-6.8, .34], [-7.4, .28]), back: table([-.7, 0], [-1.15, .16], [-3, .12], [-5, .20], [-6.8, .24])},
+  };
+  function figure({female = false, bmi = null} = {}) {
+    const heavy = bmi ? clamp((bmi - 22.5) / 17.5, female ? -.10 : -.18, 1.1) : 0, {side, arm, her, fat} = SHAPE, reach = 1 + (female ? -.16 : 0) + .34 * heavy;
+    return (x, y, z) => {
+      const left = x < 0 ? -1 : 1, far = Math.abs(x), edge = side(y), soft = mix(.34, .10, ease((-2.4 - y) / 1.2)), isArm = ease((far - edge + soft) / (2 * soft)) * ease((-1.7 - y) / .9);
+      const wide = (female ? her.wide(y) : 1) + fat.wide(y) * heavy * (female && y < -5.6 ? 1.15 : 1), deep = (female ? her.deep(y) : 1) + (z > 0 ? fat.front(y) * (female ? .86 : 1) : fat.back(y)) * heavy;
+      let tx = far * wide, ty = y, tz = z * deep;
+      const swell = female ? .29 * (1 + .6 * Math.max(heavy, -.2)) : .20 * Math.max(heavy - .3, 0);          // ngực: đầy ở phần dưới, thoải dần lên trên
+      if (swell && z > 0) {
+        const cx = .80 * wide, cy = -3.52, u = (tx - cx) / .68, v = (y - cy) / (y > cy ? 1.02 : .60), r = u * u + v * v;
+        if (r < 1) { const lift = swell * (1 - r) ** 1.05 * ease(z / .5); tx += lift * .16 * Math.sign(u); ty -= lift * .16; tz += lift; }
+      }
+      const axis = arm(y), out = (female ? -.16 : 0) + heavy * mix(.24, .52, ease((-3 - y) / 2.4));          // tay dạt ra theo thân
+      const ax = axis + out + (far - axis) * reach, az = -.35 + (z + .35) * reach;
+      return [left * mix(tx, ax, isArm), ty, mix(tz, az, isArm)];
+    };
+  }
+
+  // --- Mạch máu mở một cửa sổ trên thành, thấy lòng mạch và các lớp ------------------------------------------------------
+  class OpenVessel {
+    // live: {uBeat, uTime, uPress, uHarm, uHard} dùng chung với cảnh: nhịp tim, sức ép, lớp lót bị hại, thành mạch bị cứng.
+    constructor(T, {curve, from, to, outer, wall, view, half, plaque, flow = () => 0, live}) {
+      Object.assign(this, {T, curve, from, to, outer, wall, half, plaque});
+      this.length = curve.getLength();
+      const NS = this.NS = 150, NP = this.NP = 64, NK = this.NK = 16;
+      const viewDir = new T.Vector3(...view).normalize();
+      this.rows = Array.from({length: NS + 1}, (_, i) => {
+        const s = mix(from, to, i / NS), u = clamp(s / this.length), p = curve.getPointAt(u), t = curve.getTangentAt(u);
+        const e1 = viewDir.clone().addScaledVector(t, -viewDir.dot(t)).normalize(), e2 = new T.Vector3().crossVectors(t, e1);
+        const edge = Math.min(i, NS - i) / NS;
+        return {s, p, t, e1, e2, half: half * Math.sqrt(clamp(edge / .3)) * (edge > 0 ? 1 : 0), outer: outer(s), wall: wall(s)};
+      });
+      const grid = (a, b, flip) => {
+        const index = [];
+        for (let i = 0; i < a; i += 1) for (let j = 0; j < b; j += 1) {
+          const p = i * (b + 1) + j, q = p + b + 1;
+          index.push(...(flip ? [p, p + 1, q, q, p + 1, q + 1] : [p, q, p + 1, q, q + 1, p + 1]));
+        }
+        return index;
+      };
+      const make = (across, flip, options) => {
+        const g = new T.BufferGeometry(), n = (NS + 1) * (across + 1);
+        g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3));
+        g.setAttribute('color', new T.BufferAttribute(new Float32Array(n * 3), 3));
+        const axis = new Float32Array(n * 4);                                    // tâm của mạch tại đó, và quãng đường tới tim
+        this.rows.forEach(({s, p}, i) => { for (let j = 0; j <= across; j += 1) axis.set([p.x, p.y, p.z, flow(s)], (i * (across + 1) + j) * 4); });
+        g.setAttribute('axis', new T.BufferAttribute(axis, 4));
+        g.setIndex(grid(NS, across, flip));
+        const {paint = '', ...look} = options;
+        return new T.Mesh(g, tinted(T, {vertexColors: true, side: T.DoubleSide, roughness: .42, clearcoat: .5, clearcoatRoughness: .3,
+          move: 'float swell = uPress * beatAt(axis.w); transformed = axis.xyz + (transformed - axis.xyz) * (1. + swell);', ...look}, {axis: 4}, live, paint));
+      };
+      const hard = `float lime = uHard * smoothstep(.15, .6, sin(v_at.y * 61. + sin(v_at.x * 90.) * 2.) * sin(v_at.z * 74. + v_at.y * 33.));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93, .90, .80), lime * .85);`;
+      const press = 'diffuseColor.rgb += vec3(.55, .16, .05) * uPress * 7. * beatAt(v_axis.w);';
+      this.shell = make(NP, false, {paint: press});
+      this.lining = make(NP, true, {roughness: .35, paint: `float torn = smoothstep(.2, .75, sin(v_at.y * 47. + sin(v_at.z * 71.) * 2.2) * sin(v_at.x * 83. + v_at.y * 29.) + uHarm * .55 - .2) * uHarm;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .035, .03), torn * .75);${hard}${press}`});
+      this.faces = [make(NK, true, {roughness: .55, clearcoat: .25, paint: hard}), make(NK, false, {roughness: .55, clearcoat: .25, paint: hard})];
+      this.group = new T.Group();
+      this.group.add(this.shell, this.lining, ...this.faces);
+      this.color = {};
+      for (const [key, hex] of Object.entries({red: '#c5281f', adventitia: '#dba793', media: '#b4483c', intima: '#f1d5c4', lining: '#dc8d7f', cap: '#f4e4cf',
+        fat: '#e9c45c', fatDark: '#b98431', lime: '#fbf7ea', blood: '#7d1014'})) this.color[key] = new T.Color(hex);
+      this.grow = -1;
+      this.shape(0, 0);
+    }
+
+    // Lòng mạch tại một vị trí: bán kính và độ lệch tâm (mảng xơ vữa đẩy lòng mạch sang phía đối diện).
+    bore(s, grow = this.grow) {
+      const free = this.outer(s) - this.wall(s), plaque = this.plaque;
+      if (!plaque || !grow) return {free, radius: free, shift: 0};
+      const x = (s - plaque.at) / plaque.length, bump = Math.exp(-(x ** 4)) * (1 - .18 * Math.sin(x * 5 + 1) * (Math.abs(x) < 1.2 ? 1 : 0));
+      const radius = free * (1 - plaque.narrow * grow * clamp(bump));
+      return {free, radius, shift: free - radius};
+    }
+
+    shape(grow, crack) {
+      if (grow === this.grow && crack === this.crack) return;
+      this.grow = grow; this.crack = crack;
+      const {rows, NS, NP, NK, color, plaque} = this, at = plaque ? plaque.angle : 0, tone = new this.T.Color();
+      const set = (mesh, k, x, y, z, c) => { const g = mesh.geometry.attributes, i = k * 3; g.position.array[i] = x; g.position.array[i + 1] = y; g.position.array[i + 2] = z; g.color.array[i] = c.r; g.color.array[i + 1] = c.g; g.color.array[i + 2] = c.b; };
+      for (let i = 0; i <= NS; i += 1) {
+        const {s, p, e1, e2, half, outer} = rows[i], {free, radius, shift} = this.bore(s, grow);
+        const cx = -shift * Math.cos(at), cy = -shift * Math.sin(at);
+        const spot = (r, angle, ox, oy) => { const a = ox + r * Math.cos(angle), b = oy + r * Math.sin(angle); return [p.x + e1.x * a + e2.x * b, p.y + e1.y * a + e2.y * b, p.z + e1.z * a + e2.z * b, a, b]; };
+        for (let j = 0; j <= NP; j += 1) {
+          const angle = mix(half, TAU - half, j / NP), k = i * (NP + 1) + j;
+          const [x, y, z] = spot(outer, angle, 0, 0);
+          set(this.shell, k, x, y, z, color.red);
+          const [u, v, w, a, b] = spot(radius, angle, cx, cy), gap = free - Math.hypot(a, b);
+          tone.copy(color.lining).lerp(color.cap, clamp(gap / (free * .5)) * .75);
+          if (gap > free * .25) tone.lerp(color.fat, .35 * clamp(noise(s * 90, angle * 3, 2) + .4));
+          if (crack && plaque) {
+            const d = Math.hypot((s - plaque.crack) / .055, Math.atan2(Math.sin(angle - at), Math.cos(angle - at)) / .5) + rough(s * 60, angle * 4, 1) * .5;
+            tone.lerp(color.blood, clamp((1 - d) * 3) * crack);
+          }
+          if (plaque && plaque.branch) {     // miệng động mạch cảnh ngoài: một lỗ sẫm trên thành
+            const d = Math.hypot((s - plaque.branch.s) / plaque.branch.size, Math.atan2(Math.sin(angle - plaque.branch.angle), Math.cos(angle - plaque.branch.angle)) / .8);
+            tone.lerp(color.blood, clamp((1.05 - d) * 5) * .85);
+          }
+          set(this.lining, k, u, v, w, tone);
+        }
+        [half, TAU - half].forEach((angle, side) => {
+          const inner = spot(radius, angle, cx, cy), rim = spot(outer, angle, 0, 0);
+          for (let j = 0; j <= NK; j += 1) {
+            const t = j / NK, a = mix(inner[3], rim[3], t), b = mix(inner[4], rim[4], t), r = Math.hypot(a, b), deep = Math.hypot(a - inner[3], b - inner[4]);
+            const layer = (r - free) / (outer - free), grain = rough(s * 120, a * 90, b * 90);
+            if (layer < 0) {
+              tone.copy(deep < .011 ? color.cap : color.fat);
+              if (deep >= .011) { tone.lerp(color.fatDark, clamp(.45 + grain)); if (grain > .52) tone.lerp(color.lime, .8); }
+            } else tone.copy(layer < .16 ? color.intima : layer < .66 ? color.media : color.adventitia).multiplyScalar(1 + grain * .08);
+            set(this.faces[side], i * (NK + 1) + j, mix(inner[0], rim[0], t), mix(inner[1], rim[1], t), mix(inner[2], rim[2], t), tone);
+          }
+        });
+      }
+      for (const mesh of this.group.children) {
+        mesh.geometry.attributes.position.needsUpdate = mesh.geometry.attributes.color.needsUpdate = true;
+        mesh.geometry.computeVertexNormals();
+        mesh.geometry.computeBoundingSphere();
+      }
+    }
+
+    // Một điểm trong lòng mạch: s dọc theo mạch, góc, và phần bán kính (0 tâm, 1 sát thành).
+    inside(target, s, angle, part) {
+      const f = clamp((s - this.from) / (this.to - this.from)) * this.NS, i = Math.min(Math.floor(f), this.NS - 1), k = f - i, A = this.rows[i], B = this.rows[i + 1];
+      const {radius, shift} = this.bore(s), at = this.plaque ? this.plaque.angle : 0;
+      const a = -shift * Math.cos(at) + radius * part * Math.cos(angle), b = -shift * Math.sin(at) + radius * part * Math.sin(angle);
+      return target.set(mix(A.p.x, B.p.x, k) + mix(A.e1.x, B.e1.x, k) * a + mix(A.e2.x, B.e2.x, k) * b, mix(A.p.y, B.p.y, k) + mix(A.e1.y, B.e1.y, k) * a + mix(A.e2.y, B.e2.y, k) * b,
+        mix(A.p.z, B.p.z, k) + mix(A.e1.z, B.e1.z, k) * a + mix(A.e2.z, B.e2.z, k) * b);
+    }
+  }
+
+  // Hồng cầu: đĩa lõm hai mặt, theo công thức Evans và Fung.
+  function redcell(T, size) {
+    const profile = [];
+    for (let i = 0; i <= 10; i += 1) { const r = i / 10; profile.push(new T.Vector2(r * size, .5 * size * Math.sqrt(1 - r * r) * (.21 + 2 * r * r - 1.12 * r ** 4))); }
+    for (let i = 9; i >= 0; i -= 1) profile.push(new T.Vector2(profile[i].x, -profile[i].y));
+    return new T.LatheGeometry(profile, 16);
+  }
+
+  // Hồng cầu: đĩa lõm hai mặt, trôi theo lòng mạch; chỗ hẹp thì chạy nhanh hơn vì cùng một lượng máu phải đi qua.
+  class Cells {
+    constructor(T, vessel, count, size, seed) {
+      this.T = T; this.vessel = vessel; this.count = count;
+      this.mesh = new T.InstancedMesh(redcell(T, size), new T.MeshPhysicalMaterial({color: '#d2201c', roughness: .38, clearcoat: .4, transparent: true}), count);
+      this.mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      this.mesh.frustumCulled = false;
+      let r = seed;
+      const random = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
+      this.cells = Array.from({length: count}, () => ({s: mix(vessel.from, vessel.to, random()), angle: random() * TAU, part: Math.sqrt(random()) * .82, spin: random() * TAU, turn: random() * 2 - 1, pace: .8 + random() * .5, rest: random()}));
+      this.at = new T.Vector3(); this.m = new T.Matrix4(); this.q = new T.Quaternion(); this.axis = new T.Vector3(); this.one = new T.Vector3(1, 1, 1);
+    }
+
+    // stop: vị trí bị tắc (hồng cầu dồn lại phía trước); speed: đơn vị/giây ở chỗ lòng mạch bình thường.
+    step(dt, speed, stop = Infinity) {
+      const {vessel} = this, wide = vessel.outer(vessel.from) - vessel.wall(vessel.from);
+      this.cells.forEach((cell, i) => {
+        const narrow = vessel.bore(cell.s).radius / wide, jam = stop - cell.rest * .16 - .02;
+        const pull = stop === Infinity ? 1 : clamp((jam - cell.s) / .05);
+        cell.s += dt * speed * cell.pace * clamp(1 / (narrow * narrow), 1, 3.6) * (1 - .45 * cell.part) * pull;
+        if (cell.s > Math.min(vessel.to, stop)) cell.s = vessel.from;
+        cell.spin += dt * cell.turn * (1.5 + 2 / narrow) * (.15 + .85 * pull);
+        const edge = Math.min(cell.s - vessel.from, vessel.to - cell.s) / .06;
+        vessel.inside(this.at, cell.s, cell.angle + Math.sin(cell.spin) * .12, cell.part);
+        this.axis.set(Math.sin(cell.spin), Math.cos(cell.spin * .7), Math.sin(cell.spin * 1.3 + 1)).normalize();
+        this.q.setFromAxisAngle(this.axis, cell.spin);
+        this.one.setScalar(clamp(edge) || .001);
+        this.mesh.setMatrixAt(i, this.m.compose(this.at, this.q, this.one));
+      });
+      this.mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  // Thứ có hại trôi trong máu: màu và hình khối trong lòng mạch, và màu khi nhìn cả cơ thể.
+  const AGENTS = {
+    fat: {glow: '#ffd35c', color: '#ffc928', size: .0058, shape: 'drop'}, sugar: {glow: '#eef7ff', color: '#ffffff', size: .0076, shape: 'crystal'},
+    smoke: {glow: '#b6afbf', color: '#1b181f', size: .0068, shape: 'soot'}, dust: {glow: '#d9c08f', color: '#6e5a3d', size: .0062, shape: 'soot'},
+    inflame: {glow: '#ff8f52', color: '#ff7a33', size: .0060, shape: 'drop'}, salt: {glow: '#9fdcff', color: '#a9e2ff', size: .0062, shape: 'crystal'},
+    hormone: {glow: '#e79bff', color: '#d86bff', size: .0060, shape: 'drop'}, blood: {glow: '#e8392c', color: '#d2201c', size: .007, shape: 'drop'},
+    clot: {glow: '#ff9b6a', color: '#7d1014', size: .01, shape: 'soot'}, alcohol: {glow: '#d8ecff', color: '#cfe6ff', size: .0060, shape: 'drop'},
+  };
+  // drop: giọt mỡ, hormone; crystal: tinh thể đường, muối; soot: muội than lởm chởm.
+  function speck(T, shape, size) {
+    if (shape === 'crystal') return new T.BoxGeometry(size, size * .84, size * .66);
+    const g = new T.SphereGeometry(size * .58, 14, 10);
+    if (shape === 'soot') {
+      const spots = g.getAttribute('position');
+      for (let i = 0; i < spots.count; i += 1) { const [x, y, z] = [spots.getX(i), spots.getY(i), spots.getZ(i)], k = 1 + .55 * noise(x / size * 6 + 1, y / size * 6 + 3, z / size * 6); spots.setXYZ(i, x * k, y * k, z * k); }
+      g.computeVertexNormals();
+    }
+    return g;
+  }
+  // Trôi cùng hồng cầu trong đoạn mạch đang mở; một phần tấp vào chỗ mảng xơ vữa rồi chui vào thành mạch.
+  class Agents {
+    constructor(T, vessel, kind, count = 170) {
+      const {color, size, shape} = AGENTS[kind], random = lots(41);
+      Object.assign(this, {vessel, count});
+      this.mesh = new T.InstancedMesh(speck(T, shape, size), new T.MeshPhysicalMaterial({color, roughness: .3, clearcoat: .6, emissive: color, emissiveIntensity: .22}), count);
+      this.mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); this.mesh.frustumCulled = false;
+      this.items = Array.from({length: count}, () => ({s: mix(vessel.from, vessel.to, random()), angle: random() * TAU, part: Math.sqrt(random()) * .85, spin: random() * TAU, pace: .75 + random() * .5, stays: random() < .5, sunk: 0, rank: random(), rest: random(), size: .55 + random() * .7}));
+      this.tools = {at: new T.Vector3(), m: new T.Matrix4(), q: new T.Quaternion(), axis: new T.Vector3(.6, .7, .4).normalize(), one: new T.Vector3()};
+    }
+
+    // dose: 0 không có, 1 rất nhiều.
+    step(dt, speed, dose) {
+      const {vessel, tools: {at, m, q, axis, one}} = this, {plaque} = vessel, home = plaque ? plaque.at : 0, reachOf = plaque ? plaque.length * 1.5 : 0;
+      this.items.forEach((it, i) => {
+        const gap = Math.abs(it.s - home - (it.rest - .5) * plaque.length), sticking = it.stays && gap < reachOf;
+        if (sticking) {
+          const turn = Math.atan2(Math.sin(plaque.angle + (it.rest - .5) * 1.3 - it.angle), Math.cos(plaque.angle + (it.rest - .5) * 1.3 - it.angle));
+          it.angle += turn * Math.min(1, dt * 1.6); it.part += (1.02 - it.part) * Math.min(1, dt * 1.5);
+          if (gap < .02 || it.part > .97) it.sunk += dt / 1.6;
+        }
+        it.s += dt * speed * it.pace * (sticking ? clamp(1 - it.part * .98, .04, 1) : 1); it.spin += dt * (sticking ? .4 : 1.6);
+        if (it.s > vessel.to || it.sunk >= 1) { it.s = vessel.from; it.angle = it.rest * TAU; it.part = .2 + it.rank * .6; it.sunk = 0; }
+        vessel.inside(at, it.s, it.angle, it.part);
+        const edge = clamp(Math.min(it.s - vessel.from, vessel.to - it.s) / .05);
+        one.setScalar((it.rank < dose ? it.size * edge * (1 - ease(it.sunk)) : 0) || .0001);
+        this.mesh.setMatrixAt(i, m.compose(at, q.setFromAxisAngle(axis, it.spin), one));
+      });
+      this.mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  // Hạt nhỏ vẽ như ảnh luôn quay về phía người xem, nên trăm hạt vẫn nhẹ: puff là cuộn khói mềm, cell là hồng cầu lõm giữa,
+  // drop là giọt có khối. Ma trận của mỗi hạt chỉ mang vị trí, cỡ (cột 1) và độ rõ (cột 2).
+  const LOOKS = {
+    puff: `float r = length(vP), turn = vSeed.x * 6.28 + uTime * (vSeed.y - .5) * .9; vec2 q = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * vP;
+      float big = texture2D(uCloud, q * .30 + vSeed * 3.).r, fine = texture2D(uCloud, q * .85 + vSeed.yx * 5.).r, thick = smoothstep(1., .1, r + (big - .5) * 1.1) * (.30 + .95 * fine);
+      gl_FragColor = vec4(mix(uColor * .42, uColor, clamp(big * .7 + fine * .5, 0., 1.)), clamp(thick, 0., 1.) * vRise * .62);`,
+    cell: `float turn = vSeed.x * 6.28 + uTime * (.4 + vSeed.y), tilt = .34 + .66 * abs(cos(vSeed.y * 6.28 + uTime * 1.7)); vec2 q = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * vP; q.y /= tilt;
+      float r = length(q); if (r > 1.) discard;
+      float rim = smoothstep(.12, .62, r) * (1. - smoothstep(.80, 1., r) * .55), lit = .72 + .40 * dot(vP, vec2(-.55, .75));
+      gl_FragColor = vec4(uColor * (.46 + .66 * rim) * lit + vec3(.24, .10, .08) * smoothstep(.66, .80, r) * smoothstep(.95, .82, r) * lit, smoothstep(1., .90, r) * vRise);`,
+    drop: `float r = length(vP) / .56, halo = exp(-dot(vP, vP) * 5.5) * .34; vec3 tint = uColor; float solid = 0.;
+      if (r < 1.) { vec3 n = vec3(vP / .56, sqrt(1. - r * r)); float lit = .38 + .72 * max(dot(n, normalize(vec3(-.5, .72, .62))), 0.); solid = smoothstep(1., .84, r);
+        tint = uColor * lit + vec3(.75) * pow(max(dot(n, normalize(vec3(-.3, .45, .9))), 0.), 34.); }
+      gl_FragColor = vec4(tint, max(solid, halo) * vRise);`,
+  };
+  function motes(T, look, color, count, cloud, random) {
+    const quad = new T.BufferGeometry(), material = new T.ShaderMaterial({transparent: true, depthTest: false, depthWrite: false,
+      uniforms: {uColor: {value: new T.Color(color).convertLinearToSRGB()}, uTime: {value: 0}, uCloud: cloud},
+      vertexShader: `attribute vec2 seed; varying vec2 vP, vSeed; varying float vRise;
+        void main() { vP = position.xy; vSeed = seed; vRise = instanceMatrix[1].y; vec4 at = modelViewMatrix * vec4(instanceMatrix[3].xyz, 1.); at.xy += position.xy * instanceMatrix[0].x; gl_Position = projectionMatrix * at; }`,
+      fragmentShader: `uniform vec3 uColor; uniform float uTime; uniform sampler2D uCloud; varying vec2 vP, vSeed; varying float vRise; void main() { ${LOOKS[look]} }`});
+    quad.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); quad.setIndex([0, 1, 2, 0, 2, 3]);
+    quad.setAttribute('seed', new T.InstancedBufferAttribute(Float32Array.from({length: count * 2}, random), 2));
+    const mesh = new T.InstancedMesh(quad, material, count);
+    mesh.renderOrder = 12; mesh.frustumCulled = false;
+    return mesh;
+  }
+
+  // Đường đi trên cả cơ thể, từ cơ quan bị bệnh theo dòng máu: tới đâu thì hạt trôi theo tới đó. Trong đường thở là khói, đi tới đáy phổi thì loãng dần.
+  class Trail {
+    constructor(T, points, kind, cloud, {air = false, beds = []} = {}) {
+      const {glow} = AGENTS[kind], random = lots(97), look = air ? 'puff' : kind === 'blood' ? 'cell' : 'drop', count = {puff: 90, cell: 130, drop: 200}[look], radius = air ? .055 : .017;
+      Object.assign(this, {front: 0, alpha: 0, air, beds});
+      this.curve = new T.CatmullRomCurve3(points.map(p => p.isVector3 ? p : new T.Vector3(...p)), false, 'centripetal');
+      this.curve.arcLengthDivisions = 700;
+      this.length = this.curve.getLength();
+      this.uniforms = {uColor: {value: new T.Color(glow)}, uFront: {value: 0}, uAlpha: {value: 0}, uTime: {value: 0}, uLength: {value: this.length}, uBeds: {value: [0, 1].map(i => beds[i] || new T.Vector4(0, 99, 0, 1))}};
+      this.line = new T.Mesh(new T.TubeGeometry(this.curve, 460, radius, 8, false), new T.ShaderMaterial({
+        transparent: true, depthTest: false, depthWrite: false, uniforms: this.uniforms,
+        vertexShader: 'varying float vU; varying vec3 vN, vV, vP; void main() { vec4 p = modelViewMatrix * vec4(position, 1.); vU = uv.x; vP = position; vN = normalMatrix * normal; vV = -p.xyz; gl_Position = projectionMatrix * p; }',
+        fragmentShader: `uniform vec3 uColor; uniform vec4 uBeds[2]; uniform float uFront, uAlpha, uTime, uLength; varying float vU; varying vec3 vN, vV, vP;
+          void main() { float soft = pow(abs(dot(normalize(vN), normalize(vV))), 1.6), here = vU * uLength, tip = uFront * uLength;
+            float on = 1. - smoothstep(tip - .04, tip, here), head = exp(-max(tip - here, 0.) * 3.5) * step(uFront, .999), run = .5 + .5 * sin(here * 9. - uTime * 6.);
+            float bed = 1.; for (int i = 0; i < 2; i++) bed *= smoothstep(.3, 1., distance(vP, uBeds[i].xyz) / uBeds[i].w);
+            gl_FragColor = vec4(uColor * (1. + head * .5), uAlpha * on * soft * bed * (.16 + .20 * run + .55 * head)); }`,
+      }));
+      this.line.renderOrder = 11; this.line.frustumCulled = false; this.line.visible = !air;
+      this.motes = motes(T, look, glow, count, cloud, random);
+      const cell = look === 'cell';
+      this.items = Array.from({length: count}, (_, i) => ({at: (i + random()) / count, size: cell ? .017 + random() * .010 : .022 + random() ** 2 * .026, pace: .82 + random() * .36, side: new T.Vector3(random() - .5, random() - .5, random() - .5).multiplyScalar(air ? .10 : .058)}));
+      this.at = new T.Vector3(); this.m = new T.Matrix4();
+      this.group = new T.Group(); this.group.add(this.line, this.motes); this.group.visible = false;
+    }
+
+    // front: đã chạy tới đâu (0 tới 1); alpha: độ rõ.
+    step(time, front, alpha) {
+      this.group.visible = alpha > .01 && front > .001;
+      if (!this.group.visible) return;
+      const {at, m, uniforms: u, length, air} = this;
+      u.uFront.value = front; u.uAlpha.value = alpha; u.uTime.value = this.motes.material.uniforms.uTime.value = time;
+      this.items.forEach((it, i) => {
+        const w = (it.at + time * (air ? .34 : .55) * it.pace / length) % 1, gone = Math.max(0, w - .55) / .45;
+        this.curve.getPointAt(w, at);
+        const wide = this.beds.reduce((sum, b) => sum + 20 * b.w * ease(1 - Math.hypot(at.x - b.x, at.y - b.y, at.z - b.z) / b.w), 1);
+        at.addScaledVector(it.side, air ? .6 + 3.4 * gone : wide);
+        const size = air ? mix(.055, .115, clamp(w * 3)) * (.7 + it.size * 12) * (1 + 1.1 * gone) : it.size, seen = w < front ? alpha * clamp(w * length / .15) * (air ? 1 - gone * gone : clamp((1 - w) * length / .12)) : 0;
+        this.motes.setMatrixAt(i, m.set(size, 0, 0, at.x, 0, seen, 0, at.y, 0, 0, 1, at.z, 0, 0, 0, 1));
+      });
+      this.motes.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  // Máu quẩn trong buồng tim cạnh vùng cơ đã chết: hồng cầu xoay chậm, càng vào giữa càng gần như đứng yên.
+  class Swirl {
+    constructor(T, centre, across, along, count = 190) {
+      const random = lots(53);
+      Object.assign(this, {front: 0, alpha: 0, centre, across, along, over: across.clone().cross(along).normalize()});
+      this.group = new T.InstancedMesh(redcell(T, .0135), new T.MeshPhysicalMaterial({color: '#d2201c', roughness: .38, clearcoat: .4, emissive: '#6a120c'}), count);
+      this.group.frustumCulled = false; this.group.visible = false;
+      this.items = Array.from({length: count}, () => ({angle: random() * TAU, ring: Math.sqrt(.04 + .96 * random()) * 1.12, lift: (random() - .5) * .15, spin: random() * TAU, turn: random() * 2 - 1, pace: .7 + random() * .6}));
+      this.tools = {at: new T.Vector3(), m: new T.Matrix4(), q: new T.Quaternion(), axis: new T.Vector3(), one: new T.Vector3()};
+    }
+    step(time, front, alpha) {
+      this.group.visible = alpha > .01 && front > .001;
+      if (!this.group.visible) return;
+      const {at, m, q, axis, one} = this.tools;
+      this.items.forEach((it, i) => {
+        const a = it.angle + time * .55 * it.pace * it.ring, spin = it.spin + time * it.turn;
+        at.copy(this.centre).addScaledVector(this.across, Math.cos(a) * it.ring).addScaledVector(this.along, Math.sin(a) * it.ring).addScaledVector(this.over, it.lift);
+        axis.set(Math.sin(spin), Math.cos(spin * .7), Math.sin(spin * 1.3 + 1)).normalize();
+        this.group.setMatrixAt(i, m.compose(at, q.setFromAxisAngle(axis, spin), one.setScalar(ease(alpha * front) || .001)));
+      });
+      this.group.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  // Cục máu đông: khối sần đỏ sẫm, có vệt sợi huyết nhạt màu.
+  function clot(T, radius, seed, stretch = 1) {
+    const g = new T.SphereGeometry(1, 56, 40), p = g.attributes.position, colors = new Float32Array(p.count * 3), dark = new T.Color('#5b0b0f'), red = new T.Color('#a3201f'), pale = new T.Color('#e6b9a2'), c = new T.Color();
+    for (let i = 0; i < p.count; i += 1) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = rough(x * 2.4 + seed, y * 2.4, z * 2.4), r = radius * (1 + n * .42);
+      p.setXYZ(i, x * r, y * r * stretch, z * r);
+      c.copy(dark).lerp(red, clamp(.5 + n));
+      if (Math.abs(noise(x * 7 + seed, y * 7, z * 7)) < .07) c.lerp(pale, .6);
+      c.toArray(colors, i * 3);
+    }
+    g.setAttribute('color', new T.BufferAttribute(colors, 3));
+    g.computeVertexNormals();
+    return new T.Mesh(g, new T.MeshPhysicalMaterial({vertexColors: true, roughness: .45, clearcoat: .55, clearcoatRoughness: .35, transparent: true}));
+  }
+
+  root.StrokeMechanismParts = {unpack, cloudTexture, netTexture, tinted, glass, OpenVessel, Cells, Agents, AGENTS, Trail, Swirl, figure, clot, clamp, mix, ease, span, TAU, rough};
+})(window);

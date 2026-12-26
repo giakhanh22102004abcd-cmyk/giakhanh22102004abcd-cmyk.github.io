@@ -1,7 +1,7 @@
 'use strict';
 const englishGroups=[
  {"name": "Agriculture", "goal": "Help growers and beekeepers know what to check first."},
- {"name": "Biomedicine", "goal": "Explain what drives a model’s score, and support first aid."},
+ {"name": "Biomedicine", "goal": "Show who should be checked first and why, and support first aid."},
  {"name": "Business automation", "goal": "Cut manual work while keeping every result easy to check."},
  {"name": "Forecasting and computer vision", "goal": "Forecast sales from past orders and find people in images."}
 ];
@@ -24,9 +24,9 @@ const englishProjects={
   "hive": {
     "role": "Team lead",
     "name": "Nghe Tổ · Beehive audio classification",
-    "approach": "My team combined logistic regression and random forests using 522 audio features to detect signs that a colony had lost its queen or had yet to accept a new one.",
-    "result": "We used data from 4 hives across 2 queen removal trials. After aggregating predictions over 24 hours, AUROC reached 0.81 when we held out each hive in turn for testing. It fell to 0.59 when we held out an entire trial.",
-    "limit": "Results varied considerably with the way we split the data. Beekeepers still need to inspect the hives in person.",
+    "approach": "Each minute of sound becomes 522 numbers. Logistic regression and a random forest together score how likely it is that a colony has lost its queen or has yet to accept a new one. The score is compared with the same hive when it was healthy, then averaged over a day. The beekeeper sees which hive in which area to open and why, and a 3D model shows the eight moves of opening it.",
+    "result": "We used data from 4 hives across 2 queen removal trials. After aggregating predictions over 24 hours, AUROC reached 0.81 when we held out each hive in turn for testing. It fell to 0.59 when we held out an entire trial. When the reminder rules were replayed on these hives, all four lost queens were reported, after 45 hours at the latest. In exchange, 6 of the 16 reminders were false.",
+    "limit": "At another apiary in Canada the result was only 0.56, no better than guessing. No beekeeper has tried it in the field yet. Beekeepers still need to open the hive and look.",
     "question": "Can the sound of bees tell us which hive to inspect first?",
     "domain": "Audio analysis",
     "card": {
@@ -39,16 +39,16 @@ const englishProjects={
   "health": {
     "role": "Team lead",
     "name": "AI study of stroke history",
-    "approach": "My team used LightGBM to rank BRFSS survey records by the likelihood of a self-reported history of stroke. TreeSHAP shows how each feature affected the score.",
-    "result": "Of 162,637 records from 2025, 34.9% met the 3.5% score threshold. This group included 5,125 of 6,396 respondents who reported a previous stroke (80.1% sensitivity). Among those who met the threshold, 9.0% reported a previous stroke.",
-    "limit": "The results do not use survey weights. Sensitivity was 55.2% among employed respondents. The team reviewed the 2025 data before the final rule change. The model is unsuitable for diagnosing strokes or predicting future strokes.",
-    "question": "Why can two people of the same age receive different model scores?",
+    "approach": "LightGBM scores each record from 19 pieces of information, by how closely it resembles people who reported a past stroke in the US BRFSS survey. The software invites from the top of the list until the slots are filled. TreeSHAP states why each person is invited. Patients get a page of their own that shows their conditions on a 3D body.",
+    "result": "Tested on 83,382 employed people from the 2025 survey. When 5% of the list is invited, the AI finds 400 of the 1,224 people who had had a stroke (32.7%). Counting risk factors finds 312 (25.5%) and ranking by age finds 212 (17.3%). Across all 162,637 records, the 3.5% score threshold catches 80.1% of the people with a past stroke.",
+    "limit": "The data comes from the US and nothing has been tested in Vietnam yet. Once 37% of the list can be invited, counting risk factors is only 1.8 percentage points behind. This comparison was added after the team had seen the 2025 data, so it was repeated on the 2019–2023 data and pointed the same way. The model is unsuitable for diagnosing strokes or predicting future strokes.",
+    "question": "When check-up slots are limited, who should be invited first?",
     "domain": "Explainable AI",
     "card": {
       "title": "AI study of stroke history",
-      "goal": "Explain why two people of the same age get different scores.",
-      "metric": "162,637",
-      "context": "survey records from 2025 used for testing"
+      "goal": "When check-up slots are limited, pick whom to invite first and say why.",
+      "metric": "33/100",
+      "context": "people with a past stroke are found by inviting only 5%, ranking by age finds 17"
     }
   },
   "m1": {

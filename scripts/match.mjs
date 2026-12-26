@@ -38,7 +38,7 @@ if(clones){
  let n=0;const show=[];
  for(const s of vi.skills)for(const p of s.proof){
   if(!p.id||!p.at)continue;
-  const [repo,commit]=vi.code[p.id],[file,line]=p.at.split('#L'),git=(...a)=>execFileSync('git',['-C',path.join(clones,repo),...a],{stdio:['ignore','pipe','pipe'],maxBuffer:1e8}).toString();
+  const other=p.at.match(/^https:\/\/github\.com\/[^/]+\/([^/]+)\/(?:blob|tree)\/([0-9a-f]{40})\/(.+)$/),[repo,commit]=other?other.slice(1,3):vi.code[p.id],[file,line]=(other?other[3]:p.at).split('#L'),git=(...a)=>execFileSync('git',['-C',path.join(clones,repo),...a],{stdio:['ignore','pipe','pipe'],maxBuffer:1e8}).toString();
   const kind=git('cat-file','-t',commit+':'+file).trim();
   assert.equal(kind,vi.file(p.id,p.at).includes('/blob/')?'blob':'tree',p.at);n++;
   if(line)show.push(s.name+' | '+p.at+' | '+git('show',commit+':'+file).split('\n')[line-1].trim().slice(0,90));
