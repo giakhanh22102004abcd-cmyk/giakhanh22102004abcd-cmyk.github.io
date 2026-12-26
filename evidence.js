@@ -81,7 +81,7 @@ const cases={
   answer:['97,4%','97.4%',tr('số ảnh thử nghiệm được nhận diện đúng: 2.569 trong 2.637 ảnh.','of the test photos identified correctly: 2,569 out of 2,637.')],
   read:tr('Mỗi ô là một ảnh sầu riêng.','Each square is one durian photo.')+key('right',tr('đúng','right'))+key('wrong',tr('sai','wrong')),
   chart:()=>`<div class="sources">${sources.map(([name,right,total])=>`<div><p><strong>${name}</strong><span>${tr(`sai ${total-right} trong ${total} ảnh`,`${total-right} of ${total} wrong`)}</span></p>${squares(total,total-right,56)}</div>`).join('')}</div>`,
-  limit:tr('Ảnh gồm lá, thân và quả, chưa có số riêng cho ảnh lá. Cả bốn nguồn ảnh đều có trong dữ liệu huấn luyện, nên cần thử thêm ở vườn mới.','The photos show leaves, stems and fruit, with no separate figure for leaves. All four sources also appear in the training data, so new orchards still need testing.')
+  limit:tr('Cả bốn nguồn ảnh đều có trong dữ liệu huấn luyện. Ở hai bộ ảnh từ vườn chưa từng thấy, mô hình phân biệt lá khỏe với lá bệnh đúng 99,3% và 96,7%, nhưng tên bệnh hay sai hơn: cháy lá chỉ đúng 52,0% và 29,5%.','All four sources also appear in the training data. On two photo sets from orchards it had never seen, the model told healthy from diseased leaves in 99.3% and 96.7% of the photos, but names were wrong more often: leaf blight was right in only 52.0% and 29.5%.')
  },
  invite:{
   project:'health',section:'8-stroke-risk-explainer',

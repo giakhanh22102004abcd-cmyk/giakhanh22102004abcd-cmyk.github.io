@@ -10,9 +10,9 @@ const englishProjects={
     "page": "en/projects/durian-leaf-disease/",
     "role": "Team project",
     "name": "Durian leaf disease detection",
-    "approach": "My team fine-tuned ConvNeXt-Tiny to classify photos of durian leaves. The app highlights the image regions that influenced the prediction.",
+    "approach": "My team fine-tuned ConvNeXt-Tiny to classify photos of durian leaves. The app highlights the image regions that influenced the prediction. If there is no plant in the photo, it says so and names no disease.",
     "result": "The model identified 2,569 of 2,637 test photos correctly (97.4%), covering leaves, stems and fruit. Growers can compare the highlighted areas with signs on the actual leaf.",
-    "limit": "The overall test results do not establish accuracy on leaf photos alone. Further evaluation on leaf photos from new orchards is needed.",
+    "limit": "The overall result does not show accuracy on leaf photos alone. On two photo sets from orchards it had never seen, the model told healthy from diseased leaves in 99.3% and 96.7% of the photos, but the exact name was wrong more often.",
     "question": "Which signs on the leaf influenced the model’s prediction?",
     "domain": "Computer vision",
     "card": {

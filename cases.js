@@ -7,9 +7,10 @@
 (()=>{
 const cases={
  leaf:{
-  at:'6f50f06a9988da795a489f1dd73c9228bc6b965c',
+  at:'7307cf60ddf733933a7f1fce3c446bfb19c769a4',
   flow:[
    {is:'in',t:['Một ảnh lá, thân hoặc quả','A photo of a leaf, stem or fruit'],d:['chụp bằng điện thoại','taken with a phone']},
+   {is:'ai',t:['Trong ảnh có cây không?','Is there a plant in it?'],d:['xét trên đặc trưng của chính mô hình','judged from the model’s own features'],side:{t:['Không có cây','No plant'],d:['nói rõ và không gọi tên bệnh','says so and names no disease']}},
    {is:'ai',t:['ConvNeXt-Tiny chấm 16 tình trạng','ConvNeXt-Tiny scores 16 conditions'],d:['ảnh 320 × 320 px, chạy trên CPU','320 × 320 px, runs on a CPU']},
    {is:'rule',t:['Đủ chắc mới nêu tên bệnh','Names a disease only when sure enough'],d:['điểm cao nhất từ 0,76 trở lên','top score of 0.76 or more'],side:{t:['Chưa đủ chắc','Not sure enough'],d:['nhờ chụp lại: 52 trong 2.637 ảnh thử','asks for another photo: 52 of 2,637 test photos']}},
    {is:'ai',t:['Tô sáng vùng ảnh hưởng dự đoán','Highlights what drove the answer'],d:['tính từ chính mô hình đó','computed from the same model']},
@@ -19,14 +20,14 @@ const cases={
    {q:['Thêm ảnh vườn mới, không chỉnh mô hình','Add new orchard photos, leave the model alone'],
     a:['Bản 2 đúng 98,0% trên ảnh quen nhưng chỉ 42,5% trên 709 ảnh từ vườn khác. Học thêm ảnh của chính vườn đó, bản 3 đúng 98,4% trên cùng 709 ảnh. Cái giá là bản 3 sai thêm 11 ảnh trong 1.472 ảnh cũ.','Version 2 was right on 98.0% of familiar photos but only 42.5% of 709 photos from another orchard. After learning from that orchard’s own photos, version 3 got 98.4% of the same 709 right. The price is 11 more mistakes in the 1,472 old photos.'],
     src:'README.md#vì-sao-bổ-sung-ảnh-từ-hai-nguồn-mới'},
-   {q:['Huấn luyện lại cả mạng, không chỉ lớp cuối','Fine-tune the whole network, not just the last layer'],
-    a:['Kiểm định chéo năm phần trên 15 lớp: macro-F1 đạt 0,971 khi huấn luyện lại cả mạng, 0,940 khi chỉ học lớp cuối của ConvNeXt-Tiny và 0,928 với DINOv2.','Five-fold cross-validation on 15 classes: macro-F1 is 0.971 with the whole network trained, 0.940 with only the last layer of ConvNeXt-Tiny and 0.928 with DINOv2.'],
-    src:'README.md#khi-nào-ứng-dụng-đề-nghị-chụp-lại'},
+   {q:['Hỏi “trong ảnh có cây không” trước khi gọi tên bệnh','Ask “is there a plant?” before naming a disease'],
+    a:['Mô hình luôn phải chọn một trong 16 tên, nên một ly cà phê từng thành bọ trĩ với độ chắc 78,6%. Thêm một phép hồi quy nhỏ trên đặc trưng sẵn có, số ảnh đời thường bị gọi tên bệnh giảm từ 51,4% xuống 0,5%. Cái giá là 3 trong 3.812 ảnh sầu riêng bị loại nhầm. Nếu chỉ nâng ngưỡng thì phải bỏ hơn một nửa số ảnh thật.','The model always has to pick one of 16 names, so a cup of coffee once became thrips with 78.6% certainty. One small regression on features it already computes cut the everyday photos that get a disease name from 51.4% to 0.5%. The price is 3 of 3,812 durian photos turned away by mistake. A stricter threshold alone would drop more than half of the real photos.'],
+    src:'reports/ngoai-phong-thi-nghiem.md#1-ảnh-không-có-cây'},
    {q:['Gỡ ảnh trùng trước khi chia tập','Remove duplicates before the split'],
     a:['122 ảnh của bộ mới trùng với bộ cũ, trong đó 23 ảnh đã nằm trong tập kiểm thử. Nhóm bỏ cả 122 ảnh. Các bản xoay hoặc lật của cùng một ảnh nằm về cùng một phía, để điểm kiểm thử không đẹp giả.','122 photos in the new set were copies of old ones, 23 of them already in the test set. The team dropped all 122. Rotated or flipped copies of one photo stay on the same side of the split, so the test score is not flattered.'],
     src:'reports/phan-tich-du-lieu-moi.md#1-bốn-bộ-ảnh'}
   ],
-  miss:{a:['Kiểu ảnh chưa từng học vẫn là điểm yếu: chỉ đúng 30–45%, mà mô hình vẫn tỏ ra chắc chắn. Nâng ngưỡng tin cậy không cứu được: nếu giữ 95% ảnh quen thì chỉ chặn được 41% ảnh vườn lạ.','Photo styles it never learned are still the weak spot: only 30–45% right, while the model looks confident. A stricter threshold does not save it: keeping 95% of familiar photos stops only 41% of the unfamiliar ones.'],src:'reports/phan-tich-du-lieu-moi.md#3-tổng-hợp-những-gì-đã-chứng-minh-không-cần-thử-lại'},
+  miss:{a:['Ở hai bộ ảnh từ vườn chưa từng thấy, mô hình phân biệt lá khỏe với lá bệnh đúng 99,3% và 96,7%. Gọi tên bệnh thì chưa chắc như vậy: cháy lá chỉ đúng 52,0% và 29,5%, phần sai chủ yếu thành thán thư. Lá của cây khác thì ứng dụng chưa phân biệt được.','On two photo sets from orchards it had never seen, the model told healthy from diseased leaves in 99.3% and 96.7% of the photos. Names are less safe: leaf blight was right in only 52.0% and 29.5%, and the misses were mostly called anthracnose. Leaves of other trees are not told apart yet.'],src:'reports/ngoai-phong-thi-nghiem.md#3-hai-vườn-chưa-từng-thấy'},
   next:{a:['Xin ảnh thật từ vườn của người dùng, thêm nút báo đúng hoặc sai rồi học lại. Trong 11 lần huấn luyện, chưa cách nào khác giúp được nhiều như vậy.','Collect real photos from users’ orchards, add a right-or-wrong button and train again. In 11 training runs nothing else helped as much.'],src:'reports/phan-tich-du-lieu-moi.md#4-muốn-tốt-hơn-nữa-thì-làm-gì'}
  },
  hive:{

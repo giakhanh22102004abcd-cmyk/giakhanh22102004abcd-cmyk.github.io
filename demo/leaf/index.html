@@ -30,7 +30,7 @@
     <div class="views" role="group" data-en-label="What to show" aria-label="Xem gì trên ảnh"><button type="button" data-view="heat" aria-pressed="true" data-en="Where the AI looked">Chỗ AI nhìn vào</button><button type="button" data-view="photo" aria-pressed="false" data-en="Photo only">Chỉ ảnh</button></div>
     <button type="button" class="other" data-en="Another photo">Chọn ảnh khác</button>
    </div>
-   <p class="hint" data-en="No photo at hand? These were kept aside for testing, the model never learned from them.">Chưa có ảnh? Mười ảnh này được giữ riêng để kiểm thử, mô hình chưa từng học.</p>
+   <p class="hint" data-en="No photo at hand? The ten durian photos were kept aside for testing, the model never learned from them. The cup of coffee shows what the AI says when there is no plant.">Chưa có ảnh? Mười ảnh sầu riêng này được giữ riêng để kiểm thử, mô hình chưa từng học. Ly cà phê để thử xem AI nói gì khi ảnh không có cây.</p>
    <div class="samples" role="group" data-en-label="Sample photos" aria-label="Ảnh mẫu"></div>
   </section>
   <section class="answer" aria-labelledby="answer-title">
@@ -41,12 +41,13 @@
  <section class="facts">
   <h2 data-en="How far can you trust it?">Tin được tới đâu?</h2>
   <ul>
-   <li data-en="On 2,637 test photos the original model named 97.4% correctly. The photos came from the same four sources it learned from, so a new orchard can be harder.">Trên 2.637 ảnh kiểm thử, mô hình gốc gọi đúng 97,4%. Ảnh kiểm thử cùng bốn nguồn với ảnh học, nên vườn mới có thể khó hơn.</li>
+   <li data-en="On 2,637 test photos the original model named 97.4% correctly. The photos came from the same four sources it learned from. On two sets from orchards it had never seen, it told healthy from diseased leaves in 99.3% and 96.7% of the photos, but the exact name was often wrong: leaf blight was named in only 52.0% and 29.5%.">Trên 2.637 ảnh kiểm thử, mô hình gốc gọi đúng 97,4%. Ảnh kiểm thử cùng bốn nguồn với ảnh học. Ở hai bộ ảnh từ vườn chưa từng thấy, mô hình phân biệt lá khỏe với lá bệnh đúng 99,3% và 96,7%, nhưng tên bệnh hay sai hơn: cháy lá chỉ gọi đúng 52,0% và 29,5%.</li>
+   <li data-en="No plant in the photo: of 1,000 everyday photos, 5 still got the name of a disease. Before this step it was 514. Leaves of other trees are not told apart yet.">Ảnh không có cây: trong 1.000 ảnh đời thường, còn 5 ảnh bị gọi tên bệnh. Khi chưa có bước này là 514 ảnh. Lá của cây khác thì AI chưa phân biệt được.</li>
    <li data-en="It knows 16 conditions only. Anything else still gets one of these 16 names, so compare the signs on the tree.">Mô hình chỉ biết 16 tình trạng. Gặp bệnh khác, nó vẫn gọi bằng một trong 16 tên đó, nên hãy đối chiếu dấu hiệu trên cây.</li>
    <li class="copy" data-en="">Bản trong trình duyệt nhẹ hơn bản gốc.</li>
    <li data-en="It does not prescribe. Ask an extension officer before using any product.">Công cụ không kê đơn. Hãy hỏi cán bộ kỹ thuật trước khi dùng thuốc.</li>
   </ul>
-  <p class="credit" data-en="Sample photos: ">Ảnh mẫu: <a href="https://doi.org/10.17632/pxzvksbwnj.5" target="_blank" rel="noopener">Durian Leaf Disease Dataset</a>, <a href="https://doi.org/10.17632/mhjwyb5p48.1" target="_blank" rel="noopener">Vĩnh Long</a>, <a href="https://www.kaggle.com/datasets/cthng123/durian-leaf-disease-dataset" target="_blank" rel="noopener">DurianLDD</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. <a href="ort/LICENSE" target="_blank">ONNX Runtime</a>, MIT.</p>
+  <p class="credit" data-en="Sample photos: ">Ảnh mẫu: <a href="https://doi.org/10.17632/pxzvksbwnj.5" target="_blank" rel="noopener">Durian Leaf Disease Dataset</a>, <a href="https://doi.org/10.17632/mhjwyb5p48.1" target="_blank" rel="noopener">Vĩnh Long</a>, <a href="https://www.kaggle.com/datasets/cthng123/durian-leaf-disease-dataset" target="_blank" rel="noopener">DurianLDD</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. <span data-en="Cup of coffee: ">Ly cà phê: </span>Rachel Michetti, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>. <a href="ort/LICENSE" target="_blank">ONNX Runtime</a>, MIT.</p>
  </section>
 </main>
 <noscript><p class="need">Trang này cần JavaScript. <a href="https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification">Xem dự án trên GitHub</a></p></noscript>

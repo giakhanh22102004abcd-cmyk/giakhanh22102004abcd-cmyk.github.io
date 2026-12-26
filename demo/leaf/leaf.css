@@ -31,7 +31,7 @@ header p{margin-top:12px;max-width:56ch;color:var(--sub);font-size:1.16rem;text-
 .views [aria-pressed=true]{background:#1b5650;color:#fff}
 .other{min-height:44px;font-weight:600;color:#a8e6d2;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 .hint{margin-top:18px;color:var(--sub);text-wrap:pretty}
-.samples{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:12px}
+.samples{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin-top:12px}
 .samples button{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px #ffffff1f;transition:box-shadow .2s}
 .samples img{display:block;width:100%;height:100%;object-fit:cover}
 .samples button:hover,.samples [aria-pressed=true]{box-shadow:0 0 0 3px var(--mint)}
@@ -41,7 +41,7 @@ header p{margin-top:12px;max-width:56ch;color:var(--sub);font-size:1.16rem;text-
 .how li:before{content:counter(how);position:absolute;left:0;top:17px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #56757f;font:600 .95rem/1 Inter,Arial,sans-serif;color:var(--text)}
 .how b{display:block;font-size:1.2rem;font-weight:600;color:var(--text)}
 .go{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;margin-top:22px;padding:8px 34px;border-radius:40px;background:var(--mint);color:#04211b;font:600 1.12rem/1.25 Inter,Arial,sans-serif}
-.go:hover{background:#9ff7de}.go small{font-size:.86rem;font-weight:400}
+.go:hover{background:#9ff7de}.go.still{min-height:50px;background:none;color:var(--mint);box-shadow:inset 0 0 0 1.5px #2f7d6c}.go.still:hover{background:#0d3a34}.go small{font-size:.86rem;font-weight:400}
 .wait{padding:26px 28px 28px;border:1px solid var(--line);border-radius:22px;background:#0a1f2c}
 .wait b{font-size:1.24rem;font-weight:600}.wait p{color:var(--sub)}
 .wait i{display:block;height:8px;margin-top:18px;border-radius:8px;background:#17384a;overflow:hidden}
@@ -51,7 +51,7 @@ header p{margin-top:12px;max-width:56ch;color:var(--sub);font-size:1.16rem;text-
 .sure{display:inline-flex;align-items:center;gap:9px;padding:5px 15px 5px 12px;border-radius:30px;font-weight:600;background:#12594e;color:#d9fff3}
 .sure:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--mint)}
 .sure.no{background:#574213;color:#ffeec4}.sure.no:before{background:#f4c667}
-.done h3{margin-top:12px;font-size:clamp(1.8rem,3.2vw,2.5rem);line-height:1.15;font-weight:600}
+.done h3{margin-top:12px;text-wrap:balance;font-size:clamp(1.8rem,3.2vw,2.5rem);line-height:1.15;font-weight:600}
 .done .say{margin-top:8px;color:var(--sub);font-size:1.1rem;text-wrap:pretty}
 .truth{margin-top:12px;padding:11px 16px 12px;border-radius:14px;background:#0b2a35;color:#dfeaee}.truth b{font-weight:600;color:#fff}.truth.off{background:#3a2c10}
 .done h4{margin-top:20px;font-size:1.14rem;font-weight:600;color:var(--mint)}

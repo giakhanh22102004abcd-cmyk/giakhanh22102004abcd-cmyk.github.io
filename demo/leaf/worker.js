@@ -26,10 +26,14 @@ async function fetchPart(url,total,report){
 }
 async function open({sizes}){
  const got=[0,0],all=sizes[0]+sizes[1],tell=i=>n=>{got[i]=n;postMessage({type:'load',part:Math.min(1,(got[0]+got[1])/all)})};
- const [wasm,model]=await Promise.all([fetchPart('ort/ort-wasm-simd-threaded.bin',sizes[0],tell(0)),fetchPart('model/durian-v3-web.bin',sizes[1],tell(1))]);
+ const plant=fetch('model/durian-v3-scope.bin').then(r=>{if(!r.ok)throw Error('scope '+r.status);return r.arrayBuffer()});
+ const [wasm,model,scope]=await Promise.all([fetchPart('ort/ort-wasm-simd-threaded.bin',sizes[0],tell(0)),fetchPart('model/durian-v3-web.bin',sizes[1],tell(1)),plant]);
+ // The small file asks: is there a plant in this photo? An ONNX file is one protobuf message, and two of them
+ // in a row are read as one, so the question joins the model without a change to its weights.
+ const whole=new Uint8Array(model.length+scope.byteLength);whole.set(model);whole.set(new Uint8Array(scope),model.length);
  ort.env.wasm.wasmBinary=wasm.buffer;
  postMessage({type:'start'});
- session=await ort.InferenceSession.create(model,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
+ session=await ort.InferenceSession.create(whole,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
 }
 
 // cv2.INTER_AREA: every small pixel is the mean of the area it covers in the photo.
@@ -77,7 +81,7 @@ async function look({image,card,turn}){
  const best=chance.indexOf(Math.max(...chance)),cells=CELLS*CELLS,heat=new Float32Array(cells);let peak=0;
  for(let y=0;y<CELLS;y++)for(let x=0;x<CELLS;x++){const v=Math.max(0,(maps[best*cells+y*CELLS+x]+maps[(K+best)*cells+y*CELLS+CELLS-1-x])/2);heat[y*CELLS+x]=v;peak=Math.max(peak,v)}
  if(peak>1e-6)for(let i=0;i<cells;i++)heat[i]/=peak;
- postMessage({type:"answer",turn,chance,heat,flaw:quality(rgb,card.quality_limits,image.width,image.height),seconds:(performance.now()-began)/1000});
+ postMessage({type:"answer",turn,chance,heat,plant:(out.scope.data[0]+out.scope.data[1])/2,flaw:quality(rgb,card.quality_limits,image.width,image.height),seconds:(performance.now()-began)/1000});
 }
 onmessage=async({data})=>{
  try{if(data.type==='open'){await open(data);postMessage({type:'ready'})}else await look(data)}

@@ -28,7 +28,18 @@ Trang giới thiệu tập trung vào ảnh lá. Các số liệu dưới đây 
 
 **Cách kiểm tra.** Cộng tử số và mẫu số của bốn hàng rồi chia hai tổng. Đối chiếu mục `headline` trong [thông số bản 3](https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/blob/e19fb34d4eb142bbc8fa6307c7c0791ecd44e26f/models/durian_v3.json). Với ngưỡng tin cậy 0,76, ứng dụng giữ lại 2.585 ảnh và dự đoán đúng 2.544 ảnh trong số đó. Mức 98,4% chỉ áp dụng cho phần được giữ lại, sau khi loại 52 ảnh.
 
-**Giới hạn.** Cả bốn nguồn đều có ảnh trong tập huấn luyện. Cần thử thêm ở vườn hoặc nguồn ảnh mới. Con số 98,0% của bản 2 được đo trên 1.472 ảnh cũ. Để so sánh công bằng, xem [kết quả trên cùng tập ảnh](https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/blob/e19fb34d4eb142bbc8fa6307c7c0791ecd44e26f/reports/more_data.json) và [phân tích dữ liệu mới](https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/blob/e19fb34d4eb142bbc8fa6307c7c0791ecd44e26f/reports/phan-tich-du-lieu-moi.md). Trên 709 ảnh DurianLDD có nhãn chung, số dự đoán đúng tăng từ 301 lên 698.
+**Giới hạn.** Cả bốn nguồn đều có ảnh trong tập huấn luyện. Con số 98,0% của bản 2 được đo trên 1.472 ảnh cũ. Để so sánh công bằng, xem [kết quả trên cùng tập ảnh](https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/blob/e19fb34d4eb142bbc8fa6307c7c0791ecd44e26f/reports/more_data.json) và [phân tích dữ liệu mới](https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/blob/e19fb34d4eb142bbc8fa6307c7c0791ecd44e26f/reports/phan-tich-du-lieu-moi.md). Trên 709 ảnh DurianLDD có nhãn chung, số dự đoán đúng tăng từ 301 lên 698.
+
+**Bản 3.1, ngày 27/12/2026: những ảnh không giống ảnh đã học.** Trọng số mô hình giữ nguyên. Số liệu nằm trong [báo cáo ngoài phòng thí nghiệm](https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/blob/7307cf60ddf733933a7f1fce3c446bfb19c769a4/reports/ngoai-phong-thi-nghiem.md) và [bảng số](https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/blob/7307cf60ddf733933a7f1fce3c446bfb19c769a4/reports/outside.json).
+
+| Phép thử | Kết quả |
+| --- | --- |
+| 1.000 ảnh đời thường bị gọi tên một bệnh | 51,4% ở bản 3, còn 0,5% ở bản 3.1, tức từ 514 xuống 5 ảnh |
+| Ảnh sầu riêng bị loại nhầm vì tưởng không có cây | 3 trong 3.812 ảnh |
+| Ảnh ly cà phê ở bản 3 | gọi là bọ trĩ, độ chắc 78,6% |
+| Nâng ngưỡng lên 0,99 thay cho bước mới | vẫn lọt 5,3% ảnh đời thường, chỉ còn trả lời 44,1% ảnh sầu riêng |
+| Phân biệt lá khỏe với lá bệnh ở hai bộ ảnh chưa từng thấy (450 và 420 ảnh) | 99,3% và 96,7% |
+| Gọi đúng tên cháy lá ở hai bộ đó | 52,0% và 29,5%, phần sai chủ yếu thành thán thư |
 
 ## 2. Dự báo doanh thu bán lẻ
 
@@ -191,7 +202,7 @@ Trang của mỗi dự án có sơ đồ đường đi của dữ liệu, ba quy
 
 | Dự án | Phiên bản đã đối chiếu | Tài liệu |
 | --- | --- | --- |
-| Sầu riêng | [`6f50f06a`](https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/tree/6f50f06a9988da795a489f1dd73c9228bc6b965c) | README, phân tích 11 lần huấn luyện |
+| Sầu riêng | [`7307cf60`](https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/tree/7307cf60ddf733933a7f1fce3c446bfb19c769a4) | README, phân tích 11 lần huấn luyện, báo cáo ngoài phòng thí nghiệm |
 | Nghe Tổ | [`3fe72598`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/tree/3fe725984f1c80e229303b42c4a89f6f198d72a3) | README, luật thử ở trại |
 | Stroke Risk Explainer | [`d2f42128`](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/tree/d2f42128924647a09c9b7e39e75efbcfc2c155d6) | README, tài liệu huấn luyện, báo cáo mục tiêu |
 | AttendSift AI | [`f5b8a548`](https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/tree/f5b8a5485300e65a048f5652fe2110e373f57377) | README, loạt bài thiết kế |
@@ -273,7 +284,7 @@ Chín dự án chạy trọn trong trình duyệt. [Thư mục demo](demo/README
 
 | Bản chạy thử | Điều đã kiểm tra | Giới hạn |
 | --- | --- | --- |
-| [Nhận bệnh lá sầu riêng](https://giakhanh22102004abcd-cmyk.github.io/demo/leaf/) | Mô hình trong trình duyệt giữ trọng số ở 8 bit, bản gốc giữ 16 bit. Trên 68 ảnh (17 ảnh mẫu của kho, mỗi ảnh thêm bản cắt, xoay và làm tối), hai bản cho cùng kết luận ở 68/68 ảnh, xác suất lệch nhiều nhất 0,026. Với mười ảnh mẫu trên trang, xác suất cao nhất trong trình duyệt lệch bản gốc không quá 0,2 điểm phần trăm | Con số 97,4% thuộc về mô hình gốc, chưa đo lại trên toàn bộ 2.637 ảnh với bản nhẹ. Mô hình trả lời sai một trong mười ảnh mẫu, trang nói rõ |
+| [Nhận bệnh lá sầu riêng](https://giakhanh22102004abcd-cmyk.github.io/demo/leaf/) | Mô hình trong trình duyệt giữ trọng số ở 8 bit, bản gốc giữ 16 bit. Trên 68 ảnh (17 ảnh mẫu của kho, mỗi ảnh thêm bản cắt, xoay và làm tối), hai bản cho cùng kết luận ở 68/68 ảnh, xác suất lệch nhiều nhất 0,026. Với mười ảnh mẫu trên trang, xác suất cao nhất trong trình duyệt lệch bản gốc không quá 0,2 điểm phần trăm. Bước hỏi “trong ảnh có cây không” dùng nguyên tệp 5 KB của dự án: cả 68 ảnh cây đều được nhận, điểm lệch bản gốc nhiều nhất 0,07, và ảnh ly cà phê bị từ chối ở cả hai bản | Con số 97,4% thuộc về mô hình gốc, chưa đo lại trên toàn bộ 2.637 ảnh với bản nhẹ. Mô hình trả lời sai một trong mười ảnh mẫu, trang nói rõ |
 | [Xếp thứ tự mời khám đột quỵ](https://giakhanh22102004abcd-cmyk.github.io/demo/health/) | Chép nguyên trang của dự án. Bộ kiểm thử của dự án giữ cho trang này cho cùng con số với phần mềm. Hồ sơ nhập vào được tính ngay trong trình duyệt | 50 người trong danh sách là hồ sơ mẫu. Hình cơ thể 3D từ Z-Anatomy chỉ để minh họa. Không dùng để chẩn đoán |
 | [Tra cứu PDF](https://giakhanh22102004abcd-cmyk.github.io/demo/pdf/) | Phần tìm kiếm viết lại từ Python sang JavaScript. Với 83 câu hỏi có nhãn và 1.000 câu tạo ngẫu nhiên, hai bản trả lời giống hệt ở 1.083/1.083 câu, điểm BM25 lệch dưới 0,0001. Chạy lại 83 câu trong trình duyệt ra đúng 25/26, Recall@5 0,660, MRR 0,796, 12/20 và 6/10. Kiểm tra bằng `node scripts/pdf.mjs` | Tệp của người xem được đọc bằng pdf.js thay cho PyMuPDF. Hai tệp mẫu đọc ra 65/65 đoạn văn giống bản Python. Trên tám tệp khác xuất từ Word, Chrome và LaTeX, 91–100% đoạn văn giống, khác nhiều nhất ở bảng biểu. Chưa cắt riêng từng hình như ứng dụng gốc |
 | [Chấm công từ tin nhắn](https://giakhanh22102004abcd-cmyk.github.io/demo/attend/) | Chạy nguyên các tệp Python của dự án về đối chiếu tin gốc, nhận diện nhân viên, kiểm tra và xuất Excel. Trên 240 tin tạo ngẫu nhiên, 340 dòng công giống hệt khi chạy bằng Python thường. Tệp Excel có đủ năm trang. Kiểm tra bằng `node scripts/attend/check.mjs` | Không gọi mô hình AI, nên chỉ đọc được câu có đủ người, ngày và thời lượng. Tin và tên người là giả |
