@@ -216,6 +216,7 @@ const tr=(vi,en)=>isEnglish?en:vi;
   "Đóng": "Close",
   "Hiệu ứng": "Effects",
   "Mở dự án": "Open project",
+  "Xoay cảnh 3D": "Turn it in 3D",
   "Lá sầu riêng": "Durian leaf",
   "Tiếng ong": "Bee sounds",
   "Đột quỵ": "Stroke",

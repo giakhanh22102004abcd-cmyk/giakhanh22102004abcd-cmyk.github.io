@@ -10,12 +10,12 @@ const office=path([[0,.15,1.10,.35,4.9,.10,-.66],[2.8,.20,1.12,.50,4.3,.10,-.22]
 const planning=path([[A-.2,-.20,1.56,-.10,2.60,.05,-.40],[A+1.8,-.08,1.58,-.08,2.98,.06,-.20],[B-.4,.04,1.58,-.08,2.98,.06,.06],[B+1.9,.08,1.58,-.10,2.80,.05,.16],[C-.5,.08,1.54,-.08,2.86,.07,.10],
  [C+1.2,.0,.93,.20,2.36,.50,-.16],[D-.4,.05,.96,.20,2.42,.46,.12],[D+.7,.05,.96,.20,2.46,.45,.16]]);
 self.film={
- name:'intern',tone:'indigo',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.15,rim:1.8,warm:0xfff0dc,above:0xf2f1ee,below:0x6a5a46},
+ name:'intern',tone:'indigo',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,swing:1.2,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.15,rim:1.8,warm:0xfff0dc,above:0xf2f1ee,below:0x6a5a46},
  camera(t){const there=pass===1?false:pass===2?true:t>A+.3&&t<D+.25;return (there?planning:office)(t)},
  async build(scene){
   const picture=await officePlate(),room=await indoors(scene,{picture,floorAt:.727,power:1.02,wood:['#9c7a55','#b8946a','#866646']}),dim=veil(scene,picture,{tone:.60,y:.2,tint:[.96,.99,1.04]});
-  const inter=new FontFace('Inter','url(/assets/Inter-700Bold.woff2)');await inter.load();self.fonts.add(inter);
-  const write=(x,text,l,t,size,color,align='center')=>{x.font=`700 ${size}px Inter`;x.textAlign=align;x.textBaseline='alphabetic';x.fillStyle=color;x.fillText(text,l,t)};
+  await useInter();
+  const write=(x,text,l,t,size,color,align='center')=>{x.font=`700 ${size}px Inter,sans-serif`;x.textAlign=align;x.textBaseline='alphabetic';x.fillStyle=color;x.fillText(text,l,t)};
   const [dash,note,list]=await Promise.all(['dashboard','notifications','interns'].map(n=>photoOf('/scripts/films/ui/intern-'+n+'.webp')));
   const table=desk(1.5,.76);table.position.set(-.75,0,-.1);scene.add(table);const screenMap=texture(crop(list,[0,34,1400,841],1400)),pc=laptop(screenMap);pc.position.set(-.75,.74,-.06);pc.rotation.y=PI;scene.add(pc);const pot=potPlant(.72);pot.position.set(-1.32,.74,-.24);const cup=mug(0x2b4c9b);cup.position.set(-.24,.74,.10);scene.add(pot,cup);
   const hr=await man({shirt:0xdfe7ee,trousers:0x2f3a55,skin:0xd3a581,hair:0x241914,figure:'woman',style:'long',cut:'long',print:'stripe',shoes:0x6b4c3c,glasses:0x5a3a28,face:{long:.2}});scene.add(hr.root);const c1=chair(0x33425c);c1.position.set(-.75,0,-.78);scene.add(c1);

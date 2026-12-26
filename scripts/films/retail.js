@@ -22,7 +22,7 @@ self.film={
  name:'retail',tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:3.6,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.2,rim:1.9,warm:0xffefd8,above:0xf6f0e6,below:0x6a5a46},
  camera(t){const [i,x]=sceneAt(t),n=pass===1?i:pass===2?i+1:x>.5?i+1:i;return {...[shopside,depot,pallets,shopside][n](t),lens:n===1?35:26}},
  async build(scene){
-  const inter=new FontFace('Inter','url(/assets/Inter-700Bold.woff2)');await inter.load();self.fonts.add(inter);
+  await useInter();
   const data=await(await fetch('/scripts/films/ui/retail.json')).json(),picture=await shopPlate(),room=await indoors(scene,{picture,floorAt:.727,power:1.02,wood:['#b28a60','#c79d72','#9d7750']});
   const tones=[0xc4543a,0x2f6f8f,0xe0a33a,0x3f5a4a,0xe8e2d6,0x2b3440,0x9c6f8c,0xd98a5a];
   const front=group(scene);front.add(room.wall,room.ground);const table=desk(1.5,.78,.80);table.position.set(-.05,0,0);scene.add(table);
@@ -46,7 +46,7 @@ self.film={
   const boxes=[];for(let y=0;y<10;y++)for(let k=0;k<12;k++){const H=data.hist[y][k]*U,n=max(1,round(H/.27));for(let i=0;i<n;i++)boxes.push({x:X(k)+.014*sin(boxes.length*7.3),z:Z(y)+.014*cos(boxes.length*5.1),y:H*(i+.5)/n,h:H/n,k,turn:.05*sin(boxes.length*3.7),at:.35+y*.27+k*.035+i*.055})}
   const piles=new T.InstancedMesh(cube,plain,boxes.length),M=new T.Matrix4(),q0=new T.Quaternion(),e0=new T.Euler(),p0=v3(),s0=v3(),tone=new T.Color(),warm=new T.Color('#ffd27a'),usual=new T.Color('#ffffff'),dull=new T.Color('#a7aeb2');piles.castShadow=piles.receiveShadow=true;piles.frustumCulled=false;boxes.forEach((q,i)=>piles.setColorAt(i,usual));hall.add(piles);
   // White paint on the floor: the months in front, the years at the side, and a yellow lane for every year.
-  const paintOf=(text,w,h,size)=>{const m=put(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:sheet(round(w*220),round(h*220),(x,a,b)=>{x.font=`700 ${size}px Inter`;x.textAlign='center';x.fillStyle='#f3f4ef';x.fillText(text,a/2,b/2+size*.36)}),transparent:true,opacity:.92,depthWrite:false,color:new T.Color(.88,.88,.86)}),0,.012,0,hall);m.rotation.x=-PI/2;m.castShadow=m.receiveShadow=false;return m};
+  const paintOf=(text,w,h,size)=>{const m=put(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:sheet(round(w*220),round(h*220),(x,a,b)=>{x.font=`700 ${size}px Inter,sans-serif`;x.textAlign='center';x.fillStyle='#f3f4ef';x.fillText(text,a/2,b/2+size*.36)}),transparent:true,opacity:.92,depthWrite:false,color:new T.Color(.88,.88,.86)}),0,.012,0,hall);m.rotation.x=-PI/2;m.castShadow=m.receiveShadow=false;return m};
   for(let k=0;k<12;k++)paintOf(String(k+1),.66,.5,92).position.set(X(k),.012,Z(11)+.02);for(let y=0;y<11;y++)paintOf(String(2013+y),1.0,.42,70).position.set(X(0)-.92,.012,Z(y));
   const lane=new T.MeshStandardMaterial({color:0xd9b23a,roughness:.7});for(let y=0;y<=11;y++){const m=put(new T.PlaneGeometry(12*PX+.1,.030),lane,0,.008,Z(y)-PZ/2,hall);m.rotation.x=-PI/2;m.castShadow=false}
   const season=put(new T.PlaneGeometry(3*PX,10*PZ),new T.MeshBasicMaterial({color:0xffc24a,transparent:true,opacity:0,depthWrite:false,toneMapped:false}),X(4),.010,Z(4.5),hall);season.rotation.x=-PI/2;season.castShadow=false;

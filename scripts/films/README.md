@@ -8,14 +8,15 @@ Thư mục này chứa mã nguồn của mười phim trong [danh sách dự án
 | `places.js`, `kit.js` | Vườn, trại ong, văn phòng, thư viện, phim trường, cửa hàng, đường phố và đồ vật dùng chung |
 | `man.js`, `wear.js`, `face.js` | Nhân vật của trang: tư thế, tóc, quần áo, khuôn mặt. Vải được tính lại theo từng tư thế để không rách ở khớp. Mắt chớp, lông mày và miệng đổi theo cảnh |
 | `leaf.js` … `yolo.js` | Kịch bản của từng phim. `airway.js` là phim của đề tài hóc dị vật |
-| `opening-plan.mjs` | Bốn phim ở màn hình đầu: chỗ đứng của cảnh trong khổ ngang và khổ vuông, độ dài từng bước, lúc hiện từng tên |
+| `live-engine.js` | Vẽ cảnh của một phim ngay trên máy người xem để họ tự xoay, `live.js` ở thư mục gốc gọi tệp này. Phim giữ góc quay của mình, người xem chỉ cộng thêm góc xoay. `film.swing` giới hạn góc xoay của cảnh chỉ dựng mặt trước, `self.span` tránh góc bị vật khác che, `self.pivot` là điểm mà cảnh xoay quanh |
+| `opening-plan.js` | Bốn phim ở màn hình đầu: chỗ đứng của cảnh trong khổ ngang và khổ vuông, độ dài từng bước, lúc hiện từng tên |
 | `make.mjs`, `opening.mjs` | Vẽ phim của dự án, vẽ phim ở màn hình đầu |
 | `plates.mjs` | Vẽ ảnh của từng dự án trong danh sách: chỉ giữ vật chính của phim trên nền trơn |
 | `studio.mjs` | Phần chung của ba lệnh trên |
 | `tour.mjs` | Ghép phim “Cả 10 dự án trong một phút” từ mười phim trên |
 | `ui` | Ảnh chụp ứng dụng thật, chạy với dữ liệu mẫu của từng dự án. `retail.json` là doanh thu theo tháng và dự báo lấy từ dự án bán lẻ. `pdf.json` là kết quả thật của câu hỏi trong phim tra cứu PDF, do `pdf-data.mjs` ghi ra |
 
-Cần có Node.js và ffmpeg. Chạy trong thư mục này:
+three.js bản 0.160 nằm trong `vendor/three-films.min.js`. Cần có Node.js và ffmpeg. Chạy trong thư mục này:
 
 ```bash
 npm install

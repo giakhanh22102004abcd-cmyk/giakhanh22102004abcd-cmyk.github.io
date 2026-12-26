@@ -109,7 +109,7 @@ for (const m of directory.matchAll(/href="(https:[^"]+|assets\/[^"]+)"/g)) {
 assert.ok(!html.includes('anatomy.webp')&&!app.includes('brain3d.js'));
 const privateResearch = /tn03|m1-(?:viewer|training|photos|video|model)/i;
 for (const name of ['index.html','app.js','i18n.js','projects.js','projects.en.js','agri-viewer.js','contact.js','project-tour.js','practice-model.js','body-motion.js','showcase.css','README.md','KIEM-CHUNG.md',
-  'base.css','gallery.css','contact.css','footer.css','opening.js','opening-marks.js','opening.css','works.css','films.js','films.css','world-kit.js','field.js','field-world.js','field.css','atlas.js','atlas-names.js','atlas-world.js','atlas-model.js','chest-model.js','anatomy-kit.js','atlas.css','stroke-model.js','sections.css','evidence.js','ask.js','cases.js','cases.css','project.js','project.css','garden.html','404.html','site.webmanifest','sitemap.xml']) {
+  'base.css','gallery.css','contact.css','footer.css','opening.js','opening-marks.js','opening.css','works.css','films.js','films.css','live.js','world-kit.js','field.js','field-world.js','field.css','atlas.js','atlas-names.js','atlas-world.js','atlas-model.js','chest-model.js','anatomy-kit.js','atlas.css','stroke-model.js','sections.css','evidence.js','ask.js','cases.js','cases.css','project.js','project.css','garden.html','404.html','site.webmanifest','sitemap.xml']) {
   assert.doesNotMatch(get(name),privateResearch,name);
 }
 for (const name of [...readdirSync('.'), ...readdirSync('assets',{recursive:true})]) {
@@ -347,6 +347,16 @@ for(const id of ids){
   // Vietnamese numbers its months, English names them, so "tháng 4" is not a figure to compare.
   const figures = steps=>steps.join(' ').replace(/tháng \d+/g,'').replace(/\D/g,'');
   assert.equal(figures(film.steps),figures(other.steps),id+' figures in English');
+}
+// The scenes that a visitor can turn: every film has its script, the first screen a view for both shapes, and the
+// stage draws with its own copy of three.js.
+{
+  const plan = {};new Script(get('scripts/films/opening-plan.js')).runInNewContext(plan);
+  const lib = {};lib.self=lib.window=lib.globalThis=lib;new Script(get('vendor/three-films.min.js')).runInNewContext(lib);
+  assert.equal(lib.THREE.REVISION,'160');assert.equal(typeof lib.THREE.RoundedBoxGeometry,'function');
+  for(const id of ids)assert.match(get('scripts/films/'+(spoken.vi[id].file||id)+'.js'),/self\.film=\{/,id+' scene');
+  for(const [name,{wide,square}] of Object.entries(plan.openingPlan.views))for(const view of [wide,square])assert.ok(view.cx.length===5&&view.cy.length===5&&view.zoom.length===5,name+' view');
+  assert.ok(get('scripts/films/live-engine.js').includes("importScripts('engine.js'")&&get('films.js').includes("s.src='live.js'")&&html.includes('class="telling-turn" hidden'));
 }
 assert.ok(html.indexOf('src="films.js')>0 && html.indexOf('src="films.js')<html.indexOf('src="app.js') && html.includes('href="films.css'));
 

@@ -33,7 +33,7 @@
 }
 @media(max-width:430px){.alone-bar .to-all{display:none}}
 @media print{
- .alone-bar,.film-toggle,.actions,.share,.project-nav,.skip{display:none!important}
+ .alone-bar,.film-toggle,.film-turn,.film-hint,.actions,.share,.project-nav,.skip{display:none!important}
  .page-top{background:none}.page-top *{color:#000!important}
  .page .film{display:none}.page-top{display:block}
 }

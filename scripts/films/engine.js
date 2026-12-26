@@ -2,10 +2,11 @@
    (leaf.js, hive.js ...) sets self.film with its steps, a build() and a camera path. Time runs only
    through frame(t), so every frame can be drawn again exactly. Units: about one metre. */
 'use strict';
-importScripts('/vendor/three.min.js');
-{const box=self.THREE.RoundedBoxGeometry;importScripts('/scripts/films/node_modules/three/build/three.min.js');self.THREE.RoundedBoxGeometry=box}
-{const load=self.importScripts;self.importScripts=(...files)=>{files=files.filter(f=>!/three/.test(f)).map(f=>/^[\w-]+\.js/.test(f)?'/'+f:f);if(files.length)load(...files)}}
-{const get=self.fetch.bind(self);self.fetch=(url,o)=>get(typeof url==='string'&&!/^(\/|http)/.test(url)?'/'+url:url,o)}
+// Every file is found from the top folder of the site, wherever that is, and carries the version mark of the page.
+const ROOT=new URL('../../',self.location.href).href,MARK=self.location.search,fromTop=f=>/^(https?|blob|data):/.test(f)?f:ROOT+f.replace(/^\//,'')+(f.includes('?')?'':MARK);
+importScripts(fromTop('vendor/three-films.min.js'));
+{const load=self.importScripts;self.importScripts=(...files)=>{files=files.filter(f=>!/three/.test(f)).map(fromTop);if(files.length)load(...files)}}
+{const get=self.fetch.bind(self);self.fetch=(url,o)=>get(typeof url==='string'?fromTop(url):url,o)}
 importScripts('world-kit.js');
 
 const clamp=(x,a=0,b=1)=>max(a,min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
@@ -135,8 +136,8 @@ const eye=v3(),look=v3();
    the picture), zoom above 1 leaves more room around it. The flat pictures that some films hold in front
    of the background grow with it. */
 let wide=null;const veils=new Map();
-const viewAt=t=>{const film=self.film,v={};for(const k of ['cx','cy','zoom']){const q=wide[k];if(!Array.isArray(q)){v[k]=q;continue}let x=q[0];starts.forEach((s,i)=>{if(i)x=mix(x,q[i],film.cut&&abs(s-film.cut)<.3?+(t>=film.cut):S(s-.35,s+.9,t))});v[k]=mix(x,q[0],S(total-.9,total,t))}
- const W=canvas.width,H=canvas.height;v.fw=2*max(v.cx,1-v.cx)*W;v.fh=2*max(v.cy,1-v.cy)*H;return v};
+const viewAt=(t,W=canvas.width,H=canvas.height)=>{const film=self.film,v={};for(const k of ['cx','cy','zoom']){const q=wide[k];if(!Array.isArray(q)){v[k]=q;continue}let x=q[0];starts.forEach((s,i)=>{if(i)x=mix(x,q[i],film.cut&&abs(s-film.cut)<.3?+(t>=film.cut):S(s-.35,s+.9,t))});v[k]=mix(x,q[0],S(total-.9,total,t))}
+ v.fw=2*max(v.cx,1-v.cx)*W;v.fh=2*max(v.cy,1-v.cy)*H;return v};
 function widen(){
  scene.traverse(o=>{const g=o.geometry?.parameters;if(!o.isMesh||veils.has(o)||g?.width!==1.6||g?.height!==1||!o.material.map)return;
   // The flat picture covers the widest view of the film. It is enlarged until its own width fills that view.
@@ -164,7 +165,7 @@ async function open({name,W,H,view,plain}){
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=film.exposure??1.12;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  if(view){wide=view;self.wide=view;renderer.setSize(Math.round(1.6*H),H,false)}
- scene=new T.Scene();camera=new T.PerspectiveCamera(film.lens??26,W/H,.1,80);scene.background=backdrop(film.tone);scene.environment=studio(renderer);
+ scene=new T.Scene();if(orbit)scene.fog=new T.Fog(0,1e3,1e4);camera=new T.PerspectiveCamera(film.lens??26,W/H,.1,80);scene.background=backdrop(film.tone);scene.environment=studio(renderer);
  const L={sun:3.2,sky:1.35,fill:1.1,rim:2.4,warm:0xffe3bd,above:0xcfe4ff,below:0x2a3b36,cool:0x9fd4ff,...film.light};
  const lamp=(color,power,x,y,z)=>{const l=new T.DirectionalLight(color,power);l.position.set(x,y,z);scene.add(l,l.target);return l};
  sun=lamp(L.warm,L.sun,-4.4,6.4,4.8);const fill=lamp(0xe2efff,L.fill,5,2.4,5.5),rim=lamp(L.cool,L.rim,3.5,4.2,-5.4);scene.add(new T.HemisphereLight(L.above,L.below,L.sky));
@@ -178,8 +179,14 @@ async function open({name,W,H,view,plain}){
  frame(0);let triangles=renderer.info.render.triangles;
  return {steps:film.steps,triangles};
 }
+/* The scene can also be drawn live, see live-engine.js. orbit then says how far the visitor has turned away from
+   the view of the film, and how near he has come. While a film is drawn it is null. */
+let orbit=null,kept=null;const curtains=[];
 function stage(t){
- const film=self.film;let i=starts.length-1;while(i&&t<starts[i])i--;
+ const film=self.film;
+ // The moment has not changed, only the view: nothing has to move, and the shadows stay.
+ const same=!!orbit&&kept?.t===t&&kept.pass===pass&&(kept.blend<.004||kept.blend>.996);renderer.shadowMap.autoUpdate=!same;if(same){blend=kept.blend;turnTo(kept.c);return}
+ let i=starts.length-1;while(i&&t<starts[i])i--;
  const c=film.camera(t,i,(t-starts[i])/film.steps[i]);
  look.set(...c.at);const tilt=c.tilt;eye.set(sin(c.turn)*cos(tilt),sin(tilt),cos(c.turn)*cos(tilt)).multiplyScalar(c.far).add(look);
  camera.position.copy(eye);camera.lookAt(look);if(c.lens)camera.fov=c.lens;camera.aspect=canvas.width/canvas.height;
@@ -189,8 +196,41 @@ function stage(t){
  for(const [o,[a,b]] of veils){o.scale.x*=a;o.scale.y*=b}
  if(bare)for(const o of rooms)o.visible=false;
  for(const p of self.people||[])p.live(t);
- for(const g of facing)if(g.visible&&g.userData.free!==true){const p=g.getWorldPosition(v3()),a=Math.atan2(eye.x-p.x,eye.z-p.z);const q=g.parent?.getWorldQuaternion(new T.Quaternion())??new T.Quaternion();g.quaternion.copy(q.invert()).multiply(new T.Quaternion().setFromEuler(new T.Euler(-(g.userData.nod??.7)*tilt,a+(g.userData.yaw||0),g.userData.roll||0,'YXZ')))}
+ if(orbit){kept={t,pass,blend,c,eye:eye.clone()};faceViewer(c.tilt,true);turnTo(c);return}
+ faceViewer(c.tilt,true);
+}
+/* Badges and screens keep turning to the viewer. A solid thing does so only in the film: a visitor who turns the
+   scene sees it from the side. */
+function faceViewer(tilt,all){
+ for(const g of facing)if(g.visible&&g.userData.free!==true&&(all||!g.userData.solid)){const p=g.getWorldPosition(v3()),a=Math.atan2(eye.x-p.x,eye.z-p.z);const q=g.parent?.getWorldQuaternion(new T.Quaternion())??new T.Quaternion();g.quaternion.copy(q.invert()).multiply(new T.Quaternion().setFromEuler(new T.Euler(-(g.userData.nod??.7)*tilt,a+(g.userData.yaw||0),g.userData.roll||0,'YXZ')))}
  scene.updateMatrixWorld(true);
+}
+/* The visitor's own view: round the point that the film looks at, or round self.pivot, never below the floor and
+   not past self.span or film.swing, where something stands in the way or only a front was built. The blurred
+   curtains that some films hang behind their subject go along, and further back the more the view differs. The
+   floor fades into their colour. */
+const hazeOf=m=>{const {map,color}=m.material,c=new OffscreenCanvas(1,1),x=c.getContext('2d'),{width:w,height:h}=map.image,v=map.offset.y,n=map.repeat.y;x.drawImage(map.image,0,h*(1-v-.55*n),w,h*.3*n,0,0,1,1);const [r,g,b]=x.getImageData(0,0,1,1).data;return new T.Color(r/255,g/255,b/255).convertSRGBToLinear().multiply(color)};
+const sight=(from,to)=>new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(from,to,camera.up)),ahead=v3();
+function turnTo(c){
+ const film=self.film,middle=self.pivot||look,arm=kept.eye.clone().sub(middle),far=arm.length()*orbit.near,rise=Math.asin(arm.y/arm.length()),turn=Math.atan2(arm.x,arm.z)+orbit.turn,low=Math.asin(clamp((.12-middle.y)/far,-1,1)),tilt=clamp(rise+orbit.tilt,low,1.42);
+ orbit.room=[low-rise,1.42-rise,...self.span||(film.swing?[-film.swing,film.swing]:[])];
+ // What is turned stays at its place in the picture, also when the film looks a little past it.
+ eye.set(sin(turn)*cos(tilt),sin(tilt),cos(turn)*cos(tilt)).multiplyScalar(far).add(middle);camera.position.copy(eye);
+ camera.quaternion.copy(sight(eye,middle)).multiply(sight(kept.eye,middle).invert()).multiply(sight(kept.eye,look));
+ const lens=c.lens||film.lens||26,aspect=canvas.width/canvas.height,tall=wide?1:1.6/aspect;
+ if(wide){ // The first screen: the scene stands beside the words, and the frame shows a part of the film.
+  const [FW,FH,ox,oy]=orbit.part,{cx,cy,zoom,fw,fh}=viewAt(kept.t,FW,FH);camera.fov=2*Math.atan(Math.tan(lens/2*PI/180)*zoom*fh/FH)*180/PI;camera.aspect=fw/fh;
+  camera.setViewOffset(fw,fh,(cx>=.5?0:fw-FW)+ox,(cy>=.5?0:fh-FH)+oy,canvas.width,canvas.height);
+ }else{ // A wide frame cuts off the top and the bottom, as with the film. A tall one shows more of them.
+  camera.fov=2*Math.atan(Math.tan(lens/2*PI/180)*tall)*180/PI;camera.aspect=aspect;camera.updateProjectionMatrix();
+ }
+ camera.updateMatrixWorld(true);
+ const fog=scene.fog,deep=c.far*orbit.near,away=clamp(Math.hypot(orbit.turn,1.6*(tilt-rise))/.55);fog.near=1e3;fog.far=1e4;ahead.set(0,0,-1).applyQuaternion(camera.quaternion);
+ for(const m of curtains)if(m.visible){
+  const f=mix(m.userData.f,min(m.userData.f,-2.8),away),v=veils.get(m);if(f<0){fog.color.copy(m.userData.haze||=hazeOf(m));fog.near=deep-.3*f;fog.far=deep-.97*f}
+  m.position.copy(eye).addScaledVector(ahead,deep-f);m.quaternion.copy(camera.quaternion);m.scale.setScalar(2*(deep-f)*Math.tan(lens/2*PI/180)*1.14*max(1,tall));if(v){m.scale.x*=v[0];m.scale.y*=v[1]}
+ }
+ faceViewer(tilt);
 }
 const shoot=k=>{renderer.render(scene,camera);ink.globalAlpha=k;ink.drawImage(canvas,0,0)};
 function frame(t){

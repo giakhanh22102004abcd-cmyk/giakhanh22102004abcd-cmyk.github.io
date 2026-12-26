@@ -10,11 +10,11 @@ const rackside=path([[A-.2,-.40,1.02,.14,2.05,.10,-.26],[A+1.9,-.36,1.04,.14,1.9
  [B+1.0,.10,1.39,-.08,2.70,.07,.09],[B+3.0,.13,1.34,-.08,2.66,.07,.02],[C-.2,.13,1.28,-.08,2.80,.07,-.08],[C+1.4,.13,1.22,-.02,3.10,.08,-.36],[D-.5,.17,1.24,-.05,2.96,.08,-.29],
  [D+1.6,.10,1.17,.06,3.25,.10,.02],[E-.5,.10,1.17,.06,3.12,.10,.15],[E,.10,1.17,.06,3.12,.10,.16]]);
 self.film={
- name:'attend',tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.15,rim:1.8,warm:0xffefd8,above:0xf6f1e6,below:0x6a5a46},
+ name:'attend',tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,swing:1.2,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.15,rim:1.8,warm:0xffefd8,above:0xf6f1e6,below:0x6a5a46},
  camera(t){const there=pass===1?false:pass===2?true:t>A+.3;return (there?rackside:office)(t)},
  async build(scene){
-  const inter=new FontFace('Inter','url(/assets/Inter-700Bold.woff2)');await inter.load();self.fonts.add(inter);
-  const write=(x,text,l,t,size,color,align='left')=>{x.font=`700 ${size}px Inter`;x.textAlign=align;x.textBaseline='alphabetic';x.fillStyle=color;x.fillText(text,l,t);return x.measureText(text).width};
+  await useInter();
+  const write=(x,text,l,t,size,color,align='left')=>{x.font=`700 ${size}px Inter,sans-serif`;x.textAlign=align;x.textBaseline='alphabetic';x.fillStyle=color;x.fillText(text,l,t);return x.measureText(text).width};
   const picture=await officePlate(),room=await indoors(scene,{picture,floorAt:.727,power:1.02,wood:['#a98457','#c09a6b','#94724a']}),dim=veil(scene,picture,{tone:.62,y:.2,tint:[1.02,.98,.92]});
   const pages=await Promise.all(['overview','summary'].map(async n=>photoOf('/scripts/films/ui/attend-'+n+'.webp'))),app=texture(crop(pages[0],[0,0,1600,994],1600));
   /* The office: a colleague with his phone, HR at the laptop. */
@@ -27,7 +27,7 @@ self.film={
   const inks=['#33424b','#1668b8','#17805a','#c25a10'],glows=['','#cfe5fb','#cdeedd','#ffe0c2'];
   const message=sheet(1200,620,(x,w,h,on=0,mark=0)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#2f7d6b';x.beginPath();x.arc(76,72,38,0,2*PI);x.fill();icon(x,'person',76,72,50,'#fff');pill(x,136,48,200,18,'#54646c',5);pill(x,136,80,110,12,'#a9b4b9',4);
    if(mark>0){x.globalAlpha=mark;pill(x,26,352,w-52,100,'#fff1cf',20);x.strokeStyle='#e08a12';x.lineWidth=7;x.beginPath();x.roundRect(26,352,w-52,100,20);x.stroke();x.globalAlpha=1}
-   let a=48,y=206;for(const [text,k] of lines){if(text==='\n'){a=48;y+=112;continue}x.font='700 64px Inter';const q=x.measureText(text).width;if(k&&on>0){x.globalAlpha=clamp(on*4-k+.6);pill(x,a-8,y-58,q+16,78,glows[k],14);x.globalAlpha=1}write(x,text,a,y,64,k&&on>0?inks[k]:inks[0]);a+=q}});
+   let a=48,y=206;for(const [text,k] of lines){if(text==='\n'){a=48;y+=112;continue}x.font='700 64px Inter,sans-serif';const q=x.measureText(text).width;if(k&&on>0){x.globalAlpha=clamp(on*4-k+.6);pill(x,a-8,y-58,q+16,78,glows[k],14);x.globalAlpha=1}write(x,text,a,y,64,k&&on>0?inks[k]:inks[0]);a+=q}});
   const bubble=card(1.02,.527,message,{r:.055});scene.add(bubble);
   const small=Array.from({length:7},(_,i)=>{const g=card(.34,.17,sheet(340,170,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle=['#2f7d6b','#b8573c','#2f6f8f','#8a6fb0'][i%4];x.beginPath();x.arc(36,40,20,0,2*PI);x.fill();icon(x,'person',36,40,27,'#fff');pill(x,68,32,110,14,'#54646c',4);pill(x,20,84,230+50*sin(i*3),14,'#9aa8ae',4);pill(x,20,116,150+60*sin(i*5),14,'#9aa8ae',4)}),{r:.026,thick:.014});scene.add(g);return g});
   const own=handset(.078,.165,(x,w,h)=>{x.fillStyle='#e9eef0';x.fillRect(0,0,w,h);x.fillStyle='#3c4a52';x.fillRect(0,0,w,110);for(let i=0;i<5;i++){pill(x,i%2?150:36,160+i*170,400,130,i%2?'#cfe9de':'#fff',26);pill(x,i%2?184:70,200+i*170,300,16,'#8d9aa0',6);pill(x,i%2?184:70,236+i*170,190,16,'#8d9aa0',6)}},false);own.scale.setScalar(1/staff.K);staff.hand('R').add(own);own.position.set(0,-.13,.055);

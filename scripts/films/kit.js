@@ -5,13 +5,16 @@ const round=Math.round,side=v3(),toward=v3();
 const aim=c=>{side.set(cos(c.turn),0,-sin(c.turn));toward.set(sin(c.turn),0,cos(c.turn))};
 // To the right, up and towards the viewer, measured from the point that the view looks at.
 const spot=(o,r,u,f)=>{o.position.copy(look).addScaledVector(side,r).addScaledVector(toward,f);o.position.y+=u;return o};
+/* The typeface of the site for what stands on cards and labels. Without it the browser's own will do. */
+const useInter=async()=>{try{const f=new FontFace('Inter',`url(${ROOT}assets/Inter-700Bold.woff2)`);await f.load();self.fonts.add(f)}catch{}};
 const photoOf=async url=>createImageBitmap(await(await fetch(url)).blob());
 const texture=image=>{const m=new T.CanvasTexture(image);m.colorSpace=T.SRGBColorSpace;m.anisotropy=8;return m};
 /* The place itself, thrown further out of focus, comes between the scene and what is shown in front of it. */
 function veil(scene,picture,{tone=.55,y=.30,tint=[1,1,1]}={}){
  const map=texture(picture);map.repeat.set(1,.625);map.offset.set(0,y);
- const m=put(new T.PlaneGeometry(1.6,1),new T.MeshBasicMaterial({map,color:new T.Color(tone*tint[0],tone*tint[1],tone*tint[2]),transparent:true,opacity:0,depthWrite:false,toneMapped:false}),0,0,0,scene);
- return (k,c,f=.35)=>{m.visible=k>.004;m.material.opacity=k;m.position.copy(look).addScaledVector(toward,f*cos(c.tilt));m.position.y+=f*sin(c.tilt);m.quaternion.copy(camera.quaternion);m.scale.setScalar(2*(c.far-f)*Math.tan((c.lens||26)/2*PI/180)*1.14)};
+ const m=put(new T.PlaneGeometry(1.6,1),new T.MeshBasicMaterial({map,color:new T.Color(tone*tint[0],tone*tint[1],tone*tint[2]),transparent:true,opacity:0,depthWrite:false,toneMapped:false,fog:false}),0,0,0,scene);
+ curtains.push(m);
+ return (k,c,f=.35)=>{m.userData.f=f;m.visible=k>.004;m.material.opacity=k;m.position.copy(look).addScaledVector(toward,f*cos(c.tilt));m.position.y+=f*sin(c.tilt);m.quaternion.copy(camera.quaternion);m.scale.setScalar(2*(c.far-f)*Math.tan((c.lens||26)/2*PI/180)*1.14)};
 }
 /* A crop of a picture as a screen: [left, top, width, height] in its own pixels. */
 const crop=(image,[l,t,w,h],W=w)=>{const c=new OffscreenCanvas(W,round(h*W/w)),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(image,l,t,w,h,0,0,c.width,c.height);return c};

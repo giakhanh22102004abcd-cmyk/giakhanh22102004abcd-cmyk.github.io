@@ -1,12 +1,13 @@
 /* Draws the films of the first screen. They show the scenes of leaf.js, hive.js, health.js and airway.js
-   again, framed for two shapes and at another pace. opening-plan.mjs holds both.
+   again, framed for two shapes and at another pace. opening-plan.js holds both.
 
    node opening.mjs leaf wide sheet 1,8,13    single moments, saved as leaf-wide-sheet.jpg
    node opening.mjs leaf wide film            for computers: the film, a smaller copy and its first picture
    node opening.mjs leaf square film          for phones
    node opening.mjs names                     writes opening-marks.js, the places of all named things. No picture is drawn. */
 import fs from 'node:fs';import path from 'node:path';import {open,sheet,shoot,picture,site} from './studio.mjs';
-import {views,pace,sizes,press,names,warp} from './opening-plan.mjs';
+import './opening-plan.js';
+const {views,pace,sizes,press,names,warp}=globalThis.openingPlan;
 const [,,name,shape='wide',mode='sheet',a='']=process.argv,sum=list=>list.reduce((x,y)=>x+y,0);
 async function begin(name,shape,finer=1){
  const [w,h]=sizes[shape],film=await open(name,2*Math.round(w*finer/2),2*Math.round(h*finer/2),views[name][shape]);

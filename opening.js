@@ -3,13 +3,14 @@
    tells the grower and the tree is fenced off. Three more films follow in the same way.
    The films carry no words. Names, captions and steps are part of the page and follow the clock of
    the film, so they stay sharp and exist in both languages. opening-marks.js says where the named
-   things are in the picture. Every machine that plays a video can show all of this. */
+   things are in the picture. Every machine that plays a video can show all of this. On a machine that can
+   draw 3D the visitor can also stop the film and turn its scene, see live.js: the names stay on their things. */
 (()=>{
 'use strict';
 const opening=document.querySelector('.opening'),films=window.projectFilms?.films,marks=window.openingMarks;
 if(!opening||!films||!marks)return;
 const pick=s=>opening.querySelector(s),screen=pick('.screen'),telling=pick('.telling'),intro=pick('.intro');
-const caption=pick('.telling-now span'),number=pick('.telling-now b'),list=pick('.telling-steps'),note=pick('.telling-note'),toggle=pick('.telling-play'),more=pick('.telling-more');
+const caption=pick('.telling-now span'),number=pick('.telling-now b'),list=pick('.telling-steps'),note=pick('.telling-note'),toggle=pick('.telling-play'),more=pick('.telling-more'),turner=pick('.telling-turn');
 const chapters=[...opening.querySelectorAll('[data-chapter]')];
 const {min,max,abs,hypot}=Math,revision=new URL(document.currentScript.src).search,line=navigator.connection;
 const calm=matchMedia('(prefers-reduced-motion: reduce)'),narrow=matchMedia('(max-width:760px)');
@@ -66,7 +67,7 @@ for(const s of Object.values(stories)){s.starts=s.seconds.map((_,i)=>s.seconds.s
 
 /* The page starts the first film by itself unless the visitor or the machine asks for quiet. */
 let wanted=!calm.matches&&!line?.saveData&&document.documentElement.dataset.fxChoice!=='off';
-let current='leaf',step=-1,seen=false,chosen=false,reel={id:'leaf',shape:'',box:pick('.reel'),video:null},spare=null,labels=[],clock=0;
+let live=null,places=null,resting=false,current='leaf',step=-1,seen=false,chosen=false,reel={id:'leaf',shape:'',box:pick('.reel'),video:null},spare=null,labels=[],clock=0;
 const shape=()=>narrow.matches?'square':'wide';
 
 /* The names on the film */
@@ -102,15 +103,20 @@ function lay(){
  tie(clock);
 }
 function tie(t){
- for(const l of labels){
+ for(const [n,l] of labels.entries()){
   const on=t>=l.mark.from&&t<=l.mark.to;
   if(on!==l.on){l.on=on;l.tag.classList.toggle('on',on);l.group?.classList.toggle('on',on)}
   if(!l.group||t<l.mark.start||t>l.mark.to+.4)continue;
+  if(places){const p=places[n],w=screen.clientWidth,h=screen.clientHeight;if(p&&p[0]>0&&p[0]<1&&p[1]>0&&p[1]<1)point(l,p[0]*w,p[1]*h);else{l.path.setAttribute('d','');l.dot.style.opacity=0}continue}
   const track=l.mark[shape()],at=max(0,min(track.length/2-1.001,(t-l.mark.start)*5)),i=at|0,k=at-i,read=n=>(track[2*i+n]+(track[2*i+2+n]-track[2*i+n])*k)/1000;
-  const x=film.x+read(0)*film.w,y=film.y+read(1)*film.h,dx=x-l.x,dy=y-l.y,cut=min(l.a/max(.01,abs(dx)),l.b/max(.01,abs(dy)));
-  l.path.setAttribute('d',cut<1?`M${(l.x+dx*cut).toFixed(1)} ${(l.y+dy*cut).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`:'');
-  l.dot.setAttribute('cx',x.toFixed(1));l.dot.setAttribute('cy',y.toFixed(1));l.dot.style.opacity=hypot(dx,dy)>max(l.a,l.b)?1:0;
+  point(l,film.x+read(0)*film.w,film.y+read(1)*film.h);
  }
+}
+// The line from a name to the place x, y of its thing.
+function point(l,x,y){
+ const dx=x-l.x,dy=y-l.y,cut=min(l.a/max(.01,abs(dx)),l.b/max(.01,abs(dy)));
+ l.path.setAttribute('d',cut<1?`M${(l.x+dx*cut).toFixed(1)} ${(l.y+dy*cut).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`:'');
+ l.dot.setAttribute('cx',x.toFixed(1));l.dot.setAttribute('cy',y.toFixed(1));l.dot.style.opacity=hypot(dx,dy)>max(l.a,l.b)?1:0;
 }
 
 /* Caption, steps and the row of films */
@@ -177,6 +183,7 @@ function drop(r){
  r.box.remove();
 }
 function go(id,at=0){
+ leave();
  const old=reel;
  if(spare&&spare.id!==id){drop(spare);spare=null}
  reel=spare||build(id);spare=null;current=id;
@@ -185,29 +192,47 @@ function go(id,at=0){
  tell(id);if(at)jump(at);else sync();
 }
 function jump(t){
+ if(live){live.seek(t);return}
  if(!reel.video)thread(reel);
  const v=reel.video,set=()=>{v.currentTime=t;sync()};
  if(v.readyState)set();else{v.addEventListener('loadedmetadata',set,{once:true});sync()}
  show(t);
 }
 function sync(){
- if(wanted&&seen&&!document.hidden&&!document.querySelector('dialog[open]')){
+ // A project page over the first screen stops the scene as well. It goes on when the page is closed.
+ if(live){const covered=!!document.querySelector('dialog[open]');if(covered&&live.playing){live.play(false);resting=true}else if(!covered&&resting){resting=false;live.play(true)}}
+ if(wanted&&!live&&seen&&!document.hidden&&!document.querySelector('dialog[open]')){
   if(!reel.video)thread(reel);
   if(reel.video.paused)reel.video.play().catch(error=>{if(error.name==='NotAllowedError'){wanted=false;state()}});
  }else reel.video?.pause();
  state();
 }
 function state(){
- const on=wanted&&!(reel.video?.paused&&!seen),text=on?tr('Dừng phim','Pause the film'):tr('Phát phim','Play the film');
+ const on=live?live.playing:wanted&&!(reel.video?.paused&&!seen),text=on?tr('Dừng phim','Pause the film'):tr('Phát phim','Play the film');
  toggle.dataset.on=String(on);toggle.setAttribute('aria-label',text);toggle.title=text;
 }
-toggle.addEventListener('click',()=>{wanted=!wanted;sync()});
+toggle.addEventListener('click',()=>{if(live){live.play(!live.playing);state();return}wanted=!wanted;sync()});
+/* "Turn it in 3D": the film stops and the scene of the same moment takes its place. */
+const kit=window.projectFilms.live,face=on=>{turner.innerHTML=(on?kit.film:kit.turn)+`<span>${on?tr('Về phim','Back to film'):tr('Xoay cảnh 3D','Turn it in 3D')}</span>`};
+// Leaves the scene. The film goes on from the moment that it showed.
+function leave(){const t=live?live.t:0;live?.close();live=places=null;resting=false;if(!kit?.can())return t;face(false);turner.disabled=false;screen.classList.remove('waiting');return t}
+async function enter(){
+ const s=stories[current],id=current,resume=wanted;chosen=true;wanted=false;sync();turner.disabled=true;screen.classList.add('waiting');
+ const cannot=()=>{live=places=null;turner.hidden=true;screen.classList.remove('waiting');note.textContent=tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.');wanted=resume;sync()};
+ let open;try{({open}=await kit.load())}catch{cannot();return}
+ if(id!==current){leave();return}
+ live=open(screen,{name:s.film,shape:shape(),label:films[id].steps[max(0,step)],total:s.total,time:reel.video?.currentTime||clock,before:layer,
+  part:()=>{const w=screen.clientWidth,h=screen.clientHeight;return [film.w/w,film.h/h,-film.x/w,-film.y/h]},
+  onTime:show,onPlaces:list=>{places=list;tie(clock)},onFail:cannot,onReady:()=>{turner.disabled=false;screen.classList.remove('waiting');face(true);state();live.focus()}});
+ state();
+}
+if(kit?.can()){turner.hidden=false;face(false);turner.addEventListener('click',()=>{if(live){const t=leave();wanted=true;jump(t)}else enter()})}
 for(const c of chapters)c.addEventListener('click',()=>{
  chosen=true;wanted=true;
  if(c.dataset.chapter===current)jump(0);else go(c.dataset.chapter);
  telling.querySelector('.telling-now').setAttribute('aria-live','polite');
 });
-narrow.addEventListener('change',()=>{const old=reel;drop(spare);spare=null;reel=build(current);reel.box.classList.add('on');drop(old);rename(current);sync()});
+narrow.addEventListener('change',()=>{if(live){leave();wanted=true}const old=reel;drop(spare);spare=null;reel=build(current);reel.box.classList.add('on');drop(old);rename(current);sync()});
 new IntersectionObserver(([entry])=>{seen=entry.isIntersecting;sync()},{threshold:.15}).observe(screen);
 document.addEventListener('visibilitychange',sync);
 new MutationObserver(sync).observe(document.getElementById('panel'),{attributeFilter:['open']});

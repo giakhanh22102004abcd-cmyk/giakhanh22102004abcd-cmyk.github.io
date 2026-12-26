@@ -72,11 +72,15 @@ const tour={file:'tour',manual:true,lead:3.05,seconds:[5.65,5.55,5.35,5.55,5.45,
  lines:tr(['AI khoanh vết bệnh trên lá, điện thoại báo cho người trồng.','Micro nghe tổ ong, người nuôi được báo khi nghi có vấn đề về ong chúa.','AI chấm hồ sơ, cán bộ y tế mời người cần khám trước.','Dị vật chặn đường thở. Khi gặp thật, gọi 115 ngay. Đề tài đang nghiên cứu.','AI đọc giờ làm thêm trong tin nhắn. Tên trùng hai người thì giữ lại cho nhân sự chọn.','Công cụ đếm đủ 88 buổi, nhân sự được báo trước khi thiếu người.','Gõ câu hỏi, phần mềm mở đúng trang có đoạn trả lời.','AI dựng từng cảnh, cảnh sai hình sản phẩm bị trả lại để làm lại.','AI dự báo doanh thu từng ngày, chủ cửa hàng nhập hàng trước mùa bán chạy.','YOLO11 khoanh từng người, rồi so kích thước để ước tính ai ở gần.'],
   ['The AI marks the disease on a leaf and the phone tells the grower.','A microphone listens to the hive and the beekeeper is told when the queen may be in trouble.','The AI scores a record and medical staff invite the people to see first.','An object blocks the airway. In real life, call 115 at once. Research in progress.','The AI reads overtime from chat messages. A name that fits two people is held for HR.','The tool counts 88 sessions and HR is told before people run short.','Type a question and the software opens the page that answers it.','The AI makes each scene, and a scene that shows the product wrongly is sent back.','The AI forecasts daily sales and the shop owner stocks up before the busy season.','YOLO11 frames every person, then compares sizes to estimate who is near.'])};
 const revision=new URL(document.currentScript.src).search;
-const icons={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13"/></svg>'};
+const icons={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13"/></svg>',
+ turn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.2 16.6 9.8v5L12 17.4l-4.6-2.6v-5z"/><path d="M7.4 9.8 12 12.4l4.6-2.6M12 12.4v5"/><path d="M4.2 15.2C2.6 14.2 2 13 2.3 11.6M19.8 8.8c1.6 1 2.2 2.2 1.9 3.6M20.2 15.4l1.5-3 2 2.4M3.8 8.6l-1.5 3-2-2.4"/></svg>',film:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5l-7 7 7 7M3 12h18"/></svg>'};
 const filmOf=id=>id==='tour'?tour:films[id],fileOf=id=>filmOf(id).file||id,start=film=>film.seconds.map((s,i)=>film.seconds.slice(0,i).reduce((a,b)=>a+b,film.lead||0));
 // A sharper copy, 1280 pixels wide, goes to large sharp screens on a good line. Everyone else gets 960.
 const line=navigator.connection;
 const wide=box=>box.clientWidth>=560&&box.clientWidth*devicePixelRatio>1080&&document.documentElement.dataset.fx!=='1'&&(navigator.hardwareConcurrency||4)>=4&&!line?.saveData&&!/[23]g/.test(line?.effectiveType||'');
+// The scene of a film can be turned where a worker can draw 3D and the machine is not a weak one.
+const canTurn=()=>typeof OffscreenCanvas==='function'&&'transferToImageBitmap' in OffscreenCanvas.prototype&&'ImageBitmapRenderingContext' in window&&typeof WebGL2RenderingContext==='function'&&document.documentElement.dataset.fx!=='1'&&(navigator.hardwareConcurrency||4)>=4&&(navigator.deviceMemory||8)>=4&&!line?.saveData&&!/[23]g/.test(line?.effectiveType||'');
+const loadLive=async()=>window.liveScene||new Promise((ok,no)=>{const s=document.createElement('script');s.src='live.js'+revision;s.onload=()=>ok(window.liveScene);s.onerror=no;document.head.append(s)});
 
 const image=(id,alt)=>`<picture><source type="image/avif" srcset="assets/film/${fileOf(id)}.avif${revision}"><img src="assets/film/${fileOf(id)}.webp${revision}" width="960" height="600" alt="${alt}"></picture>`;
 // The list shows a plate of its own: the thing that the project is about, on a plain dark ground.
@@ -85,7 +89,7 @@ function markup(id,alt){
  const film=films[id];
  if(!film)return null;
  return {
-  picture:`<div class="film" data-film="${id}">${image(id,alt)}<p class="film-say" hidden></p><button type="button" class="film-toggle" aria-label="${tr('Phát phim','Play the film')}: ${alt}">${icons.play}</button></div>`,
+  picture:`<div class="film" data-film="${id}">${image(id,alt)}<p class="film-say" hidden></p><button type="button" class="film-turn" hidden>${icons.turn}<span>${tr('Xoay cảnh 3D','Turn it in 3D')}</span></button><button type="button" class="film-toggle" aria-label="${tr('Phát phim','Play the film')}: ${alt}">${icons.play}</button></div>`,
   steps:`<ol class="film-steps" aria-label="${tr('Các bước trong phim','Steps in the film')}">${film.steps.map(s=>`<li><button type="button">${s}</button></li>`).join('')}</ol>`,
   real:`<p class="film-real"><b>${tr('Ngoài thực tế','In practice')}</b> ${film.real[0]} <a href="${film.real[1]}" target="_blank" rel="noopener">${film.real[2]}</a></p>`,
   note:`<p class="film-note">${film.note}</p>`
@@ -124,7 +128,7 @@ const mayStart=()=>!calm.matches&&!navigator.connection?.saveData&&document.docu
 function mount(root,now=false){
  const box=root.querySelector('.film'),id=box.dataset.film,film=filmOf(id),from=start(film),caption=root.querySelector('.tour-now'),before=caption?.innerHTML;
  const items=[...root.querySelectorAll('.film-steps li')],toggle=box.querySelector('.film-toggle'),say=box.querySelector('.film-say'),name=toggle.getAttribute('aria-label').split(': ').slice(1).join(': ');
- let video=null,frame=0,step=-1,wanted=false,stopped=false,seen=0,pending=null;
+ let video=null,frame=0,step=-1,wanted=false,stopped=false,seen=0,pending=null,live=null;const turner=box.querySelector('.film-turn');
  function show(t){
   let i=from.length-1;while(i>=(film.lead?0:1)&&t<from[i]-.02)i--;
   if(i!==step){step=i;if(caption)tell(i);items.forEach((li,n)=>{li.classList.toggle('on',n===i);li.classList.toggle('done',n<i);if(n===i)li.firstElementChild.setAttribute('aria-current','step');else li.firstElementChild.removeAttribute('aria-current')})}
@@ -135,7 +139,7 @@ function mount(root,now=false){
  // The line under the overview film: which project this is and what happens in it.
  const tell=i=>{caption.innerHTML=i<0?before:`<b>${items[i].textContent}</b> ${film.lines[i]} <button type="button" data-detail="${film.order[i]}" aria-haspopup="dialog">${tr('Mở dự án','Open the project')}</button>`};
  const tick=()=>{frame=0;if(!video||video.paused)return;show(video.currentTime);frame=requestAnimationFrame(tick)};
- const label=()=>{const on=!!video&&!video.paused;toggle.innerHTML=on?icons.pause:icons.play;toggle.setAttribute('aria-label',(on?tr('Dừng phim','Pause the film'):tr('Phát phim','Play the film'))+': '+name);box.classList.toggle('playing',on)};
+ const label=()=>{const on=live?live.playing:!!video&&!video.paused;toggle.innerHTML=on?icons.pause:icons.play;toggle.setAttribute('aria-label',(on?tr('Dừng phim','Pause the film'):tr('Phát phim','Play the film'))+': '+name);box.classList.toggle('playing',on)};
  function make(){
   video=document.createElement('video');video.muted=true;video.loop=!film.manual;video.playsInline=true;video.disablePictureInPicture=true;video.preload='auto';video.setAttribute('aria-hidden','true');video.tabIndex=-1;
   video.src='assets/film/'+fileOf(id)+(wide(box)?'-hd':'')+'.mp4'+revision;box.querySelector('picture').after(video);
@@ -149,15 +153,26 @@ function mount(root,now=false){
  const play=()=>{wanted=true;if(!video)make();video.play().catch(()=>{wanted=false;label()})};
  const pause=()=>{wanted=false;video?.pause()};
  const player={root,box,play,pause,manual:!!film.manual,get seen(){return seen},set seen(v){seen=v},get stopped(){return stopped},get on(){return wanted}};
- toggle.addEventListener('click',()=>{if(video&&!video.paused){stopped=true;chosen=null;pause()}else{stopped=false;chosen=player;for(const p of players)if(p!==player)p.pause();play()}});
+ toggle.addEventListener('click',()=>{if(live){live.play(!live.playing);label();return}if(video&&!video.paused){stopped=true;chosen=null;pause()}else{stopped=false;chosen=player;for(const p of players)if(p!==player)p.pause();play()}});
  items.forEach((li,i)=>li.firstElementChild.addEventListener('click',()=>{
-  const t=from[i]+.04;stopped=false;chosen=player;for(const p of players)if(p!==player)p.pause();
+  const t=from[i]+.04;if(live){live.seek(t);return}
+  stopped=false;chosen=player;for(const p of players)if(p!==player)p.pause();
   if(!video||video.readyState<1){pending=t;play()}else{video.currentTime=t;play()}
   show(t);
  }));
+ /* "Turn the scene": the film stops, and the scene of the same second takes its place, see live.js. */
+ const back=()=>{const t=live.t;live.close();live=null;turner.innerHTML=icons.turn+`<span>${tr('Xoay cảnh 3D','Turn it in 3D')}</span>`;stopped=false;chosen=player;if(!video||video.readyState<1)pending=t;else video.currentTime=t;show(t);play();label()};
+ async function enter(){
+  const t=video?.currentTime||pending||film.still||0;stopped=true;chosen=null;pause();turner.disabled=true;box.classList.add('waiting');
+  const cannot=()=>{live=null;box.classList.remove('waiting');turner.hidden=true;label();const p=Object.assign(document.createElement('p'),{className:'film-hint',textContent:tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.')});p.setAttribute('role','status');box.append(p);setTimeout(()=>p.remove(),6000);stopped=false;queue()};
+  try{await loadLive()}catch{turner.disabled=false;return cannot()}
+  if(!box.isConnected)return;
+  live=window.liveScene.open(box,{name:fileOf(id),label:name,total:film.seconds.reduce((a,b)=>a+b,0),time:t,onTime:show,onFail:cannot,onReady:()=>{box.classList.remove('waiting');turner.disabled=false;turner.innerHTML=icons.film+`<span>${tr('Về phim','Back to film')}</span>`;show(t);label();live.focus()}});
+ }
+ if(turner&&canTurn()){turner.hidden=false;turner.addEventListener('click',()=>live?back():enter())}
  players.add(player);watch.observe(box);
  if(now){chosen=player;seen=1;play()}
- return ()=>{cancelAnimationFrame(frame);watch.unobserve(box);players.delete(player);if(chosen===player)chosen=null;if(video){video.pause();video.removeAttribute('src');video.load();video.remove()}};
+ return ()=>{live?.close();live=null;cancelAnimationFrame(frame);watch.unobserve(box);players.delete(player);if(chosen===player)chosen=null;if(video){video.pause();video.removeAttribute('src');video.load();video.remove()}};
 }
 /* The film nearest to the middle of the window plays. One that the visitor started keeps playing
    as long as it can be seen. */
@@ -183,5 +198,5 @@ addEventListener('scroll',queue,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const p of players)p.pause();else queue()});
 document.addEventListener('close',queue,true);
 new MutationObserver(queue).observe(document.documentElement,{attributeFilter:['data-fx','data-fx-choice']});
-return {films,tour,still,preview,markup,markupTour,mount,refresh:queue};
+return {films,tour,still,preview,markup,markupTour,mount,refresh:queue,live:{can:canTurn,load:loadLive,turn:icons.turn,film:icons.film}};
 })();

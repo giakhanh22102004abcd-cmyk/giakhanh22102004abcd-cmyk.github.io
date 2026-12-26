@@ -57,7 +57,7 @@ self.film={
    aim(c);move(t<FREEZE?t:t>E-.02?0:FREEZE);const alone=dissolve(S(A-.75,A-.25,t)*(1-S(C+.75,C+1.25,t)));shooter.root.visible=alone<.5;
    const f=t<FREEZE?0:Math.exp(-(t-FREEZE)*6);flash.visible=f>.02&&t<A;flash.material.opacity=.8*f;flash.position.copy(eye).lerp(look,.08);flash.quaternion.copy(camera.quaternion);
    // The photo comes out of the phone and grows with the cone of its view.
-   const k=Q(FREEZE+.25,A-.1,t),end=S(D-.2,D+.9,t),d0=mix(.06,HANGS,k),glassy=S(C+.0,C+1.1,t);photo.visible=t>FREEZE+.2&&end<1;photo.position.copy(from).addScaledVector(ahead,d0);photo.quaternion.copy(facingUs);photo.scale.setScalar(max(.001,d0/HANGS*(1-end)));
+   const k=Q(FREEZE+.25,A-.1,t),end=S(D-.2,D+.9,t),d0=mix(.06,HANGS,k),glassy=S(C+.0,C+1.1,t);photo.visible=t>FREEZE+.2&&end<1;photo.position.copy(from).addScaledVector(ahead,d0);photo.quaternion.copy(facingUs);photo.scale.setScalar(max(.001,d0/HANGS*(1-end)));self.pivot=photo.visible?look.clone().lerp(photo.position,k*(1-glassy)):null;
    film2.material.opacity=1-.90*glassy;pane2.material.opacity=.10*glassy;shade.material.opacity=.42*S(A+.1,A+.7,t)*(1-S(C-.1,C+.35,t));shade.visible=shade.material.opacity>.01;
    {const u=(t-A-.55)/1.5,v=(t-B-.1)/1.2,q=u>0&&u<1?u:v>0&&v<1?v:-1;scan.visible=glow2.visible=q>=0;if(q>=0){scan.position.y=(.5-q)*PH;glow2.position.y=(.5-q)*PH+.06;const col=v>0?0xffe066:0x5ff0b4;scan.material.color.set(col);glow2.material.color.set(col)}}
    // One frame for every person, one for every head. The largest frame is number one.

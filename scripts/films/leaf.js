@@ -67,14 +67,14 @@ self.film={
 
   /* The leaf, large, in front of the blurred orchard. */
   const hero=group(scene),turning=group(hero,big);big.children.forEach((o,i)=>{o.visible=i<=3});big.position.set(0,0,0);big.rotation.set(0,0,0);big.scale.setScalar(1);big.position.y=-.18;
-  big.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});hero.userData={nod:0};facing.push(hero);
+  big.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});hero.userData={nod:0,solid:true};facing.push(hero);
   const wounds=[[.50,.83,.60,.52,.0],[.93,.36,.30,.36,.3],[.05,.45,.24,.26,-.2]].map(([u,v,a,b,turn],n)=>{
-   const g=group(big),c=onLeaf(leaf,u,v);g.position.copy(c);g.position.z+=.14;
+   const g=group(big),c=onLeaf(leaf,u,v);g.position.copy(c);g.position.z+=orbit?.03:.14;
    const line=new T.CatmullRomCurve3(Array.from({length:28},(_,i)=>{const q=i/28*2*PI,w=1+.05*sin(3*q+n);return v3(a*w*cos(q),b*w*sin(q),0)}),true);
    put(new T.TubeGeometry(line,120,.017,10,true),lit(0xff8a2b,1.25,{depthTest:false,transparent:true}),0,0,0,g).renderOrder=8;g.rotation.z=turn;return g});
   const soft=new T.CanvasTexture(land.picture);soft.colorSpace=T.SRGBColorSpace;soft.repeat.set(1,.625);soft.offset.set(0,.30);
   self.show=[hero];
-  const mist=put(new T.PlaneGeometry(1.6,1),new T.MeshBasicMaterial({map:soft,color:new T.Color(.62,.66,.62),transparent:true,opacity:0,depthWrite:false,toneMapped:false}),0,0,0,scene);
+  const mist=put(new T.PlaneGeometry(1.6,1),new T.MeshBasicMaterial({map:soft,color:new T.Color(.62,.66,.62),transparent:true,opacity:0,depthWrite:false,toneMapped:false,fog:false}),0,0,0,scene);mist.userData.f=.35;curtains.push(mist);
 
   /* The grower, and his phone with the real screens of the app. */
   const grower=await man({shirt:0x4f7d96,trousers:0x4a4a3f,skin:0xc6966c,hat:leafHat(),print:'check',age:.45,beard:.8,face:{jaw:.6,cheek:.6,flare:.5,nose:.3},shoes:0x33402e,soles:0x20261c});scene.add(grower.root);
@@ -112,7 +112,7 @@ self.film={
    if(photo.visible){const rest=look.clone().addScaledVector(eyeLine,1.0).addScaledVector(right,-.42).add(v3(0,-.22,0)),upper=look.clone().addScaledVector(eyeLine,1.0);
     photo.position.copy(lens).lerp(rest,k).lerp(upper,lift);photo.scale.setScalar(mix(.05,.52,k)*mix(1,1.7,lift)*(1-S(B+.6,B+1.1,t)));photo.userData.roll=mix(1.2,-.06,k)*(1-lift);photo.userData.yaw=(1-k)*2.5}
    const h=pop(B+.45,t,.9)*(1-Q(C-.1,C+.7,t));hero.visible=mist.visible=h>.01;const gone=dissolve(S(B+.2,B+.9,t)*(1-S(C-.1,C+.5,t)));
-   near.visible=gone<.985;
+   near.visible=gone<.985;self.pivot=h>.01?look.clone().addScaledVector(eyeLine,1.1*min(1,h)):null;self.span=t>C-.1&&t<X?[-3.7,1.3]:null; // past that the tree hides the grower
    if(hero.visible){hero.position.copy(look).addScaledVector(eyeLine,1.1);hero.scale.setScalar(max(.01,(self.wide?.leaf||.345)*h));mist.position.copy(look).addScaledVector(eyeLine,.35);mist.quaternion.copy(camera.quaternion);mist.scale.setScalar(2*(c.far-.35)*Math.tan(13*PI/180)*1.12);mist.material.opacity=gone;
     turning.rotation.set(-.06,(1-out(B+.4,B+1.9,t))*2*PI+.40*sin((t-B)*1.05),.52+.03*sin(t));
     m.sweep.value=1.08-1.24*S(B+1.5,B+3.5,t);m.power.value=hump(B+1.4,B+1.6,B+3.4,B+3.7,t)*1.05;big.children[1].visible=t>B+1.5;wounds.forEach((w,n)=>{show(w,pop(B+[1.95,2.85,2.65][n],t,.5)*(1+.035*sin(t*5+n)))})}

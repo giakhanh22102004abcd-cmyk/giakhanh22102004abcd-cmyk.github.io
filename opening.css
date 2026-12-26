@@ -14,6 +14,12 @@
 /* Half a pixel narrower than the picture under it, so the picture stays the largest thing painted. */
 .reel video{left:.5px;width:calc(100% - 1px);opacity:0;transition:opacity .4s}
 .reel.live video{opacity:1}
+/* The scene of the film, drawn live and turned by the visitor, lies between the film and the dark ground. */
+.screen .film-live{z-index:auto}
+.screen.turning .film-live{opacity:1}
+.screen.turning .reel{opacity:0;transition:opacity .3s .4s}
+.screen .film-hint{left:auto;right:max(5%,calc((100% - 1392px)/2));top:calc(var(--bar) + 14px)}
+.screen.touched .film-hint{opacity:0}
 /* The words need a dark ground, the film needs none. */
 .screen:after{
  content:"";position:absolute;inset:0;pointer-events:none;
@@ -55,7 +61,11 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
 .telling-tools button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:44px;min-height:44px;border:1px solid #ffffff59;border-radius:8px;background:#0b151a8c;color:#fff;font:600 .95rem/1.2 var(--body);transition:border-color .2s}
 .telling-tools button:hover{border-color:#fff}
 .telling-tools svg{width:18px;height:18px}
-.telling-more{padding:0 17px}
+:is(.telling-more,.telling-turn){padding:0 17px;white-space:nowrap}
+.telling-turn{padding-left:13px}
+.telling-turn[hidden]{display:none}
+.telling-turn:disabled{opacity:.6}
+.telling-tools .telling-turn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .telling-more svg{width:14px;height:14px}
 .telling-play .off{fill:currentColor;stroke:none}
 .telling-play[data-on=true] .off,.telling-play[data-on=false] .on{display:none}
@@ -118,6 +128,7 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
  .opening .telling{order:3;align-self:stretch;justify-self:auto;display:block;width:auto;margin:0;padding:14px 5% 0}
  .telling-now{align-content:start;min-height:2.5em;font-size:clamp(1.24rem,5vw,1.65rem);text-shadow:none}
  .telling-tools{position:absolute;right:5%;top:-58px;margin:0}
+ .screen .film-hint{right:14px;top:12px;font-size:.88rem}
  .telling-steps{margin-top:6px;gap:6px}
  .telling-steps button{min-height:44px;font-size:clamp(.74rem,3.05vw,.9rem);line-height:1.2}
  .telling-note{margin-top:2px;font-size:.82rem}
@@ -141,4 +152,10 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
  .names .row{padding:0;font-size:1rem}
  .opening .hero-actions>*{flex:1 1 auto;padding-inline:12px}
 }
+@media(max-width:430px){
+ .telling-tools{gap:7px}
+ :is(.telling-more,.telling-turn){padding:0 12px;font-size:.9rem}
+ .telling-more svg{display:none}
+}
+@media(max-width:345px){.telling-turn svg{display:none}}
 @media(prefers-reduced-motion:reduce){.reel,.reel video,.names span,.names g,.opening h1 :is(em,i){transition:none}}

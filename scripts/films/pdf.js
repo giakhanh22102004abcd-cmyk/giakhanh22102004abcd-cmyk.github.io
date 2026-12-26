@@ -9,11 +9,11 @@ const readerside=path([[0,0,1.05,.05,4.2,.14,-.70],[2.6,.0,1.08,.0,3.3,.16,-.30]
 const archive=path([[A-.2,-.10,1.34,-.10,2.45,.10,-.42],[A+2.2,.0,1.23,-.05,2.76,.13,-.22],[B-.5,.0,1.20,.0,2.76,.17,.10],
  [B+1.7,.02,1.15,.05,2.74,.33,.12],[C-.8,.02,1.16,.05,2.68,.32,-.04],[C+.9,.0,1.46,-.05,2.18,.13,-.12],[D-.4,.0,1.45,-.05,2.06,.12,.08],[D+.7,.0,1.44,-.05,2.10,.12,.13]]);
 self.film={
- name:'pdf',tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.04,light:{sun:2.6,sky:1.35,fill:1.15,rim:2.0,warm:0xffe2b8,above:0xefe6d6,below:0x5a4632},
+ name:'pdf',tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,swing:1.3,exposure:1.04,light:{sun:2.6,sky:1.35,fill:1.15,rim:2.0,warm:0xffe2b8,above:0xefe6d6,below:0x5a4632},
  camera(t){const there=pass===1?false:pass===2?true:t>A+.3&&t<D+.25;return (there?archive:readerside)(t)},
  async build(scene){
-  const inter=new FontFace('Inter','url(/assets/Inter-700Bold.woff2)');await inter.load();self.fonts.add(inter);
-  const write=(x,text,l,t,size,color,align='left')=>{x.font=`700 ${size}px Inter`;x.textAlign=align;x.textBaseline='alphabetic';x.fillStyle=color;x.fillText(text,l,t);return x.measureText(text).width};
+  await useInter();
+  const write=(x,text,l,t,size,color,align='left')=>{x.font=`700 ${size}px Inter,sans-serif`;x.textAlign=align;x.textBaseline='alphabetic';x.fillStyle=color;x.fillText(text,l,t);return x.measureText(text).width};
   const picture=await libraryPlate(),room=await indoors(scene,{picture,floorAt:.727,power:1.0,wood:['#6d4a30','#87603f','#573a25']}),dim=veil(scene,picture,{tone:.50,y:.2,tint:[1.02,1,.95]});
   const data=await(await fetch('/scripts/films/ui/pdf.json')).json(),[PW,PH]=data.page,sides=await Promise.all([1,2,3].map(n=>photoOf(`/demo/pdf/tai-lieu/so-tay-nhan-vien-${n}.webp`))),screen=await photoOf('/scripts/films/ui/pdf-demo.webp');
   /* The reader at his desk, with the thick handbook. */
@@ -56,7 +56,7 @@ self.film={
 
   /* The question, and the cards of its three words: the numbers are the passages in which a word stands. */
   const asked=data.query.split(' '),best=data.hits[0].passage;
-  const ask=card(1.10,.165,sheet(1650,248,(x,w,h,n=0)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);icon(x,'search',118,h/2,104,'#0f5d4b');write(x,data.query.slice(0,n),214,h/2+38,104,'#1a2622');x.font='700 104px Inter';const q=x.measureText(data.query.slice(0,n)).width;if(n<data.query.length){x.fillStyle='#0f5d4b';x.fillRect(222+q,h/2-54,8,108)}pill(x,w-262,36,222,h-72,'#0f5d4b',30);icon(x,'search',w-151,h/2,88,'#fff')}),{r:.040,thick:.022});scene.add(ask);let typed=-1;
+  const ask=card(1.10,.165,sheet(1650,248,(x,w,h,n=0)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);icon(x,'search',118,h/2,104,'#0f5d4b');write(x,data.query.slice(0,n),214,h/2+38,104,'#1a2622');x.font='700 104px Inter,sans-serif';const q=x.measureText(data.query.slice(0,n)).width;if(n<data.query.length){x.fillStyle='#0f5d4b';x.fillRect(222+q,h/2-54,8,108)}pill(x,w-262,36,222,h-72,'#0f5d4b',30);icon(x,'search',w-151,h/2,88,'#fff')}),{r:.040,thick:.022});scene.add(ask);let typed=-1;
   const index=asked.map(word=>{const list=data.index[word],g=plate3(.226,.300,sheet(678,900,(x,w,h,glow=0)=>{x.fillStyle='#fffaf0';x.fillRect(0,0,w,h);x.fillStyle='#0f5d4b';x.fillRect(0,0,w,210);write(x,word,w/2,150,124,'#fff','center');
     const cols=list.length>4?3:list.length>1?2:1,rows=Math.ceil(list.length/cols),cw=min(200,(w-60)/cols),ch=min(190,(h-270)/rows);list.forEach(([p],i)=>{const c=i%cols,r=floor(i/cols),X=w/2+(c-(cols-1)/2)*cw,Y=240+ch/2+r*ch,on=p===best&&glow>0;pill(x,X-cw*.42,Y-ch*.38,cw*.84,ch*.76,on?'#f2b134':'#e6e2d3',22);write(x,String(p),X,Y+30,on?92:82,on?'#3a2600':'#5b6461','center')})}),{thick:.004,r:.010,rim:.002,face:false,edge:0xf4ecd6});g.userData.screen.material.toneMapped=false;g.userData.body.castShadow=true;back.add(g);return {g,word,drawer:drawers[drawerOf(word)]}});let lit3=false;
   // Threads of light from the shared number to its place on the page, which lights up.

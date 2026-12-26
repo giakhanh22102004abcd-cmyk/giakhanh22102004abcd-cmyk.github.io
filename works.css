@@ -78,11 +78,13 @@ html:lang(en) .page #panel-title{font-size:clamp(2.2rem,min(4.1vw,8.2vh),4.4rem)
 .page .actions .btn{background:var(--mint);color:#07231c}
 .page .actions .btn:hover{background:#fff}
 .page .film{grid-area:film;z-index:0;margin-left:-9%;border-radius:0;background:none;box-shadow:none}
-.page .film :is(img,video){-webkit-mask:linear-gradient(90deg,#0000 0,#000 30%),linear-gradient(0deg,#0000 0,#000 16%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000 0,#000 30%) intersect,linear-gradient(0deg,#0000 0,#000 16%)}
+.page .film :is(img,video,canvas){-webkit-mask:linear-gradient(90deg,#0000 0,#000 30%),linear-gradient(0deg,#0000 0,#000 16%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000 0,#000 30%) intersect,linear-gradient(0deg,#0000 0,#000 16%)}
 .page .film img{transition:opacity .35s}
-.page .film.live img{opacity:0}
+.page .film:is(.live,.turning) img{opacity:0}
 .page .film-toggle{right:max(18px,calc((100vw - 1392px)/2));bottom:22px;opacity:1}
-.page .film-say{left:34%;bottom:9%}
+.page .film-turn{right:calc(max(18px,(100vw - 1392px)/2) + 56px);bottom:22px}
+.page .film-hint{left:auto;top:auto;right:max(18px,calc((100vw - 1392px)/2));bottom:80px}
+.page .film-say{left:34%;bottom:84px}
 .page .film-steps{grid-area:steps;position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 var(--edge);counter-reset:none}
 .page .film-steps button{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:0;min-height:64px;padding:14px 8px 6px 0;border-radius:0;background:none;font:400 .98rem/1.4 var(--body);color:#aebec3;text-align:left;text-wrap:pretty}
 .page .film-steps button:before,.page .film-steps .on button:after{content:"";position:absolute;inset:0 0 auto;width:auto;height:2px;border-radius:0;background:#ffffff40;box-shadow:none}
@@ -141,7 +143,7 @@ html:lang(en) .page #panel-title{font-size:clamp(2.2rem,min(4.1vw,8.2vh),4.4rem)
  .page-words>#panel-title{order:1;margin:12px 5% 20px!important}
  .page .film{order:2;margin:0}
  .page .film-steps{order:3}
- .page .film :is(img,video){-webkit-mask:linear-gradient(0deg,#0000 0,#000 14%);mask:linear-gradient(0deg,#0000 0,#000 14%)}
+ .page .film :is(img,video,canvas){-webkit-mask:linear-gradient(0deg,#0000 0,#000 14%);mask:linear-gradient(0deg,#0000 0,#000 14%)}
  .page .film-say{left:4%;bottom:12%}
  .page #panel-title,html:lang(en) .page #panel-title{font-size:clamp(2.1rem,8.8vw,3.8rem)}
  .page .film-steps{grid-template-columns:minmax(0,1fr);gap:0;margin:4px 5% 0}
@@ -165,6 +167,11 @@ html:lang(en) .page #panel-title{font-size:clamp(2.2rem,min(4.1vw,8.2vh),4.4rem)
  .project-nav button,.project-nav button:last-child{padding:22px 0;text-align:left}
  .project-nav button:last-child{padding-bottom:44px}
  .page .film-toggle{right:14px;bottom:16px}
+ .page .film-turn{right:70px;bottom:16px}
+ .page .film-hint{inset:12px auto auto 14px;font-size:.88rem}
+ .page .film-say{inset:12px auto auto 14px}
+ .page .film.turning{aspect-ratio:1}
+ .page .film.turning :is(img,video){object-fit:contain}
 }
 
 /* All ten films in one minute */
