@@ -9,8 +9,8 @@ const owner='https://github.com/giakhanh22102004abcd-cmyk/';
 // The version of each repository that the links below were checked against.
 const code={
  leaf:['durian-leaf-disease-classification','7307cf60ddf733933a7f1fce3c446bfb19c769a4'],
- hive:['beehive-audio-classification','4242e49b4fb4fea25bdc69fa2f2d487956da8547'],
- health:['stroke-risk-explainer','4c39688e0beada1e6bad49d63e7d6de6426573f1'],
+ hive:['beehive-audio-classification','d7d25b269cf71dbe8c8ba3d0008fb016017e4ed9'],
+ health:['stroke-risk-explainer','0112463475adb77110a7d0c130a78734e22eea1c'],
  retail:['Retail-Analytics-Forecasting-main','1889db482ac47049f104fc2562ff744a89335149'],
  pdf:['aio-main-','401adef7ff9995b2e4f856fb7f98c19b08f1dc00'],
  attend:['AttendSift-AI','27587b8fc4242ad25b40fc161a5eb0d85dd20639'],

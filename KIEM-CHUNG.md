@@ -225,8 +225,8 @@ Trang của mỗi dự án có sơ đồ đường đi của dữ liệu, ba ho�
 | Dự án | Phiên bản đã đối chiếu | Tài liệu |
 | --- | --- | --- |
 | Sầu riêng | [`7307cf60`](https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/tree/7307cf60ddf733933a7f1fce3c446bfb19c769a4) | README, phân tích 11 lần huấn luyện, báo cáo ngoài phòng thí nghiệm |
-| Nghe Tổ | [`4242e49b`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/tree/4242e49b4fb4fea25bdc69fa2f2d487956da8547) | README, luật thử ở trại |
-| Stroke Risk Explainer | [`4c39688e`](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/tree/4c39688e0beada1e6bad49d63e7d6de6426573f1) | README, tài liệu huấn luyện, báo cáo mục tiêu |
+| Nghe Tổ | [`d7d25b26`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/tree/d7d25b269cf71dbe8c8ba3d0008fb016017e4ed9) | README, luật thử ở trại |
+| Stroke Risk Explainer | [`01124634`](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/tree/0112463475adb77110a7d0c130a78734e22eea1c) | README, tài liệu huấn luyện, báo cáo mục tiêu |
 | AttendSift AI | [`27587b8f`](https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/tree/27587b8fc4242ad25b40fc161a5eb0d85dd20639) | README, loạt bài thiết kế |
 | TTS Manager | [`4b5aed44`](https://github.com/giakhanh22102004abcd-cmyk/D-n-HR-Hoanh-/tree/4b5aed441a7263a39d112c397a1c8a89001f67a0) | README, báo cáo kiểm chứng |
 | Khánh AI Notebook | [`401adef7`](https://github.com/giakhanh22102004abcd-cmyk/aio-main-/tree/401adef7ff9995b2e4f856fb7f98c19b08f1dc00) | Kiến trúc, kết quả đo |

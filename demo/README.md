@@ -4,8 +4,8 @@ Chín ứng dụng trong thư mục này chạy trọn trong trình duyệt nên
 
 | Thư mục | Kho gốc | Bản chép |
 | --- | --- | --- |
-| `hive` | [beehive-audio-classification](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification) | [`4242e49`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/tree/4242e49b4fb4fea25bdc69fa2f2d487956da8547/web/static) |
-| `health` | [stroke-risk-explainer](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer) | [`4c39688`](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/tree/4c39688e0beada1e6bad49d63e7d6de6426573f1/docs) |
+| `hive` | [beehive-audio-classification](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification) | [`d7d25b2`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/tree/d7d25b269cf71dbe8c8ba3d0008fb016017e4ed9/web/static) |
+| `health` | [stroke-risk-explainer](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer) | [`0112463`](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/tree/0112463475adb77110a7d0c130a78734e22eea1c/docs) |
 | `retail` | [Retail-Analytics-Forecasting-main](https://github.com/giakhanh22102004abcd-cmyk/Retail-Analytics-Forecasting-main) | [`1889db4`](https://github.com/giakhanh22102004abcd-cmyk/Retail-Analytics-Forecasting-main/tree/1889db482ac47049f104fc2562ff744a89335149/web) |
 | `intern` | [D-n-HR-Hoanh-](https://github.com/giakhanh22102004abcd-cmyk/D-n-HR-Hoanh-) | [`4b5aed4`](https://github.com/giakhanh22102004abcd-cmyk/D-n-HR-Hoanh-/tree/4b5aed441a7263a39d112c397a1c8a89001f67a0/web) |
 
@@ -24,7 +24,7 @@ Trang `pdf` là phần tìm theo chữ của [aio-main-](https://github.com/giak
 
 Trang `attend` và `video` chạy nguyên mã Python của dự án trong trình duyệt:
 
-- `attend/app.zip` chứa các tệp luật và xuất Excel của [AttendSift-AI](https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/tree/f5b8a5485300e65a048f5652fe2110e373f57377/src) cùng openpyxl 3.1.5, giấy phép [MIT](attend/LICENSES.txt). `video/app.zip` chứa `control.py` và các tệp nó dùng của [AI-bproduction](https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/tree/4c1ca89ab066fd58da860c2cbcf33f0852aa7012/OpenMontage/workshop), giấy phép [AGPL 3.0](video/LICENSE). Tệp `run.py` trong mỗi gói là phần nối viết cho trang này, bản gốc nằm ở `scripts/attend` và `scripts/video`.
+- `attend/app.zip` chứa các tệp luật và xuất Excel của [AttendSift-AI](https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/tree/27587b8fc4242ad25b40fc161a5eb0d85dd20639/src) cùng openpyxl 3.1.5, giấy phép [MIT](attend/LICENSES.txt). `video/app.zip` chứa `control.py` và các tệp nó dùng của [AI-bproduction](https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/tree/4c1ca89ab066fd58da860c2cbcf33f0852aa7012/OpenMontage/workshop), giấy phép [AGPL 3.0](video/LICENSE). Tệp `run.py` trong mỗi gói là phần nối viết cho trang này, bản gốc nằm ở `scripts/attend` và `scripts/video`. Phần “Nếu AI đọc sai một tin” của trang chấm công không gọi AI: `run.py` lấy kết quả đúng, làm sai một chỗ như `tools/measure_ai_errors.py` của dự án, rồi đưa qua cùng các luật.
 - Python trong trình duyệt là Pyodide 314.0.8 ở thư mục [python](python), giấy phép [MPL 2.0](python/LICENSE), kèm [CPython](python/LICENSE-cpython). Tệp lớn nhất được nén lại, `boot.js` mở nén khi tải.
 - `node scripts/attend/check.mjs` và `node scripts/video/check.mjs` so kết quả với bản chạy bằng Python thường.
 

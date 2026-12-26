@@ -92,7 +92,7 @@ Trang \`pdf\` là phần tìm theo chữ của [aio-main-](${owner}aio-main-/tre
 
 Trang \`attend\` và \`video\` chạy nguyên mã Python của dự án trong trình duyệt:
 
-- \`attend/app.zip\` chứa các tệp luật và xuất Excel của [AttendSift-AI](${owner}AttendSift-AI/tree/${commit('AttendSift-AI')}/src) cùng openpyxl 3.1.5, giấy phép [MIT](attend/LICENSES.txt). \`video/app.zip\` chứa \`control.py\` và các tệp nó dùng của [AI-bproduction](${owner}AI-bproduction/tree/${commit('AI-bproduction')}/OpenMontage/workshop), giấy phép [AGPL 3.0](video/LICENSE). Tệp \`run.py\` trong mỗi gói là phần nối viết cho trang này, bản gốc nằm ở \`scripts/attend\` và \`scripts/video\`.
+- \`attend/app.zip\` chứa các tệp luật và xuất Excel của [AttendSift-AI](${owner}AttendSift-AI/tree/${commit('AttendSift-AI')}/src) cùng openpyxl 3.1.5, giấy phép [MIT](attend/LICENSES.txt). \`video/app.zip\` chứa \`control.py\` và các tệp nó dùng của [AI-bproduction](${owner}AI-bproduction/tree/${commit('AI-bproduction')}/OpenMontage/workshop), giấy phép [AGPL 3.0](video/LICENSE). Tệp \`run.py\` trong mỗi gói là phần nối viết cho trang này, bản gốc nằm ở \`scripts/attend\` và \`scripts/video\`. Phần “Nếu AI đọc sai một tin” của trang chấm công không gọi AI: \`run.py\` lấy kết quả đúng, làm sai một chỗ như \`tools/measure_ai_errors.py\` của dự án, rồi đưa qua cùng các luật.
 - Python trong trình duyệt là Pyodide 314.0.8 ở thư mục [python](python), giấy phép [MPL 2.0](python/LICENSE), kèm [CPython](python/LICENSE-cpython). Tệp lớn nhất được nén lại, \`boot.js\` mở nén khi tải.
 - \`node scripts/attend/check.mjs\` và \`node scripts/video/check.mjs\` so kết quả với bản chạy bằng Python thường.
 

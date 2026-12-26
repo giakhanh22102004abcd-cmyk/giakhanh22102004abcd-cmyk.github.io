@@ -169,8 +169,8 @@ const projects=[
       "headline": "Cảnh nào sai, trả lại trước khi ghép phim",
       "title": "Dựng video quảng cáo",
       "goal": "Dựng video quảng cáo mà vẫn duyệt được từng cảnh trước khi xuất.",
-      "metric": "9",
-      "context": "loại video, giao diện 3 ngôn ngữ"
+      "metric": "32",
+      "context": "loại lỗi được bắt trước khi tạo hình, lúc còn dễ sửa"
     }
   },
   {

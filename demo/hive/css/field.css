@@ -802,6 +802,7 @@ html[data-sun="on"] .fd-play {
   gap: 8px;
 }
 .fd-board__sum {
+  scroll-margin-top: calc(var(--nav) + 14px);
   font-size: 20px;
   font-weight: 600;
   line-height: 1.35;
@@ -829,6 +830,64 @@ html[data-sun="on"] .fd-play {
 }
 .fd-zones span {
   color: var(--u-text-2);
+}
+.fd-zones i {
+  font-style: normal;
+}
+/* a yard of many zones, on a desk: one line for a zone, so that the list of hives stays in sight; the sign says what the colour says */
+@media (min-width: 1024px) {
+  .fd-zones:has(> :nth-child(7)) {
+    grid-template-columns: repeat(auto-fit, minmax(114px, 1fr));
+    gap: 6px;
+  }
+  .fd-zones:has(> :nth-child(7)) button {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    padding: 5px 9px 8px;
+  }
+  .fd-zones:has(> :nth-child(7)) button::before {
+    content: "–";
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: var(--st);
+    color: #111;
+    font: 700 11px/1 var(--font-text);
+  }
+  .fd-zones:has(> :nth-child(7)) button[data-st="ok"]::before {
+    content: "✓";
+  }
+  .fd-zones:has(> :nth-child(7)) button[data-st="watch"]::before {
+    content: "…";
+  }
+  .fd-zones:has(> :nth-child(7)) button[data-st="alarm"]::before {
+    content: "!";
+  }
+  html[data-sun="on"] .fd-zones:has(> :nth-child(7)) button::before {
+    color: #fff;
+  }
+  .fd-zones:has(> :nth-child(7)) b {
+    overflow: hidden;
+    font-size: 15px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fd-zones:has(> :nth-child(7)) span {
+    margin-left: auto;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .fd-zones:has(> :nth-child(7)) i {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
 }
 .fd-rows {
   flex: 1;
@@ -1174,6 +1233,30 @@ html[data-sun="on"] .fd-play {
 }
 .fd-rest summary b {
   font-weight: 600;
+}
+.fd-cal {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  margin: 0 -1px;
+  fill: none;
+  stroke: var(--u-text-2);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.fd-chip small {
+  color: var(--u-text-2);
+  font-size: 13px;
+}
+.fd-every {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-right: 10px;
+}
+.fd-every select {
+  width: auto;
+  min-height: 40px;
 }
 .fd-rest p {
   display: flex;
@@ -2778,7 +2861,7 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
     gap: 6px;
   }
   .fd-zones button {
-    padding-inline: 10px;
+    padding-inline: 8px;
     font-size: 14px;
   }
   .fd-switch .hv-btn {

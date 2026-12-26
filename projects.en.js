@@ -130,8 +130,8 @@ const englishProjects={
       "headline": "A wrong scene goes back before the film is joined",
       "title": "Producing video ads",
       "goal": "Produce video ads while approving every scene before export.",
-      "metric": "9",
-      "context": "video types, with an interface in 3 languages"
+      "metric": "32",
+      "context": "kinds of mistakes are caught before any image is made"
     }
   },
   "retail": {
