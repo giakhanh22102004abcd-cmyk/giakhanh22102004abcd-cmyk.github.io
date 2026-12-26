@@ -1,30 +1,23 @@
-/* The project films: a picture, the film over it and the steps, which light up as the film reaches
-   them. Whoever does not wait for the film can still read the five steps. */
-.film{position:relative;aspect-ratio:16/10;border-radius:20px;overflow:hidden;background:#0a1f2b;box-shadow:0 0 0 1px #ffffff14,0 18px 40px #0206104d;isolation:isolate}
+/* The project films: a picture, the film over it, what a person in the film is told, and the steps. The
+   steps get their form on the page of a project, see works.css. */
+.film{position:relative;isolation:isolate;aspect-ratio:16/10;overflow:hidden;border-radius:var(--radius);background:#16242a}
 .film :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .film video{opacity:0;transition:opacity .35s}
 .film.live video{opacity:1}
-.film-toggle{position:absolute;right:12px;bottom:12px;z-index:2;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#04121ccc;color:#fff;box-shadow:0 0 0 1px #ffffff40;transition:background .2s,opacity .25s}
-.film-toggle svg{width:22px;height:22px;stroke-width:2.6;fill:currentColor}
-.film-toggle:hover{background:#0c7a63}
-.film.playing .film-toggle{opacity:.55}
+.film-toggle{position:absolute;right:12px;bottom:12px;z-index:2;display:grid;place-items:center;width:46px;height:46px;border:1px solid #ffffff59;border-radius:8px;background:#0b151ab3;color:#fff;transition:border-color .2s,opacity .25s}
+.film-toggle svg{width:22px;height:22px;stroke-width:2.4;fill:currentColor}
+.film-toggle:hover{border-color:#fff}
+.film.playing .film-toggle{opacity:.6}
 .film:is(:hover,:focus-within) .film-toggle{opacity:1}
 /* What the person in the film is told. */
-.film-say{position:absolute;z-index:1;left:3.2%;bottom:4.5%;max-width:min(72%,430px);margin:0!important;padding:9px 15px 10px;border-radius:14px 14px 14px 4px;background:#fff;color:#14222b!important;font:600 clamp(.95rem,1.35vw,1.16rem)/1.3 var(--read)!important;box-shadow:0 8px 26px #0007;text-wrap:balance}
-@media(prefers-reduced-motion:no-preference){.film-say{animation:film-say .35s cubic-bezier(.2,1.3,.4,1) both}@keyframes film-say{from{opacity:0;transform:translateY(10px) scale(.94)}}}
-
-.film-steps{display:grid;gap:2px;margin:14px 0 0;padding:0;list-style:none;counter-reset:film}
-.film-steps li{counter-increment:film}
-.film-steps button{position:relative;z-index:1;display:grid;grid-template-columns:27px minmax(0,1fr);gap:12px;align-items:center;width:100%;min-height:38px;padding:4px 10px 4px 5px;border-radius:12px;text-align:left;color:#c3d4dc;line-height:1.34;transition:color .2s,background .2s}
-.film-steps button:before{content:counter(film);display:grid;place-items:center;width:27px;height:27px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #56757f;font:600 .88rem/1 var(--body);color:#d6e5ea}
-.film-steps button:hover{color:#fff;background:#ffffff0d}
-.film-steps .done button:before{background:#1b4d49;box-shadow:none;color:#bff3e2}
-.film-steps .on button{color:#fff;font-weight:600;background:#ffffff12}
-.film-steps .on button:before{background:var(--accent,var(--mint));box-shadow:none;color:#04211b}
-.film-steps .on button:after{content:"";position:absolute;left:44px;right:10px;bottom:2px;height:2px;border-radius:2px;background:var(--accent,var(--mint));transform:scaleX(var(--go,0));transform-origin:0 0}
-.film-real{margin-top:14px;font-size:.95rem;line-height:1.5;color:#b3c8d0;text-wrap:pretty}
-.film-real b{color:#e6f1f4;font-weight:600}
-.film-real b:after{content:":"}
-.film-real a{white-space:nowrap;color:var(--accent,var(--mint));text-decoration:underline #6f98a4;text-decoration-thickness:1px;text-underline-offset:4px}
-.film-note{margin-top:12px!important;font-size:.88rem!important;color:#93adb8!important}
-@media(max-width:640px){.film-say{padding:6px 11px 7px;max-width:64%;font-size:.95rem!important}}
+.film-say{position:absolute;z-index:1;left:3.2%;bottom:4.5%;max-width:min(72%,430px);padding:11px 17px 12px;border-radius:8px;background:#fff;box-shadow:0 14px 40px #0008;color:#0c1614;font:500 clamp(1rem,1.4vw,1.2rem)/1.3 var(--read);text-wrap:balance}
+@media(prefers-reduced-motion:no-preference){.film-say{animation:film-say .3s ease-out both}@keyframes film-say{from{opacity:0;transform:translateY(8px)}}}
+.film-steps{margin:0;padding:0;list-style:none}
+.film-steps button{position:relative;width:100%;transition:color .2s}
+.film-steps .on button:after{transform:scaleX(var(--go,0));transform-origin:0 0}
+.film-real{line-height:1.5;color:var(--sub);text-wrap:pretty}
+.film-real b{display:block;margin-bottom:4px;color:var(--strong);font:600 .92rem/1.4 var(--body)}
+.film-real a{white-space:nowrap;color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.film-real a:hover{color:var(--strong)}
+.film-note{color:var(--muted);font:400 .9rem/1.5 var(--body);text-wrap:pretty}
+@media(max-width:640px){.film-say{padding:8px 13px 9px;max-width:64%;font-size:1rem}}

@@ -25,7 +25,7 @@
   toggle.className = 'portrait-toggle';
   toggle.type = 'button';
   toggle.innerHTML = '<svg viewBox="0 0 44 44" aria-hidden="true">' +
-    '<circle cx="22" cy="22" r="19" fill="#06111bba" stroke="#ffffff65"/>' +
+    '<circle class="portrait-ring" cx="22" cy="22" r="19"/>' +
     '<circle class="portrait-meter" cx="22" cy="22" r="19" pathLength="100" transform="rotate(-90 22 22)"/>' +
     '<path class="portrait-pause" d="M19 17v10 M25 17v10"/>' +
     '<path class="portrait-play" d="M19 16l9.5 6-9.5 6z"/></svg>';

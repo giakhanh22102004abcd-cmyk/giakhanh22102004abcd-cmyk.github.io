@@ -5,14 +5,14 @@ export const sharp=need('sharp'),here=path.dirname(fileURLToPath(import.meta.url
 const types={html:'text/html; charset=utf-8',js:'application/javascript; charset=utf-8',json:'application/json',webp:'image/webp',avif:'image/avif',bin:'application/octet-stream'};
 
 /* Opens one film. info.steps: the length of its steps. frame(t): the picture at second t as a JPEG.
-   view: see the note on wide in engine.js. */
-export async function open(name,W,H,view){
+   view: see the note on wide in engine.js. plain: only the thing that self.show names, on a plain ground. */
+export async function open(name,W,H,view,plain){
  const server=http.createServer((q,r)=>{const file=path.join(site,decodeURIComponent(new URL(q.url,'http://x').pathname));if(!file.startsWith(site)||!fs.existsSync(file)||fs.statSync(file).isDirectory()){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':types[path.extname(file).slice(1)]||'application/octet-stream'});fs.createReadStream(file).pipe(r)});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:(process.env.CHROME_ARGS||'--enable-webgl --ignore-gpu-blocklist').split(' ')}),page=await browser.newPage();
  page.on('console',m=>{if(m.type()==='error')console.error(m.text())});page.on('pageerror',e=>console.error(e.message));
  await page.goto(`http://127.0.0.1:${server.address().port}/scripts/films/page.html`);
- const info=await page.evaluate(([n,w,h,v])=>window.begin(n,w,h,v),[name,W,H,view]);if(!info||info.failed){console.error(info?.failed||'The film could not be opened');process.exit(1)}
+ const info=await page.evaluate(([n,w,h,v,p])=>window.begin(n,w,h,v,p),[name,W,H,view,plain]);if(!info||info.failed){console.error(info?.failed||'The film could not be opened');process.exit(1)}
  return {info,total:info.steps.reduce((x,y)=>x+y,0),frame:async t=>Buffer.from(await page.evaluate(t=>window.still(t),t),'base64'),places:async times=>(await page.evaluate(t=>window.places(t),times)).list,close:async()=>{await browser.close();server.close()}};
 }
 

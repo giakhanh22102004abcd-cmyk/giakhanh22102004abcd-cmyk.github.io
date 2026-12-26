@@ -1,80 +1,27 @@
-/* The frame stays fixed while two full-bleed layers move independently. */
-.about .portraits {
-  align-self: center;
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  min-height: 0;
-  max-height: 570px;
-  isolation: isolate;
-}
-.portrait-stage, .portrait-layer, .portrait-layer img, .portrait-layer #portrait {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.portrait-stage {
-  overflow: hidden;
-  isolation: isolate;
-  border-radius: 22px;
-  touch-action: pan-y pinch-zoom;
-  user-select: none;
-  -webkit-user-select: none;
-  background: #102430;
-  cursor: grab;
-}
-.portrait-stage:active {cursor: grabbing}
-.portrait-layer {z-index: 1; transform-origin: 50% 16%}
-.portrait-layer[aria-hidden] {z-index: 0}
-.portrait-layer[data-shot="referee"] {transform-origin: 50% 2%}
-.portrait-layer img, .portrait-layer #portrait {
-  object-fit: cover;
-  object-position: var(--focus);
-  transform-origin: var(--focus);
-  border-radius: 0;
-  pointer-events: none;
-}
-.portraits .strip {
-  z-index: 2;
-  background: linear-gradient(transparent, #04111c80 48%, #04111ccc);
-  pointer-events: none;
-}
-.portraits .strip button {
-  pointer-events: auto;
-  cursor: pointer;
-  transition: border-color .25s ease, background-color .25s ease;
-}
-.portraits .strip button:hover {border-color: #ffffffbd}
-.portraits .strip button[aria-pressed="true"] {border-color: var(--mint); background: #06201fde}
-.portraits .strip button:focus-visible, .portrait-toggle:focus-visible {outline-offset: 2px}
-.portrait-toggle {
-  position: absolute;
-  z-index: 2;
-  top: 12px;
-  left: 12px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: white;
-}
-.portrait-toggle svg {display: block; width: 100%; height: 100%; stroke-width: 1.4}
-.portrait-toggle .portrait-meter {stroke: var(--mint); stroke-width: 2.35; stroke-dasharray: 100; stroke-dashoffset: 100}
-.portrait-toggle .portrait-play {stroke-width: 1.2; fill: currentColor}
-.portrait-toggle .portrait-pause {stroke-width: 3}
-.portrait-toggle:hover {color: var(--mint)}
-.portrait-toggle[data-paused="false"] .portrait-play,
-.portrait-toggle[data-paused="true"] .portrait-pause {display: none}
-.portrait-status {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)}
-@media (min-width: 741px) and (max-width: 1080px) {
-  .about .portraits {aspect-ratio: 5 / 8}
-  .portraits .strip {gap: 8px}
-  .portraits .strip img {width: 39px; height: 45px}
-}
-@media (max-width: 740px) {
-  .about .portraits {aspect-ratio: 1 / 1.14; max-height: 550px}
-  .portraits .strip {gap: 10px; padding-bottom: 16px}
-  .portrait-toggle {top: 9px; left: 9px}
-}
-@media (prefers-reduced-motion: reduce) {
-  .portraits * {animation: none !important; transition: none !important}
-}
+/* The photographs beside the experience: one large picture, under it the four small ones and the button
+   that lets them run. */
+.portraits{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 12px;align-items:center}
+.portraits>#portrait{grid-column:1/-1;width:100%;height:auto;aspect-ratio:4/5;border-radius:var(--radius);object-fit:cover;object-position:65% 24%}
+.portrait-stage{grid-column:1/-1;position:relative;aspect-ratio:4/5;overflow:hidden;isolation:isolate;border-radius:var(--radius);background:#1a2428;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;cursor:grab}
+.portrait-stage:active{cursor:grabbing}
+.portrait-layer,.portrait-layer img{position:absolute;inset:0;width:100%;height:100%}
+.portrait-layer{z-index:1}
+.portrait-layer[aria-hidden]{z-index:0}
+.portrait-layer img{object-fit:cover;object-position:var(--focus);pointer-events:none}
+.strip{grid-column:1;grid-row:2;display:flex;gap:8px;min-height:56px}
+.strip button{padding:0;border-radius:6px;overflow:hidden;opacity:.72;transition:opacity .2s,box-shadow .2s}
+.strip img{width:46px;height:56px;object-fit:cover}
+.strip button:hover{opacity:1}
+.strip button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.portrait-toggle{grid-column:2;grid-row:2;width:44px;height:44px;border-radius:50%;color:var(--sub)}
+.portrait-toggle svg{display:block;width:100%;height:100%;stroke-width:1.4}
+.portrait-ring{stroke:var(--line)}
+.portrait-meter{stroke:var(--accent);stroke-width:2;stroke-dasharray:100;stroke-dashoffset:100}
+.portrait-play{fill:currentColor;stroke-width:1.2}
+.portrait-pause{stroke-width:2.4}
+.portrait-toggle:hover{color:var(--strong)}
+.portrait-toggle[data-paused=false] .portrait-play,.portrait-toggle[data-paused=true] .portrait-pause{display:none}
+.portrait-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:861px){.portraits{position:sticky;top:calc(var(--bar) + 28px)}}
+@media(max-width:860px){.portraits{max-width:460px}.portrait-stage,.portraits>#portrait{aspect-ratio:1/1.08}}
+@media(prefers-reduced-motion:reduce){.portraits *{animation:none!important;transition:none!important}}

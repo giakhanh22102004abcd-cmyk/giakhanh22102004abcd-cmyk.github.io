@@ -78,8 +78,9 @@ const filmOf=id=>id==='tour'?tour:films[id],fileOf=id=>filmOf(id).file||id,start
 const line=navigator.connection;
 const wide=box=>box.clientWidth>=560&&box.clientWidth*devicePixelRatio>1080&&document.documentElement.dataset.fx!=='1'&&(navigator.hardwareConcurrency||4)>=4&&!line?.saveData&&!/[23]g/.test(line?.effectiveType||'');
 
-const image=(id,alt,more='')=>`<picture><source type="image/avif" srcset="assets/film/${fileOf(id)}.avif${revision}"><img src="assets/film/${fileOf(id)}.webp${revision}" width="960" height="600" alt="${alt}"${more}></picture>`;
-const still=id=>`<div class="film" aria-hidden="true">${image(id,'',' loading="lazy"')}<i>${icons.play}</i></div>`;
+const image=(id,alt)=>`<picture><source type="image/avif" srcset="assets/film/${fileOf(id)}.avif${revision}"><img src="assets/film/${fileOf(id)}.webp${revision}" width="960" height="600" alt="${alt}"></picture>`;
+// The list shows a plate of its own: the thing that the project is about, on a plain dark ground.
+const still=id=>`<div class="film" aria-hidden="true"><picture><source type="image/avif" srcset="assets/works/${fileOf(id)}.avif${revision}"><img src="assets/works/${fileOf(id)}.webp${revision}" width="1400" height="875" alt="" loading="lazy"></picture></div>`;
 function markup(id,alt){
  const film=films[id];
  if(!film)return null;

@@ -20,7 +20,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)'),narrow=matchMedia('(ma
    list, whose place is its left edge. A second text is smaller. */
 const stories={
  leaf:{film:'leaf',field:'agri',seconds:[4.2,4,5,4.6,6.8],
-  short:tr(['Quét cây','Chụp lá','Khoanh bệnh','Báo tin','Khoanh vùng'],['Scan the tree','Photograph','Mark it','Send word','Fence it off']),
+  short:tr(['Quét cây','Chụp lá','Khoanh bệnh','Báo tin','Khoanh vùng'],['Scan','Capture','Mark','Alert','Fence off']),
   note:tr('Phim 3D minh họa. Màn hình điện thoại là ứng dụng thật.','A 3D illustration. The phone shows the real app.'),
   names:[
    [tr('Camera trong vườn','Orchard camera'),[.90,.40],[.79,.50]],
@@ -30,7 +30,7 @@ const stories={
    [tr('Khoanh vùng cây bệnh','The sick tree is fenced off'),[.89,.66],[.70,.90]]
   ]},
  hive:{film:'hive',field:'agri',seconds:[4.2,4.2,4.4,4.2,7.4],
-  short:tr(['Nghe tổ ong','Đổi ra số','So sánh','Báo tin','Mở đúng tổ'],['Listen','Turn into numbers','Compare','Send word','Open that hive']),
+  short:tr(['Nghe tổ ong','Đổi ra số','So sánh','Báo tin','Mở đúng tổ'],['Listen','To numbers','Compare','Alert','Open the hive']),
   note:tr('Phim 3D minh họa. Màn hình điện thoại là trang của dự án.','A 3D illustration. The phone shows the project’s own page.'),
   names:[
    [tr('Máy ghi tiếng ong','Hive audio recorder'),[.89,.26],[.74,.13]],
@@ -40,7 +40,7 @@ const stories={
    [tr('Ong chúa','The queen'),[.93,.50],[.80,.60]]
   ]},
  health:{film:'health',field:'bio',seconds:[4.2,4.6,3.8,5.4,4.8],
-  short:tr(['Nhập hồ sơ','300 cây chấm','Ra điểm','Nói lý do','Mời khám'],['Enter the record','300 trees score','Score','Give reasons','Invite']),
+  short:tr(['Nhập hồ sơ','300 cây chấm','Ra điểm','Nói lý do','Mời khám'],['Record','300 trees','Score','Reasons','Invite']),
   note:tr('Phim 3D minh họa. Điểm giúp xếp thứ tự mời khám, không phải chẩn đoán.','A 3D illustration. The score helps decide whom to invite first. It is not a diagnosis.'),
   names:[
    [tr('300 cây quyết định','300 decision trees'),[.79,.24],[.32,.16],'row'],

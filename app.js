@@ -37,7 +37,6 @@ for(const fx of effectButtons)fx.onclick=()=>{
 addEventListener('gk-slow',()=>{autoTier=Math.min(2,autoTier);try{sessionStorage.setItem('gk-light','1')}catch{}setFX()});
 prefer.addEventListener?.('change',()=>{selectedFx=null;setFX()});
 setFX();
-const contactChoices=$('#lien-he .reach'),quickContact=$('.quick-contact');
 const menuItems=$$('.nav-item');
 const submenuFor=button=>document.getElementById(button.getAttribute('aria-controls'));
 $('#nav-projects').innerHTML=groups.map((group,i)=>`<div role="group" aria-labelledby="menu-${i}"><p id="menu-${i}">${group.name}</p>${group.projects.map(id=>`<button type="button" data-detail="${id}" aria-haspopup="dialog">${projects.find(p=>p.id===id).card.title}</button>`).join('')}</div>`).join('');
@@ -96,8 +95,6 @@ const navigation=$$('#nav a[href^="#"]').map(a=>[a,$(a.hash)]);
 let current;
 function scrollState(){
  header.classList.toggle('scrolled',scrollY>20);
- const showChoices=contactChoices.getBoundingClientRect().top<innerHeight-60;
- quickContact.hidden=scrollY<innerHeight*.8||showChoices && document.activeElement!==quickContact;
  // At the top of the page no section is current yet.
  const active=navigation.filter(([,section])=>section.getBoundingClientRect().top<innerHeight*.33).at(-1)?.[0];
  if(active!==current){current?.removeAttribute('aria-current');active?.setAttribute('aria-current','location');current=active}
@@ -134,8 +131,7 @@ $('#cases').innerHTML=groups.map((group,i)=>`<section class="project-group" data
   <div class="group-goal"><h3 id="goal-${i}">${group.name}</h3><p>${group.goal}</p></div>
   <ul role="list">${group.projects.map(projectOf).map(p=>`<li class="project-row" data-project="${p.id}">
    ${window.projectFilms?.still(p.id)??''}
-   <h4><button type="button" data-detail="${p.id}" aria-haspopup="dialog">${p.card.headline}</button></h4>
-   <p class="project-name">${p.card.title}</p>
+   <div><h4><button type="button" data-detail="${p.id}" aria-haspopup="dialog">${p.card.headline}</button></h4><p class="project-name">${p.card.title}</p></div>
    <p class="project-result">${resultOf(p.card)}</p>
    <p class="project-ways">${tryIt(p.id,'try')}${sourceOf(p)}</p>
   </li>`).join('')}</ul>
@@ -198,7 +194,7 @@ for(const list of $$('[data-tools]')){
   chip.textContent=tool;
   if(uses){
    chip.type='button';
-   chip.insertAdjacentHTML('beforeend',' <small>'+uses+'<span class="sr">'+tr(' dự án',uses===1?' project':' projects')+'</span></small>');
+   chip.insertAdjacentHTML('beforeend','<span class="sr">, '+uses+tr(' dự án',uses===1?' project':' projects')+'</span>');
    chip.onclick=()=>{showProjects({text:tool});goToSection('du-an')};
   }
   return chip;
@@ -228,7 +224,7 @@ const guidedProjects={
  health:['stroke-survey',tr('Tắc mạch não và tình huống mất thăng bằng','A blocked brain artery and a possible loss of balance')],
  m1:['practice',tr('Người hỗ trợ dùng thiết bị minh họa trên nộm có dị vật đường thở','A helper operates a fictional device on a manikin with an obstructed airway')]
 };
-const goalLine=text=>`<p class="goal-line">${icon('target')}<span><strong>${names.goal}:</strong> <span>${text}</span></span></p>`;
+const goalLine=text=>`<p class="goal-line"><span><strong>${names.goal}:</strong> <span>${text}</span></span></p>`;
 let closeFilm;
 function tourOf(id,info){
  const [image,description]=info;
@@ -242,7 +238,7 @@ function neighbours(id){
   const p=orderedProjects[(at+step+all)%all];
   return `<button type="button" data-detail="${p.id}"><small>${label}</small>${p.card.headline}</button>`;
  };
- return `<nav class="project-nav" aria-label="${tr('Dự án khác','Other projects')}">${link(-1,tr('Dự án trước','Previous project'))}${link(1,tr('Dự án sau','Next project'))}</nav>`;
+ return `<nav class="project-nav paper" aria-label="${tr('Dự án khác','Other projects')}">${link(-1,tr('Dự án trước','Previous project'))}${link(1,tr('Dự án sau','Next project'))}</nav>`;
 }
 /* The page of a project opens with its headline and its film. The reasons follow in a calm column, the
    facts for a check stand beside it. */
@@ -262,18 +258,18 @@ function projectPage(p){
    </div>
    ${film?`<div class="film-stage">${film.picture}${film.steps}</div>`:''}
   </div>
-  <div class="page-body">
-   <div class="page-text">
-    ${research?'':`<section><h3>${tr('Cách làm','How it works')}</h3><p>${p.approach}</p>
+  <div class="page-body paper${research?' brief':''}">
+   ${research?'':`<div class="page-text">
+    <section><h3>${tr('Cách làm','How it works')}</h3><p>${p.approach}</p>
     ${id==='health'?(window.evidence?.render('invite',true)||'')+`<h3>${tr('Vì sao một người được mời?','Why is someone invited?')}</h3>`:''}${window.evidence?.render(id,true)||''}</section>
-    <section class="detail"><h3>${tr('Kết quả và phạm vi','Results and scope')}</h3><p class="result">${p.result}</p><p class="scope">${p.limit}</p></section>`}
-    ${model?`<section><h3>${tr('Tự xoay mô hình 3D','Turn the 3D model yourself')}</h3>${tourOf(id,model)}</section>`:''}
-   </div>
+    <section class="detail"><h3>${tr('Kết quả và phạm vi','Results and scope')}</h3><p class="result">${p.result}</p><p class="scope">${p.limit}</p></section>
+   </div>`}
    <aside class="page-facts" aria-label="${tr('Thông tin thêm','More about it')}">
     <dl>${fact(tr('Vai trò','Role'),p.role)}${fact(tr('Công cụ','Tools'),p.stack?.replaceAll(' · ',', '))}${fact(tr('Tự kiểm tra','Check it yourself'),sources&&`<span class="links">${sources}</span>`)}</dl>
     ${film?film.real+film.note:''}
     <button type="button" class="share" data-share>${icon('copy')}${tr('Sao chép liên kết','Copy link')}</button><span role="status" class="share-status"></span>
    </aside>
+   ${model?`<section class="page-model"><h3>${tr('Tự xoay mô hình 3D','Turn the 3D model yourself')}</h3>${tourOf(id,model)}</section>`:''}
   </div>
   ${neighbours(id)}
  </article>`;
@@ -321,7 +317,7 @@ document.addEventListener('click',e=>{
 $('.dismiss').onclick=()=>panel.close();
 panel.onclick=e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()}};
 
-if(isEnglish)for(const link of $$('.pf-garden,main a[href^="demo/"],a[href="bio/index.html"]'))if(!link.search)link.search='?lang=en';
+if(isEnglish)for(const link of $$('.pf-garden,a[href^="demo/"],a[href="bio/index.html"]'))if(!link.search)link.search='?lang=en';
 // The tool that compares a job post with the profile loads when its section comes near.
 {const desk=document.getElementById('tuyen-dung');
  new IntersectionObserver(([entry],watcher)=>{

@@ -73,6 +73,7 @@ self.film={
   const frame3=group(scene);{const wood=clay(0xc99b5c,{roughness:.8}),face=texture(comb(1000,470,11,240));put(rbox(.56,.024,.03,.004),wood,0,.13,0,frame3);put(rbox(.46,.016,.022,.004),wood,0,-.125,0,frame3);for(const s of [-1,1])put(rbox(.018,.25,.024,.004),wood,s*.225,0,0,frame3);for(const s of [-1,1]){const f=put(new T.PlaneGeometry(.432,.236),new T.MeshStandardMaterial({map:face,roughness:.7}),0,0,s*.010,frame3);if(s<0)f.rotation.y=PI}}
   const from=v3(2.7,0,-2.5),to=v3(0,0,-.62),way3=to.clone().sub(from),far=way3.length(),stand=v3(2.55,0,1.42),mouth=v3(),lidAt=v3();
   scene.updateMatrixWorld(true);const mic=v3();box.localToWorld(mic.set(-.05,-.12,.86));
+  self.show=[yard[0],...waves];self.floor=.005;
   self.anchors={mic:p=>p.copy(mic),box:p=>box.localToWorld(p.set(.36,.36,.80)),grid:p=>field.localToWorld(p.set(.72,.30,.0)),odd:p=>field.localToWorld(p.set(.62,.52,-.34)),phone:p=>screen.getWorldPosition(p),lens:p=>lens.getWorldPosition(p),crown:p=>crown.getWorldPosition(p),hive:p=>box.localToWorld(p.set(0,.9,0))};
   return (t,i,c)=>{
    aim(c);h.tick(t,.33);box.position.set(0,0,0);box.rotation.set(0,0,0);box.scale.setScalar(1);for(const n of [22,23,24,26,27])parts[n].visible=false;buzz(t);

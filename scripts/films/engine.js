@@ -115,7 +115,7 @@ function beads(points,color,{n=9,r=.022,power=1.5}={}){
 }
 const TONES={ // the middle and the edge of the backdrop
  green:['#12483c','#061a19'],honey:['#54380f','#1a0f05'],paper:['#f7f4ec','#ddd4c2'],deep:['#12506a','#04182a'],
- indigo:['#2a3570','#0a0f28'],plum:['#54305f','#170b20'],teal:['#0f4d5a','#041a22'],slate:['#34485c','#0d161f'],wine:['#5e2436','#1c090f'],dusk:['#3a3f7c','#0e1130']
+ indigo:['#2a3570','#0a0f28'],plum:['#54305f','#170b20'],teal:['#0f4d5a','#041a22'],slate:['#34485c','#0d161f'],wine:['#5e2436','#1c090f'],dusk:['#3a3f7c','#0e1130'],ink:['#2c3f47','#0c161b']
 };
 function backdrop(tone){
  const [a,b]=TONES[tone],c=new OffscreenCanvas(480,300),x=c.getContext('2d'),g=x.createRadialGradient(240,128,10,240,150,320);
@@ -144,7 +144,19 @@ function widen(){
   const K=1.05*z*tall,R=1.05*z*half*W/H/1.6,uv=o.geometry.attributes.uv,span=min(1,1/R)*1.0;for(let i=0;i<uv.count;i++)uv.setXY(i,.5+(uv.getX(i)-.5)*R*span,.5+(uv.getY(i)-.5)*K*span);
   o.material.map.wrapS=o.material.map.wrapT=T.MirroredRepeatWrapping;o.material.map.needsUpdate=true;veils.set(o,[R,K])});
 }
-async function open({name,W,H,view}){
+/* bare: for the pictures in the list of projects. The things that a film is about stand on a quiet dark
+   ground, without the room around them. A film can name these things in self.show, and self.floor is the
+   height at which they stand and cast a shadow. */
+let bare=false;const rooms=new Set();
+function clear(){
+ const keep=new Set();for(const o of self.show||[])o.traverse(q=>keep.add(q));
+ scene.traverse(o=>{
+  if(!o.isMesh&&!o.isSprite)return;if(keep.size){if(!keep.has(o))rooms.add(o);return}
+  o.geometry.computeBoundingSphere();const s=o.getWorldScale(v3()),flat=o.geometry.parameters;if(o.geometry.boundingSphere.radius*max(s.x,s.y,s.z)>2.3||flat?.width===1.6&&flat?.height===1)rooms.add(o)});
+ scene.background=backdrop('ink');
+ if(self.floor!==undefined){const m=new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({opacity:.5}));m.rotation.x=-PI/2;m.position.y=self.floor;m.receiveShadow=true;scene.add(m)}
+}
+async function open({name,W,H,view,plain}){
  if(view)self.wide=view;
  importScripts('/scripts/films/'+name+'.js');
  const film=self.film;canvas=new OffscreenCanvas(W,H);sheetOf=new OffscreenCanvas(W,H);ink=sheetOf.getContext('2d',{alpha:false});
@@ -160,6 +172,7 @@ async function open({name,W,H,view}){
  // The lights turn with the viewer, so that no side of the scene falls dark while the view goes round.
  self.follow=(turn)=>{const turnLamp=(l,x,y,z)=>{l.position.set(x*cos(turn)+z*sin(turn),y,-x*sin(turn)+z*cos(turn)).add(look);l.target.position.copy(look);l.target.updateMatrixWorld()};turnLamp(sun,-3.6,5.8,4.6);turnLamp(fill,4.6,1.8,4.6);turnLamp(rim,2.8,3.8,-5.2)};
  play=await film.build(scene);if(wide){renderer.setSize(W,H,false);widen()}
+ bare=!!plain;if(bare){scene.updateMatrixWorld(true);clear()}
  scene.traverse(o=>{if(o.isMesh&&o.material&&'envMapIntensity' in o.material&&!o.material.userData.env)o.material.envMapIntensity=film.reflect??.55});
  let at=0;starts=film.steps.map(s=>{const a=at;at+=s;return a});total=at;
  frame(0);let triangles=renderer.info.render.triangles;
@@ -174,6 +187,7 @@ function stage(t){
  follow(c.turn);
  play(t,i,c);
  for(const [o,[a,b]] of veils){o.scale.x*=a;o.scale.y*=b}
+ if(bare)for(const o of rooms)o.visible=false;
  for(const p of self.people||[])p.live(t);
  for(const g of facing)if(g.visible&&g.userData.free!==true){const p=g.getWorldPosition(v3()),a=Math.atan2(eye.x-p.x,eye.z-p.z);const q=g.parent?.getWorldQuaternion(new T.Quaternion())??new T.Quaternion();g.quaternion.copy(q.invert()).multiply(new T.Quaternion().setFromEuler(new T.Euler(-(g.userData.nod??.7)*tilt,a+(g.userData.yaw||0),g.userData.roll||0,'YXZ')))}
  scene.updateMatrixWorld(true);

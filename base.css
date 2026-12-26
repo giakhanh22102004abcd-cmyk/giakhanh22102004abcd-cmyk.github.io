@@ -1,0 +1,182 @@
+/* Ground rules of the main page: type, colours, grid, buttons, header and windows.
+   The page has two grounds. The films and the garden stand on ink. What a visitor can check stands on
+   paper: projects, results, experience, the job post. The two anatomical figures have a ground of their
+   own each, see atlas.css. */
+@font-face{font-family:Inter;src:url(assets/Inter-400Regular.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Inter;font-weight:600 900;src:url(assets/Inter-700Bold.woff2) format('woff2');font-display:swap}
+/* Roman is STIX Two Text, drawn for scientific journals. Its letters are small for their size, so it is
+   set a little larger than the sans. Large titles use the light cut, small ones the medium. */
+@font-face{font-family:Roman;font-weight:400;src:url(assets/STIX-VI-Regular.woff2) format('woff2');size-adjust:109%;font-display:swap}
+@font-face{font-family:Roman;font-weight:500;src:url(assets/STIX-VI-Medium.woff2) format('woff2');size-adjust:109%;font-display:swap}
+@font-face{font-family:Roman;font-weight:600 900;src:url(assets/STIX-VI-SemiBold.woff2) format('woff2');size-adjust:109%;font-display:swap}
+
+:root{
+ color-scheme:dark;--ink:#0b151a;--paper:#f5f6f2;--mint:#8fdcc3;
+ --head:Roman,'Times New Roman',Times,serif;--read:var(--head);--body:Inter,'Segoe UI',Arial,sans-serif;
+ --bar:76px;--radius:10px;
+ scrollbar-gutter:stable;scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 8px);
+ background:var(--ink);font:100%/1.6 var(--body);
+}
+:root{
+ --bg:var(--ink);--surface:#121f25;--line:#25353c;--text:#e6edec;--strong:#fff;--sub:#b5c3c7;--muted:#92a4aa;
+ --accent:var(--mint);--on-accent:#07231c;--agri:#a9dba0;--bio:#9fd0ef;--work:#8fdcc3;--data:#eec78c;
+}
+.paper,#panel:has(.inquiry){
+ color-scheme:light;background:var(--bg);
+ --bg:var(--paper);--surface:#fff;--line:#d4d9d2;--text:#26332f;--strong:#0c1614;--sub:#475651;--muted:#63716c;
+ --accent:#0d5f4d;--on-accent:#fff;--agri:#2b6b31;--bio:#1a5c88;--work:#0d5f4d;--data:#84530b;
+}
+body,.paper{color:var(--text)}
+
+*,:before,:after{box-sizing:border-box}
+body,h1,h2,h3,h4,p,blockquote,figure{margin:0}
+::selection{background:#0d5f4d;color:#fff}
+button,a,textarea,input,select{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button,a{touch-action:manipulation}
+button{cursor:pointer;background:none;border:none;padding:0}
+a{text-decoration:none}
+img{display:block;max-width:100%}
+svg{width:1.25rem;height:1.25rem;display:inline-block;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+svg.defs{position:absolute;width:0;height:0;overflow:hidden}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+section[tabindex="-1"]{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;top:-6rem;left:2rem;z-index:50;background:var(--ink);padding:1rem}
+.skip:focus{top:2rem}
+main,footer{position:relative}
+#du-an{overflow-anchor:none}
+
+h1,h2,h3,h4{font-family:var(--head);color:var(--strong);text-wrap:balance}
+h1,h2{font-weight:400;letter-spacing:-.022em}
+h2{font-size:clamp(2.35rem,4.2vw,3.9rem);line-height:1.08}
+h3{font-size:clamp(1.5rem,2.1vw,1.95rem);font-weight:500;line-height:1.2;letter-spacing:-.012em}
+:is(h1,h2) em{font-style:normal}
+p,li,dd,blockquote,figcaption{font-family:var(--read)}
+
+/* One column width and one left edge for the whole page. */
+.wrap{width:min(90%,1392px);margin-inline:auto}
+.band{padding-block:clamp(68px,7.6vw,124px)}
+.band+.band.paper{padding-top:0}
+.section-head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-rows:auto 1fr;gap:12px clamp(28px,5vw,84px);align-items:start}
+.section-head h2{grid-column:1;grid-row:1/span 2}
+.section-head>:not(h2){grid-column:2}
+.section-head>h2+p{padding-top:.5em}
+.section-head p{max-width:54ch;color:var(--sub);font-size:clamp(1.05rem,1.2vw,1.16rem);line-height:1.55;text-wrap:pretty}
+/* What the visitor gets out of a section, in the same words everywhere. */
+.goal-line strong{color:var(--strong);font-weight:600}
+@media(max-width:860px){
+ .section-head{grid-template-columns:minmax(0,1fr)}
+ .section-head h2,.section-head>:not(h2){grid-column:1;grid-row:auto}
+ .section-head>h2+p{padding-top:0}
+}
+
+.btn,.secondary{
+ display:inline-flex;align-items:center;justify-content:center;gap:10px;width:fit-content;min-height:48px;padding:10px 22px;
+ border:1px solid transparent;border-radius:8px;font:600 1rem/1.3 var(--body);text-align:center;transition:background-color .2s,border-color .2s,color .2s;
+}
+.btn{background:var(--accent);color:var(--on-accent)}
+.btn:hover{background:var(--strong);color:var(--bg)}
+.secondary{border-color:var(--muted);color:var(--strong)}
+.secondary:hover{border-color:var(--strong)}
+:is(.btn,.secondary) svg{width:18px;height:18px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+
+/* Header. It lies on the film at the top and turns solid as soon as the page moves. */
+header{position:fixed;z-index:20;inset:0 0 auto;height:var(--bar);border-bottom:1px solid transparent;background:linear-gradient(#0b151ad9,#0b151a00) padding-box;transition:background-color .3s,border-color .3s}
+header.scrolled,header.expanded{background:#0b151a;border-color:#ffffff1c}
+.bar,.tools,.brand,.bar nav,.nav-item,.fx{display:flex;align-items:center}
+.bar{width:min(90%,1392px);height:100%;margin:auto;justify-content:space-between;gap:24px}
+.brand{gap:12px;color:#fff;font:500 1.24rem/1.15 var(--head);letter-spacing:-.012em;white-space:nowrap}
+.brand img{width:38px;height:38px}
+.brand small{display:block;margin-top:3px;font:400 .82rem/1.25 var(--body);letter-spacing:0;color:#a9babf}
+.bar nav{gap:clamp(18px,2.35vw,38px);white-space:nowrap}
+.bar nav a{position:relative;padding:12px 0;color:#cfdadb;font:400 .97rem/1.3 var(--body)}
+.bar nav a:hover,.bar nav a[aria-current]{color:#fff}
+.bar nav>a:after,.nav-item>a:after{content:"";position:absolute;inset:auto 0 4px;height:1.5px;background:var(--mint);transform:scaleX(0);transition:transform .25s}
+.bar nav a[aria-current]:after{transform:none}
+.tools{gap:20px}
+.language{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:44px;margin:0;color:var(--sub);font:600 .9rem/1.3 var(--body);white-space:nowrap}
+.language svg{width:17px;height:17px}
+header .language svg{display:none}
+.language:after{content:"";width:6px;height:6px;margin:0 2px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.language select{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0;font-size:1rem}
+.language:is(:hover,:focus-within){color:#fff}
+.language:focus-within{outline:2px solid var(--mint);outline-offset:3px;border-radius:4px}
+.bar .invite{min-height:42px;padding:9px 18px;font-size:.95rem;white-space:nowrap}
+.bar nav .invite{display:none}
+/* On the first screen the projects are the main step, so the button up here stays quiet until the page moves. */
+header:not(.scrolled,.expanded) .tools .invite{border-color:#ffffff59;background:#0b151a66;color:#fff}
+header:not(.scrolled,.expanded) .tools .invite:hover{border-color:#fff}
+.disclose{display:grid;place-items:center;width:26px;height:44px;color:#a9babf}
+.disclose svg{width:16px;height:16px}
+.disclose:is(:hover,[aria-expanded=true]){color:#fff}
+.disclose[aria-expanded=true] svg{transform:rotate(180deg)}
+.nav-item{position:relative}
+.submenu{position:absolute;top:calc(100% + 10px);left:0;padding:10px;min-width:13rem;max-height:calc(100dvh - var(--bar) - 20px);overflow:auto;border:1px solid #2c3f47;border-radius:12px;background:#0f1c22;box-shadow:0 22px 60px #0009}
+.submenu :is(a,button){display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:9px 12px;border-radius:7px;color:#e6edec;font:400 .97rem/1.4 var(--body);text-align:left}
+.submenu :is(a,button):after{content:none}
+.submenu :is(a,button):is(:hover,:focus-visible){background:#1b2c33;outline-offset:-2px}
+.submenu [role=group]>p{padding:9px 12px 4px;font:600 .86rem/1.4 var(--body);color:#92a4aa}
+.mobile-nav{display:none}
+/* A switch for whoever wants the page without motion. It stands in the footer. */
+.fx{gap:11px;min-height:44px;color:var(--sub);font:400 .95rem/1.3 var(--body)}
+.fx svg{display:none}
+.fx i{position:relative;width:38px;height:22px;border-radius:12px;background:var(--mint)}
+.fx i:after{content:"";position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:#0b151a;transition:transform .2s}
+[data-fx="1"] .fx i{background:#4a5c63}
+[data-fx="1"] .fx i:after{transform:translateX(-16px);background:#fff}
+
+@media(min-width:741px){
+ #nav-projects:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;width:min(640px,92vw);padding:12px}
+ #nav-projects [role=group]:nth-child(3){grid-area:1/2/3/3}
+ #nav-projects [role=group]:nth-child(4){grid-area:3/1/4/3;display:grid;grid-template-columns:subgrid;margin-top:4px;padding-top:4px;border-top:1px solid #24353c}
+ #nav-projects [role=group]:nth-child(4)>p{grid-column:1/-1}
+}
+/* Where the row gets tight, the contact link gives way first: the button beside it leads to the same place. */
+@media(min-width:741px) and (max-width:1279px){.bar nav>a[href="#lien-he"]{display:none}}
+/* Where the button has no room, a letter leads to the form. */
+.quick-contact{display:none;place-items:center;width:44px;height:44px;border:1px solid #ffffff59;border-radius:8px;color:#fff;transition:border-color .2s}
+.quick-contact:hover{border-color:#fff}
+@media(max-width:1069px){.tools .invite{display:none}.quick-contact{display:grid}}
+@media(min-width:741px) and (max-width:900px){.bar{gap:14px}.bar nav{gap:13px}.bar nav a{font-size:.88rem}.disclose{width:22px}.brand{font-size:1.1rem}.brand img{width:34px;height:34px}}
+@media(max-width:740px){
+ :root{--bar:66px}
+ .brand{font-size:1.14rem;gap:10px}.brand img{width:34px;height:34px}.brand small{font-size:.78rem}
+ .tools{gap:12px}
+ .quick-contact{width:42px;height:42px}
+ .mobile-nav{display:grid;place-items:center;width:32px;height:44px;margin-right:-4px;color:#fff}
+ .mobile-nav svg{width:24px;height:24px}
+ .bar nav{display:none}
+ header.expanded .bar nav{position:fixed;inset:var(--bar) 0 auto;display:flex;flex-direction:column;align-items:stretch;gap:0;max-height:calc(100dvh - var(--bar));padding:8px 5% 24px;overflow:auto;overscroll-behavior:contain;background:#0b151a;border-bottom:1px solid #ffffff1c;white-space:normal}
+ header.expanded .bar nav>a,header.expanded .nav-item{border-bottom:1px solid #1d2c33}
+ header.expanded .bar nav a{padding:15px 0;font-size:1.06rem}
+ .bar nav>a:after,.nav-item>a:after{content:none}
+ .nav-item{display:grid;grid-template-columns:1fr 44px}
+ .disclose{width:44px;height:52px}.disclose svg{width:19px;height:19px}
+ .submenu{grid-column:1/-1;position:static;max-height:none;margin-bottom:10px;padding:0 0 4px;border:0;border-radius:0;background:none;box-shadow:none}
+ .submenu :is(a,button),header.expanded .bar nav .submenu a{min-height:44px;padding:10px 12px;font-size:1rem}
+ header.expanded .bar nav .invite{display:flex;width:100%;min-height:50px;margin-top:18px;font-size:1.02rem}
+}
+
+/* Windows: a project page, a form. */
+body:has(dialog[open]){overflow:hidden}
+dialog{position:fixed;width:min(92vw,630px);max-height:min(90dvh,850px);padding:0;border:1px solid #2c3f47;border-radius:16px;background:#101d23;color:var(--text);box-shadow:0 30px 90px #000a;overscroll-behavior:contain}
+dialog::backdrop{background:#050a0dd9}
+#inner{padding:42px}
+#panel-title{padding-right:24px;font-size:clamp(1.8rem,3vw,2.4rem);line-height:1.14}
+.dismiss,.copy{display:grid;place-items:center;width:42px;height:42px;border:1px solid #3a4d55;border-radius:50%;background:#16242a;color:#fff}
+.copy{flex:none}
+.dismiss{position:absolute;right:20px;top:20px}
+:is(.dismiss,.copy):hover{border-color:#fff}
+label{display:block}
+textarea{width:100%;resize:vertical}
+.soc{display:flex;flex-wrap:wrap;gap:18px;margin-top:20px;color:var(--sub);font-size:.95rem}
+.soc a:hover{color:#fff}
+@media(max-width:740px){#inner{padding:33px 23px}.dismiss{right:13px;top:14px}}
+
+@media(max-width:350px){.brand img{display:none}}
+
+[data-fx="1"]{scroll-behavior:auto}
+[data-fx="1"] *,[data-fx="1"] *:before,[data-fx="1"] *:after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}

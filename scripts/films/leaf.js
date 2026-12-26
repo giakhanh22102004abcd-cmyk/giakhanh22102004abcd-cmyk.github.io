@@ -73,6 +73,7 @@ self.film={
    const line=new T.CatmullRomCurve3(Array.from({length:28},(_,i)=>{const q=i/28*2*PI,w=1+.05*sin(3*q+n);return v3(a*w*cos(q),b*w*sin(q),0)}),true);
    put(new T.TubeGeometry(line,120,.017,10,true),lit(0xff8a2b,1.25,{depthTest:false,transparent:true}),0,0,0,g).renderOrder=8;g.rotation.z=turn;return g});
   const soft=new T.CanvasTexture(land.picture);soft.colorSpace=T.SRGBColorSpace;soft.repeat.set(1,.625);soft.offset.set(0,.30);
+  self.show=[hero];
   const mist=put(new T.PlaneGeometry(1.6,1),new T.MeshBasicMaterial({map:soft,color:new T.Color(.62,.66,.62),transparent:true,opacity:0,depthWrite:false,toneMapped:false}),0,0,0,scene);
 
   /* The grower, and his phone with the real screens of the app. */

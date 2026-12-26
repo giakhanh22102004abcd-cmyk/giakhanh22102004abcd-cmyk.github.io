@@ -235,7 +235,7 @@
   const question=research?tr('Tôi muốn tìm hiểu mục tiêu của dự án hỗ trợ sơ cứu hóc dị vật và hoạt động minh họa trên nộm.','I’d like to learn about the goals of the choking first aid project and the manikin demonstration.'):'';
   const current={topic:!id||id==='interview'?invitation:topics[category[id]||1],when:times[0],problem:question,goal:'',role:'',method:'',interviewDate:'',interviewTime:'',message:'',...existing,...profile};
   const field=(name,label,ph,type,auto,needed,max)=>`<div class="ask"><label for="iq-${name}">${label}${needed?' <b aria-hidden="true">*</b>':''}</label><input type="${type}" autocomplete="${auto}" name="${name}" id="iq-${name}" maxlength="${max}" placeholder="${ph}" ${needed?'required':''} aria-describedby="error-${name}"><span class="bad" id="error-${name}"></span></div>`;
-  openDialog(`<div class="inquiry"><p class="overline">${tr('Liên hệ · Đặng Gia Khánh','Contact · Đặng Gia Khánh')}</p>
+  openDialog(`<div class="inquiry">
   <h2 id="panel-title"></h2>
   <p id="iq-note" class="intro-note"></p>
   <form id="inquiry-form" novalidate>
@@ -250,7 +250,7 @@
     <div class="interview-only">${field('role',tr('Vị trí tuyển dụng','Job title'),'AI Engineer','text','off',true,120)}</div>
     <div class="ask project-only"><label for="iq-when">${tr('Thời gian dự kiến','Project timeline')}</label><div class="select-cover"><select id="iq-when" name="when">${options(times)}</select></div></div>
    </div>
-   <div class="interview-only">${field('method',tr('Hình thức hoặc địa điểm (tùy chọn)','Format or location (optional)'),tr('Google Meet hoặc tại văn phòng','Google Meet or in person'),'text','off',false,180)}</div>
+   <div class="interview-only">${field('method',tr('Hình thức hoặc địa điểm <small>(tùy chọn)</small>','Format or location <small>(optional)</small>'),tr('Google Meet hoặc tại văn phòng','Google Meet or in person'),'text','off',false,180)}</div>
    ${meetingFields}
    <div class="ask interview-only"><label for="iq-message">${tr('Lời nhắn','Message')} <small>${tr('(tùy chọn)','(optional)')}</small></label>
    <textarea id="iq-message" aria-describedby="error-message" rows="3" maxlength="650" name="message" placeholder="${tr('Nhóm tôi muốn trao đổi thêm về kinh nghiệm xử lý ảnh của Khánh.','We’d like to hear more about your experience with image processing.')}"></textarea><span class="bad" id="error-message"></span></div>
@@ -273,7 +273,7 @@
   function examples(){
    if(research){
     $('.inquiry #panel-title').textContent=researchInquiry;
-    $('#iq-note').textContent=p.name+' · '+p.card.status;
+    $('#iq-note').textContent=p.name+', '+p.card.status.toLocaleLowerCase(isEnglish?'en':'vi')+'.';
     return;
    }
    const topic=f.namedItem('topic'),interview=topic.value===invitation;
@@ -330,7 +330,7 @@
  function review(data,p,id){
   const interview=data.topic===invitation;
   const reason=interview?invitation:id==='m1'?researchInquiry:projectInquiry;
-  const title=reason+' · '+(interview?data.role:p?p.name:data.topic);
+  const title=reason+': '+(interview?data.role:p?p.name:data.topic);
   const lines=[tr('Chào Khánh,','Hi Khánh,'),'',tr('Tôi là ','My name is ')+data.fullname+(data.org?tr(', đến từ ',', from ')+data.org:'')+'.'];
   if(interview){
    lines.push(tr('Tôi muốn mời Khánh phỏng vấn cho vị trí ','I’d like to invite you to interview for the position of ')+data.role+'.');
@@ -352,7 +352,7 @@
   lines.push('',tr('Bạn có thể liên hệ với tôi qua ','You can reach me at ')+data.reply+(data.tel?tr(' hoặc ',' or ')+data.tel:'')+'.','',tr('Cảm ơn Khánh,','Thank you,'),data.fullname);
   const body=lines.join('\n');
   const href='mailto:'+email+'?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(body);
-  openDialog(`<div class="inquiry review"><p class="overline">${reason}</p><h2 id="panel-title">${tr('Xem trước email','Preview email')}</h2>
+  openDialog(`<div class="inquiry review"><h2 id="panel-title">${tr('Xem trước email','Preview email')}</h2>
    ${emailLine()}
    <article class="letter"><h3></h3><div class="draft-body"></div></article>
    <p class="intro-note">${href.length>1900?tr('Thư dài có thể bị cắt khi mở ứng dụng. Hãy sao chép nội dung trước khi gửi.','Your email app may cut off long messages. Copy the text before sending.'):tr('Kiểm tra lại thông tin. Khi sẵn sàng, hãy mở ứng dụng email và nhấn Gửi.','Check your details. When ready, open your email app and select Send.')}</p>

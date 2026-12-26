@@ -78,16 +78,19 @@ for (const m of html.matchAll(/(?:src|href)="((?:assets\/|[a-z0-9-]+\.(?:js|css)
 for (const f of readdirSync('.').filter(f=>/\.(css|js|html)$/.test(f))) {
   for (const m of get(f).matchAll(/(?<![\w/-])(?:\.?\/)?((?:tn03\/)?assets\/(?:[\w.-]+\/)*[\w.-]+\.(?:pdf|webp|avif|svg|woff2?|png|jpe?g))\b/g)) assert.ok(existsSync(m[1]),m[1]);
 }
-for (const cut of ['Regular','SemiBold','SemiBoldItalic']) {
+// The main page sets its type in base.css, the garden and the error page in style.css.
+for (const [sheet,cuts] of [['base.css',['Regular','Medium','SemiBold']],['style.css',['Regular','SemiBold','SemiBoldItalic']]]) for (const cut of cuts) {
   const headlineFont = 'assets/STIX-VI-'+cut+'.woff2';
   assert.equal(read(headlineFont).subarray(0,4).toString(), 'wOF2');
-  assert.ok(get('style.css').includes('url('+headlineFont+')'));
-  assert.ok(html.includes('href="'+headlineFont+'"'));
+  assert.ok(get(sheet).includes('url('+headlineFont+')'));
+  if(sheet==='base.css')assert.ok(html.includes('href="'+headlineFont+'"'));
 }
+// Every project has its plate for the list.
+for (const id of ids) for (const kind of ['avif','webp']) assert.ok(existsSync('assets/works/'+(id==='m1'?'airway':id)+'.'+kind),'Plate of '+id);
 assert.ok(existsSync('assets/stix-LICENSE.txt'));
 const directory = html.split('<footer ')[1].split('</footer>')[0];
 assert.ok(directory.includes('href="#trang-chu"'));
-const order=['index-rule','directory','profile-icons','language','footnote','imprint'].map(value=>directory.indexOf('class="'+value+'"'));
+const order=['directory','profile-icons','language','footnote','imprint'].map(value=>directory.indexOf('class="'+value+'"'));
 assert.ok(order.every((i,n)=>i>=0 && (n===0||i>order[n-1])));
 assert.ok(!/facebook|tiktok|#github/.test(html.split('<header')[1].split('</header>')[0]));
 const profiles = ['https://www.facebook.com/share/1ECPLjd8nV/?mibextid=wwXIfr','https://www.tiktok.com/@giakhanhh2210'];
@@ -105,7 +108,7 @@ for (const m of directory.matchAll(/href="(https:[^"]+|assets\/[^"]+)"/g)) {
 assert.ok(!html.includes('anatomy.webp')&&!app.includes('brain3d.js'));
 const privateResearch = /tn03|m1-(?:viewer|training|photos|video|model)/i;
 for (const name of ['index.html','app.js','i18n.js','projects.js','projects.en.js','agri-viewer.js','contact.js','project-tour.js','practice-model.js','body-motion.js','showcase.css','README.md','KIEM-CHUNG.md',
-  'opening.js','opening-marks.js','opening.css','works.css','films.js','films.css','world-kit.js','field.js','field-world.js','field.css','atlas.js','atlas-names.js','atlas-world.js','atlas-model.js','chest-model.js','anatomy-kit.js','atlas.css','stroke-model.js','sections.css','evidence.js','ask.js','garden.html','404.html','site.webmanifest','sitemap.xml']) {
+  'base.css','gallery.css','contact.css','footer.css','opening.js','opening-marks.js','opening.css','works.css','films.js','films.css','world-kit.js','field.js','field-world.js','field.css','atlas.js','atlas-names.js','atlas-world.js','atlas-model.js','chest-model.js','anatomy-kit.js','atlas.css','stroke-model.js','sections.css','evidence.js','ask.js','garden.html','404.html','site.webmanifest','sitemap.xml']) {
   assert.doesNotMatch(get(name),privateResearch,name);
 }
 for (const name of [...readdirSync('.'), ...readdirSync('assets',{recursive:true})]) {
@@ -125,7 +128,7 @@ const mailbox = html.match(/id="profile-email" href="mailto:([^"]+)">([^<]+)/);
 assert.ok(mailbox && mailbox[1]===mailbox[2]);
 const phone = html.match(/id="profile-phone" href="tel:([^"]+)">([^<]+)/);
 assert.ok(phone && phone[1]==='+84'+phone[2].replace(/\s/g,'').slice(1));
-const contactArea=html.split('<section id="lien-he"')[1].split('</section>')[0];
+const contactArea=html.split('id="lien-he"')[1].split('</section>')[0];
 for(const [scheme,direct] of [['mailto:',mailbox],['tel:',phone]]){
   assert.ok(contactArea.includes('href="'+scheme+direct[1]+'"'));
   assert.ok(contactArea.includes('</svg>'+direct[2]+'</a>'));
@@ -158,7 +161,7 @@ for(const id of ids){
   assert.equal(opened,id,'Cannot open #du-an-'+id);
 }
 assert.equal((html.match(/data-door=/g)||[]).length,3);
-assert.equal((html.match(/class="btn quick-contact"/g)||[]).length,1);
+assert.equal((html.match(/class="quick-contact"/g)||[]).length,1);
 assert.equal(new Set(original.map(p=>p.notion.slice(-32))).size,9);
 assert.equal(new Set(original.filter(p=>p.repo).map(p=>p.repo)).size,8);
 for(const p of original)assert.match(p.notion,/^[^<>]*[a-f0-9]{32}$/);

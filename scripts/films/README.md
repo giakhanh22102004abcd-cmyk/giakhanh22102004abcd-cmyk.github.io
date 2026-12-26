@@ -9,7 +9,9 @@ Thư mục này chứa mã nguồn của mười phim trong [danh sách dự án
 | `man.js`, `wear.js`, `face.js` | Nhân vật của trang: tư thế, tóc, quần áo, khuôn mặt. Vải được tính lại theo từng tư thế để không rách ở khớp. Mắt chớp, lông mày và miệng đổi theo cảnh |
 | `leaf.js` … `yolo.js` | Kịch bản của từng phim. `airway.js` là phim của đề tài hóc dị vật |
 | `opening-plan.mjs` | Bốn phim ở màn hình đầu: chỗ đứng của cảnh trong khổ ngang và khổ vuông, độ dài từng bước, lúc hiện từng tên |
-| `make.mjs`, `opening.mjs`, `studio.mjs` | Vẽ phim của dự án, vẽ phim ở màn hình đầu, phần chung của hai lệnh |
+| `make.mjs`, `opening.mjs` | Vẽ phim của dự án, vẽ phim ở màn hình đầu |
+| `plates.mjs` | Vẽ ảnh của từng dự án trong danh sách: chỉ giữ vật chính của phim trên nền trơn |
+| `studio.mjs` | Phần chung của ba lệnh trên |
 | `tour.mjs` | Ghép phim “Cả 10 dự án trong một phút” từ mười phim trên |
 | `ui` | Ảnh chụp ứng dụng thật, chạy với dữ liệu mẫu của từng dự án. `retail.json` là doanh thu theo tháng và dự báo lấy từ dự án bán lẻ |
 
@@ -34,6 +36,8 @@ node opening.mjs names
 ```
 
 Hai lệnh `film` lưu phim và ảnh đầu vào `assets/opening`. Lệnh cuối ghi lại vị trí của từng vật có tên vào `opening-marks.js`. Khi đổi độ dài một bước, sửa cả `seconds` trong `opening.js`.
+
+Ảnh trong danh sách dự án lấy từ một khoảnh khắc của phim: `node plates.mjs` vẽ cả mười ảnh vào `assets/works`, `node plates.mjs leaf` chỉ vẽ một ảnh. Vật được giữ lại nằm trong `self.show` của từng kịch bản.
 
 Phim “Cả 10 dự án trong một phút” ghép lại từ các phim đã có: `node tour.mjs ../../assets/film ../../assets/film`.
 

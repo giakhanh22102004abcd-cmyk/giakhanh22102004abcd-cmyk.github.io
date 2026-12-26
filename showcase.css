@@ -1,140 +1,71 @@
-.research-status{color:#9fe9dc;font-weight:700}
-.research-status::before{content:"";display:inline-block;width:.5em;height:.5em;background:currentColor;border-radius:50%;margin-right:.55em;vertical-align:.1em}
-/* Project-specific models are loaded on demand, with the still image underneath. */
-.agri-demo{margin:20px 0}
-.agri-stage{position:relative;height:clamp(310px,42vh,425px);overflow:hidden;border:1px solid #83e4c447;border-radius:18px;background:radial-gradient(ellipse at 51% 44%,#184743,#061920 77%);isolation:isolate}
-.agri-stage img,.agri-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.agri-stage:has(canvas:not([hidden])) img{visibility:hidden}
-.agri-stage:is([data-agri=health],[data-agri=m1]){border-color:#8fd8ff55;background:radial-gradient(ellipse at 50% 40%,#194869,#061b2a 76%)}
-.agri-stage canvas{height:calc(100% - 46px);touch-action:pan-y;cursor:grab}
+/* The 3D model that a visitor turns on the page of a project. The scene stands on ink inside the paper
+   page, its stages stand under it. The line from the name to the thing follows the model. */
+.agri-demo{margin:22px 0 0;overflow:hidden;border-radius:var(--radius);background:var(--ink);color:#e6edec}
+.agri-demo>img{width:100%;height:auto}
+.agri-stage{position:relative;container-type:size;height:clamp(320px,62dvh,560px);overflow:hidden;isolation:isolate}
+.agri-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.agri-stage:has(:is(canvas,video):not([hidden])) img{visibility:hidden}
+/* The scene is square. Its own light, blurred, fills the rest of the stage. */
+.agri-stage:has(:is(canvas,video):not([hidden]))::before{content:"";position:absolute;inset:-30px;z-index:-1;background:url(assets/film-scenes.webp) var(--scene-x) var(--scene-y)/209% 209% no-repeat;filter:blur(26px);opacity:.42}
+.agri-stage[data-agri=health]::before{opacity:.1!important}
+.agri-stage :is(canvas,video){position:absolute;--side:min(87cqw,100cqh - 66px);width:var(--side);height:var(--side);left:calc(43.5% - var(--side)/2);top:10px;border-radius:8px}
+.agri-stage canvas{touch-action:pan-y;cursor:grab}
 .agri-stage canvas:active{cursor:grabbing}
-.agri-stage canvas:focus-visible{outline-offset:-4px}
-.agri-status,.agri-stage button{color:#e3fff7;background:#052125e6;border:1px solid #71cbb754;border-radius:24px;font:700 .82rem var(--body);padding:9px 12px}
-.agri-status{position:absolute;top:10px;left:10px;pointer-events:none;font-size:.75rem}
-.agri-stage button{min-height:42px;min-width:42px}
-.agri-stage button:is(:hover,:focus-visible){background:#10453c;border-color:#9cf5d4}
+.agri-stage canvas:focus-visible{outline-color:#fff;outline-offset:-4px}
+/* A 2x2 atlas of backgrounds keeps the live scene matched to the recorded one. Each quarter has a slight
+   inset, so that neighbours never bleed in. */
+[data-agri]{--scene-x:1%;--scene-y:1%}
+[data-agri=m1]{--scene-x:99%}
+[data-agri=hive]{--scene-x:99%;--scene-y:99%}
+[data-agri=leaf]{--scene-y:99%}
+.agri-stage canvas{background:url(assets/film-scenes.webp) var(--scene-x) var(--scene-y)/204% 204% no-repeat}
+[data-agri=health] canvas{background:radial-gradient(circle at 44% 40%,rgb(30 84 124/var(--scan,1)),rgb(4 25 43/var(--scan,1)) 74%),url(assets/film-scenes.webp) 1% 1%/204% 204% no-repeat}
+.agri-status{position:absolute;top:12px;left:14px;color:#b5c3c7;font:400 .84rem/1.4 var(--body);pointer-events:none}
+.agri-stage button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:42px;min-height:42px;padding:7px 12px;border:1px solid #ffffff4d;border-radius:8px;background:#0b151acc;color:#fff;font:600 .88rem/1.2 var(--body);transition:border-color .2s}
+.agri-stage button:hover{border-color:#fff}
+.agri-stage button:focus-visible{outline-color:#fff}
+.agri-stage button svg{width:17px;height:17px}
 .agri-stage [data-preview]{position:absolute;top:10px;right:10px}
-.agri-controls{position:absolute;bottom:9px;inset-inline:0;display:flex;justify-content:center;gap:6px}
-.agri-controls [data-turn=left],.agri-controls [data-turn=right]{font-size:1.22rem;line-height:1}
-.agri-demo figcaption{font-size:.86rem;line-height:1.6;margin-top:9px;color:#b2d5ce}
-@media(max-width:540px){
- .agri-stage{height:clamp(310px,94vw,382px)}
- .agri-stage canvas{top:38px;height:calc(100% - 91px)}
- .agri-controls{gap:4px}
- .agri-stage button{padding:6px 8px;font-size:.78rem}
- .agri-status{padding:7px}
-}
-.agri-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.agri-stage:has(video:not([hidden])) img{visibility:hidden}
-@media(max-width:540px){
- .agri-stage video{top:45px;height:calc(100% - 45px)}
-}
-
-/* Guided project illustrations. The projected line follows the corresponding 3D landmark. */
-.project-tour{--spot:#99eaff;overflow:hidden;border:1px solid #4a819678;background:#0a2332;border-radius:20px;margin:18px 0}
-.project-tour[data-step="1"],.project-tour[data-step="2"]{--spot:#ffda97}
-.project-tour:has([data-agri=m1]){--spot:#ffda97}
-.project-tour[data-step="1"]:has([data-agri=m1]){--spot:#86f5d7}
-.project-tour .agri-stage[data-agri]{
- height:clamp(270px,39dvh,366px);border:0;border-radius:0;
- background:radial-gradient(ellipse at 42% 40%,#194762 0%,#0b2536 55%,#081e2c 87%);
-}
-.project-tour .agri-stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.21;background:radial-gradient(#9edafa70 .8px,transparent .9px) 50% 50% / 19px 19px;mask-image:linear-gradient(100deg,#000,transparent 42%,#000)}
-.project-tour .agri-stage :is(canvas,video){top:4px;left:0;width:87%;height:calc(100% - 53px)}
-.project-tour .agri-stage video{mask-image:radial-gradient(circle closest-side,#000 90%,transparent 101%)}
-.project-tour .agri-stage:has(video:not([hidden])){background:#0b2536}
-.project-tour .agri-stage .agri-status{background:none;border:none;color:#bbe0ef;font-size:.765rem;font-weight:500;top:8px;left:5px}
-.project-tour .agri-stage button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:39px;min-width:40px;padding:8px 12px;color:#d0edfd;background:#081c2bdd;border-color:#6da8bf6e;font-size:.82rem}
-.project-tour .agri-stage button:is(:hover,:focus-visible){color:#fff;border-color:#96eddb;background:#173f51}
-.project-tour .agri-controls{gap:7px;bottom:9px}
-.project-tour .agri-controls button:not([data-turn=auto]){padding:7px}
-.project-tour .agri-controls svg{width:17px;height:17px}
-.project-tour .agri-controls [data-turn=auto]{min-width:114px;color:#a8f2df}
-.project-tour [data-turn=auto] svg{stroke-width:2.6;width:15px}
-.project-tour .agri-stage [data-preview]{font-size:.76rem;min-height:35px;padding:7px 12px}
-.tour-tag{position:absolute;right:4%;top:39%;pointer-events:none;max-width:30%;padding:7px 12px;border:1px solid color-mix(in srgb,var(--spot) 54%,transparent);background:#071d2df5;box-shadow:0 3px 20px #00152566;border-radius:9px;font:700 .86rem/1.35 var(--body);color:var(--spot);text-align:center}
-.tour-pin{transition:opacity .09s linear;position:absolute;inset:0;pointer-events:none;width:100%;height:100%;color:var(--spot);stroke-width:1.3;filter:drop-shadow(0 0 3px #052132)}
-.tour-pin circle{fill:currentColor;stroke:#072234;stroke-width:1.2}
-.project-tour figcaption{margin:0;color:#c6deea}
-.tour-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #355668;background:#081c2b}
-.tour-steps button{display:flex;min-width:0;align-items:center;justify-content:center;gap:9px;line-height:1.25;padding:14px 6px;position:relative;min-height:50px;font-weight:700;font-size:.895rem;color:#b4cad8;border-top:2px solid #36586d}
-.tour-steps b{font-size:.74rem;color:#86acbf;font-variant-numeric:tabular-nums}
-.tour-steps button+button{border-left:1px solid #315064}
-.tour-steps button:is(:hover,:focus-visible){background:#16394d;outline-offset:-4px}
-.tour-steps button[aria-pressed=true]{background:linear-gradient(180deg,#23516a99,#13324352);color:var(--spot)}
-.tour-steps [aria-pressed=true] b{color:inherit}
-.tour-steps [aria-pressed=true]::after{content:"";position:absolute;left:0;top:-2px;width:var(--fill,0%);height:3px;background:var(--spot)}
-.tour-copy{padding:17px 22px 13px}
-.tour-copy strong{display:block;font:700 clamp(1.06rem,2vw,1.27rem)/1.33 var(--head);color:#f3fbff}
-.project-info .tour-copy p{color:#d0e4ed;line-height:1.55;font-size:.96rem;margin:6px 0 0;text-wrap:pretty}
-.tour-note{margin:0 22px;padding:12px 0 15px;border-top:1px solid #51768861;color:#abc7d6;font-size:.84rem;line-height:1.55}
-.tour-photo :is(.tour-steps,.tour-copy){display:none}
-@media(max-width:640px){
- .project-tour{margin:14px 0;border-radius:15px}
- .project-tour .agri-stage[data-agri]{height:clamp(276px,40dvh,355px)}
- .project-tour .agri-stage :is(canvas,video){width:100%;top:39px;height:calc(100% - 89px)}
- .project-tour .agri-stage .agri-status{display:none}
- .tour-tag{top:10px;right:auto;left:10px;font-size:.76rem;padding:6px 9px;max-width:62%}
- .project-tour .agri-stage [data-preview]{top:8px;right:8px;font-size:.73rem;padding:6px 10px}
- .project-tour .agri-controls{bottom:7px;gap:4px}
- .project-tour .agri-controls [data-turn=auto]{min-width:100px;font-size:.77rem;padding:7px 8px}
- .tour-steps button{gap:4px;padding:9px 3px;font-size:clamp(.735rem,3.3vw,.875rem)}
- .tour-steps b{font-size:.67rem}
- .tour-copy{padding:13px 14px 11px}
- .project-info .tour-copy p{font-size:.9rem}
- .tour-note{margin:0 14px;font-size:.795rem;padding:10px 0 13px}
-}
-@media(max-width:440px){
- .tour-steps button{flex-direction:column}
-}
-.project-tour:has([data-agri=health]) .tour-steps{grid-template-columns:repeat(4,minmax(0,1fr))}
-.project-tour .tour-copy{display:grid}
+.agri-controls{position:absolute;bottom:9px;inset-inline:0;display:flex;justify-content:center;gap:7px}
+.agri-controls [data-turn=auto]{min-width:118px}
+.tour-tag{position:absolute;right:4%;top:39%;max-width:30%;padding:8px 14px 9px;border-radius:6px;background:#fff;color:#0c1614;font:600 .92rem/1.35 var(--body);text-align:center;pointer-events:none}
+.tour-pin{position:absolute;inset:0;width:100%;height:100%;color:#fff;stroke-width:1.4;pointer-events:none;transition:opacity .09s linear}
+.tour-pin circle{fill:currentColor;stroke:#0b151a;stroke-width:1.2}
+.tour-steps{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:12px;padding:0 24px}
+.tour-steps button{position:relative;min-height:48px;padding:13px 0 8px;text-align:left;color:#aebec3;font:400 .95rem/1.25 var(--body);transition:color .2s}
+.tour-steps button:before,.tour-steps [aria-pressed=true]:after{content:"";position:absolute;inset:0 0 auto;height:2px;background:#ffffff40}
+.tour-steps [aria-pressed=true]:after{right:auto;width:var(--fill,0%);background:#fff}
+.tour-steps :is(button:hover,[aria-pressed=true]){color:#fff}
+.tour-steps button:focus-visible{outline-color:#fff}
+.tour-steps b{display:none}
+.tour-copy{display:grid;padding:12px 24px 18px}
 .tour-copy>div{grid-area:1/1}
 .tour-copy>div[aria-hidden=true]{visibility:hidden}
+.tour-copy strong{display:block;color:#fff;font:500 1.32rem/1.3 var(--head)}
+.tour-copy p{margin-top:5px;color:#cfdadb;font-size:1.04rem;line-height:1.55;text-wrap:pretty}
+.tour-note{padding:14px 24px 18px;border-top:1px solid #25353c;color:#92a4aa;font:400 .88rem/1.55 var(--body)}
+@media(min-width:940px){
+ .project-tour{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+ .project-tour figcaption{display:flex;flex-direction:column;justify-content:center;padding:36px clamp(26px,2.6vw,42px)}
+ .tour-steps{padding:0}
+ .tour-copy{padding:22px 0 24px}
+ .tour-copy strong{font-size:1.6rem;font-weight:400;line-height:1.2}
+ .tour-copy p{margin-top:10px;font-size:1.1rem}
+ .tour-note{padding:18px 0 0}
+}
 @media(min-width:641px){
  .project-tour:is([data-step="0"],[data-step="2"]) [data-agri=m1] .tour-tag{left:3%;right:auto;top:54%}
-}
-@media(max-width:540px){
- .project-tour:has([data-agri=health]) .tour-steps button{flex-direction:column;gap:4px;font-size:clamp(.68rem,2.92vw,.85rem);letter-spacing:-.02em}
-}
-
-/* The farm scenes share a softer green background with their home cards. */
-.project-tour:has([data-agri=leaf],[data-agri=hive]){--spot:#92f2cd;background:#092b27;border-color:#63b4996e}
-.project-tour .agri-stage:is([data-agri=leaf],[data-agri=hive]){background:radial-gradient(ellipse at 42% 40%,#215247 0%,#092b27 55%,#051e1c 90%)}
-.project-tour [data-agri=leaf] canvas{mask-image:linear-gradient(transparent,#000 7%,#000 86%,transparent)}
-.project-tour .agri-stage:is([data-agri=leaf],[data-agri=hive]):has(video:not([hidden])){background:#092b27}
-.project-tour:has([data-agri=leaf],[data-agri=hive]) .tour-steps{background:#061f21}
-.project-tour:has([data-agri=leaf],[data-agri=hive]) .tour-steps [aria-pressed=true]{background:#174a40}
-@media(min-width:641px){
  .project-tour[data-step="1"] [data-agri=m1] .tour-tag{top:58%}
 }
-
-/* A single 2×2 background atlas keeps live WebGL matched to the guide videos.
-   Each quadrant has a slight inset so neighbouring frames never bleed in. */
-[data-agri=m1]{--scene-x:99%;--scene-y:1%}
-[data-agri=hive]{--scene-x:99%;--scene-y:99%}
-[data-agri=leaf]{--scene-x:1%;--scene-y:99%}
-.project-tour .agri-stage canvas{
- background:radial-gradient(ellipse at 48% 44%,transparent 40%,#041a2c52),
-  url('assets/film-scenes.webp') var(--scene-x,1%) var(--scene-y,1%)/204% 204% no-repeat;
-}
-.project-tour [data-agri=health] canvas{
- background:radial-gradient(circle at 44% 40%,rgb(30 84 124/var(--scan,1)),rgb(4 25 43/var(--scan,1)) 74%),
-  url('assets/film-scenes.webp') 1% 1%/204% 204% no-repeat;
-}
-.project-tour .agri-stage[data-agri]{container-type:size}
-.project-tour .agri-stage[data-agri] :is(canvas,video){
- --side:min(87cqw,100cqh - 58px);width:var(--side);height:var(--side);
- left:calc(43.5% - var(--side)/2);top:8px;mask-image:none;border-radius:14px;
-}
-.project-tour .agri-stage:has(:is(canvas,video):not([hidden]))::before{
- background:url('assets/film-scenes.webp') var(--scene-x,1%) var(--scene-y,1%)/209% 209% no-repeat;
- filter:blur(21px);opacity:.33;mask-image:none;
-}
-.project-tour .agri-stage[data-agri=health]::before{opacity:.075}
 @media(max-width:640px){
- .project-tour .agri-stage[data-agri] :is(canvas,video){
-  --side:min(100cqw,100cqh - 97px);
-  left:calc((100% - var(--side))/2);top:46px;
- }
+ .agri-stage{height:clamp(320px,calc(90vw + 98px),560px)}
+ .agri-stage :is(canvas,video){--side:min(100cqw,100cqh - 97px);left:calc((100% - var(--side))/2);top:46px}
+ .agri-status{display:none}
+ .tour-tag{top:10px;right:auto;left:10px;max-width:62%;padding:6px 10px;font-size:.82rem}
+ .agri-stage [data-preview]{top:8px;right:8px}
+ .agri-controls [data-turn=auto]{min-width:104px}
+ .tour-steps{gap:8px;padding-inline:16px}
+ .tour-steps button{font-size:clamp(.76rem,3.2vw,.92rem)}
+ .tour-copy{padding:10px 16px 16px}
+ .tour-note{padding:12px 16px 16px}
 }

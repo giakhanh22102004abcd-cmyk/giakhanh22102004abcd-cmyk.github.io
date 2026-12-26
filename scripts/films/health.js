@@ -60,6 +60,7 @@ self.film={
   const base=put(rbox(BW,3.8*U,BW,.012),clay(0x2d5d6b),-1.02,3.8*U/2,0,stairs);
   const steps=parts.map(([v,name],i)=>{const g=group(stairs),h=abs(v)*U,lo=min(at,at+v)*U;at+=v;g.position.set(-1.02+(i+1)*.205,lo+h/2,0);const b=put(rbox(BW*.94,h,BW,.012),clay(v>0?0xe04a31:0x3aa777,{roughness:.42}),0,0,0,g);if(name){const tag=badge(name,'#d8452f',.17);tag.position.set(0,h/2+.13,0);g.add(tag);g.userData.tag=tag}return {g,v}});
   const total=put(rbox(BW,6.3*U,BW,.012),clay(0xf0b13c),-1.02+10*.205,6.3*U/2,0,stairs);const deck=put(rbox(2.5,.03,.42,.012),clay(0x0f3a42),0,-.016,0,stairs);
+  self.show=[stairs];
   const chart=tablet(why,1.10,.984);scene.add(chart);const card=tablet(answer,1.0,.575);scene.add(card);const page=tablet(both,.30,.186,{face:false});page.scale.setScalar(1/nurse.K);nurse.hand('R').add(page);
   const ask=badge('calendar','#0d7f86',.2),tick=badge('check','#2fa36f',.11);scene.add(ask,tick);
   const rest=v3(-.30,.742,.10);
