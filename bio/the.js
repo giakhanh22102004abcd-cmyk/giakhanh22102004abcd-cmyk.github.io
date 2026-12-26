@@ -5,7 +5,7 @@
    The sun, the shadows it throws and what the oak mirrors are drawn anew for every picture.
    Plain WebGL 2, no library. Lengths are metres: x to the right, y up, z towards the visitor, whose eye is 2.3 m away. */
 'use strict';
-window.liveRoom = async function ({desk, things, name, craft, sign, shelf, still}) {
+window.liveRoom = async function ({desk, things, name, craft, sign, near = [], still}) {
   const {PI, sin, cos, min, max, abs, hypot, round, sqrt, random} = Math;
   const FAR = 2.3, WALL = 1, STEP = .06, LOW = -.955, HIGH = -.615, BOARD = .032, NOSE = .012, DEEP = .015, THIN = .006;      // the eye, the wall behind, where the upper step begins, how high both are; how thick a board is, how far it stands out, how thick the letters of his name are, and those of his craft
   const clamp = (x, a = 0, b = 1) => min(b, max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -266,7 +266,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, shelf, still
     if (!(posed && posed.alone)) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); use(man, values); shape(skin); gl.disable(gl.BLEND); }
     // What hangs on the wall as a part of the page goes with it.
     if (!tall && sign) { const far = WALL / (FAR + WALL) * m; sign.style.translate = `${(eye[0] * far).toFixed(2)}px ${(-eye[1] * far).toFixed(2)}px`; }
-    if (shelf) { shelf.style.setProperty('--ex', eye[0].toFixed(4)); shelf.style.setProperty('--ey', eye[1].toFixed(4)); }      // the blocks are seen by the same eye
+    for (const thing of near) { thing.style.setProperty('--ex', eye[0].toFixed(4)); thing.style.setProperty('--ey', eye[1].toFixed(4)); }      // the blocks and the figures of his number are seen by the same eye
     guest?.at(m, ox, oy, eye);                                // and so is whoever else is in the room
   }
   const flat = () => { for (const what of [gl.BLEND, gl.DEPTH_TEST, gl.CULL_FACE]) gl.disable(what); };
@@ -325,7 +325,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, shelf, still
 
   // Going back to the still picture: nothing here may listen or draw any more.
   const ears = new AbortController(), eyes = [], hear = (who, what, act, how) => who.addEventListener(what, act, {...how, signal: ears.signal});
-  const lose = () => { cancelAnimationFrame(frame); posed = {}; ears.abort(); eyes.forEach(e => e.disconnect()); canvas.remove(); if (sign) sign.style.translate = ''; if (shelf) shelf.removeAttribute('style'); gl.getExtension('WEBGL_lose_context')?.loseContext(); desk.dispatchEvent(new Event('lost')); };
+  const lose = () => { cancelAnimationFrame(frame); posed = {}; ears.abort(); eyes.forEach(e => e.disconnect()); canvas.remove(); if (sign) sign.style.translate = ''; for (const thing of near) { thing.style.removeProperty('--ex'); thing.style.removeProperty('--ey'); } gl.getExtension('WEBGL_lose_context')?.loseContext(); desk.dispatchEvent(new Event('lost')); };
 
   await made();
   if (!measure()) throw new Error('no page to stand on');
