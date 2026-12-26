@@ -121,19 +121,19 @@ ${p.html.body}
 `;
 }
 /* The picture of a shared link: the headline on the left, the plate of the project on the right. A wide plate
-   is set smaller and further to the right: [height, distance from the right edge]. */
-const place={health:[440,-26],attend:[470,-28],video:[470,-120],pdf:[520,-70],yolo:[470,-26],retail:[560,-90]};
+   is shown whole beside a narrower headline, so that no letter stands on it: [height, distance from the right edge]. */
+const place={health:[452,-46],attend:[436,-34],intern:[436,-40],video:[452,-96],pdf:[442,-46],yolo:[426,-30],retail:[452,-52]};
 async function picture(lang,p){
- const page=await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:2}),long=p.headline.length,[tall,right]=place[p.id]||[630,-120];
+ const page=await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:2}),long=p.headline.length,wide=!!place[p.id],[tall,right]=place[p.id]||[630,-120];
  await page.goto(local+'blank');
  await page.setContent(`<!doctype html><html lang="${lang}"><base href="${local}"><link rel="stylesheet" href="base.css"><style>
 html{scrollbar-gutter:auto!important}body{width:1200px;height:630px;overflow:hidden;position:relative;background:#15222a}
 .plate{position:absolute;right:${right}px;top:${(630-tall)/2}px;height:${tall}px;width:auto;max-width:none;mask:linear-gradient(90deg,#0000 0,#000 24%) intersect,linear-gradient(#0000 0,#000 ${tall<630?'16%,#000 84%,#0000':'0'})}
-body:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b151a 0,#0b151af5 38%,#0b151a8c 53%,#0b151a00 68%)}
+body:after{content:"";position:absolute;inset:0;background:${wide?'linear-gradient(90deg,#0b151a 0,#0b151a 40%,#0b151a00 58%)':'linear-gradient(90deg,#0b151a 0,#0b151af5 38%,#0b151a8c 53%,#0b151a00 68%)'}}
 main{position:absolute;z-index:1;inset:0;padding:54px 60px;display:flex;flex-direction:column}
 .who{display:flex;align-items:center;gap:18px;color:#fff;font:500 31px/1.15 var(--head);letter-spacing:-.012em}.who img{width:52px;height:52px}.who small{display:block;margin-top:4px;color:#b5c3c7;font:400 18px/1.3 var(--body);letter-spacing:0}
-h1{width:640px;margin:auto 0;font-size:${long>46?66:long>34?74:82}px;line-height:1.05;letter-spacing:-.028em;color:#fff;text-wrap:balance}
-p{width:600px;color:#dfe8e8;font:400 25px/1.4 var(--head)}p strong{margin-right:8px;color:#fff;font:400 46px/1 var(--head);letter-spacing:-.02em}
+h1{width:${wide?520:640}px;margin:auto 0;font-size:${wide?long>46?58:64:long>46?66:long>34?74:82}px;line-height:1.05;letter-spacing:-.028em;color:#fff;text-wrap:balance}
+p{width:${wide?500:540}px;color:#dfe8e8;font:400 25px/1.4 var(--head)}p strong{margin-right:8px;color:#fff;font:400 46px/1 var(--head);letter-spacing:-.02em}
 </style><img class="plate" src="assets/works/${p.id}.webp"><main><div class="who"><img src="assets/gk.svg" alt=""><div>Đặng Gia Khánh<small>AI Engineer</small></div></div><h1>${p.headline}</h1><p><strong>${p.metric}</strong>${p.context}</p></main></html>`,{waitUntil:'load'});
  await page.evaluate(()=>document.fonts.ready);
  const file=path.join(site,'assets/share',p.id+'-'+lang+'.jpg');fs.mkdirSync(path.dirname(file),{recursive:true});
