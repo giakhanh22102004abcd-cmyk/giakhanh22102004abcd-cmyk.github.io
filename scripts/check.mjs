@@ -167,6 +167,8 @@ assert.equal(new Set(original.map(p=>p.notion.slice(-32))).size,9);
 assert.equal(new Set(original.filter(p=>p.repo).map(p=>p.repo)).size,8);
 for(const p of original)assert.match(p.notion,/^[^<>]*[a-f0-9]{32}$/);
 const garden = get('garden.html');
+// It shows a bird box as a beehive, so nothing on the site leads there any more.
+assert.ok(!html.includes('garden.html') && !get('sitemap.xml').includes('garden.html') && garden.includes('content="noindex"'));
 assert.ok(garden.includes('class="beehouse"') && garden.includes('id="foragers"'));
 for(const file of ['valley.js','leaves.js','flight.js','blossoms.js','weather.js']){
   assert.ok(garden.includes('src="'+file),file);

@@ -412,7 +412,7 @@ document.addEventListener('click',e=>{
 $('.dismiss').onclick=()=>panel.close();
 panel.onclick=e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()}};
 
-if(isEnglish)for(const link of $$('.pf-garden,a[href^="demo/"],a[href="bio/index.html"]'))if(!link.search)link.search='?lang=en';
+if(isEnglish)for(const link of $$('a[href^="demo/"],a[href="bio/index.html"]'))if(!link.search)link.search='?lang=en';
 // The tool that compares a job post with the profile loads when its section comes near.
 {const desk=document.getElementById('tuyen-dung');
  new IntersectionObserver(([entry],watcher)=>{

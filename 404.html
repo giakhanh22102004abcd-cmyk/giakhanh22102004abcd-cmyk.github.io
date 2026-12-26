@@ -1,28 +1,33 @@
 <!doctype html>
-<html lang="vi" data-fx="1">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Không tìm thấy trang · Đặng Gia Khánh</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b151a">
 <link rel="icon" href="/assets/gk.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/style.css?v=20261226">
+<link rel="stylesheet" href="/base.css?v=20261227c">
 <style>
-main{min-height:100svh;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:32px}
-main img{width:min(62vw,300px);height:auto}
-main p{max-width:44ch;color:#c2d2d9}
-nav{position:static;transform:none;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:12px;white-space:normal}
-nav a{font:600 1rem/1.4 var(--body);padding:13px 24px;border:1px solid #477883;border-radius:40px}
-nav a:after{display:none}
-nav a:first-child{background:var(--mint);border-color:var(--mint);color:#062624}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:clamp(28px,5vw,80px);width:min(90%,1200px);min-height:100svh;margin:auto;padding:40px 0}
+main img{width:100%;height:auto;border-radius:var(--radius)}
+h1{font-size:clamp(2.4rem,4.6vw,4.2rem);line-height:1.06}
+p{margin-top:20px;color:var(--sub);font-size:1.18rem;line-height:1.6}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+nav a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border:1px solid #55686f;border-radius:8px;color:var(--strong);font:600 1rem/1.4 var(--body)}
+nav a:first-child{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+nav a:hover{border-color:var(--strong)}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);align-content:center;gap:30px}main picture{order:-1}}
 </style>
 </head>
 <body>
 <main>
- <img src="/assets/stage/hive.webp" width="1100" height="1100" alt="">
- <h1>Tổ ong này không có ở đây</h1>
- <p>Địa chỉ bạn mở không còn hoặc đã đổi.<br><span lang="en">This page does not exist or has moved.</span></p>
- <nav aria-label="Đi tiếp"><a href="/">Về trang chủ</a><a href="/#du-an">Xem 10 dự án</a></nav>
+ <div>
+  <h1>Không tìm thấy trang này</h1>
+  <p>Địa chỉ bạn mở không còn hoặc đã đổi.<br><span lang="en">This page does not exist or has moved.</span></p>
+  <nav aria-label="Đi tiếp"><a href="/">Về trang chủ</a><a href="/#du-an">Xem 10 dự án</a><a href="/#lien-he">Liên hệ</a></nav>
+ </div>
+ <picture><source srcset="/assets/works/hive.avif" type="image/avif"><img src="/assets/works/hive.webp" width="1200" height="750" alt=""></picture>
 </main>
 </body>
 </html>
