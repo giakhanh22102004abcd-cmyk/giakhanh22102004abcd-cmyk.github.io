@@ -31,7 +31,7 @@ const cases={
   next:{a:['Xin ảnh thật từ vườn của người dùng, thêm nút báo đúng hoặc sai rồi học lại. Trong 11 lần huấn luyện, chưa cách nào khác giúp được nhiều như vậy.','Collect real photos from users’ orchards, add a right-or-wrong button and train again. In 11 training runs nothing else helped as much.'],src:'reports/phan-tich-du-lieu-moi.md#4-muốn-tốt-hơn-nữa-thì-làm-gì'}
  },
  hive:{
-  at:'093c776271d72115bee6a1effe8b1f3fe13c6830',
+  at:'7a004f38fa8288d8eb2e3c266615639812368bd0',
   flow:[
    {is:'in',t:['Micro trong tổ, máy ghi ngoài vách','Microphone inside, recorder outside'],d:['mỗi giờ ghi năm phút','five minutes every hour']},
    {is:'rule',t:['Mỗi phút thành 522 con số','Each minute becomes 522 numbers'],d:['tả tiếng ong dao động ra sao','that describe how the sound fluctuates']},
@@ -126,7 +126,7 @@ const cases={
     a:['Bản web, bản máy tính và Apps Script phải cho cùng một ngày kết thúc. Sau khi sửa, cả ba khớp với bộ tính độc lập trên 20.000/20.000 lịch.','The web app, the desktop app and Apps Script must give the same end date. After the fix all three match the independent calculator on 20,000 of 20,000 schedules.'],
     src:'kiem-chung/KET-QUA.md#bộ-ca-ngẫu-nhiên-20000-ca'},
    {q:['Câu chưa rõ thì hỏi lại, không đoán','Ask when a line is unclear'],
-    a:['Nhân sự gõ lịch bằng tay, như “Sáng T2-T6”. Bản trước hiểu câu đó thành cả ngày, nên báo kết thúc sớm 62 ngày. Trong 24 câu để riêng, nó đọc sai 14 câu mà không báo. Bản này đọc đúng cả 24, câu nào có hai cách hiểu thì hồ sơ hiện “Thiếu dữ liệu”.','HR types schedules by hand, such as “Sáng T2-T6”, mornings from Monday to Friday. The version before took that for full days, so the end date came 62 days early. Of 24 lines kept aside it misread 14 without a word. This version reads all 24, and a line with two meanings marks the record as missing data.'],
+    a:['Nhân sự gõ lịch bằng tay, như “Sáng T2-T6”. Bản trước hiểu câu đó thành cả ngày, nên báo kết thúc sớm 62 ngày. Trong 24 câu để riêng, nó đọc sai 14 câu mà không báo. Bản này không sai câu nào, và câu có hai cách hiểu thì hồ sơ hiện “Thiếu dữ liệu”.','HR types schedules by hand, such as “Sáng T2-T6”, mornings from Monday to Friday. The version before took that for full days, so the end date came 62 days early. Of 24 lines kept aside it misread 14 without a word. This version misreads none, and a line with two meanings marks the record as missing data.'],
     src:'kiem-chung/KET-QUA.md#lịch-viết-tay-27122026'}
   ],
   miss:{a:['Bản máy tính chưa có phần đọc lịch viết tay mới sửa, chỉ chạy trong mạng nội bộ và chưa có đăng nhập theo từng người. Nếu hai nơi cùng sửa một ô, giá trị ghi sau được giữ lại.','The desktop app does not have the new reading of typed schedules yet. It runs only on the local network and has no personal sign-in. If two places edit the same cell, the later value stays.'],src:'README.md#giới-hạn-và-tài-liệu'},

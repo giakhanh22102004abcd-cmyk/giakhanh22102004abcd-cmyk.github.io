@@ -140,7 +140,7 @@ const cases={
   answer:['379 → 0','379 → 0',tr('ca đếm sai số buổi, thử trên cùng 20.000 lịch thực tập giả lập.','schedules with a wrong session count, on the same 20,000 simulated internships.')],
   read:tr('Mỗi ô là 20 lịch thực tập, mỗi chấm là một câu lịch gõ tay.','Each square stands for 20 schedules, each dot for one typed line.')+key('right',tr('đúng','right'))+key('wrong',tr('đếm sai','miscounted'))+key('missed',tr('chưa đọc đúng','not read right')),
   chart:()=>`<div class="sources"><div><p><strong>${tr('Trước khi sửa','Before the fix')}</strong><span>${tr('sai 379 ca','379 wrong')}</span></p>${squares(1000,19,56)}</div><div><p><strong>${tr('Sau khi sửa','After the fix')}</strong><span>${tr('không còn ca sai','none wrong')}</span></p>${squares(1000,0,56)}</div></div><div class="asked typed">${[[tr('Đọc lịch gõ tay, bản trước','Reading typed schedules, before'),9,24],[tr('Đọc lịch gõ tay, bản này','Reading typed schedules, now'),24,24]].map(([name,right,total])=>`<div><p><strong>${name}</strong><span>${right}/${total}</span></p>${dots(right,total)}</div>`).join('')}</div>`,
-  limit:tr('Lỗi xảy ra khi thực tập sinh nghỉ giữa chừng. Đây là ca giả lập, bản Apps Script còn cần thử trên bảng tính thật.','The bug appeared when an intern left early. These are simulated cases, and the Apps Script version still needs a run on a live spreadsheet.')
+  limit:tr('Lỗi đếm xảy ra khi thực tập sinh nghỉ giữa chừng. Lịch là giả lập, câu gõ tay do nhóm viết. Bản Apps Script còn cần thử trên bảng tính thật.','The counting bug appeared when an intern left early. The schedules are simulated and the team wrote the typed lines. The Apps Script version still needs a run on a live spreadsheet.')
  },
  yolo:{
   section:'9-yolo11-phát-hiện-người-và-vùng-đầu',
