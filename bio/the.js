@@ -635,7 +635,7 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
   /* How it moves: every number is pulled towards its goal by a spring */
   const spring = (value, stiff, damp) => ({x: value, v: 0, to: value, stiff, damp, step(dt) { this.v += ((this.to - this.x) * this.stiff - this.v * this.damp) * dt; this.x += this.v * dt; return abs(this.v) + abs(this.to - this.x); }});
   const lift = spring(low, 70, 13), pitch = spring(0, 90, 13), yaw = spring(0, 90, 13), spin = spring(0, 62, 11.5), eyeX = spring(0, 26, 9), eyeY = spring(0, 26, 9), sink = spring(0, 420, 30), forth = spring(0, 60, 8.5);      // the eye: how far from its usual place
-  let under = [0, 0, 0, 0], deep = .2, tap = .5, time = 0, last = 0, frame = 0, over = false, held = null, breeze = still ? 0 : 1, entrance = 1, night = 0, nightGoal = 0, visible = true, slow = 0, told = true, M = [], P = [], eye = [0, 0, 30];
+  let under = [0, 0, 0, 0], deep = .2, tap = .5, time = 0, last = 0, frame = 0, over = false, held = null, breeze = still ? 0 : 1, entrance = 1, night = 0, nightGoal = 0, visible = true, slow = 0, pace = 26, told = true, M = [], P = [], eye = [0, 0, 30];
   function pose() {
     // The card comes in from beside the visitor, turning over once and a half, and stops above the desk.
     const land = 1 - (1 - entrance) ** 3, far = 1 - land;
@@ -710,12 +710,18 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
     if (values.air > .01) { gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); use(mote, values); gl.bindVertexArray(nothing); gl.drawArrays(gl.POINTS, 0, 54); gl.disable(gl.BLEND); gl.depthMask(true); }
     { const k = low / (home[2] - low) * c; card.style.translate = `${(home[0] - eye[0]) * k}px ${(eye[1] - home[1]) * k}px`; const d = c / home[2] * min(1, values.up); reach.style.setProperty('--px', `${((home[0] - eye[0]) * d).toFixed(2)}px`); reach.style.setProperty('--py', `${((eye[1] - home[1]) * d).toFixed(2)}px`); }
   }
+  // How long one picture takes, from the first line to the last
+  const pixel = new Uint8Array(4), once = () => { const t = performance.now(); draw(false); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel); return performance.now() - t; };
   function loop(now) {
     frame = 0;
     const gap = now - last, dt = clamp(gap / 1000, 0, .05); last = now; time += dt;
     // A device that cannot keep up gets a softer picture while things move, or goes back to the still one.
-    slow = gap > 26 ? slow + min(gap, 400) / 26 : max(0, slow - 1);
-    if (slow > 40) { slow = 0; if (!forced) { if (gap > 170 || able < .5) return lose(); share = able *= .72; size(); } }
+    // Frames also come late when the browser holds them back (battery saver, a window out of sight): then nothing is wrong with the picture.
+    slow = gap > pace ? slow + min(gap, 400) / 26 : max(0, slow - 1);
+    if (slow > 40) {
+      slow = 0;
+      if (!forced) { const cost = min(once(), once()); if (cost > 170) return lose(); if (cost > 14 && able > .5) { share = able *= .72; size(); } else if (cost > 33) return lose(); else pace = clamp(gap * 1.3, 26, 60); }
+    }
     if (entrance < 1) { const was = entrance; entrance = min(1, entrance + dt / 2.1); if (was < .5 && entrance >= .5) forth.v = 6.5; }      // he steps out of the picture, a little too far at first
     if (abs(nightGoal - night) > .002) night += (nightGoal - night) * (1 - Math.exp(-dt * 6)); else night = nightGoal;
     lift.to = low + (held ? 2.4 : over ? .7 : breeze * .25);
@@ -745,7 +751,7 @@ window.liveDesk = async function ({desk, things, card, reach, words: say, still,
   measure(); lift.x = lift.to = low;
   // Two small trials tell how long a whole picture would take. Without a graphics chip it would crawl, and the still picture serves better.
   if (!forced) {
-    trying = true; const pixel = new Uint8Array(4), once = () => { const t = performance.now(); draw(false); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel); return performance.now() - t; };
+    trying = true;
     const at = s => { share = s; size(); return min(once(), once()); };
     share = .25; size(); once(); await breathe(); const a = at(.25), b = at(.5); share = 1; size(); trying = false;
     if (a + 5 * max(0, b - a) > 95) { lose(); throw new Error('no graphics chip'); }
