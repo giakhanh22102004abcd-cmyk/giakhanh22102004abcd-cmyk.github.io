@@ -70,7 +70,7 @@ const englishProjects={
     "page": "en/projects/timesheets-from-chat/",
     "role": "Team lead",
     "name": "AttendSift AI · Chatwork time tracking",
-    "approach": "My team and I extracted names, dates and hours worked from Chatwork messages. HR staff can open the original message to check any entry before finalizing the timesheet.",
+    "approach": "My team and I use a language model (Gemini, Claude or OpenAI) to pull names, dates and hours out of Chatwork messages. Rules in the code check every entry against its message. HR staff can open the original message to settle doubtful entries before finalizing the timesheet.",
     "result": "On October 21, 2026, 542 tests passed and 1 was skipped. When a staff list is available, the Excel export includes 5 worksheets, one dedicated to collaborators.",
     "limit": "These tests cover software behavior. Extraction accuracy on real messages needs a separate evaluation.",
     "question": "How do you log overtime for several people from one message?",

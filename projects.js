@@ -92,7 +92,7 @@ const projects=[
     "name": "AttendSift AI · Chấm công từ Chatwork",
     "question": "Một tin báo tăng ca cho nhiều người được tính thế nào?",
     "domain": "Chấm công",
-    "approach": "Tôi cùng nhóm tách người, ngày và giờ công từ tin nhắn Chatwork. Bộ phận nhân sự có thể mở lại tin gốc để kiểm tra những dòng còn nghi vấn trước khi chốt bảng công.",
+    "approach": "Tôi cùng nhóm dùng mô hình ngôn ngữ (Gemini, Claude hoặc OpenAI) để tách người, ngày và giờ công từ tin nhắn Chatwork. Quy tắc trong mã đối chiếu từng dòng với tin gốc. Nhân sự mở lại được tin gốc để kiểm tra những dòng còn nghi vấn trước khi chốt bảng công.",
     "stack": "Python · Flask · PostgreSQL · openpyxl · Gemini, Claude, OpenAI",
     "result": "Bản ngày 21/10/2026 ghi nhận 542 ca kiểm thử đạt và 1 ca bỏ qua. Khi có danh sách nhân sự, tệp Excel gồm 5 trang tính, trong đó có một trang riêng cho cộng tác viên.",
     "notion": "AttendSift-AI-c0a9a2d450698389949d014128fe06c3",
