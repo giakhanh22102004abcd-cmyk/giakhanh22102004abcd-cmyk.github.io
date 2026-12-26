@@ -22,7 +22,7 @@ const cases={
     src:'README.md#vì-sao-bổ-sung-ảnh-từ-hai-nguồn-mới'},
    {q:['Hỏi “trong ảnh có cây không” trước khi gọi tên bệnh','Ask “is there a plant?” before naming a disease'],
     a:['Mô hình luôn phải chọn một trong 16 tên, nên một ly cà phê từng thành bọ trĩ với độ chắc 78,6%. Thêm một phép hồi quy nhỏ trên đặc trưng sẵn có, số ảnh đời thường bị gọi tên bệnh giảm từ 51,4% xuống 0,5%. Cái giá là 3 trong 3.812 ảnh sầu riêng bị loại nhầm. Nếu chỉ nâng ngưỡng thì phải bỏ hơn một nửa số ảnh thật.','The model always has to pick one of 16 names, so a cup of coffee once became thrips with 78.6% certainty. One small regression on features it already computes cut the everyday photos that get a disease name from 51.4% to 0.5%. The price is 3 of 3,812 durian photos turned away by mistake. A stricter threshold alone would drop more than half of the real photos.'],
-    src:'reports/ngoai-phong-thi-nghiem.md#1-ảnh-không-có-cây'},
+    src:'reports/ngoai-phong-thi-nghiem.md#1-ảnh-không-có-cây',try:{go:'demo/leaf/index.html',at:'#ly-ca-phe',t:['Đưa ly cà phê cho AI xem','Show the AI a cup of coffee']}},
    {q:['Gỡ ảnh trùng trước khi chia tập','Remove duplicates before the split'],
     a:['122 ảnh của bộ mới trùng với bộ cũ, trong đó 23 ảnh đã nằm trong tập kiểm thử. Nhóm bỏ cả 122 ảnh. Các bản xoay hoặc lật của cùng một ảnh nằm về cùng một phía, để điểm kiểm thử không đẹp giả.','122 photos in the new set were copies of old ones, 23 of them already in the test set. The team dropped all 122. Rotated or flipped copies of one photo stay on the same side of the split, so the test score is not flattered.'],
     src:'reports/phan-tich-du-lieu-moi.md#1-bốn-bộ-ảnh'}
@@ -101,7 +101,7 @@ const cases={
     src:'docs/articles/05-LUA_CHON_VA_DANH_DOI.md#bảng-quyết-định-có-điều-kiện-thay-đổi'},
    {q:['Cố ý cho AI sai để thử lưới an toàn','Make the AI wrong on purpose'],
     a:['Nhóm dựng tin có sẵn đáp án rồi cho một AI giả trả lời sai đúng một chỗ: thiếu người, sai giờ, sai ngày, bịa thêm người. Bản trước để lọt 63,1% trong 4.800 câu để riêng, bản này không để lọt câu nào. Cái giá là người duyệt phải xem nhiều dòng hơn.','The team wrote messages with known answers and had a stand-in AI answer each with exactly one mistake: a person left out, wrong hours, a wrong day, someone made up. The version before let 63.1% of 4,800 sentences kept aside through, this one none. The price is that reviewers have more entries to look at.'],
-    src:'docs/DO_LOI_AI.md'}
+    src:'docs/DO_LOI_AI.md',try:{go:'demo/attend/index.html',at:'#cho-ai-sai',t:['Tự cho AI đọc sai một tin','Make the AI misread a message']}}
   ],
   miss:{a:['Mỗi lần gọi, Chatwork chỉ trả về một số tin nhất định. Kỳ nào tải thiếu thì bảng công thiếu theo, nên phải xem khoảng thời gian đã đồng bộ trước khi chốt.','Chatwork returns only a limited number of messages per request. If a period was not fully fetched, its timesheet is short too, so the synced range must be checked before closing.'],src:'README.md#từ-tin-nhắn-đến-bảng-công'},
   next:{a:['Đo trên tin nhắn thật đã được người khác gán nhãn. Có phép đo đó mới nêu được AI đọc đúng bao nhiêu phần trăm và tiết kiệm mấy giờ.','Measure on real messages labeled by someone else. Only then can the project say how often the AI reads correctly and how many hours it saves.'],src:'README.md#kết-quả-và-phạm-vi'}
@@ -148,7 +148,7 @@ const cases={
     src:'docs/ARCHITECTURE.md#10-các-quyết-định-thiết-kế'},
    {q:['Trả dấu trước khi hỏi mô hình','Put the accents back before asking the model'],
     a:['Mô hình đa ngữ gần như không đọc được tiếng Việt không dấu: đoạn đúng đứng đầu tụt từ 94,5% xuống 31,1%. Trả dấu trước thì lên lại 92,4%, cộng thêm điểm so chữ thành 95,2%. Đo trên 578 câu hỏi do người khác viết.','The multilingual model can hardly read Vietnamese without accents: the right passage comes first in 31.1% of cases instead of 94.5%. With the accents put back it is 92.4% again, and 95.2% together with the word score. Measured on 578 questions written by others.'],
-    src:'docs/BENCHMARK.md#đối-chiếu-trên-bộ-câu-hỏi-công-khai-xquad-vi'},
+    src:'docs/BENCHMARK.md#đối-chiếu-trên-bộ-câu-hỏi-công-khai-xquad-vi',try:{go:'demo/pdf/index.html',ask:'doc=so-tay-nhan-vien&amp;q=nop%20hoan%20ung',t:['Hỏi thử một câu không dấu','Ask without accents']}},
    {q:['Khóa đề kiểm tra trước khi sửa','Lock the test before changing the search'],
     a:['57 câu hỏi và đáp án được viết và lưu riêng trước khi sửa phần tìm kiếm. Trong 45 câu có đáp án, số câu có đoạn đúng ở năm kết quả đầu tăng từ 24 lên 45. Riêng các quy tắc, chưa cần mô hình, đã đưa lên 42.','57 questions with their answers were written and saved before the search was changed. Of the 45 that have an answer, those with the right passage among the first five rose from 24 to 45. The rules alone, without the model, reach 42.'],
     src:'docs/BENCHMARK.md#bộ-kiểm-tra-57-câu'}
@@ -169,7 +169,7 @@ const cases={
   picks:[
    {q:['Soát bằng luật trước khi trả tiền','Check with rules before paying'],
     a:['Trước đây Xưởng gửi bất cứ chỉ dẫn nào cho mô hình. Nay mỗi lần báo giá đều qua 32 loại lỗi. Muốn vượt mức chặn phải ghi lý do, và lý do được lưu vào dự án.','The studio used to send any instruction to the model. Now every quote passes 32 kinds of mistakes first. Overriding a block needs a written reason, which is kept with the project.'],
-    src:'docs/DANH_GIA.md#5-khâu-kiểm-soát-trước-khi-gửi-model'},
+    src:'docs/DANH_GIA.md#5-khâu-kiểm-soát-trước-khi-gửi-model',try:{go:'demo/video/index.html',t:['Sửa thử một cảnh','Edit a scene yourself']}},
    {q:['Sản phẩm phải bắt đầu từ ảnh thật','Products start from a real photo'],
     a:['Khi khách đã gửi ảnh, cảnh có sản phẩm mà không bám ảnh thật nào sẽ bị chặn. Mục tiêu là nhãn, màu và hình dáng trong phim giống sản phẩm khách bán.','Once the client has sent photos, a product shot that is not tied to one of them is blocked. The aim is that label, color and shape match what the client sells.'],
     src:'OpenMontage/workshop/control.py#L202-L224'},
@@ -241,7 +241,7 @@ function render(id,lang,repo){
  const node=step=>`<li class="is-${step.is}"><div class="step"><p class="kind">${say(kinds[step.is])}</p><h4>${say(step.t)}</h4><p class="what">${say(step.d)}</p></div>${step.side?`<div class="branch"><strong>${say(step.side.t)}</strong> <span>${say(step.side.d)}</span></div>`:''}</li>`;
  const flow=`<ol class="flow" style="--steps:${item.flow.length}">${item.flow.map(node).join('')}</ol>`;
  if(!item.picks)return{flow,goal:word('wayGoal'),more:''};
- const more=`<section class="picks"><h3>${word(item.picks.length===4?'picks4':'picks')}</h3><div${item.picks.length===4?' class="four"':''}>${item.picks.map(p=>`<article><h4>${say(p.q)}</h4><p>${say(p.a)}</p>${link(p.src,p.q)}</article>`).join('')}</div></section>
+ const more=`<section class="picks"><h3>${word(item.picks.length===4?'picks4':'picks')}</h3><div${item.picks.length===4?' class="four"':''}>${item.picks.map(p=>`<article><h4>${say(p.q)}</h4><p>${say(p.a)}</p>${link(p.src,p.q)}${p.try?`<a class="src try" href="${p.try.go+(n||p.try.ask?'?':'')+[n&&'lang=en',p.try.ask].filter(Boolean).join('&amp;')+(p.try.at||'')}" target="_blank" rel="noopener">${say(p.try.t)}</a>`:''}</article>`).join('')}</div></section>
  <section class="after"><div><h3>${word('miss')}</h3><p>${say(item.miss.a)}</p>${link(item.miss.src,words.miss)}</div><div><h3>${word('next')}</h3><p>${say(item.next.a)}</p>${link(item.next.src,words.next)}</div></section>`;
  return{flow,goal:word('wayGoal'),more};
 }

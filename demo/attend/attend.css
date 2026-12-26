@@ -60,7 +60,7 @@
 .run:disabled{opacity:.6;cursor:progress}
 
 /* an answer of an AI with one mistake in it */
-.fault{margin-top:clamp(44px,5vw,70px);padding-top:clamp(28px,3vw,40px);border-top:1px solid var(--strong)}
+.fault{scroll-margin-top:8px;margin-top:clamp(44px,5vw,70px);padding-top:clamp(28px,3vw,40px);border-top:1px solid var(--strong)}
 .fault h2{font:400 clamp(1.6rem,2.4vw,2.1rem)/1.2 var(--roman);color:var(--strong);letter-spacing:-.012em}
 .fault .lead{margin-top:10px;max-width:70ch;text-wrap:pretty}
 .mistakes{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}

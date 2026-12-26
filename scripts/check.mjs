@@ -487,7 +487,7 @@ for(const [id,c] of Object.entries(reasons)){
     continue;
   }
   assert.ok(/^[0-9a-f]{40}$/.test(c.at) && [3,4].includes(c.picks.length) && c.flow.some(step=>step.is==='man'),id+' decisions');
-  for(const part of [...c.picks,c.miss,c.next]){both(part.a,id);if(part.q)both(part.q,id);assert.match(part.src,/^[\w./-]+(#.+)?$/,id);sourced++}
+  for(const part of [...c.picks,c.miss,c.next]){both(part.a,id);if(part.q)both(part.q,id);if(part.try){both(part.try.t,id);assert.ok(get(part.try.go).length,id+' trial');}assert.match(part.src,/^[\w./-]+(#.+)?$/,id);sourced++}
   assert.ok(proof.includes(c.at.slice(0,8)),'KIEM-CHUNG.md names the version of '+id);
 }
 const map = get('sitemap.xml'), root = 'https://giakhanh22102004abcd-cmyk.github.io/';

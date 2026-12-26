@@ -124,4 +124,6 @@ for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{view=b.da
  const b=document.createElement('button');b.type='button';b.dataset.name=name;b.setAttribute('aria-pressed','false');b.innerHTML=`<img src="samples/small/${name}.webp" width="110" height="110" alt="${name==='coffee'?tr('Ly cà phê, để thử ảnh không có cây','A cup of coffee, to try a photo without a plant'):tr('Ảnh mẫu','Sample')+' '+(i+1)}" loading="lazy">`;
  b.onclick=async()=>{const r=await fetch(`samples/${name}.jpg`);take(await r.blob(),name)};samples.append(b);
 });
+// A link of the project page leads straight to the photo without a plant.
+if(location.hash==='#ly-ca-phe')samples.querySelector('[data-name="coffee"]').click();
 })();
