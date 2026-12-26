@@ -182,7 +182,7 @@ window.portfolioFX.watch(sky,(visible,quality)=>{
   lastLayout='';
   return;
  }
- if(!image.src)image.src='assets/orchard.webp?v=5';
+ if(!image.src)image.src=CSS.supports?.('background-image','image-set(url("a.avif") type("image/avif"))')?'assets/orchard.avif':'assets/orchard.webp?v=5';
  atmosphere('low');
  if(level===3)atmosphere('high');
  if(clouds.high)clouds.high.hidden=level<3;

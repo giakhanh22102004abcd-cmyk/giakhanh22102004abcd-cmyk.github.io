@@ -26,20 +26,23 @@ function texture(file){
  }
  return surfaces.get(file);
 }
-let blade,bark;
+let blade,bark,head;
 function preload(id){
  const files=[load('vendor/three.min.js?v=1'),load(models[id][0]+'-model.js'+revision)];
- if(id==='health')files.push(load('body-motion.js'+revision));
+ if(id==='health')files.push(
+  load('body-motion.js'+revision),
+  load('anatomy-kit.js'+revision).then(()=>load('atlas-model.js'+revision)).then(()=>window.atlasModel.load({revision,small:innerWidth<760,muscles:false})).then(data=>{head=data})
+ );
  if(id==='leaf')files.push(
   texture('leaf-surface').then(img=>{blade=img}),
-  texture('orchard-surfaces').then(img=>{bark=img})
+  texture('bark').then(img=>{bark=img})
  );
  return Promise.all(files);
 }
 function makeScene(id){
  const T=window.THREE,camera=new T.PerspectiveCamera(36,1,.1,30),scene=new T.Scene();
  camera.position.z=5.55;
- const model=window[models[id][1]](T,blade,bark),pivot=new T.Group();
+ const model=id==='health'?window[models[id][1]](T,head):window[models[id][1]](T,blade,bark),pivot=new T.Group();
  pivot.add(model.group);
  scene.add(pivot);
  function light(rgb,n,x,y,z){
@@ -70,9 +73,17 @@ function makeScene(id){
   scene.add(new T.HemisphereLight(0xfffae9,0x7b987c,1.3));
   light(0xffe0b0,2.56,-3,5,2.3);light(0xbadcf5,.78,3,2,4);light(0xffda89,2.23,3,3,-4);
  }else{
-  scene.add(new T.HemisphereLight(0xfff9ee,0x668793,id==='m1'?1.27:1.43));
-  const key=light(0xfff0d5,2.15,-3,5,4);
-  light(0xc4eaff,.8,4,1,2);light(0xffde96,1.7,3,4,-4);
+  const sky=new T.HemisphereLight(0xfff9ee,id==='m1'?0x668793:0xb9aa9c,id==='m1'?1.27:1.43),key=light(0xfff0d5,2.15,-3,5,4);
+  const side=light(0xc4eaff,.8,4,1,2),edge=light(0xffde96,1.7,3,4,-4);
+  scene.add(sky);
+  if(id==='health'){
+   // The painted plates of the head want a softer light than the room of the last step.
+   const tick=model.tick;
+   model.tick=(t,phase)=>{
+    const room=Math.min(1,Math.max(0,(phase-3.02)/.12),Math.max(0,(4-phase)/.06)),mix=(a,b)=>a+(b-a)*room;
+    tick(t,phase);sky.intensity=mix(2.0,1.43);key.intensity=mix(1.35,2.15);side.intensity=mix(.3,.8);edge.intensity=mix(.25,1.7);
+   };
+  }
   if(id==='m1'){
    key.castShadow=true;
    key.shadow.mapSize.set(512,512);
@@ -90,94 +101,6 @@ function makeScene(id){
  }
  return {camera,scene,model,pivot,backdrop};
 }
-
-// Tiny loops rendered from the same meshes keep all four cards moving on phones.
-// A single WebGL canvas follows the pointer for live parallax on the active card.
-function previews(root){
- const videos=[...root.querySelectorAll('video')],scenes=new Map();
- let run=false,renderer,active=null,t=0,dx=0,dy=0,angle=0,tilt=0,slowFrames=0;
- const play=video=>{
-  if(!run||!video)return;
-  video.muted=true;
-  if(!video.src)video.src=video.dataset.src+revision;
-  video.play().catch(error=>{
-   if(error.name!=='AbortError')video.classList.remove('playing');
-  });
- };
- function leave(){
-  if(!active)return;
-  const video=active.querySelector('video');
-  if(renderer?.domElement.isConnected&&video.duration&&video.seekable.length&&video.seekable.end(0)>0)
-   video.currentTime=t%video.duration;
-  active=null;
-  renderer?.domElement.remove();
-  play(video);
- }
- function draw(){
-  if(!renderer||!active||!renderer.domElement.isConnected)return;
-  const {model,pivot,scene,camera,backdrop}=scenes.get(active.dataset.detail);
-  angle+=(dx-angle)*.16;tilt+=(dy-tilt)*.16;
-  const id=active.dataset.detail;
-  pivot.rotation.set(tilt,angle+(['health','m1'].includes(id) ? .12*Math.sin(t*Math.PI/(id==='health'?6:4.5)) : 0),0,'YXZ');
-  if(id==='health'){
-   const u=t%12,phase=u<6?u/2:3+(u-6)/6;
-   model.tick(t,phase);backdrop(renderer.domElement,phase);
-  }else model.tick(t,(t%9)/3);
-  renderer.render(scene,camera);
- }
- for(const video of videos){
-  const card=video.closest('button'),id=card.dataset.detail;
-  video.addEventListener('playing',()=>video.classList.toggle('playing',run));
-  video.addEventListener('error',()=>video.classList.remove('playing'));
-  card.addEventListener('pointermove',e=>{
-   if(active!==card)return;
-   const rect=card.getBoundingClientRect();
-   dx=((e.clientX-rect.left)/rect.width-.5)*.56;
-   dy=.32*((e.clientY-rect.top)/rect.height-.5);
-  });
-  card.addEventListener('pointerenter',async e=>{
-   if(!run||id==='m1'||e.pointerType!=='mouse')return;
-   leave();active=card;dx=dy=tilt=0;
-   try{
-    await preload(id);
-    if(!run||active!==card)return;
-    if(!renderer){
-     const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl2',{alpha:true,antialias:true});
-     if(!gl)return leave();
-     renderer=new THREE.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
-     renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-     canvas.classList.add('playing');
-     canvas.addEventListener('webglcontextlost',()=>{leave();renderer=null},{once:true});
-    }
-    if(!scenes.has(id))scenes.set(id,makeScene(id));
-    const size=Math.min(400,Math.max(224,Math.round(video.parentElement.clientWidth*devicePixelRatio)));
-    renderer.setSize(size,size,false);
-    renderer.shadowMap.enabled=id==='m1'||id==='leaf';
-    t=video.currentTime;angle=0;slowFrames=0;
-    video.parentElement.append(renderer.domElement);
-    video.pause();video.classList.remove('playing');draw();
-   }catch{leave()}
-  });
-  card.addEventListener('pointerleave',()=>{if(active===card)leave()});
- }
- portfolioFX.watch(root,(visible,level)=>{
-  run=visible&&level>1;
-  if(!run)leave();
-  for(const video of videos){
-   if(active?.contains(video)&&renderer?.domElement.isConnected)continue;
-   if(run)play(video);
-   else {video.pause();if(level===1)video.classList.remove('playing')}
-  }
- },(dt,level)=>{
-  if(!active||!renderer?.domElement.isConnected)return 8;
-  // Prefer the pre-rendered 30 fps loop if live parallax starts to stutter.
-  slowFrames=dt>.074?slowFrames+1:Math.max(0,slowFrames-1);
-  if(slowFrames>=5){leave();return 8}
-  t+=dt;draw();return level===3?60:30;
- });
-}
-const cards=document.querySelector('.field-projects');
-if(cards)previews(cards);
 
 window.openProjectViewer=function(root){
  return window.projectTour.mount(root,preload,makeScene,models[root.dataset.agri][0],revision);

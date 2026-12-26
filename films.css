@@ -1,0 +1,92 @@
+/* The project films. On the left a film, on the right the goal and the steps, which light up as the
+   film reaches them. Whoever does not wait for the film can still read the five steps. */
+.film{position:relative;aspect-ratio:16/10;border-radius:20px;overflow:hidden;background:#0a1f2b;box-shadow:0 0 0 1px #ffffff14,0 18px 40px #0206104d;isolation:isolate}
+.film :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.film video{opacity:0;transition:opacity .35s}
+.film.live video{opacity:1}
+.film-toggle{position:absolute;right:12px;bottom:12px;z-index:2;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#04121ccc;color:#fff;box-shadow:0 0 0 1px #ffffff40;transition:background .2s,opacity .25s}
+.film-toggle svg{width:22px;height:22px;stroke-width:2.6;fill:currentColor}
+.film-toggle:hover{background:#0c7a63}
+.film.playing .film-toggle{opacity:.55}
+.film:is(:hover,:focus-within) .film-toggle{opacity:1}
+/* What the person in the film is told. */
+.film-say{position:absolute;z-index:1;left:3.2%;bottom:4.5%;max-width:min(72%,430px);margin:0!important;padding:9px 15px 10px;border-radius:14px 14px 14px 4px;background:#fff;color:#14222b!important;font:600 clamp(.95rem,1.35vw,1.16rem)/1.3 var(--read)!important;box-shadow:0 8px 26px #0007;text-wrap:balance}
+@media(prefers-reduced-motion:no-preference){.film-say{animation:film-say .35s cubic-bezier(.2,1.3,.4,1) both}@keyframes film-say{from{opacity:0;transform:translateY(10px) scale(.94)}}}
+
+.film-steps{display:grid;gap:2px;margin:14px 0 0;padding:0;list-style:none;counter-reset:film}
+.film-steps li{counter-increment:film}
+.film-steps button{position:relative;z-index:1;display:grid;grid-template-columns:27px minmax(0,1fr);gap:12px;align-items:center;width:100%;min-height:38px;padding:4px 10px 4px 5px;border-radius:12px;text-align:left;color:#c3d4dc;line-height:1.34;transition:color .2s,background .2s}
+.film-steps button:before{content:counter(film);display:grid;place-items:center;width:27px;height:27px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #56757f;font:600 .88rem/1 var(--body);color:#d6e5ea}
+.film-steps button:hover{color:#fff;background:#ffffff0d}
+.film-steps .done button:before{background:#1b4d49;box-shadow:none;color:#bff3e2}
+.film-steps .on button{color:#fff;font-weight:600;background:#ffffff12}
+.film-steps .on button:before{background:var(--accent,var(--mint));box-shadow:none;color:#04211b}
+.film-steps .on button:after{content:"";position:absolute;left:44px;right:10px;bottom:2px;height:2px;border-radius:2px;background:var(--accent,var(--mint));transform:scaleX(var(--go,0));transform-origin:0 0}
+.film-real{margin-top:14px;font-size:.95rem;line-height:1.5;color:#b3c8d0;text-wrap:pretty}
+.film-real b{color:#e6f1f4;font-weight:600}
+.film-real b:after{content:":"}
+.film-real a{white-space:nowrap;color:var(--accent,var(--mint));text-decoration:underline #6f98a4;text-decoration-thickness:1px;text-underline-offset:4px}
+.film-note{margin-top:12px!important;font-size:.88rem!important;color:#93adb8!important}
+
+/* The overview film: one minute for all ten projects. Before it starts, its button says so in words. */
+.tour{--accent:var(--mint);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,2.6vw,36px);margin-top:34px;padding:clamp(14px,1.8vw,24px);border:1px solid #24414d;border-radius:28px;background:#0a1f2c}
+.tour h3{font-size:clamp(1.42rem,2vw,1.74rem);line-height:1.2}
+.tour-right>p{margin-top:6px;color:#b3c8d0}
+.tour .film-steps{margin-top:10px;gap:0}
+.tour .film-steps button{min-height:35px;padding-block:2px}
+.tour .film:not(.live) .film-toggle{right:auto;left:50%;bottom:50%;transform:translate(-50%,50%);display:inline-flex;align-items:center;gap:10px;width:max-content;max-width:88%;height:auto;min-height:56px;padding:0 28px 0 20px;border-radius:40px;background:var(--mint);color:#04211b;font:600 1.1rem/1.3 var(--body);opacity:1;box-shadow:0 10px 34px #000a}
+.tour .film:not(.live) .film-toggle:hover{background:#9ff7de}
+.tour .film.live .film-toggle span{display:none}
+.tour .film:not(.live):after{content:"";position:absolute;inset:0;background:#04121c59}
+.tour-now{min-height:4.7em;margin-top:14px;color:#d3e2e8;font-size:1.06rem;line-height:1.55;text-wrap:pretty}
+.tour-now b{display:block;font-weight:600;color:#fff}
+.tour-now button{font-weight:600;color:var(--mint);text-decoration:underline #4d8a7c;text-decoration-thickness:1px;text-underline-offset:4px}
+@media(max-width:940px){.tour{grid-template-columns:minmax(0,1fr)}.tour-right{order:-1;display:contents}.tour-right>:is(h3,p){order:-1}.tour-right>p{margin-top:-12px}.tour .film-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px;margin-top:0}.tour .film-steps button{min-height:44px}.tour-now{min-height:6.3em}}
+
+/* The list of projects: one wide row for every film. */
+.project-group:has(.film){grid-template-columns:minmax(0,1fr);gap:18px}
+.project-group:has(.film) .group-goal{position:static}
+.project-row.has-film{grid-template:"film text" auto "film foot" 1fr/minmax(0,1.2fr) minmax(0,1fr);gap:12px clamp(26px,3.2vw,44px);align-items:start;padding:30px 0}
+.project-row.has-film:first-child{padding-top:8px}
+.film-side{grid-area:film}
+.has-film .project-text{grid-area:text}
+.has-film h4{font:600 clamp(1.42rem,2vw,1.74rem)/1.2 var(--head);letter-spacing:-.008em}
+.project-row.has-film h4 button:after{display:none}
+.project-row.has-film h4 button:focus-visible{outline:3px solid var(--mint);outline-offset:5px;border-radius:6px}
+.has-film .project-text>p{font-size:1.02rem}
+.has-film .project-foot{grid-area:foot;display:grid;gap:12px}
+.has-film .project-result{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:1rem}
+.has-film .project-result b{display:none}
+.has-film .project-result strong{font-size:clamp(1.7rem,2.2vw,2.05rem)}
+.has-film .project-tools{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;font-size:.9rem;color:#94aeb9}
+.project-doors{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.project-doors button{min-height:44px;font-weight:600}
+.project-doors .more{padding:0 20px;border-radius:12px;background:var(--accent);color:#04211b;transition:filter .2s}
+.project-doors .more:hover{filter:brightness(1.1)}
+.project-doors .try{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--accent);border-radius:12px;font-weight:600;color:var(--accent)}
+.project-doors .try:hover{background:var(--accent);color:#04211b}
+:is(.project-doors,.actions) .try svg{width:15px;height:15px}
+.project-doors .ask{display:inline-flex;align-items:center;gap:9px;color:#eaf5f7;text-decoration:underline #7fa3ad;text-decoration-thickness:1px;text-underline-offset:5px}
+.project-doors .ask:hover{color:var(--accent)}
+.project-doors .ask svg{width:19px;height:19px}
+
+/* In the window of a project the film comes first, with its steps in two columns. */
+.film-stage{margin-top:22px}
+.film-stage .film-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px}
+.film-stage+h3{margin-top:26px}
+@media(max-width:940px){
+ .project-row.has-film{grid-template:"text" auto "film" auto "steps" auto "foot" auto "real" auto/minmax(0,1fr);gap:14px;padding:26px 0}
+ :is(.has-film .project-text,.film-side){display:contents}
+ .has-film .film{grid-area:film}
+ .has-film .film-real{grid-area:real;margin-top:0}
+ .has-film .project-text>.project-lead{grid-area:text}
+ .has-film .film-steps{grid-area:steps;margin-top:0}
+ .has-film :is(.project-result,.project-tools){grid-column:auto;margin-top:0}
+ .has-film h4{padding-right:0;font-size:clamp(1.36rem,5.4vw,1.62rem)}
+}
+@media(max-width:640px){
+ .film{border-radius:16px}
+ .film-steps button{min-height:44px}
+ .film-stage .film-steps{grid-template-columns:minmax(0,1fr)}
+ .film-say{padding:6px 11px 7px;max-width:64%;font-size:.9rem!important}
+}

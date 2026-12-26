@@ -1,0 +1,7 @@
+{
+ "name": "project-films",
+ "private": true,
+ "type": "module",
+ "description": "Dựng phim 3D cho danh sách dự án",
+ "dependencies": {"playwright": "^1.49.0", "sharp": "^0.33.5", "three": "0.160.0"}
+}

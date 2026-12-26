@@ -55,12 +55,11 @@
     button.dataset.photo = i;
     button.setAttribute('aria-label', tr('Ảnh ', 'Photo ') + (i + 1) + ' / ' + photos.length + '. ' + alt);
     button.setAttribute('aria-pressed', i === 0);
-    const thumb = img.cloneNode();
-    thumb.removeAttribute('id');
-    thumb.loading = 'eager';
-    thumb.fetchPriority = 'low';
+    // The strip uses its own small crops. A full photo loads when it is selected.
+    const thumb = new Image(47, 56);
+    thumb.loading = 'lazy';
     thumb.alt = '';
-    thumb.style.objectPosition = position;
+    thumb.src = 'assets/' + id + '-thumb.webp';
     button.append(thumb);
     button.addEventListener('click', () => select(i, i > current ? 1 : -1));
     strip.append(button);

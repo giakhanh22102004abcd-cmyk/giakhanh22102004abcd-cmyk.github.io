@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1114" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Dashboard phân tích kinh doanh và dự báo doanh thu, giá vốn cho doanh nghiệp thời trang thương mại điện tử Việt Nam, giai đoạn 2012–2022.">
+  <title>Fashion Retail Forecasting</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='1' y='1' width='26' height='26' rx='8' fill='%231f5fbf'/%3E%3Cpath d='M8 19v-4M14 19v-9M20 19v-6' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../fonts/fonts.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script>
+    // Áp dụng giao diện đã chọn trước khi trang được vẽ để tránh nháy màu.
+    try {
+      var savedTheme = localStorage.getItem('rf-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      }
+    } catch (error) { /* không có localStorage: dùng thiết lập của hệ điều hành */ }
+  </script>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../bar.css">
+</head>
+<body>
+<div class="gk-try"><a href="../../index.html#du-an-retail" data-gk="back">← Trang của Đặng Gia Khánh</a><span data-gk="what" data-en="Try it: the project’s real dashboard. In Vietnamese.">Bản chạy thử: bảng điều khiển thật của dự án.</span><a href="https://github.com/giakhanh22102004abcd-cmyk/Retail-Analytics-Forecasting-main" target="_blank" rel="noopener" data-gk="code">Mã nguồn</a></div><script src="../bar.js"></script>
+  <a class="skip-link" href="#page">Bỏ qua điều hướng</a>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính">
+      <div class="sidebar-head">
+        <a class="brand" href="#summary">
+          <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+            <rect x="1" y="1" width="26" height="26" rx="8" fill="currentColor"/>
+            <path d="M8 19v-4M14 19v-9M20 19v-6" stroke="var(--on-accent)" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <span class="brand-text">
+            <span class="brand-title">Fashion Retail</span>
+            <span class="brand-subtitle">Phân tích &amp; dự báo</span>
+          </span>
+        </a>
+        <button type="button" class="icon-button sidebar-close" id="nav-close" aria-label="Đóng menu"></button>
+      </div>
+      <nav class="nav" id="nav" aria-label="Các trang của dashboard"></nav>
+      <div class="sidebar-foot" id="sidebar-foot"></div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <div class="main-col" id="main-col">
+      <header class="topbar">
+        <button type="button" class="icon-button menu-button" id="nav-open" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="sidebar"></button>
+        <div class="search" id="search">
+          <label class="visually-hidden" for="search-input">Tìm trang hoặc biểu đồ</label>
+          <span class="search-icon" id="search-icon"></span>
+          <input type="search" id="search-input" class="search-input" placeholder="Tìm trang, biểu đồ…"
+            autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list"
+            aria-expanded="false" aria-controls="search-list" aria-describedby="search-hint">
+          <kbd class="search-kbd" id="search-hint" aria-label="Phím tắt Ctrl K">Ctrl K</kbd>
+          <div class="search-panel" id="search-panel" hidden>
+            <ul class="search-list" id="search-list" role="listbox" aria-label="Kết quả tìm kiếm"></ul>
+            <p class="search-empty" id="search-empty" hidden></p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="ghost-button" id="theme-toggle"></button>
+        </div>
+      </header>
+
+      <main class="content" id="page" tabindex="-1">
+        <noscript>
+          <div class="card empty-state">Hãy bật JavaScript để xem dashboard.</div>
+        </noscript>
+      </main>
+
+      <footer class="app-footer">
+        <div class="content-width" id="footer"></div>
+      </footer>
+    </div>
+  </div>
+
+  <div class="rf-popover" id="popover" role="status" aria-live="polite" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Dữ liệu do pipeline sinh ra (python -m retail_forecasting dashboard), sau đó là mã giao diện. -->
+  <script src="data/dashboard-data.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/glossary.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/pages.js"></script>
+  <script src="assets/js/forecast-core.js"></script>
+  <script src="assets/js/customer-core.js"></script>
+  <script src="assets/js/tools.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

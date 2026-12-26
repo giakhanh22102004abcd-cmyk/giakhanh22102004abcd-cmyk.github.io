@@ -248,7 +248,7 @@ window.buildDurianModel=function(T,leafImage,atlas){
  }
  bc.putImageData(barkPixels,0,0);
  if(atlas?.naturalWidth){
-  bc.globalAlpha=.72;bc.drawImage(atlas,26,866,349,344,0,0,256,512);
+  bc.globalAlpha=.72;bc.drawImage(atlas,0,0,atlas.naturalWidth,atlas.naturalHeight,0,0,256,512);
  }
  const grain=new T.CanvasTexture(bark);grain.colorSpace=T.SRGBColorSpace;
  function branch(points,base,tip,n=8){

@@ -42,19 +42,27 @@ Website dùng HTML, CSS và JavaScript thuần. GitHub Pages phân phối nội 
 
 | Thành phần | Cách triển khai |
 | --- | --- |
-| Trang chủ | `index.html` và `showcase.css` hiển thị vườn ong, danh mục 10 dự án, mô hình, hồ sơ và liên hệ. Chọn [tiếng Anh](https://giakhanh22102004abcd-cmyk.github.io/?lang=en) hoặc [tiếng Việt](https://giakhanh22102004abcd-cmyk.github.io/?lang=vi). |
+| Trang chủ | `index.html` chứa toàn bộ nội dung tiếng Việt. `i18n.js` đổi sang tiếng Anh. Chọn [tiếng Anh](https://giakhanh22102004abcd-cmyk.github.io/?lang=en) hoặc [tiếng Việt](https://giakhanh22102004abcd-cmyk.github.io/?lang=vi). |
+| Sân khấu 3D đầu trang | `stage.js` giữ trạng thái và chú thích. `stage-world.js` dựng cây sầu riêng, chiếc lá, thùng ong, đầu với mạch máu não và thân trong suốt với hai lá phổi bằng three.js trong một Web Worker riêng, nên trang vẫn cuộn mượt khi mô hình đang tải. Khi đổi mô hình, 22.000 hạt màu lấy từ bề mặt này bay sang bề mặt kia. Máy không có WebGL2 hoặc người xem tắt hiệu ứng sẽ thấy ảnh tĩnh kết xuất từ cùng mô hình. |
+| [Vườn 3D bốn bước](https://giakhanh22102004abcd-cmyk.github.io/#mo-hinh) | `field.js` đổi bước theo vị trí cuộn và cho góc nhìn bay từ camera, tới chiếc lá, tới thùng ong rồi ra toàn vườn. `field-world.js` dựng khu vườn trong một Web Worker và báo lại vị trí từng nhãn. `world-kit.js` chứa phần cỏ, cây, ánh sáng và vật liệu dùng chung với sân khấu đầu trang. Khi tắt hiệu ứng, bốn bước dùng ảnh trong `assets/story`. |
+| [Hai bài toán y sinh](https://giakhanh22102004abcd-cmyk.github.io/#y-sinh) | Mỗi bài toán có một mô hình riêng. `atlas-model.js` dựng đầu cổ gồm da, 36 cơ và nhóm cơ, xương, não và mạch máu. `chest-model.js` dựng thân trong suốt với lồng ngực, phổi, tim và cây phế quản. Hai tệp dùng chung `anatomy-kit.js` và hình khối trong `assets/atlas`. `atlas-world.js` vẽ mỗi mô hình trong một Web Worker và tìm tên cấu trúc dưới con trỏ. `atlas.js` kể ba khoảnh khắc từ nguyên nhân đến hậu quả, mỗi lúc một điểm nhấn, rồi đổi sang chế độ sách giải phẫu có đủ tên trong `atlas-names.js`. Nguồn y khoa nằm trong [KIEM-CHUNG.md](KIEM-CHUNG.md#mô-hình-giải-phẫu). |
+| [Biểu đồ kết quả](https://giakhanh22102004abcd-cmyk.github.io/#thuc-hanh) | `evidence.js` vẽ biểu đồ bằng HTML và SVG. Mỗi biểu đồ trả lời một câu hỏi, ghi giới hạn và dẫn tới đúng mục trong [KIEM-CHUNG.md](KIEM-CHUNG.md). |
+| [Đối chiếu tin tuyển dụng](https://giakhanh22102004abcd-cmyk.github.io/#tuyen-dung) | `match.js` tìm yêu cầu trong tin tiếng Việt hoặc tiếng Anh rồi xếp vào bốn nhóm: đã làm, mới làm một phần, đã học, chưa có. Mỗi yêu cầu đã làm dẫn tới đúng tệp mã của dự án. Trang không chấm phần trăm và nói rõ phần còn thiếu. Tin được đọc trong trình duyệt, không gửi đi đâu. |
+| [Hỏi nhanh](https://giakhanh22102004abcd-cmyk.github.io/#hoi-dap) | `ask.js` xếp hạng các đoạn hồ sơ bằng BM25 trên từ và cặp từ, đọc được câu gõ có dấu, không dấu hoặc sai một chữ cái. Câu hỏi được xử lý trong trình duyệt và không gửi đi đâu. Khi hồ sơ chưa có thông tin, ô hỏi báo như vậy. |
 | [Khu vườn AI](https://giakhanh22102004abcd-cmyk.github.io/garden.html) | `portfolio.css` dùng đường viền trong `assets/desk-edge.svg` để ghép bàn làm việc vào thung lũng trên màn hình lớn. Đường viền bám theo cốc và máy tính để giữ nét ở chỗ nối. |
 | Ong và nhị hoa | `bee3d.js` vẽ thân, cánh và chân ong. `flight.js` cho ba con ong lần lượt bò trên nhị, rung cánh, bay thăm hoa và đậu lại. Chạm một con khi nó đang đậu hoặc đang bay để nó lượn một vòng xa hơn. Một con khác bay về cửa tổ. `blossoms.js` thả nhị và phấn khi ong đậu hoặc khi người xem chạm hoa. |
 | Thung lũng | `weather.js` tạo giọt sương. `valley.js` đặt lớp sương trôi, đàn chim, đom đóm và ánh phản chiếu dọc theo con suối phía sau bàn. `leaves.js` xử lý lá rơi khi chạm. |
-| Danh sách dự án | `projects.js` lưu nội dung từng dự án. `app.js` mở đúng hồ sơ theo địa chỉ, chẳng hạn `/#du-an-leaf`. `garden.css` lấy từng ảnh thu nhỏ từ lưới 3 × 3 trong `assets/projects-hd.webp`. |
-| Cận cảnh | `app.js` hiển thị `assets/field-dusk.webp` ở góc nhìn cố định. Ảnh vườn lúc chạng vạng có độ phân giải 1.536 × 1.024 px. |
-| Xoay 3D | Khi người xem chọn xoay vườn cây, `models.js` tải bảng ảnh vật liệu `assets/orchard-surfaces.webp`. Nếu ảnh lỗi, mã tự tạo bề mặt thay thế. Khi kéo xoay, cùng một tập cành, lá, trái, hoa và cỏ được vẽ ở mọi góc nhìn. |
+| [Danh sách dự án](https://giakhanh22102004abcd-cmyk.github.io/#du-an) | `projects.js` xếp 10 dự án vào bốn nhóm, mỗi nhóm có một mục tiêu và mỗi dự án có mục tiêu, kết quả riêng. `app.js` dựng danh sách, tìm theo từ khóa hoặc công nghệ và mở đúng hồ sơ theo địa chỉ, chẳng hạn `/#du-an-leaf`. Bấm một kỹ năng trong phần kinh nghiệm để lọc các dự án đã dùng kỹ năng đó. |
+| Phim 3D của từng dự án | `films.js` giữ các bước, lời báo, nguồn đối chiếu và phần nào chỉ để minh họa. Phim trong `assets/film` dài 25 đến 27 giây, không có tiếng và không có chữ riêng, nên dùng chung cho hai ngôn ngữ. Bước đang chiếu sáng lên bên cạnh phim, bấm một bước để tới đúng đoạn đó. Chỉ phim ở giữa màn hình mới được tải và chạy. Khi tắt hiệu ứng, chọn giảm chuyển động hoặc tiết kiệm dữ liệu, trang chỉ hiện ảnh và người xem tự bấm phát. |
+| Phim “Cả 10 dự án trong một phút” | Ghép từ mười phim trên bằng `scripts/films/tour.mjs`, mỗi dự án hai cảnh. Phim chỉ tải khi người xem bấm phát và dừng ở cuối. |
+| Dùng thử ngay | Bốn dự án chạy trọn trong trình duyệt ở thư mục [demo](demo/README.md): nhận bệnh lá sầu riêng, Nghe Tổ, bảng điều khiển bán lẻ và TTS Manager với dữ liệu mẫu. |
+| Xoay 3D trong Khu vườn AI | `models.js` tải bảng ảnh vật liệu `assets/orchard-surfaces.webp`. Nếu ảnh lỗi, mã tự tạo bề mặt thay thế. Khi kéo xoay, cùng một tập cành, lá, trái, hoa và cỏ được vẽ ở mọi góc nhìn. |
 | Hiệu năng | `performance.js` chỉ giảm độ phân giải khung hình vườn khi kéo. Lúc dừng, trình duyệt lưu cảnh tĩnh để chỉ vẽ lại ong và màn hình thu âm. Trình duyệt có thể dựng cảnh bằng OffscreenCanvas trong Web Worker hoặc dùng Canvas trên luồng chính. |
 | Liên hệ | `contact.js` cho xem trước nội dung và giờ hẹn theo giờ Việt Nam (UTC+7). Bạn xác nhận gửi thư trong ứng dụng email. |
 
 ## Phạm vi minh họa và nguồn
 
-Ong lấy mật hoa sầu riêng và góp phần thụ phấn cho cây. Mô hình vườn minh họa cách đặt camera quan sát cây và micro theo dõi tổ ong. Hai dự án ảnh và âm thanh được đánh giá riêng. Hình ảnh vườn và hoa được tạo bằng AI. Đường bay và sóng âm là mô phỏng. Trang không truy cập camera hay micro của người xem.
+Ong lấy mật hoa sầu riêng và góp phần thụ phấn cho cây. Mô hình vườn minh họa cách đặt camera quan sát cây và micro theo dõi tổ ong. Hai dự án ảnh và âm thanh được đánh giá riêng. Hình ảnh vườn và hoa được tạo bằng AI. Đường bay và sóng âm là mô phỏng. Trang chính không truy cập camera hay micro của người xem. Bản chạy thử của Nghe Tổ chỉ mở micro khi bạn bấm thu âm. Ảnh và âm thanh bạn đưa vào các bản chạy thử được xử lý ngay trong trình duyệt.
 
 Thiết kế thùng ong tham khảo [ảnh của Kim Sơ trên Báo Nông nghiệp và Môi trường](https://nongnghiepmoitruong.vn/nuoi-gan-3000-to-ong-du-thu-nhap-moi-nam-3-ty-dong-d779931.html). Sơ đồ đột quỵ tham khảo [Bệnh viện Đa khoa tỉnh Lạng Sơn](https://bvdklangson.com.vn/y-hoc-thuong-thuc/dot-quy-nao-nguyen-nhan-dau-hieu-nhan-biet-va-cach-phong-benh.html) và [WHO](https://www.who.int/vietnam/news/fact-sheets/detail/stroke).
 
@@ -62,4 +70,20 @@ Thiết kế thùng ong tham khảo [ảnh của Kim Sơ trên Báo Nông nghi�
 
 ## Minh họa dự án
 
-Bốn thẻ đầu trang dùng đoạn lặp ngắn dựng từ mô hình 3D. Khi mở chi tiết, người xem có thể xoay mô hình bằng chuột, thao tác chạm hoặc các phím mũi tên. Ảnh tĩnh thay thế chuyển động khi tắt hiệu ứng. Phần đầu người sử dụng lưới nền [MakeHuman hm08](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj) theo CC0. Hình minh họa y sinh chỉ dùng để giới thiệu chủ đề.
+Sân khấu đầu trang và phần chi tiết dự án dùng chung các mô hình trong `durian-model.js`, `hive-model.js`, `atlas-model.js` và `chest-model.js`. `stroke-model.js` kể bốn bước của một cơn đột quỵ trên mô hình đầu cổ, `practice-model.js` dựng cảnh sơ cứu trên nộm. Người xem có thể xoay mô hình bằng chuột, thao tác chạm hoặc các phím mũi tên. Ảnh tĩnh thay thế chuyển động khi tắt hiệu ứng. Nộm và nhân vật sử dụng lưới nền [MakeHuman hm08](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj) theo CC0. Hình minh họa y sinh chỉ dùng để giới thiệu chủ đề.
+
+Xương, cơ, não, phổi, tim và da trong hai mô hình giải phẫu: BodyParts3D, © The Database Center for Life Science, giấy phép [CC Attribution-Share Alike 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/). Các tệp rút gọn trong `assets/atlas` giữ cùng giấy phép này.
+
+Phim của từng dự án dựng lại các mô hình này cùng màn hình thật của ứng dụng. [KIEM-CHUNG.md](KIEM-CHUNG.md#phim-3d-trong-danh-sách-dự-án) ghi rõ số liệu nào lấy từ dự án và cảnh nào chỉ để minh họa.
+
+Chữ của trang là [STIX Two Text](https://github.com/stipub/stixfonts), giấy phép SIL Open Font License, rút gọn còn chữ Latin và tiếng Việt. Nút bấm, nhãn và biểu đồ dùng Inter.
+
+## Kiểm tra trước khi đăng
+
+```bash
+node scripts/check.mjs
+node scripts/match.mjs
+node scripts/ask.mjs
+```
+
+`check.mjs` kiểm tra liên kết, tệp ảnh và bản dịch, rồi đối chiếu từng con số trong biểu đồ, vườn 3D và danh sách dự án với [KIEM-CHUNG.md](KIEM-CHUNG.md). `match.mjs` thử ô đối chiếu tin tuyển dụng. Khi thêm đường dẫn tới thư mục chứa các kho dự án, lệnh này kiểm tra từng tệp được dẫn có tồn tại ở đúng phiên bản. `ask.mjs` đo ô Hỏi nhanh. Với 47 câu viết sau khi chốt cách xếp hạng, lần chạy đầu trả đúng đoạn 35/40 câu và báo đúng “chưa có thông tin” 6/7 câu.

@@ -10,7 +10,7 @@
  const texture=document.createElement('canvas');
  texture.width=96;texture.height=256;
  let ready=false,active=false,level=1,width,height,clock=0;
- const panels=[...hero.querySelectorAll('.statement > *, .field-projects button, .field-links button')];
+ const panels=[...hero.querySelectorAll('.statement > *, .stage button')];
  const mobile=matchMedia('(max-width:540px)');
  // Trace the main midrib in the wet leaf material. Both sides of the
  // curved blade then share the real vein, water highlights and surface grain.
@@ -227,7 +227,7 @@
      return;
    }
    if(wasActive)return;
-   if(!photo.src)photo.src='assets/orchard.webp?v=5';
+   if(!photo.src)photo.src=CSS.supports?.('background-image','image-set(url("a.avif") type("image/avif"))')?'assets/orchard.avif':'assets/orchard.webp?v=5';
    layout();
  },frame);
  const resize=new ResizeObserver(layout);

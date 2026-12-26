@@ -40,7 +40,7 @@ function schedule() {
 }
 function sync() {
   for (const job of jobs) {
-    const live = active(job), level = limited && job.play ? Math.min(2, tier()) : tier();
+    const live = active(job), level = job.heavy && flat ? 1 : limited && job.play ? Math.min(2, tier()) : tier();
     if (job.active === live && job.level === level) continue;
     job.active = live;
     job.level = level;
@@ -78,8 +78,9 @@ function tick(now) {
   }
   schedule();
 }
-function watch(el, change, play) {
-  const job = {el, visible: !window.IntersectionObserver, change, play};
+// heavy: a 3D figure. On a machine that cannot draw it in time it stays at level 1, a still picture.
+function watch(el, change, play, heavy = false) {
+  const job = {el, visible: !window.IntersectionObserver, change, play, heavy};
   jobs.add(job);
   const io = window.IntersectionObserver && new IntersectionObserver(entries => {
     job.visible = entries[entries.length - 1].isIntersecting;
@@ -95,6 +96,82 @@ if (dialog) new MutationObserver(sync).observe(dialog, {attributeFilter: ['open'
 document.addEventListener('visibilitychange', sync);
 window.addEventListener('pagehide', () => { away = true; sync(); });
 window.addEventListener('pageshow', () => { away = false; sync(); });
+
+/* Strong and weak machines. Every 3D figure draws in a worker and tells its pacer how long each
+   frame took. When frames come late, the picture gets coarser, but never coarser than the page
+   itself: a sharp still picture is better than a blurred model. If that is not enough, the page
+   goes down to the light effects, and after that the figures become still pictures. What was
+   learned holds for the rest of the visit, so the next figure starts where the last one ended. */
+const note = (key, value) => {
+  try {
+    if (value === undefined) return sessionStorage.getItem(key);
+    if (value === null) sessionStorage.removeItem(key); else sessionStorage.setItem(key, value);
+  } catch {}
+};
+let flat = note('gk-flat') === '1', learnt = Number(note('gk-sharp')) || 1;
+// Tests set window.stageAnyGPU to true to draw without a graphics chip, however slow that is.
+const testing = () => window.stageAnyGPU === true;
+function flatten() {
+  flat = true;
+  note('gk-flat', '1');
+  sync();
+}
+function forget() {
+  flat = false; learnt = 1;
+  note('gk-flat', null); note('gk-sharp', null);
+  sync();
+}
+function pacer(resize) {
+  let share = learnt, full = 1, late = 0, calm = 0, skip = 8, rises = 0, stalls = [];
+  const least = () => testing() ? .55 * full : Math.min(full, .9);
+  const settle = value => { share = learnt = value; note('gk-sharp', value.toFixed(3)); skip = 3; resize(); };
+  return {
+    // Pixels to draw for each pixel of the page.
+    density(area, level, limit) {
+      full = Math.min(devicePixelRatio || 1, level === 3 ? 2 : 1.35, Math.sqrt(limit / Math.max(1, area)));
+      return Math.max(least(), full * share);
+    },
+    // The first frames after a start build shaders and shadows. They do not count.
+    begin() { skip = 8; late = calm = 0; stalls = []; },
+    frame(wait, level) {
+      if (skip > 0) { skip -= Math.max(1, Math.round(wait / 300)); return; }
+      // Half of the last six frames took over 0.3 s: no graphics chip is at work here, and a smaller
+      // picture would not help. The figures become still pictures at once.
+      stalls = [...stalls, wait > 300].slice(-6);
+      if (stalls.filter(Boolean).length > 2 && !testing()) { flatten(); return; }
+      const goal = level === 3 ? 35 : 58;
+      late = Math.max(0, late + Math.min(240, wait) - goal);
+      calm = wait < .6 * goal ? calm + 1 : 0;
+      if (late > 700) {
+        late = 0;
+        if (full * share > least() * 1.02) settle(Math.max(least() / full, .8 * share));
+        else if (testing()) return;
+        else if (level === 3) { skip = 20; dispatchEvent(new Event('gk-slow')); }
+        else flatten();
+      } else if (calm > 900 && share < 1 && rises < 2) {
+        calm = 0; rises++;
+        settle(Math.min(1, share / .8));
+      }
+    }
+  };
+}
+/* Calls near() when a figure is about one window away, and far() once it has been further away
+   for a while. Out there it needs neither its worker nor its graphics memory. */
+function nearby(el, near, far, margin = '100% 0px') {
+  let timer = 0, inside = false;
+  new IntersectionObserver(entries => {
+    clearTimeout(timer);
+    if (entries[entries.length - 1].isIntersecting) { inside = true; near(); }
+    else if (inside) timer = setTimeout(() => { inside = false; far(); }, tier() === 3 ? 12000 : 4000);
+  }, {rootMargin: margin}).observe(el);
+}
+// A canvas that a worker has drawn on cannot be handed over again. A fresh one takes its place.
+function renew(canvas) {
+  const fresh = canvas.cloneNode(false);
+  fresh.hidden = true;
+  canvas.replaceWith(fresh);
+  return fresh;
+}
 
 // One outstanding worker frame per illustration. Orchard gestures only resize the
 // render buffer. Every frame retains the same leaves and ground cover.
@@ -348,5 +425,5 @@ function orbit(canvas, kind, motion, renderer) {
     }
   };
 }
-window.portfolioFX = {watch, orbit};
+window.portfolioFX = {watch, orbit, pacer, nearby, renew, flatten, forget};
 })();

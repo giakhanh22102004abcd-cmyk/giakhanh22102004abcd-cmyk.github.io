@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://giakhanh22102004abcd-cmyk.github.io/sitemap.xml

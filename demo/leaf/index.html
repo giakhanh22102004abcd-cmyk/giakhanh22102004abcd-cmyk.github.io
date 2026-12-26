@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thử AI nhận bệnh lá sầu riêng · Đặng Gia Khánh</title>
+<meta name="description" content="Chọn ảnh lá sầu riêng, AI trả lời ngay trong trình duyệt và chỉ ra chỗ nó nhìn vào.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#06121c">
+<link rel="icon" href="../../assets/gk.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/STIX-VI-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../bar.css">
+<link rel="stylesheet" href="leaf.css">
+<script defer src="conditions.js"></script>
+<script defer src="leaf.js"></script>
+</head>
+<body>
+<div class="gk-try"><a href="../../index.html#du-an-leaf" data-gk="back">← Trang của Đặng Gia Khánh</a><span data-gk="what" data-en="Try it: the project’s own model, inside your browser.">Bản chạy thử: mô hình của dự án, ngay trong trình duyệt của bạn.</span><a href="https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification" target="_blank" rel="noopener" data-gk="code">Mã nguồn</a></div><script src="../bar.js"></script>
+<main>
+ <header>
+  <h1 data-en="Show the AI a durian leaf">Đưa cho AI một chiếc lá sầu riêng</h1>
+  <p data-en="It names the disease, marks the place it looked at and says what to do next. Your photo stays on this device.">AI gọi tên bệnh, chỉ chỗ nó nhìn vào và nói việc nên làm tiếp. Ảnh của bạn không rời khỏi máy này.</p>
+ </header>
+ <div class="desk">
+  <section class="photo" aria-labelledby="photo-title">
+   <h2 id="photo-title" class="sr" data-en="Photo">Ảnh</h2>
+   <label class="drop"><input type="file" accept="image/*"><canvas width="720" height="540" hidden></canvas>
+    <span class="invite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6H8l1.5-2h5L16 6h2.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="4"/></svg><b data-en="Choose or take a photo">Chọn ảnh hoặc chụp ảnh</b><small data-en="One leaf, close up, in good light">Chụp gần một chiếc lá, đủ sáng</small></span></label>
+   <div class="photo-tools" hidden>
+    <div class="views" role="group" data-en-label="What to show" aria-label="Xem gì trên ảnh"><button type="button" data-view="heat" aria-pressed="true" data-en="Where the AI looked">Chỗ AI nhìn vào</button><button type="button" data-view="photo" aria-pressed="false" data-en="Photo only">Chỉ ảnh</button></div>
+    <button type="button" class="other" data-en="Another photo">Chọn ảnh khác</button>
+   </div>
+   <p class="hint" data-en="No photo at hand? These were kept aside for testing, the model never learned from them.">Chưa có ảnh? Mười ảnh này được giữ riêng để kiểm thử, mô hình chưa từng học.</p>
+   <div class="samples" role="group" data-en-label="Sample photos" aria-label="Ảnh mẫu"></div>
+  </section>
+  <section class="answer" aria-labelledby="answer-title">
+   <h2 id="answer-title" class="sr" data-en="Answer">Kết quả</h2>
+   <div class="stage" tabindex="-1"></div>
+  </section>
+ </div>
+ <section class="facts">
+  <h2 data-en="How far can you trust it?">Tin được tới đâu?</h2>
+  <ul>
+   <li data-en="On 2,637 test photos the original model named 97.4% correctly. The photos came from the same four sources it learned from, so a new orchard can be harder.">Trên 2.637 ảnh kiểm thử, mô hình gốc gọi đúng 97,4%. Ảnh kiểm thử cùng bốn nguồn với ảnh học, nên vườn mới có thể khó hơn.</li>
+   <li data-en="It knows 16 conditions only. Anything else still gets one of these 16 names, so compare the signs on the tree.">Mô hình chỉ biết 16 tình trạng. Gặp bệnh khác, nó vẫn gọi bằng một trong 16 tên đó, nên hãy đối chiếu dấu hiệu trên cây.</li>
+   <li class="copy" data-en="">Bản trong trình duyệt nhẹ hơn bản gốc.</li>
+   <li data-en="It does not prescribe. Ask an extension officer before using any product.">Công cụ không kê đơn. Hãy hỏi cán bộ kỹ thuật trước khi dùng thuốc.</li>
+  </ul>
+  <p class="credit" data-en="Sample photos: ">Ảnh mẫu: <a href="https://doi.org/10.17632/pxzvksbwnj.5" target="_blank" rel="noopener">Durian Leaf Disease Dataset</a>, <a href="https://doi.org/10.17632/mhjwyb5p48.1" target="_blank" rel="noopener">Vĩnh Long</a>, <a href="https://www.kaggle.com/datasets/cthng123/durian-leaf-disease-dataset" target="_blank" rel="noopener">DurianLDD</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. <a href="ort/LICENSE" target="_blank">ONNX Runtime</a>, MIT.</p>
+ </section>
+</main>
+<noscript><p class="need">Trang này cần JavaScript. <a href="https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification">Xem dự án trên GitHub</a></p></noscript>
+</body>
+</html>

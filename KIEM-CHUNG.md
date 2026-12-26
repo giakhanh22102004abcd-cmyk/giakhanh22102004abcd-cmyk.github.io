@@ -2,7 +2,7 @@
 
 [Portfolio](https://giakhanh22102004abcd-cmyk.github.io/) · [CV PDF](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf?v=11) · [Nguồn nghiên cứu đột quỵ](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/main/NGUON.md) · [Liên hệ](https://giakhanh22102004abcd-cmyk.github.io/#lien-he)
 
-Tài liệu này chỉ ra cách kiểm tra các con số trong hồ sơ ứng tuyển. Mỗi liên kết GitHub mở đúng phiên bản đã đối chiếu, kể cả khi nhánh chính thay đổi. Các kết quả dưới đây dựa trên báo cáo, bảng số liệu và mã nguồn đã lưu. Lần rà soát ngày 15/12/2026 kiểm tra lại phép tính và phạm vi đo, chưa huấn luyện lại mô hình hay chạy lại toàn bộ kiểm thử.
+Tài liệu này chỉ ra cách kiểm tra các con số trong hồ sơ ứng tuyển. Mỗi liên kết GitHub mở đúng phiên bản đã đối chiếu, kể cả khi nhánh chính thay đổi. Các kết quả dưới đây dựa trên báo cáo, bảng số liệu và mã nguồn đã lưu. Lần rà soát ngày 15/12/2026 kiểm tra lại phép tính và phạm vi đo, chưa huấn luyện lại mô hình hay chạy lại toàn bộ kiểm thử. Ngày 25/12/2026 bổ sung nguồn cho các biểu đồ trên website.
 
 | Câu hỏi khi đọc hồ sơ | Nên xem |
 | --- | --- |
@@ -68,7 +68,7 @@ Nhóm phân tích 646.945 đơn hàng. **Sai số tuyệt đối trung bình the
 
 **Bản ngày 21/10/2026 có 542 kiểm thử đạt và 1 bỏ qua.** Ở chế độ có danh sách nhân sự, Excel có 5 trang tính gồm tin gốc, chấm công, tổng kết, các dòng cần kiểm tra và phần riêng cho cộng tác viên.
 
-**Cách kiểm tra.** Đọc `source_tests_passed` và `source_tests_skipped` trong [bản ghi ngày 21/10](https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/blob/8e283a26d2b0e8a7f78453306e3547b2d151356e/docs/verification/chamcongmautrang-2026-10-21-phan-loai.json#L6-L7). [Ca kiểm thử hồi quy](https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/blob/8e283a26d2b0e8a7f78453306e3547b2d151356e/tests/test_public_regressions.py#L26-L65) minh họa cách xử lý hai nhân viên trùng tên và kiểm tra tên từng trang tính. [Trình xuất Excel](https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/blob/8e283a26d2b0e8a7f78453306e3547b2d151356e/src/utils/excel_export.py#L282-L284) gọi [hàm tạo trang CTV](https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/blob/8e283a26d2b0e8a7f78453306e3547b2d151356e/src/utils/personnel_excel.py#L52) khi bật chế độ nhân sự.
+**Cách kiểm tra.** Đọc `source_tests_passed` và `source_tests_skipped` trong [bản ghi ngày 21/10](https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/blob/8e283a26d2b0e8a7f78453306e3547b2d151356e/docs/verification/chamcongmautrang-2026-10-21-phan-loai.json#L6-L7). [Ca kiểm thử hồi quy](https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/blob/8e283a26d2b0e8a7f78453306e3547b2d151356e/tests/test_public_regressions.py#L26-L65) minh họa cách xử lý hai nhân viên trùng tên và kiểm tra tên từng trang tính. Tin nhắn mẫu trên website và cách xếp bốn dòng công lấy từ [dòng 35 đến 48](https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/blob/8e283a26d2b0e8a7f78453306e3547b2d151356e/tests/test_public_regressions.py#L35-L48). [Trình xuất Excel](https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/blob/8e283a26d2b0e8a7f78453306e3547b2d151356e/src/utils/excel_export.py#L282-L284) gọi [hàm tạo trang CTV](https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/blob/8e283a26d2b0e8a7f78453306e3547b2d151356e/src/utils/personnel_excel.py#L52) khi bật chế độ nhân sự.
 
 **Giới hạn.** [Hướng dẫn kiểm thử](https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/blob/8e283a26d2b0e8a7f78453306e3547b2d151356e/docs/TESTING.md#L5) còn ghi 429/429 cho ngày 18/10, một lần chạy khác. Các con số kiểm thử phần mềm chưa cho biết tỉ lệ trích xuất đúng tin nhắn hay số giờ tiết kiệm. Dòng chưa rõ người nhận công cần được nhân sự xác minh.
 
@@ -81,7 +81,7 @@ Nhóm phân tích 646.945 đơn hàng. **Sai số tuyệt đối trung bình the
 | Nội dung | Cách kiểm tra |
 | --- | --- |
 | Biểu mẫu | Đếm các phần tử `loai`, `cau_hoi` trong [bộ câu hỏi](https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/blob/1c731174b21e6edbafdd672b9ce66dd4ae856861/web-b-productions/cau_hoi.json) và đọc [danh sách ngôn ngữ](https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/blob/1c731174b21e6edbafdd672b9ce66dd4ae856861/web-b-productions/web/ngon-ngu.js#L10) |
-| 32 loại lỗi | Trong [mã rà soát](https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/blob/1c731174b21e6edbafdd672b9ce66dd4ae856861/OpenMontage/workshop/control.py), có 28 mã trực tiếp và [4 mã dùng chung một vòng lặp](https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/blob/1c731174b21e6edbafdd672b9ce66dd4ae856861/OpenMontage/workshop/control.py#L234-L239). Kiểm tra hai mức `block` và `warn` |
+| 32 loại lỗi | Trong [mã rà soát](https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/blob/1c731174b21e6edbafdd672b9ce66dd4ae856861/OpenMontage/workshop/control.py), có 28 mã trực tiếp và [4 mã dùng chung một vòng lặp](https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/blob/1c731174b21e6edbafdd672b9ce66dd4ae856861/OpenMontage/workshop/control.py#L234-L239). Kiểm tra hai mức `block` và `warn`: 8 loại luôn chặn, 19 loại chỉ cảnh báo, 5 loại chặn hoặc cảnh báo tùy trường hợp |
 | 5 tiêu chí duyệt cảnh | Xem `CRITERIA` trong [mã kiểm định](https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/blob/1c731174b21e6edbafdd672b9ce66dd4ae856861/OpenMontage/workshop/quality.py) để đối chiếu sản phẩm, chuyển động, chữ, tính nhất quán và yêu cầu của cảnh |
 | 182 kiểm thử web đạt, 3 bỏ qua | [Kết quả ngày 05/12/2026](https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/blob/1c731174b21e6edbafdd672b9ce66dd4ae856861/README.md#L381-L384) ghi lần chạy trên SQLite tạm. Ba ca đọc mã QR cần OpenCV theo [hướng dẫn của web](https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/blob/1c731174b21e6edbafdd672b9ce66dd4ae856861/web-b-productions/README.md#L415) |
 
@@ -133,6 +133,14 @@ Nhóm phân tích 646.945 đơn hàng. **Sai số tuyệt đối trung bình the
 
 **Cách kiểm tra.** Trong [bảng theo tình trạng việc làm](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/3ee4736c0221f10983fa7397618dc5d52da14116/reports/tables/test_2025_by_employment.csv), so sánh hai mẫu số. Với toàn bộ mẫu, độ nhạy bằng `5.125 / 6.396`. Tỉ lệ có tiền sử trong nhóm đạt ngưỡng bằng `5.125 / 56.803`. [Kết quả có trọng số khảo sát](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/3ee4736c0221f10983fa7397618dc5d52da14116/reports/tables/test_2025_weighted.csv) cho độ nhạy 77,4% trên toàn mẫu. Xem thêm [quy trình kiểm định](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/3ee4736c0221f10983fa7397618dc5d52da14116/docs/02_huan_luyen_va_kiem_dinh.md) và [mô tả mô hình](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/3ee4736c0221f10983fa7397618dc5d52da14116/reports/model_card.md).
 
+**Ba hồ sơ mẫu trên website.** Biểu đồ lấy số từ [bảng giải thích TreeSHAP](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/3ee4736c0221f10983fa7397618dc5d52da14116/reports/tables/local_explanation_examples.json). Mốc so sánh là điểm trung bình 4,19%. Dòng “Các câu trả lời khác” gộp những đóng góp nhỏ còn lại.
+
+| Hồ sơ mẫu | Điểm | Câu trả lời ảnh hưởng nhiều nhất |
+| --- | ---: | --- |
+| Nữ, 35 tuổi, không bệnh nền | 0,35% | Tuổi: −1,13 điểm phần trăm |
+| Nam, 58 tuổi, tăng huyết áp, hút thuốc | 5,36% | Tăng huyết áp: +1,39 điểm phần trăm |
+| Nam, 76 tuổi, từng nhồi máu cơ tim | 26,81% | Từng nhồi máu cơ tim: +9,04 điểm phần trăm |
+
 **Giới hạn.** Nhóm đã xem kết quả năm 2025 trước lần điều chỉnh quy tắc cuối. Mẫu khảo sát tại Hoa Kỳ chưa đủ để suy rộng sang người lao động Việt Nam. Dự án chỉ minh họa phân tích dữ liệu và giải thích điểm mô hình, không dùng để dự báo đột quỵ tương lai, chẩn đoán hoặc ra quyết định y khoa.
 
 ## 9. YOLO11 phát hiện người và vùng đầu
@@ -144,6 +152,84 @@ Dự án thứ chín là bài thực hành thị giác máy tính về phát hi�
 ## 10. [Hỗ trợ sơ cứu hóc dị vật](https://giakhanh22102004abcd-cmyk.github.io/#du-an-m1)
 
 Đang nghiên cứu.
+
+## Mô hình giải phẫu
+
+[Xem trên website](https://giakhanh22102004abcd-cmyk.github.io/#y-sinh)
+
+Hai mô hình giới thiệu hai bài toán y sinh. Mô hình đầu cho thấy máu không tới được một phần não. Mô hình thân trên cho thấy không khí không xuống được phổi. Đây là hình minh họa, chưa được bác sĩ duyệt và không dùng để chẩn đoán, điều trị hay giảng dạy.
+
+**Nguồn hình khối.** Xương, cơ, sụn, thực quản, não, phổi, cây phế quản, tim, các mạch máu lớn cạnh tim và da lấy từ [BodyParts3D 3.0](https://lifesciencedb.jp/bp3d/), © The Database Center for Life Science, giấy phép CC Attribution-Share Alike 2.1 Japan. Các tệp `assets/atlas/head.bin`, `chest.bin`, `muscle.avif`, `bone.avif`, `brain.avif` và `chest.avif` là bản rút gọn, tô màu lại và giữ nguyên giấy phép đó. Mỗi cấu trúc được đặt tên theo mã FMA của bộ dữ liệu.
+
+**Phần dựng thêm.** Bộ dữ liệu không có đủ mạch máu ở đầu, các nhánh của cung động mạch chủ, lưỡi, khẩu cái mềm, nắp thanh môn, dây thanh và lòng đường thở. Những phần này được dựng theo mốc xương và các tài liệu dưới đây. Mạch máu nhỏ được vẽ to hơn thật. Mỡ mặt, tuyến nước bọt và dây thần kinh được lược bỏ để dễ nhìn. Cục máu đông, vùng thiếu máu và dị vật là tình huống minh họa. Vùng não thiếu máu và hai lá phổi được tô xám để dễ nhận ra, đây không phải màu thật của mô. Nhịp thở minh họa kéo dài 4,4 giây.
+
+**Mặt cắt dọc giữa.** Viền da và vòm sọ được tính bằng cách cắt chính các khối da, xương trán, xương đỉnh và xương chẩm trong bộ dữ liệu theo mặt phẳng giữa, nên độ dày da đầu và xương sọ là của mô hình gốc. Đường chia da với mỡ và chia hai bản xương với lớp xương xốp là nét vẽ minh họa. Liềm đại não là phần dựng thêm.
+
+| Nội dung trong mô hình | Tài liệu đối chiếu |
+| --- | --- |
+| Động mạch cảnh chung chia đôi ở khoảng đốt sống cổ C3 đến C4 | [Nghiên cứu vị trí chỗ chia đôi động mạch cảnh](https://pmc.ncbi.nlm.nih.gov/articles/PMC11246274/) |
+| Động mạch cảnh trong không cho nhánh ở cổ, vào sọ qua ống động mạch cảnh của xương thái dương | [StatPearls, động mạch cảnh trong](https://www.ncbi.nlm.nih.gov/books/n/statpearls/article-32265/) |
+| Động mạch hàm trên chạy phía sau rồi vào trong cổ xương hàm dưới | [Radiopaedia, động mạch hàm trên](https://radiopaedia.org/articles/4665) |
+| Động mạch não giữa hay bị tắc nhất khi đột quỵ do thiếu máu | [StatPearls, đột quỵ động mạch não giữa](https://www.ncbi.nlm.nih.gov/books/NBK556132/) · [StatPearls, động mạch não giữa](https://www.ncbi.nlm.nih.gov/books/NBK526002/) |
+| Động mạch não giữa nuôi phần lớn mặt ngoài bán cầu não, trừ dải trên cùng và phần dưới thùy thái dương. Hồi trán trên thuộc động mạch não trước, hồi trán giữa thuộc động mạch não giữa | [Radiopaedia, các vùng tưới máu não](https://radiopaedia.org/articles/1085) · [Bản đồ vùng tưới máu, JAMA Neurology](https://jamanetwork.com/journals/jamaneurology/fullarticle/2702590) |
+| Méo miệng, yếu tay, nói khó là dấu hiệu cần gọi cấp cứu | [CDC](https://www.cdc.gov/stroke/signs-symptoms/index.html) · [Bệnh viện Đa khoa Tâm Anh, gọi 115](https://tamanhhospital.vn/be-fast/) |
+| Liệt mặt do tổn thương não thường rõ hơn ở nửa dưới mặt | [StatPearls, liệt mặt](https://www.ncbi.nlm.nih.gov/books/NBK549815/) · [Nghiên cứu năm 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC11767383/) |
+| Sụn nhẫn là vòng sụn kín duy nhất của đường thở | [Radiopaedia, sụn nhẫn](https://radiopaedia.org/articles/cricoid-cartilage) |
+| Khe giữa hai dây thanh là chỗ hẹp nhất của đường thở người lớn | [StatPearls, đường thở](https://www.ncbi.nlm.nih.gov/books/NBK564399/) |
+| Dị vật ở thanh quản hoặc khí quản có thể chặn hoàn toàn đường thở | [StatPearls, dị vật đường thở](https://www.ncbi.nlm.nih.gov/books/NBK499941/) |
+| Người bị hóc nặng không nói được, không ho hoặc không thở được, thường đưa hai tay ôm cổ | [MedlinePlus, hóc dị vật](https://medlineplus.gov/ency/article/000049.htm) · [Mayo Clinic, sơ cứu khi hóc](https://www.mayoclinic.org/first-aid/first-aid-choking/basics/art-20056637) |
+| Khí quản chia đôi ở khoảng đốt sống ngực T4 đến T5. Phế quản chính phải rộng hơn, ngắn hơn và dốc hơn bên trái | [AMBOSS, dị vật đường thở](https://www.amboss.com/us/knowledge/foreign-body-aspiration/) |
+
+**Cách kiểm tra.** Đường đi của động mạch đốt sống được dò qua đúng lỗ ngang của các đốt C6 đến C1 trong bộ dữ liệu. Các nhánh trên mặt não đi theo rãnh não đo từ mô hình. Vùng do động mạch não giữa nuôi được khớp theo tên từng hồi não: hồi trán giữa và dưới, ba phần tư dưới của hồi trước và sau trung tâm, hồi trên viền, hồi góc, hồi thái dương trên và giữa. Mỗi nhãn được đặt bằng cách chiếu tia từ góc nhìn của trang, nên điểm đánh dấu luôn nằm trên phần nhìn thấy của cấu trúc đó.
+
+## Phim 3D trong danh sách dự án
+
+[Xem trên website](https://giakhanh22102004abcd-cmyk.github.io/#du-an)
+
+Mỗi dự án có một phim 3D dài 25 đến 27 giây, chia thành năm bước. Người, đồ vật và khung cảnh được dựng bằng máy tính. Bảng dưới đây ghi rõ phần nào lấy từ dự án và phần nào chỉ để minh họa.
+
+| Phim | Lấy từ dự án | Chỉ để minh họa |
+| --- | --- | --- |
+| Lá sầu riêng | Màn hình ứng dụng chạy với ảnh mẫu của dự án, trả lời “Thán thư”, độ chắc 99,1% | Camera đặt trong vườn, dải băng khoanh vùng. Vòng khoanh trên lá thể hiện vùng ảnh mà mô hình dựa vào, ứng dụng thật tô nổi vùng này ở mục “Chỗ công cụ nhìn vào”. Hiện người trồng tự chụp và gửi ảnh |
+| Tiếng ong | Trang Nghe Tổ ở cỡ điện thoại với tổ mẫu S4. Bảng cột có đúng 522 cột, bằng số đặc trưng của mỗi phút âm thanh. Vòng 24 đoạn là 24 giờ gần nhất | Chiều cao từng cột, máy ghi gắn phía trước tổ, cảnh mở tổ |
+| Tiền sử đột quỵ | Hồ sơ mẫu 0142: 6,3%, mức nền 3,8%, ngưỡng cần lưu ý 3,5%, ngưỡng cao 7,8%. Tăng huyết áp +1,6, hút thuốc +1,5, tuổi +0,9, mỡ máu cao +0,7, phần kéo xuống cộng lại −2,1. Mô hình triển khai có 300 cây ([tham số](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/c3f0ce1b2e17768643411ddceaaf661c67fb1250/reports/tables/best_params.json)) | Đường đi trong từng cây, tỉ lệ lá đỏ và lá xanh, cuộc gặp ở phòng khám |
+| Hóc dị vật | Mô hình thân trên ở mục Mô hình giải phẫu | Toàn bộ tình huống. Phim không phải hướng dẫn sơ cứu |
+| Chấm công | Tin nhắn có hai người tên Quân lấy từ ca kiểm thử của dự án: Minh Quân 120 phút, Đức Quân 120 phút, Lan 30 phút, “Quân” 60 phút chờ xác nhận. Tệp Excel có 5 trang tính | Việc chọn Đức Quân ở bước xác nhận |
+| Lịch thực tập | Mặc định 88 buổi. Số người theo 12 tuần là 7, 6, 5, 5, 5, 5, 4, 3, 3, 3, 3, 2 như trên màn hình mẫu | Vị trí ngày nghỉ trên lịch, mức cần 4 người |
+| Tra cứu PDF | Câu hỏi “hoàn ứng” và câu trả lời ở trang 2, mục 6 của sổ tay mẫu: nộp trong vòng 10 ngày làm việc | Các trang bay trong phim, điểm của trang thứ hai và thứ ba |
+| Video quảng cáo | Sản phẩm, sáu cảnh, logo và bảng kiểm định từ phim mẫu “Lam Ngọc” | Cảnh chai bị méo, buổi chụp ảnh |
+| Doanh thu bán lẻ | 120 cột là doanh thu từng tháng 2013–2022, 12 cột cam là dự báo 2023 cộng theo tháng. Ở cả mười năm, tháng 4, 5 và 6 đều cao hơn trung bình tháng của năm đó ít nhất 26%. Ba cặp cột là MAE 837.704 → 643.700, 704.202 → 542.232 và 799.740 → 604.593 | Cửa hàng, thùng hàng |
+| Phát hiện người | Các bước của bài thực hành: khung người, khung đầu, so kích thước | Đường phố và người trong phim. Khung được tính từ vị trí thật của nhân vật trong cảnh dựng, không phải kết quả chạy YOLO11 |
+
+Phim “Cả 10 dự án trong một phút” ghép từ mười phim trên, mỗi dự án hai cảnh. Phim không thêm hình hay số liệu mới.
+
+| Ngoài thực tế | Nguồn |
+| --- | --- |
+| Nông dân chụp cây bệnh bằng điện thoại để biết tên bệnh | [GSMA, ứng dụng Plantix](https://www.gsma.com/solutions-and-impact/connectivity-for-good/mobile-for-development/blog/detecting-and-managing-crop-pests-and-diseases-with-ai-insights-from-plantix/) |
+| Tiếng đàn ong đổi rõ một giờ sau khi mất chúa | [Biology, 2023](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10669568/) |
+| Điểm QRISK3 giúp tìm người cần tư vấn về tim mạch, dự báo 10 năm tới | [NICE](https://nice.org.uk/guidance/qs100/chapter/Quality-statement-1-Full-formal-risk-assessment-using-QRISK3) |
+| Người bị hóc nặng không nói, không ho được, thường ôm cổ | [MedlinePlus](https://medlineplus.gov/ency/article/000049.htm) |
+| Mỗi lượt đọc tin Chatwork tối đa 100 tin | [Chatwork API](https://developer.chatwork.com/reference/get-rooms-room_id-messages) |
+| Ngày 24/11 là ngày nghỉ có lương từ năm 2026 | [Thư Viện Pháp Luật, Nghị quyết 28/2026/QH16](https://thuvienphapluat.vn/hoi-dap-phap-luat/ngay-24-11-duoc-nghi-may-ngay-138093476.html) |
+| BM25 là cách xếp hạng mặc định của Elasticsearch | [Elastic](https://www.elastic.co/what-is/bm25) |
+| Veo nhận tối đa ba ảnh tham chiếu cho một sản phẩm | [Google Cloud](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/generate-videos-from-references) |
+| Số cùng kỳ năm trước là mốc so sánh cho dữ liệu có mùa vụ | [Forecasting: Principles and Practice](https://otexts.com/fpp3/toolbox.html) |
+| Khoảng cách tính từ ảnh phẳng chỉ là ước lượng | [Ultralytics](https://ultralytics.com/blog/how-to-calculate-distance-using-computer-vision-models) |
+
+## Bản chạy thử trên trang
+
+Bốn dự án chạy trọn trong trình duyệt. [Thư mục demo](demo/README.md) ghi phiên bản mã của từng bản chép.
+
+| Bản chạy thử | Điều đã kiểm tra | Giới hạn |
+| --- | --- | --- |
+| [Nhận bệnh lá sầu riêng](https://giakhanh22102004abcd-cmyk.github.io/demo/leaf/) | Mô hình trong trình duyệt giữ trọng số ở 8 bit, bản gốc giữ 16 bit. Trên 68 ảnh (17 ảnh mẫu của kho, mỗi ảnh thêm bản cắt, xoay và làm tối), hai bản cho cùng kết luận ở 68/68 ảnh, xác suất lệch nhiều nhất 0,026. Với mười ảnh mẫu trên trang, xác suất cao nhất trong trình duyệt lệch bản gốc không quá 0,2 điểm phần trăm | Con số 97,4% thuộc về mô hình gốc, chưa đo lại trên toàn bộ 2.637 ảnh với bản nhẹ. Mô hình trả lời sai một trong mười ảnh mẫu, trang nói rõ |
+| [Nghe Tổ](https://giakhanh22102004abcd-cmyk.github.io/demo/hive/), [bán lẻ](https://giakhanh22102004abcd-cmyk.github.io/demo/retail/), [TTS Manager](https://giakhanh22102004abcd-cmyk.github.io/demo/intern/) | Chép nguyên mã từ kho dự án. TTS Manager chạy ở chế độ dữ liệu mẫu có sẵn của ứng dụng, tên thực tập sinh là tên giả | Giao diện chỉ có tiếng Việt |
+
+## Đối chiếu tin tuyển dụng
+
+[Ô dán tin](https://giakhanh22102004abcd-cmyk.github.io/#tuyen-dung) tìm hơn 100 yêu cầu theo từ khóa, bằng tiếng Việt và tiếng Anh. Yêu cầu chỉ được ghi “đã làm” khi có tệp mã hoặc kết quả của dự án để dẫn tới. Khi dự án mới đáp ứng một phần, trang ghi rõ phần thiếu, ví dụ Khánh AI Notebook có bước tìm đoạn nhưng chưa sinh câu trả lời. Kỹ năng chỉ có chứng chỉ nằm ở nhóm “đã học”. Trang không chấm điểm phần trăm và nhắc người đọc rằng cách so từ khóa có thể bỏ sót.
+
+Đề tài hóc dị vật đang nghiên cứu nên không được dùng làm bằng chứng cho yêu cầu nào.
 
 ---
 

@@ -273,7 +273,7 @@
   function examples(){
    if(research){
     $('.inquiry #panel-title').textContent=researchInquiry;
-    $('#iq-note').textContent=p.name+' · '+p.card.description;
+    $('#iq-note').textContent=p.name+' · '+p.card.status;
     return;
    }
    const topic=f.namedItem('topic'),interview=topic.value===invitation;

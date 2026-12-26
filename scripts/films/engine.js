@@ -1,0 +1,188 @@
+/* The film stage: camera, light, ground and the props that all project films share. A film file
+   (leaf.js, hive.js ...) sets self.film with its steps, a build() and a camera path. Time runs only
+   through frame(t), so every frame can be drawn again exactly. Units: about one metre. */
+'use strict';
+importScripts('/vendor/three.min.js');
+{const box=self.THREE.RoundedBoxGeometry;importScripts('/scripts/films/node_modules/three/build/three.min.js');self.THREE.RoundedBoxGeometry=box}
+{const load=self.importScripts;self.importScripts=(...files)=>{files=files.filter(f=>!/three/.test(f)).map(f=>/^[\w-]+\.js/.test(f)?'/'+f:f);if(files.length)load(...files)}}
+{const get=self.fetch.bind(self);self.fetch=(url,o)=>get(typeof url==='string'&&!/^(\/|http)/.test(url)?'/'+url:url,o)}
+importScripts('world-kit.js');
+
+const clamp=(x,a=0,b=1)=>max(a,min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
+const S=(a,b,t)=>{t=clamp((t-a)/(b-a));return t*t*(3-2*t)};               // eases in and out
+const Q=(a,b,t)=>{t=clamp((t-a)/(b-a));return t*t*t*(t*(t*6-15)+10)};     // the same, softer
+const out=(a,b,t)=>1-(1-clamp((t-a)/(b-a)))**3;                           // arrives gently
+const pop=(a,t,d=.55)=>{t=clamp((t-a)/d);return t<=0?0:1+2.4*(t-1)**3+1.4*(t-1)**2}; // a little too far, then back
+const hump=(a,b,c,d,t)=>S(a,b,t)*(1-S(c,d,t));                            // in, stay, out
+const clay=(color,o={})=>new T.MeshStandardMaterial({color,roughness:.62,metalness:0,...o});
+const lit=(color,power=1,o={})=>new T.MeshBasicMaterial({color:new T.Color(color).multiplyScalar(power),toneMapped:false,...o});
+const air=(color,opacity=1,o={})=>new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,toneMapped:false,...o});
+const put=(geometry,material,x=0,y=0,z=0,parent=null)=>{const m=new T.Mesh(geometry,material);m.position.set(x,y,z);m.castShadow=m.receiveShadow=!material.transparent&&!material.isMeshBasicMaterial;parent?.add(m);return m};
+const rbox=(w,h,d,r=.02,n=4)=>new T.RoundedBoxGeometry(w,h,d,n,min(r,w/2-1e-4,h/2-1e-4,d/2-1e-4));
+const ball3=(r,n=32)=>new T.SphereGeometry(r,n,n*.7|0);
+const capsule=(r,l)=>new T.CapsuleGeometry(r,l,8,20);
+const group=(parent,...kids)=>{const g=new T.Group();if(kids.length)g.add(...kids);parent?.add(g);return g};
+const link=(a,b,r,material,parent)=>{const d=b.clone().sub(a),l=d.length(),m=put(new T.CylinderGeometry(r,r,1,12),material,0,0,0,parent);m.position.copy(a).add(b).multiplyScalar(.5);m.scale.y=l;m.quaternion.setFromUnitVectors(v3(0,1,0),d.divideScalar(l||1));return m};
+const tubeOf=(points,r,material,parent,closed=false,n=0)=>put(new T.TubeGeometry(new T.CatmullRomCurve3(points,closed),n||points.length*10,r,12,closed),material,0,0,0,parent);
+const show=(o,k)=>{o.visible=k>.001;o.scale.setScalar(max(1e-4,k));return o};
+
+/* A picture painted on a canvas: icons and bars only, never words, so that one film serves both languages. */
+const sheet=(w,h,paint)=>{const c=new OffscreenCanvas(w,h),x=c.getContext('2d');const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;map.redraw=(...a)=>{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);paint(x,w,h,...a);map.needsUpdate=true};map.redraw(0);return map};
+const ICON={
+ person:'M12 12.2a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2zM4.4 20.4c.5-4.1 3.5-6.4 7.6-6.4s7.1 2.3 7.6 6.4z',
+ clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-.9 4h1.8v4.7l3.4 2-0.9 1.6-4.3-2.5z',
+ calendar:'M5 5h3V3h2v2h4V3h2v2h3v15H5zm2 5v8h10v-8z',
+ check:'M9.6 17.6 4 12l1.9-1.9 3.7 3.7 8.5-8.5L20 7.2z',
+ cross:'M6.3 4.4 12 10.1l5.7-5.7 1.9 1.9-5.7 5.7 5.7 5.7-1.9 1.9-5.7-5.7-5.7 5.7-1.9-1.9 5.7-5.7-5.7-5.7z',
+ warn:'M12 3 1.8 20.6h20.4zM10.9 9.4h2.2v5.4h-2.2zm0 6.6h2.2v2.2h-2.2z',
+ crown:'M3 7.4l4.6 3.8L12 4.4l4.4 6.8L21 7.4 19.4 18H4.6z',
+ leaf:'M20 3.6C9.4 3.4 4 8.4 4 14.6c0 1.6.4 3 1 4.1L3.6 20.4l1.4 1.2 1.6-1.9c1.2.7 2.6 1 4 1 7-.1 9.6-7.4 9.4-17.1zM7 17c2.6-4 5.6-6.6 9.4-8.6-3 2.6-5.7 5.6-7.8 9.4z',
+ heart:'M12 20.4C5 15.4 2.6 12 2.6 8.6 2.6 5.8 4.8 4 7.2 4c2 0 3.7 1 4.8 2.8C13.1 5 14.8 4 16.8 4c2.4 0 4.6 1.8 4.6 4.6 0 3.4-2.4 6.8-9.4 11.8z',
+ search:'M10.4 3.4a7 7 0 1 0 4.2 12.6l4.8 4.8 1.7-1.7-4.8-4.8a7 7 0 0 0-5.9-10.9zm0 2.4a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2z',
+ play:'M7 4.2 19.4 12 7 19.8z',star:'M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.1l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z',
+ bell:'M12 3a6 6 0 0 0-6 6v4.6L4 17h16l-2-3.4V9a6 6 0 0 0-6-6zm-2.4 15.4h4.8a2.4 2.4 0 0 1-4.8 0z',
+ flag:'M6 3h2v1h11l-3 4 3 4H8v9H6z',
+ drop:'M12 3c3.6 4.6 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 2.4-6.4 6-11z',smoke:'M3 15h13v3H3zM17 15h1.6v3H17zM19.6 15H21v3h-1.4zM18 5.5c0 1.8-3 1.8-3 4V13h1.6v-3.2c0-1.4 3-1.4 3-4.3z',
+ gauge:'M12 4.4a9.4 9.4 0 0 0-9.4 9.4c0 2 .6 3.8 1.7 5.3h15.4a9.4 9.4 0 0 0-7.7-14.7zm5 5-3.4 5a2 2 0 1 1-1.4-1z',
+ file:'M6 2.6h8.4L19 7.2v14.2H6zm7.4 1.8v3.9h3.8zM8.4 12h8v1.6h-8zm0 3.4h8V17h-8z',chat:'M3 4h18v13H10.5L6 21v-4H3z',image:'M3 4.6h18v14.8H3zm2 2v9l4.4-4.6 3.4 3.4 2.4-2.2 3.8 3.6V6.6zm9.6 1.6a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z',cart:'M2 4h3l2.4 10.6h10.4L20.4 7H7.2zM8.6 17a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8zm8 0a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8z'
+};
+const icon=(x,name,cx,cy,size,color)=>{x.save();x.translate(cx-size/2,cy-size/2);x.scale(size/24,size/24);x.fillStyle=color;x.fill(new Path2D(ICON[name]));x.restore()};
+const pill=(x,l,t,w,h,color,r=h/2)=>{x.fillStyle=color;x.beginPath();x.roundRect(l,t,max(.01,w),h,min(r,w/2,h/2));x.fill()};
+
+/* A thin plate with a picture on its front. face: it keeps turning to the viewer. rim: the width of the frame. */
+const facing=[];
+const tile=(w,h,r)=>{const s=new T.Shape(),a=w/2,b=h/2,q=clamp(r,1e-4,min(a,b)-1e-4),n=.5523*q;
+ s.moveTo(-a+q,-b);s.lineTo(a-q,-b);s.bezierCurveTo(a-q+n,-b,a,-b+q-n,a,-b+q);s.lineTo(a,b-q);s.bezierCurveTo(a,b-q+n,a-q+n,b,a-q,b);s.lineTo(-a+q,b);s.bezierCurveTo(-a+q-n,b,-a,b-q+n,-a,b-q);s.lineTo(-a,-b+q);s.bezierCurveTo(-a,-b+q-n,-a+q-n,-b,-a+q,-b);return s};
+const slab=(w,h,d,r)=>{const e=min(.008,d*.3),g=new T.ExtrudeGeometry(tile(w-2*e,h-2*e,r-e),{depth:d-2*e,bevelEnabled:true,bevelSize:e,bevelThickness:e,bevelSegments:3,curveSegments:18});g.translate(0,0,-d/2+e);return g};
+const pane=(w,h,r)=>{const g=new T.ShapeGeometry(tile(w,h,r),18),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/w+.5,p.getY(i)/h+.5);return g};
+function plate3(w,h,map,{thick=.035,r=.05,edge=0xf4f7f5,glow=1,back=false,face=true,rim=.012}={}){
+ const g=new T.Group(),body=put(slab(w,h,thick,r),clay(edge,{roughness:.5}),0,0,0,g);
+ const screen=put(pane(w-2*rim,h-2*rim,max(.002,r-rim)),new T.MeshBasicMaterial({map,color:new T.Color(glow,glow,glow),toneMapped:false,transparent:true}),0,0,thick/2+.002,g);screen.castShadow=screen.receiveShadow=false;
+ if(back){const rear=screen.clone();rear.rotation.y=PI;rear.position.z*=-1;g.add(rear)}
+ g.userData={body,screen,map};if(face)facing.push(g);
+ return g;
+}
+function phone(paint,{w=.62,h=1.24,face=true}={}){
+ const map=sheet(512,1024,paint),g=plate3(w,h,map,{thick:.075*h/1.24,r:.12*w/.62,edge:0x10181d,face,rim:.045*w/.62});g.userData.body.material.roughness=.3;g.userData.body.material.metalness=.4;
+ return g;
+}
+/* A small wooden figure. hat: 'non' (the conical hat of a grower), 'veil' (a beekeeper), or hair. */
+function person({shirt=0x4c8f7a,trousers=0x2b3b46,skin=0xe2b48f,hair=0x2a211c,hat='',coat=false}={}){
+ const root=new T.Group(),cloth=clay(shirt),flesh=clay(skin,{roughness:.55}),leg=clay(trousers),shoe=clay(0x1b2227,{roughness:.4});
+ for(const s of [-1,1]){put(capsule(.062,.33),leg,s*.075,.27,0,root);put(rbox(.105,.07,.2,.034),shoe,s*.078,.036,.028,root)}
+ const profile=[[0,.44],[.118,.45],[.136,.50],[.128,.60],[.142,.74],[.158,.84],[.136,.92],[.07,.965],[0,.97]].map(([x,y])=>new T.Vector2(x,y));
+ const torso=put(new T.LatheGeometry(new T.SplineCurve(profile).getPoints(40),36),cloth,0,0,0,root);torso.scale.z=.74;
+ if(coat){const tail=put(new T.LatheGeometry([[.15,.30],[.152,.46],[.146,.60]].map(p=>new T.Vector2(...p)),36),clay(shirt,{side:T.DoubleSide}),0,0,0,root);tail.scale.z=.8}
+ put(new T.CylinderGeometry(.045,.052,.08,18),flesh,0,.985,0,root);
+ const head=group(root);head.position.set(0,1.02,0);
+ put(ball3(.124),flesh,0,.118,.004,head).scale.set(.95,1.1,1);
+ put(ball3(.016,12),flesh,0,.105,.124,head);
+ if(hat==='non'){
+  const straw=clay(0xe8d3a0,{roughness:.8,side:T.DoubleSide}),cone=put(new T.ConeGeometry(.285,.2,64,6,true),straw,0,.265,0,head);
+  for(let i=1;i<6;i++){const y=.165+.2*i/6,r=.285*(1-i/6);const ring=put(new T.TorusGeometry(r+.002,.003,6,60),clay(0xc6a869),0,y,0,head);ring.rotation.x=PI/2}
+  put(ball3(.128),clay(hair,{roughness:.8}),0,.128,-.012,head).scale.set(.99,1.02,.99);head.children[head.children.length-1].scale.z=.94;head.children[head.children.length-1].position.z=-.022;cone.rotation.x=-.05;
+ }else if(hat==='veil'){
+  put(new T.CylinderGeometry(.25,.255,.016,48),clay(0xf1ece0),0,.2,0,head);put(new T.CylinderGeometry(.12,.135,.1,40),clay(0xf1ece0),0,.25,0,head);
+  const net=put(new T.CylinderGeometry(.2,.17,.3,40,1,true),new T.MeshStandardMaterial({color:0x39424a,transparent:true,opacity:.34,side:T.DoubleSide,roughness:.9}),0,.05,0,head);net.castShadow=false;
+ }else{
+  const cap=put(new T.SphereGeometry(.134,36,20,0,2*PI,0,.56*PI),clay(hair,{roughness:.72}),0,.127,-.008,head);cap.scale.set(.97,1.1,1.02);cap.rotation.x=-.42;
+ }
+ const arms=[-1,1].map(s=>{
+  const shoulder=group(root),elbow=group(shoulder);shoulder.position.set(s*.168,.872,0);
+  put(capsule(.044,.15),cloth,0,-.095,0,shoulder);elbow.position.y=-.205;put(capsule(.038,.14),coat||hat==='veil'?cloth:flesh,0,-.085,0,elbow);const hand=put(ball3(.045,18),flesh,0,-.195,0,elbow);
+  return {shoulder,elbow,hand,s};
+ });
+ /* Arms in radians: how far forward, how far out, how much the elbow bends. */
+ const pose=(k,forward=0,away=.12,bend=.15)=>{const a=arms[k];a.shoulder.rotation.set(-forward,0,a.s*away);a.elbow.rotation.x=-bend};
+ pose(0);pose(1);
+ return {root,head,arms,pose};
+}
+/* A round table that carries a scene. Marks along its rim show that the view turns. */
+function table({r=2.1,top=0x16303a,side=0x0c1d25,mark=0x7ff0c8,marks=36}={}){
+ const g=new T.Group();
+ const profile=[[0,-.16],[r*.96,-.16],[r*1.0,-.12],[r*1.0,-.03],[r*.985,0],[0,0]].map(([x,y])=>new T.Vector2(x,y));
+ put(new T.LatheGeometry(profile,128),clay(top,{roughness:.55,metalness:.05}),0,0,0,g);
+ const glow=lit(mark,.95);const ring=put(new T.TorusGeometry(r*.93,.0085,8,160),glow,0,.004,0,g);ring.rotation.x=PI/2;
+ for(let i=0;i<marks;i++){const a=i/marks*2*PI,long=i%3===0;const m=put(new T.BoxGeometry(long?.09:.045,.004,.012),lit(mark,long?.8:.35),r*.88*cos(a),.004,r*.88*sin(a),g);m.rotation.y=-a}
+ g.userData={r};return g;
+}
+/* A ring of light on the ground, a pin above a thing, and an arrow of beads that run along a line. */
+const halo=(r,color,power=1,thick=.018)=>{const g=new T.Group(),line=put(new T.TorusGeometry(r,thick,10,120),lit(color,power,{transparent:true}),0,0,0,g);line.rotation.x=PI/2;const area=put(new T.CircleGeometry(r,80),air(color,.16),0,.002,0,g);area.rotation.x=-PI/2;g.userData={line,area};return g};
+function beads(points,color,{n=9,r=.022,power=1.5}={}){
+ const curve=new T.CatmullRomCurve3(points),g=new T.Group(),m=lit(color,power,{transparent:true}),list=Array.from({length:n},()=>put(ball3(r,14),m,0,0,0,g));
+ g.run=(t,k=1,span=1)=>{m.opacity=k;g.visible=k>.01;list.forEach((b,i)=>{const u=((t+i/n)%1)*span;curve.getPointAt(clamp(u),b.position);b.scale.setScalar(max(.001,sin(PI*clamp(u/span))**.5))})};
+ g.curve=curve;return g;
+}
+const TONES={ // the middle and the edge of the backdrop
+ green:['#12483c','#061a19'],honey:['#54380f','#1a0f05'],paper:['#f7f4ec','#ddd4c2'],deep:['#12506a','#04182a'],
+ indigo:['#2a3570','#0a0f28'],plum:['#54305f','#170b20'],teal:['#0f4d5a','#041a22'],slate:['#34485c','#0d161f'],wine:['#5e2436','#1c090f'],dusk:['#3a3f7c','#0e1130']
+};
+function backdrop(tone){
+ const [a,b]=TONES[tone],c=new OffscreenCanvas(480,300),x=c.getContext('2d'),g=x.createRadialGradient(240,128,10,240,150,320);
+ g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,480,300);
+ // A little grain keeps the gradient free of bands once it is a film.
+ const d=x.getImageData(0,0,480,300);for(let i=0;i<d.data.length;i+=4){const n=(random()-.5)*5;for(let k=0;k<3;k++)d.data[i+k]+=n}x.putImageData(d,0,0);
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;return map;
+}
+let renderer,canvas,scene,camera,play,sun,starts=[],total=0;
+/* A change of scene is a real dissolve: the moment is drawn once with the people and once with what is
+   shown in their place, and the second picture is laid over the first. A film says how far the change
+   is through dissolve(0..1); the end of a film dissolves into its first picture. */
+let pass=0,blend=0,sheetOf,ink;
+const dissolve=x=>{blend=x;return pass===1?0:pass===2?1:x};
+const eye=v3(),look=v3();
+async function open({name,W,H}){
+ importScripts('/scripts/films/'+name+'.js');
+ const film=self.film;canvas=new OffscreenCanvas(W,H);sheetOf=new OffscreenCanvas(W,H);ink=sheetOf.getContext('2d',{alpha:false});
+ renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setSize(W,H,false);
+ renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=film.exposure??1.12;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ scene=new T.Scene();camera=new T.PerspectiveCamera(film.lens??26,W/H,.1,80);scene.background=backdrop(film.tone);scene.environment=studio(renderer);
+ const L={sun:3.2,sky:1.35,fill:1.1,rim:2.4,warm:0xffe3bd,above:0xcfe4ff,below:0x2a3b36,cool:0x9fd4ff,...film.light};
+ const lamp=(color,power,x,y,z)=>{const l=new T.DirectionalLight(color,power);l.position.set(x,y,z);scene.add(l,l.target);return l};
+ sun=lamp(L.warm,L.sun,-4.4,6.4,4.8);const fill=lamp(0xe2efff,L.fill,5,2.4,5.5),rim=lamp(L.cool,L.rim,3.5,4.2,-5.4);scene.add(new T.HemisphereLight(L.above,L.below,L.sky));
+ sun.castShadow=true;sun.shadow.mapSize.setScalar(2048);const s=film.reach??3;Object.assign(sun.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:.5,far:24});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;sun.shadow.radius=5;
+ // The lights turn with the viewer, so that no side of the scene falls dark while the view goes round.
+ self.follow=(turn)=>{const turnLamp=(l,x,y,z)=>{l.position.set(x*cos(turn)+z*sin(turn),y,-x*sin(turn)+z*cos(turn)).add(look);l.target.position.copy(look);l.target.updateMatrixWorld()};turnLamp(sun,-3.6,5.8,4.6);turnLamp(fill,4.6,1.8,4.6);turnLamp(rim,2.8,3.8,-5.2)};
+ play=await film.build(scene);
+ scene.traverse(o=>{if(o.isMesh&&o.material&&'envMapIntensity' in o.material&&!o.material.userData.env)o.material.envMapIntensity=film.reflect??.55});
+ let at=0;starts=film.steps.map(s=>{const a=at;at+=s;return a});total=at;
+ frame(0);let triangles=renderer.info.render.triangles;
+ return {steps:film.steps,triangles};
+}
+function stage(t){
+ const film=self.film;let i=starts.length-1;while(i&&t<starts[i])i--;
+ const c=film.camera(t,i,(t-starts[i])/film.steps[i]);
+ look.set(...c.at);const tilt=c.tilt;eye.set(sin(c.turn)*cos(tilt),sin(tilt),cos(c.turn)*cos(tilt)).multiplyScalar(c.far).add(look);
+ camera.position.copy(eye);camera.lookAt(look);if(c.lens)camera.fov=c.lens;camera.aspect=canvas.width/canvas.height;camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
+ follow(c.turn);
+ play(t,i,c);
+ for(const p of self.people||[])p.live(t);
+ for(const g of facing)if(g.visible&&g.userData.free!==true){const p=g.getWorldPosition(v3()),a=Math.atan2(eye.x-p.x,eye.z-p.z);const q=g.parent?.getWorldQuaternion(new T.Quaternion())??new T.Quaternion();g.quaternion.copy(q.invert()).multiply(new T.Quaternion().setFromEuler(new T.Euler(-(g.userData.nod??.7)*tilt,a+(g.userData.yaw||0),g.userData.roll||0,'YXZ')))}
+ scene.updateMatrixWorld(true);
+}
+const shoot=k=>{renderer.render(scene,camera);ink.globalAlpha=k;ink.drawImage(canvas,0,0)};
+function frame(t){
+ // A cut between two shots, softened: the first one holds its last picture, the second one its first.
+ const cut=self.film.cut;if(cut&&abs(t-cut)<.24){pass=0;stage(min(t,cut-.001));shoot(1);stage(max(t,cut+.001));shoot(S(cut-.24,cut+.24,t));return}
+ pass=0;blend=0;stage(t);const b=blend;
+ if(b>.004&&b<.996){pass=1;stage(t);shoot(1);pass=2;stage(t);shoot(b);pass=0}else shoot(1);
+ const back=S(total-.5,total,t);if(back>.004){stage(0);shoot(back)}
+}
+/* A camera path: [second, x, y, z, distance, tilt, turn] and smooth ways between them. */
+function path(keys){
+ return t=>{
+  let k=0;while(k<keys.length-2&&t>=keys[k+1][0])k++;
+  const a=keys[k],b=keys[min(k+1,keys.length-1)],u=b[0]>a[0]?clamp((t-a[0])/(b[0]-a[0])):1,e=u*u*(3-2*u),q=a.map((x,n)=>mix(x,b[n],e));
+  return {at:[q[1],q[2],q[3]],far:Math.exp(mix(Math.log(a[4]),Math.log(b[4]),e)),tilt:q[5],turn:q[6]};
+ };
+}
+onmessage=async({data})=>{
+ try{
+  if(data.type==='open'){const info=await open(data);postMessage({type:'ready',...info})}
+  else if(data.type==='frame'){
+   if(!self.warm){self.warm=true;frame(data.t)}
+   frame(data.t);const blob=await sheetOf.convertToBlob({type:'image/jpeg',quality:.95}),bytes=await blob.arrayBuffer();postMessage({type:'frame',bytes},[bytes]);
+  }
+ }catch(error){postMessage({type:data.type==='open'?'ready':'frame',failed:String(error?.stack||error)})}
+};

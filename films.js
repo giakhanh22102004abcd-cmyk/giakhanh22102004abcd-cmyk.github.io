@@ -1,0 +1,166 @@
+/* One short 3D film for every project: who starts, what the AI does, who gets the answer and what
+   they do next. The steps stand beside the picture and light up as the film reaches them.
+   A film loads when its project is in the middle of the window, and only one plays at a time, so
+   the page stays light on a slow machine. The films carry no words of their own. */
+window.projectFilms=(()=>{
+'use strict';
+// seconds: how long each step lasts. say: what a person in the film is told, from second to second.
+// real: the same thing outside this page, with its source. note: what in the film is an illustration.
+const films={
+ leaf:{seconds:[5,4.8,5.6,5.4,6.2],
+  steps:tr(['Camera trong vườn quét cây sầu riêng','Chụp chiếc lá nghi bệnh','AI phóng to lá và khoanh vết bệnh','Điện thoại báo tên bệnh cho người trồng','Người trồng tới đúng cây, kiểm tra và khoanh vùng'],
+   ['A camera in the orchard scans the tree','It photographs a suspicious leaf','The AI zooms in and marks the diseased areas','The phone tells the grower which disease it is','The grower goes to that tree, checks it and fences it off']),
+  say:[[16.6,20.6,tr('Bệnh thán thư, độ chắc 99,1%','Anthracnose, 99.1% sure')]],
+  real:[tr('Nông dân nhiều nước đã chụp cây bệnh bằng điện thoại để biết tên bệnh, ví dụ với ứng dụng Plantix.','Farmers in many countries already photograph sick crops with a phone to learn the disease, for example with the Plantix app.'),'https://www.gsma.com/solutions-and-impact/connectivity-for-good/mobile-for-development/blog/detecting-and-managing-crop-pests-and-diseases-with-ai-insights-from-plantix/','GSMA'],
+  note:tr('Camera đặt trong vườn là ý tưởng minh họa. Vòng khoanh thể hiện vùng ảnh mà AI dựa vào. Màn hình điện thoại là ứng dụng thật, chạy với ảnh mẫu của dự án.','The orchard camera illustrates an idea. The circles stand for the parts of the photo that the AI relies on. The phone shows the real app with the project’s sample photo.')},
+ hive:{seconds:[5.2,4.8,5.2,4.8,7],
+  steps:tr(['Micro gắn trên tổ ghi tiếng ong','Mỗi phút âm thanh thành 522 con số','AI so 24 giờ gần nhất với lúc tổ này còn ổn','Sổ theo dõi trên điện thoại báo động cho người nuôi','Người nuôi mở đúng tổ đó để tìm ong chúa'],
+   ['A microphone on the hive records the bees','Each minute of sound becomes 522 numbers','The AI compares the last 24 hours with when this hive was fine','The log on the phone alerts the beekeeper','The beekeeper opens that hive and looks for the queen']),
+  say:[[16.6,19.7,tr('Nghi có vấn đề về ong chúa','Something may be wrong with the queen')]],
+  real:[tr('Một nghiên cứu năm 2023 ghi nhận tiếng đàn ong đổi rõ chỉ một giờ sau khi ong chúa bị lấy ra.','A 2023 study found that the sound of a colony changes clearly within an hour of the queen’s removal.'),'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10669568/','Biology, 2023'],
+  note:tr('Màn hình điện thoại là trang thật của dự án, với dữ liệu mẫu của tổ S4. Vị trí micro trong phim chỉ để minh họa.','The phone shows the project’s real page with the sample data of hive S4. The place of the microphone is only an illustration.')},
+ health:{seconds:[5.2,5.4,4.4,6,5.6],
+  steps:tr(['Cán bộ y tế nhập hồ sơ: tuổi, bệnh đã có, thói quen','300 cây quyết định cùng chấm hồ sơ này','Ra điểm 6,3%, vượt mức cần lưu ý 3,5%','AI nói rõ từng lý do đẩy điểm lên hoặc kéo xuống','Cán bộ y tế đối chiếu rồi mời người này khám trước'],
+   ['Medical staff enter the record: age, illnesses, habits','300 decision trees score the record together','The score is 6.3%, above the 3.5% attention level','The AI states each reason that raised or lowered the score','The staff check the reasons and invite this person first']),
+  say:[[22.2,25.4,tr('6,3%: nên mời khám chuyên sâu','6.3%: invite for a full check-up')]],
+  real:[tr('Ở Anh, điểm QRISK3 giúp tìm người cần được tư vấn sớm về tim mạch. QRISK3 dự báo 10 năm tới, còn dự án này chỉ so với tiền sử tự khai.','In England, the QRISK3 score helps find people who need early advice on heart disease. QRISK3 looks ten years ahead, while this project only compares with self-reported history.'),'https://nice.org.uk/guidance/qs100/chapter/Quality-statement-1-Full-formal-risk-assessment-using-QRISK3','NICE'],
+  note:tr('Hồ sơ mẫu số 0142 trong phần mềm của dự án. Điểm số giúp xếp thứ tự mời khám, không phải chẩn đoán.','Sample record 0142 in the project’s software. The score helps decide whom to invite first. It is not a diagnosis.')},
+ m1:{file:'airway',seconds:[5.4,5.2,4.6,5.2,5],
+  steps:tr(['Người đang ăn bỗng không nói, không ho được','Một vật nhỏ chặn ngang đường thở','Không khí không xuống được hai lá phổi','Mục tiêu: không khí xuống phổi trở lại','Khi gặp thật: gọi 115 ngay'],
+   ['Someone who is eating suddenly cannot speak or cough','A small object blocks the airway','No air reaches the lungs','The goal: air reaches the lungs again','In real life: call 115 at once']),
+  real:[tr('Người bị hóc nặng không nói, không ho được và thường đưa hai tay ôm cổ.','A person who is choking badly cannot speak or cough and often clutches the throat with both hands.'),'https://medlineplus.gov/ency/article/000049.htm','MedlinePlus'],
+  note:tr('Phim chỉ minh họa tình huống hóc dị vật, không phải hướng dẫn sơ cứu.','The film only illustrates choking. It is not first-aid advice.')},
+ attend:{seconds:[5,5.6,5,5,5],
+  steps:tr(['Nhân viên báo giờ làm thêm trong nhóm Chatwork','AI tách từng tin thành người, ngày và số phút','“Quân” có thể là hai người nên được giữ lại, không đoán','Nhân sự mở tin gốc và chọn đúng người','Xuất bảng công Excel gồm 5 trang tính'],
+   ['Staff report overtime in the Chatwork group','The AI splits each message into person, day and minutes','“Quân” could be two people, so it is held, not guessed','HR opens the original message and picks the right person','The timesheet is exported as an Excel file with 5 sheets']),
+  say:[[11.8,15.1,tr('Chờ nhân sự xác nhận','Waiting for HR to confirm')]],
+  real:[tr('Chatwork có cổng chính thức để phần mềm đọc tin trong nhóm, mỗi lượt tối đa 100 tin.','Chatwork has an official interface that lets software read group messages, up to 100 per call.'),'https://developer.chatwork.com/reference/get-rooms-room_id-messages','Chatwork'],
+  note:tr('Tin nhắn lấy từ bài kiểm tra của dự án. Màn hình là ứng dụng thật với dữ liệu mẫu.','The message comes from the project’s own tests. The screens show the real app with sample data.')},
+ intern:{seconds:[5.2,5.6,4.8,5.4,5.4],
+  steps:tr(['Thực tập sinh đi làm theo buổi sáng, buổi chiều','Công cụ đếm từng buổi cho đến đủ 88 buổi','Ngày nghỉ được bỏ qua nên ngày kết thúc luôn đúng','Nhìn trước 12 tuần để thấy tuần nào thiếu người','Nhân sự nhận thông báo và tuyển người kịp lúc'],
+   ['Interns come in for mornings and afternoons','The tool counts every half day up to 88','Holidays are skipped, so the end date is right','Looking 12 weeks ahead shows which weeks are short of people','HR gets a notice and hires in time']),
+  say:[[22,25.4,tr('Sắp có người kết thúc, cần tuyển thay','An intern is about to leave, hire a replacement')]],
+  real:[tr('Ngày nghỉ lễ có thể thay đổi: từ năm 2026 có thêm ngày 24/11. Công cụ đã tính ngày này và cho nhân sự tự sửa danh sách.','Public holidays change: 24 November was added in 2026. The tool already counts it, and HR can edit the list.'),'https://thuvienphapluat.vn/hoi-dap-phap-luat/ngay-24-11-duoc-nghi-may-ngay-138093476.html','Thư Viện Pháp Luật'],
+  note:tr('Màn hình là ứng dụng thật với dữ liệu mẫu. Mức cần 4 người trong phim là ví dụ.','The screens show the real app with sample data. The need for four people is an example.')},
+ pdf:{seconds:[5.2,5.2,4.2,5.2,6],
+  steps:tr(['Nhân viên lật từng trang sổ tay để tìm một quy định','Phần mềm tách từng trang và ghi lại từ khóa','Gõ câu hỏi, ví dụ “hoàn ứng”','Xếp hạng: đoạn khớp nhất đứng đầu','Mở đúng trang gốc để người đọc đối chiếu'],
+   ['An employee leafs through a handbook for one rule','The software takes the pages apart and indexes the words','A question is typed, here “hoàn ứng” (reimbursement)','Ranking: the best matching passage comes first','The original page opens, so the reader can check it']),
+  say:[[21.2,24.9,tr('Trang 2, mục 6: nộp trong 10 ngày làm việc','Page 2, section 6: file within 10 working days')]],
+  real:[tr('BM25, cách xếp hạng trong dự án, cũng là mặc định của công cụ tìm kiếm Elasticsearch.','BM25, the ranking used in this project, is also the default of the search engine Elasticsearch.'),'https://www.elastic.co/what-is/bm25','Elastic'],
+  note:tr('Câu hỏi và câu trả lời lấy từ sổ tay mẫu của dự án. Màn hình là ứng dụng thật.','The question and the answer come from the project’s sample handbook. The screen shows the real app.')},
+ video:{seconds:[5.2,5,5,5.4,5.4],
+  steps:tr(['Khách hàng gửi sản phẩm và ảnh chụp','Ảnh được xếp theo vai: sản phẩm, phong cách, logo','AI dựng từng cảnh theo bản phác thảo','Cảnh sai hình sản phẩm bị trả lại để làm lại','Duyệt đủ các cảnh rồi mới ghép thành phim'],
+   ['The client sends the product and photos of it','Photos are sorted by role: product, style, logo','The AI builds each scene from a sketch','A scene that distorts the product goes back','Only when every scene passes is the film joined']),
+  say:[[16.2,18.1,tr('Không đạt: sản phẩm bị méo','Rejected: the product is distorted')]],
+  real:[tr('Veo của Google nhận tối đa ba ảnh tham chiếu để giữ đúng hình dáng của một sản phẩm.','Google’s Veo takes up to three reference images to keep the look of a product.'),'https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/generate-videos-from-references','Google Cloud'],
+  note:tr('Sản phẩm, các cảnh và màn hình lấy từ phim mẫu của dự án. Cảnh bị méo được làm ra để minh họa.','The product, the scenes and the screen come from the project’s sample film. The distorted scene was made as an illustration.')},
+ retail:{seconds:[5.2,5.4,4.6,5,5.8],
+  steps:tr(['Cửa hàng thời trang có 646.945 đơn hàng cũ','Xếp theo năm và tháng: tháng 4 đến tháng 6 năm nào cũng cao','Dự báo doanh thu từng ngày cho năm tới','Sai số giảm 23,0–24,4% so với cách lấy số năm trước','Chủ cửa hàng nhập hàng trước mùa bán chạy'],
+   ['A fashion shop has 646,945 past orders','By year and month: April to June are high every year','Revenue is forecast for every day of the next year','The error is 23.0–24.4% lower than with last year’s numbers','The owner restocks before the busy season']),
+  real:[tr('Với dữ liệu có mùa vụ, lấy số cùng kỳ năm trước là mốc so sánh chuẩn trong ngành dự báo.','For seasonal data, taking the same season of last year is the standard benchmark in forecasting.'),'https://otexts.com/fpp3/toolbox.html','Forecasting: Principles and Practice'],
+  note:tr('Mỗi cột là số liệu thật của dự án: doanh thu theo tháng 2013–2022, dự báo 2023 cộng theo tháng và sai số của ba kỳ kiểm định.','Every column is a real figure of the project: monthly revenue 2013–2022, the 2023 forecast added up by month and the errors of three test periods.')},
+ yolo:{seconds:[5,4.8,4.4,5.2,6],
+  steps:tr(['Chụp một bức ảnh trên đường phố','YOLO11 đóng khung từng người','Đóng thêm khung cho vùng đầu','So kích thước: khung lớn thường ở gần, khung nhỏ ở xa','Nhìn từ trên cao để kiểm tra lại thứ tự gần, xa'],
+   ['A photo is taken in the street','YOLO11 puts a frame round every person','A second frame marks the head','Size tells: large frames are usually near, small ones far','A view from above checks the order of the distances']),
+  real:[tr('Khoảng cách tính từ một ảnh phẳng chỉ là ước lượng, chính hãng làm ra YOLO11 cũng lưu ý như vậy.','A distance taken from a flat picture is only an estimate, as the makers of YOLO11 also point out.'),'https://ultralytics.com/blog/how-to-calculate-distance-using-computer-vision-models','Ultralytics'],
+  note:tr('Đường phố và người trong phim được dựng bằng máy tính để minh họa cách làm.','The street and the people were made on a computer to show how it works.')}
+};
+/* All ten films in one minute, for whoever has little time. It opens with the ten together, then gives every
+   project two scenes: the AI at work and the person it helps. It starts only when the visitor asks. */
+const tour={file:'tour',manual:true,lead:3.05,seconds:[5.65,5.55,5.35,5.55,5.45,5.55,5.65,5.45,5.55,5.55],order:['leaf','hive','health','m1','attend','intern','pdf','video','retail','yolo'],
+ lines:tr(['AI khoanh vết bệnh trên lá, điện thoại báo cho người trồng.','Micro nghe tổ ong, người nuôi được báo khi nghi có vấn đề về ong chúa.','AI chấm hồ sơ, cán bộ y tế mời người cần khám trước.','Dị vật chặn đường thở. Khi gặp thật, gọi 115 ngay. Đề tài đang nghiên cứu.','AI đọc giờ làm thêm trong tin nhắn, nhân sự xuất bảng công.','Công cụ đếm đủ 88 buổi, nhân sự được báo trước khi thiếu người.','Gõ câu hỏi, phần mềm mở đúng trang có đoạn trả lời.','AI dựng từng cảnh, cảnh sai hình sản phẩm bị trả lại để làm lại.','AI dự báo doanh thu từng ngày, chủ cửa hàng nhập hàng trước mùa bán chạy.','YOLO11 khoanh từng người, rồi so kích thước để ước tính ai ở gần.'],
+  ['The AI marks the disease on a leaf and the phone tells the grower.','A microphone listens to the hive and the beekeeper is told when the queen may be in trouble.','The AI scores a record and medical staff invite the people to see first.','An object blocks the airway. In real life, call 115 at once. Research in progress.','The AI reads overtime from chat messages and HR exports the timesheet.','The tool counts 88 sessions and HR is told before people run short.','Type a question and the software opens the page that answers it.','The AI makes each scene, and a scene that shows the product wrongly is sent back.','The AI forecasts daily sales and the shop owner stocks up before the busy season.','YOLO11 frames every person, then compares sizes to estimate who is near.'])};
+const revision=new URL(document.currentScript.src).search;
+const icons={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13"/></svg>'};
+const filmOf=id=>id==='tour'?tour:films[id],fileOf=id=>filmOf(id).file||id,start=film=>film.seconds.map((s,i)=>film.seconds.slice(0,i).reduce((a,b)=>a+b,film.lead||0));
+// A sharper copy, 1280 pixels wide, goes to large sharp screens on a good line. Everyone else gets 960.
+const line=navigator.connection;
+const wide=box=>box.clientWidth>=560&&box.clientWidth*devicePixelRatio>1080&&document.documentElement.dataset.fx!=='1'&&(navigator.hardwareConcurrency||4)>=4&&!line?.saveData&&!/[23]g/.test(line?.effectiveType||'');
+
+function markup(id,alt){
+ const film=films[id];
+ if(!film)return null;
+ return {
+  picture:`<div class="film" data-film="${id}"><picture><source type="image/avif" srcset="assets/film/${fileOf(id)}.avif${revision}"><img src="assets/film/${fileOf(id)}.webp${revision}" width="960" height="600" alt="${alt}" loading="lazy"></picture><p class="film-say" hidden></p><button type="button" class="film-toggle" aria-label="${tr('Phát phim','Play the film')}: ${alt}">${icons.play}</button></div>`,
+  steps:`<ol class="film-steps" aria-label="${tr('Các bước trong phim','Steps in the film')}">${film.steps.map(s=>`<li><button type="button">${s}</button></li>`).join('')}</ol>`,
+  real:`<p class="film-real"><b>${tr('Ngoài thực tế','In practice')}</b> ${film.real[0]} <a href="${film.real[1]}" target="_blank" rel="noopener">${film.real[2]}</a></p>`,
+  note:`<p class="film-note">${film.note}</p>`
+ };
+}
+
+/* titles: the names of the projects by their id. */
+function markupTour(titles){
+ const name=tr('Cả 10 dự án trong một phút','All 10 projects in one minute');
+ return `<div class="tour-left"><div class="film" data-film="tour"><picture><source type="image/avif" srcset="assets/film/tour.avif${revision}"><img src="assets/film/tour.webp${revision}" width="960" height="600" alt="${tr('Hình ghép từ phim của 10 dự án','Pictures from the films of the 10 projects')}" loading="lazy"></picture><p class="film-say" hidden></p><button type="button" class="film-toggle" aria-label="${tr('Phát phim 1 phút','Play the 1-minute film')}: ${name}">${icons.play}<span>${tr('Phát phim 1 phút','Play the 1-minute film')}</span></button></div>
+ <p class="tour-now">${tr('Mỗi dự án gói trong 6 giây. Phim đầy đủ nằm ở danh sách bên dưới.','Every project takes 6 seconds. The full films are in the list below.')}</p></div>
+ <div class="tour-right"><h3 id="tour-title">${name}</h3><p>${tr('Bấm tên một dự án để tới đúng đoạn đó.','Press a project to jump to its scene.')}</p><ol class="film-steps">${tour.order.map(id=>`<li><button type="button">${titles[id]}</button></li>`).join('')}</ol></div>`;
+}
+
+/* root holds the picture and the steps of one film. */
+const players=new Set();
+let chosen=null; // the film that the visitor started, or null while the page chooses
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const mayStart=()=>!calm.matches&&!navigator.connection?.saveData&&document.documentElement.dataset.fxChoice!=='off';
+function mount(root){
+ const box=root.querySelector('.film'),id=box.dataset.film,film=filmOf(id),from=start(film),caption=root.querySelector('.tour-now'),before=caption?.innerHTML;
+ const items=[...root.querySelectorAll('.film-steps li')],toggle=box.querySelector('.film-toggle'),say=box.querySelector('.film-say'),name=toggle.getAttribute('aria-label').split(': ').slice(1).join(': ');
+ let video=null,frame=0,step=-1,wanted=false,stopped=false,seen=0,pending=null;
+ function show(t){
+  let i=from.length-1;while(i>=(film.lead?0:1)&&t<from[i]-.02)i--;
+  if(i!==step){step=i;if(caption)tell(i);items.forEach((li,n)=>{li.classList.toggle('on',n===i);li.classList.toggle('done',n<i);if(n===i)li.firstElementChild.setAttribute('aria-current','step');else li.firstElementChild.removeAttribute('aria-current')})}
+  items[i]?.style.setProperty('--go',Math.min(1,(t-from[i])/film.seconds[i]).toFixed(3));
+  const now=film.say?.find(([a,b])=>t>=a&&t<b);
+  if(now){if(say.hidden||say.textContent!==now[2]){say.textContent=now[2];say.hidden=false}}else say.hidden=true;
+ }
+ // The line under the overview film: which project this is and what happens in it.
+ const tell=i=>{caption.innerHTML=i<0?before:`<b>${items[i].textContent}</b> ${film.lines[i]} <button type="button" data-detail="${film.order[i]}" aria-haspopup="dialog">${tr('Mở dự án','Open the project')}</button>`};
+ const tick=()=>{frame=0;if(!video||video.paused)return;show(video.currentTime);frame=requestAnimationFrame(tick)};
+ const label=()=>{const on=!!video&&!video.paused;toggle.innerHTML=on?icons.pause:icons.play;toggle.setAttribute('aria-label',(on?tr('Dừng phim','Pause the film'):tr('Phát phim','Play the film'))+': '+name);box.classList.toggle('playing',on)};
+ function make(){
+  video=document.createElement('video');video.muted=true;video.loop=!film.manual;video.playsInline=true;video.disablePictureInPicture=true;video.preload='auto';video.setAttribute('aria-hidden','true');video.tabIndex=-1;
+  video.src='assets/film/'+fileOf(id)+(wide(box)?'-hd':'')+'.mp4'+revision;box.querySelector('picture').after(video);
+  video.addEventListener('playing',()=>{box.classList.add('live');label();if(!frame)tick()});
+  video.addEventListener('pause',label);
+  video.addEventListener('loadedmetadata',()=>{if(pending!==null){video.currentTime=pending;pending=null}});
+  video.addEventListener('error',()=>{box.classList.add('broken');toggle.hidden=true});
+  // The overview film stops at its end and offers to start again.
+  video.addEventListener('ended',()=>{wanted=false;stopped=true;if(chosen===player)chosen=null;box.classList.remove('live');label();toggle.insertAdjacentHTML('beforeend','<span>'+tr('Xem lại','Play again')+'</span>');toggle.setAttribute('aria-label',tr('Xem lại','Play again')+': '+name);show(0)});
+ }
+ const play=()=>{wanted=true;if(!video)make();video.play().catch(()=>{wanted=false;label()})};
+ const pause=()=>{wanted=false;video?.pause()};
+ const player={root,box,play,pause,manual:!!film.manual,get seen(){return seen},set seen(v){seen=v},get stopped(){return stopped},get on(){return wanted}};
+ toggle.addEventListener('click',()=>{if(video&&!video.paused){stopped=true;chosen=null;pause()}else{stopped=false;chosen=player;for(const p of players)if(p!==player)p.pause();play()}});
+ items.forEach((li,i)=>li.firstElementChild.addEventListener('click',()=>{
+  const t=from[i]+.04;stopped=false;chosen=player;for(const p of players)if(p!==player)p.pause();
+  if(!video||video.readyState<1){pending=t;play()}else{video.currentTime=t;play()}
+  show(t);
+ }));
+ players.add(player);watch.observe(box);
+ return ()=>{cancelAnimationFrame(frame);watch.unobserve(box);players.delete(player);if(chosen===player)chosen=null;if(video){video.pause();video.removeAttribute('src');video.load();video.remove()}};
+}
+/* The film nearest to the middle of the window plays. One that the visitor started keeps playing
+   as long as it can be seen. */
+const watch=new IntersectionObserver(entries=>{
+ for(const e of entries)for(const p of players)if(p.box===e.target)p.seen=e.intersectionRatio;
+ queue();
+},{threshold:[0,.2,.4,.6,.8,1]});
+let queued=0;
+const queue=()=>{if(!queued)queued=setTimeout(choose,140)};
+function choose(){
+ queued=0;
+ const dialog=document.querySelector('dialog[open]'),here=p=>!dialog||dialog.contains(p.box);
+ if(chosen&&(chosen.seen<.2||!here(chosen)))chosen=null;
+ let best=chosen;
+ if(!best&&mayStart()){
+  let near=1e9;
+  for(const p of players){if(p.stopped||p.manual||p.seen<.6||!here(p))continue;const r=p.box.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-innerHeight/2);if(d<near){near=d;best=p}}
+ }
+ for(const p of players)if(p!==best&&p.on)p.pause();
+ if(best&&!best.on)best.play();
+}
+addEventListener('scroll',queue,{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const p of players)p.pause();else queue()});
+document.addEventListener('close',queue,true);
+new MutationObserver(queue).observe(document.documentElement,{attributeFilter:['data-fx','data-fx-choice']});
+return {films,tour,markup,markupTour,mount,refresh:queue};
+})();

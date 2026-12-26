@@ -1,0 +1,77 @@
+// Puts the apps that run entirely in the browser into demo/, so that visitors can try them:
+//   node scripts/demos.mjs <folder that holds the clones of the project repositories>
+// The code of the apps is not changed. Added are a bar that leads back to this site, a line that keeps
+// search engines on the main page, local fonts for the sales dashboard and the built-in demo mode of TTS Manager.
+import fs from 'node:fs';import path from 'node:path';import {execFileSync} from 'node:child_process';
+const from=process.argv[2];if(!from){console.log('node scripts/demos.mjs <folder with the clones>');process.exit(1)}
+const to=path.join(import.meta.dirname,'..','demo'),owner='https://github.com/giakhanh22102004abcd-cmyk/';
+const commit=repo=>execFileSync('git',['-C',path.join(from,repo),'rev-parse','HEAD']).toString().trim();
+const read=(...p)=>fs.readFileSync(path.join(...p),'utf8'),write=(text,...p)=>{fs.mkdirSync(path.dirname(path.join(...p)),{recursive:true});fs.writeFileSync(path.join(...p),text)};
+const copy=(a,b,skip=()=>false)=>fs.cpSync(a,b,{recursive:true,filter:f=>!skip(path.relative(a,f))});
+const swap=(text,a,b)=>{if(!text.includes(a))throw Error('Not found: '+a.slice(0,80));return text.replace(a,()=>b)};
+const bar=(id,repo,what)=>`<div class="gk-try"><a href="../../index.html#du-an-${id}" data-gk="back">← Trang của Đặng Gia Khánh</a><span data-gk="what" data-en="${what[1]}">${what[0]}</span><a href="${owner}${repo}" target="_blank" rel="noopener" data-gk="code">Mã nguồn</a></div>`;
+for(const part of ['hive','retail','intern','fonts'])fs.rmSync(path.join(to,part),{recursive:true,force:true});
+write(`.gk-try{box-sizing:border-box;position:relative;z-index:60;display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;margin:0;padding:8px max(16px,env(safe-area-inset-left));background:#06121c;color:#c9d9dd;font:500 14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-align:left}
+.gk-try a{color:#7ff0c8;text-decoration:none;min-height:24px;display:inline-flex;align-items:center}.gk-try a:hover{text-decoration:underline}.gk-try a:focus-visible{outline:2px solid #7ff0c8;outline-offset:3px;border-radius:3px}
+.gk-try span{flex:1 1 220px;min-width:0}@media(max-width:560px){.gk-try{justify-content:space-between}.gk-try span{order:3;flex-basis:100%}}@media print{.gk-try{display:none}}
+`,to,'bar.css');
+write(`/* The bar above an app speaks the language of the page the visitor came from.
+   --gk is the part of the bar that is still in the window, for a header that is fixed to its top. */
+{const bar=document.querySelector('.gk-try'),set=()=>document.documentElement.style.setProperty('--gk',Math.max(0,bar.offsetHeight-Math.max(0,scrollY))+'px');addEventListener('scroll',set,{passive:true});addEventListener('resize',set);addEventListener('load',set);set()}
+if(/[?&]lang=en/.test(location.search)){const q=n=>document.querySelector('[data-gk="'+n+'"]');q('back').textContent='← Đặng Gia Khánh’s site';q('back').href=q('back').getAttribute('href').replace('index.html','index.html?lang=en');q('what').textContent=q('what').dataset.en;q('code').textContent='Source code'}
+`,to,'bar.js');
+const head='<meta name="robots" content="noindex">\n<link rel="stylesheet" href="../bar.css">\n';
+
+// Nghe Tổ: the page listens to a recording with the project's own model, in the browser.
+{const repo='beehive-audio-classification',a=path.join(from,repo,'web/static'),b=path.join(to,'hive');copy(a,b,f=>f==='index.html'||f==='share.jpg');
+ let t=read(a,'index.html');t=t.replace(/^.*(?:rel="canonical"|property="og:|name="twitter:).*\n/gm,'');t=swap(t,'</head>',head+'<style>.nav{top:var(--gk,0px)}@media(max-width:1023px){.nav.is-open .nav__links{top:calc(var(--nav) + var(--gk,0px))}}</style>\n</head>');
+ t=t.replace(/<body[^>]*>/,m=>m+'\n'+bar('hive',repo,['Bản chạy thử: chọn một bản ghi mẫu, trình duyệt của bạn tự phân tích.','Try it: pick a sample recording, your own browser analyses it. In Vietnamese.'])+'<script src="../bar.js"></script>');
+ write(t,b,'index.html');fs.copyFileSync(path.join(from,repo,'LICENSE'),path.join(b,'LICENSE'));fs.copyFileSync(path.join(from,repo,'NOTICE.md'),path.join(b,'NOTICE.md'))}
+
+// The sales dashboard, with its fonts next to it instead of on Google's servers.
+{const repo='Retail-Analytics-Forecasting-main',a=path.join(from,repo,'web'),b=path.join(to,'retail');copy(a,b,f=>f==='index.html');
+ let t=read(a,'index.html');t=t.replace(/^.*(?:fonts\.googleapis\.com|fonts\.gstatic\.com|Phông Be Vietnam Pro).*\n/gm,'');t=swap(t,'<link rel="stylesheet" href="assets/css/styles.css">','<link rel="stylesheet" href="../fonts/fonts.css">\n  <link rel="stylesheet" href="assets/css/styles.css">');t=swap(t,'</head>',head+'</head>');
+ t=t.replace(/<body[^>]*>/,m=>m+'\n'+bar('retail',repo,['Bản chạy thử: bảng điều khiển thật của dự án.','Try it: the project’s real dashboard. In Vietnamese.'])+'<script src="../bar.js"></script>');write(t,b,'index.html')}
+
+// TTS Manager has a demo mode of its own: sample interns, nothing is stored and nothing is sent.
+{const repo='D-n-HR-Hoanh-',a=path.join(from,repo,'web'),b=path.join(to,'intern');copy(a,b,f=>/^(index\.html|sw\.js|Code\.gs\.txt|boot\.js|manifest\.webmanifest)$/.test(f)||f.startsWith('fonts'));
+ fs.cpSync(path.join(a,'fonts'),path.join(to,'fonts'),{recursive:true});
+ const face=[['latin','U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD'],['vietnamese','U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB']];
+ write(face.flatMap(([set,range])=>[400,500,600,700].map(w=>`@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:${w};font-display:swap;src:url(be-vietnam-pro-${set}-${w}-normal.woff2) format('woff2');unicode-range:${range}}`)).join('\n')+'\n',to,'fonts/fonts.css');
+ write(read(a,'styles.css').replace(/url\((['"]?)fonts\//g,'url($1../fonts/'),b,'styles.css');
+ let t=read(a,'index.html');t=t.replace(/^.*rel="manifest".*\n/gm,'');t=swap(t,'</head>',head+'</head>');
+ t=swap(t,'<body>','<body>\n'+bar('intern',repo,['Bản chạy thử: ứng dụng thật, thực tập sinh mẫu. Không lưu, không gửi gì đi.','Try it: the real app with sample interns. Nothing is stored or sent. In Vietnamese.'])+'<script src="../bar.js"></script>');
+ t=swap(t,'<script src="boot.js"></script>','<script src="demo.js"></script>\n<script src="app.js"></script>');write(t,b,'index.html');
+ write(`/* Stands in for boot.js: the demo keeps what a visitor changes only until the page closes. */
+(()=>{const kept={};window.TTS_DEMO=true;window.TTS_HOST='web';document.documentElement.classList.add('host-web');
+window.TTSStore={getItem:k=>Object.hasOwn(kept,k)?kept[k]:null,setItem:(k,v)=>{kept[k]=String(v)},removeItem:k=>{delete kept[k]}}})();
+/* The sample interns are invented, so a tap on a number or an address must not reach a stranger. */
+document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="tel:"],a[href^="mailto:"]');if(!a)return;e.preventDefault();
+let note=document.querySelector('#gk-sample');if(!note){note=document.createElement('p');note.id='gk-sample';note.setAttribute('role','status');note.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:9999;margin:0;width:max-content;max-width:calc(100% - 32px);padding:10px 16px;border-radius:10px;background:#06121c;color:#e8f1f2;font:500 15px/1.4 system-ui,sans-serif;box-shadow:0 8px 30px rgb(0 0 0/.35)'}
+(a.closest('dialog')||document.body).append(note);note.textContent='Thực tập sinh mẫu: số và email không có thật.';clearTimeout(note.timer);note.timer=setTimeout(()=>note.remove(),3200)},true);
+`,b,'demo.js')}
+
+// The durian page is written for this site. From the project come the sample photos and, by scripts/leaf-model.py, the model.
+{const from2=path.join(from,'durian-leaf-disease-classification/web/samples'),b=path.join(to,'leaf/samples');fs.mkdirSync(b,{recursive:true});for(const f of fs.readdirSync(b))fs.copyFileSync(path.join(from2,f),path.join(b,f))}
+// Every copy keeps the licence of its project.
+for(const [part,repo] of [['leaf','durian-leaf-disease-classification'],['hive','beehive-audio-classification'],['retail','Retail-Analytics-Forecasting-main'],['intern','D-n-HR-Hoanh-']]){const f=path.join(from,repo,'LICENSE');if(fs.existsSync(f))fs.copyFileSync(f,path.join(to,part,'LICENSE'))}
+
+write(`# Ứng dụng chạy thử
+
+Bốn ứng dụng trong thư mục này chạy trọn trong trình duyệt nên người xem trang có thể dùng thử ngay. Ba ứng dụng \`hive\`, \`retail\` và \`intern\` được chép từ kho của từng dự án bằng \`node scripts/demos.mjs <thư mục chứa các kho>\`. Muốn sửa ứng dụng, hãy sửa ở kho gốc rồi chạy lại lệnh này.
+
+| Thư mục | Kho gốc | Bản chép |
+| --- | --- | --- |
+${[['hive','beehive-audio-classification','web/static'],['retail','Retail-Analytics-Forecasting-main','web'],['intern','D-n-HR-Hoanh-','web']].map(([d,r,s])=>`| \`${d}\` | [${r}](${owner}${r}) | [\`${commit(r).slice(0,7)}\`](${owner}${r}/tree/${commit(r)}/${s}) |`).join('\n')}
+
+Trang \`leaf\` được viết riêng cho website này:
+
+- Mô hình \`leaf/model/durian-v3-web.bin\` làm từ \`models/durian_v3.onnx\` của [durian-leaf-disease-classification](${owner}durian-leaf-disease-classification/tree/${commit('durian-leaf-disease-classification')}) bằng \`scripts/leaf-model.py\`. Trọng số giữ ở 8 bit thay vì 16 bit, phép tính vẫn ở 32 bit. Trên 68 ảnh (17 ảnh mẫu của kho, mỗi ảnh thêm bản cắt, xoay và làm tối), hai bản cho cùng kết luận ở cả 68 ảnh, xác suất lệch nhiều nhất 0,026.
+- Lời giải thích tiếng Việt trong \`leaf/conditions.js\` lấy nguyên từ \`serve/plain.py\`, bản tiếng Anh dịch theo.
+- Mười ảnh mẫu thuộc tập kiểm thử, nguồn CC BY 4.0: [Durian Leaf Disease Dataset](https://doi.org/10.17632/pxzvksbwnj.5), [Vĩnh Long](https://doi.org/10.17632/mhjwyb5p48.1), [DurianLDD](https://www.kaggle.com/datasets/cthng123/durian-leaf-disease-dataset). Mô hình trả lời sai một ảnh trong mười (nấm hồng), trang nói rõ điều này.
+- ONNX Runtime Web 1.31.1 chạy mô hình, giấy phép [MIT](leaf/ort/LICENSE).
+
+Phần thêm vào ba ứng dụng còn lại: thanh dẫn về trang chính, phông chữ đặt sẵn trên trang và chế độ dữ liệu mẫu của TTS Manager. Giấy phép và ghi công của Nghe Tổ nằm trong [hive/NOTICE.md](hive/NOTICE.md). Phông Be Vietnam Pro dùng giấy phép [OFL](fonts/OFL.txt).
+`,to,'README.md');
+const size=d=>fs.readdirSync(d,{withFileTypes:true}).reduce((s,e)=>s+(e.isDirectory()?size(path.join(d,e.name)):fs.statSync(path.join(d,e.name)).size),0);
+for(const d of ['hive','retail','intern','fonts'])console.log(d,Math.round(size(path.join(to,d))/1024)+' KB');

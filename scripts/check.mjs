@@ -2,6 +2,7 @@
 import { readFileSync as read, existsSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
+import { inflateSync } from "node:zlib";
 
 const get = name => read(name, 'utf8');
 const app = get('app.js');
@@ -16,21 +17,25 @@ assert.equal(ids.size,catalog.length);
 assert.equal(ids.size,10);
 const original = catalog.filter(p=>p.id!=='m1');
 const m1 = catalog.find(p=>p.id==='m1');
-assert.ok(m1 && m1.cat===4, 'M1 belongs to Research');
-assert.ok(!m1.repo && !m1.proof && !m1.notion && !m1.stack);
-assert.equal(m1.card.description,'Đang nghiên cứu');
+assert.ok(m1 && !m1.repo && !m1.proof && !m1.notion && !m1.stack);
+assert.equal(m1.card.status,'Đang nghiên cứu');
 const en = JSON.parse(get('projects.en.js').split('const englishProjects=')[1].trim().replace(/;$/, ''));
 assert.deepEqual(new Set(Object.keys(en)),ids);
-assert.equal(en.m1.card.description,'Research in progress');
+assert.equal(en.m1.card.status,'Research in progress');
 for (const entry of [m1,en.m1]) {
-  assert.deepEqual(Object.keys(entry.card).sort(),['description','title']);
-  assert.ok(Object.keys(entry).every(k=>['id','cat','name','domain','stack','card'].includes(k)));
-  assert.ok(!entry.stack);
+  assert.deepEqual(Object.keys(entry.card).sort(),['status','title']);
+  assert.ok(Object.keys(entry).every(k=>['id','name','domain','card'].includes(k)));
   assert.doesNotMatch(JSON.stringify(entry),/[<>/\\]|https?:|www\.|mailto:/i,'No links or file paths in the M1 catalog');
 }
+// Every group states one goal in both languages, and every project stands in exactly one group.
+const list = (file,name) => JSON.parse(get(file).split('const '+name+'=')[1].split('\n];')[0]+'\n]');
+const groups = list('projects.js','groups'), englishGroups = list('projects.en.js','englishGroups');
+assert.deepEqual(groups.flatMap(g=>g.projects),catalog.map(p=>p.id),'The order of the groups is the order of the projects');
+assert.equal(groups.length,englishGroups.length);
+for(const group of [...groups,...englishGroups])assert.ok(group.name && /\.$/.test(group.goal),group.name);
 for(const id of ids){
   if(id==='m1')continue;
-  for(const field of ['name','domain','summary','approach','result','limit','question']){
+  for(const field of ['name','domain','approach','result','limit','question']){
     assert.ok(en[id][field] && !/[<>]/.test(en[id][field]), id+' '+field);
   }
 }
@@ -38,20 +43,23 @@ assert.equal((html.match(/class="language"/g)||[]).length,2);
 assert.ok(html.indexOf('src="i18n.js')<html.indexOf('src="app.js'));
 assert.equal(original.filter(p=>p.repo).length,8);
 for (const project of catalog) {
-  for (const field of ['name','domain','summary','approach','result','limit','question','stack']) {
+  for (const field of ['name','domain','approach','result','limit','question','stack']) {
     if(project===m1 && !['name','domain'].includes(field))continue;
     assert.ok(project[field], project.id+' '+field);
     assert.ok(!/[<>]/.test(project[field]));
   }
   for(const entry of [project, en[project.id]]) {
-    for(const key of project===m1?['title','description']:['title','description','metric','context','method']) {
+    for(const key of project===m1?['title','status']:['title','goal','metric','context']) {
       const value=entry.card?.[key];
       assert.ok(typeof value==='string' && value.trim() && !/[<>]/.test(value), project.id+' card.'+key);
     }
     assert.ok(!/["<>]/.test(entry.name), project.id+' accessible label');
   }
   const digits=str=>str.replace(/[^0-9]/g,'');
-  if(project!==m1)assert.equal(digits(project.card.metric), digits(en[project.id].card.metric), project.id+' metric');
+  if(project!==m1){
+    assert.equal(digits(project.card.metric), digits(en[project.id].card.metric), project.id+' metric');
+    for(const [figure] of project.card.metric.matchAll(/\d[\d.,/]*\d/g))assert.ok(proof.includes(figure)||proof.includes(figure.replace('/',' / ')),project.id+' result '+figure);
+  }
   assert.ok(proof.includes('#du-an-'+project.id),project.id);
   if (project.repo) {
     const repo = project.repo;
@@ -66,21 +74,20 @@ for (const m of html.matchAll(/href="#([a-z0-9-]+)"/g)) {
 }
 for (const m of html.matchAll(/(?:src|href)="((?:assets\/|[a-z0-9-]+\.(?:js|css))[^"]*)"/g)) assert.ok(existsSync(m[1].split('?')[0]),m[1]);
 for (const f of readdirSync('.').filter(f=>/\.(css|js|html)$/.test(f))) {
-  for (const m of get(f).matchAll(/(?<![\w/-])(?:\.?\/)?((?:tn03\/)?assets\/(?:[\w.-]+\/)*[\w.-]+\.(?:pdf|webp|svg|woff2?|png|jpe?g))\b/g)) assert.ok(existsSync(m[1]),m[1]);
+  for (const m of get(f).matchAll(/(?<![\w/-])(?:\.?\/)?((?:tn03\/)?assets\/(?:[\w.-]+\/)*[\w.-]+\.(?:pdf|webp|avif|svg|woff2?|png|jpe?g))\b/g)) assert.ok(existsSync(m[1]),m[1]);
 }
-for (const cut of ['Regular','Bold','BoldItalic']) {
-  const headlineFont = 'assets/Fraunces-VI-'+cut+'.woff2';
+for (const cut of ['Regular','SemiBold','SemiBoldItalic']) {
+  const headlineFont = 'assets/STIX-VI-'+cut+'.woff2';
   assert.equal(read(headlineFont).subarray(0,4).toString(), 'wOF2');
   assert.ok(get('style.css').includes('url('+headlineFont+')'));
-  if (cut !== 'Regular') assert.ok(html.includes('href="'+headlineFont+'"'));
+  assert.ok(html.includes('href="'+headlineFont+'"'));
 }
-assert.ok(existsSync('assets/fraunces-LICENSE.txt'));
+assert.ok(existsSync('assets/stix-LICENSE.txt'));
 const directory = html.split('<footer ')[1].split('</footer>')[0];
 assert.ok(directory.includes('href="#trang-chu"'));
 const order=['index-rule','directory','profile-icons','language','footnote','imprint'].map(value=>directory.indexOf('class="'+value+'"'));
 assert.ok(order.every((i,n)=>i>=0 && (n===0||i>order[n-1])));
 assert.ok(!/facebook|tiktok|#github/.test(html.split('<header')[1].split('</header>')[0]));
-assert.deepEqual(new Set([...directory.matchAll(/data-detail="([a-z0-9]+)"/g)].map(m=>m[1])),ids);
 const profiles = ['https://www.facebook.com/share/1ECPLjd8nV/?mibextid=wwXIfr','https://www.tiktok.com/@giakhanhh2210'];
 for(const url of profiles) {
   assert.equal(html.split(url).length, 2);
@@ -95,7 +102,8 @@ for (const m of directory.matchAll(/href="(https:[^"]+|assets\/[^"]+)"/g)) {
 }
 assert.ok(!html.includes('anatomy.webp')&&!app.includes('brain3d.js'));
 const privateResearch = /tn03|m1-(?:viewer|training|photos|video|model)/i;
-for (const name of ['index.html','app.js','i18n.js','projects.js','projects.en.js','agri-viewer.js','contact.js','project-tour.js','practice-model.js','body-motion.js','showcase.css','README.md','KIEM-CHUNG.md']) {
+for (const name of ['index.html','app.js','i18n.js','projects.js','projects.en.js','agri-viewer.js','contact.js','project-tour.js','practice-model.js','body-motion.js','showcase.css','README.md','KIEM-CHUNG.md',
+  'stage.js','stage-world.js','stage.css','films.js','films.css','world-kit.js','field.js','field-world.js','field.css','atlas.js','atlas-names.js','atlas-world.js','atlas-model.js','chest-model.js','anatomy-kit.js','atlas.css','stroke-model.js','sections.css','evidence.js','ask.js','garden.html','404.html','site.webmanifest','sitemap.xml']) {
   assert.doesNotMatch(get(name),privateResearch,name);
 }
 for (const name of [...readdirSync('.'), ...readdirSync('assets',{recursive:true})]) {
@@ -104,17 +112,12 @@ for (const name of [...readdirSync('.'), ...readdirSync('assets',{recursive:true
 }
 const researchNote=proof.split('#du-an-m1)')[1]?.split(/\n(?:## |---)/)[0].trim();
 assert.equal(researchNote,'Đang nghiên cứu.');
-for (const src of ['models.js']) {
-  assert.ok(!html.includes('src="'+src+'"'));
-  assert.ok(app.includes(src)&&existsSync(src));
-}
 for(const name of ['Dang-Gia-Khanh-CV.pdf','Dang-Gia-Khanh-CV-ATS.pdf']) {
   assert.ok(html.includes(name));
   assert.equal(read('assets/'+name).subarray(0,5).toString(),'%PDF-');
 }
 assert.ok(get('contact.js').includes('iq-calendar'));
 assert.ok(app.includes('NGUON.md'));
-assert.ok(!app.includes('Kiểu thùng ong'));
 const contact = get("contact.js");
 const mailbox = html.match(/id="profile-email" href="mailto:([^"]+)">([^<]+)/);
 assert.ok(mailbox && mailbox[1]===mailbox[2]);
@@ -142,9 +145,8 @@ const guides = new Script('(' + app.split('const projectGuides=')[1].split(';')[
 assert.deepEqual(Object.keys(guides).sort(),catalog.filter(p=>p.repo).map(p=>p.id).sort());
 for(const entry of Object.values(guides)) assert.ok(entry.length===3 && entry.every(Boolean));
 assert.match(html,/href="showcase\.css(?:\?[^"]*)?"/);
-assert.match(html,/src="assets\/portrait\.webp(?:\?[^"]*)?"/);
+assert.match(html,/src="assets\/avatar\.webp(?:\?[^"]*)?"/);
 assert.ok(html.includes('class="beehouse"') && html.includes('id="foragers"'));
-assert.ok(app.includes("['leaf','attend','m1']"));
 const route = app.match(/function routeProject\(\)\s*\{[\s\S]*?\n\}/)?.[0];
 assert.ok(route,'Project router');
 for(const id of ids){
@@ -156,7 +158,6 @@ for(const id of ids){
 }
 assert.equal((html.match(/data-door=/g)||[]).length,3);
 assert.equal((html.match(/class="btn quick-contact"/g)||[]).length,1);
-assert.ok(!app.includes('introduceWork('));
 assert.equal(new Set(original.map(p=>p.notion.slice(-32))).size,9);
 assert.equal(new Set(original.filter(p=>p.repo).map(p=>p.repo)).size,8);
 for(const p of original)assert.match(p.notion,/^[^<>]*[a-f0-9]{32}$/);
@@ -169,26 +170,16 @@ for(const m of (html+garden).matchAll(/srcset="([^"]+)"/g)){
   for(const item of m[1].split(','))assert.ok(existsSync(item.trim().split(/[\s?#]/)[0]),item);
 }
 for(const part of ['low','high'])assert.ok(existsSync('assets/cloud-'+part+'.webp'));
-for(const name of ['portrait','robot','referee','khanh'])assert.ok(existsSync('assets/'+name+'.webp'));
+for(const name of ['portrait','robot','referee','khanh'])for(const size of ['','-thumb'])assert.ok(existsSync('assets/'+name+size+'.webp'),name+size);
 for(const m of html.matchAll(/aria-controls="([^"]+)"/g))assert.ok(html.includes('id="'+m[1]+'"'),m[1]);
-const bioCards = html.split('class="bio-work"')[1].split('</div>')[0];
-assert.ok(bioCards.includes('tiền sử đột quỵ') && bioCards.includes('hóc dị vật'));
-assert.ok(bioCards.includes('assets/practice.webp') && bioCards.includes('assets/stroke-survey.webp'));
-const agriCards = html.split('class="agri-work"')[1].split('</div>')[0];
-for(const [id,photo] of [['leaf','durian-leaf'],['hive','hive-audio']]){
-  const card = agriCards.split('data-detail="'+id+'"')[1].split('</button>')[0];
-  assert.ok(card.includes('assets/'+photo+'.webp') && card.includes('aria-haspopup="dialog"'));
-}
 const viewer=get('agri-viewer.js');
-assert.equal((html.match(/class="model-cover"/g)||[]).length,4);
-assert.ok(html.includes('class="field-showcase"') && viewer.includes('video.dataset.src+revision'));
 const tour=get('project-tour.js');
 assert.match(html,/src="project-tour\.js(?:\?[^"]*)?"/);
 assert.ok(app.includes('projectTour.markup(') && viewer.includes('projectTour.mount('));
 assert.ok(viewer.includes('body-motion.js') && get('stroke-model.js').includes('buildBodyMotion('));
 assert.match(get('body-motion.js'),/window\.buildBodyMotion\s*=/);
 assert.ok(tour.includes("file+'-guide.mp4'") && viewer.includes('models[root.dataset.agri][0]'));
-assert.ok(app.includes('data-contact="m1"') && app.includes('showResearch(p,statusOnly)'));
+assert.ok(app.includes('data-contact="m1"') && app.includes('showResearch(p)'));
 const anchors=JSON.parse(tour.match(/const anchors\s*=\s*(\{[\s\S]*?\})\s*;/)[1]);
 const stages={health:4,hive:3,leaf:3,m1:3};
 assert.deepEqual(Object.keys(anchors).sort(),Object.keys(stages));
@@ -219,10 +210,6 @@ function checkVideo(path,seconds){
   assert.ok(Math.abs(ticks/rate-seconds)<.1,path+' must run for '+seconds+'s');
 }
 for(const [id,file] of Object.entries({m1:'practice',health:'stroke',leaf:'durian',hive:'hive'})){
-  const card=(bioCards+agriCards).split('data-detail="'+id+'"')[1].split('</button>')[0];
-  const preview='assets/'+file+'-story.mp4';
-  assert.ok(card.includes('data-src="'+preview+'"') && card.includes('muted loop playsinline'),preview);
-  checkVideo(preview,stages[id]*3);
   assert.ok(viewer.includes(id+":['"+file+"'") && existsSync(file+'-model.js'));
   const duration=stages[id]*6;
   checkVideo('assets/'+file+'-guide.mp4',duration);
@@ -231,9 +218,161 @@ for(const [id,file] of Object.entries({m1:'practice',health:'stroke',leaf:'duria
     assert.ok(Array.isArray(pair) && pair.length===2 && pair.every(n=>Number.isFinite(n)&&n>=0&&n<=1000),id+' position');
   }
 }
-assert.ok(bioCards.includes('Đang nghiên cứu') && agriCards.includes('lá sầu riêng'));
 assert.ok(!existsSync('assets/practice-result.svg'));
-const worker = get('performance.js');
-assert.equal(worker.match(/importScripts\(.*?(\?v=\d+)/)?.[1],app.match(/script.src=file\+'(\?v=\d+)/)?.[1]);
+// The archived garden is the only page that still draws the orchard of models.js.
+assert.ok(!html.includes('models.js"') && !app.includes('models.js'));
+assert.equal(get('performance.js').match(/importScripts\(.*?(\?v=\d+)/)?.[1],garden.match(/src="models\.js(\?v=\d+)"/)?.[1]);
 for (const f of ['models.js','brain3d.js','performance.js'])assert.ok(get(f).includes('magnification'));
 console.log('OK: public project scope and routes, archived garden, interactive layers, project tours and fallback videos, responsive images, model and worker version.');
+
+// The stage at the top: four tabs, and for every model a file, a still picture and a caption.
+const stage = get('stage.js'), world = get('stage-world.js');
+assert.deepEqual([...html.matchAll(/data-shape="([a-z0-9]+)"/g)].map(m=>m[1]),['leaf','hive','health','m1']);
+const files = Object.entries(new Function('return '+world.match(/const files=(\{.*\});/)[1])());
+assert.equal(files.length,5);
+for(const [shape,scripts] of files){
+  assert.ok(existsSync('assets/stage/'+shape+'.webp') && existsSync('assets/stage/'+shape+(shape==='tree'?'-1100':'')+'.avif'),shape);
+  for(const file of scripts)assert.ok(existsSync(file+'.js'),file);
+  assert.match(stage,new RegExp('\\b'+shape+':\\{tab:'),shape+' caption');
+}
+assert.match(stage,/m1:\[tr\([^)]*\),tr\('Đang nghiên cứu','Research in progress'\)\]/);
+const version = file => html.match(new RegExp('src="'+file+'\\.js(\\?v=[\\w-]+)"'))?.[1];
+assert.ok(version('stage'));
+for(const file of ['agri-viewer','field','atlas-names','atlas'])assert.equal(version('stage'),version(file),file+' loads the same model files');
+for(const file of ['stage-world.js','field-world.js','atlas-world.js'])assert.ok(get(file).includes("importScripts('world-kit.js'"),file);
+
+// The garden story: four steps, and for every step a view, a still picture and the places of its labels.
+const story = html.split('class="story-steps"')[1].split('</ol>')[0], field = get('field.js');
+const views = new Function('tr','first','later',field.match(/const views=\[[\s\S]*?\n\];/)[0]+'return views')(vi=>vi,'','');
+const places = JSON.parse(field.match(/const places=(\[.*\]);/)[1].replace(/(?<=[[,-])\./g,'0.'));
+assert.equal((story.match(/<li>/g)||[]).length,4);
+assert.deepEqual([views.length,places.length],[4,4]);
+views.forEach((view,i)=>{
+  assert.equal(view.tags.length,places[i].length,'Labels of step '+(i+1));
+  for(const kind of ['avif','webp'])assert.ok(existsSync('assets/story/'+(i+1)+'.'+kind),'Picture of step '+(i+1));
+});
+for(const [,figure] of story.matchAll(/<strong>([^<]+)<\/strong>/g))assert.ok(proof.includes(figure),'Story figure '+figure);
+
+// The two biomedical figures: three moments and three pages of an atlas each. Every label has a
+// mark on the model, a name in both languages, a place on the still picture and structures that exist.
+const atlas = get('atlas.js'), chapters = html.split('id="y-sinh"')[1].split('</section>')[0];
+const {names:anatomy,alias} = (()=>{const context={window:{}};new Script(get('atlas-names.js')).runInNewContext(context);return context.window.anatomyNames})();
+const {figures,spots} = new Function(atlas.match(/const L=0,R=1;\nconst figures=\{[\s\S]*?\n\};/)[0]+atlas.match(/const WIDE=[\s\S]*?\}\};/)[0].replace('places=','spots=')+'return {figures,spots}')();
+assert.deepEqual(Object.keys(figures),['blood','air']);
+for(const [key,figure] of Object.entries(figures)){
+  const chapter = chapters.split('class="case '+key+'"')[1].split('</article>')[0];
+  const packed = inflateSync(read('assets/atlas/'+(figure.body==='chest'?'chest':'head')+'.bin')), body = JSON.parse(packed.subarray(4,4+packed.readUInt32LE(0)).toString());
+  const added = ['nasalair','pharynx','larynxair','tracheaair',...(figure.body==='chest'?[]:['tongue','softpalate','epiglottis','vocal'])];
+  const structures = new Set([...body.parts.map(p=>p[0]),...Object.keys(body.vessels),...added]);
+  assert.equal(body.parts.length+Object.keys(body.vessels).length+added.length,structures.size,key+': every structure has a name of its own');
+  assert.equal((chapter.split('class="case-beats"')[1].split('</ol>')[0].match(/<li>/g)||[]).length,figure.moments.length,key+' moments');
+  assert.equal((chapter.split('class="case-layers"')[1].split('</div>')[0].match(/<button/g)||[]).length,figure.pages.length,key+' pages');
+  [...figure.moments,...figure.pages].forEach((view,i)=>{
+    for(const layer in view.layers)assert.ok(figure.rate[layer],key+' layer '+layer);
+    const labels = view.focus?[[view.focus[0]]]:view.labels;
+    if(view.focus)assert.ok(view.focus.length===4 && view.focus.slice(2).every(t=>t.trim()),key+' focus '+(i+1));
+    for(const [mark,,,...lit] of labels){
+      const name = anatomy[mark]||anatomy[alias[mark]];
+      assert.ok(body.marks[mark]?.length>=3,key+' mark '+mark);
+      assert.ok(view.focus || name?.length===4 && name.every(t=>t.trim()),'Name and note of '+mark);
+      assert.ok(spots[key][i+1][mark]?.every(v=>v>0&&v<1),key+' place of '+mark);
+      for(const part of lit)assert.ok(structures.has(part),mark+' lights '+part);
+    }
+    for(const kind of ['avif','webp'])assert.ok(existsSync('assets/atlas/'+key+'-'+(i+1)+'.'+kind),key+' picture '+(i+1));
+  });
+  for(const [id] of body.parts)assert.ok(anatomy[id]||anatomy[alias[id]],'No name for '+id);
+}
+for(const [key,name] of Object.entries(anatomy))assert.ok(name.every(t=>typeof t==='string'&&t.trim())&&(name.length===2||name.length===4),'Name '+key);
+for(const place of [html,proof,get('README.md'),get('atlas-model.js'),get('chest-model.js')])assert.match(place,/BodyParts3D[\s\S]{0,120}The Database Center for Life Science/,'Credit for the anatomy data');
+assert.ok(html.includes('không dùng để chẩn đoán') && proof.includes('## Mô hình giải phẫu\n'));
+for(const [figure] of chapters.replace(/<(svg|symbol)[\s\S]*?<\/\1>/g,'').matchAll(/\d{1,3}(?:\.\d{3})+|\d+,\d+/g))assert.ok(proof.includes(figure)||get('evidence.js').includes(figure.replace(',','.')),'Biomedical figure '+figure); // the sample record stands in the chart of the stroke study
+
+// The charts: every figure in them can be found in KIEM-CHUNG.md.
+const page = {window:{},document:{addEventListener(){}},isEnglish:false,tr:vi=>vi,URL,encodeURI};
+new Script(get('evidence.js'),{filename:'evidence.js'}).runInNewContext(page);
+const {render,source} = page.window.evidence;
+const boards = [...html.matchAll(/data-proof="([a-z0-9]+)"/g)].map(m=>m[1]);
+assert.equal(boards.length,5);
+const headings = new Set([...proof.matchAll(/^## (.+)$/gm)].map(m=>m[1].toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu,'').trim().replace(/\s/g,'-')));
+for(const id of new Set([...boards,'intern','attend','video'])){
+  assert.ok(ids.has(id) && render(id).includes('evidence-limit'),id);
+  assert.ok(headings.has(decodeURI(source(id).split('#')[1])),id+' source heading');
+  if(id==='health')continue; // The three sample profiles come from a table in the project's own repository.
+  const text = render(id).replace(/<(em|blockquote)\b[\s\S]*?<\/\1>/g,' ').replace(/<[^>]+>/g,' '); // without axis labels and the sample message
+  for(const [figure] of text.matchAll(/\d{1,3}(?:\.\d{3})+|\d+,\d+|\d+\/\d+/g))assert.ok(proof.includes(figure)||proof.includes(figure.replace('/',' / ')),id+': '+figure);
+}
+
+// Both languages: each Vietnamese sentence in the page has its English version.
+const known = new Script('('+get('i18n.js').split('const copy=')[1].split('\n };')[0]+'\n})').runInNewContext();
+const names = new Set(['Đặng Gia Khánh','Đặng Gia','Khánh','Tiếng Việt','© Đặng Gia Khánh']);
+const words = html.split('<body>')[1].replace(/<(script|noscript|symbol)\b[\s\S]*?<\/\1>/g,'').replace(/<!--[\s\S]*?-->/g,'');
+const plain = s => s.replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+const texts = [...words.matchAll(/>([^<]+)</g),...words.matchAll(/ (?:title|alt|aria-label|placeholder)="([^"]+)"/g)].map(m=>plain(m[1]));
+for(const text of texts)if(/[ăâđêôơưàảãáạằẳẵắặầẩẫấậèẻẽéẹềểễếệìỉĩíịòỏõóọồổỗốộờởỡớợùủũúụừửữứựỳỷỹýỵ]/i.test(text) && !names.has(text))assert.ok(Object.hasOwn(known,text),'No English for: '+text);
+for(const [vi,en] of Object.entries(known))assert.ok(vi.trim() && en.trim(),vi);
+
+// The project films: one for every project, five steps that last as long as the film itself, a note on
+// what is only an illustration, a source from outside, and no figure that KIEM-CHUNG.md does not know.
+const seconds = file => { // the length written into the header of an mp4
+  const b = read(file), i = b.indexOf('mvhd')+4, long = b[i]===1;
+  return long ? Number(b.readBigUInt64BE(i+24))/b.readUInt32BE(i+20) : b.readUInt32BE(i+16)/b.readUInt32BE(i+12);
+};
+const spoken = {}, tours = {};
+for(const lang of ['vi','en']){
+  class Quiet { observe(){} unobserve(){} }
+  const stage = {window:{},document:{currentScript:{src:'https://example.com/films.js?v=1'},documentElement:{dataset:{}},addEventListener(){}},navigator:{},URL,matchMedia:()=>({matches:false}),addEventListener(){},IntersectionObserver:Quiet,MutationObserver:Quiet,setTimeout(){},tr:(vi,en)=>lang==='vi'?vi:en};
+  new Script(get('films.js'),{filename:'films.js'}).runInNewContext(stage);
+  spoken[lang] = stage.window.projectFilms.films;tours[lang] = stage.window.projectFilms.tour;
+}
+assert.deepEqual(new Set(Object.keys(spoken.vi)),ids,'A film for every project');
+for(const id of ids){
+  const film = spoken.vi[id], other = spoken.en[id], name = film.file||id, total = film.seconds.reduce((a,b)=>a+b,0);
+  assert.equal(film.steps.length,film.seconds.length,id+' steps');assert.equal(other.steps.length,film.steps.length,id+' steps in English');
+  for(const kind of ['.mp4','-hd.mp4','.avif','.webp'])assert.ok(existsSync('assets/film/'+name+kind),name+kind);
+  assert.ok(Math.abs(seconds('assets/film/'+name+'.mp4')-total)<.12,id+' film lasts '+seconds('assets/film/'+name+'.mp4')+' s, its steps '+total+' s');
+  assert.ok(Math.abs(seconds('assets/film/'+name+'-hd.mp4')-total)<.12,id+' sharper film');
+  assert.ok(read('assets/film/'+name+'.mp4').length<5e6 && read('assets/film/'+name+'-hd.mp4').length<8e6,name+' is too large');
+  for(const [from,to,line] of film.say||[])assert.ok(from<to && to<=total && line.trim(),id+' say');
+  assert.ok(film.note.trim() && other.note.trim() && film.note!==other.note,id+' note');
+  const [line,link,source] = film.real;
+  assert.ok(line.trim() && source.trim() && /^https:\/\//.test(link) && proof.includes(link),id+' source '+link);
+  const words = [...film.steps,...(film.say||[]).map(s=>s[2]),film.note].join(' ');
+  for(const [figure] of words.matchAll(/\d{1,3}(?:\.\d{3})+|\d+,\d+(?:–\d+,\d+)?|\d{3,}/g))assert.ok(proof.includes(figure)||html.includes(figure),id+' film: '+figure);
+  // Vietnamese numbers its months, English names them, so "tháng 4" is not a figure to compare.
+  const figures = steps=>steps.join(' ').replace(/tháng \d+/g,'').replace(/\D/g,'');
+  assert.equal(figures(film.steps),figures(other.steps),id+' figures in English');
+}
+assert.ok(html.indexOf('src="films.js')>0 && html.indexOf('src="films.js')<html.indexOf('src="app.js') && html.includes('href="films.css'));
+
+// The overview film: ten scenes in the order of its list, as long as the file says.
+{
+  const [vi,en] = ['vi','en'].map(lang=>tours[lang]);
+  assert.deepEqual(new Set(vi.order),ids,'Every project is in the overview film');
+  for(const tour of [vi,en]){assert.equal(tour.lines.length,10);assert.equal(tour.seconds.length,10)}
+  for(const size of ['','-hd'])assert.ok(Math.abs(seconds('assets/film/tour'+size+'.mp4')-vi.lead-vi.seconds.reduce((a,b)=>a+b,0))<.15,'tour'+size+' lasts '+seconds('assets/film/tour'+size+'.mp4')+' s');
+  for(const kind of ['.avif','.webp'])assert.ok(existsSync('assets/film/tour'+kind));
+}
+
+// The apps that run on this site: each one leads back to its project, keeps search engines away and asks no other site for files.
+for(const id of ['leaf','hive','retail','intern']){
+  const page = get('demo/'+id+'/index.html');
+  assert.ok(ids.has(id) && page.includes('href="../../index.html#du-an-'+id+'"') && page.includes('content="noindex"') && page.includes('../bar.js'),'demo '+id);
+  for(const [,address] of page.matchAll(/<(?:script|link|img|iframe)\b[^>]*?(?:src|href)="(https?:[^"]+)"/g))assert.fail('demo '+id+' loads '+address);
+}
+{
+  const script = get('demo/leaf/leaf.js'), sizes = script.match(/sizes=\[(\d+),(\d+)\]/).slice(1).map(Number);
+  assert.deepEqual(sizes,['demo/leaf/ort/ort-wasm-simd-threaded.bin','demo/leaf/model/durian-v3-web.bin'].map(f=>read(f).length),'sizes in demo/leaf/leaf.js');
+  const box = {window:{}};new Script(get('demo/leaf/conditions.js')).runInNewContext(box);
+  assert.equal(box.window.conditions.length,16);
+  for(const [key,...parts] of box.window.conditions)for(const pair of parts)assert.ok(pair.length===2 && pair[0].length && pair[1].length,key);
+}
+
+// What search engines and shared links read.
+for(const name of ['robots.txt','sitemap.xml','site.webmanifest','404.html'])assert.ok(existsSync(name),name);
+for(const icon of JSON.parse(get('site.webmanifest')).icons)assert.ok(existsSync(icon.src.split('?')[0]),icon.src);
+const card = read('assets/share.jpg');
+assert.equal(card.readUInt16BE(0),0xffd8);
+assert.ok(html.includes('content="https://giakhanh22102004abcd-cmyk.github.io/assets/share.jpg"'));
+JSON.parse(html.split('<script type="application/ld+json">')[1].split('</script>')[0]);
+console.log('OK: stage models, garden story, two biomedical figures, chart figures against KIEM-CHUNG.md, English for every Vietnamese text, ten project films and their overview, four apps to try, search and sharing files.');
+await import('./match.mjs');

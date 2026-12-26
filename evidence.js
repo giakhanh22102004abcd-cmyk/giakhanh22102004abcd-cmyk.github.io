@@ -1,0 +1,179 @@
+/* Measured results as charts that read at a glance. Each one answers a single question:
+   the answer comes first, then the picture, how to read it and where it stops being true.
+   Every number is in KIEM-CHUNG.md, with a link to the commit it was read from. */
+(()=>{
+'use strict';
+const number=(value,digits=0)=>value.toLocaleString(isEnglish?'en-US':'vi-VN',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+const percent=(value,digits=1)=>number(value,digits)+'%';
+const signed=value=>(value>0?'+':'−')+number(Math.abs(value),2);
+const book='https://github.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk.github.io/blob/main/KIEM-CHUNG.md#';
+
+// One small square per item. Rows are dashed lines, so 2,637 squares cost a few path commands.
+function squares(total,wrong,columns){
+ const right=total-wrong,rows=Math.ceil(total/columns);
+ const run=(from,to)=>{
+  let d='';
+  for(let row=Math.floor(from/columns);row*columns<to;row++){
+   const a=Math.max(from,row*columns)-row*columns,b=Math.min(to,(row+1)*columns)-row*columns;
+   d+=`M${a*6} ${row*6+2.5}h${(b-a)*6-1}`;
+  }
+  return d;
+ };
+ return `<svg class="squares" viewBox="0 0 ${columns*6-1} ${rows*6-1}" aria-hidden="true"><path d="${run(0,right)}"/>${wrong?`<path class="wrong" d="${run(right,total)}"/>`:''}</svg>`;
+}
+const key=(kind,label)=>`<span class="key"><i class="${kind}"></i>${label}</span>`;
+const dots=(right,total)=>`<span class="dots" aria-hidden="true">${'<i></i>'.repeat(right)}${'<i class="missed"></i>'.repeat(total-right)}</span>`;
+
+const sources=[['Vĩnh Long',928,949],['DurianLDD',879,892],['Mendeley v5',503,523],['VNDurLeaf',259,273]];
+const batches=[
+ [tr('Tổ ong chưa từng nghe','A hive it has never heard'),.81,.70,.91],
+ [tr('Loại máy ghi chưa từng gặp','A recorder it has never met'),.69,.56,.82],
+ [tr('Đợt ghi âm hoàn toàn mới','An entirely new recording season'),.59,.45,.73]
+];
+const seasons=[
+ [tr('Năm 2022','2022'),837704,643700,23.2],
+ [tr('Năm 2021','2021'),704202,542232,23.0],
+ [tr('07/2021 đến 06/2022','Jul 2021 to Jun 2022'),799740,604593,24.4]
+];
+// Sample profiles published with the study: reports/tables/local_explanation_examples.json.
+const average=4.19;
+const label={
+ age:tr('Tuổi','Age'),pressure:tr('Tăng huyết áp','High blood pressure'),artery:tr('Bệnh mạch vành','Coronary disease'),
+ attack:tr('Từng nhồi máu cơ tim','Past heart attack'),kidney:tr('Bệnh thận mạn','Chronic kidney disease'),sugar:tr('Đái tháo đường','Diabetes'),
+ lung:tr('Bệnh phổi tắc nghẽn','COPD'),smoke:tr('Hút thuốc','Smoking'),drink:tr('Uống rượu bia nhiều','Heavy drinking'),
+ move:tr('Vận động thể lực','Physical activity'),fat:tr('Mỡ máu cao','High cholesterol')
+};
+const no=tr('không','no'),yes=tr('có','yes');
+const people=[
+ {name:tr('Nữ, 35 tuổi','Woman, 35'),note:tr('không bệnh nền','no chronic illness'),score:.35,
+  why:tr('Tuổi trẻ và không có bệnh nền kéo điểm xuống.','Being young and free of chronic illness pulls the score down.'),
+  parts:[['age','35',-1.13],['pressure',no,-.59],['artery',no,-.37],['attack',no,-.35],['kidney',no,-.22],['sugar',no,-.22]]},
+ {name:tr('Nam, 58 tuổi','Man, 58'),note:tr('tăng huyết áp, hút thuốc','high blood pressure, smoker'),score:5.36,
+  why:tr('Tăng huyết áp và hút thuốc đẩy điểm lên nhiều nhất.','High blood pressure and smoking push the score up the most.'),
+  parts:[['pressure',yes,1.39],['smoke',tr('đang hút','smoker'),1.15],['drink',yes,-.81,1],['move',no,.76],['fat',yes,.53],['attack',no,-.5]]},
+ {name:tr('Nam, 76 tuổi','Man, 76'),note:tr('từng nhồi máu cơ tim','past heart attack'),score:26.81,
+  why:tr('Từng nhồi máu cơ tim đẩy điểm lên nhiều nhất.','A past heart attack pushes the score up the most.'),
+  parts:[['attack',yes,9.04],['artery',yes,3.67],['kidney',yes,3.13],['pressure',yes,2.26],['sugar',yes,2.02],['move',no,1.67]]}
+];
+function profile(index){
+ const {score,why,parts}=people[index],reach=Math.max(...parts.map(p=>Math.abs(p[2])));
+ const rest=score-average-parts.reduce((sum,p)=>sum+p[2],0);
+ const row=(name,value,amount,flag)=>{
+  const size=Math.min(100,Math.abs(amount)/reach*100);
+  return `<li><span class="factor">${name}${value?` <small>${value}</small>`:''}${flag?`<em>${tr('Trái khuyến cáo y tế, hệ thống gắn cờ','Contradicts medical advice, so it is flagged')}</em>`:''}</span><span class="push ${amount>0?'up':'down'}" aria-hidden="true"><i style="--size:${size.toFixed(1)}%"></i></span><b>${signed(amount)}</b></li>`;
+ };
+ return `<p class="evidence-answer"><strong>${percent(score,score<1?2:1)}</strong><span>${score<average?tr('thấp hơn mức trung bình','below the average of'):tr('cao hơn mức trung bình','above the average of')} ${percent(average)}. ${why}</span></p>
+ <ul class="factors" aria-label="${tr('Câu trả lời làm điểm tăng hay giảm, tính bằng điểm phần trăm','How each answer moves the score, in percentage points')}">${parts.map(([id,value,amount,flag])=>row(label[id],value,amount,flag)).join('')}${row(tr('Các câu trả lời khác','All other answers'),'',rest)}</ul>`;
+}
+
+const cases={
+ leaf:{
+  section:'1-nhận-diện-bệnh-trên-lá-sầu-riêng',
+  answer:['97,4%','97.4%',tr('số ảnh thử nghiệm được nhận diện đúng: 2.569 trong 2.637 ảnh.','of the test photos identified correctly: 2,569 out of 2,637.')],
+  read:tr('Mỗi ô là một ảnh sầu riêng.','Each square is one durian photo.')+key('right',tr('đúng','right'))+key('wrong',tr('sai','wrong')),
+  chart:()=>`<div class="sources">${sources.map(([name,right,total])=>`<div><p><strong>${name}</strong><span>${tr(`sai ${total-right} trong ${total} ảnh`,`${total-right} of ${total} wrong`)}</span></p>${squares(total,total-right,56)}</div>`).join('')}</div>`,
+  limit:tr('Ảnh gồm lá, thân và quả, chưa có số riêng cho ảnh lá. Cả bốn nguồn ảnh đều có trong dữ liệu huấn luyện, nên cần thử thêm ở vườn mới.','The photos show leaves, stems and fruit, with no separate figure for leaves. All four sources also appear in the training data, so new orchards still need testing.')
+ },
+ health:{
+  section:'8-stroke-risk-explainer',
+  chart:()=>`<div class="people" role="group" aria-label="${tr('Chọn một hồ sơ mẫu','Choose a sample profile')}">${people.map((p,i)=>`<button type="button" data-person="${i}" aria-pressed="${i===1}"><strong>${p.name}</strong><span>${p.note}</span></button>`).join('')}</div><div class="person" aria-live="polite">${profile(1)}</div>`,
+  read:tr('Thanh dài là ảnh hưởng nhiều.','A longer bar means a bigger effect.')+key('up',tr('làm điểm tăng','raises the score'))+key('down',tr('làm điểm giảm','lowers the score')),
+  limit:tr('Ba hồ sơ mẫu của nghiên cứu. Điểm cho biết hồ sơ giống người từng tự khai đột quỵ đến mức nào, không dùng để chẩn đoán hay dự báo.','Three sample profiles from the study. The score shows how closely a record resembles people who reported a past stroke. It cannot diagnose or predict one.')
+ },
+ hive:{
+  section:'3-nghe-tổ',
+  answer:['0,59','0.59',tr('trên 1 khi gặp đợt ghi âm mới, gần như đoán bừa. Với tổ ong mới, kết quả tốt hơn: 0,81.','out of 1 on a new recording season, close to guessing. On a new hive it does better: 0.81.')],
+  read:tr('1 là luôn xếp đúng tổ có vấn đề lên trước. Vạch ngang là khoảng ước lượng.','1 means a troubled hive always ranks first. The line shows the estimated range.'),
+  chart:()=>{
+   const at=v=>((v-.4)/.6*100).toFixed(2)+'%';
+   return `<div class="ranges"><div class="range chance" aria-hidden="true"><span></span><span class="range-plot"><em>${tr('0,50 là đoán bừa','0.50 is guessing')}</em></span><span></span></div>${batches.map(([name,value,low,high])=>`<div class="range"><span class="range-name">${name}</span><span class="range-plot" aria-hidden="true"><i style="left:${at(low)};right:calc(100% - ${at(high)})"></i><b style="left:${at(value)}"></b></span><span class="range-value"><strong>${number(value,2)}</strong><small>${number(low,2)}–${number(high,2)}</small></span></div>`).join('')}<div class="range axis" aria-hidden="true"><span></span><span class="range-plot">${[.4,.6,.8,1].map(v=>`<em style="left:${at(v)}">${number(v,1)}</em>`).join('')}</span><span></span></div></div>`;
+  },
+  limit:tr('Chỉ có 4 tổ ong trong 2 đợt ghi âm. Công cụ gợi ý tổ nên xem trước, người nuôi vẫn cần mở tổ kiểm tra.','The data covers 4 hives over 2 seasons. The tool suggests which hive to check first, and the beekeeper still has to open it.')
+ },
+ retail:{
+  section:'2-dự-báo-doanh-thu-bán-lẻ',
+  answer:['−23%','−23%',tr('sai số mỗi ngày so với cách lấy doanh thu cùng ngày năm trước. Kỳ tốt nhất giảm 24,4%.','daily error compared with reusing last year’s sales for the same day. The best period reached −24.4%.')],
+  read:tr('Thanh càng ngắn, dự báo càng sát.','The shorter the bar, the closer the forecast.')+key('before',tr('cùng ngày năm trước','same day last year'))+key('right',tr('mô hình','model')),
+  chart:()=>`<div class="pairs">${seasons.map(([name,before,after,drop])=>`<div class="pair"><p><strong>${name}</strong><span>${tr('giảm','down')} ${percent(drop)}</span></p><div class="bar-row before"><i style="width:${(before/11500).toFixed(1)}%"></i><b>${number(before)}</b></div><div class="bar-row"><i style="width:${(after/11500).toFixed(1)}%"></i><b>${number(after)}</b></div></div>`).join('')}</div>`,
+  limit:tr('Sai số tính theo đơn vị tiền của dữ liệu gốc. Ba kỳ có ngày trùng nhau, và tổng doanh thu năm 2022 vẫn bị dự báo thấp hơn thực tế 12,3%.','Errors use the currency unit of the source data. The three periods share some days, and total 2022 sales were still forecast 12.3% too low.')
+ },
+ pdf:{
+  section:'7-khánh-ai-notebook',
+  answer:['25/26','25/26',tr('câu hỏi theo tên mục mở đúng ngay lần đầu. Hỏi như nói chuyện thì khó hơn.','questions that name a section open the right one first. Conversational questions are harder.')],
+  read:tr('Mỗi chấm là một câu hỏi.','Each dot is one question.')+key('right',tr('tìm đúng','found'))+key('missed',tr('chưa đúng','missed')),
+  chart:()=>`<div class="asked">${[
+   [tr('Hỏi bằng tên mục','Names a section'),25,26],
+   [tr('Hỏi như nói chuyện','Asked in everyday words'),12,20],
+   [tr('Hỏi điều tài liệu không có','Asks for something the file lacks'),6,10]
+  ].map(([name,right,total])=>`<div><p><strong>${name}</strong><span>${right}/${total}</span></p>${dots(right,total)}</div>`).join('')}</div>`,
+  limit:tr('Nhóm tự soạn 83 câu hỏi này. 27 câu còn lại tìm theo nội dung, đạt Recall@5 0,660. Mỗi lượt chỉ tìm trong một tệp PDF có lớp chữ.','Our team wrote these 83 questions. The other 27 search by content and reach Recall@5 of 0.660. Each search covers one PDF with selectable text.')
+ },
+ intern:{
+  section:'6-tts-manager',
+  answer:['379 → 0','379 → 0',tr('ca đếm sai số buổi, thử trên cùng 20.000 lịch thực tập giả lập.','schedules with a wrong session count, on the same 20,000 simulated internships.')],
+  read:tr('Mỗi ô là 20 lịch thực tập.','Each square stands for 20 schedules.')+key('right',tr('đếm đúng','right'))+key('wrong',tr('đếm sai','wrong')),
+  chart:()=>`<div class="sources"><div><p><strong>${tr('Trước khi sửa','Before the fix')}</strong><span>${tr('sai 379 ca','379 wrong')}</span></p>${squares(1000,19,56)}</div><div><p><strong>${tr('Sau khi sửa','After the fix')}</strong><span>${tr('không còn ca sai','none wrong')}</span></p>${squares(1000,0,56)}</div></div>`,
+  limit:tr('Lỗi xảy ra khi thực tập sinh nghỉ giữa chừng. Đây là ca giả lập, bản Apps Script còn cần thử trên bảng tính thật.','The bug appeared when an intern left early. These are simulated cases, and the Apps Script version still needs a run on a live spreadsheet.')
+ },
+ attend:{
+  section:'4-attendsift-ai',
+  answer:[tr('1 tin','1 message'),'1 message',tr('nhắn thành 4 dòng công. Tên chưa rõ được giữ lại để nhân sự kiểm tra.','becomes 4 timesheet rows. An unclear name is held for HR to check.')],
+  read:tr('Ví dụ lấy từ ca kiểm thử công khai của dự án.','This example comes from the public test suite.'),
+  chart:()=>`<div class="parsed"><blockquote>Team Demo: ngày 15/10<br>Minh Quân + Đức Quân OT 2h<br>Quân OT 1h<br>Lan OT 30p</blockquote><table><thead><tr><th scope="col">${tr('Tên trong tin','Name in the message')}</th><th scope="col">${tr('Tăng ca','Overtime')}</th><th scope="col">${tr('Xử lý','Outcome')}</th></tr></thead><tbody>${[
+   ['Minh Quân',120,'ok',tr('Vào bảng công','Goes to the timesheet')],
+   ['Đức Quân',120,'ok',tr('Vào bảng công','Goes to the timesheet')],
+   ['Quân',60,'check',tr('Cần kiểm tra, trùng hai người','Needs checking, matches two people')],
+   ['Lan',30,'aside',tr('Trang cộng tác viên','Collaborator sheet')]
+  ].map(([name,minutes,kind,text])=>`<tr><th scope="row">${name}</th><td>${minutes} ${tr('phút','min')}</td><td><i class="${kind}" aria-hidden="true"></i>${text}</td></tr>`).join('')}</tbody></table></div>`,
+  limit:tr('542 ca kiểm thử đạt cho thấy phần mềm chạy đúng quy tắc. Tỉ lệ đọc đúng tin nhắn thật cần đo riêng.','542 passing tests show that the software follows its rules. Accuracy on real messages needs its own evaluation.')
+ },
+ video:{
+  section:'5-ai-bproduction',
+  answer:['32','32',tr('loại lỗi được bắt trước khi tạo hình, khi việc sửa còn dễ.','kinds of issue are caught before any image is generated, while they are still easy to fix.')],
+  read:tr('Mỗi ô là một loại lỗi.','Each square is one kind of issue.'),
+  chart:()=>`<div class="levels">${[
+   ['stop',8,tr('Luôn chặn','Always blocks'),tr('Ví dụ: khách không cho dùng hình người','For example, the client allows no people')],
+   ['either',5,tr('Chặn hoặc cảnh báo','Blocks or warns'),tr('Tùy tình huống, chẳng hạn thiếu người duyệt','Depends on the case, such as a missing reviewer')],
+   ['note',19,tr('Chỉ cảnh báo','Only warns'),tr('Ví dụ: chỉ dẫn quá dài hoặc máy quay đổi hướng nhiều lần','For example, a prompt that is too long or too many camera moves')]
+  ].map(([kind,count,name,text])=>`<div class="${kind}"><p><strong>${count}</strong><b>${name}</b><span>${text}</span></p><span class="tiles" aria-hidden="true">${'<i></i>'.repeat(count)}</span></div>`).join('')}</div>`,
+  limit:tr('Đây là phạm vi kiểm tra của phần mềm. Chất lượng phim và chi phí cần đo trên từng đơn hàng.','This is what the software checks. Film quality and cost need measuring on each order.')
+ }
+};
+
+function render(id,brief=false){
+ const c=cases[id];
+ if(!c)return '';
+ const [vi,en,text]=c.answer||[];
+ return `<figure class="evidence" data-evidence="${id}">
+  ${c.answer?`<p class="evidence-answer"><strong>${isEnglish?en:vi}</strong><span>${text}</span></p>`:''}
+  <div class="evidence-chart">${c.chart()}</div>
+  <figcaption><p class="evidence-read"><span>${c.read}</span></p>${brief?'':`<p class="evidence-limit"><b>${tr('Giới hạn','Limits')}</b> ${c.limit}</p>`}</figcaption>
+ </figure>`;
+}
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-person]');
+ if(!button)return;
+ const figure=button.closest('.evidence');
+ for(const other of figure.querySelectorAll('[data-person]'))other.setAttribute('aria-pressed',String(other===button));
+ figure.querySelector('.person').innerHTML=profile(Number(button.dataset.person));
+});
+window.evidence={render,source:id=>cases[id]?book+encodeURI(cases[id].section):''};
+
+/* The results section: a question on the left, its answer on the right. This file loads
+   before app.js, so that a link straight to a project finds its chart. */
+document.addEventListener('DOMContentLoaded',()=>{
+const board=document.querySelector('.proof-board');
+if(!board)return;
+const panel=board.querySelector('.proof-panel'),buttons=[...board.querySelectorAll('[data-proof]')];
+function show(id){
+ for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.proof===id));
+ panel.innerHTML=render(id)+`<div class="proof-links"><button type="button" class="btn small-btn" data-detail="${id}" aria-haspopup="dialog">${tr('Mở dự án','Open the project')}${icon('case-open')}</button>${ext(window.evidence.source(id),tr('Xem số liệu gốc','Check the source figures'),'book')}</div>`;
+}
+for(const button of buttons)button.addEventListener('click',()=>{
+ show(button.dataset.proof);
+ // On a phone the chart sits below the questions, so bring it into view.
+ if(matchMedia('(max-width:860px)').matches)panel.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});
+});
+show('leaf');
+});
+})();

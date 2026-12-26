@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>films</title><script>
+/* One worker draws the film. The page only passes the second on and hands the picture back. */
+let worker,wait={};
+const ask=(kind,message)=>new Promise(done=>{wait[kind]=done;worker.postMessage(message)});
+window.begin=(name,W,H)=>{worker=new Worker('engine.js');worker.onerror=e=>{console.error(e.message+' '+e.filename+':'+e.lineno);wait.ready?.({failed:e.message})};worker.onmessage=({data})=>{if(data.failed)console.error(data.failed);wait[data.type]?.(data)};return ask('ready',{type:'open',name,W,H})};
+window.still=async t=>{const {bytes}=await ask('frame',{type:'frame',t}),b=new Uint8Array(bytes);let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)};
+</script>

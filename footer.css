@@ -32,7 +32,7 @@
 }
 .to-top svg{width:18px;height:18px}
 .directory{
- display:grid;grid-template-columns:minmax(266px,1.5fr) .78fr .8fr 1.04fr 1.1fr;
+ display:grid;grid-template-columns:minmax(266px,1.6fr) 1fr 1fr;
  gap:2.4rem clamp(22px,2.3vw,42px);padding-block:clamp(44px,4.6vw,78px) 25px;
 }
 .directory>div{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
@@ -63,11 +63,6 @@
 .footnote small{font-size:.9rem;color:var(--sub)}
 .footnote button{display:flex;align-items:center;gap:.55rem;min-height:44px;font:700 .94rem/1.4 var(--body)}
 
-@media(max-width:1119px){
- .directory{grid-template-columns:minmax(266px,1.35fr) 1fr 1fr;column-gap:4vw}
- .directory .direct-links{grid-row:span 2}
-
-}
 @media(max-width:810px){
  .directory{grid-template-columns:1fr 1fr}
  .directory .direct-links{grid-row:auto;grid-column:1/-1}
@@ -76,9 +71,7 @@
  .colophon{padding-inline:5%}
  .seal span{letter-spacing:.09em}
  .signature{margin:.3em 0 0}
- .directory{grid-template-columns:1fr 1.17fr;gap:1.9rem 4vw;padding-block:36px}
-
-
+ .directory{gap:1.9rem 4vw;padding-block:36px}
  .directory h3{font-size:.76rem;letter-spacing:.085em;margin-bottom:.65rem}
  .directory>div>:is(a,button){min-height:42px}
  .directory .direct-links>a{font-size:1rem}
