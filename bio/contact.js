@@ -264,7 +264,7 @@ const greet = () => { briefly(get('.number'), 'shine', 1400); briefly(get('.call
 desk.addEventListener('landed', greet, {once: true});
 if (root.classList.contains('arriving')) {
   setTimeout(() => root.classList.remove('arriving'), 3500);
-  Promise.resolve().then(() => window.liveRoom({desk, things: get('.things'), name: get('#name'), sign: plate, shelf, still: calm.matches}))
+  Promise.resolve().then(() => window.liveRoom({desk, things: get('.things'), name: get('#name'), craft: get('.role b'), sign: plate, shelf, still: calm.matches}))
     .then(room => { live = room; tilt.hidden = !live.asks; company().catch(() => {}); }).catch(() => { settle(); setTimeout(greet, 600); });
 }
 

@@ -93,7 +93,8 @@ window.liveRobot = async function ({desk, still}) {
     }
     float pad(vec2 p, vec2 half_, float r) { vec2 q = abs(p) - half_ + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
     float eyes(vec2 p) {                      // two bars that open and close, or two bows when it is glad
-      p -= gaze.xy; p.x = abs(p.x) - .0310; float h = max(.0225 * gaze.z, .0016), bar = pad(p, vec2(.0130, h), min(.0130, h)), bow = max(abs(length(p + vec2(0., .0120)) - .0165) - .0050, -p.y - .0080);
+      p -= gaze.xy; p.x = abs(p.x) - .0310; float h = max(.0225 * gaze.z, .0016), bar = pad(p, vec2(.0130, h), min(.0130, h)), bow; vec2 q = vec2(abs(p.x), p.y + .0130);
+      bow = (.40 * q.x > .9165 * q.y ? length(q - .0170 * vec2(.9165, .40)) : abs(length(q) - .0170)) - .0050; if (gaze.w <= 0.) return bar;
       return mix(bar, bow, gaze.w);
     }
     void main() {
@@ -202,7 +203,7 @@ window.liveRobot = async function ({desk, still}) {
   function step(dt) {
     look();
     if (up > 0) { rise -= 7.5 * dt; up += rise * dt; if (up <= 0) { up = 0; squash.v = min(3.2, -rise * 2.1); if (rise < -1.3) { rise *= -.22; up = .0005; } else rise = 0; if (reach) { reach = 0; fit(); } } }
-    if (wave > 0) { const [a, b, c] = arms[0]; wave -= dt; if (wave > 0) { a.to = 2.15; c.to = .15; b.to = .62 + .55 * sin(wave * 15); lean.to = -.07; } else { a.to = .30; b.to = -.12; c.to = .25; lean.to = 0; } }
+    if (wave > 0) { const [a, b, c] = arms[0]; wave -= dt; if (wave > 0) { a.to = 1.86; c.to = .15; b.to = .55 + .52 * sin(wave * 15); lean.to = -.07; } else { a.to = .30; b.to = -.12; c.to = .25; lean.to = 0; } }
     whirl = max(0, whirl - dt / .44); let busy = up > 0 || wave > 0 || whirl > 0 ? 1 : 0; for (const s of springs) busy = max(busy, s.step(dt)); return max(busy, 20 * eyeX.step(dt), 20 * eyeY.step(dt));
   }
   function live() {                           // left alone, it blinks, and now and then looks about
@@ -228,6 +229,12 @@ window.liveRobot = async function ({desk, still}) {
   let away = 0, first = true;
   return {
     canvas, touch, leave,
+    /* Held still, for a picture of it */
+    pose({hands = [], sign: which = '', ...o}, ...where) {
+      forget(); clearTimeout(nap); cancelAnimationFrame(frame); if (where.length) { [m, ox, oy] = where; eye = [0, 0, FAR]; } up = o.up || 0; reach = max(0, up - .02); aim = null; fit(); look(); if (which) draw(which);
+      const all = {yaw, nod, lean, turn, open, glad, tell, spark, eyeX, eyeY}, rest_ = {yaw: yaw.to, nod: nod.to, turn: turn.to, open: 1, tell: +!!which}; for (const what in all) all[what].x = o[what] ?? rest_[what] ?? 0;
+      arms.forEach((arm, i) => arm.forEach((s, k) => { s.x = hands[i]?.[k] ?? [.30, -.12, .25][k]; })); squash.x = 0; gone = true; paint();
+    },
     /* The room tells for which eye it was drawn, and where everything is. */
     at(m_, ox_, oy_, eye_) {
       if (gone) return; const moved = m !== m_ || ox !== ox_ || oy !== oy_, turned = eye[0] !== eye_[0] || eye[1] !== eye_[1]; if (!moved && !turned) return;
