@@ -5,7 +5,7 @@ Chín ứng dụng trong thư mục này chạy trọn trong trình duyệt nên
 | Thư mục | Kho gốc | Bản chép |
 | --- | --- | --- |
 | `hive` | [beehive-audio-classification](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification) | [`daa39a1`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/tree/daa39a1abd2d6dcd78afca17e01b10d43ec47a53/web/static) |
-| `health` | [stroke-risk-explainer](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer) | [`a3930f8`](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/tree/a3930f8e939288fe10735165fffad4be37d1ad90/docs) |
+| `health` | [stroke-risk-explainer](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer) | [`fabde39`](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/tree/fabde39886967432ecbc7f39bc59b0adc49af91e/docs) |
 | `retail` | [Retail-Analytics-Forecasting-main](https://github.com/giakhanh22102004abcd-cmyk/Retail-Analytics-Forecasting-main) | [`1889db4`](https://github.com/giakhanh22102004abcd-cmyk/Retail-Analytics-Forecasting-main/tree/1889db482ac47049f104fc2562ff744a89335149/web) |
 | `intern` | [D-n-HR-Hoanh-](https://github.com/giakhanh22102004abcd-cmyk/D-n-HR-Hoanh-) | [`16c4aa0`](https://github.com/giakhanh22102004abcd-cmyk/D-n-HR-Hoanh-/tree/16c4aa026e0318c7c5d0118d839e96e1fd05849a/web) |
 

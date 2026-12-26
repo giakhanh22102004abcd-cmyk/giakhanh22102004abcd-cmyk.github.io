@@ -121,7 +121,7 @@ const englishProjects={
     "page": "en/projects/ad-video-studio/",
     "role": "AI team lead",
     "name": "AI-bproduction · Video production",
-    "approach": "At B Productions, I led the AI team that designed the workflow for collecting briefs and sorting assets by purpose. The production team can review each scene, revise prompts and approve a version before export.",
+    "approach": "At B Productions I lead the AI team that designed the workflow for taking in briefs and sorting assets by purpose. The production team can review each scene, revise prompts and approve a version before export.",
     "result": "A shared set of 60 questions covers 9 video types. The interface supports Vietnamese, English and Japanese. Before generating images, the system checks for 32 types of issues and flags each as a blocker or a warning.",
     "limit": "These figures describe the features available. Video quality and cost need to be assessed for each order.",
     "question": "How do you keep a product looking consistent across scenes?",
@@ -131,7 +131,7 @@ const englishProjects={
       "title": "Producing video ads",
       "goal": "Produce video ads while approving every scene before export.",
       "metric": "32",
-      "context": "kinds of mistakes are caught before any image is made"
+      "context": "kinds of mistakes are checked for before any image is made"
     }
   },
   "retail": {

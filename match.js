@@ -10,7 +10,7 @@ const owner='https://github.com/giakhanh22102004abcd-cmyk/';
 const code={
  leaf:['durian-leaf-disease-classification','7307cf60ddf733933a7f1fce3c446bfb19c769a4'],
  hive:['beehive-audio-classification','daa39a1abd2d6dcd78afca17e01b10d43ec47a53'],
- health:['stroke-risk-explainer','a3930f8e939288fe10735165fffad4be37d1ad90'],
+ health:['stroke-risk-explainer','fabde39886967432ecbc7f39bc59b0adc49af91e'],
  retail:['Retail-Analytics-Forecasting-main','1889db482ac47049f104fc2562ff744a89335149'],
  pdf:['aio-main-','401adef7ff9995b2e4f856fb7f98c19b08f1dc00'],
  attend:['AttendSift-AI','27587b8fc4242ad25b40fc161a5eb0d85dd20639'],

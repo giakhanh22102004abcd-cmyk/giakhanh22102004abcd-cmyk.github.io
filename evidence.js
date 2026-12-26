@@ -162,7 +162,7 @@ const cases={
  },
  video:{
   section:'5-ai-bproduction',
-  answer:['32','32',tr('loại lỗi được bắt trước khi tạo hình, khi việc sửa còn dễ.','kinds of issue are caught before any image is generated, while they are still easy to fix.')],
+  answer:['32','32',tr('loại lỗi được soát trước khi tạo hình, khi việc sửa còn dễ.','kinds of mistakes are checked for before any image is made, while they are still easy to fix.')],
   read:tr('Mỗi ô là một loại lỗi.','Each square is one kind of issue.'),
   chart:()=>`<div class="levels">${[
    ['stop',8,tr('Luôn chặn','Always blocks'),tr('Ví dụ: khách không cho dùng hình người','For example, the client allows no people')],

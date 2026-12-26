@@ -170,7 +170,7 @@ const projects=[
       "title": "Dựng video quảng cáo",
       "goal": "Dựng video quảng cáo mà vẫn duyệt được từng cảnh trước khi xuất.",
       "metric": "32",
-      "context": "loại lỗi được bắt trước khi tạo hình, lúc còn dễ sửa"
+      "context": "loại lỗi được soát trước khi tạo hình, lúc còn dễ sửa"
     }
   },
   {

@@ -55,11 +55,11 @@ const cases={
   next:{a:['Thử ở một trại thật theo luật chấm đã viết trước: mở 40 tổ đèn đỏ và 40 tổ đèn xanh để đối chứng. Nhóm chỉ xét thay mô hình khi có thêm 5 lần mất chúa độc lập, hiện có 2.','Try it at a real apiary under scoring rules written in advance: open 40 red hives and 40 green ones as a control. The team will consider a new model only after 5 more independent queen losses; it has 2 so far.'],src:'docs/thu_o_trai.md'}
  },
  health:{
-  at:'a3930f8e939288fe10735165fffad4be37d1ad90',
+  at:'fabde39886967432ecbc7f39bc59b0adc49af91e',
   flow:[
    {is:'in',t:['Danh sách người, mỗi người 19 thông tin','A list of people, 19 facts each'],d:['tệp Excel nhân sự đang dùng, cần có tuổi và giới tính','the Excel file HR already uses; age and sex are required']},
    {is:'ai',t:['LightGBM chấm từng hồ sơ','LightGBM scores each record'],d:['học từ 647.463 hồ sơ khảo sát','learned from 647,463 survey records']},
-   {is:'ai',t:['TreeSHAP nói rõ vì sao','TreeSHAP says why'],d:['các lý do cộng lại đúng bằng điểm','the reasons add up to the score'],side:{t:['Lý do trái y khoa','Reasons against medical advice'],d:['bị giữ lại, không nêu cho bác sĩ','are held back from the doctor']}},
+   {is:'ai',t:['TreeSHAP nói rõ vì sao','TreeSHAP says why'],d:['các lý do cộng lại đúng bằng điểm','the reasons add up to the score'],side:{t:['Lý do trái y khoa','Reasons against medical advice'],d:['không được đưa ra làm lý do mời','are never given as a reason']}},
    {is:'rule',t:['Mời từ trên xuống cho đủ suất','Invites from the top until slots are full'],d:['ai từng đột quỵ hoặc có rung nhĩ được mời trước','a past stroke or atrial fibrillation goes first']},
    {is:'man',t:['Bác sĩ khám và quyết định','The doctor examines and decides'],d:['có lý do của từng người bên cạnh','with each person’s reasons at hand']}
   ],
@@ -87,7 +87,7 @@ const cases={
    {is:'ai',t:['Mô hình ngôn ngữ gợi ý từng dòng công','A language model suggests each entry'],d:['người nào, ngày nào, bao nhiêu phút','who, which day, how many minutes']},
    {is:'rule',t:['Đối chiếu từng dòng với tin gốc','Each entry is checked against its message'],d:['người, ngày, số phút phải có căn cứ','person, date and minutes need evidence'],side:{t:['Chưa đủ căn cứ','Not enough evidence'],d:['sang trang Cần kiểm tra, chưa cộng công','goes to the review sheet, not counted']}},
    {is:'man',t:['Nhân sự chọn đúng người','HR picks the right person'],d:['tin gốc mở ngay bên cạnh','with the message open beside it']},
-   {is:'out',t:['Tệp Excel 5 trang tính','An Excel file with 5 sheets'],d:['cộng tác viên có trang riêng','freelancers get their own sheet']}
+   {is:'out',t:['Tệp Excel 5 trang tính','An Excel file with 5 sheets'],d:['cộng tác viên có trang riêng','contractors get their own sheet']}
   ],
   picks:[
    {q:['AI gợi ý, quy tắc quyết định','AI suggests, rules decide'],
