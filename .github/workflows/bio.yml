@@ -1,0 +1,26 @@
+# Mỗi khi bạn tải file bio-nang-cap.zip lên thư mục bio, đoạn này tự bung file ra rồi xóa zip.
+name: Cập nhật bio
+on:
+  push:
+    paths: ['bio/bio-nang-cap.zip', '.github/workflows/bio.yml']
+permissions:
+  contents: write
+  pages: write
+jobs:
+  bio:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" web
+          cd web
+          [ -f bio/bio-nang-cap.zip ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          unzip -oq bio/bio-nang-cap.zip 'bio/*'
+          rm bio/bio-nang-cap.zip
+          git add -A bio
+          git commit -qm "Cập nhật trang bio"
+          git push -q
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true
