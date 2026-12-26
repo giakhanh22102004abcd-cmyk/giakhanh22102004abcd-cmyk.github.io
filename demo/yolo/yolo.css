@@ -1,0 +1,38 @@
+/* The person demo. Three levels: near is warm, far is cool. The words say the same as the colours. */
+:root{--near:#b8431b;--middle:#8f6410;--far:#2c6493}
+.desk{grid-template:"photo above" auto "limits above" 1fr/minmax(0,7fr) minmax(0,5fr);row-gap:26px}
+.photo,.above,.limits{min-width:0}.photo{grid-area:photo}.above{grid-area:above}.limits{grid-area:limits}
+.frame{position:relative;border-radius:10px;overflow:hidden;background:#dfe4dd;line-height:0}
+.frame canvas{display:block;width:100%;height:auto;max-height:74vh;object-fit:contain}
+.engine{min-height:1.6em;margin-top:12px;color:var(--sub)}
+.engine progress{width:min(260px,60%);height:8px;margin-left:10px;vertical-align:middle;accent-color:var(--accent)}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.samples{display:flex;gap:10px}
+.samples button{width:112px;border-radius:8px;overflow:hidden;outline:1px solid var(--line);outline-offset:-1px}
+.samples button[aria-pressed=true]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--accent)}
+.samples img{display:block;width:100%;height:auto}
+.own span,.live{display:grid;place-items:center;min-height:70px;padding:0 20px;border:1px dashed #9fada5;border-radius:8px;font-weight:600;color:var(--strong)}
+.own:hover span,.live:hover{border-color:var(--accent);color:var(--accent)}
+.live[aria-pressed=true]{border-style:solid;border-color:var(--near);color:var(--near)}
+.tip{margin-top:12px;color:var(--sub);font-size:.95rem}
+.above h2{font:400 clamp(1.4rem,2.1vw,1.7rem)/1.25 var(--roman);color:var(--strong)}
+.map{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.map svg{display:block;width:100%;height:auto;stroke:none;fill:currentColor}
+.map text{font:600 13px var(--sans);text-anchor:middle}
+.map .zone text{font-weight:400;fill:#53605b;text-anchor:end}
+.truth{display:flex;gap:10px;align-items:start;margin-top:12px;color:var(--sub);font-size:.95rem}
+.truth input{flex:none;width:18px;height:18px;margin-top:3px;accent-color:var(--accent)}
+.people{list-style:none;margin-top:16px;border-top:1px solid var(--line)}
+.people li{display:grid;grid-template-columns:auto minmax(5.6em,auto) 1fr;gap:2px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.people i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font:600 .92rem/1 var(--sans)}
+.people b{color:var(--strong)}.people span{color:var(--sub);text-align:right}
+.people .none{display:block;color:var(--sub)}
+.near i{background:var(--near)}.middle i{background:var(--middle)}.far i{background:var(--far)}
+.levels{padding-top:22px;border-top:1px solid var(--line)}
+.levels legend{font-weight:600;color:var(--strong)}
+.levels label{display:grid;grid-template-columns:8.6em minmax(0,1fr) 6.4em;gap:12px;align-items:center;min-height:40px;color:var(--sub)}
+.levels input{width:100%;accent-color:var(--accent)}
+.levels output{text-align:right;color:var(--strong)}
+.measured strong{display:block;font:400 2rem/1.1 var(--roman);color:var(--strong)}
+@media(max-width:940px){.desk{grid-template:"photo" auto "above" auto "limits" auto/minmax(0,1fr)}}
+@media(max-width:560px){.samples button{width:calc((90vw - 20px)/3)}.own,.live{flex:1}.own span{min-height:56px}.live{min-height:56px}.levels label{grid-template-columns:7.4em minmax(0,1fr) 5.6em}}

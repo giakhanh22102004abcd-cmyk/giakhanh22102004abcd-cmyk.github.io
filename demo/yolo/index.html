@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thử xem ai gần, ai xa trong một bức ảnh · Đặng Gia Khánh</title>
+<meta name="description" content="Đưa một bức ảnh có nhiều người. YOLO11 tìm từng người ngay trong trình duyệt, đo kích thước rồi vẽ lại vị trí gần xa nhìn từ trên cao.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#06121c">
+<link rel="icon" href="../../assets/gk.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/STIX-VI-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../bar.css">
+<link rel="stylesheet" href="../paper.css">
+<link rel="stylesheet" href="yolo.css">
+<script defer src="yolo.js"></script>
+</head>
+<body>
+<div class="gk-try"><a href="../../index.html#du-an-yolo" data-gk="back">← Trang của Đặng Gia Khánh</a><span data-gk="what" data-en="Try it: YOLO11 looks for people, inside your browser.">Bản chạy thử: YOLO11 tìm người, ngay trong trình duyệt của bạn.</span><a href="https://github.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk.github.io/tree/main/demo/yolo" target="_blank" rel="noopener" data-gk="code">Mã nguồn</a></div><script src="../bar.js"></script>
+<main>
+ <header>
+  <h1 data-en="Who stands near, who stands far?">Ai đứng gần, ai đứng xa?</h1>
+  <p data-en="The further away someone stands, the smaller they are in the picture. The AI finds every person, measures them and draws the scene again from above.">Người đứng càng xa thì trong ảnh càng nhỏ. AI tìm từng người, đo kích thước rồi vẽ lại cả cảnh nhìn từ trên cao.</p>
+ </header>
+ <div class="desk">
+  <section class="photo" aria-labelledby="photo-title">
+   <h2 class="sr" id="photo-title" data-en="The photo">Bức ảnh</h2>
+   <div class="frame"><canvas width="1280" height="800" role="img"></canvas><video playsinline muted hidden></video></div>
+   <p class="engine" aria-live="polite"></p>
+   <div class="pick" role="group" aria-label="Chọn ảnh" data-en-label="Choose a photo">
+    <div class="samples"></div>
+    <label class="own"><input type="file" accept="image/*" class="sr"><span data-en="Your own photo">Ảnh của bạn</span></label>
+    <button type="button" class="live" data-en="Use the camera">Dùng camera</button>
+   </div>
+   <p class="tip" data-en="Your photo and the camera picture stay on this device.">Ảnh và hình camera không rời khỏi máy bạn.</p>
+  </section>
+  <section class="above" aria-labelledby="above-title">
+   <h2 id="above-title" data-en="The same scene from above">Cùng cảnh đó, nhìn từ trên cao</h2>
+   <div class="map"></div>
+   <label class="truth" hidden><input type="checkbox" checked><span data-en="Crosses show where people really stand, known because this street is a 3D scene. A cross without a number is someone the AI missed.">Dấu + là vị trí thật, biết trước vì con phố này dựng bằng 3D. Dấu + không có số là người bị che mà AI bỏ sót.</span></label>
+   <ol class="people"></ol>
+  </section>
+  <section class="limits" aria-label="Ngưỡng gần và xa" data-en-label="Limits of near and far">
+   <fieldset class="levels"><legend data-en="Where near ends and far begins">Tới đâu là gần, từ đâu là xa</legend>
+    <label><span data-en="Near: taller than">Gần: cao hơn</span><input type="range" name="near" min="35" max="90" value="55"><output></output></label>
+    <label><span data-en="Far: smaller than">Xa: thấp hơn</span><input type="range" name="far" min="10" max="50" value="28"><output></output></label>
+   </fieldset>
+  </section>
+ </div>
+ <section class="trust" aria-labelledby="trust-title">
+  <h2 id="trust-title" data-en="How far can you trust it?">Tin được tới đâu?</h2>
+  <div class="trust-grid"><ul class="measured"></ul><ul>
+   <li data-en="The order rests on one idea: people are about equally tall. A child in front can look as far away as an adult behind.">Thứ tự dựa trên một giả định: mọi người cao xấp xỉ nhau. Một em bé đứng trước có thể bị xếp xa bằng người lớn đứng sau.</li>
+   <li data-en="It says how many times further, not how many metres. Metres need a camera that has been measured first.">Trang nói xa gấp mấy lần, không nói mấy mét. Muốn có mét thì phải đo máy ảnh trước.</li>
+   <li data-en="The team trained its own YOLO11 for whole people and heads and has not published it yet. This page uses the ready-made YOLO11n-pose and takes the head from the eyes, ears and nose it finds.">Nhóm tự huấn luyện YOLO11 cho hai lớp người và đầu, mô hình đó chưa công bố. Trang này dùng YOLO11n-pose có sẵn và suy ra vùng đầu từ mắt, tai, mũi mà mô hình tìm thấy.</li>
+  </ul></div>
+  <p class="credit"><a href="https://github.com/ultralytics/ultralytics" target="_blank" rel="noopener">Ultralytics YOLO11</a>, <a href="LICENSE" target="_blank">AGPL 3.0</a>. <a href="../leaf/ort/LICENSE" target="_blank">ONNX Runtime</a>, MIT.</p>
+ </section>
+</main>
+<noscript><p class="need">Trang này cần JavaScript. <a href="../../index.html">Về trang của Đặng Gia Khánh</a></p></noscript>
+</body>
+</html>

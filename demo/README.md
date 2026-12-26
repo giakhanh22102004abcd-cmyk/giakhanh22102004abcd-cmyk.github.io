@@ -1,6 +1,6 @@
 # Ứng dụng chạy thử
 
-Tám ứng dụng trong thư mục này chạy trọn trong trình duyệt nên người xem trang có thể dùng thử ngay. Bốn ứng dụng `hive`, `health`, `retail` và `intern` được chép từ kho của từng dự án bằng `node scripts/demos.mjs <thư mục chứa các kho>`. Muốn sửa ứng dụng, hãy sửa ở kho gốc rồi chạy lại lệnh này. Bốn trang còn lại được viết riêng cho website, phần tính toán lấy từ mã của dự án.
+Chín ứng dụng trong thư mục này chạy trọn trong trình duyệt nên người xem trang có thể dùng thử ngay. Bốn ứng dụng `hive`, `health`, `retail` và `intern` được chép từ kho của từng dự án bằng `node scripts/demos.mjs <thư mục chứa các kho>`. Muốn sửa ứng dụng, hãy sửa ở kho gốc rồi chạy lại lệnh này. Năm trang còn lại được viết riêng cho website, phần tính toán lấy từ mã của dự án.
 
 | Thư mục | Kho gốc | Bản chép |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Tám ứng dụng trong thư mục này chạy trọn trong trình duyệt nên 
 Trang `leaf` được viết riêng cho website này:
 
 - Mô hình `leaf/model/durian-v3-web.bin` làm từ `models/durian_v3.onnx` của [durian-leaf-disease-classification](https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/tree/6f50f06a9988da795a489f1dd73c9228bc6b965c) bằng `scripts/leaf-model.py`. Trọng số giữ ở 8 bit thay vì 16 bit, phép tính vẫn ở 32 bit. Trên 68 ảnh (17 ảnh mẫu của kho, mỗi ảnh thêm bản cắt, xoay và làm tối), hai bản cho cùng kết luận ở cả 68 ảnh, xác suất lệch nhiều nhất 0,026.
-- Lời giải thích tiếng Việt trong `leaf/conditions.js` lấy nguyên từ `serve/plain.py`, bản tiếng Anh dịch theo.
+- Lời giải thích tiếng Việt trong `leaf/conditions.js` lấy nguyên từ `serve/plain.py`, bản tiếng Anh dịch theo. Ảnh thu nhỏ để chọn nằm trong `leaf/samples/small`.
 - Mười ảnh mẫu thuộc tập kiểm thử, nguồn CC BY 4.0: [Durian Leaf Disease Dataset](https://doi.org/10.17632/pxzvksbwnj.5), [Vĩnh Long](https://doi.org/10.17632/mhjwyb5p48.1), [DurianLDD](https://www.kaggle.com/datasets/cthng123/durian-leaf-disease-dataset). Mô hình trả lời sai một ảnh trong mười (nấm hồng), trang nói rõ điều này.
 - ONNX Runtime Web 1.31.1 chạy mô hình, giấy phép [MIT](leaf/ort/LICENSE).
 
@@ -26,5 +26,11 @@ Trang `attend` và `video` chạy nguyên mã Python của dự án trong trình
 - `attend/app.zip` chứa các tệp luật và xuất Excel của [AttendSift-AI](https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/tree/f5b8a5485300e65a048f5652fe2110e373f57377/src) cùng openpyxl 3.1.5, giấy phép [MIT](attend/LICENSES.txt). `video/app.zip` chứa `control.py` và các tệp nó dùng của [AI-bproduction](https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/tree/4c1ca89ab066fd58da860c2cbcf33f0852aa7012/OpenMontage/workshop), giấy phép [AGPL 3.0](video/LICENSE). Tệp `run.py` trong mỗi gói là phần nối viết cho trang này, bản gốc nằm ở `scripts/attend` và `scripts/video`.
 - Python trong trình duyệt là Pyodide 314.0.8 ở thư mục [python](python), giấy phép [MPL 2.0](python/LICENSE), kèm [CPython](python/LICENSE-cpython). Tệp lớn nhất được nén lại, `boot.js` mở nén khi tải.
 - `node scripts/attend/check.mjs` và `node scripts/video/check.mjs` so kết quả với bản chạy bằng Python thường.
+
+Trang `yolo` minh họa bài thực hành phát hiện người và xếp gần xa:
+
+- Mô hình `yolo/model/yolo11n-pose-web.bin` làm từ YOLO11n-pose của [Ultralytics](https://github.com/ultralytics/ultralytics) bằng `scripts/yolo/pack.py`, giấy phép [AGPL 3.0](yolo/LICENSE). Trọng số giữ ở 8 bit, phép tính vẫn ở 32 bit. Trên 40 ảnh, 175 trong 176 người trùng với bản Python.
+- Ba ảnh mẫu là cảnh 3D, dựng bằng `scripts/yolo/make.mjs` cùng bộ công cụ làm phim. `scripts/yolo/measure.py` đo lại các con số trên trang và ghi vào `yolo/mau`.
+- Trang dùng chung ONNX Runtime Web với trang `leaf`.
 
 Phần thêm vào bốn ứng dụng còn lại: thanh dẫn về trang chính, phông chữ đặt sẵn trên trang và chế độ dữ liệu mẫu của TTS Manager. Bản Nghe Tổ ở đây không giữ bản dùng khi mất mạng. Giấy phép và ghi công của Nghe Tổ nằm trong [hive/NOTICE.md](hive/NOTICE.md). Hình cơ thể 3D trong `health` lấy từ Z-Anatomy, giấy phép CC BY-SA 4.0, ghi trong [health/3d/GIAY-PHEP.md](health/3d/GIAY-PHEP.md). Phông Be Vietnam Pro và Geist dùng giấy phép OFL ([Be Vietnam Pro](fonts/OFL.txt), [Geist](fonts/OFL-Geist.txt)).

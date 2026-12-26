@@ -299,7 +299,7 @@ const {render,source} = page.window.evidence;
 const boards = [...html.matchAll(/data-proof="([a-z0-9]+)"/g)].map(m=>m[1]);
 assert.equal(boards.length,6);
 const headings = new Set([...proof.matchAll(/^## (.+)$/gm)].map(m=>m[1].toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu,'').trim().replace(/\s/g,'-')));
-for(const id of new Set([...boards,'intern','attend','video'])){
+for(const id of new Set([...boards,'intern','attend','video','yolo'])){
   assert.ok((ids.has(id)||id==='invite') && render(id).includes('evidence-limit'),id);
   assert.ok(headings.has(decodeURI(source(id).split('#')[1])),id+' source heading');
   if(id==='health')continue; // The three sample profiles come from a table in the project's own repository.
@@ -397,7 +397,7 @@ assert.ok(html.includes('class="tour-open"') && app.includes('markupTour('));
 }
 
 // The apps that run on this site: each one leads back to its project, keeps search engines away and asks no other site for files.
-const demos = ['leaf','hive','health','attend','intern','pdf','video','retail'];
+const demos = ['leaf','hive','health','attend','intern','pdf','video','retail','yolo'];
 assert.deepEqual([...app.matchAll(/projectDemos=window\.projectDemos=Object\.fromEntries\((\[[^\]]+\])/g)].map(m=>JSON.parse(m[1].replaceAll("'",'"')))[0],demos,'the demos in app.js');
 assert.deepEqual([...html.matchAll(/<a href="demo\/(\w+)\/index\.html" target="_blank" rel="noopener">/g)].map(m=>m[1]).filter((id,i,all)=>all.indexOf(id)===i).sort(),[...demos].sort(),'the demos in the footer');
 for(const id of demos){
@@ -414,9 +414,16 @@ for(const id of demos){
 }
 
 // The pages written for this site speak both languages: every text that carries Vietnamese has its English beside it.
-for(const id of ['leaf','pdf','attend','video']){
+for(const id of ['leaf','pdf','attend','video','yolo']){
   const body = get('demo/'+id+'/index.html').split('<main>')[1].split('</main>')[0];
   for(const [,tag,attributes,text] of body.matchAll(/<(h1|h2|p|li|button|b|small|span|legend|label|summary)\b([^>]*)>([^<]*[à-ỹđ][^<]*)</gi))assert.ok(/data-en=/.test(attributes),'demo '+id+': no English for "'+text.trim().slice(0,60)+'" in <'+tag+'>');
+}
+{
+  const sizes = get('demo/yolo/yolo.js').match(/sizes=\[(\d+),(\d+)\]/).slice(1).map(Number), shown = JSON.parse(get('demo/yolo/mau/mau.json')), m = shown.measured;
+  assert.deepEqual(sizes,['demo/leaf/ort/ort-wasm-simd-threaded.bin','demo/yolo/model/yolo11n-pose-web.bin'].map(f=>read(f).length),'sizes in demo/yolo/yolo.js');
+  for(const s of shown.samples)for(const end of ['','-nho'])assert.ok(existsSync('demo/yolo/mau/'+s.file+end+'.webp'),s.file);
+  for(const text of [m.right+' / '+m.pairs,m.boxOnly+' / '+m.pairs,m.near.join(' / '),m.distant.join(' / '),m.scenes+' cảnh',m.people+' người'])assert.ok(proof.includes(text),'demo yolo: '+text);
+  assert.ok(existsSync('demo/yolo/LICENSE'));
 }
 for(const [file,part] of [['pyodide.asm.wasm.gz','demo/python/'],['python_stdlib.zip','demo/python/']])assert.ok(get('demo/python/boot.js').includes("'"+file+"':"+read(part+file).length),'size of '+file+' in demo/python/boot.js');
 
@@ -441,7 +448,11 @@ let sourced = 0;
 for(const [id,c] of Object.entries(reasons)){
   assert.ok(c.flow.length>=4 && c.flow.length<=6 && c.flow[0].is==='in' && c.flow.every(step=>kinds[step.is]),id+' flow');
   for(const step of c.flow)for(const pair of [step.t,step.d,...(step.side?[step.side.t,step.side.d]:[])])both(pair,id);
-  if(!catalog.vi.projects.find(p=>p.id===id).repo){assert.ok(!c.picks);continue}
+  if(!catalog.vi.projects.find(p=>p.id===id).repo){ // without a repository the project notes are the source
+    assert.ok(c.page?.startsWith('https://app.notion.com/p/') && c.page.includes(catalog.vi.projects.find(p=>p.id===id).notion));
+    for(const part of [...c.picks,c.miss,c.next]){both(part.a,id);if(part.q)both(part.q,id)}
+    continue;
+  }
   assert.ok(/^[0-9a-f]{40}$/.test(c.at) && c.picks.length===3 && c.flow.some(step=>step.is==='man'),id+' decisions');
   for(const part of [...c.picks,c.miss,c.next]){both(part.a,id);if(part.q)both(part.q,id);assert.match(part.src,/^[\w./-]+(#.+)?$/,id);sourced++}
   assert.ok(proof.includes(c.at.slice(0,8)),'KIEM-CHUNG.md names the version of '+id);
@@ -454,7 +465,7 @@ for(const lang of ['vi','en'])for(const p of paged){
   const page = get(file), body = bare(page), c = reasons[p.id], late = file+' is out of date: run scripts/pages/make.mjs';
   for(const text of [q.name,q.card.headline,q.card.goal,q.card.context,q.approach,q.result,q.limit])assert.ok(body.includes(bare(text).trim()),late+' ('+text.slice(0,40)+')');
   for(const step of c.flow)for(const pair of [step.t,step.d,...(step.side?[step.side.t,step.side.d]:[])])assert.ok(body.includes(pair[n]),late+' ('+pair[n]+')');
-  for(const part of c.picks?[...c.picks,c.miss,c.next]:[]){assert.ok(body.includes(part.a[n]),late+' ('+part.a[n].slice(0,40)+')');assert.ok(page.includes(encodeURI(c.at+'/'+part.src)),file+' source '+part.src)}
+  for(const part of c.picks?[...c.picks,c.miss,c.next]:[]){assert.ok(body.includes(part.a[n]),late+' ('+part.a[n].slice(0,40)+')');assert.ok(page.includes(c.page||encodeURI(c.at+'/'+part.src)),file+' source '+part.src)}
   assert.ok(page.includes('<link rel="canonical" href="'+root+q.page+'">') && page.includes('hreflang="'+(lang==='vi'?'en':'vi')+'" href="'+root+other.page+'"'),file+' addresses');
   assert.ok(map.includes('<loc>'+root+q.page+'</loc>'),file+' in sitemap.xml');
   assert.ok(lang==='en'||html.includes('<li><a href="'+q.page+'">'),file+' in the list without scripts');
@@ -475,5 +486,5 @@ for(const lang of ['vi','en'])for(const p of paged){
 assert.equal(sourced,40);
 counted = [paged.length,sourced];
 }
-console.log('OK: garden story, two biomedical figures, chart figures against KIEM-CHUNG.md, English for every Vietnamese text, four films of the first screen, ten project films and their overview, eight apps to try, '+counted[0]+' project pages in two languages, '+counted[1]+' decisions with their source, search and sharing files.');
+console.log('OK: garden story, two biomedical figures, chart figures against KIEM-CHUNG.md, English for every Vietnamese text, four films of the first screen, ten project films and their overview, nine apps to try, '+counted[0]+' project pages in two languages, '+counted[1]+' decisions with their source, search and sharing files.');
 await import('./match.mjs');

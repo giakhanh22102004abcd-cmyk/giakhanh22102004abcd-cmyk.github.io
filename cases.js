@@ -2,7 +2,7 @@
 /* What stands behind each project: the way the data takes, three engineering decisions, where the result
    still falls short and what comes next. The project page reads it in the browser, scripts/pages.mjs reads it
    to write one page with its own address per project. Every pair is [Vietnamese, English]. Every fact comes
-   from the file that "at" points to, at a fixed version of that repository.
+   from the file that "src" names, at the fixed version "at" of that repository.
    Kinds of steps: in = input, ai = a trained model, rule = plain code, man = a person, out = output. */
 (()=>{
 const cases={
@@ -195,18 +195,31 @@ const cases={
   next:{a:['Thêm tín hiệu ngoài lịch như giá và nguồn hàng. Khoảng dự báo cũng cần được chấm lại, vì đến nay mới kiểm chứng trong 12 tháng.','Add signals beyond the calendar, such as prices and supply. The ranges need another test too: so far they are verified for 12 months only.'],src:'docs/04-phuong-phap-du-bao.md#412-giới-hạn'}
  },
  yolo:{
+  // No code repository yet: these come from the project notes on Notion, which the last link opens.
+  page:'https://app.notion.com/p/YOLO11-ph-t-hi-n-ng-i-v-u-9229a2d45069824bb3a48124e712a372?pvs=23',
   flow:[
-   {is:'in',t:['Một bức ảnh','One photo'],d:['có nhiều người đứng xa gần khác nhau','with people at different distances']},
-   {is:'ai',t:['YOLO11 tìm người và vùng đầu','YOLO11 finds people and heads'],d:['mỗi người một khung, mỗi đầu một khung','a box per person, a box per head']},
-   {is:'rule',t:['So kích thước các khung','Compares the size of the boxes'],d:['khung lớn hơn thường ở gần hơn','a larger box is usually nearer']},
-   {is:'out',t:['Thứ tự gần, xa','An order from near to far'],d:['so sánh tương đối, chưa phải mét','relative, not yet in metres']}
-  ]
+   {is:'in',t:['Ảnh có nhiều người','A photo with several people'],d:['đứng xa gần khác nhau','at different distances']},
+   {is:'man',t:['Nhóm gán nhãn người và đầu','The team labels people and heads'],d:['một quy ước chung, soát lại từng khung','one shared rule, every box checked again']},
+   {is:'ai',t:['YOLO11 học rồi tìm khung','YOLO11 learns, then finds the boxes'],d:['nhìn ảnh một lần là ra khung và nhãn','one look gives boxes and labels']},
+   {is:'rule',t:['Chia ba mức theo kích thước khung','Three levels from the size of a box'],d:['gần, trung bình, xa','near, middle, far']},
+   {is:'man',t:['Nhóm xem lại ca nhận sai','The team reviews the mistakes'],d:['sửa nhãn hoặc thêm ảnh khó, rồi học lại','mend labels or add hard photos, train again']}
+  ],
+  picks:[
+   {q:['Chốt quy ước gán nhãn từ đầu','Settle the labelling rules first'],
+    a:['Không có quy ước chung thì mỗi người gán một kiểu và mô hình học sai theo. Nhóm chọn hai lớp là toàn thân và đầu, rồi kiểm tra lại từng khung.','Without shared rules everyone labels in their own way and the model learns the mistakes. The team chose two classes, whole body and head, and checked every box again.']},
+   {q:['Chọn mô hình nhìn ảnh một lần','Choose a model that looks once'],
+    a:['YOLO11 cho ra khung và nhãn trong một lượt, đủ nhanh để chạy thời gian thực. Bộ công cụ đi kèm theo dõi được quá trình học, hợp để cả nhóm cùng làm.','YOLO11 gives boxes and labels in a single pass, fast enough for real time. Its tools follow the training, which suits a team working together.']},
+   {q:['Nói ba mức, chưa nói mét','Say three levels, not metres'],
+    a:['Người càng xa máy ảnh thì khung càng nhỏ. Từ đó nhóm chia ba mức gần, trung bình, xa. Khi chưa hiệu chỉnh máy ảnh, con số mét sẽ không đáng tin nên nhóm không đưa ra.','The further a person is from the camera, the smaller the box. From that the team derives near, middle and far. Without a calibrated camera a figure in metres would not be reliable, so there is none.']}
+  ],
+  miss:{a:['Phần lớn lỗi đến từ nhãn và ảnh khó, như người bị che hoặc đứng quá xa. Cảnh đông và thiếu sáng vẫn là chỗ yếu. Nhóm chưa công bố tập kiểm thử.','Most mistakes come from labels and hard photos, such as people who are hidden or too far away. Crowds and poor light are still weak spots. The test set has not been published.']},
+  next:{a:['Hiệu chỉnh máy ảnh để đổi ra mét, thêm ảnh cảnh đông và thiếu sáng, rồi đưa mã nguồn lên GitHub.','Calibrate the camera to get metres, add crowded and dark photos, then put the code on GitHub.']}
  }
 };
 const kinds={in:['Đầu vào','Input'],ai:['AI','AI'],rule:['Quy tắc','Rules'],man:['Con người','Person'],out:['Đầu ra','Output']};
 const words={
  way:['Cách làm','How it works'],wayGoal:['Bước nào dùng AI, bước nào là quy tắc, và ai quyết định cuối cùng.','Which steps use AI, which are plain rules, and who has the last word.'],
- picks:['Ba quyết định kỹ thuật','Three engineering decisions'],source:['Xem tài liệu gốc','Read the source'],
+ picks:['Ba quyết định kỹ thuật','Three engineering decisions'],source:['Xem tài liệu gốc','Read the source'],notes:['Xem nhật ký dự án','Read the project notes'],
  miss:['Còn yếu ở đâu','Where it still falls short'],next:['Bước tiếp theo','What comes next']
 };
 const esc=text=>text.replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -214,7 +227,7 @@ const esc=text=>text.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function render(id,lang,repo){
  const item=cases[id];if(!item)return null;
  const n=lang==='en'?1:0,say=pair=>esc(pair[n]).replace(/macro-F1/g,'<span class="nb">macro-F1</span>'),word=key=>say(words[key]);
- const link=(src,label)=>`<a class="src" href="${encodeURI(repo+'/blob/'+item.at+'/'+src)}" target="_blank" rel="noopener">${word('source')}<span class="sr">: ${say(label)}</span></a>`;
+ const link=(src,label)=>item.page?(label===words.next?`<a class="src" href="${item.page}" target="_blank" rel="noopener">${word('notes')}</a>`:''):`<a class="src" href="${encodeURI(repo+'/blob/'+item.at+'/'+src)}" target="_blank" rel="noopener">${word('source')}<span class="sr">: ${say(label)}</span></a>`;
  const node=step=>`<li class="is-${step.is}"><div class="step"><p class="kind">${say(kinds[step.is])}</p><h4>${say(step.t)}</h4><p class="what">${say(step.d)}</p></div>${step.side?`<div class="branch"><strong>${say(step.side.t)}</strong> <span>${say(step.side.d)}</span></div>`:''}</li>`;
  const flow=`<ol class="flow" style="--steps:${item.flow.length}">${item.flow.map(node).join('')}</ol>`;
  if(!item.picks)return{flow,goal:word('wayGoal'),more:''};

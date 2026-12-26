@@ -153,19 +153,19 @@ const englishProjects={
   },
   "yolo": {
     "page": "en/projects/person-detection/",
-    "role": "Exercise",
+    "role": "Team lead",
     "name": "YOLO11 · Person and head detection",
-    "approach": "I used YOLO11 to detect people and heads in images, then compared the sizes of the bounding boxes to illustrate relative distance.",
-    "result": "This computer vision exercise demonstrates the steps from an input image to the detected bounding boxes.",
-    "limit": "The test set and distance estimation errors have yet to be published.",
+    "approach": "My team labeled people and heads, checked every box and trained YOLO11. The size of a box shows whether a person is near, in the middle or far away.",
+    "result": "The pipeline runs from labeling and training to the levels of distance, and serves as an exercise in a computer vision course. The version on this website puts 801 of 837 pairs of people (95.7%) in the right order from near to far, measured on 120 street scenes made in 3D with known distances.",
+    "limit": "This measurement uses the ready-made YOLO11n-pose and scenes made in 3D, not photos of real streets. The distance is relative and not yet in meters. The model that the team trained, its code and its test set have yet to be published.",
     "question": "How can you tell who is closer to the camera in a photo?",
     "domain": "Computer vision",
     "card": {
       "headline": "One photo, and an estimate of who is near and who is far",
       "title": "Detecting people in images",
       "goal": "Locate people and heads to estimate who is near and who is far.",
-      "metric": "Exercise",
-      "context": "for a computer vision course"
+      "metric": "95.7%",
+      "context": "of pairs put in the right order, on 3D street scenes"
     }
   }
 };

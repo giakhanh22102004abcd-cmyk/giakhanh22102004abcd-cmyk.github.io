@@ -119,8 +119,8 @@ const restored=(()=>{
 const projectOf=id=>projects.find(p=>p.id===id),groupOf=id=>groups.find(g=>g.projects.includes(id));
 const orderedProjects=groups.flatMap(g=>g.projects.map(projectOf));
 
-// These four run entirely in the browser, so a visitor can try them on this site.
-const projectDemos=window.projectDemos=Object.fromEntries(['leaf','hive','health','attend','intern','pdf','video','retail'].map(id=>[id,'demo/'+id+'/index.html'+(isEnglish?'?lang=en':'')]));
+// These nine run entirely in the browser, so a visitor can try them on this site.
+const projectDemos=window.projectDemos=Object.fromEntries(['leaf','hive','health','attend','intern','pdf','video','retail','yolo'].map(id=>[id,'demo/'+id+'/index.html'+(isEnglish?'?lang=en':'')]));
 const tryIt=(id,look)=>projectDemos[id]?`<a class="${look}" href="${projectDemos[id]}" target="_blank" rel="noopener">${tr('Dùng thử ngay','Try it now')}${icon('case-open')}</a>`:'';
 // The list keeps to one headline, one result and one picture for each project. The film, the goal and
 // the reasons wait on the page of the project.
@@ -282,7 +282,7 @@ function projectPage(p){
    projects comes near, or when a project opens before that. */
 let caseFile;
 function loadCases(){
- return caseFile??=Promise.all([['script','src','cases.js?v=20261227a'],['link','href','cases.css?v=20261227a']].map(([tag,key,file])=>new Promise((done,failed)=>
+ return caseFile??=Promise.all([['script','src','cases.js?v=20261227b'],['link','href','cases.css?v=20261227b']].map(([tag,key,file])=>new Promise((done,failed)=>
   document.head.append(Object.assign(document.createElement(tag),{[key]:file,onload:done,onerror:failed},tag==='link'?{rel:'stylesheet'}:{}))))).catch(()=>{caseFile=null});
 }
 async function fillCase(p){
@@ -347,5 +347,5 @@ if(isEnglish)for(const link of $$('.pf-garden,a[href^="demo/"],a[href="bio/index
  new IntersectionObserver(([entry],watcher)=>{
   if(!entry.isIntersecting)return;
   watcher.disconnect();
-  document.head.append(Object.assign(document.createElement('script'),{src:'match.js?v=20261226b'}));
+  document.head.append(Object.assign(document.createElement('script'),{src:'match.js?v=20261227b'}));
  },{rootMargin:'1200px'}).observe(desk)}

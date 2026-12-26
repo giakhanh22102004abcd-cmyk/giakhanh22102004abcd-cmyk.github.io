@@ -135,6 +135,17 @@ const cases={
   chart:()=>`<div class="sources"><div><p><strong>${tr('Trước khi sửa','Before the fix')}</strong><span>${tr('sai 379 ca','379 wrong')}</span></p>${squares(1000,19,56)}</div><div><p><strong>${tr('Sau khi sửa','After the fix')}</strong><span>${tr('không còn ca sai','none wrong')}</span></p>${squares(1000,0,56)}</div></div>`,
   limit:tr('Lỗi xảy ra khi thực tập sinh nghỉ giữa chừng. Đây là ca giả lập, bản Apps Script còn cần thử trên bảng tính thật.','The bug appeared when an intern left early. These are simulated cases, and the Apps Script version still needs a run on a live spreadsheet.')
  },
+ yolo:{
+  section:'9-yolo11-phát-hiện-người-và-vùng-đầu',
+  answer:['95,7%','95.7%',tr('cặp người được xếp đúng thứ tự gần xa. Nếu chỉ nhìn chiều cao khung thì được 92,6%.','of pairs are put in the right order from near to far. The height of the box alone gives 92.6%.')],
+  read:tr('Mỗi chấm là một người đứng thoáng trong 120 cảnh phố dựng 3D.','Each dot is a person in clear view in 120 street scenes made in 3D.')+key('right',tr('tìm thấy','found'))+key('missed',tr('bỏ sót','missed')),
+  chart:()=>`<div class="asked">${[
+   [tr('Cách máy ảnh dưới 9 m','Less than 9 m from the camera'),349,349],
+   [tr('Từ 9 đến 12 m','9 to 12 m'),81,89],
+   [tr('Trên 12 m','More than 12 m'),28,66]
+  ].map(([name,right,total])=>`<div><p><strong>${name}</strong><span>${right}/${total}</span></p>${dots(right,total)}</div>`).join('')}</div>`,
+  limit:tr('Đo bằng YOLO11n-pose có sẵn trên cảnh dựng 3D, chưa phải ảnh đường phố thật.','Measured with the ready-made YOLO11n-pose on scenes made in 3D, not on photos of real streets.')
+ },
  attend:{
   section:'4-attendsift-ai',
   answer:[tr('1 tin','1 message'),'1 message',tr('nhắn thành 4 dòng công. Tên chưa rõ được giữ lại để nhân sự kiểm tra.','becomes 4 timesheet rows. An unclear name is held for HR to check.')],

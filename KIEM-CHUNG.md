@@ -160,7 +160,26 @@ Khi mời được 37% danh sách, đếm yếu tố nguy cơ chỉ còn kém 1,
 
 [Dự án trên website](https://giakhanh22102004abcd-cmyk.github.io/#du-an-yolo) · [Bài thực hành trên Notion](https://app.notion.com/p/YOLO11-ph-t-hi-n-ng-i-v-u-9229a2d45069824bb3a48124e712a372)
 
-Dự án thứ chín là bài thực hành thị giác máy tính về phát hiện người, vùng đầu và ước lượng khoảng cách tương đối. Hiện chỉ có bài trên Notion. Hồ sơ chưa công bố kho mã, tập đánh giá hay bảng kết quả có thể đối chiếu, nên chưa nêu độ chính xác, tốc độ hoặc sai số khoảng cách.
+Dự án thứ chín là bài thực hành thị giác máy tính về phát hiện người, vùng đầu và ước lượng khoảng cách tương đối. Quy trình của nhóm nằm trong bài trên Notion. Mô hình nhóm tự huấn luyện, kho mã và tập đánh giá chưa công bố, nên hồ sơ không nêu độ chính xác của mô hình đó.
+
+**Phép đo dưới đây là của [bản chạy thử trên website](https://giakhanh22102004abcd-cmyk.github.io/demo/yolo/index.html).** Bản này dùng YOLO11n-pose có sẵn của Ultralytics và cách xếp gần xa theo kích thước. Ảnh thử là 120 cảnh phố dựng bằng 3D, có 580 người đứng cách máy ảnh từ 2,6 đến 15 m, nên khoảng cách thật được biết trước.
+
+| Cách đo kích thước | Cặp người xếp đúng thứ tự | Tỉ lệ khoảng cách lệch (trung vị) | Chín phần mười số người lệch dưới |
+| --- | ---: | ---: | ---: |
+| Chỉ chiều cao khung | 775 / 837 (92,6%) | 11,3% | 41,3% |
+| Thêm chiều dài thân khi không thấy chân | 801 / 837 (95,7%) | 7,3% | 18,1% |
+
+| Người đứng thoáng, cách máy ảnh | Tìm thấy |
+| --- | ---: |
+| Dưới 9 m | 349 / 349 |
+| Từ 9 đến 12 m | 81 / 89 |
+| Trên 12 m | 28 / 66 |
+
+Thêm 76 người bị che hoặc nằm sát mép ảnh, tìm thấy 26 người.
+
+**Cách kiểm tra.** `node scripts/yolo/make.mjs` dựng các cảnh từ công thức cố định trong `scripts/yolo/plan.js`. `python scripts/yolo/measure.py` cho mô hình xem ảnh rồi in lại các số trên. Bản trong trình duyệt giữ trọng số ở 8 bit: trên 40 cảnh, 175 trong 176 người trùng với bản Python, độ chồng khung trung vị 0,993.
+
+**Giới hạn.** Người trong cảnh 3D cao gần bằng nhau và ánh sáng tốt. Ảnh đường phố thật có trẻ em, người ngồi, đám đông và trời tối, nên cần đo riêng. Khoảng cách chỉ là tỉ lệ, chưa đổi ra mét.
 
 ## 10. [Hỗ trợ sơ cứu hóc dị vật](https://giakhanh22102004abcd-cmyk.github.io/#du-an-m1)
 
@@ -250,7 +269,7 @@ Bốn phim ở màn hình đầu dùng lại các cảnh lá sầu riêng, tiế
 
 ## Bản chạy thử trên trang
 
-Tám dự án chạy trọn trong trình duyệt. [Thư mục demo](demo/README.md) ghi phiên bản mã của từng bản.
+Chín dự án chạy trọn trong trình duyệt. [Thư mục demo](demo/README.md) ghi phiên bản mã của từng bản.
 
 | Bản chạy thử | Điều đã kiểm tra | Giới hạn |
 | --- | --- | --- |

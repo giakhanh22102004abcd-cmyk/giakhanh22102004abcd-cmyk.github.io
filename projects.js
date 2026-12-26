@@ -198,22 +198,22 @@ const projects=[
   {
     "id": "yolo",
     "page": "du-an/phat-hien-nguoi/",
-    "role": "Bài thực hành",
+    "role": "Trưởng nhóm",
     "name": "YOLO11 · Phát hiện người và vùng đầu",
     "question": "Làm sao nhận biết người ở gần hoặc xa trong ảnh?",
     "domain": "Thị giác máy tính",
-    "approach": "Tôi dùng YOLO11 để phát hiện người và vùng đầu trong ảnh, sau đó so sánh kích thước vùng phát hiện để minh họa khoảng cách tương đối.",
+    "approach": "Nhóm tôi gán nhãn người và vùng đầu, kiểm tra từng khung rồi huấn luyện YOLO11. Kích thước khung cho biết mỗi người đang ở mức gần, trung bình hay xa.",
     "stack": "Python · YOLO11",
-    "result": "Bài thực hành môn Thị giác máy tính minh họa các bước từ ảnh đầu vào đến vùng phát hiện.",
+    "result": "Quy trình chạy trọn từ gán nhãn, huấn luyện tới chia mức gần xa, và được dùng làm bài thực hành môn Thị giác máy tính. Bản chạy thử trên website xếp đúng thứ tự gần xa 801 trong 837 cặp người (95,7%), đo trên 120 cảnh phố dựng 3D biết trước khoảng cách.",
     "notion": "YOLO11-ph-t-hi-n-ng-i-v-u-9229a2d45069824bb3a48124e712a372",
-    "limit": "Chưa công bố tập kiểm thử và sai số đo khoảng cách.",
+    "limit": "Phép đo này dùng YOLO11n-pose có sẵn và cảnh dựng 3D, chưa phải ảnh đường phố thật. Khoảng cách là tương đối, chưa đổi ra mét. Mô hình nhóm tự huấn luyện, mã nguồn và tập kiểm thử chưa công bố.",
     "proof": "",
     "card": {
       "headline": "Nhìn một bức ảnh, đoán ai gần ai xa",
       "title": "Phát hiện người trong ảnh",
       "goal": "Khoanh vùng người và đầu để ước tính ai ở gần, ai ở xa.",
-      "metric": "Thực hành",
-      "context": "bài tập môn Thị giác máy tính"
+      "metric": "95,7%",
+      "context": "cặp người xếp đúng gần xa, thử trên cảnh phố 3D"
     }
   }
 ];
