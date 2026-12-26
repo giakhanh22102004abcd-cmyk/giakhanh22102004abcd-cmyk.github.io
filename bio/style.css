@@ -254,6 +254,7 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
   .rows a>svg:first-child{grid-row:1;width:1.5em;height:1.5em}
   .rows small{font-size:1em}
   .rows b{grid-column:3;font-size:1em}
+  .way b{font-size:min(1em,(1.291*var(--m) - 11.6em)/15.9);white-space:nowrap}
   .rows .go{grid-area:1/4;width:1em;height:1em}
   .way .copy{width:3.2em}
   .way .copy svg{width:1.35em;height:1.35em}
@@ -267,6 +268,7 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
   .desk.turned .board{transform:translateZ(calc(.92*var(--m))) rotateY(180deg)}                  /* it turns, and comes a little closer */
   .notice{top:12px;bottom:auto;left:31vw;transform:translate(-50%,-24px)}
 }
+@media (min-width:760px) and (min-aspect-ratio:9/10) and (max-width:1000px){.shelf{--p:calc(.204*var(--m))}.shelf small{display:none}.shelf a{font-size:calc(.184*var(--p))}.rows>a,.way a{grid-template-columns:1.5em 4.4em 1fr;column-gap:.7em;padding-left:.8em}.rows>a{grid-template-columns:1.5em 4.4em 1fr 1em}}
 @media (min-width:760px) and (min-aspect-ratio:9/10) and (max-height:830px){.desk{--row:3.7em}.rows{margin-top:1.2em}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{.tools,.notice,.reachable{display:none}}
