@@ -67,32 +67,58 @@ h1 span{display:block;width:max-content}
 .quick .key{flex-direction:column;gap:6px;min-width:0;min-height:66px;padding:4px 0;font-size:12.5px;font-size:clamp(11px,3.5cqw,14px);letter-spacing:-.01em}
 .call:active,.key:active{transform:translateY(1px);box-shadow:0 0 0 transparent}
 
-/* Where to see him at work */
-h2{margin:24px 2px 0;font-size:19px;line-height:1.3;letter-spacing:-.012em}
-.seek{margin:2px 2px 0;font-size:14px;color:var(--soft)}
-.way,.channels{background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(28,34,44,.07);overflow:hidden}
-.way{display:flex;align-items:center;margin-top:12px}
-.way a{flex:1;min-width:0;display:flex;align-items:center;gap:clamp(9px,3.6vw,14px);min-height:58px;padding:6px 0 6px clamp(11px,4.1vw,16px)}
-.way small{display:block;font-size:12.5px;line-height:1.3;color:var(--soft)}
-.way b{display:block;font-size:14px;font-size:clamp(11.5px,(var(--page) - 138px)/16.5,16px);line-height:1.35;overflow-wrap:anywhere}
-.way .copy{width:clamp(42px,13vw,52px);height:58px;display:grid;place-items:center}
+/* His places on the net: five solid blocks on a shelf, seen in true perspective by the same eye as the room.
+   --p is the room each of them has, --far how deep on the shelf it stands, --up how high above the shelf the eye is,
+   --left how far to the right of the eye the first place begins. */
+.shelf{
+  --p:calc(.25*var(--page) - .5*var(--edge) - .0488*var(--m)); --far:.12; --up:.85; --left:calc(-2.5*var(--p)); --s:.205; --t:.062; --base:calc(.034*var(--m)); --turn:15deg; --drop:.17;
+  position:relative;display:grid;grid-template-columns:repeat(5,var(--p));justify-content:center;margin:20px calc(-1*var(--edge)) 0;padding-top:calc(.292*var(--m));text-align:center
+}
+.shelf::before{content:'';position:absolute;left:0;right:0;top:calc(.108*var(--m));height:calc(.234*var(--m));background:linear-gradient(rgba(38,28,18,.3),rgba(38,28,18,0) 9%),url(ke.webp?v=1) 50% 0/100% 100% no-repeat;-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent)}
+.shelf a{position:relative;z-index:1;perspective:calc(2.3*var(--m));perspective-origin:calc(var(--ex,0)*var(--m) - var(--left) - var(--i)*var(--p)) calc((0 - var(--up) - var(--ey,0))*var(--m));padding-top:.6em;font-size:clamp(11.4px,.172*var(--p),17px);line-height:1.3}
+.shelf a:focus-visible{outline:none}
+.shelf a:focus-visible .face{outline:9px solid var(--blue);outline-offset:7px}
+.shelf b,.shelf small{display:block;white-space:nowrap;letter-spacing:-.012em}
+.shelf small{font-size:.88em;color:var(--soft)}
+.spot{position:absolute;left:50%;bottom:calc(100% + var(--base));transform-style:preserve-3d;transform:translate3d(calc(var(--far)/2.3*(var(--left) + (var(--i) + .5)*var(--p))),0,calc(var(--far)*var(--m)*-1))}
+.block{--b:calc(3*var(--s)*var(--m));--d:calc(3*var(--t)*var(--m));display:block;width:var(--b);height:var(--b);margin-left:calc(var(--b)/-2);transform-style:preserve-3d;transform-origin:50% 100%;transform:rotateY(var(--turn)) scale3d(.33333,.33333,.33333);transition:transform .5s cubic-bezier(.3,1.6,.45,1)}      /* built three times as large and brought back: so every device has dots enough for it */
+.block i,.face{position:absolute;inset:0;border-radius:23%}
+.block i{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.1) 30%,rgba(0,0,0,.1)) var(--side)}
+.block i:nth-child(1){transform:translateZ(calc(-.5*var(--d)))}
+.block i:nth-child(2){transform:translateZ(calc(-.34*var(--d)))}
+.block i:nth-child(3){transform:translateZ(calc(-.17*var(--d)))}
+.block i:nth-child(4){transform:translateZ(0)}
+.block i:nth-child(5){transform:translateZ(calc(.17*var(--d)))}
+.block i:nth-child(6){transform:translateZ(calc(.34*var(--d)))}
+.face{display:grid;place-items:center;color:#fff;background:linear-gradient(152deg,rgba(255,255,255,.3),rgba(255,255,255,0) 46%,rgba(0,0,0,.12)),var(--face);transform:translateZ(calc(.5*var(--d)));box-shadow:inset 3.6px 4.2px 3px rgba(255,255,255,.5),inset -3px -4.2px 4.2px rgba(0,0,0,.2)}
+.face svg{width:58%;height:58%;filter:drop-shadow(0 1.8px 1.5px rgba(0,0,0,.32))}
+.facebook{--face:linear-gradient(#1877f2,#1877f2);--side:#0f56b8}
+.instagram{--face:radial-gradient(circle at 24% 98%,#ffbe4d 0,#ea4a2c 30%,#cd2673 60%,#6441c4 90%);--side:#a02566}
+.tiktok{--face:linear-gradient(#121317,#121317);--side:#33363d}
+.tiktok .face svg{filter:drop-shadow(-3px -2.1px 0 #25f4ee) drop-shadow(3px 2.1px 0 #fe2c55)}
+.github{--face:linear-gradient(#2b3138,#2b3138);--side:#474f59}
+.notion{--face:linear-gradient(#fbfbf9,#fbfbf9);--side:#c9cacb}
+.notion .face{color:#111}
+.shelf a::after{content:'';position:absolute;z-index:-1;left:50%;bottom:calc(100% + var(--base) + var(--lift));width:calc(1.28*var(--s)*var(--m));height:calc(.07*var(--m));margin-left:calc(-.6*var(--s)*var(--m));border-radius:50%;background:radial-gradient(closest-side,rgba(44,26,10,.62),rgba(44,26,10,.34) 45%,rgba(44,26,10,0));transition:opacity .3s,transform .5s;--lift:calc(var(--up)*var(--far)/2.4*var(--m) - .035*var(--m))}
+
+/* The rest of what there is to see of him, one line each */
+.rows{margin-top:18px;background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(28,34,44,.07);overflow:hidden}
+.rows>*{position:relative}
+.rows>*+*::before{content:'';position:absolute;left:52px;right:0;top:0;height:1px;background:var(--line)}
+.way{display:flex;align-items:stretch}
+.way a{flex:1;min-width:0}
+.rows>a,.way a{display:grid;grid-template-columns:24px 1fr;column-gap:14px;align-content:center;align-items:center;min-height:58px;padding:6px 14px}
+.rows>a{grid-template-columns:24px 1fr 16px}
+.rows [hidden]{display:none}
+.rows a>svg:first-child{grid-row:1/3}
+.rows small{font-size:12.5px;line-height:1.3;color:var(--soft)}
+.rows b{grid-column:2;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.way b{font-size:14px;font-size:clamp(11.5px,(var(--page) - 138px)/16.5,16px)}
+.way a{padding-right:0}
+.rows .go{grid-area:1/3/3/4;width:16px;height:16px;color:#8a919b}
+.way .copy{width:52px;display:grid;place-items:center}
 .copy svg{width:21px;height:21px}
-.channels{margin-top:10px}
-.channels a{display:grid;grid-template-columns:36px 1fr 16px;align-items:center;column-gap:13px;min-height:58px;padding:7px 15px 7px 11px;position:relative}
-.channels a+a::before{content:'';position:absolute;left:60px;right:0;top:0;height:1px;background:var(--line)}
-.channels i{grid-row:1/3;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;color:#fff}
-.channels i svg{width:20px;height:20px}
-.channels b{align-self:end;font-size:15.5px;line-height:1.3}
-.channels small{grid-column:2;grid-row:2;align-self:start;font-size:13px;line-height:1.35;color:var(--soft)}
-.channels a>svg{grid-column:3;grid-row:1/3;width:16px;height:16px;color:#8a919b}
-.facebook{background:#1877f2}
-.instagram{background:radial-gradient(circle at 24% 98%,#ffbe4d 0,#ea4a2c 30%,#cd2673 60%,#6441c4 90%)}
-.tiktok{background:#0d0d0f}
-.tiktok svg{filter:drop-shadow(-1px -.7px 0 #25f4ee) drop-shadow(1px .7px 0 #fe2c55)}
-.github{background:#24292f}
-.channels .notion{color:#111;background:#fff;box-shadow:inset 0 0 0 1.5px #15171a}
-.more{display:flex;gap:26px;margin:16px 2px 0;font-weight:700;font-size:15px}
-.more a{padding:6px 0;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px;text-decoration-color:#b8bec7}
+.seek{margin:0 0 2px;font-size:14px;line-height:1.35;color:var(--soft)}
 
 /* The sign on the wall of a wide page. It turns over when a telephone is to take something along. */
 .plate{display:none}
@@ -109,7 +135,7 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
 .sign{width:min(232px,58vw,42vh);aspect-ratio:1;margin:6px auto 0}
 .sign svg,.sign img{display:block;width:100%;height:100%}
 .pass:not(.asked) .code,.pass.asked img{display:none}
-.pass h2{margin:14px 0 0}
+.pass h2{margin:14px 0 0;font-size:19px;line-height:1.3;letter-spacing:-.012em}
 .pass p{margin-top:2px;font-size:15px;color:var(--soft)}
 .ways{display:grid;gap:8px;margin-top:18px}
 .ways .key{min-height:52px;font-size:15px}
@@ -122,11 +148,10 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
 @keyframes come{from{opacity:0;transform:perspective(900px) translateY(26px) rotateX(-14deg)}}
 @media (hover:hover){
   .call:hover{background:var(--over)}
-  .key:hover,.channels a:hover,.way a:hover,.way .copy:hover{background:var(--press)}
+  .key:hover,.rows>a:hover,.way a:hover,.way .copy:hover{background:var(--press)}
   .key:hover{border-color:#b9c3d3}
   .tools button:hover,.close:hover{background:rgba(21,23,26,.08)}
   .number:hover{animation:shine .9s cubic-bezier(.4,.1,.5,1)}
-  .more a:hover{text-decoration-color:currentColor}
 }
 
 /* Every action answers in its own way: what one touches moves the way the thing it stands for does. */
@@ -142,7 +167,8 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
 .act .up{animation:leap .5s cubic-bezier(.4,0,.3,1)}
 .act .down{animation:drop .5s cubic-bezier(.4,0,.3,1)}
 .copy.act rect{animation:slide .42s}
-.channels .act>svg{animation:leave .46s cubic-bezier(.5,0,.3,1)}
+.rows .act>.go{animation:leave .46s cubic-bezier(.5,0,.3,1)}
+.shelf .act .block{animation:hop .6s cubic-bezier(.3,0,.4,1)}
 .act .dot{animation:say .5s}
 .act .dot:nth-child(3),.key:hover .dot:nth-child(3){animation-delay:.11s}
 .act .dot:nth-child(4),.key:hover .dot:nth-child(4){animation-delay:.22s}
@@ -156,6 +182,13 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
 @keyframes leave{45%{transform:translate(9px,-9px);opacity:0}46%{transform:translate(-9px,9px);opacity:0}}
 @keyframes pop{35%{scale:.8}70%{scale:1.13}}
 @keyframes roll{to{rotate:180deg}}
+@keyframes hop{34%{translate:0 calc(-.07*var(--m)) 0;rotate:y -38deg}68%{translate:0 0 0;rotate:y 7deg}}
+@keyframes set{0%{opacity:0;translate:0 calc(-1*var(--drop)*var(--m)) 0;rotate:y -75deg;animation-timing-function:cubic-bezier(.5,0,.8,.6)}20%{opacity:1}56%{translate:0 0 0;rotate:y 9deg;animation-timing-function:cubic-bezier(.2,.6,.5,1)}74%{translate:0 calc(-.026*var(--m)) 0;animation-timing-function:cubic-bezier(.5,0,.8,.5)}90%,100%{translate:0 0 0;rotate:y 0deg}}
+@keyframes land{0%,24%{opacity:0;transform:scale(.7,.6)}56%{opacity:1;transform:none}74%{opacity:.7}90%{opacity:1}}
+.placed .block{animation:set .9s calc(.25s + .09s*var(--i)) backwards}
+.placed a::after{animation:land .9s calc(.25s + .09s*var(--i)) backwards}
+.bare .block,.bare .shelf a::after{visibility:hidden;animation:appear 0s 3s forwards}
+@keyframes appear{to{visibility:visible}}
 @media (hover:hover){
   .call:hover svg{animation:ring .95s}
   .key:hover .up{animation:leap .5s cubic-bezier(.4,0,.3,1)}
@@ -163,7 +196,10 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
   .copy:hover rect{animation:slide .42s}
   .key:hover .dot{animation:say .5s}
   .way a:hover .flap{scale:1 -.62}
-  .channels a:hover>svg{animation:leave .46s cubic-bezier(.5,0,.3,1);color:var(--ink)}
+  .rows>a:hover>.go{animation:leave .46s cubic-bezier(.5,0,.3,1);color:var(--ink)}
+  .shelf a:hover .block{transform:translate3d(0,calc(-.03*var(--m)),calc(.05*var(--m))) rotateY(-9deg) scale3d(.33333,.33333,.33333)}
+  .shelf a:hover::after{opacity:.55;transform:scale(1.12,1.2)}
+  .shelf a:hover b{color:var(--blue)}
 }
 
 .reachable{position:fixed;z-index:4;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;max-width:460px;margin:auto;transition:translate .28s cubic-bezier(.2,.8,.3,1),opacity .2s}
@@ -181,14 +217,14 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
 .notice.did svg{display:block}
 
 @media (max-width:759px) and (hover:hover) and (pointer:fine){.desk{--page:calc(100vw - 17px)}}       /* the scroll bar of a computer takes its share */
-@media (max-width:345px){.reachable button{display:none}.channels a{column-gap:10px;padding-inline:9px 11px}.channels a+a::before{left:55px}}
+@media (max-width:345px){.reachable button{display:none}.shelf small{display:none}}
 
 /* A wide page shows it all at once: number and keys on the lower step, the places on the upper one, the code on the wall. */
 @media (min-width:760px) and (min-aspect-ratio:9/10){
   .desk{
-    --m:max(281px,min((100vw - 72px)/2.45,(100*var(--vh) - 266px)/1.319,100*var(--vh)/2.07)); --span:2.45; --him:1.214; --free:max(0px,100*var(--vh) - 1.319*var(--m) - max(270px,.55*var(--m))); --oy:calc(.331*var(--m) + .52*var(--free)); --tall:0; --sun:-.4543; --edge:var(--side); --pad:calc(.055*var(--m));
-    --tx:-.9; --ty:.731; --tw:4.25; --th:2.14; --row:2.95em;
-    display:grid;grid-template-columns:calc(1.274*var(--m)) calc(1.176*var(--m));grid-template-rows:auto 1fr;justify-content:center;align-items:start;padding:var(--high) 0 0;font-size:clamp(15px,.0345*var(--m),30px)
+    --m:max(281px,min((100vw - 72px)/2.62,(100*var(--vh) - 266px)/1.319,100*var(--vh)/2.07)); --span:2.62; --him:1.214; --free:max(0px,100*var(--vh) - 1.319*var(--m) - max(270px,.55*var(--m))); --oy:calc(.331*var(--m) + .52*var(--free)); --tall:0; --sun:-.4543; --edge:var(--side); --pad:calc(.055*var(--m));
+    --tx:-.9; --ty:.731; --tw:4.25; --th:2.14; --row:4.7em;
+    display:grid;grid-template-columns:calc(1.274*var(--m)) calc(1.346*var(--m));grid-template-rows:auto 1fr;justify-content:center;align-items:start;padding:var(--high) 0 0;font-size:clamp(15px,.0345*var(--m),30px)
   }
   .tools{top:10px;left:auto;right:14px}
   #show{display:none}
@@ -206,25 +242,21 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
   .quick .key{min-height:3.75em;font-size:.86em;gap:.35em}
   .call svg,.key svg{width:1.5em;height:1.5em}
   .quick .key svg{width:1.7em;height:1.7em}
-  .places{grid-area:1/2/3/3;container-type:inline-size;padding:var(--pad) 0 .6em var(--pad)}
-  .way{margin:0;border-radius:.75em}
-  .way a{min-height:calc(var(--row) + .4em);padding:0 0 0 1em;gap:.9em}
-  .way small{display:none}
-  .way b{font-size:1em;font-size:min(1em,(100cqw - 112px)/15.8)}
-  .way .copy{width:3.2em;height:calc(var(--row) + .4em)}
-  .way a svg{width:1.5em;height:1.5em}
+  .places{grid-area:1/2/3/3;padding:0 0 .6em var(--pad)}
+  .shelf{--p:calc(.1946*var(--m));--far:.3;--up:.647;--left:calc(.433*var(--m));--s:.156;--t:.05;--turn:17deg;--drop:.3;--base:calc(.032*var(--m));justify-content:start;margin:0 0 0 calc(.318*var(--m));padding:0}
+  .shelf::before{display:none}
+  .shelf a{padding-top:.75em;font-size:min(.9em,.178*var(--p));line-height:1.35}
+  .shelf a::after{--lift:calc(var(--up)*var(--far)/2.6*var(--m) - .026*var(--m));height:calc(.052*var(--m))}
+  .rows{margin-top:1.5em;border-radius:.75em}
+  .rows>a,.way a{grid-template-columns:1.5em 5em 1fr;column-gap:.85em;min-height:var(--row);padding:0 0 0 1em}
+  .rows>a{grid-template-columns:1.5em 5em 1fr 1em;padding-right:1.1em}
+  .rows>*+*::before{left:3.35em}
+  .rows a>svg:first-child{grid-row:1;width:1.5em;height:1.5em}
+  .rows small{font-size:1em}
+  .rows b{grid-column:3;font-size:1em}
+  .rows .go{grid-area:1/4;width:1em;height:1em}
+  .way .copy{width:3.2em}
   .way .copy svg{width:1.35em;height:1.35em}
-  h2{margin:1.05em 0 0;font-size:1.18em}
-  .channels{margin-top:.6em;border-radius:.75em}
-  .channels a{grid-template-columns:1.9em 5.4em 1fr 1em;column-gap:.65em;min-height:var(--row);padding:0 1em 0 .6em}
-  .channels a+a::before{left:3.15em}
-  .channels i{grid-row:1;width:1.9em;height:1.9em;border-radius:.5em}
-  .channels i svg{width:1.1em;height:1.1em}
-  .channels b{align-self:center;font-size:1em}
-  .channels small{grid-column:3;grid-row:1;align-self:center;font-size:.86em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .channels a>svg{grid-column:4;grid-row:1;width:1em;height:1em}
-  .more{margin:.85em 0 0;font-size:1em}
-  .more a{padding:.2em 0}
   .plate{display:block;position:absolute;z-index:1;left:calc(var(--ox) + .598*var(--m));top:calc(var(--oy) - .19*var(--m));width:calc(.41*var(--m));height:calc(.498*var(--m));perspective:calc(3.3*var(--m));touch-action:manipulation}
   .board{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.45,.05,.25,1)}
   .side{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:8.5% 8.5% 0;border-radius:calc(.010*var(--m));background:linear-gradient(115deg,#fff,#f1f2f3);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 .5px rgba(20,24,30,.14),calc(.004*var(--m)) calc(.003*var(--m)) calc(.004*var(--m)) rgba(26,28,32,.34),calc(.022*var(--m)) calc(.014*var(--m)) calc(.03*var(--m)) rgba(26,28,32,.24)}
@@ -235,7 +267,6 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
   .desk.turned .board{transform:translateZ(calc(.92*var(--m))) rotateY(180deg)}                  /* it turns, and comes a little closer */
   .notice{top:12px;bottom:auto;left:31vw;transform:translate(-50%,-24px)}
 }
-@media (min-width:760px) and (min-aspect-ratio:9/10) and (max-height:830px){.desk{--row:2.56em}h2{margin-top:.75em}.channels{margin-top:.4em}.more{margin-top:.4em}.channels i{width:1.75em;height:1.75em}}
-@media (min-width:760px) and (min-aspect-ratio:9/10) and (max-width:859px){.channels small{display:none}}
+@media (min-width:760px) and (min-aspect-ratio:9/10) and (max-height:830px){.desk{--row:3.7em}.rows{margin-top:1.2em}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{.tools,.notice,.reachable{display:none}}
