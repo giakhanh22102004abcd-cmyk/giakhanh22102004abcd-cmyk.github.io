@@ -150,7 +150,8 @@ window.liveRobot = async function ({desk, still}) {
   let drawn = '';
   function draw(which) {
     if (drawn === which) return; drawn = which; pen.setTransform(1, 0, 0, 1, 0, 0); pen.fillStyle = '#000'; pen.fillRect(0, 0, 384, 192); pen.strokeStyle = pen.fillStyle = '#fff'; pen.lineCap = pen.lineJoin = 'round';
-    pen.setTransform(2.9, 0, 0, 2.9, 201, 9); pen.fill(new Path2D(SIGNS.mark)); pen.setTransform(6.6, 0, 0, 6.6, 16.8, 16.8); const path = new Path2D(SIGNS[which]);
+    pen.setTransform(2.9, 0, 0, 2.9, 201, 9); pen.fill(new Path2D(SIGNS.mark)); pen.setTransform(6.6, 0, 0, 6.6, 16.8, 16.8); const path = SIGNS[which] && new Path2D(SIGNS[which]);
+    if (!path) { pen.setTransform(1, 0, 0, 1, 0, 0); pen.font = '700 72px Be, sans-serif'; pen.textAlign = 'center'; pen.fillText(which, 96, 121, 184); } else
     if (which === 'tick') { pen.lineWidth = 3.6; pen.stroke(path); } else { pen.lineWidth = 1.4; pen.fill(path); if (which === 'phone') pen.stroke(path); else { pen.strokeStyle = '#000'; pen.lineWidth = 2.6; pen.stroke(new Path2D('M8 10.5v.01M12 10.5v.01M16 10.5v.01')); } }
     gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, drawing); gl.generateMipmap(gl.TEXTURE_2D);
   }
@@ -196,7 +197,7 @@ window.liveRobot = async function ({desk, still}) {
     const [x, y, z] = aim || [eye[0], eye[1], FAR], a = atan2(x - STAND[0], z - STAND[2]), b = atan2(y - STAND[1] - .26 - up, hypot(x - STAND[0], z - STAND[2]));
     yaw.to = clamp(a, -1, 1.1); nod.to = clamp(b * .8, tell.to ? -.26 : -.44, .34); turn.to = clamp(a * .4, -.3, .42); eyeX.to = clamp((a - yaw.x) * .034, -.021, .021); eyeY.to = clamp((b - nod.x) * .030, -.014, .012);
   }
-  let blinks = 0, idle = 0;
+  let blinks = 0, idle = 0, seen = 0, asleep = false, left = 0;
   const blink = () => { open.to = .02; soon(.10, () => { open.to = 1; }); }, say = which => { if (which) draw(which); tell.to = which ? 1 : 0; }, rest = () => { aim = null; glad.to = 0; say(''); point(false); lean.to = 0; };
   const point = on => { const [a, b, c] = arms[0]; [a.to, b.to, c.to] = on ? [1.18, .06, 1.05] : [.30, -.12, .25]; };
   const jump = v => { squash.to = .10; soon(.09, () => { squash.to = 0; squash.v = -1.6; rise = v; up = .0005; }); };
@@ -206,13 +207,16 @@ window.liveRobot = async function ({desk, still}) {
     if (wave > 0) { const [a, b, c] = arms[0]; wave -= dt; if (wave > 0) { a.to = 1.86; c.to = .15; b.to = .55 + .52 * sin(wave * 15); lean.to = -.07; } else { a.to = .30; b.to = -.12; c.to = .25; lean.to = 0; } }
     whirl = max(0, whirl - dt / .44); let busy = up > 0 || wave > 0 || whirl > 0 ? 1 : 0; for (const s of springs) busy = max(busy, s.step(dt)); return max(busy, 20 * eyeX.step(dt), 20 * eyeY.step(dt));
   }
+  const doze = () => { asleep = true; rest(); aim = [STAND[0] + .1, STAND[1] - .2, .5]; open.to = .02; spark.to = 0; };      // nobody there for a while: it nods off, and nothing is drawn any more
+  const rouse = () => { seen = clock(); if (!asleep) return; asleep = false; aim = null; open.to = 1; squash.v = -.8; forget(); soon(3, live); };
   function live() {                           // left alone, it blinks, and now and then looks about
+    if (clock() - seen > 75) return doze();
     blink(); if (!(++blinks % 3) && !aim && !tell.to) { const [where, long] = [[HIM, 1.5], [number(), 1.3]][++idle % 2]; aim = where; soon(long, () => { if (aim === where) aim = null; }); if (idle % 2) soon(.4, () => { lean.to = .09; }), soon(long, () => { lean.to = 0; }); }
     soon(2.4 + random() * 3.6, live);
   }
   const number = () => middle(desk.querySelector('.number'));
 
-  let frame = 0, nap = 0, last = 0, there = true, gone = false;
+  let frame = 0, nap = 0, last = 0, there = true, gone = false, first = true;
   const wake = () => { clearTimeout(nap); if (!frame && !gone && !still && there && !document.hidden) { last = performance.now(); frame = requestAnimationFrame(loop); } };
   function loop(now) {
     frame = 0; if (gone) return; const dt = clamp((now - last) / 1000, 0, .05); last = now; let busy = 0;
@@ -224,9 +228,10 @@ window.liveRobot = async function ({desk, still}) {
   const ears = new AbortController(), hear = (who, what, act) => who.addEventListener(what, act, {passive: true, signal: ears.signal});
   const leave = () => { gone = true; cancelAnimationFrame(frame); clearTimeout(nap); ears.abort(); watch.disconnect(); canvas.remove(); touch.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
   const watch = new IntersectionObserver(([entry]) => { there = entry.isIntersecting; wake(); }); watch.observe(canvas);
-  hear(document, 'visibilitychange', wake); hear(canvas, 'webglcontextlost', leave); hear(desk, 'lost', leave);
+  hear(document, 'visibilitychange', () => { if (document.hidden) { left = clock(); return; } if (!first && !still && clock() - left > 12) { rouse(); wave = 1.2; glad.to = 1; soon(1.5, () => { glad.to = 0; }); } wake(); });      // welcome back
+  hear(canvas, 'webglcontextlost', leave); hear(desk, 'lost', leave);
 
-  let away = 0, first = true;
+  let away = 0;
   return {
     canvas, touch, leave,
     /* Held still, for a picture of it */
@@ -243,14 +248,14 @@ window.liveRobot = async function ({desk, still}) {
     },
     /* It drops onto the step, opens its eyes, looks up at him, waves, and shows where the number is. told: what the page does at that moment. */
     enter(told) {
-      if (still) return told(); first = false; reach = .24; fit(); up = .24; rise = 0; aim = null; paint();
+      if (still) return told(); first = false; seen = clock(); reach = .24; fit(); up = .24; rise = 0; aim = null; paint();
       soon(.55, () => { open.to = 1; spark.to = 1; }); soon(.80, () => { spark.to = 0; }); soon(1.05, () => { aim = HIM; }); soon(2.0, () => { aim = null; }); soon(2.15, () => { wave = 1.5; glad.to = 1; }); soon(3.75, () => { glad.to = 0; aim = number(); });
       soon(4.0, () => { point(true); say('phone'); told(); }); soon(5.7, rest); soon(7.5, live); wake();
     },
     /* The pointer, or something on the page, that it follows for a while */
-    follow(x, y) { if (still || first) return; const a = desk.getBoundingClientRect(); aim = spot(x - a.left, y - a.top); clearTimeout(away); away = setTimeout(() => { aim = null; }, 2600); wake(); },
-    shows(which, el, long = 0) { if (still || first) return; forget(); soon(3, live); if (el) aim = middle(el); wave = min(wave, .01); say(which); point(which === 'phone' || which === 'chat'); if (which === 'tick') { jump(.62); } if (long) soon(long, rest); wake(); },
+    follow(x, y) { if (still || first) return; rouse(); const a = desk.getBoundingClientRect(); aim = spot(x - a.left, y - a.top); clearTimeout(away); away = setTimeout(() => { aim = null; }, 2600); wake(); },
+    shows(which, el, long = 0) { if (still || first) return; rouse(); forget(); soon(3, live); if (el) aim = middle(el); wave = min(wave, .01); say(which); point(which === 'phone' || which === 'chat'); if (which === 'tick') { jump(.62); } if (long) soon(long, rest); wake(); },
     rests() { if (still || first) return; rest(); wake(); },
-    poke(told) { if (still || first || up > 0) return; forget(); rest(); reach = .10; fit(); paint(); jump(1.5); soon(.09, () => { whirl = 1; }); glad.to = 1; soon(1.0, () => { glad.to = 0; aim = number(); point(true); say('phone'); told(); }); soon(2.9, rest); soon(4.5, live); wake(); }
+    poke(told) { if (still || first || up > 0) return; rouse(); forget(); rest(); reach = .10; fit(); paint(); jump(1.5); soon(.09, () => { whirl = 1; }); glad.to = 1; soon(1.0, () => { glad.to = 0; aim = number(); point(true); say('phone'); told(); }); soon(2.9, rest); soon(4.5, live); wake(); }
   };
 };
