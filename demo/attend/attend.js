@@ -121,7 +121,7 @@ function verdict(kind,r){
   missing:()=>tr(`Dùng thẳng thì ${who} mất ${time(s.ot)} mà không ai được nhắc.`,`Used as it is, ${who} would lose ${time(s.ot)} and nobody would be told.`),
   ghost:()=>tr(`Dùng thẳng thì ${w.name} được tính ${time(w.ot)} không hề làm.`,`Used as it is, ${w.name} would be paid for ${time(w.ot)} never worked.`),
   plan:()=>tr(`Dùng thẳng thì ${time(w.ot)} chưa làm đã được tính công.`,`Used as it is, ${time(w.ot)} not yet worked would be counted.`)}[kind]();
- const kept=s&&named(s),held=r.held.find(y=>y.name!==y.said||!s||y.name===s.name);
+ const kept=s&&named(s),mine=y=>s&&y.name===s.name,held=r.held.find(y=>mine(y)&&y.date===s.date&&y.ot===s.ot)||r.held.find(mine)||w&&r.held.find(y=>y.said===w.name||y.name.endsWith(w.name));
  let out,say,state='good';
  if(kept){out=line(kept.name,kept.date,kept.ot);say=tr('Luật đọc lại tin gốc và ghi đúng.','The rules read the message again and enter it right.')}
  else if(kind==='ghost'&&!r.rows.some(y=>y.said===w.name||y.name.endsWith(w.name))){out=`<p class="entry none">${tr(`Không có dòng nào cho ${esc(w.name)}.`,`No row for ${esc(w.name)}.`)}</p>`;say=tr('Dòng bịa bị loại, vì tin không nhắc tới người này.','The made-up row is dropped, because the message never mentions this person.')}

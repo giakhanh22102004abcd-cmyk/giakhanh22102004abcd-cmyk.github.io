@@ -186,13 +186,14 @@ def trial(messages, people, month, year, mistake, turn=0):
         state.update(kept)
         return {"none": True}
     before = sorted(map(facts, (e for e in sure if about["message_id"] in e["source_message_ids"])), key=str)
+    allowed = {facts(e) for e in right if about["message_id"] in e["source_message_ids"]}  # two entries for one person and day: either may be the one that waits
     analyze(messages, people, month, year, reply=answer)
     after = [e for e in state["events"] if about["message_id"] in (e.get("source_message_ids") or [])]
     counted = sorted(map(facts, (e for e in after if not e.get("is_excluded") and e["review_state"] == "valid")), key=str)
     result = {"message": about["message_id"], "wrong": wrong and short(wrong), "instead": instead and short(instead),
               "rows": [view(e, people) for e in after if not e.get("is_excluded")],
               "held": [view(e, people) for e in after if not e.get("is_excluded") and e["review_state"] == "pending"],
-              "leaked": any(f not in before for f in counted), "same": counted == before}
+              "leaked": any(f not in allowed for f in counted), "same": counted == before}
     state.clear()
     state.update(kept)
     return result
