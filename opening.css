@@ -50,14 +50,14 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
 /* What happens in the film right now */
 .telling{
  grid-area:film;align-self:end;justify-self:end;position:relative;z-index:2;width:min(100% - var(--side),744px);margin-right:var(--side);padding-bottom:20px;
- display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:18px;align-items:end;
+ display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:22px;align-items:center;
 }
-.telling>:is(ol,.telling-note){grid-column:1/-1}
-/* Two lines high for every step, so that nothing moves when the caption changes. */
-.telling-now{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:end;align-items:baseline;gap:14px;min-height:2.48em;font:500 clamp(1.3rem,1.72vw,1.85rem)/1.24 var(--head);letter-spacing:-.01em;color:#fff;text-shadow:0 1px 14px #0009;text-wrap:balance}
+.telling>:is(ol,.telling-now){grid-column:1/-1}
+/* The caption grows upwards, so that nothing under it moves when it changes. */
+.telling-now{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:end;align-items:baseline;gap:14px;font:500 clamp(1.3rem,1.72vw,1.85rem)/1.24 var(--head);letter-spacing:-.01em;color:#fff;text-shadow:0 1px 14px #0009;text-wrap:balance}
 .telling-now b{font-weight:400;font-variant-numeric:tabular-nums}
 .telling-now b:after{content:"/5";color:#ffffff80}
-.telling-tools{display:flex;align-items:center;gap:10px;margin-bottom:-4px}
+.telling-tools{display:flex;align-items:center;gap:10px;margin-top:12px}
 .telling-tools button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:44px;min-height:44px;border:1px solid #ffffff59;border-radius:8px;background:#0b151a8c;color:#fff;font:600 .95rem/1.2 var(--body);transition:border-color .2s}
 .telling-tools button:hover{border-color:#fff}
 .telling-tools svg{width:18px;height:18px}
@@ -76,7 +76,7 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
 .telling-steps .done button:after{transform:none}
 .telling-steps .on button:after{transform:scaleX(var(--go,0))}
 .telling-steps .on button,.telling-steps button:hover{color:#fff}
-.telling-note{margin-top:4px;font:400 .84rem/1.4 var(--body);color:#9db0b6}
+.telling-note{margin-top:12px;text-wrap:pretty;font:400 .84rem/1.4 var(--body);color:#9db0b6}
 
 /* The other films */
 .chapters{grid-area:foot;position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;margin-inline:var(--gap);border-top:1px solid #ffffff2b}
@@ -157,5 +157,5 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
  :is(.telling-more,.telling-turn){padding:0 12px;font-size:.9rem}
  .telling-more svg{display:none}
 }
-@media(max-width:345px){.telling-turn svg{display:none}}
+@media(max-width:345px){.telling-turn svg{display:none}:is(.telling-more,.telling-turn){padding:0 9px}}
 @media(prefers-reduced-motion:reduce){.reel,.reel video,.names span,.names g,.opening h1 :is(em,i){transition:none}}

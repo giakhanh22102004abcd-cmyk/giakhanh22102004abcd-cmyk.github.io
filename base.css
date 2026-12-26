@@ -135,11 +135,12 @@ header:not(.scrolled,.expanded) .tools .invite:hover{border-color:#fff}
 }
 /* Where the row gets tight, the contact link gives way first: the button beside it leads to the same place. */
 @media(min-width:741px) and (max-width:1279px){.bar nav>a[href="#lien-he"]{display:none}}
+@media(min-width:1070px) and (max-width:1199px){.bar nav{gap:18px}.bar nav a{font-size:.93rem}}
 /* Where the button has no room, a letter leads to the form. */
 .quick-contact{display:none;place-items:center;width:44px;height:44px;border:1px solid #ffffff59;border-radius:8px;color:#fff;transition:border-color .2s}
 .quick-contact:hover{border-color:#fff}
 @media(max-width:1069px){.tools .invite{display:none}.quick-contact{display:grid}}
-@media(min-width:741px) and (max-width:900px){.bar{gap:14px}.bar nav{gap:13px}.bar nav a{font-size:.88rem}.disclose{width:22px}.brand{font-size:1.1rem}.brand img{width:34px;height:34px}}
+@media(min-width:741px) and (max-width:900px){.bar nav>a[href="#thuc-hanh"]{display:none}.bar{gap:14px}.bar nav{gap:13px}.bar nav a{font-size:.88rem}.disclose{width:22px}.brand{font-size:1.1rem}.brand img{width:34px;height:34px}}
 @media(max-width:740px){
  :root{--bar:66px}
  .brand{font-size:1.14rem;gap:10px}.brand img{width:34px;height:34px}.brand small{font-size:.78rem}
