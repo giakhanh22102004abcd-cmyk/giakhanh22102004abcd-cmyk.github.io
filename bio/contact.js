@@ -8,7 +8,7 @@ const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
   set(key, value) { try { localStorage.setItem(key, value); } catch {} }
 };
-let live = null, asked = '';                        // live: the room as a place, once the browser draws it; asked: which code is up, '' being the way to this page
+let live = null, robot = null, asked = '';          // live: the room as a place, once the browser draws it; robot: who keeps him company there; asked: which code is up, '' being the way to this page
 
 /* Language ---------------------------------------------------------------- */
 const lang = get('#lang');
@@ -136,6 +136,7 @@ async function copy(value, done, time) {
   try { await navigator.clipboard.writeText(value); }
   catch { if (!legacyCopy(value)) { message(say('Máy không cho chép: ', 'Copying is blocked: ') + value, {time: 9000}); return false; } }
   message(done, {done: true, time});
+  robot?.shows('tick', null, 1.7);
   return true;
 }
 for (const button of all('[data-copy]')) {
@@ -256,7 +257,7 @@ tilt.addEventListener('click', async () => {
 root.classList.remove('bare'); briefly(shelf, 'placed', 1700);
 
 /* The living room. If it cannot be drawn, or takes too long, the photograph of it stays. */
-const settle = () => { live = null; tilt.hidden = true; root.classList.remove('arriving'); desk.classList.remove('alive'); };
+const settle = () => { live = robot = null; tilt.hidden = true; root.classList.remove('arriving'); desk.classList.remove('alive'); };
 desk.addEventListener('lost', settle);
 // Once, when everything has come to rest, a light runs over the number and the telephone rings.
 const greet = () => { briefly(get('.number'), 'shine', 1400); briefly(get('.call'), 'act', 950); };
@@ -264,5 +265,20 @@ desk.addEventListener('landed', greet, {once: true});
 if (root.classList.contains('arriving')) {
   setTimeout(() => root.classList.remove('arriving'), 3500);
   Promise.resolve().then(() => window.liveRoom({desk, things: get('.things'), name: get('#name'), sign: plate, shelf, still: calm.matches}))
-    .then(room => { live = room; tilt.hidden = !live.asks; }).catch(() => { settle(); setTimeout(greet, 600); });
+    .then(room => { live = room; tilt.hidden = !live.asks; company().catch(() => {}); }).catch(() => { settle(); setTimeout(greet, 600); });
+}
+
+/* Somebody keeps him company: a small robot that greets, looks at what one is about to press, and shows it on its face. */
+async function company() {
+  const who = await window.liveRobot({desk, still: calm.matches}); if (!live) return who.leave();
+  live.canvas.after(who.canvas, who.touch); live.receive(who); robot = who; who.enter(greet);
+  const SIGNS = {phone: '.call, .number', chat: '#text, .quick a:first-child'}, signOf = key => Object.keys(SIGNS).find(sign => key.matches(SIGNS[sign])) || '';
+  let over = null;
+  document.addEventListener('pointerover', event => {
+    if (event.pointerType !== 'mouse') return; const key = event.target.closest('a, button'), sign = key ? signOf(key) : ''; if (key === over) return;
+    if (sign) who.shows(sign, key); else if (over && signOf(over)) who.rests(); over = key;
+  });
+  document.addEventListener('pointermove', event => { if (event.pointerType === 'mouse' && !(over && signOf(over))) who.follow(event.clientX, event.clientY); }, {passive: true});
+  document.addEventListener('pointerdown', event => { const key = event.target.closest('a, button'); if (event.pointerType !== 'mouse' && key && key !== who.touch) who.shows(signOf(key), key, 1.8); }, {passive: true});
+  who.touch.addEventListener('click', () => who.poke(greet));
 }
