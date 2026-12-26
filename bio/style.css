@@ -29,7 +29,7 @@ html:not(.ready) .js{display:none!important}
   --side:calc((var(--page) - var(--span)*var(--m))/2); --ox:calc(var(--side) + var(--him)*var(--m)); --oy:calc(.334*var(--m));
   --high:calc(var(--oy) + .647*var(--m)); --low:calc(var(--oy) + .987*var(--m)); --edge:calc(var(--side) + .0653*var(--m)); --live:calc(var(--low) + .26*var(--m));
   --tx:-.35; --ty:.334; --tw:2.1146; --th:1.8;              /* the still picture: how far to the left it begins, how far above the eye, how wide and how high it is */
-  position:relative;overflow:hidden;overflow:clip;min-height:100vh;min-height:100svh;padding:calc(var(--low) + 15px) var(--edge) calc(94px + env(safe-area-inset-bottom));
+  position:relative;isolation:isolate;overflow:hidden;overflow:clip;min-height:100vh;min-height:100svh;padding:calc(var(--low) + 15px) var(--edge) calc(94px + env(safe-area-inset-bottom));
   background:linear-gradient(var(--wall) calc(var(--oy) + .666*var(--m)),var(--oak) 0 var(--low),var(--front) 0);
 }
 .things,.live{position:absolute;pointer-events:none;user-select:none;-webkit-user-drag:none}
@@ -42,7 +42,7 @@ html:not(.ready) .js{display:none!important}
 /* His name as it stands on the wall. The room is drawn over it, letter upon letter. */
 h1{position:absolute;left:var(--edge);top:calc(var(--oy) - .1726*var(--m));font-weight:700;font-size:calc(.2031*var(--m));line-height:calc(.2249*var(--m));letter-spacing:-.012em;white-space:nowrap}
 h1 span{display:block;width:max-content}
-.role{position:absolute;left:calc(var(--ox) + .102*var(--m));top:calc(var(--high) + .034*var(--m));font-size:13px;font-size:clamp(12px,.0475*var(--m),18px);line-height:1.4;color:var(--soft)}
+.role{position:absolute;left:calc(var(--ox) + .102*var(--m));top:calc(var(--high) + .034*var(--m));font-size:14px;font-size:clamp(12px,.052*var(--m),28px);line-height:1.38;color:var(--soft)}
 .role b{display:block;font-size:1.09em;color:var(--ink);white-space:nowrap}
 .role i,.role em{display:none;font-style:normal}
 
@@ -121,7 +121,7 @@ h1 span{display:block;width:max-content}
 .rows .go{grid-area:1/3/3/4;width:16px;height:16px;color:#8a919b}
 .way .copy{width:52px;display:grid;place-items:center}
 .copy svg{width:21px;height:21px}
-.seek{margin:0 0 2px;font-size:14px;line-height:1.35;color:var(--soft)}
+.seek{margin:0 0 2px;font-size:14px;font-size:clamp(12.5px,.0507*var(--m),22px);line-height:1.35;color:var(--soft)}
 
 /* The sign on the wall of a wide page. It turns over when a telephone is to take something along. */
 .plate{display:none}
@@ -225,14 +225,16 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
 /* A wide page shows it all at once: number and keys on the lower step, the places on the upper one, the code on the wall. */
 @media (min-width:760px) and (min-aspect-ratio:9/10){
   .desk{
-    --m:max(281px,min((100vw - 72px)/2.62,(100*var(--vh) - 266px)/1.319,100*var(--vh)/2.07)); --span:2.62; --him:1.214; --free:max(0px,100*var(--vh) - 1.319*var(--m) - max(270px,.55*var(--m))); --oy:calc(.331*var(--m) + .52*var(--free)); --tall:0; --sun:-.4543; --edge:var(--side); --pad:calc(.055*var(--m));
+    --m:max(281px,min((100vw - 72px)/2.62,(100*var(--vh) - 266px)/1.319,100*var(--vh)/2.07)); --span:2.62; --him:1.214; --free:max(0px,100*var(--vh) - 1.319*var(--m) - max(270px,.55*var(--m))); --oy:calc(.331*var(--m) + .52*var(--free)); --tall:0; --craft:1; --sun:-.4543; --edge:var(--side); --pad:calc(.055*var(--m));
     --tx:-.9; --ty:.731; --tw:4.25; --th:2.14; --row:4.7em;
     display:grid;grid-template-columns:calc(1.274*var(--m)) calc(1.346*var(--m));grid-template-rows:auto 1fr;justify-content:center;align-items:start;padding:var(--high) 0 0;font-size:clamp(15px,.0345*var(--m),30px)
   }
   .tools{top:10px;left:auto;right:14px}
   #show{display:none}
-  .role{position:relative;left:auto;top:auto;grid-area:1/1;margin-top:calc(.388*var(--m));padding-right:var(--pad);font-size:1em;line-height:1.4;text-wrap:pretty}
-  .role b,.role i{display:inline;font-size:1em}
+  .role{position:static;grid-area:1/1;margin-top:calc(.388*var(--m));padding-right:var(--pad);font-size:1em;line-height:1.4;text-wrap:pretty}
+  .role i+span+i{display:inline}
+  .role :not(b){position:relative;z-index:1}
+  .role b{position:absolute;z-index:-1;left:var(--edge);top:calc(var(--oy) + .5*var(--m));font-size:calc(.078*var(--m));line-height:1.2;letter-spacing:-.008em}      /* what he does stands on the wall as well, below his name */
   .role em{display:inline-block}                   /* where the line is too short, the second sentence takes one of its own */
   .seek{display:none}
   .reach{grid-area:2/1;padding:0 var(--pad) .6em 0;container-type:normal}
