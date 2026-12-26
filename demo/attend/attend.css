@@ -73,3 +73,6 @@
 .book .tip{margin-top:10px}
 @media(max-width:940px){.desk{grid-template-areas:'talk' 'sheet' 'staff';grid-template-rows:none}.sheet{position:static}}
 @media(max-width:560px){.row>button{grid-template-columns:minmax(0,1fr) auto;gap:1px 12px}.row .what{grid-column:1/-1}.msg{padding:12px 12px 13px}.grid{border-radius:0 0 8px 8px}}
+
+/* The room that the first answer will need, so nothing jumps when it arrives. */
+.messages:empty,.groups:empty{min-height:100vh}

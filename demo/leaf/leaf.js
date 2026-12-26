@@ -106,7 +106,7 @@ for(const type of ['dragover','dragleave','drop'])drop.addEventListener(type,eve
 $('.other').onclick=()=>input.click();
 for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{view=b.dataset.view;for(const o of document.querySelectorAll('[data-view]'))o.setAttribute('aria-pressed',o===b);draw()};
 ['anthracnose','healthy','algal_spot','phomopsis_spot','leaf_blight','rhizoctonia_blight','psyllid','field_thrips','field_canker','field_pink_disease'].forEach((name,i)=>{
- const b=document.createElement('button');b.type='button';b.dataset.name=name;b.setAttribute('aria-pressed','false');b.innerHTML=`<img src="samples/${name}.jpg" width="110" height="110" alt="${tr('Ảnh mẫu','Sample')} ${i+1}" loading="lazy">`;
+ const b=document.createElement('button');b.type='button';b.dataset.name=name;b.setAttribute('aria-pressed','false');b.innerHTML=`<img src="samples/small/${name}.webp" width="110" height="110" alt="${tr('Ảnh mẫu','Sample')} ${i+1}" loading="lazy">`;
  b.onclick=async()=>{const r=await fetch(`samples/${name}.jpg`);take(await r.blob(),name)};samples.append(b);
 });
 })();
