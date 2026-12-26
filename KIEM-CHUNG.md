@@ -132,11 +132,11 @@ Nhóm phân tích 646.945 đơn hàng. **Sai số tuyệt đối trung bình the
 
 **Lịch nhân sự gõ tay, ngày 27/12/2026: 14/24 câu để riêng bị đọc sai mà không báo, nay còn 0/24.** Bản trước đọc “Sáng T2-T6” thành cả ngày, nên người vào làm 07/12/2026 được báo kết thúc 12/02/2027, sớm hơn quy định 62 ngày.
 
-| Bộ câu | Bản trước đọc sai mà không báo | Bản 1.14.2 đọc sai mà không báo | Bản 1.14.2 hỏi lại |
-| --- | ---: | ---: | ---: |
-| 62 câu dùng khi sửa | 40 | 0 | 0 |
-| 24 câu để riêng | 14 | 0 | 0 |
-| 20.000 câu sinh ngẫu nhiên | 13.777 | 0 | 1.605 |
+| Bộ câu | Bản trước đọc đúng | Bản trước sai mà không báo | Bản 1.14.2 đọc đúng | Bản 1.14.2 sai mà không báo | Bản 1.14.2 hỏi lại |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 62 câu dùng khi sửa | 20/62 | 40 | 62/62 | 0 | 0 |
+| 24 câu để riêng | 9/24 | 14 | 24/24 | 0 | 0 |
+| 20.000 câu sinh ngẫu nhiên | 4.068 | 13.777 | 18.395 | 0 | 1.605 |
 
 [Cách đo](https://github.com/giakhanh22102004abcd-cmyk/D-n-HR-Hoanh-/blob/16c4aa026e0318c7c5d0118d839e96e1fd05849a/kiem-chung/KET-QUA.md#lịch-viết-tay-27122026), [kết quả](https://github.com/giakhanh22102004abcd-cmyk/D-n-HR-Hoanh-/blob/16c4aa026e0318c7c5d0118d839e96e1fd05849a/kiem-chung/ket-qua-doc-lich.json) và [danh sách câu](https://github.com/giakhanh22102004abcd-cmyk/D-n-HR-Hoanh-/blob/16c4aa026e0318c7c5d0118d839e96e1fd05849a/kiem-chung/lich-viet-tay.json) nằm trong kho. Trong 1.605 câu hỏi lại, câu nào cũng có hai cách hiểu, như “T2, T4, T7 sáng”. Bộ để riêng được viết và khóa bằng một commit trước lần chạy đầu; lần đầu đúng 23/24, câu còn lại được sửa sau. Câu do nhóm viết và sinh ra, chưa đo trên bảng tính thật. Bản máy tính chưa có phần sửa này.
 
@@ -235,7 +235,7 @@ Trang của mỗi dự án có sơ đồ đường đi của dữ liệu, ba ho�
 | Dự án | Phiên bản đã đối chiếu | Tài liệu |
 | --- | --- | --- |
 | Sầu riêng | [`7307cf60`](https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/tree/7307cf60ddf733933a7f1fce3c446bfb19c769a4) | README, phân tích 11 lần huấn luyện, báo cáo ngoài phòng thí nghiệm |
-| Nghe Tổ | [`a02c94ce`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/tree/a02c94ce88742d6398d0964693cec033a24df69f) | README, luật thử ở trại |
+| Nghe Tổ | [`093c7762`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/tree/093c776271d72115bee6a1effe8b1f3fe13c6830) | README, luật thử ở trại |
 | Stroke Risk Explainer | [`d2ea5c5e`](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/tree/d2ea5c5e4e98c9bbf159d8b7f04805e5e7791a16) | README, tài liệu huấn luyện, báo cáo mục tiêu |
 | AttendSift AI | [`27587b8f`](https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/tree/27587b8fc4242ad25b40fc161a5eb0d85dd20639) | README, loạt bài thiết kế |
 | TTS Manager | [`16c4aa02`](https://github.com/giakhanh22102004abcd-cmyk/D-n-HR-Hoanh-/tree/16c4aa026e0318c7c5d0118d839e96e1fd05849a) | README, báo cáo kiểm chứng |
