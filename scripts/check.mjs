@@ -516,7 +516,7 @@ for(const lang of ['vi','en'])for(const p of paged){
   assert.equal(read(picture).readUInt16BE(0),0xffd8,picture);
   assert.doesNotMatch(page,privateResearch,file);
 }
-assert.equal(sourced,42);
+assert.equal(sourced,43);
 counted = [paged.length,sourced];
 }
 console.log('OK: garden story, two biomedical figures, chart figures against KIEM-CHUNG.md, English for every Vietnamese text, four films of the first screen, ten project films and their overview, nine apps to try, '+counted[0]+' project pages in two languages, '+counted[1]+' decisions with their source, search and sharing files.');

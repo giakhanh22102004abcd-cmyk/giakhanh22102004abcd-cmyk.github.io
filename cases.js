@@ -31,7 +31,7 @@ const cases={
   next:{a:['Xin ảnh thật từ vườn của người dùng, thêm nút báo đúng hoặc sai rồi học lại. Trong 11 lần huấn luyện, chưa cách nào khác giúp được nhiều như vậy.','Collect real photos from users’ orchards, add a right-or-wrong button and train again. In 11 training runs nothing else helped as much.'],src:'reports/phan-tich-du-lieu-moi.md#4-muốn-tốt-hơn-nữa-thì-làm-gì'}
  },
  hive:{
-  at:'d7d25b269cf71dbe8c8ba3d0008fb016017e4ed9',
+  at:'a02c94ce88742d6398d0964693cec033a24df69f',
   flow:[
    {is:'in',t:['Micro trong tổ, máy ghi ngoài vách','Microphone inside, recorder outside'],d:['mỗi giờ ghi năm phút','five minutes every hour']},
    {is:'rule',t:['Mỗi phút thành 522 con số','Each minute becomes 522 numbers'],d:['tả tiếng ong dao động ra sao','that describe how the sound fluctuates']},
@@ -55,7 +55,7 @@ const cases={
   next:{a:['Thử ở một trại thật theo luật chấm đã viết trước: mở 40 tổ đèn đỏ và 40 tổ đèn xanh để đối chứng. Nhóm chỉ xét thay mô hình khi có thêm 5 lần mất chúa độc lập, hiện có 2.','Try it at a real apiary under scoring rules written in advance: open 40 red hives and 40 green ones as a control. The team will consider a new model only after 5 more independent queen losses; it has 2 so far.'],src:'docs/thu_o_trai.md'}
  },
  health:{
-  at:'0112463475adb77110a7d0c130a78734e22eea1c',
+  at:'d2ea5c5e4e98c9bbf159d8b7f04805e5e7791a16',
   flow:[
    {is:'in',t:['Danh sách người, mỗi người 19 thông tin','A list of people, 19 facts each'],d:['tệp Excel, bắt buộc tuổi và giới tính','an Excel file; age and sex are required']},
    {is:'ai',t:['LightGBM chấm từng hồ sơ','LightGBM scores each record'],d:['học từ 647.463 hồ sơ khảo sát','learned from 647,463 survey records']},
@@ -107,7 +107,7 @@ const cases={
   next:{a:['Đo trên tin nhắn thật đã được người khác gán nhãn. Có phép đo đó mới nêu được AI đọc đúng bao nhiêu phần trăm và tiết kiệm mấy giờ.','Measure on real messages labeled by someone else. Only then can the project say how often the AI reads correctly and how many hours it saves.'],src:'README.md#kết-quả-và-phạm-vi'}
  },
  intern:{
-  at:'4b5aed441a7263a39d112c397a1c8a89001f67a0',
+  at:'16c4aa026e0318c7c5d0118d839e96e1fd05849a',
   flow:[
    {is:'in',t:['Hồ sơ trên Google Sheets','Records in Google Sheets'],d:['ngày vào, lịch sáng chiều, nghỉ, làm bù','start date, shifts, absences, make-up shifts']},
    {is:'rule',t:['Đếm từng buổi theo lịch','Counts every shift on the calendar'],d:['mặc định 88 buổi, bỏ ngày lễ','88 shifts by default, holidays skipped']},
@@ -124,10 +124,13 @@ const cases={
     src:'kiem-chung/KET-QUA.md#cách-tính-tay-nhanh-sai-bao-nhiêu'},
    {q:['Một quy tắc đếm cho cả ba phiên bản','One counting rule for all three versions'],
     a:['Bản web, bản máy tính và Apps Script phải cho cùng một ngày kết thúc. Sau khi sửa, cả ba khớp với bộ tính độc lập trên 20.000/20.000 lịch.','The web app, the desktop app and Apps Script must give the same end date. After the fix all three match the independent calculator on 20,000 of 20,000 schedules.'],
-    src:'kiem-chung/KET-QUA.md#bộ-ca-ngẫu-nhiên-20000-ca'}
+    src:'kiem-chung/KET-QUA.md#bộ-ca-ngẫu-nhiên-20000-ca'},
+   {q:['Câu chưa rõ thì hỏi lại, không đoán','Ask when a line is unclear'],
+    a:['Nhân sự gõ lịch bằng tay, như “Sáng T2-T6”. Bản trước hiểu câu đó thành cả ngày, nên báo kết thúc sớm 62 ngày. Trong 24 câu để riêng, nó đọc sai 14 câu mà không báo. Bản này đọc đúng cả 24, câu nào có hai cách hiểu thì hồ sơ hiện “Thiếu dữ liệu”.','HR types schedules by hand, such as “Sáng T2-T6”, mornings from Monday to Friday. The version before took that for full days, so the end date came 62 days early. Of 24 lines kept aside it misread 14 without a word. This version reads all 24, and a line with two meanings marks the record as missing data.'],
+    src:'kiem-chung/KET-QUA.md#lịch-viết-tay-27122026'}
   ],
-  miss:{a:['Nếu hai nơi cùng sửa một ô, giá trị ghi sau được giữ lại. Bản máy tính chạy trong mạng nội bộ và chưa có đăng nhập theo từng người.','If two places edit the same cell, the later value stays. The desktop app runs on the local network and has no personal sign-in yet.'],src:'README.md#giới-hạn-và-tài-liệu'},
-  next:{a:['Chạy thử Apps Script 1.14.1 trên bản sao bảng tính thật trước khi dùng chính thức. Phép so 20.000 lịch mới chạy trên dữ liệu giả lập.','Try Apps Script 1.14.1 on a copy of the real sheet before regular use. The comparison on 20,000 schedules has only run on simulated data.'],src:'README.md#cách-kiểm-chứng'}
+  miss:{a:['Bản máy tính chưa có phần đọc lịch viết tay mới sửa, chỉ chạy trong mạng nội bộ và chưa có đăng nhập theo từng người. Nếu hai nơi cùng sửa một ô, giá trị ghi sau được giữ lại.','The desktop app does not have the new reading of typed schedules yet. It runs only on the local network and has no personal sign-in. If two places edit the same cell, the later value stays.'],src:'README.md#giới-hạn-và-tài-liệu'},
+  next:{a:['Chạy thử Apps Script 1.14.2 trên bản sao bảng tính thật trước khi dùng chính thức. Các phép so đến nay đều chạy trên dữ liệu giả lập và câu do nhóm viết.','Try Apps Script 1.14.2 on a copy of the real sheet before regular use. So far every comparison has run on simulated data and on lines the team wrote.'],src:'README.md#cách-kiểm-chứng'}
  },
  pdf:{
   at:'401adef7ff9995b2e4f856fb7f98c19b08f1dc00',

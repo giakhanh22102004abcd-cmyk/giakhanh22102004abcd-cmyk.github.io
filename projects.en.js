@@ -88,7 +88,7 @@ const englishProjects={
     "role": "Main developer",
     "name": "TTS Manager · Intern scheduling",
     "approach": "I reviewed the rules for counting internship sessions, designed the sync process and verified the web, desktop and Google Apps Script versions. HR can view the schedule for the next 12 weeks.",
-    "result": "The old version overcounted sessions in 379 cases where internships ended early. After the fix, all three versions matched an independent Python calculation in 20,000 of 20,000 simulated cases.",
+    "result": "The old version overcounted sessions in 379 cases where internships ended early. After the fix, all three versions matched an independent Python calculation in 20,000 of 20,000 simulated cases. Schedules typed by hand are now read correctly, and the app asks when a line is unclear.",
     "limit": "The test cases were generated automatically. Actual personnel records are kept separate.",
     "question": "Which weeks will the team be short of interns?",
     "domain": "Workforce planning",

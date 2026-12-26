@@ -9,12 +9,12 @@ const owner='https://github.com/giakhanh22102004abcd-cmyk/';
 // The version of each repository that the links below were checked against.
 const code={
  leaf:['durian-leaf-disease-classification','7307cf60ddf733933a7f1fce3c446bfb19c769a4'],
- hive:['beehive-audio-classification','d7d25b269cf71dbe8c8ba3d0008fb016017e4ed9'],
- health:['stroke-risk-explainer','0112463475adb77110a7d0c130a78734e22eea1c'],
+ hive:['beehive-audio-classification','a02c94ce88742d6398d0964693cec033a24df69f'],
+ health:['stroke-risk-explainer','d2ea5c5e4e98c9bbf159d8b7f04805e5e7791a16'],
  retail:['Retail-Analytics-Forecasting-main','1889db482ac47049f104fc2562ff744a89335149'],
  pdf:['aio-main-','401adef7ff9995b2e4f856fb7f98c19b08f1dc00'],
  attend:['AttendSift-AI','27587b8fc4242ad25b40fc161a5eb0d85dd20639'],
- intern:['D-n-HR-Hoanh-','4b5aed441a7263a39d112c397a1c8a89001f67a0'],
+ intern:['D-n-HR-Hoanh-','16c4aa026e0318c7c5d0118d839e96e1fd05849a'],
  video:['AI-bproduction','4c1ca89ab066fd58da860c2cbcf33f0852aa7012']
 };
 const file=(id,path)=>{if(/^https:/.test(path))return path; // proof in a later version than the one above
@@ -31,7 +31,7 @@ const list=[
  ['SQL',/\bsql\b/,yes,[['retail','8 truy vấn phân tích doanh thu, khách hàng và giao hàng, dùng để đối chiếu với phần tính bằng pandas.','8 queries on revenue, customers and delivery, used to cross-check the pandas results.','sql']]],
  ['JavaScript',/\b(?:java\s?script|vanilla js|es6)\b/,yes,[['intern','Toàn bộ phần tính lịch và giao diện viết bằng JavaScript thuần.','The schedule engine and the interface are plain JavaScript.','web/engine.js']]],
  [['HTML, CSS','HTML, CSS'],/\b(?:html5?|css3?|front-?end)\b/,yes,[['intern','Giao diện dùng được trên máy tính và điện thoại.','The interface works on computers and phones.','web/styles.css']]],
- ['Go',/\bgolang\b/,part,[['intern','Máy chủ của bản cài trên máy tính viết bằng Go. Mã phần này chưa công khai.','The server of the desktop version is written in Go. That code is not public.','docs/HUONG-DAN.md#L140']],{cased:/(?:^|[,/(:•·+-]\s*|(?:\b(?:or|and|with|in|using|knows?|uses?|used|hoặc|và|hay|với|bằng|biết|dùng)|được)\s+)Go(?=\s*(?:$|[,/).;:?•·+])|\s+(?:or|and|hoặc|và|hay|không|chưa|chứ)(?:\s|$|\?))/gm}],
+ ['Go',/\bgolang\b/,part,[['intern','Máy chủ của bản cài trên máy tính viết bằng Go. Mã phần này chưa công khai.','The server of the desktop version is written in Go. That code is not public.','docs/HUONG-DAN.md#L141']],{cased:/(?:^|[,/(:•·+-]\s*|(?:\b(?:or|and|with|in|using|knows?|uses?|used|hoặc|và|hay|với|bằng|biết|dùng)|được)\s+)Go(?=\s*(?:$|[,/).;:?•·+])|\s+(?:or|and|hoặc|và|hay|không|chưa|chứ)(?:\s|$|\?))/gm}],
  ['TypeScript',/\btype\s?script\b/,no,['Khánh viết JavaScript thuần.','Khánh writes plain JavaScript.']],
  ['Java',/\bjava\b(?!\s?script)/,no],['C/C++',/\bc\s?\/\s?c\+\+|\bc\+\+|\bcpp\b/,no],['C#, .NET',/\bc#|(?:^|\s)\.net\b|\basp\.net\b/,no],
  ['Scala',/\bscala\b/,no],['PHP',/\bphp\b|\blaravel\b/,no],['MATLAB',/\bmatlab\b/,no],
@@ -136,7 +136,7 @@ const list=[
  [['Cấu trúc dữ liệu, giải thuật','Data structures and algorithms'],/\bdata structures?(?: (?:and|&) algorithms?)?\b|\bcau truc du lieu(?:,? (?:va |& )?(?:giai thuat|thuat toan))?\b|\bdsa\b|\bleetcode\b/,no],
  [['Đăng nhập, bảo mật tài khoản','Sign-in and account security'],/\bauthenticat\w+\b|\bauthori[sz]ation\b|\boauth2?\b|\bjwt\b|\bmfa\b|\b2fa\b|\bphan quyen\b|\bbao mat (?:ung dung|he thong)\b/,yes,[['attend','Mật khẩu băm bằng Argon2, có mã xác thực hai bước.','Passwords are hashed with Argon2, with two-step codes.','cloud/security.py#L6']]],
  [['Bảo vệ dữ liệu cá nhân','Personal data protection'],/\bbao (?:mat|ve) (?:du lieu|thong tin)(?: (?:ca nhan|khach hang|nguoi dung))?\b|\bdu lieu ca nhan\b|\bdata (?:privacy|protection|security|governance)\b|\bgdpr\b|\bpersonal data\b|\bhipaa\b|\bpii\b/,yes,[['health','Có đồng ý mới lưu hồ sơ. Người đó xin xóa được ngay trên trang của mình, hết hạn giữ thì phần mềm nhắc xóa.','A record is kept only with consent. People can ask for deletion on their own page, and staff are reminded when the keeping period ends.','docs/03_web_va_quy_trinh.md']]],
- [['Tự động hóa việc văn phòng','Office automation'],/\bautomations?\b|\btu dong hoa\b|\brpa\b|\bapps script\b/,yes,[['intern','Đồng bộ hai chiều với Google Sheets bằng Apps Script.','Syncs both ways with Google Sheets through Apps Script.','apps-script/Code.gs#L835']]],
+ [['Tự động hóa việc văn phòng','Office automation'],/\bautomations?\b|\btu dong hoa\b|\brpa\b|\bapps script\b/,yes,[['intern','Đồng bộ hai chiều với Google Sheets bằng Apps Script.','Syncs both ways with Google Sheets through Apps Script.','apps-script/Code.gs#L968']]],
  ['n8n, Zapier, Make',/\bn8n\b|\bzapier\b|\bmake\.com\b|\buipath\b|\bpower automate\b/,no,['Khánh viết tự động hóa bằng Apps Script và Python.','Khánh writes automation in Apps Script and Python.']],
  [['Thu thập dữ liệu web','Web scraping'],/\b(?:web )?(?:scraping|scraper|crawling|crawler|crawl)\b|\bcao du lieu\b/,no],
  ['Three.js, WebGL',/\bthree\.?\s?js\b|\bwebgl\b/,yes,[['','Các mô hình 3D trên trang này dựng bằng three.js.','The 3D models on this site are built with three.js.',owner+'giakhanh22102004abcd-cmyk.github.io'],['hive','Trại ong 3D: bấm vào một tổ để xem từng động tác mở tổ.','A 3D apiary: choose a hive to see every move of opening it.','https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/cf0ac786432d7c07e6f41527b915284b744b11a5/web/scene/src/hive.js']]],

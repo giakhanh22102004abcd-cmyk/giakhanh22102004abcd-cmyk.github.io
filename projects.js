@@ -116,7 +116,7 @@ const projects=[
     "domain": "Quản lý nhân sự",
     "approach": "Tôi phân tích quy tắc tính buổi thực tập, thiết kế phần đồng bộ và kiểm tra kết quả trên web, ứng dụng máy tính và Google Apps Script. Nhân sự có thể xem kế hoạch 12 tuần tới.",
     "stack": "JavaScript · Google Apps Script · Go",
-    "result": "Bản cũ tính thừa buổi trong 379 trường hợp dừng sớm. Sau khi sửa, cả ba phiên bản khớp với bộ tính Python độc lập trên 20.000/20.000 tình huống giả lập.",
+    "result": "Bản cũ tính thừa buổi trong 379 trường hợp dừng sớm. Sau khi sửa, cả ba phiên bản khớp với bộ tính Python độc lập trên 20.000/20.000 tình huống giả lập. Lịch gõ tay như “Sáng T2-T6” nay được đọc đúng, câu chưa rõ thì ứng dụng hỏi lại.",
     "notion": "TTS-Manager-Qu-n-l-th-c-t-p-sinh-3d09a2d450698201a56681a1526034eb",
     "repo": "D-n-HR-Hoanh-",
     "limit": "Đây là các trường hợp kiểm thử sinh tự động. Dữ liệu nhân sự thực tế được giữ riêng.",
