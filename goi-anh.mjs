@@ -1,0 +1,26 @@
+// chia-se.mjs <thư mục web> <thư mục ra> [đường dẫn playwright]   Dựng ảnh xem trước khi gửi link và ảnh danh thiếp từ đúng trang bio.
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
+const [,, root, out, where = '/opt/npm-tools/node_modules/'] = process.argv, { chromium } = createRequire(where)('playwright');
+const T = {'.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2'};
+const s = http.createServer((q, r) => { let f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, {'content-type': T[path.extname(f)] || 'application/octet-stream'}); r.end(b); }); });
+await new Promise(d => s.listen(0, '127.0.0.1', d));
+const b = await chromium.launch({channel: 'chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
+const GON = '*{animation:none!important}.desk{padding:0!important;min-height:0!important;display:block!important}.tools,.rows,.keys,.quick,.seek,.reachable,.notice,.role i,.role em{display:none!important}.reach,.places,.role{position:absolute!important;padding:0!important;margin:0!important}';
+const ANH = [
+  ['og', 1200, 630, GON + `.desk{--m:390px!important;--side:132px!important;--ox:605px!important;--oy:106px!important;height:630px!important}.plate{display:none!important}
+    .places{left:628px;top:358px}.shelf{--p:80px!important;--s:.19!important;margin:0 0 0 146px!important}.shelf b,.shelf small{display:none!important}
+    .role{left:664px;top:392px}.role b{display:block!important;font-size:46px!important;line-height:1.15}.role span{font-size:30px;line-height:1.4}
+    .reach{left:128px;top:494px;width:900px}.number{font-size:116px!important}`],
+  ['danh-thiep', 540, 675, GON + `.desk{--page:540px!important;--m:330px!important;--side:37px!important;--ox:354px!important;--oy:110px!important;height:675px!important}.places{display:none!important}
+    .reach{left:28px;top:441px;width:500px}.number{font-size:73px!important}
+    .role{left:29px;top:526px}.role b{display:block!important;font-size:23px!important;line-height:1.25}.role span{font-size:18px;line-height:1.35}
+    .desk::after{content:'khanhdgqe180087@fpt.edu.vn';position:absolute;left:29px;top:612px;font-weight:700;font-size:17px;line-height:1.5}
+    .desk::before{content:'';position:absolute;z-index:3;left:382px;top:524px;width:129px;height:129px;background:url(qr.svg) 0 0/100% 100%}`]];
+for (const [ten, w, h, css] of ANH) {
+  const c = await b.newContext({viewport: {width: w, height: h}, deviceScaleFactor: 2, locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh'}); await c.addInitScript(() => localStorage.setItem('gk-bio-3d', '1')); const p = await c.newPage(); p.on('pageerror', e => { console.log('LỖI', e.message); process.exitCode = 1; });
+  await p.route('**/style.css*', async r => { const a = await r.fetch(); await r.fulfill({response: a, body: await a.text() + css}); }); await p.route('https://api.github.com/**', r => r.abort());
+  await p.goto(`http://127.0.0.1:${s.address().port}/bio/`); await p.waitForSelector('.desk.alive', {timeout: 90000}); await p.waitForTimeout(2200);
+  await p.evaluate(() => { eval('live').pose({looks: 24, ex: 0, ey: 0}); }); await p.waitForTimeout(500);
+  await p.screenshot({path: `${out}/${ten}.png`, clip: {x: 0, y: 0, width: w, height: h}}); console.log(ten, w * 2, h * 2); await c.close();
+}
+await b.close(); s.close();
