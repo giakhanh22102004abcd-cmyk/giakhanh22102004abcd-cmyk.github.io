@@ -28,7 +28,7 @@ const passages=[
   text:tr('Khánh đã hoàn thành 13 chương trình trên Coursera, tổng cộng 59 khóa. Trong đó có Natural Language Processing của DeepLearning.AI, Big Data của UC San Diego và Mathematics for Machine Learning của Imperial College London. Ở khóa AIO 2026 của AI VIETNAM, Khánh đạt 920/1.000 điểm Module 1 và 1.000/1.000 điểm Module 2.','Khánh has completed 13 Coursera programs, 59 courses in total. They include Natural Language Processing by DeepLearning.AI, Big Data by UC San Diego and Mathematics for Machine Learning by Imperial College London. In the AIO 2026 course by AI VIETNAM he scored 920/1,000 in Module 1 and 1,000/1,000 in Module 2.'),
   keys:tr('chứng nhận bằng khóa học coursera học online điểm số tự học','certification certified course courses coursera online score grades self-taught')},
  {id:'skills',title:tr('Ngôn ngữ lập trình và công cụ','Languages and tools'),go:{kind:'section',id:'ve-toi'},
-  text:tr('Khánh lập trình bằng Python, SQL, JavaScript và Go. Phần AI dùng PyTorch, scikit-learn, LightGBM, BM25, Gemini, Veo và Vertex AI. Phần web và tự động hóa dùng FastAPI, Flask, PostgreSQL, Google Apps Script, FFmpeg, Git, pytest và Playwright.','Khánh codes in Python, SQL, JavaScript and Go. For AI he uses PyTorch, scikit-learn, LightGBM, BM25, Gemini, Veo and Vertex AI. For web and automation he uses FastAPI, Flask, PostgreSQL, Google Apps Script, FFmpeg, Git, pytest and Playwright.'),
+  text:tr('Khánh lập trình bằng Python, SQL, JavaScript và Go. Phần AI dùng PyTorch, scikit-learn, LightGBM, BM25, Claude, Gemini, Veo và Vertex AI. Phần web và tự động hóa dùng FastAPI, Flask, PostgreSQL, Docker, GitHub Actions, Google Apps Script, FFmpeg, Git, pytest và Playwright.','Khánh codes in Python, SQL, JavaScript and Go. For AI he uses PyTorch, scikit-learn, LightGBM, BM25, Claude, Gemini, Veo and Vertex AI. For web and automation he uses FastAPI, Flask, PostgreSQL, Docker, GitHub Actions, Google Apps Script, FFmpeg, Git, pytest and Playwright.'),
   keys:tr('kỹ năng công nghệ biết dùng viết code thành thạo ngôn ngữ lập trình framework thư viện backend machine learning deep learning stack','skill skills technology technologies tech code write programming language languages framework library backend machine learning deep learning stack')},
  {id:'method',title:tr('Cách Khánh kiểm tra kết quả','How Khánh checks results'),go:open('intern'),
   text:tr('Khi làm TTS Manager, Khánh viết thêm một bộ tính độc lập bằng Python để đối chiếu. Nhờ vậy Khánh phát hiện 379 lịch thực tập bị đếm thừa buổi, sửa quy tắc và thử lại cho khớp cả 20.000 trường hợp giả lập.','While building TTS Manager, Khánh wrote an independent calculator in Python to compare against. It exposed 379 internships with too many sessions counted. He fixed the rule and re-ran all 20,000 simulated cases until they matched.'),
@@ -156,7 +156,29 @@ function rank(question){
  }
  return withoutAccents(question);
 }
-window.profileSearch=rank;
+// "Khánh có biết Docker không?" is answered from the list of skills in match.js: what was done with it and
+// where to see that, or plainly that the profile has none. Other questions keep the ranking above.
+const ability=/(?:^|\s)(?:biet|dung duoc|co dung|da dung|tung dung|dung|su dung|co lam|da lam|tung lam|lam duoc|viet duoc|code duoc|thanh thao|kinh nghiem|know|knows|used?|using|uses|experience|familiar|skilled|work(?:ed|s)? with|proficient)(?:\s|$)/;
+const telling=/(?:^|\s)(?:lam gi|the nao|ra sao|bao nhieu|ket qua|vi sao|tai sao|bao gio|khi nao|o dau|may|how|why|when|where|what does|how many|how much|results?)(?:\s|$)/;
+const standing={yes:tr('đã làm trong dự án','done in a project'),part:tr('mới làm một phần','partly done'),learned:tr('đã học, chưa có dự án','studied, no project yet'),no:tr('chưa có trong hồ sơ','not in the profile')};
+function aboutSkills(question,found){
+ const read=window.jobMatch?.read(question);
+ const skills=read?.skills.filter(s=>s.state==='no'||s.proof.some(p=>p.id||p.at?.startsWith('http')))??[];
+ if(!skills.length)return found;
+ const typed=bare(question).replace(/[^a-z0-9+#.]+/g,' ').trim();
+ let left=question;for(const span of [...read.spans].reverse())left=left.slice(0,span.at)+' '+left.slice(span.end);
+ const alone=!/[\p{L}\p{N}]/u.test(left);
+ if(found.sure&&!alone&&!(ability.test(typed)&&!telling.test(typed)))return found;
+ const list=skills.map(s=>{
+  const proof=s.proof.filter(p=>p.id||p.at?.startsWith('http')),first=proof[0];
+  return {score:9,cover:1,p:{id:'skill:'+s.names[0],title:s.name+': '+standing[s.state],
+   proof:proof.length>1?proof:null,text:s.state==='no'?s.near||tr('Không có dự án nào trong hồ sơ dùng kỹ năng này.','No project in the profile uses it.'):proof.map(p=>p.say).join(' '),
+   go:!first?{kind:'section',id:'tuyen-dung',label:tr('Dán cả tin tuyển dụng để đối chiếu','Compare a whole job post')}:first.id?{...open(first.id),code:first.at&&window.jobMatch.file(first.id,first.at)}:{kind:'link',href:first.at,label:/coursera/.test(first.at)?tr('Xem chứng chỉ','See the certificate'):tr('Xem trên GitHub','See it on GitHub')}}};
+ });
+ return {...found,list:[...list,...found.list.filter(r=>r.p.id==='skills').map(r=>({...r,score:5}))],sure:true};
+}
+const find=question=>aboutSkills(question,rank(question));
+window.profileSearch=find;
 
 const form=document.querySelector('.ask-box');
 if(!form)return;
@@ -177,7 +199,7 @@ function marked(text,{single,pairs,form}){
  return (out+safe(text.slice(last))).replace(/<\/mark>( )<mark>/g,'$1');
 }
 function way({go,title}){
- if(go.kind==='project')return `<button type="button" data-detail="${go.id}" aria-haspopup="dialog">${tr('Mở dự án','Open the project')}${icon('case-open')}</button>`;
+ if(go.kind==='project')return `<button type="button" data-detail="${go.id}" aria-haspopup="dialog">${tr('Mở dự án','Open the project')}${icon('case-open')}</button>`+(go.code?ext(go.code,/\.md(?:#|$)/.test(go.code)?tr('Xem tài liệu','Read the document'):tr('Xem đoạn mã','See the code')):'');
  if(go.kind==='contact')return `<button type="button" data-contact="${go.id}" aria-haspopup="dialog">${tr('Mời phỏng vấn','Invite to interview')}${icon('case-open')}</button>`;
  if(go.kind==='section')return `<a href="#${go.id}">${go.label||tr('Xem phần kinh nghiệm','See the experience section')}${icon('case-open')}</a>`;
  return ext(go.href,go.label)+'';
@@ -189,14 +211,16 @@ function show(result,index=0){
   return;
  }
  const others=list.filter((r,i)=>i!==index&&i<4&&r.score>hit.score*.35).slice(0,3);
- box.innerHTML=`<h3>${safe(hit.p.title)}</h3><p>${marked(hit.p.text,result)}</p><div class="ask-links">${way(hit.p)}</div>${others.length?`<div class="ask-more"><b>${tr('Đoạn liên quan khác','Related passages')}</b>${others.map(r=>`<button type="button" data-hit="${list.indexOf(r)}">${safe(r.p.title)}</button>`).join('')}</div>`:''}`;
+ box.innerHTML=`<h3>${safe(hit.p.title)}</h3>${hit.p.proof&&window.jobMatch.link?`<ul class="ask-proof">${hit.p.proof.map(x=>`<li>${safe(x.say)} <span class="ways">${window.jobMatch.link(x)}</span></li>`).join('')}</ul>`:`<p>${marked(hit.p.text,result)}</p><div class="ask-links">${way(hit.p)}</div>`}${others.length?`<div class="ask-more"><b>${tr('Đoạn liên quan khác','Related passages')}</b>${others.map(r=>`<button type="button" data-hit="${list.indexOf(r)}">${safe(r.p.title)}</button>`).join('')}</div>`:''}`;
  for(const button of box.querySelectorAll('[data-hit]'))button.addEventListener('click',()=>{show(result,Number(button.dataset.hit));box.scrollIntoView({block:'nearest'})});
 }
-function answer(){
+async function answer(){
  const question=input.value.trim();
  if(!question){box.replaceChildren();return}
- show(rank(question));
+ await window.loadSkills?.();
+ show(find(question));
 }
+input.addEventListener('focus',()=>window.loadSkills?.(),{once:true});
 form.addEventListener('submit',event=>{event.preventDefault();answer()});
 input.addEventListener('input',()=>{if(!input.value.trim())box.replaceChildren()});
 for(const text of tr(['Khánh đã dẫn dắt nhóm nào?','Kết quả nhận diện bệnh lá ra sao?','Từng làm gì với dữ liệu y tế?','Khi nào tốt nghiệp?'],['Which teams has he led?','How accurate is the leaf model?','Any work with health data?','When does he graduate?'])){

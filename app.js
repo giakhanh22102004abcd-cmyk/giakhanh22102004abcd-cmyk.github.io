@@ -150,29 +150,99 @@ if(window.projectFilms){
  });
 }
 
-// The search box and the tick box hide the rows that do not match.
+// The search box and the tick box hide the rows that do not match. The box also knows the skills in
+// match.js: "LLM" finds every project with proof of it, and "Kubernetes" says that the profile has none.
 const query=$('#project-query'),sourceOnly=$('#project-source'),resetFilters=$('.finder button');
 const normalizeQuery=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').trim();
-const searchIndex=new Map(projects.map(p=>[p.id,normalizeQuery([
- p.name,p.id==='health'?'Stroke Risk Explainer':'',p.domain,p.stack,p.approach,p.card.title,p.card.headline,p.card.goal,groupOf(p.id).name,groupOf(p.id).goal
-].join(' '))]));
+// Words that people search with and the short texts of a project do not use.
+const alsoFind={
+ leaf:'nông nghiệp, cây trồng, học sâu, phân loại ảnh, thị giác máy tính, Python, API, AI, agriculture, farming, crops, plant disease, deep learning, image classification, computer vision',
+ hive:'nông nghiệp, nuôi ong, học máy, xử lý tín hiệu, AI, agriculture, farming, bees, machine learning, sound, signal processing',
+ health:'y sinh, y tế, sức khỏe, học máy, bệnh án, xếp hạng, mô hình ngôn ngữ, language model, healthcare, health, medical, biomedical, machine learning, medical records, ranking',
+ m1:'y sinh, y tế, sơ cứu, healthcare, first aid, choking',
+ attend:'tự động hóa, nhân sự, tăng ca, mô hình ngôn ngữ, JSON, automation, HR, overtime, timesheet, attendance, language model',
+ intern:'tự động hóa, nhân sự, xếp lịch, Python, automation, HR, schedule, scheduling, internship',
+ pdf:'tự động hóa, tài liệu, tìm kiếm, tra cứu, ngôn ngữ tự nhiên, tiếng Việt, Vietnamese, automation, documents, search engine, information retrieval, natural language',
+ video:'tự động hóa, quảng cáo, AI tạo sinh, mô hình ngôn ngữ, Claude, OpenAI, JSON, automation, advertising, marketing, generative AI, language model',
+ retail:'bán lẻ, doanh thu, chuỗi thời gian, dữ liệu, học máy, dự báo, AI, retail, sales, time series, forecast, forecasting, data analysis, machine learning',
+ yolo:'thị giác máy tính, học sâu, phát hiện đối tượng, camera, computer vision, deep learning, object detection'
+};
+const spaced=text=>' '+text.replace(/[^\p{L}\p{N}+#.]+/gu,' ').replace(/\.(?![\p{L}\p{N}])/gu,' ').replace(/\s+/g,' ').trim()+' ';
+let searchIndex;
+function indexProjects(){
+ const words=new Map(projects.map(p=>[p.id,[p.name,p.id==='health'?'Stroke Risk Explainer':'',p.domain,p.stack,p.approach,p.card.title,p.card.headline,p.card.goal,alsoFind[p.id]]]));
+ for(const skill of window.jobMatch?.skills??[])for(const {id} of skill.proof)if(id)words.get(id).push(...skill.names);
+ searchIndex=[...words].map(([id,parts])=>{const text=spaced(parts.join(' , ').normalize('NFC').toLowerCase());return {id,text,bare:normalizeQuery(text)}});
+ for(const entry of searchIndex)entry.bare=' '+entry.bare+' ';
+}
+// Whole words first, then the beginning of a word, then every word on its own. Accents count where
+// they help: "Go" is not "gõ" and "y tế" is not in "cây tên", yet "dot quy" still finds "đột quỵ".
+function withWords(typed,whole=false){
+ if(!searchIndex)indexProjects();
+ const exact=spaced(typed.normalize('NFC').toLowerCase()),plain=' '+normalizeQuery(exact)+' ',accents=/[^\x00-\x7f]/.test(exact);
+ if(!exact.trim())return [];
+ const find=(key,...parts)=>searchIndex.filter(e=>parts.every(part=>e[key].includes(part))).map(e=>e.id);
+ const each=text=>text.trim().split(' ').filter(word=>word.length>1).map(word=>' '+word);
+ const tries=[()=>find('text',exact),()=>find('bare',plain)];
+ if(!whole){
+  if(accents)tries.splice(1,0,()=>find('text',exact.trimEnd()),()=>each(exact).length>1?find('text',...each(exact)):[]);
+  tries.push(()=>find('bare',plain.trimEnd()),()=>each(plain).length>1?find('bare',...each(plain)):[]);
+ }
+ for(const attempt of tries){const ids=attempt();if(ids.length)return ids}
+ return [];
+}
+// Words around a skill that say nothing about it: "dự án nào dùng LLM".
+const filler=/(?<![\p{L}\p{N}])(?:dự án|du an|nào|có|dùng|dung|về|làm|bằng|biết|và|hoặc|với|cho|projects?|which|that|uses?|using|used|with|about|and|or|for|in|the|an?|any|experience|kinh nghiệm|kỹ năng)(?![\p{L}\p{N}])/giu;
+function findProjects(typed){
+ const parts=[],notes=[],proofs=new Map();
+ let rest='',at=0;
+ for(const span of window.jobMatch?.read(typed).spans??[]){
+  rest+=typed.slice(at,span.at)+' ';at=span.end;
+  if(!span.entry.state)continue;
+  const {name,state,near,proof}=span.entry,ids=[...proof.map(p=>p.id).filter(Boolean),...span.end-span.at>2?withWords(typed.slice(span.at,span.end),true):[]];
+  // A skill shown outside the projects, such as Git, is answered in words and hides nothing.
+  if(ids.length||state==='no'||state==='learned')parts.push(new Set(ids));
+  else notes.push(name+': '+proof[0].say);
+  if(state==='no')notes.push(name+': '+tr('chưa có trong hồ sơ.','not in the profile.')+(near?' '+near:''));
+  if(state==='learned')notes.push(name+': '+tr('đã học, chưa có dự án.','studied, no project yet.'));
+  for(const p of proof)if(p.id)proofs.set(p.id,[...proofs.get(p.id)??[],{...p,name}]);
+ }
+ rest=spaced(rest+typed.slice(at)).trim();
+ if(parts.length||notes.length)rest=spaced(rest.replace(filler,' ')).trim();
+ if(rest)parts.push(new Set(withWords(rest)));
+ const all=projects.map(p=>p.id).filter(id=>parts.every(set=>set.has(id)));
+ // No project has everything: show those with the most of it.
+ const share=id=>parts.filter(set=>set.has(id)).length,best=Math.max(0,...projects.map(p=>share(p.id)));
+ return {ids:new Set(all.length||!best?all:projects.map(p=>p.id).filter(id=>share(id)===best)),notes:[...new Set(notes)],proofs};
+}
 function filterProjects(){
- const terms=normalizeQuery(query.value).split(/\s+/).filter(Boolean),active=terms.length>0||sourceOnly.checked;
- let found=0;
+ const typed=query.value.trim(),active=!!typed||sourceOnly.checked,guess=typed?findProjects(typed):{notes:[]};
+ // One letter is the start of a word, not a search.
+ const found=typed.length===1&&!guess.notes.length&&!withWords(typed,true).length?{notes:[]}:guess;
+ let count=0;
  for(const group of $$('.project-group')){
   const rows=[...group.querySelectorAll('.project-row')];
   for(const row of rows){
    const p=projectOf(row.dataset.project);
-   row.hidden=sourceOnly.checked&&!p.repo||!terms.every(term=>searchIndex.get(p.id).includes(term));
+   row.hidden=sourceOnly.checked&&!p.repo||!!found.ids&&!found.ids.has(p.id);
+   // What this project did with the skill, and the lines of code that show it.
+   row.querySelector('.project-proof')?.remove();
+   const shown=[...new Map((found.proofs?.get(p.id)??[]).map(x=>[x.say,x])).values()].slice(0,2);
+   if(shown.length&&!row.hidden)row.querySelector('.project-result').insertAdjacentHTML('beforeend','<span class="project-proof">'+shown.map(x=>`<span><b>${x.name}:</b> ${x.say}${x.at?` <a href="${window.jobMatch.file(p.id,x.at)}" target="_blank" rel="noopener noreferrer">${/(?:^|\/)docs\/|\.md(?:#|$)/.test(x.at)?tr('Tài liệu','Document'):tr('Đoạn mã','The code')}</a>`:''}</span>`).join('')+'</span>');
   }
   const left=rows.filter(row=>!row.hidden).length;
-  group.hidden=!left;found+=left;
+  group.hidden=!left;count+=left;
  }
  resetFilters.hidden=!active;
- $('#count').textContent=!active?'':found?tr(found+' trên '+projects.length+' dự án',found+' of '+projects.length+' projects'):tr('Không có dự án nào khớp','No matching projects');
+ $('#count').textContent=!active?'':count||found.notes.length?tr(count+' trên '+projects.length+' dự án',count+' of '+projects.length+' projects'):tr('Không có dự án nào khớp','No matching projects');
+ const note=$('.finder-note');note.textContent=found.notes.join(' ');note.hidden=!found.notes.length;
  requestScrollState();
 }
-function showProjects({text='',source=false}={}){query.value=text;sourceOnly.checked=source;filterProjects()}
+// The list of skills is only fetched by someone who is about to use it.
+let skillList;
+const loadSkills=window.loadSkills=()=>skillList??=new Promise(done=>document.head.append(Object.assign(document.createElement('script'),{src:'match.js?v=20261227c',onload(){searchIndex=null;done();drawTools();filterProjects()},onerror:()=>done()})));
+query.addEventListener('focus',loadSkills,{once:true});
+function showProjects({text='',source=false}={}){query.value=text;sourceOnly.checked=source;if(text)loadSkills();filterProjects()}
 showProjects({text:typeof restored.query==='string'?restored.query:'',source:restored.sourceOnly===true});
 query.addEventListener('input',filterProjects);
 sourceOnly.addEventListener('change',filterProjects);
@@ -189,20 +259,21 @@ function goToSection(id){
  el.setAttribute('tabindex','-1');el.focus({preventScroll:true});el.scrollIntoView();
 }
 // A skill opens the list of projects that used it.
-for(const list of $$('[data-tools]')){
- const tools=list.textContent.split(',').map(tool=>tool.trim());
- list.replaceChildren(...tools.map(tool=>{
-  const parts=normalizeQuery(tool).split(' '),uses=projects.filter(p=>p.stack&&parts.every(part=>normalizeQuery(p.stack+' '+p.name).split(/[^a-z0-9.+-]+/).includes(part))).length;
-  const chip=document.createElement(uses?'button':'span');
-  chip.textContent=tool;
-  if(uses){
-   chip.type='button';
-   chip.insertAdjacentHTML('beforeend','<span class="sr">, '+uses+tr(' dự án',uses===1?' project':' projects')+'</span>');
-   chip.onclick=()=>{showProjects({text:tool});goToSection('du-an')};
-  }
-  return chip;
- }));
+function drawTools(){
+ for(const list of $$('[data-tools]')){
+  list.replaceChildren(...(list.dataset.tools||=list.textContent).split(',').map(name=>{
+   const tool=name.trim(),{ids}=findProjects(tool),uses=ids.size,open=uses>0&&uses<projects.length,chip=document.createElement(open?'button':'span');
+   chip.textContent=tool;
+   if(open){
+    chip.type='button';
+    chip.insertAdjacentHTML('beforeend','<span class="sr">, '+uses+tr(' dự án',uses===1?' project':' projects')+'</span>');
+    chip.onclick=()=>{showProjects({text:tool});goToSection('du-an')};
+   }
+   return chip;
+  }));
+ }
 }
+drawTools();
 const panel=$('#panel'),inner=$('#inner');
 let closeViewer;
 function openDialog(html){
@@ -347,5 +418,5 @@ if(isEnglish)for(const link of $$('.pf-garden,a[href^="demo/"],a[href="bio/index
  new IntersectionObserver(([entry],watcher)=>{
   if(!entry.isIntersecting)return;
   watcher.disconnect();
-  document.head.append(Object.assign(document.createElement('script'),{src:'match.js?v=20261227c'}));
+  loadSkills();
  },{rootMargin:'1200px'}).observe(desk)}

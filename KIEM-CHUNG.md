@@ -207,7 +207,7 @@ Thêm 76 người bị che hoặc nằm sát mép ảnh, tìm thấy 26 người
 
 ## Quyết định kỹ thuật và điểm yếu
 
-Trang của mỗi dự án có sơ đồ đường đi của dữ liệu, ba quyết định kỹ thuật, phần còn yếu và bước tiếp theo. Mỗi ý kèm liên kết “Xem tài liệu gốc” mở đúng mục trong kho mã, ở đúng phiên bản dưới đây.
+Trang của mỗi dự án có sơ đồ đường đi của dữ liệu, ba hoặc bốn quyết định kỹ thuật, phần còn yếu và bước tiếp theo. Mỗi ý kèm liên kết “Xem tài liệu gốc” mở đúng mục trong kho mã, ở đúng phiên bản dưới đây.
 
 | Dự án | Phiên bản đã đối chiếu | Tài liệu |
 | --- | --- | --- |
@@ -302,7 +302,7 @@ Chín dự án chạy trọn trong trình duyệt. [Thư mục demo](demo/README
 
 ## Đối chiếu tin tuyển dụng
 
-[Ô dán tin](https://giakhanh22102004abcd-cmyk.github.io/#tuyen-dung) tìm hơn 100 yêu cầu theo từ khóa, bằng tiếng Việt và tiếng Anh. Yêu cầu chỉ được ghi “đã làm” khi có tệp mã hoặc kết quả của dự án để dẫn tới. Khi dự án mới đáp ứng một phần, trang ghi rõ phần thiếu, ví dụ Khánh AI Notebook có bước tìm đoạn nhưng chưa sinh câu trả lời. Kỹ năng chỉ có chứng chỉ nằm ở nhóm “đã học”. Trang không chấm điểm phần trăm và nhắc người đọc rằng cách so từ khóa có thể bỏ sót.
+[Ô dán tin](https://giakhanh22102004abcd-cmyk.github.io/#tuyen-dung) tìm 129 yêu cầu theo từ khóa, bằng tiếng Việt và tiếng Anh. Ô tìm dự án và ô hỏi nhanh dùng chung danh sách đó: gõ “LLM” là thấy từng dự án đã làm gì với mô hình ngôn ngữ, kèm đoạn mã; gõ “Kubernetes” thì trang nói thẳng hồ sơ chưa có. Yêu cầu chỉ được ghi “đã làm” khi có tệp mã hoặc kết quả của dự án để dẫn tới. Khi dự án mới đáp ứng một phần, trang ghi rõ phần thiếu, ví dụ Khánh AI Notebook có bước tìm đoạn nhưng chưa sinh câu trả lời. Kỹ năng chỉ có chứng chỉ nằm ở nhóm “đã học”. Trang không chấm điểm phần trăm và nhắc người đọc rằng cách so từ khóa có thể bỏ sót.
 
 Đề tài hóc dị vật đang nghiên cứu nên không được dùng làm bằng chứng cho yêu cầu nào.
 

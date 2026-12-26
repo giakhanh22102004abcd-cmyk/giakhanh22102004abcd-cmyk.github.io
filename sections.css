@@ -103,6 +103,7 @@
 .parsed i{display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:var(--right)}
 .parsed .check{background:var(--wrong)}
 .parsed .aside{background:var(--cold)}
+@media(max-width:380px){.parsed table{font-size:.86rem;hyphens:auto}.parsed :is(th,td){padding-inline:0 6px;overflow-wrap:anywhere}}
 
 .levels{display:grid;gap:18px}
 .levels>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:6px 18px;align-items:center}
@@ -132,6 +133,7 @@
 .finder .catalog-proof{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin-left:auto;font-weight:600;color:var(--strong)}
 .finder .catalog-proof:hover{color:var(--accent)}
 .finder .catalog-proof svg{width:18px;height:18px}
+.finder-note{margin-top:14px;padding-left:14px;border-left:2px solid var(--accent);color:var(--strong);font:500 1rem/1.5 var(--body);text-wrap:pretty}
 @media(max-width:740px){.finder{gap:4px 18px}.finder-text{flex-basis:100%}}
 
 /* Experience: photograph, then the path so far, then proof. */
@@ -205,8 +207,8 @@
 .match-out li b{color:var(--strong);font:600 1rem/1.5 var(--body)}
 .match-out li p,.match-out li>span{color:var(--text);line-height:1.6;text-wrap:pretty}
 .match-out li p+p{margin-top:5px}
-.match-out .ways>*{display:inline;margin-right:16px;padding:4px 0;color:var(--accent);font:600 .97rem/1.6 var(--body);white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-.match-out .ways>*:hover{color:var(--strong)}
+:is(.match-out,.ask-proof) .ways>*{display:inline;margin-right:16px;padding:4px 0;color:var(--accent);font:600 .97rem/1.6 var(--body);white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+:is(.match-out,.ask-proof) .ways>*:hover{color:var(--strong)}
 .match-note{margin-top:24px;color:var(--sub);line-height:1.55}
 .match-next{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;margin-top:18px}
 .match-copy{display:inline-flex;align-items:center;gap:9px;min-height:44px;color:var(--strong);font:600 .97rem/1.4 var(--body)}.match-copy:hover{color:var(--accent)}.match-copy svg{width:18px;height:18px}
@@ -231,6 +233,10 @@
 .ask-answer h3{font-size:1.5rem}
 .ask-answer p{margin-top:10px;font-size:1.14rem;line-height:1.65;text-wrap:pretty}
 .ask-answer mark{margin:0 -3px;padding:1px 3px;border-radius:3px;background:#d3ebe1;color:var(--strong)}
+.ask-proof{margin-top:6px;padding:0;list-style:none}
+.ask-proof li{padding:12px 0;border-bottom:1px solid var(--line);font-size:1.14rem;line-height:1.6;text-wrap:pretty}
+.ask-proof li:last-child{border-bottom:0}
+.ask-proof .ways{display:block;margin-top:2px}
 .ask-links{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:16px}
 .ask-links>*{display:inline-flex;align-items:center;gap:9px;min-height:44px;color:var(--accent);font:600 .97rem/1.4 var(--body)}
 .ask-links>*:hover{color:var(--strong)}

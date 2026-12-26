@@ -23,6 +23,7 @@
 
 .picks h3,.after h3{font-size:clamp(1.8rem,2.6vw,2.5rem);font-weight:400;letter-spacing:-.018em}
 .picks>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(28px,3.4vw,56px);margin-top:clamp(22px,2.4vw,34px)}
+.picks>.four{grid-template-columns:repeat(2,minmax(0,1fr))}
 .picks article{padding-top:18px;border-top:1px solid var(--strong)}
 .picks h4{margin-top:0;font-size:1.4rem;font-weight:500;line-height:1.24;letter-spacing:-.01em;text-wrap:balance}
 .picks article>p,.after p{margin-top:12px;font-size:1.08rem;line-height:1.62;color:var(--text);text-wrap:pretty}
@@ -50,6 +51,6 @@
  .flow h4{margin-top:0}
 }
 @media(max-width:860px){
- .picks>div,.after{grid-template-columns:minmax(0,1fr)}
+ .picks>div,.picks>.four,.after{grid-template-columns:minmax(0,1fr)}
  .picks>div{gap:32px}
 }

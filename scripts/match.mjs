@@ -23,6 +23,16 @@ has('CV/NLP engineer',{'Thị giác máy tính':'yes','Xử lý ngôn ngữ tự
 lacks('Đóng bảo hiểm y tế đầy đủ, thưởng tháng 13','Ngành y sinh, y tế');has('Sản phẩm cho bệnh viện và y tế',{'Ngành y sinh, y tế':'yes'});
 lacks('You will excel at your job and react quickly','Excel, Google Sheets','React, Vue, Angular');has('ReactJS, NodeJS, Excel',{'React, Vue, Angular':'no','Node.js':'no','Excel, Google Sheets':'yes'});
 has('Đọc ảnh y khoa DICOM, X-quang',{'Ảnh y khoa':'no'});
+// Words of job posts from the end of 2026.
+has('Dùng tốt GitHub Copilot, Cursor, Claude Code',{'Công cụ viết mã có AI':'yes'});lacks('Dùng tốt GitHub Copilot, Cursor, Claude Code','Git, GitHub','Ứng dụng LLM');
+has('REST API, microservices, gRPC',{Microservices:'no','gRPC, GraphQL':'no','API, FastAPI':'yes'});lacks('REST API, microservices','Spring, Express, NestJS');
+has('LangGraph, Qdrant, Langfuse, MCP server',{'LangChain, LlamaIndex':'no','FAISS, Milvus, Qdrant, Pinecone':'no','Langfuse, LangSmith':'no',MCP:'no'});
+has('Structured output, guardrails, prompt caching',{'Đầu ra có cấu trúc từ LLM':'yes','Rào chắn, đánh giá LLM':'part','Chi phí, độ trễ LLM':'part'});
+has('OCR, trích xuất thông tin từ hóa đơn',{'Đọc chữ trong ảnh':'part','Trích xuất thông tin':'yes'});has('Tuân thủ quy định bảo vệ dữ liệu cá nhân',{'Bảo vệ dữ liệu cá nhân':'yes'});
+has('Lượng tử hóa mô hình, huấn luyện trên GPU, distributed training',{'Lượng tử hóa mô hình':'part','GPU, CUDA':'yes','Huấn luyện trên nhiều máy':'no'});
+// A field of study is not a skill, an experience in it is.
+lacks('Tốt nghiệp ngành CNTT, Khoa học dữ liệu, Toán học','Phân tích dữ liệu, pandas','Toán cho học máy');lacks("Bachelor's degree in Computer Science, Machine Learning, Statistics or a related field",'Machine Learning','Thống kê');
+has('Final-year student with hands-on experience in machine learning',{'Machine Learning':'yes'});has('Vững thống kê và machine learning',{'Machine Learning':'yes','Thống kê':'yes'});
 assert.deepEqual(facts(vi,'Từ 2-3 năm kinh nghiệm, IELTS 6.5, làm tại Hà Nội'),['2-3 năm kinh nghiệm','Tiếng Anh','Làm ở thành phố khác']);
 assert.deepEqual(facts(vi,'Không yêu cầu kinh nghiệm 1 năm. Địa điểm: Đà Nẵng'),['Làm tại Đà Nẵng']);
 assert.deepEqual(facts(en,'3+ years of experience. Bachelor’s degree'),['3+ years of experience','Degree']);

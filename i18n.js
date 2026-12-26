@@ -182,7 +182,7 @@ const tr=(vi,en)=>isEnglish?en:vi;
   "Tôi ở Đà Nẵng và đang tìm việc trong lĩnh vực AI ứng dụng cho nông nghiệp và y sinh.": "I’m based in Da Nang and looking for applied AI roles in agriculture and biomedicine.",
   "Tìm trong 10 dự án": "Search the 10 projects",
   "Tìm dự án hoặc công nghệ": "Search projects or technologies",
-  "Tìm dự án, Python…": "Search projects, Python…",
+  "Tìm: LLM, y sinh, Docker…": "Search: LLM, healthcare, Docker…",
   "Có mã nguồn GitHub": "With GitHub source",
   "Xóa bộ lọc": "Clear filters",
   "Nguồn số liệu": "Sources",

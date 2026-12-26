@@ -72,9 +72,12 @@ const cases={
     src:'README.md#chọn-từ-12-mô-hình-giải-thích-được-từng-người'},
    {q:['Ngưỡng riêng cho người đang đi làm','A separate cut-off for working people'],
     a:['Ngưỡng chung 3,5% bắt được 80,1% số ca trên mọi người trưởng thành, nhưng chỉ 55,2% ở người đang đi làm. Vì vậy ứng dụng có thêm bộ ngưỡng riêng cho họ.','The shared 3.5% cut-off catches 80.1% of cases among all adults but only 55.2% among working people, so the app has a separate set of cut-offs for them.'],
-    src:'README.md#chọn-từ-12-mô-hình-giải-thích-được-từng-người'}
+    src:'README.md#chọn-từ-12-mô-hình-giải-thích-được-từng-người'},
+   {q:['Không có chữ trích thì bỏ','No quote, no value'],
+    a:['Bác sĩ có thể chụp bệnh án thay vì gõ lại. Claude đọc ảnh thành 14 mục, mục nào cũng phải kèm câu trích nguyên văn, thiếu thì coi như bệnh án không ghi. Tuổi và BMI do máy chủ tính, mô hình ngôn ngữ không được tính thay.','Doctors can photograph a record instead of typing it. Claude reads the photo into 14 fields, each with a quote from the page. Without a quote the field counts as not recorded. The server computes age and BMI, never the language model.'],
+    src:'docs/03_web_va_quy_trinh.md#73-chụp-ảnh-bệnh-án-có-nguy-cơ-không-vì-đang-có-gì-hồ-sơ-còn-thiếu-gì'}
   ],
-  miss:{a:['Nhóm đặt mốc tìm đủ 80% số ca và chưa đạt: mời 37% danh sách mới gặp 79,4%. Chưa bác sĩ nào duyệt câu chữ và hình 3D của trang bệnh nhân.','The team aimed to find 80% of cases and has not reached it: inviting 37% of the list finds 79.4%. No doctor has yet reviewed the wording or the 3D pictures of the patient page.'],src:'reports/goal_report.md'},
+  miss:{a:['Nhóm đặt mốc tìm đủ 80% số ca và chưa đạt: mời 37% danh sách mới gặp 79,4%. Chưa bác sĩ nào duyệt câu chữ và hình 3D của trang bệnh nhân. Bước đọc ảnh chưa được đo trên bệnh án thật.','The team aimed to find 80% of cases and has not reached it: inviting 37% of the list finds 79.4%. No doctor has yet reviewed the wording or the 3D pictures of the patient page. Reading photos has not been measured on real records.'],src:'reports/goal_report.md'},
   next:{a:['Đưa phiếu duyệt 12 trang đã làm sẵn cho bác sĩ. Sau đó cần dữ liệu người Việt để thử lại, vì mô hình mới học từ người Mỹ.','Give doctors the 12-page review sheet that is ready. After that it needs Vietnamese data for a new test, because the model has only learned from Americans.'],src:'README.md#bác-sĩ-duyệt-được-từng-câu-từng-hình'}
  },
  attend:{
@@ -220,7 +223,7 @@ const cases={
 const kinds={in:['Đầu vào','Input'],ai:['AI','AI'],rule:['Quy tắc','Rules'],man:['Con người','Person'],out:['Đầu ra','Output']};
 const words={
  way:['Cách làm','How it works'],wayGoal:['Bước nào dùng AI, bước nào là quy tắc, và ai quyết định cuối cùng.','Which steps use AI, which are plain rules, and who has the last word.'],
- picks:['Ba quyết định kỹ thuật','Three engineering decisions'],source:['Xem tài liệu gốc','Read the source'],notes:['Xem nhật ký dự án','Read the project notes'],
+ picks:['Ba quyết định kỹ thuật','Three engineering decisions'],picks4:['Bốn quyết định kỹ thuật','Four engineering decisions'],source:['Xem tài liệu gốc','Read the source'],notes:['Xem nhật ký dự án','Read the project notes'],
  miss:['Còn yếu ở đâu','Where it still falls short'],next:['Bước tiếp theo','What comes next']
 };
 const esc=text=>text.replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -232,7 +235,7 @@ function render(id,lang,repo){
  const node=step=>`<li class="is-${step.is}"><div class="step"><p class="kind">${say(kinds[step.is])}</p><h4>${say(step.t)}</h4><p class="what">${say(step.d)}</p></div>${step.side?`<div class="branch"><strong>${say(step.side.t)}</strong> <span>${say(step.side.d)}</span></div>`:''}</li>`;
  const flow=`<ol class="flow" style="--steps:${item.flow.length}">${item.flow.map(node).join('')}</ol>`;
  if(!item.picks)return{flow,goal:word('wayGoal'),more:''};
- const more=`<section class="picks"><h3>${word('picks')}</h3><div>${item.picks.map(p=>`<article><h4>${say(p.q)}</h4><p>${say(p.a)}</p>${link(p.src,p.q)}</article>`).join('')}</div></section>
+ const more=`<section class="picks"><h3>${word(item.picks.length===4?'picks4':'picks')}</h3><div${item.picks.length===4?' class="four"':''}>${item.picks.map(p=>`<article><h4>${say(p.q)}</h4><p>${say(p.a)}</p>${link(p.src,p.q)}</article>`).join('')}</div></section>
  <section class="after"><div><h3>${word('miss')}</h3><p>${say(item.miss.a)}</p>${link(item.miss.src,words.miss)}</div><div><h3>${word('next')}</h3><p>${say(item.next.a)}</p>${link(item.next.src,words.next)}</div></section>`;
  return{flow,goal:word('wayGoal'),more};
 }

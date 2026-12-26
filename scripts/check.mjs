@@ -484,7 +484,7 @@ for(const [id,c] of Object.entries(reasons)){
     for(const part of [...c.picks,c.miss,c.next]){both(part.a,id);if(part.q)both(part.q,id)}
     continue;
   }
-  assert.ok(/^[0-9a-f]{40}$/.test(c.at) && c.picks.length===3 && c.flow.some(step=>step.is==='man'),id+' decisions');
+  assert.ok(/^[0-9a-f]{40}$/.test(c.at) && [3,4].includes(c.picks.length) && c.flow.some(step=>step.is==='man'),id+' decisions');
   for(const part of [...c.picks,c.miss,c.next]){both(part.a,id);if(part.q)both(part.q,id);assert.match(part.src,/^[\w./-]+(#.+)?$/,id);sourced++}
   assert.ok(proof.includes(c.at.slice(0,8)),'KIEM-CHUNG.md names the version of '+id);
 }
@@ -514,7 +514,7 @@ for(const lang of ['vi','en'])for(const p of paged){
   assert.equal(read(picture).readUInt16BE(0),0xffd8,picture);
   assert.doesNotMatch(page,privateResearch,file);
 }
-assert.equal(sourced,40);
+assert.equal(sourced,41);
 counted = [paged.length,sourced];
 }
 console.log('OK: garden story, two biomedical figures, chart figures against KIEM-CHUNG.md, English for every Vietnamese text, four films of the first screen, ten project films and their overview, nine apps to try, '+counted[0]+' project pages in two languages, '+counted[1]+' decisions with their source, search and sharing files.');
