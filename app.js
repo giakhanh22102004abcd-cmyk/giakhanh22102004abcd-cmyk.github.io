@@ -319,7 +319,9 @@ function neighbours(id){
 function projectPage(p){
  const {id}=p,{headline,title,goal,status}=p.card,research=id==='m1',film=window.projectFilms?.markup(id,title),model=guidedProjects[id];
  const guide=projectGuides[id],fact=(name,value)=>value?`<div><dt>${name}</dt><dd>${value}</dd></div>`:'';
- const sources=research?'':[p.repo&&ext(gh+'/'+p.repo,names.source,'github'),guide&&p.repo&&ext(gh+'/'+p.repo+'#'+guide[0],tr(guide[1],guide[2]),'code'),p.repo&&ext(p.proof,tr('Kiểm chứng kết quả','Check results'),'book'),id==='health'&&ext(gh+'/'+p.repo+'/blob/main/NGUON.md',tr('Nguồn dữ liệu','Data sources'),'book'),p.notion&&ext(notion+p.notion+'?pvs=23',tr('Nhật ký Notion','Project notes'),'notion')].filter(Boolean).join('');
+ // Documents in the repository that a careful reader would look for next.
+ const deeper={health:[['NGUON.md',tr('Nguồn dữ liệu','Data sources')]],hive:[['docs/tom-tat-mot-trang.pdf',tr('Tóm tắt một trang, PDF','One-page summary, PDF in Vietnamese')],['docs/phan_bien.md',tr('Câu hỏi khó và câu trả lời','Hard questions, answered')]]};
+ const sources=research?'':[p.repo&&ext(gh+'/'+p.repo,names.source,'github'),guide&&p.repo&&ext(gh+'/'+p.repo+'#'+guide[0],tr(guide[1],guide[2]),'code'),p.repo&&ext(p.proof,tr('Kiểm chứng kết quả','Check results'),'book'),...(deeper[id]||[]).map(([file,name])=>ext(gh+'/'+p.repo+'/blob/main/'+file,name,'book')),p.notion&&ext(notion+p.notion+'?pvs=23',tr('Nhật ký Notion','Project notes'),'notion')].filter(Boolean).join('');
  const talk=`<button type="button" class="${projectDemos[id]?'secondary':'btn'}" data-contact="${id}">${icon('chat')}${research?tr('Liên hệ tìm hiểu dự án','Ask about the project'):tr('Trao đổi dự án','Discuss a project')}</button>`;
  return `<article class="page project-info" data-project="${id}" data-group="${groups.findIndex(g=>g.projects.includes(id))}">
   <div class="page-top">

@@ -32,7 +32,7 @@ const head='<meta name="robots" content="noindex">\n<link rel="stylesheet" href=
 {const repo='beehive-audio-classification',a=path.join(from,repo,'web/static'),b=path.join(to,'hive');copy(a,b,f=>/^(index\.html|share\.jpg|sw\.js|manifest\.webmanifest)$/.test(f)||/^icons\/icon-(512|mask)/.test(f.replaceAll('\\','/')));
  if(!/\n\.bar \{\s*position: fixed;/.test(read(a,'css/base.css')))throw Error('Nghe Tổ: the fixed header has changed, so the bar of this site may cover it');
  let t=read(a,'index.html');t=t.replace(/^.*(?:rel="canonical"|rel="manifest"|rel="apple-touch-icon"|property="og:|name="twitter:).*\n/gm,'');t=swap(t,'<meta charset="utf-8">\n','<meta charset="utf-8">\n<script>/* No copy for offline use here */delete Navigator.prototype.serviceWorker</script>\n');t=swap(t,'</head>',head+'<style>.bar{top:var(--gk,0px)}</style>\n</head>');
- t=t.replace(/<body[^>]*>/,m=>m+'\n'+bar('hive',repo,['Bản chạy thử: trang thật của dự án. Bản ghi được phân tích ngay trong trình duyệt của bạn.','Try it: the project’s real page. Recordings are analysed inside your own browser. In Vietnamese.'])+'<script src="../bar.js"></script>');
+ t=t.replace(/<body[^>]*>/,m=>m+'\n'+bar('hive',repo,['Bản chạy thử: trang thật của dự án. Bản ghi được phân tích ngay trong trình duyệt của bạn.','Try it: the project’s real page. Recordings are analyzed inside your own browser. In Vietnamese.'])+'<script src="../bar.js"></script>');
  write(t,b,'index.html');fs.copyFileSync(path.join(from,repo,'LICENSE'),path.join(b,'LICENSE'));fs.copyFileSync(path.join(from,repo,'NOTICE.md'),path.join(b,'NOTICE.md'))}
 
 // The sales dashboard, with its fonts next to it instead of on Google's servers.
