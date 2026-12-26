@@ -63,8 +63,9 @@ self.film={
   const chart=tablet(why,1.10,.984);scene.add(chart);const card=tablet(answer,1.0,.575);scene.add(card);const page=tablet(both,.30,.186,{face:false});page.scale.setScalar(1/nurse.K);nurse.hand('R').add(page);
   const ask=badge('calendar','#0d7f86',.2),tick=badge('check','#2fa36f',.11);scene.add(ask,tick);
   const rest=v3(-.30,.742,.10);
+  self.anchors={record:p=>record.getWorldPosition(p),chip:p=>chip[3].getWorldPosition(p),fork0:p=>giant.localToWorld(p.copy(fork(0,0))),needle:p=>hand.localToWorld(p.set(0,.72,.06)),dial:p=>dial.getWorldPosition(p),r1:p=>steps[0].g.getWorldPosition(p),r2:p=>steps[1].g.getWorldPosition(p),r3:p=>steps[2].g.getWorldPosition(p),r4:p=>steps[3].g.getWorldPosition(p),low:p=>steps[6].g.getWorldPosition(p),chart:p=>chart.getWorldPosition(p),card:p=>card.getWorldPosition(p),ask:p=>ask.getWorldPosition(p),guest:p=>guest.root.getWorldPosition(p)};
   return (t,i,c)=>{
-   aim(c);nurse.feel({smile:.5},hump(D+1.0,D+1.3,E-1.7,E-1.4,t));guest.feel({smile:t>D?.45:.15},hump(.5,.7,1.7,1.9,t));const talk=t>D-.6&&t<E-.02,show1=t<A+1.2||t>=E-.02,away=dissolve(S(A+.2,A+1.1,t)*(1-S(D-.1,D+.7,t)));hide(away,c,-.55);
+   aim(c);nurse.feel({smile:.5},hump(D+1.0,D+1.3,E-1.7,E-1.4,t));guest.feel({smile:t>D?.45:.15},hump(.5,.7,1.7,1.9,t));const talk=t>D-.6&&t<E-.02,show1=t<A+1.2||t>=E-.02,away=dissolve((self.wide?S(2.5,3.3,t):S(A+.2,A+1.1,t))*(1-S(D-.1,D+.7,t)));hide(away,c,-.55);if(self.wide)room.ground.visible=away<.98;
    for(const o of [table,pc,cup,pot,c1,c2])o.visible=away<.98;
    // The record is entered at the desk, then rises.
    const lift=Q(1.7,3.0,t),down=Q(A-.1,A+.8,t);record.visible=t<A+.8||t>E-.3;

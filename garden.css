@@ -51,13 +51,6 @@ main:before{
 .portrait-stage{box-shadow:0 16px 45px #010d184f}
 .portrait-toggle .portrait-meter{stroke:var(--warm)}
 #panel{background:linear-gradient(147deg,#102d32,#081a24 66%);border-color:#456465}
-#panel:has(.project-info){width:min(94vw,760px)}
-#panel:has(.project-info) .dismiss{position:sticky;top:14px;float:right;margin:14px 14px 0 0;right:auto;z-index:2}
-.project-title{display:grid;grid-template-columns:104px 1fr;gap:22px;align-items:center;padding-right:28px}
-.project-title .project-photo{aspect-ratio:1}
-.project-title #panel-title{padding:0;font-size:clamp(1.5rem,3.25vw,2.18rem);line-height:1.23}
-.project-info .detail{border-color:#385954}
-.project-info .detail>strong{color:var(--warm)}
 #panel .inquiry input,#panel .inquiry textarea,#panel .inquiry select{background-color:#061923;border-color:#3b5f63}
 #panel .inquiry :is(input,textarea,select):focus-visible{border-color:var(--mint)}
 #panel .inquiry [aria-invalid=true]{border-color:#ff9a81}
@@ -68,13 +61,9 @@ main:before{
  .about .portraits{position:sticky;top:calc(var(--bar) + 28px)}
 }
 @media(max-width:740px){
- .project-title{grid-template-columns:72px 1fr;gap:13px;padding-right:0}
- .project-title #panel-title{font-size:1.38rem}
  .about .portraits{max-width:460px;justify-self:center}
 }
 @media(max-width:540px){
- .project-title{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
- .project-title .project-photo{width:76px}
  .overline{font-size:.75rem}
  .workbench span{font-size:.89rem}
 }

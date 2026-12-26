@@ -23,7 +23,7 @@ const en = JSON.parse(get('projects.en.js').split('const englishProjects=')[1].t
 assert.deepEqual(new Set(Object.keys(en)),ids);
 assert.equal(en.m1.card.status,'Research in progress');
 for (const entry of [m1,en.m1]) {
-  assert.deepEqual(Object.keys(entry.card).sort(),['status','title']);
+  assert.deepEqual(Object.keys(entry.card).sort(),['headline','status','title']);
   assert.ok(Object.keys(entry).every(k=>['id','name','domain','card'].includes(k)));
   assert.doesNotMatch(JSON.stringify(entry),/[<>/\\]|https?:|www\.|mailto:/i,'No links or file paths in the M1 catalog');
 }
@@ -49,13 +49,15 @@ for (const project of catalog) {
     assert.ok(!/[<>]/.test(project[field]));
   }
   for(const entry of [project, en[project.id]]) {
-    for(const key of project===m1?['title','status']:['title','goal','metric','context']) {
+    for(const key of project===m1?['headline','title','status']:['headline','title','goal','metric','context']) {
       const value=entry.card?.[key];
       assert.ok(typeof value==='string' && value.trim() && !/[<>]/.test(value), project.id+' card.'+key);
     }
     assert.ok(!/["<>]/.test(entry.name), project.id+' accessible label');
   }
   const digits=str=>str.replace(/[^0-9]/g,'');
+  assert.ok(project.card.headline.length<60 && en[project.id].card.headline.length<60,project.id+' headline fits the page');
+  for(const [figure] of project.card.headline.matchAll(/\d+(?:,\d+)?%/g))assert.ok(proof.includes(figure)||proof.includes(figure.replace('%',',0')),project.id+' headline '+figure); // 23% stands for 23,0
   if(project!==m1){
     assert.equal(digits(project.card.metric), digits(en[project.id].card.metric), project.id+' metric');
     for(const [figure] of project.card.metric.matchAll(/\d[\d.,/]*\d/g))assert.ok(proof.includes(figure)||proof.includes(figure.replace('/',' / ')),project.id+' result '+figure);
@@ -103,7 +105,7 @@ for (const m of directory.matchAll(/href="(https:[^"]+|assets\/[^"]+)"/g)) {
 assert.ok(!html.includes('anatomy.webp')&&!app.includes('brain3d.js'));
 const privateResearch = /tn03|m1-(?:viewer|training|photos|video|model)/i;
 for (const name of ['index.html','app.js','i18n.js','projects.js','projects.en.js','agri-viewer.js','contact.js','project-tour.js','practice-model.js','body-motion.js','showcase.css','README.md','KIEM-CHUNG.md',
-  'stage.js','stage-world.js','stage.css','films.js','films.css','world-kit.js','field.js','field-world.js','field.css','atlas.js','atlas-names.js','atlas-world.js','atlas-model.js','chest-model.js','anatomy-kit.js','atlas.css','stroke-model.js','sections.css','evidence.js','ask.js','garden.html','404.html','site.webmanifest','sitemap.xml']) {
+  'opening.js','opening-marks.js','opening.css','works.css','films.js','films.css','world-kit.js','field.js','field-world.js','field.css','atlas.js','atlas-names.js','atlas-world.js','atlas-model.js','chest-model.js','anatomy-kit.js','atlas.css','stroke-model.js','sections.css','evidence.js','ask.js','garden.html','404.html','site.webmanifest','sitemap.xml']) {
   assert.doesNotMatch(get(name),privateResearch,name);
 }
 for (const name of [...readdirSync('.'), ...readdirSync('assets',{recursive:true})]) {
@@ -146,7 +148,6 @@ assert.deepEqual(Object.keys(guides).sort(),catalog.filter(p=>p.repo).map(p=>p.i
 for(const entry of Object.values(guides)) assert.ok(entry.length===3 && entry.every(Boolean));
 assert.match(html,/href="showcase\.css(?:\?[^"]*)?"/);
 assert.match(html,/src="assets\/avatar\.webp(?:\?[^"]*)?"/);
-assert.ok(html.includes('class="beehouse"') && html.includes('id="foragers"'));
 const route = app.match(/function routeProject\(\)\s*\{[\s\S]*?\n\}/)?.[0];
 assert.ok(route,'Project router');
 for(const id of ids){
@@ -162,6 +163,7 @@ assert.equal(new Set(original.map(p=>p.notion.slice(-32))).size,9);
 assert.equal(new Set(original.filter(p=>p.repo).map(p=>p.repo)).size,8);
 for(const p of original)assert.match(p.notion,/^[^<>]*[a-f0-9]{32}$/);
 const garden = get('garden.html');
+assert.ok(garden.includes('class="beehouse"') && garden.includes('id="foragers"'));
 for(const file of ['valley.js','leaves.js','flight.js','blossoms.js','weather.js']){
   assert.ok(garden.includes('src="'+file),file);
   assert.ok(existsSync(file));
@@ -179,7 +181,17 @@ assert.ok(app.includes('projectTour.markup(') && viewer.includes('projectTour.mo
 assert.ok(viewer.includes('body-motion.js') && get('stroke-model.js').includes('buildBodyMotion('));
 assert.match(get('body-motion.js'),/window\.buildBodyMotion\s*=/);
 assert.ok(tour.includes("file+'-guide.mp4'") && viewer.includes('models[root.dataset.agri][0]'));
-assert.ok(app.includes('data-contact="m1"') && app.includes('showResearch(p)'));
+// Every project page opens with its headline. The page of the research topic says no more than its status.
+{
+  const source = app.match(/function projectPage\(p\)\{[\s\S]*?\n\}/)[0], quiet = ()=>'';
+  const box = {window:{projectFilms:{markup:()=>({picture:'',steps:'',real:'',note:''})},evidence:{render:quiet}},guidedProjects:{},projectGuides:guides,projectDemos:{},groups,names:{},gh:'https://github.com/x',notion:'https://app.notion.com/p/',tr:vi=>vi,icon:quiet,ext:(url,title)=>'<a href="'+url+'">'+title+'</a>',goalLine:text=>'<p class="goal-line">'+text+'</p>',resultOf:card=>card.status||card.metric,tryIt:quiet,tourOf:quiet,neighbours:quiet};
+  new Script(source+';this.page=projectPage').runInNewContext(box);
+  for(const project of catalog){
+    const markup = box.page(project);
+    assert.ok(markup.includes('<h2 id="panel-title">'+project.card.headline+'</h2>'),project.id+' page headline');
+    assert.ok(project===m1?!/href=|Cách làm|goal-line/.test(markup)&&markup.includes('Đang nghiên cứu')&&markup.includes('data-contact="m1"'):markup.includes(project.card.goal)&&markup.includes(project.limit),project.id+' page');
+  }
+}
 const anchors=JSON.parse(tour.match(/const anchors\s*=\s*(\{[\s\S]*?\})\s*;/)[1]);
 const stages={health:4,hive:3,leaf:3,m1:3};
 assert.deepEqual(Object.keys(anchors).sort(),Object.keys(stages));
@@ -225,21 +237,11 @@ assert.equal(get('performance.js').match(/importScripts\(.*?(\?v=\d+)/)?.[1],gar
 for (const f of ['models.js','brain3d.js','performance.js'])assert.ok(get(f).includes('magnification'));
 console.log('OK: public project scope and routes, archived garden, interactive layers, project tours and fallback videos, responsive images, model and worker version.');
 
-// The stage at the top: four tabs, and for every model a file, a still picture and a caption.
-const stage = get('stage.js'), world = get('stage-world.js');
-assert.deepEqual([...html.matchAll(/data-shape="([a-z0-9]+)"/g)].map(m=>m[1]),['leaf','hive','health','m1']);
-const files = Object.entries(new Function('return '+world.match(/const files=(\{.*\});/)[1])());
-assert.equal(files.length,5);
-for(const [shape,scripts] of files){
-  assert.ok(existsSync('assets/stage/'+shape+'.webp') && existsSync('assets/stage/'+shape+(shape==='tree'?'-1100':'')+'.avif'),shape);
-  for(const file of scripts)assert.ok(existsSync(file+'.js'),file);
-  assert.match(stage,new RegExp('\\b'+shape+':\\{tab:'),shape+' caption');
-}
-assert.match(stage,/m1:\[tr\([^)]*\),tr\('Đang nghiên cứu','Research in progress'\)\]/);
+// The live 3D scenes load the same version of the shared model files.
 const version = file => html.match(new RegExp('src="'+file+'\\.js(\\?v=[\\w-]+)"'))?.[1];
-assert.ok(version('stage'));
-for(const file of ['agri-viewer','field','atlas-names','atlas'])assert.equal(version('stage'),version(file),file+' loads the same model files');
-for(const file of ['stage-world.js','field-world.js','atlas-world.js'])assert.ok(get(file).includes("importScripts('world-kit.js'"),file);
+assert.ok(version('field'));
+for(const file of ['agri-viewer','project-tour','atlas-names','atlas'])assert.equal(version('field'),version(file),file+' loads the same model files');
+for(const file of ['field-world.js','atlas-world.js'])assert.ok(get(file).includes("importScripts('world-kit.js'"),file);
 
 // The garden story: four steps, and for every step a view, a still picture and the places of its labels.
 const story = html.split('class="story-steps"')[1].split('</ol>')[0], field = get('field.js');
@@ -344,7 +346,45 @@ for(const id of ids){
 }
 assert.ok(html.indexOf('src="films.js')>0 && html.indexOf('src="films.js')<html.indexOf('src="app.js') && html.includes('href="films.css'));
 
+// The first screen: four films in the order of their buttons. Each one lasts as long as its steps, has a
+// name for every thing that is marked, and no figure that KIEM-CHUNG.md does not know.
+{
+  const source = get('opening.js').match(/const stories=(\{[\s\S]*?\n\});/)[1], box = {window:{}};
+  new Script(get('opening-marks.js')).runInNewContext(box);
+  const [vi,en] = [0,1].map(i=>new Function('tr','return '+source)((...options)=>options[i])), marks = box.window.openingMarks;
+  assert.deepEqual([...html.matchAll(/data-chapter="([a-z0-9]+)"/g)].map(m=>m[1]),['leaf','hive','health','m1']);
+  assert.deepEqual(Object.keys(vi),['leaf','hive','health','m1']);
+  const limits = {'-wide':9e6,'-wide-small':6.5e6,'-square':6e6};
+  for(const [id,story] of Object.entries(vi)){
+    const other = en[id], total = story.seconds.reduce((a,b)=>a+b,0), track = marks[story.film];
+    assert.ok(story.seconds.length===5 && story.short.length===5 && other.short.length===5 && spoken.vi[id].steps.length===5,id+' steps');
+    for(const [shape,limit] of Object.entries(limits)){
+      const file = 'assets/opening/'+story.film+shape+'.mp4';
+      assert.ok(Math.abs(seconds(file)-total)<.12,file+' lasts '+seconds(file)+' s, its steps '+total+' s');
+      assert.ok(read(file).length<limit,file+' is too large: '+read(file).length);
+    }
+    for(const shape of ['-wide','-square'])for(const kind of ['.avif','.webp'])assert.ok(existsSync('assets/opening/'+story.film+shape+kind),story.film+shape+kind);
+    assert.equal(story.names.length,track.length,id+' names');
+    story.names.forEach(([text,wide,square,,small],i)=>{
+      const mark = track[i];
+      assert.ok(text.trim() && other.names[i][0].trim() && [...wide,...square].every(v=>v>0&&v<1),id+' name '+text);
+      assert.ok(mark.from<mark.to && mark.to<=total,id+' time of '+text);
+      if(mark.wide)for(const line of [mark.wide,mark.square])assert.ok(line.length%2===0 && mark.start+(line.length/2-1)/5>=mark.to-.01,id+' line of '+text);
+      for(const [figure] of ((text+' '+(small||'')).matchAll(/\d+(?:,\d+)?%?/g)))assert.ok(proof.includes(figure),id+' name: '+figure);
+      const digits = value=>value.replace(/\D/g,'');
+      assert.equal(digits(text+(small||'')),digits(other.names[i][0]+(other.names[i][4]||'')),id+' figures of '+text+' in English');
+    });
+    assert.ok(story.note.trim() && other.note.trim() && story.note!==other.note,id+' note');
+  }
+  assert.ok(vi.m1.note.startsWith('Đang nghiên cứu.') && en.m1.note.startsWith('Research in progress.'));
+  // What the page says before any script runs is what the first film says.
+  const start = html.split('class="telling"')[1].split('</section>')[0];
+  assert.ok(start.includes('<span>'+spoken.vi.leaf.steps[0]+'</span>') && start.includes(vi.leaf.note));
+  assert.deepEqual([...start.split('class="telling-steps"')[1].split('</ol>')[0].matchAll(/<button type="button">([^<]+)</g)].map(m=>m[1]),[...vi.leaf.short]);
+}
+
 // The overview film: ten scenes in the order of its list, as long as the file says.
+assert.ok(html.includes('class="tour-open"') && app.includes('markupTour('));
 {
   const [vi,en] = ['vi','en'].map(lang=>tours[lang]);
   assert.deepEqual(new Set(vi.order),ids,'Every project is in the overview film');
@@ -374,5 +414,5 @@ const card = read('assets/share.jpg');
 assert.equal(card.readUInt16BE(0),0xffd8);
 assert.ok(html.includes('content="https://giakhanh22102004abcd-cmyk.github.io/assets/share.jpg"'));
 JSON.parse(html.split('<script type="application/ld+json">')[1].split('</script>')[0]);
-console.log('OK: stage models, garden story, two biomedical figures, chart figures against KIEM-CHUNG.md, English for every Vietnamese text, ten project films and their overview, five apps to try, search and sharing files.');
+console.log('OK: garden story, two biomedical figures, chart figures against KIEM-CHUNG.md, English for every Vietnamese text, four films of the first screen, ten project films and their overview, five apps to try, search and sharing files.');
 await import('./match.mjs');

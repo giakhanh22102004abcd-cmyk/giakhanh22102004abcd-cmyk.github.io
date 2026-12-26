@@ -3,8 +3,8 @@
    CC Attribution-Share Alike 2.1 Japan. They were simplified, painted and packed into
    assets/atlas for this page, and those files keep the same licence. Vessels, tongue and airway
    were added along landmarks of the same body.
-   Three scenes share it: the plates (atlas-world.js), the hero (stage-world.js) and the
-   stroke journey of the project viewer (stroke-model.js).
+   Two scenes share it: the plates (atlas-world.js) and the stroke journey of the project
+   viewer (stroke-model.js).
    The tools and the unit of length come from anatomy-kit.js. */
 (()=>{
 'use strict';

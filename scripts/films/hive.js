@@ -2,7 +2,7 @@
    24 hours are compared with the time when this very hive was fine, the log tells the beekeeper which
    hive to open, and he looks for the queen in it. The screen is the project's own web page. */
 importScripts('/scripts/films/kit.js');
-const A=5.2,B=10,C=15.2,D=20,E=27,X=D+.12; // X: the cut from the message to the walk
+const A=5.2,B=10,C=15.2,D=20,E=self.wide?28.6:27,X=D+.12; // X: the cut from the message to the walk
 self.film={
  name:'hive',cut:X,tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:4.4,exposure:1.1,light:{sun:3.3,sky:1.3,fill:1.15,rim:2.1,warm:0xffe3b8,above:0xdfe9d6,below:0x4a4128},
  camera(t){
@@ -73,12 +73,13 @@ self.film={
   const frame3=group(scene);{const wood=clay(0xc99b5c,{roughness:.8}),face=texture(comb(1000,470,11,240));put(rbox(.56,.024,.03,.004),wood,0,.13,0,frame3);put(rbox(.46,.016,.022,.004),wood,0,-.125,0,frame3);for(const s of [-1,1])put(rbox(.018,.25,.024,.004),wood,s*.225,0,0,frame3);for(const s of [-1,1]){const f=put(new T.PlaneGeometry(.432,.236),new T.MeshStandardMaterial({map:face,roughness:.7}),0,0,s*.010,frame3);if(s<0)f.rotation.y=PI}}
   const from=v3(2.7,0,-2.5),to=v3(0,0,-.62),way3=to.clone().sub(from),far=way3.length(),stand=v3(2.55,0,1.42),mouth=v3(),lidAt=v3();
   scene.updateMatrixWorld(true);const mic=v3();box.localToWorld(mic.set(-.05,-.12,.86));
+  self.anchors={mic:p=>p.copy(mic),box:p=>box.localToWorld(p.set(.36,.36,.80)),grid:p=>field.localToWorld(p.set(.72,.30,.0)),odd:p=>field.localToWorld(p.set(.62,.52,-.34)),phone:p=>screen.getWorldPosition(p),lens:p=>lens.getWorldPosition(p),crown:p=>crown.getWorldPosition(p),hive:p=>box.localToWorld(p.set(0,.9,0))};
   return (t,i,c)=>{
    aim(c);h.tick(t,.33);box.position.set(0,0,0);box.rotation.set(0,0,0);box.scale.setScalar(1);for(const n of [22,23,24,26,27])parts[n].visible=false;buzz(t);
    // Rings of sound around the microphone.
    waves.forEach((w,n)=>{const u=((t*.55+n/5)%1),k=(1-S(A+.1,A+.8,t))+S(E-.4,E,t);w.visible=k>.02;w.position.copy(mic).z+=.03+u*.10;w.scale.setScalar(.05+u*.62);w.material.opacity=.85*k*(1-u)**1.4*S(0,.1,u)});
    // The minute of sound opens in front of the hive.
-   const on=pop(A+.35,t,.8)*(1-Q(C-.15,C+.5,t));field.visible=on>.01;const dusk=dissolve(S(A+.3,A+1.1,t)*(1-S(C-.1,C+.6,t)));veiled(dusk,c,-.9);
+   const on=pop(A+.35,t,.8)*(1-Q(C-.15,C+.5,t));field.visible=on>.01;const dusk=dissolve(S(A+.3,A+1.1,t)*(1-S(C-.1,C+.6,t)));veiled(dusk,c,-.9);if(self.wide)land.ground.visible=land.grass.visible=dusk<.985;
    if(field.visible){
     spot(field,0,-.26,.0);field.scale.setScalar(max(.01,on)*.88);field.rotation.y=c.turn+.32*sin((t-A)*.42)-.18;
     const scan=Q(A+.8,A+2.4,t),rise=t-A-2.3,land3=Q(B+.3,B+1.5,t),mark=S(B+1.6,B+2.6,t);

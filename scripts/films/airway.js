@@ -33,8 +33,9 @@ self.film={
   const data=await self.chestModel.load({}),chest=self.chestModel.make(T,data),holder=group(scene,chest.root);chest.root.position.set(0,1.62,0);chest.root.traverse(o=>{o.castShadow=false;o.receiveShadow=false;if(o.material)o.material.userData.env=true});
   const mark=halo(.20,0xffa03a,1.5,.014);mark.userData.area.visible=false;scene.add(mark);const spotOf=v3();
   const goal=badge('check','#1c9b74',.20);scene.add(goal);
+  self.anchors={thing:p=>p.copy(spotOf),lung:p=>holder.localToWorld(p.set(.36,-.42,.18)),goal:p=>goal.getWorldPosition(p),phone:p=>big.getWorldPosition(p),hands:p=>p.set(0,1.12,-.40)};
   return (t,i,c)=>{
-   aim(c);const inside=dissolve(S(A-.15,A+.9,t)*(1-S(D-.2,D+.6,t))),after=t>D-.1&&t<E-.02;hide(inside,c,-.65);const real=inside<.985;
+   aim(c);const inside=dissolve(S(A-.15,A+.9,t)*(1-S(D-.2,D+.6,t))),after=t>D-.1&&t<E-.02;hide(inside,c,-.65);const real=inside<.985;if(self.wide)room.ground.visible=real;
    for(const o of [table,bowl,dish,greens,cup,seat,eater.root])o.visible=real;helper.root.visible=real&&after;
    // He eats, stops, and both hands go to the throat.
    const choke=after?1:S(2.5,3.1,t),bite=after?0:max(0,sin((t-.1)*2.6))*(1-choke),w=.006*sin(t*24)*choke;

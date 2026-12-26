@@ -1,7 +1,8 @@
 /* One short 3D film for every project: who starts, what the AI does, who gets the answer and what
    they do next. The steps stand beside the picture and light up as the film reaches them.
-   A film loads when its project is in the middle of the window, and only one plays at a time, so
-   the page stays light on a slow machine. The films carry no words of their own. */
+   On the page of a project the film plays by itself. In the list it stays a picture until a mouse
+   rests on it, and only one film plays at a time, so the page stays calm and light. The films carry
+   no words of their own. */
 window.projectFilms=(()=>{
 'use strict';
 // seconds: how long each step lasts. say: what a person in the film is told, from second to second.
@@ -20,8 +21,8 @@ const films={
   real:[tr('Một nghiên cứu năm 2023 ghi nhận tiếng đàn ong đổi rõ chỉ một giờ sau khi ong chúa bị lấy ra.','A 2023 study found that the sound of a colony changes clearly within an hour of the queen’s removal.'),'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10669568/','Biology, 2023'],
   note:tr('Màn hình điện thoại là trang của dự án ở bản ngày 25/12/2026, với dữ liệu mẫu của tổ S4. Vị trí micro trong phim chỉ để minh họa.','The phone shows the project’s page as of 25/12/2026 with the sample data of hive S4. The place of the microphone is only an illustration.')},
  health:{seconds:[5.2,5.4,4.4,6,5.6],
-  steps:tr(['Cán bộ y tế nhập hồ sơ: tuổi, bệnh đã có, thói quen','300 cây quyết định cùng chấm hồ sơ này','Ra điểm 6,3%, vượt mức cần lưu ý 3,5%','AI nói rõ từng lý do đẩy điểm lên hoặc kéo xuống','Cán bộ y tế đối chiếu rồi mời người này khám trước'],
-   ['Medical staff enter the record: age, illnesses, habits','300 decision trees score the record together','The score is 6.3%, above the 3.5% attention level','The AI states each reason that raised or lowered the score','The staff check the reasons and invite this person first']),
+  steps:tr(['Cán bộ y tế nhập 19 thông tin: tuổi, bệnh đã có, thói quen','300 cây quyết định cùng chấm hồ sơ này','Ra điểm 6,3%, vượt mức cần lưu ý 3,5%','AI nói rõ từng lý do đẩy điểm lên hoặc kéo xuống','Cán bộ y tế đối chiếu rồi mời người này khám trước'],
+   ['Medical staff enter 19 facts: age, illnesses, habits','300 decision trees score the record together','The score is 6.3%, above the 3.5% attention level','The AI states each reason that raised or lowered the score','The staff check the reasons and invite this person first']),
   say:[[22.2,25.4,tr('6,3%: nên mời khám chuyên sâu','6.3%: invite for a full check-up')]],
   real:[tr('Ở Anh, điểm QRISK3 giúp tìm người cần được tư vấn sớm về tim mạch. QRISK3 dự báo 10 năm tới, còn dự án này chỉ so với tiền sử tự khai.','In England, the QRISK3 score helps find people who need early advice on heart disease. QRISK3 looks ten years ahead, while this project only compares with self-reported history.'),'https://nice.org.uk/guidance/qs100/chapter/Quality-statement-1-Full-formal-risk-assessment-using-QRISK3','NICE'],
   note:tr('Hồ sơ mẫu số 0142 trong phần mềm của dự án. Điểm số giúp xếp thứ tự mời khám, không phải chẩn đoán.','Sample record 0142 in the project’s software. The score helps decide whom to invite first. It is not a diagnosis.')},
@@ -77,11 +78,13 @@ const filmOf=id=>id==='tour'?tour:films[id],fileOf=id=>filmOf(id).file||id,start
 const line=navigator.connection;
 const wide=box=>box.clientWidth>=560&&box.clientWidth*devicePixelRatio>1080&&document.documentElement.dataset.fx!=='1'&&(navigator.hardwareConcurrency||4)>=4&&!line?.saveData&&!/[23]g/.test(line?.effectiveType||'');
 
+const image=(id,alt,more='')=>`<picture><source type="image/avif" srcset="assets/film/${fileOf(id)}.avif${revision}"><img src="assets/film/${fileOf(id)}.webp${revision}" width="960" height="600" alt="${alt}"${more}></picture>`;
+const still=id=>`<div class="film" aria-hidden="true">${image(id,'',' loading="lazy"')}<i>${icons.play}</i></div>`;
 function markup(id,alt){
  const film=films[id];
  if(!film)return null;
  return {
-  picture:`<div class="film" data-film="${id}"><picture><source type="image/avif" srcset="assets/film/${fileOf(id)}.avif${revision}"><img src="assets/film/${fileOf(id)}.webp${revision}" width="960" height="600" alt="${alt}" loading="lazy"></picture><p class="film-say" hidden></p><button type="button" class="film-toggle" aria-label="${tr('Phát phim','Play the film')}: ${alt}">${icons.play}</button></div>`,
+  picture:`<div class="film" data-film="${id}">${image(id,alt)}<p class="film-say" hidden></p><button type="button" class="film-toggle" aria-label="${tr('Phát phim','Play the film')}: ${alt}">${icons.play}</button></div>`,
   steps:`<ol class="film-steps" aria-label="${tr('Các bước trong phim','Steps in the film')}">${film.steps.map(s=>`<li><button type="button">${s}</button></li>`).join('')}</ol>`,
   real:`<p class="film-real"><b>${tr('Ngoài thực tế','In practice')}</b> ${film.real[0]} <a href="${film.real[1]}" target="_blank" rel="noopener">${film.real[2]}</a></p>`,
   note:`<p class="film-note">${film.note}</p>`
@@ -91,17 +94,33 @@ function markup(id,alt){
 /* titles: the names of the projects by their id. */
 function markupTour(titles){
  const name=tr('Cả 10 dự án trong một phút','All 10 projects in one minute');
- return `<div class="tour-left"><div class="film" data-film="tour"><picture><source type="image/avif" srcset="assets/film/tour.avif${revision}"><img src="assets/film/tour.webp${revision}" width="960" height="600" alt="${tr('Hình ghép từ phim của 10 dự án','Pictures from the films of the 10 projects')}" loading="lazy"></picture><p class="film-say" hidden></p><button type="button" class="film-toggle" aria-label="${tr('Phát phim 1 phút','Play the 1-minute film')}: ${name}">${icons.play}<span>${tr('Phát phim 1 phút','Play the 1-minute film')}</span></button></div>
- <p class="tour-now">${tr('Mỗi dự án gói trong 6 giây. Phim đầy đủ nằm ở danh sách bên dưới.','Every project takes 6 seconds. The full films are in the list below.')}</p></div>
- <div class="tour-right"><h3 id="tour-title">${name}</h3><p>${tr('Bấm tên một dự án để tới đúng đoạn đó.','Press a project to jump to its scene.')}</p><ol class="film-steps">${tour.order.map(id=>`<li><button type="button">${titles[id]}</button></li>`).join('')}</ol></div>`;
+ return `<div class="tour-left"><div class="film" data-film="tour">${image('tour',tr('Hình ghép từ phim của 10 dự án','Pictures from the films of the 10 projects'))}<p class="film-say" hidden></p><button type="button" class="film-toggle" aria-label="${tr('Phát phim 1 phút','Play the 1-minute film')}: ${name}">${icons.play}<span>${tr('Phát phim 1 phút','Play the 1-minute film')}</span></button></div>
+ <p class="tour-now">${tr('Mỗi dự án gói trong 6 giây. Phim đầy đủ nằm ở trang của từng dự án.','Every project takes 6 seconds. The full films are on the pages of the projects.')}</p></div>
+ <div class="tour-right"><h2 id="panel-title">${name}</h2><p>${tr('Bấm tên một dự án để tới đúng đoạn đó.','Press a project to jump to its scene.')}</p><ol class="film-steps">${tour.order.map(id=>`<li><button type="button">${titles[id]}</button></li>`).join('')}</ol></div>`;
 }
 
-/* root holds the picture and the steps of one film. */
+/* In the list: the film of a project plays while a mouse rests on it. */
+function preview(row){
+ const box=row.querySelector('.film'),id=row.dataset.project;let video=null,timer=0;
+ row.addEventListener('pointerenter',event=>{
+  if(event.pointerType!=='mouse'||!mayStart())return;
+  timer=setTimeout(()=>{
+   if(!video){
+    video=Object.assign(document.createElement('video'),{muted:true,loop:true,playsInline:true,disablePictureInPicture:true,tabIndex:-1,src:'assets/film/'+fileOf(id)+'.mp4'+revision});
+    video.addEventListener('playing',()=>box.classList.add('live'));box.querySelector('picture').after(video);
+   }
+   video.play().catch(()=>{});
+  },220);
+ });
+ row.addEventListener('pointerleave',()=>{clearTimeout(timer);video?.pause();box.classList.remove('live')});
+}
+
+/* root holds the picture and the steps of one film. now: the visitor has just asked for this film. */
 const players=new Set();
 let chosen=null; // the film that the visitor started, or null while the page chooses
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const mayStart=()=>!calm.matches&&!navigator.connection?.saveData&&document.documentElement.dataset.fxChoice!=='off';
-function mount(root){
+function mount(root,now=false){
  const box=root.querySelector('.film'),id=box.dataset.film,film=filmOf(id),from=start(film),caption=root.querySelector('.tour-now'),before=caption?.innerHTML;
  const items=[...root.querySelectorAll('.film-steps li')],toggle=box.querySelector('.film-toggle'),say=box.querySelector('.film-say'),name=toggle.getAttribute('aria-label').split(': ').slice(1).join(': ');
  let video=null,frame=0,step=-1,wanted=false,stopped=false,seen=0,pending=null;
@@ -136,6 +155,7 @@ function mount(root){
   show(t);
  }));
  players.add(player);watch.observe(box);
+ if(now){chosen=player;seen=1;play()}
  return ()=>{cancelAnimationFrame(frame);watch.unobserve(box);players.delete(player);if(chosen===player)chosen=null;if(video){video.pause();video.removeAttribute('src');video.load();video.remove()}};
 }
 /* The film nearest to the middle of the window plays. One that the visitor started keeps playing
@@ -162,5 +182,5 @@ addEventListener('scroll',queue,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const p of players)p.pause();else queue()});
 document.addEventListener('close',queue,true);
 new MutationObserver(queue).observe(document.documentElement,{attributeFilter:['data-fx','data-fx-choice']});
-return {films,tour,markup,markupTour,mount,refresh:queue};
+return {films,tour,still,preview,markup,markupTour,mount,refresh:queue};
 })();

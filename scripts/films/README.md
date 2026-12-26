@@ -1,6 +1,6 @@
 # Xưởng phim 3D của trang
 
-Thư mục này chứa mã nguồn của mười phim trong [danh sách dự án](https://giakhanh22102004abcd-cmyk.github.io/#du-an). Phim được vẽ từng khung hình bằng three.js, từ chính các mô hình cây sầu riêng, thùng ong, thân người và nhân vật của trang.
+Thư mục này chứa mã nguồn của mười phim trong [danh sách dự án](https://giakhanh22102004abcd-cmyk.github.io/#du-an) và bốn phim ở màn hình đầu. Phim được vẽ từng khung hình bằng three.js, từ chính các mô hình cây sầu riêng, thùng ong, thân người và nhân vật của trang.
 
 | Tệp | Nội dung |
 | --- | --- |
@@ -8,6 +8,8 @@ Thư mục này chứa mã nguồn của mười phim trong [danh sách dự án
 | `places.js`, `kit.js` | Vườn, trại ong, văn phòng, thư viện, phim trường, cửa hàng, đường phố và đồ vật dùng chung |
 | `man.js`, `wear.js`, `face.js` | Nhân vật của trang: tư thế, tóc, quần áo, khuôn mặt. Vải được tính lại theo từng tư thế để không rách ở khớp. Mắt chớp, lông mày và miệng đổi theo cảnh |
 | `leaf.js` … `yolo.js` | Kịch bản của từng phim. `airway.js` là phim của đề tài hóc dị vật |
+| `opening-plan.mjs` | Bốn phim ở màn hình đầu: chỗ đứng của cảnh trong khổ ngang và khổ vuông, độ dài từng bước, lúc hiện từng tên |
+| `make.mjs`, `opening.mjs`, `studio.mjs` | Vẽ phim của dự án, vẽ phim ở màn hình đầu, phần chung của hai lệnh |
 | `tour.mjs` | Ghép phim “Cả 10 dự án trong một phút” từ mười phim trên |
 | `ui` | Ảnh chụp ứng dụng thật, chạy với dữ liệu mẫu của từng dự án. `retail.json` là doanh thu theo tháng và dự báo lấy từ dự án bán lẻ |
 
@@ -21,6 +23,17 @@ node make.mjs leaf film 17.3
 ```
 
 Lệnh thứ ba vẽ vài khoảnh khắc để xem trước. Lệnh cuối vẽ cả phim cùng ảnh bìa tại giây 17,3 rồi lưu vào `assets/film`, gồm bản rộng 960 điểm ảnh và bản 1.280 điểm ảnh cho màn hình lớn, sắc nét. Khi đổi độ dài một bước, sửa cả `seconds` trong `films.js` rồi chạy `node scripts/check.mjs` ở thư mục gốc.
+
+Phim ở màn hình đầu dùng lại cảnh của `leaf.js`, `hive.js`, `health.js` và `airway.js`:
+
+```bash
+node opening.mjs leaf wide sheet 1,8,13,18,24
+node opening.mjs leaf wide film
+node opening.mjs leaf square film
+node opening.mjs names
+```
+
+Hai lệnh `film` lưu phim và ảnh đầu vào `assets/opening`. Lệnh cuối ghi lại vị trí của từng vật có tên vào `opening-marks.js`. Khi đổi độ dài một bước, sửa cả `seconds` trong `opening.js`.
 
 Phim “Cả 10 dự án trong một phút” ghép lại từ các phim đã có: `node tour.mjs ../../assets/film ../../assets/film`.
 

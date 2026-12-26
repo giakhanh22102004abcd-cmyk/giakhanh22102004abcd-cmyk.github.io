@@ -15,6 +15,9 @@
  html:lang(en) .bar nav a{font-size:.84rem}
 }
 @media(max-width:1120px){.tools{gap:10px}}
+.brand small{font-size:clamp(.61rem,.8vw,.73rem);letter-spacing:.13em}
+@media(max-width:740px){.brand small{font-size:.57rem}}
+@media(max-width:384px){.brand{gap:7px;font-size:.95rem}}
 @media(max-width:740px){
  header.expanded nav{max-height:calc(100dvh - var(--bar));overflow:auto}
  .tools .fx svg{display:none}

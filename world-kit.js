@@ -1,7 +1,6 @@
-/* Shared by the two live 3D scenes of the page, stage-world.js and field-world.js. Each scene
-   runs in a worker of its own, so building the models never holds up the page. The models
-   come from the project viewer: durian-model.js, hive-model.js, stroke-model.js and
-   practice-model.js. */
+/* Shared by the live 3D scenes of the page: the garden (field-world.js) and the anatomy plates
+   (atlas-world.js). Each scene runs in a worker of its own, so building the models never holds up
+   the page. The trees and the hives come from the project viewer: durian-model.js, hive-model.js. */
 'use strict';
 self.window=self;
 // The models paint their textures on canvas elements. A worker has the off-screen kind.

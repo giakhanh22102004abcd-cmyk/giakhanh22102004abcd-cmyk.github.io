@@ -1,19 +1,5 @@
-.project-photo.photo-m1{background:#081820 url('assets/practice.webp?v=cinema6') center/cover no-repeat!important}
 .research-status{color:#9fe9dc;font-weight:700}
 .research-status::before{content:"";display:inline-block;width:.5em;height:.5em;background:currentColor;border-radius:50%;margin-right:.55em;vertical-align:.1em}
-/* Orchard and biomedical work share the horizon. The hero layout is in stage.css. */
-.hero .statement h1 i{color:#9bdeff;font-weight:700}
-.hero .flowers{left:auto;top:auto;bottom:1%;right:-2%;width:min(16vw,240px);transform-origin:50% 50%;transform:scaleX(-1)}
-.hero .environment .beehouse{display:none}
-@media(max-width:740px){
- .hero .flowers,.landscape #foragers,.landscape .stamen,.landscape .bee-perch{display:none}
-}
-html[data-fx="3"] .hero .flowers{animation-name:orchard-sway}
-@keyframes orchard-sway{from{transform:rotate(-.42deg) scaleX(-1)}to{transform:rotate(.52deg) scaleX(-1)}}
-.project-photo.photo-leaf{background:#08241f url('assets/durian-leaf.webp') center/cover no-repeat}
-.project-photo.photo-hive{background:#08241f url('assets/hive-audio.webp?v=mounted7') center/cover no-repeat}
-.project-photo.health-data{background:#081f2f url('assets/stroke-survey.webp') center/cover no-repeat!important}
-.hero .environment{overflow-x:clip;overflow-y:visible}
 /* Project-specific models are loaded on demand, with the still image underneath. */
 .agri-demo{margin:20px 0}
 .agri-stage{position:relative;height:clamp(310px,42vh,425px);overflow:hidden;border:1px solid #83e4c447;border-radius:18px;background:radial-gradient(ellipse at 51% 44%,#184743,#061920 77%);isolation:isolate}
@@ -45,11 +31,6 @@ html[data-fx="3"] .hero .flowers{animation-name:orchard-sway}
 }
 
 /* Guided project illustrations. The projected line follows the corresponding 3D landmark. */
-#panel:has(.guided-project){width:min(94vw,800px);max-height:min(93dvh,940px)}
-#panel:has(.guided-project) #inner{padding:clamp(20px,4vw,36px)}
-.guided-project .project-title{display:block;padding-right:36px}
-.guided-project .project-title #panel-title{font-size:clamp(1.35rem,3.4vw,2.04rem)}
-.guided-project .research-status{font-size:.94rem;margin-top:9px;color:var(--mint)}
 .project-tour{--spot:#99eaff;overflow:hidden;border:1px solid #4a819678;background:#0a2332;border-radius:20px;margin:18px 0}
 .project-tour[data-step="1"],.project-tour[data-step="2"]{--spot:#ffda97}
 .project-tour:has([data-agri=m1]){--spot:#ffda97}
@@ -89,10 +70,6 @@ html[data-fx="3"] .hero .flowers{animation-name:orchard-sway}
 .tour-note{margin:0 22px;padding:12px 0 15px;border-top:1px solid #51768861;color:#abc7d6;font-size:.84rem;line-height:1.55}
 .tour-photo :is(.tour-steps,.tour-copy){display:none}
 @media(max-width:640px){
- #panel:has(.guided-project) #inner{padding:22px 15px}
- #panel:has(.guided-project) .dismiss{margin:10px 10px 0 0;top:9px}
- .guided-project .project-title{padding:0 35px 0 2px}
- .guided-project .project-title #panel-title{font-size:clamp(1.23rem,5.85vw,1.52rem)}
  .project-tour{margin:14px 0;border-radius:15px}
  .project-tour .agri-stage[data-agri]{height:clamp(276px,40dvh,355px)}
  .project-tour .agri-stage :is(canvas,video){width:100%;top:39px;height:calc(100% - 89px)}

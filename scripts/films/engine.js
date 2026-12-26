@@ -131,12 +131,27 @@ let renderer,canvas,scene,camera,play,sun,starts=[],total=0;
 let pass=0,blend=0,sheetOf,ink;
 const dissolve=x=>{blend=x;return pass===1?0:pass===2?1:x};
 const eye=v3(),look=v3();
-async function open({name,W,H}){
+/* wide: {cx,cy,zoom} for the first screen of the site. The middle of the scene falls on cx, cy (parts of
+   the picture), zoom above 1 leaves more room around it. The flat pictures that some films hold in front
+   of the background grow with it. */
+let wide=null;const veils=new Map();
+const viewAt=t=>{const film=self.film,v={};for(const k of ['cx','cy','zoom']){const q=wide[k];if(!Array.isArray(q)){v[k]=q;continue}let x=q[0];starts.forEach((s,i)=>{if(i)x=mix(x,q[i],film.cut&&abs(s-film.cut)<.3?+(t>=film.cut):S(s-.35,s+.9,t))});v[k]=mix(x,q[0],S(total-.9,total,t))}
+ const W=canvas.width,H=canvas.height;v.fw=2*max(v.cx,1-v.cx)*W;v.fh=2*max(v.cy,1-v.cy)*H;return v};
+function widen(){
+ scene.traverse(o=>{const g=o.geometry?.parameters;if(!o.isMesh||veils.has(o)||g?.width!==1.6||g?.height!==1||!o.material.map)return;
+  // The flat picture covers the widest view of the film. It is enlarged until its own width fills that view.
+  const W=canvas.width,H=canvas.height,list=k=>[].concat(wide[k]),half=max(...list('cx').map(c=>max(c,1-c)))*2,tall=max(...list('cy').map(c=>max(c,1-c)))*2,z=max(...list('zoom'));
+  const K=1.05*z*tall,R=1.05*z*half*W/H/1.6,uv=o.geometry.attributes.uv,span=min(1,1/R)*1.0;for(let i=0;i<uv.count;i++)uv.setXY(i,.5+(uv.getX(i)-.5)*R*span,.5+(uv.getY(i)-.5)*K*span);
+  o.material.map.wrapS=o.material.map.wrapT=T.MirroredRepeatWrapping;o.material.map.needsUpdate=true;veils.set(o,[R,K])});
+}
+async function open({name,W,H,view}){
+ if(view)self.wide=view;
  importScripts('/scripts/films/'+name+'.js');
  const film=self.film;canvas=new OffscreenCanvas(W,H);sheetOf=new OffscreenCanvas(W,H);ink=sheetOf.getContext('2d',{alpha:false});
  renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setSize(W,H,false);
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=film.exposure??1.12;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ if(view){wide=view;self.wide=view;renderer.setSize(Math.round(1.6*H),H,false)}
  scene=new T.Scene();camera=new T.PerspectiveCamera(film.lens??26,W/H,.1,80);scene.background=backdrop(film.tone);scene.environment=studio(renderer);
  const L={sun:3.2,sky:1.35,fill:1.1,rim:2.4,warm:0xffe3bd,above:0xcfe4ff,below:0x2a3b36,cool:0x9fd4ff,...film.light};
  const lamp=(color,power,x,y,z)=>{const l=new T.DirectionalLight(color,power);l.position.set(x,y,z);scene.add(l,l.target);return l};
@@ -144,7 +159,7 @@ async function open({name,W,H}){
  sun.castShadow=true;sun.shadow.mapSize.setScalar(2048);const s=film.reach??3;Object.assign(sun.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:.5,far:24});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;sun.shadow.radius=5;
  // The lights turn with the viewer, so that no side of the scene falls dark while the view goes round.
  self.follow=(turn)=>{const turnLamp=(l,x,y,z)=>{l.position.set(x*cos(turn)+z*sin(turn),y,-x*sin(turn)+z*cos(turn)).add(look);l.target.position.copy(look);l.target.updateMatrixWorld()};turnLamp(sun,-3.6,5.8,4.6);turnLamp(fill,4.6,1.8,4.6);turnLamp(rim,2.8,3.8,-5.2)};
- play=await film.build(scene);
+ play=await film.build(scene);if(wide){renderer.setSize(W,H,false);widen()}
  scene.traverse(o=>{if(o.isMesh&&o.material&&'envMapIntensity' in o.material&&!o.material.userData.env)o.material.envMapIntensity=film.reflect??.55});
  let at=0;starts=film.steps.map(s=>{const a=at;at+=s;return a});total=at;
  frame(0);let triangles=renderer.info.render.triangles;
@@ -154,9 +169,11 @@ function stage(t){
  const film=self.film;let i=starts.length-1;while(i&&t<starts[i])i--;
  const c=film.camera(t,i,(t-starts[i])/film.steps[i]);
  look.set(...c.at);const tilt=c.tilt;eye.set(sin(c.turn)*cos(tilt),sin(tilt),cos(c.turn)*cos(tilt)).multiplyScalar(c.far).add(look);
- camera.position.copy(eye);camera.lookAt(look);if(c.lens)camera.fov=c.lens;camera.aspect=canvas.width/canvas.height;camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
+ camera.position.copy(eye);camera.lookAt(look);if(c.lens)camera.fov=c.lens;camera.aspect=canvas.width/canvas.height;
+ if(wide){const {cx,cy,zoom,fw,fh}=viewAt(t),W=canvas.width,H=canvas.height;camera.fov=2*Math.atan(Math.tan((c.lens||film.lens||26)/2*PI/180)*zoom*fh/H)*180/PI;camera.aspect=fw/fh;camera.setViewOffset(fw,fh,cx>=.5?0:fw-W,cy>=.5?0:fh-H,W,H)}camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
  follow(c.turn);
  play(t,i,c);
+ for(const [o,[a,b]] of veils){o.scale.x*=a;o.scale.y*=b}
  for(const p of self.people||[])p.live(t);
  for(const g of facing)if(g.visible&&g.userData.free!==true){const p=g.getWorldPosition(v3()),a=Math.atan2(eye.x-p.x,eye.z-p.z);const q=g.parent?.getWorldQuaternion(new T.Quaternion())??new T.Quaternion();g.quaternion.copy(q.invert()).multiply(new T.Quaternion().setFromEuler(new T.Euler(-(g.userData.nod??.7)*tilt,a+(g.userData.yaw||0),g.userData.roll||0,'YXZ')))}
  scene.updateMatrixWorld(true);
@@ -169,6 +186,12 @@ function frame(t){
  if(b>.004&&b<.996){pass=1;stage(t);shoot(1);pass=2;stage(t);shoot(b);pass=0}else shoot(1);
  const back=S(total-.5,total,t);if(back>.004){stage(0);shoot(back)}
 }
+/* The places of the things that the page puts a name on, as parts of the picture. A film lists them in self.anchors. */
+function places(t){
+ const all={};if(!self.anchors)return all;pass=0;blend=0;stage(t);
+ for(const [k,f] of Object.entries(self.anchors)){const p=v3();f(p);p.project(camera);all[k]=[(p.x+1)/2,(1-p.y)/2]}
+ return all;
+}
 /* A camera path: [second, x, y, z, distance, tilt, turn] and smooth ways between them. */
 function path(keys){
  return t=>{
@@ -180,6 +203,7 @@ function path(keys){
 onmessage=async({data})=>{
  try{
   if(data.type==='open'){const info=await open(data);postMessage({type:'ready',...info})}
+  else if(data.type==='places')postMessage({type:'places',list:data.times.map(places)});
   else if(data.type==='frame'){
    if(!self.warm){self.warm=true;frame(data.t)}
    frame(data.t);const blob=await sheetOf.convertToBlob({type:'image/jpeg',quality:.95}),bytes=await blob.arrayBuffer();postMessage({type:'frame',bytes},[bytes]);

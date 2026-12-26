@@ -129,8 +129,6 @@
  .statement p{margin:1rem auto 1.1rem}
 }
 .hero-actions svg,.demo-controls svg{flex-shrink:0}
-.credit a,.medical a{color:#9ae6d6;text-decoration:underline;text-decoration-color:#9ae6d65c;text-underline-offset:4px}
-.credit a:hover,.medical a:hover{color:#d2fff5;text-decoration-color:currentColor}
 
 @media(max-width:920px){
  .tools{gap:14px}
@@ -145,45 +143,11 @@
  .tools{gap:9px}.fx svg{display:none}.brand{gap:7px;font-size:.95rem}
 }
 @media(max-width:343px){.brand img{width:31px}.brand{font-size:.875rem}.tools{gap:6px}.bar{gap:5px;width:94%}}
-#panel:has(.medical){width:min(94vw,812px);max-height:91dvh}
-#panel:has(.medical) .dismiss{position:sticky;float:right;top:16px;margin:16px 16px 0 0;z-index:2}
-.medical h2{padding-right:12px}
-.vessel-pair{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:30px 0}
-.vessel-pair figure{margin:0}
-.vessel-pair svg{height:auto;display:block;width:100%;border:1px solid #34505e;border-radius:16px;stroke:none;fill:none;background:radial-gradient(ellipse at 50% 50%,#1d3845,#061521)}
-.vessel-pair strong{display:block;font:700 1.25rem/1.36 var(--head);margin:17px 0 6px;letter-spacing:-.02em}
-.vessel-pair p,.medical>p:not(.overline){color:#c6d7e1}
-.medical .emergent{border-top:1px solid #354e58;padding-top:18px}
-.medical .credit{margin-top:18px;font-size:.89rem}
-.medical .credit a{display:inline-block}
-@media (max-width:640px){
- .vessel-pair{grid-template-columns:1fr;gap:23px;margin:22px 0}
- .vessel-pair strong{margin-top:12px}
- .vessel-pair svg{max-height:152px}
-}
-.vessel-pair .drift{animation:red-cell 2.35s var(--lag) linear infinite}
-.vessel-pair .leak{animation:outflow 1.8s ease-out infinite}
-@keyframes red-cell{0%{transform:translateX(-6px)}47%{transform:translateX(calc(var(--span) * .55)) translateY(1.6px)}100%{transform:translateX(var(--span))}}
-@keyframes outflow{0%{transform:translate(-7px,12px);opacity:0}35%{opacity:1}100%{transform:translate(10px,-6px);opacity:0}}
-
-
 /* Project index and source notes */
-.project-info h2{font-size:clamp(1.55rem,3.2vw,2.35rem);line-height:1.22;letter-spacing:-.024em;overflow-wrap:anywhere}
-.project-info h3{font:700 1.125rem/1.48 var(--head);margin-top:22px;letter-spacing:-.01em}
-.project-info h3+p:not(.overline){margin-top:6px}
-.project-info .detail{margin-top:18px;padding:17px 0}
-.project-info .detail>strong{font-size:.9rem;color:var(--mint)}
-.project-info .scope{font-size:.92rem;margin-top:10px}
-.project-info p.stack{font-size:.9rem}
-.project-info .links{display:flex;gap:12px 22px;font-size:.94rem;flex-wrap:wrap}
-.project-info .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
-.project-info .actions button{margin:0}
-.project-info .secondary svg{width:17px;height:17px;margin-right:7px}
 .share-status:not(:empty){display:block;color:var(--mint);font-size:.86rem;margin-top:11px;overflow-wrap:anywhere}
 #scene-status:not(:empty){position:absolute;inset:44% auto auto 50%;transform:translateX(-50%);min-width:190px;background:#09202ff0;border:1px solid var(--line);border-radius:12px;padding:12px 17px;text-align:center}
 .brand small{font-size:clamp(.61rem,.8vw,.73rem);letter-spacing:.13em}
 @media(max-width:740px){
- .project-info .actions button{width:100%;justify-content:center}
  .brand small{font-size:.57rem}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}#world:not([hidden]){animation:none}}

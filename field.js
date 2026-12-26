@@ -1,5 +1,5 @@
 /* The garden story: how a photo of a leaf and the sound of a hive become a short list of
-   places to look at first. Scrolling moves the story on, and the camera flies to each step.
+   places to look at first. The visitor picks a step and the camera flies to it.
    field-world.js draws the scene in a worker. Without WebGL, or with effects turned off,
    the same four steps show still pictures of the same scene. */
 (()=>{
@@ -51,21 +51,9 @@ function show(next){
  label(views[now]);aim(step<0?overview:views[now]);settled=false;
  if(story.classList.contains('live'))story.classList.add('moving');else picture(now);
 }
-const sticky=()=>getComputedStyle(pinned).position==='sticky';
-const travel=()=>story.offsetHeight-pinned.offsetHeight;
-function follow(){
- if(!sticky()){if(step<0)show(0);return}
- const top=story.getBoundingClientRect().top;
- // The camera starts from the whole garden and flies in once the section fills the window.
- show(top>innerHeight*.3?-1:max(0,min(items.length-1,Math.floor(-top/travel()*items.length))));
-}
-items.forEach((item,i)=>item.firstElementChild.addEventListener('click',()=>{
- if(!sticky()){show(i);return}
- const top=scrollY+story.getBoundingClientRect().top;
- scrollTo({top:top+travel()*(i+.5)/items.length,behavior:level>1?'smooth':'instant'});
-}));
-let queued=false;
-addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;follow()})}},{passive:true});
+items.forEach((item,i)=>item.firstElementChild.addEventListener('click',()=>show(i)));
+// The camera starts from the whole garden and flies in once most of the section can be seen.
+new IntersectionObserver(([entry],watcher)=>{if(entry.isIntersecting){watcher.disconnect();if(step<0)show(0)}},{threshold:.55}).observe(pinned);
 
 /* Layout: the part of the scene that the text leaves free */
 function measure(){
@@ -222,7 +210,7 @@ function listen(){
 listen();
 
 story.classList.add('ready');
-label(views[0]);measure();show(0);step=-2;follow();
+label(views[0]);measure();step=-2;show(-1);
 const again=()=>{measure();aim(step<0?overview:views[step]);if(!story.classList.contains('live'))picture(max(0,step))};
 new ResizeObserver(again).observe(pinned);new ResizeObserver(again).observe(list);
 document.fonts?.ready.then(again);

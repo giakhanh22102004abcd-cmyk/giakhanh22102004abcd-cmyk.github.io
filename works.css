@@ -1,0 +1,151 @@
+/* The list of projects and the page behind each of them.
+   The list is plain: a picture, one headline, one result. The page of a project opens like the site
+   itself, with its headline on the left and its film on the right. */
+.project-group,.page{--accent:var(--mint)}
+:is(.project-group,.page)[data-group="0"]{--accent:#a5eba4}
+:is(.project-group,.page)[data-group="1"]{--accent:#9bd8ff}
+:is(.project-group,.page)[data-group="3"]{--accent:#ffd08f}
+
+.catalog{margin-top:clamp(56px,6vw,96px)}
+.tour-open{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:14px;font-weight:600;color:var(--mint);text-decoration:underline #4d8a7c;text-decoration-thickness:1px;text-underline-offset:5px}
+.tour-open svg{width:18px;height:18px;fill:currentColor;stroke:none}
+.tour-open:hover{text-decoration-color:currentColor}
+.project-group{margin-top:52px}
+.group-goal{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 20px;padding-bottom:13px;border-bottom:1px solid #21404c}
+.group-goal h3{font:600 1.3rem/1.35 var(--head);letter-spacing:0;color:var(--accent)}
+.group-goal p{color:#a9bfca;font-size:1.02rem}
+.project-group ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin:0;padding:0;list-style:none}
+.project-row{position:relative;display:grid;grid-row:span 5;grid-template-rows:subgrid;padding-top:28px;padding-bottom:12px}
+.project-row .film{border-radius:14px;box-shadow:0 0 0 1px #ffffff14}
+.project-row .film i{position:absolute;left:12px;bottom:12px;z-index:1;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#04121cb8;color:#fff;transition:opacity .25s}
+.project-row .film i svg{width:17px;height:17px;fill:currentColor;stroke:none}
+.project-row .film.live i{opacity:0}
+.project-row h4{margin:17px 0 0;font:600 clamp(1.42rem,1.95vw,1.76rem)/1.2 var(--head);letter-spacing:-.012em;color:#f6fbfe;text-wrap:balance}
+.project-row h4 button{font:inherit;letter-spacing:inherit;color:inherit;text-align:left;text-wrap:inherit;transition:color .2s}
+.project-row h4 button:after{content:"";position:absolute;inset:14px -14px 0;border-radius:20px}
+.project-row h4 button:focus-visible{outline:none}
+.project-row h4 button:focus-visible:after{outline:3px solid var(--mint)}
+.project-row:has(h4 button:hover) h4{color:var(--accent)}
+.project-name{margin-top:5px;font-size:1.02rem;color:#a9bfca}
+.project-result{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px;margin-top:9px;line-height:1.45;color:#c8d8de;font-variant-numeric:tabular-nums}
+.project-result strong{font:600 1.34rem/1.3 var(--head);color:var(--accent);white-space:nowrap}
+.project-ways{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:3px;font:500 .95rem/1.4 var(--body)}
+.project-ways a{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;min-height:44px;color:#c5e9dd}
+.project-ways a:hover{color:var(--mint);text-decoration:underline;text-underline-offset:4px}
+.project-ways svg{width:15px;height:15px}
+@media(max-width:700px){
+ .project-group ul{grid-template-columns:minmax(0,1fr)}
+ .project-row{padding-top:22px;padding-bottom:16px}
+}
+
+/* A page takes the whole window. */
+#panel:has(.page){width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;background:#06121c;box-shadow:none;overscroll-behavior:contain}
+#panel:has(.page) #inner{padding:0}
+#panel:has(.page) .dismiss{position:fixed;z-index:6;float:none;top:18px;right:max(18px,calc((100vw - 1392px)/2));width:46px;height:46px;margin:0;border-color:#ffffff52;background:#06121ccc}
+.page{--edge:max(5%,calc((100% - 1392px)/2));--night:#06121c;container-type:inline-size;color:#e3eef2}
+.page-top{position:relative;isolation:isolate;display:grid;grid-template:"words film" auto "steps steps" auto/calc(var(--edge) + .45*(100% - 2*var(--edge))) minmax(0,1fr);align-items:center;padding-bottom:30px}
+.page .film-stage{display:contents}
+.page-words{grid-area:words;position:relative;z-index:2;padding:78px 0 20px;margin-left:max(5cqw,calc((100cqw - 1392px)/2))} /* as --edge, measured on the whole page */
+.page-name{font:600 clamp(1rem,1.15vw,1.14rem)/1.4 var(--body);color:var(--accent)}
+.page #panel-title{margin-top:12px;padding:0;font:600 clamp(2.2rem,min(4.3vw,8.4vh),4.5rem)/1.07 var(--head);letter-spacing:-.022em;color:#fff;text-wrap:balance}
+html:lang(en) .page #panel-title{font-size:clamp(2.1rem,min(3.9vw,7.8vh),4.1rem)}
+.page .goal-line{max-width:32rem;margin-top:20px;font-size:clamp(1.06rem,1.22vw,1.22rem);line-height:1.5;color:#e3eef2;text-wrap:pretty}
+.page .goal-line :is(svg,strong){color:var(--accent)}
+.page-result{max-width:32rem;margin-top:16px;font-size:clamp(1rem,1.1vw,1.1rem);line-height:1.45;color:#c8d8de;text-wrap:pretty}
+.page-result strong{margin-right:6px;font:600 1.9em/1 var(--head);letter-spacing:-.02em;color:#fff;white-space:nowrap}
+.page .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.page .actions>*{display:inline-flex;align-items:center;gap:9px;margin:0;padding:13px 21px;font-size:1rem}
+.page .actions svg{width:18px;height:18px;margin:0}
+.page .film{grid-area:film;z-index:0;margin-left:-9%;border-radius:0;background:none;box-shadow:none}
+.page .film :is(img,video){-webkit-mask:linear-gradient(90deg,#0000 0,#000 30%),linear-gradient(0deg,#0000 0,#000 16%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000 0,#000 30%) intersect,linear-gradient(0deg,#0000 0,#000 16%)}
+.page .film img{transition:opacity .35s}
+.page .film.live img{opacity:0}
+.page .film-toggle{right:max(18px,calc((100vw - 1392px)/2));bottom:22px;opacity:1}
+.page .film-say{left:34%;bottom:9%}
+.page .film-steps{grid-area:steps;position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 var(--edge);counter-reset:none}
+.page .film-steps button{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:0;min-height:64px;padding:14px 6px 6px 0;border-radius:0;background:none;font:500 1rem/1.36 var(--read);color:#a9bfca;text-align:left;text-wrap:pretty}
+.page .film-steps button:before,.page .film-steps .on button:after{content:"";position:absolute;inset:0 0 auto;width:auto;height:3px;border-radius:2px;background:#ffffff33;box-shadow:none}
+.page .film-steps .done button:before{background:var(--accent);opacity:.6}
+.page .film-steps .on button{background:none;color:#fff;font-weight:600}
+.page .film-steps .on button:before{background:#ffffff33}
+.page .film-steps .on button:after{background:var(--accent)}
+.page .film-steps button:hover{background:none;color:#fff}
+
+.page-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,310px);gap:44px clamp(40px,7vw,120px);margin:26px var(--edge) 0;padding-top:44px;border-top:1px solid #1f3a46}
+.page-text{min-width:0;max-width:780px}
+.page-text section+section{margin-top:46px}
+.page-text h3{margin:0;font:600 clamp(1.45rem,1.9vw,1.75rem)/1.25 var(--head);letter-spacing:-.01em;color:#fff}
+.page-text h3:not(:first-child){margin-top:34px}
+.page-text section>p{margin-top:12px;font-size:1.12rem;line-height:1.68;color:#d5e2e8;text-wrap:pretty}
+.page-text .detail{padding:0;border:0}
+.page-text .detail .scope{font-size:1.04rem;color:#aec3cd}
+.page-facts dl{display:grid;gap:22px;margin:0}
+.page-facts dt{font:600 .92rem/1.4 var(--body);color:var(--accent)}
+.page-facts dd{margin:4px 0 0;font-size:1.04rem;line-height:1.5}
+.page-facts .links{display:grid;gap:0;margin:0}
+.page-facts .links a{gap:9px;min-height:42px;font:500 1rem/1.4 var(--body);color:#d5e6ea}
+.page-facts .links svg{width:18px;height:18px;color:#8fb2bd}
+.page-facts .film-real{margin-top:24px;padding-top:20px;border-top:1px solid #1f3a46;font-size:1.02rem}
+.page-facts .film-note{margin-top:12px}
+.page .share{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin-top:14px;font:500 1rem/1.4 var(--body);color:#c5e9dd}
+.page .share:hover{color:var(--mint)}
+.page .share svg{width:17px;height:17px}
+.share-status:not(:empty){display:block;margin-top:4px;color:var(--mint);font-size:.95rem;overflow-wrap:anywhere}
+
+/* The way to the next project shows its headline, so the pages can be read one after the other. */
+.project-nav{position:static;transform:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;margin:64px var(--edge) 0;border-top:1px solid #1f3a46;white-space:normal}
+.project-nav button{padding:26px 0 46px;text-align:left;font:600 clamp(1.18rem,1.6vw,1.45rem)/1.28 var(--head);color:#e3eef2;text-wrap:balance}
+.project-nav button:last-child{text-align:right}
+.project-nav small{display:block;margin-bottom:5px;font:500 .95rem/1.4 var(--body);color:#9db5c0}
+.project-nav button:hover{color:var(--mint)}
+
+@media(max-width:939px){
+ /* Headline, film, steps, and then the goal and the result. */
+ .page-top{display:flex;flex-direction:column;align-items:stretch;padding:22px 0 34px}
+ .page-words{display:contents}
+ .page-words>*{order:4;margin-inline:5%!important}
+ .page-words>.page-name{order:1;padding-right:56px}
+ .page-words>#panel-title{order:1;margin:8px 5% 18px!important}
+ .page .film{order:2;margin:0}
+ .page .film-steps{order:3}
+ .page .film :is(img,video){-webkit-mask:linear-gradient(0deg,#0000 0,#000 14%);mask:linear-gradient(0deg,#0000 0,#000 14%)}
+ .page .film-say{left:4%;bottom:12%}
+ .page #panel-title,html:lang(en) .page #panel-title{font-size:clamp(2rem,8.4vw,3.6rem)}
+ .page .film-steps{grid-template-columns:minmax(0,1fr);gap:0;margin:4px 5% 0}
+ .page .film-steps button{min-height:44px;padding:9px 0 9px 16px}
+ .page .film-steps button:before,.page .film-steps .on button:after{inset:7px auto 7px 0;width:3px;height:auto}
+ .page .film-steps .on button:after{transform:scaleY(var(--go,0));transform-origin:0 0}
+ .page-body{grid-template-columns:minmax(0,1fr);margin-top:0;padding-top:34px}
+ .page-facts{padding-top:30px;border-top:1px solid #1f3a46}
+}
+@media(min-width:601px) and (max-width:939px){
+ .page .film-steps{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+ .page .film-steps button{padding:12px 4px 6px 0;font-size:.94rem}
+ .page .film-steps button:before,.page .film-steps .on button:after{inset:0 0 auto;width:auto;height:3px}
+ .page .film-steps .on button:after{transform:scaleX(var(--go,0))}
+}
+@media(max-width:600px){
+ .page .actions>*{flex:1 1 auto;justify-content:center}
+ .project-nav{grid-template-columns:minmax(0,1fr);margin-top:44px}
+ .project-nav button,.project-nav button:last-child{padding:20px 0;text-align:left}
+ .project-nav button+button{border-top:1px solid #1f3a46;padding-bottom:36px}
+ .page .film-toggle{right:14px;bottom:16px}
+}
+
+/* All ten films in one minute */
+.page.tour{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:clamp(24px,3.4vw,56px);align-content:center;min-height:100%;padding:84px var(--edge) 40px;box-sizing:border-box}
+.page.tour .film{margin:0;border-radius:18px;background:#0a1f2b}
+.page.tour .film :is(img,video){-webkit-mask:none;mask:none}
+.page.tour .film-toggle{right:14px;bottom:14px}
+.page.tour .film:not(.live) .film-toggle{right:auto;left:50%;bottom:50%;transform:translate(-50%,50%);display:inline-flex;align-items:center;gap:10px;width:max-content;max-width:88%;height:auto;min-height:56px;padding:0 28px 0 20px;border-radius:40px;background:var(--mint);color:#04211b;font:600 1.1rem/1.3 var(--body)}
+.page.tour .film.live .film-toggle span{display:none}
+.page.tour #panel-title{margin:0;font-size:clamp(1.8rem,2.9vw,2.9rem)}
+.tour-right>p{margin-top:10px;color:#b3c8d0}
+.page.tour .film-steps{grid-template-columns:minmax(0,1fr);gap:0;margin:16px 0 0}
+.page.tour .film-steps button{min-height:40px;padding:8px 0 8px 16px;font-size:1.05rem}
+.page.tour .film-steps button:before,.page.tour .film-steps .on button:after{inset:5px auto 5px 0;width:3px;height:auto}
+.page.tour .film-steps .on button:after{transform:scaleY(var(--go,0));transform-origin:0 0}
+.tour-now{min-height:4.7em;margin-top:14px;color:#d3e2e8;font-size:1.1rem;line-height:1.55;text-wrap:pretty}
+.tour-now b{display:block;font-weight:600;color:#fff}
+.tour-now button{font-weight:600;color:var(--mint);text-decoration:underline #4d8a7c;text-decoration-thickness:1px;text-underline-offset:4px}
+@media(max-width:939px){.page.tour{grid-template-columns:minmax(0,1fr);align-content:start;padding-top:78px}}

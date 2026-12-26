@@ -122,63 +122,40 @@ const restored=(()=>{
 const projectOf=id=>projects.find(p=>p.id===id),groupOf=id=>groups.find(g=>g.projects.includes(id));
 const orderedProjects=groups.flatMap(g=>g.projects.map(projectOf));
 
-// A single atlas holds the photographs of the projects without a 3D model.
-const atlas=['attend','video','intern','pdf','','retail','','','yolo'];
-const pictures={leaf:'photo-leaf',hive:'photo-hive',health:'health-data',m1:'photo-m1'};
-function thumbnail(id){
- if(pictures[id])return '<span class="project-photo '+pictures[id]+'" aria-hidden="true"></span>';
- const n=atlas.indexOf(id);
- return '<span class="project-photo" aria-hidden="true" style="--x:'+(n%3)*50+'%;--y:'+Math.floor(n/3)*50+'%"></span>';
-}
-
 // These four run entirely in the browser, so a visitor can try them on this site.
 const projectDemos=window.projectDemos=Object.fromEntries(['leaf','hive','health','retail','intern'].map(id=>[id,'demo/'+id+'/index.html'+(isEnglish?'?lang=en':'')]));
 const tryIt=(id,look)=>projectDemos[id]?`<a class="${look}" href="${projectDemos[id]}" target="_blank" rel="noopener">${tr('Dùng thử ngay','Try it now')}${icon('case-open')}</a>`:'';
-// Every group has one goal, and every project in it states its own goal and result.
-const names={goal:tr('Mục tiêu','Goal'),result:tr('Kết quả','Result'),source:tr('Mã nguồn','Source code')};
-function projectRow({id,repo,stack,card:{title,goal,metric,context,status}}){
- // The button covers the whole row. The link to the source code stays on top of it.
- const source=repo?`<a href="${gh}/${repo}" target="_blank" rel="noopener noreferrer" aria-label="${names.source}: ${title}">${icon('github')}${names.source}</a>`:'';
- const film=window.projectFilms?.markup(id,title);
- if(film)return `<li class="project-row has-film" data-project="${id}">
-  <div class="project-text">
-   <div class="project-lead"><h4><button type="button" data-detail="${id}" aria-haspopup="dialog">${title}</button></h4>
-   ${goal?`<p><b>${names.goal}:</b> ${goal}</p>`:''}</div>
-   ${film.steps}
-  </div>
-  <div class="film-side">${film.picture}${film.real}</div>
-  <div class="project-foot">
-   <p class="project-result"><b>${names.result}</b>${status?`<span class="research-status">${status}</span>`:`<strong>${metric}</strong> <span>${context}</span>`}</p>
-   <div class="project-doors"><button type="button" class="more" data-detail="${id}" aria-haspopup="dialog">${status?tr('Xem đề tài','See the project'):tr('Xem cách làm','See how it works')}</button>${tryIt(id,'try')}<button type="button" class="ask" data-contact="${id}">${icon('chat')}${tr('Tôi có bài toán tương tự','I have a similar problem')}</button></div>
-   ${stack?`<p class="project-tools">${stack.replaceAll(' · ',', ')}${source}</p>`:''}
-  </div>
- </li>`;
- return `<li class="project-row" data-project="${id}">
-  ${thumbnail(id)}
-  <div class="project-text">
-   <h4><button type="button" data-detail="${id}" aria-haspopup="dialog">${title}</button></h4>
-   ${goal?`<p><b>${names.goal}:</b> ${goal}</p><p class="project-tools">${stack.replaceAll(' · ',', ')}${source}</p>`:''}
-  </div>
-  <p class="project-result"><b>${names.result}</b>${status?`<span class="research-status">${status}</span>`:`<strong>${metric}</strong> <span>${context}</span>`}</p>
-  <span class="project-open">${icon('case-open')}</span>
- </li>`;
-}
-$('#cases').innerHTML=groups.map((group,i)=>`<section class="project-group" aria-labelledby="goal-${i}">
+// The list keeps to one headline, one result and one picture for each project. The film, the goal and
+// the reasons wait on the page of the project.
+const names={goal:tr('Mục tiêu','Goal'),source:tr('Mã nguồn','Source code')};
+const resultOf=({metric,context,status})=>status?`<span class="research-status">${status}</span>`:`<strong>${metric}</strong> <span>${context}</span>`;
+const sourceOf=({repo,card})=>repo?`<a class="source" href="${gh}/${repo}" target="_blank" rel="noopener noreferrer" aria-label="${names.source}: ${card.title}">${icon('github')}${names.source}</a>`:'';
+$('#cases').innerHTML=groups.map((group,i)=>`<section class="project-group" data-group="${i}" aria-labelledby="goal-${i}">
   <div class="group-goal"><h3 id="goal-${i}">${group.name}</h3><p>${group.goal}</p></div>
-  <ul role="list">${group.projects.map(id=>projectRow(projectOf(id))).join('')}</ul>
+  <ul role="list">${group.projects.map(projectOf).map(p=>`<li class="project-row" data-project="${p.id}">
+   ${window.projectFilms?.still(p.id)??''}
+   <h4><button type="button" data-detail="${p.id}" aria-haspopup="dialog">${p.card.headline}</button></h4>
+   <p class="project-name">${p.card.title}</p>
+   <p class="project-result">${resultOf(p.card)}</p>
+   <p class="project-ways">${tryIt(p.id,'try')}${sourceOf(p)}</p>
+  </li>`).join('')}</ul>
  </section>`).join('');
-for(const row of $$('.project-row.has-film'))window.projectFilms.mount(row);
+for(const row of $$('.project-row'))window.projectFilms?.preview(row);
+// All ten films in one minute, for whoever has little time.
+const overview=$('.tour-open');
 if(window.projectFilms){
- const tour=$('#tour');
- tour.innerHTML=window.projectFilms.markupTour(Object.fromEntries(projects.map(p=>[p.id,p.card.title])));
- tour.hidden=false;window.projectFilms.mount(tour);
+ overview.hidden=false;
+ overview.addEventListener('click',()=>{
+  openDialog(`<div class="page tour">${window.projectFilms.markupTour(Object.fromEntries(projects.map(p=>[p.id,p.card.title])))}</div>`);
+  closeFilm=window.projectFilms.mount(inner.querySelector('.tour'),true);
+ });
 }
 
 // The search box and the tick box hide the rows that do not match.
 const query=$('#project-query'),sourceOnly=$('#project-source'),resetFilters=$('.finder button');
 const normalizeQuery=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').trim();
 const searchIndex=new Map(projects.map(p=>[p.id,normalizeQuery([
- p.name,p.id==='health'?'Stroke Risk Explainer':'',p.domain,p.stack,p.approach,p.card.title,p.card.goal,groupOf(p.id).name,groupOf(p.id).goal
+ p.name,p.id==='health'?'Stroke Risk Explainer':'',p.domain,p.stack,p.approach,p.card.title,p.card.headline,p.card.goal,groupOf(p.id).name,groupOf(p.id).goal
 ].join(' '))]));
 function filterProjects(){
  const terms=normalizeQuery(query.value).split(/\s+/).filter(Boolean),active=terms.length>0||sourceOnly.checked;
@@ -251,37 +228,55 @@ const guidedProjects={
  health:['stroke-survey',tr('Tắc mạch não và tình huống mất thăng bằng','A blocked brain artery and a possible loss of balance')],
  m1:['practice',tr('Người hỗ trợ dùng thiết bị minh họa trên nộm có dị vật đường thở','A helper operates a fictional device on a manikin with an obstructed airway')]
 };
-function projectViewer(id){
- const info=guidedProjects[id],film=window.projectFilms?.markup(id,projectOf(id).card.title);
- const story=film?`<h3>${id==='m1'?tr('Tình huống hóc dị vật','When someone chokes'):tr('Dự án hoạt động thế nào','How the project works')}</h3><div class="film-stage">${film.picture}${film.steps}${film.real}${film.note}</div>`:'';
- return story+(info?(film?`<h3>${tr('Tự xoay mô hình 3D','Turn the 3D model yourself')}</h3>`:'')+tourOf(id,info):'');
-}
+const goalLine=text=>`<p class="goal-line">${icon('target')}<span><strong>${names.goal}:</strong> <span>${text}</span></span></p>`;
 let closeFilm;
-function startFilm(){const stage=inner.querySelector('.film-stage');closeFilm?.();closeFilm=stage?window.projectFilms.mount(stage):null}
 function tourOf(id,info){
  const [image,description]=info;
  if(window.projectTour&&window.openProjectViewer)return window.projectTour.markup(id,image,description);
  return `<figure class="agri-demo"><img src="assets/${image}.webp" alt="${description}"></figure>`;
-}
-function showResearch(p){
- openDialog(`<div class="info project-info guided-project">
-  <div class="project-title"><h2 id="panel-title">${p.name}</h2></div>
-  <p class="research-status">${p.card.status}</p>
-  ${projectViewer('m1')}
-  <div class="actions"><button type="button" class="btn small-btn" data-contact="m1">${icon('chat')}${tr('Liên hệ tìm hiểu dự án','Ask about the project')}</button></div>${neighbours('m1')}
- </div>`);
- const stage=inner.querySelector('.agri-stage');
- if(stage)closeViewer=window.openProjectViewer(stage);
- startFilm();
 }
 // The previous and the next project, in the order of the list.
 function neighbours(id){
  const at=orderedProjects.findIndex(p=>p.id===id),all=orderedProjects.length;
  const link=(step,label)=>{
   const p=orderedProjects[(at+step+all)%all];
-  return `<button type="button" data-detail="${p.id}"><small>${label}</small>${p.card.title}</button>`;
+  return `<button type="button" data-detail="${p.id}"><small>${label}</small>${p.card.headline}</button>`;
  };
- return `<div class="project-nav" role="group" aria-label="${tr('Dự án khác','Other projects')}">${link(-1,tr('Dự án trước','Previous project'))}${link(1,tr('Dự án sau','Next project'))}</div>`;
+ return `<nav class="project-nav" aria-label="${tr('Dự án khác','Other projects')}">${link(-1,tr('Dự án trước','Previous project'))}${link(1,tr('Dự án sau','Next project'))}</nav>`;
+}
+/* The page of a project opens with its headline and its film. The reasons follow in a calm column, the
+   facts for a check stand beside it. */
+function projectPage(p){
+ const {id}=p,{headline,title,goal,status}=p.card,research=id==='m1',film=window.projectFilms?.markup(id,title),model=guidedProjects[id];
+ const guide=projectGuides[id],fact=(name,value)=>value?`<div><dt>${name}</dt><dd>${value}</dd></div>`:'';
+ const sources=research?'':[p.repo&&ext(gh+'/'+p.repo,names.source,'github'),guide&&p.repo&&ext(gh+'/'+p.repo+'#'+guide[0],tr(guide[1],guide[2]),'code'),p.repo&&ext(p.proof,tr('Kiểm chứng kết quả','Check results'),'book'),id==='health'&&ext(gh+'/'+p.repo+'/blob/main/NGUON.md',tr('Nguồn dữ liệu','Data sources'),'book'),p.notion&&ext(notion+p.notion+'?pvs=23',tr('Nhật ký Notion','Project notes'),'notion')].filter(Boolean).join('');
+ const talk=`<button type="button" class="${projectDemos[id]?'secondary':'btn'}" data-contact="${id}">${icon('chat')}${research?tr('Liên hệ tìm hiểu dự án','Ask about the project'):tr('Trao đổi dự án','Discuss a project')}</button>`;
+ return `<article class="page project-info" data-project="${id}" data-group="${groups.findIndex(g=>g.projects.includes(id))}">
+  <div class="page-top">
+   <div class="page-words">
+    <p class="page-name">${p.name}</p>
+    <h2 id="panel-title">${headline}</h2>
+    ${research?'':goalLine(goal)}
+    <p class="page-result">${resultOf(p.card)}</p>
+    <div class="actions">${tryIt(id,'btn')}${talk}</div>
+   </div>
+   ${film?`<div class="film-stage">${film.picture}${film.steps}</div>`:''}
+  </div>
+  <div class="page-body">
+   <div class="page-text">
+    ${research?'':`<section><h3>${tr('Cách làm','How it works')}</h3><p>${p.approach}</p>
+    ${id==='health'?(window.evidence?.render('invite',true)||'')+`<h3>${tr('Vì sao một người được mời?','Why is someone invited?')}</h3>`:''}${window.evidence?.render(id,true)||''}</section>
+    <section class="detail"><h3>${tr('Kết quả và phạm vi','Results and scope')}</h3><p class="result">${p.result}</p><p class="scope">${p.limit}</p></section>`}
+    ${model?`<section><h3>${tr('Tự xoay mô hình 3D','Turn the 3D model yourself')}</h3>${tourOf(id,model)}</section>`:''}
+   </div>
+   <aside class="page-facts" aria-label="${tr('Thông tin thêm','More about it')}">
+    <dl>${fact(tr('Vai trò','Role'),p.role)}${fact(tr('Công cụ','Tools'),p.stack?.replaceAll(' · ',', '))}${fact(tr('Tự kiểm tra','Check it yourself'),sources&&`<span class="links">${sources}</span>`)}</dl>
+    ${film?film.real+film.note:''}
+    <button type="button" class="share" data-share>${icon('copy')}${tr('Sao chép liên kết','Copy link')}</button><span role="status" class="share-status"></span>
+   </aside>
+  </div>
+  ${neighbours(id)}
+ </article>`;
 }
 function showDetail(id,fromURL=false){
  const p=projectOf(id);if(!p)return;
@@ -292,22 +287,10 @@ function showDetail(id,fromURL=false){
   if(panel.open)history.replaceState(history.state?.project?state:null,'',hash);
   else history.pushState(state,'',hash);
  }
- if(id==='m1')return showResearch(p);
- const guide=projectGuides[id];
- const instructions=guide&&p.repo?ext(gh+'/'+p.repo+'#'+guide[0],tr(guide[1],guide[2]),'code'):'';
- const sources=(p.repo?ext(gh+'/'+p.repo,tr('Mã nguồn','Source code'),'github')+instructions+ext(p.proof,tr('Kiểm chứng kết quả','Check results'),'book')+(id==='health'?ext(gh+'/'+p.repo+'/blob/main/NGUON.md',tr('Nguồn dữ liệu','Data sources')):''):'')+(p.notion?ext(notion+p.notion+'?pvs=23',tr('Nhật ký Notion','Project notes')):'');
- const guided=!!guidedProjects[id],{goal,metric,context}=p.card;
- openDialog(`<div class="info project-info${guided?' guided-project':''}"><div class="project-title">${guided?'':thumbnail(p.id)}<h2 id="panel-title">${p.name.replace(/ · (.+)$/,'\u00a0· <span>$1</span>')}</h2></div>
-  <dl class="brief"><div><dt>${names.goal}</dt><dd>${goal}</dd></div><div><dt>${names.result}</dt><dd><strong>${metric}</strong> ${context}</dd></div><div><dt>${tr('Vai trò','Role')}</dt><dd>${p.role}</dd></div></dl>
-  ${projectViewer(id)}<h3>${tr('Cách làm','How it works')}</h3><p>${p.approach}</p>${id==='health'?(window.evidence?.render('invite',true)||'')+`<h3>${tr('Vì sao một người được mời?','Why is someone invited?')}</h3>`:''}${window.evidence?.render(id,true)||''}
-  <div class="detail"><strong>${tr('Kết quả và phạm vi','Results and scope')}</strong><p class="result">${p.result}</p><p class="scope">${p.limit}</p></div>
-  ${p.stack?'<p class="stack">'+p.stack+'</p>':''}
-  ${sources?'<div class="links">'+sources+'</div>':''}
-  <div class="actions">${tryIt(id,'btn small-btn try')}<button class="${projectDemos[id]?'secondary':'btn small-btn'}" data-contact="${p.id}">${icon('chat')}${tr('Trao đổi dự án','Discuss a project')}</button><button class="secondary" data-share>${icon('copy')}${tr('Sao chép liên kết','Copy link')}</button></div>
-  <span role="status" class="share-status"></span>${neighbours(id)}</div>`);
- const stage=inner.querySelector(".agri-stage");
+ openDialog(projectPage(p));
+ const stage=inner.querySelector('.agri-stage'),film=inner.querySelector('.film-stage');
  if(stage)closeViewer=window.openProjectViewer(stage);
- startFilm();
+ if(film)closeFilm=window.projectFilms.mount(film);
 }
 function routeProject(){
  const id=location.hash.match(/^#du-an-([a-z0-9]+)$/)?.[1];
@@ -333,7 +316,7 @@ document.addEventListener('click',async e=>{
 routeProject();
 document.addEventListener('click',e=>{
  const detail=e.target.closest('[data-detail]'),talk=e.target.closest('[data-contact]');
- if(e.target.closest('[data-vessels]'))window.showVessels();else if(detail)showDetail(detail.dataset.detail);else if(talk)window.contact(talk.dataset.contact);
+ if(detail)showDetail(detail.dataset.detail);else if(talk)window.contact(talk.dataset.contact);
 });
 $('.dismiss').onclick=()=>panel.close();
 panel.onclick=e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()}};

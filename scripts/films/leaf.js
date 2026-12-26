@@ -3,10 +3,12 @@
    it off. The leaf shows anthracnose, the sample case of the project's own app: dead tissue that
    creeps in from the tip and the margin, with rings and a dark rim. The phone shows the real app. */
 importScripts('/scripts/films/man.js','/scripts/films/places.js');
-const A=5,B=9.8,C=15.4,D=20.8,E=27,X=D+.12; // where each step ends, and the cut from the message to the walk
+const A=5,B=9.8,C=15.4,D=20.8,E=self.wide?28.4:27,X=D+.12; // where each step ends, and the cut from the message to the walk
 self.film={
  name:'leaf',cut:X,tone:'green',steps:[A,B-A,C-B,D-C,E-D],reach:5.2,exposure:1.12,light:{sun:3.4,sky:1.35,fill:1.25,rim:2.2,warm:0xffe6c0,above:0xd6ecd8,below:0x3a4a2a},
  camera(t){
+  if(self.wide)self.way2??=path([
+   [X,.25,.95,-.5,9.6,.44,1.70],[D+1.7,-.1,.9,-.35,8.2,.52,2.45],[D+3.3,-.1,.95,.1,6.9,.36,3.75],[D+4.9,.02,1.02,.35,5.9,.20,4.50],[E-.7,.05,1.04,.35,5.7,.18,4.78],[E,.45,1.66,.3,7.8,.05,2*PI-1.15]]);
   self.way??=path([
    [0,.45,1.66,.3,7.8,.05,-1.15],[A-.4,.75,1.8,.4,6.6,.05,-.34],[A+1.5,.74,2.28,.6,3.9,.03,-.04],[B-.6,.74,2.3,.6,3.7,.03,.12],
    [B+.9,.74,2.42,.9,4.3,.0,.22],[C-.2,.74,2.42,.9,4.1,.0,.5],
@@ -96,6 +98,7 @@ self.film={
   // From the path to the tree, a few unhurried steps.
   const from=v3(-3.7,0,-2.2),to=v3(-.02,0,1.18),stand=v3(-1.95,0,2.25),way=to.clone().sub(from),far=way.length();
   const eyeLine=v3(),right=v3(),front=v3();
+  self.anchors={camera:p=>mast.body.getWorldPosition(p),leaf:p=>leaf.localToWorld(p.copy(onLeaf(leaf,.5,.6))),wound:p=>wounds[0].getWorldPosition(p),wound2:p=>wounds[1].getWorldPosition(p),phone:p=>screen.getWorldPosition(p),fence:p=>p.set(foot.x,.68,foot.z).addScaledVector(right,R),grower:p=>grower.root.getWorldPosition(p)};
   return (t,i,c)=>{
    right.set(cos(c.turn),0,-sin(c.turn));eyeLine.set(sin(c.turn),0,cos(c.turn));sway(t);
    // The camera on its mast searches the crown and stops at the sick leaf.
@@ -109,7 +112,7 @@ self.film={
     photo.position.copy(lens).lerp(rest,k).lerp(upper,lift);photo.scale.setScalar(mix(.05,.52,k)*mix(1,1.7,lift)*(1-S(B+.6,B+1.1,t)));photo.userData.roll=mix(1.2,-.06,k)*(1-lift);photo.userData.yaw=(1-k)*2.5}
    const h=pop(B+.45,t,.9)*(1-Q(C-.1,C+.7,t));hero.visible=mist.visible=h>.01;const gone=dissolve(S(B+.2,B+.9,t)*(1-S(C-.1,C+.5,t)));
    near.visible=gone<.985;
-   if(hero.visible){hero.position.copy(look).addScaledVector(eyeLine,1.1);hero.scale.setScalar(max(.01,.345*h));mist.position.copy(look).addScaledVector(eyeLine,.35);mist.quaternion.copy(camera.quaternion);mist.scale.setScalar(2*(c.far-.35)*Math.tan(13*PI/180)*1.12);mist.material.opacity=gone;
+   if(hero.visible){hero.position.copy(look).addScaledVector(eyeLine,1.1);hero.scale.setScalar(max(.01,(self.wide?.leaf||.345)*h));mist.position.copy(look).addScaledVector(eyeLine,.35);mist.quaternion.copy(camera.quaternion);mist.scale.setScalar(2*(c.far-.35)*Math.tan(13*PI/180)*1.12);mist.material.opacity=gone;
     turning.rotation.set(-.06,(1-out(B+.4,B+1.9,t))*2*PI+.40*sin((t-B)*1.05),.52+.03*sin(t));
     m.sweep.value=1.08-1.24*S(B+1.5,B+3.5,t);m.power.value=hump(B+1.4,B+1.6,B+3.4,B+3.7,t)*1.05;big.children[1].visible=t>B+1.5;wounds.forEach((w,n)=>{show(w,pop(B+[1.95,2.85,2.65][n],t,.5)*(1+.035*sin(t*5+n)))})}
    // The grower feels the phone buzz, reads, then walks to the tree.

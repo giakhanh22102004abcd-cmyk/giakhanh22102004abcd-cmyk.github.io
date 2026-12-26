@@ -4,7 +4,7 @@
    They were simplified, painted and packed into assets/atlas for this page, and those files keep
    the same licence. The upper airway and the branches of the aortic arch were added along
    landmarks of the same body.
-   Two scenes share it: the plates (atlas-world.js) and the hero (stage-world.js).
+   The plates (atlas-world.js) show it.
    The tools and the unit of length come from anatomy-kit.js. */
 (()=>{
 'use strict';

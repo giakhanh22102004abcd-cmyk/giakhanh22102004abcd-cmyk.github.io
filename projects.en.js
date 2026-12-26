@@ -15,6 +15,7 @@ const englishProjects={
     "question": "Which signs on the leaf influenced the model’s prediction?",
     "domain": "Computer vision",
     "card": {
+      "headline": "Photograph one leaf and learn what ails the tree",
       "title": "Durian leaf disease detection",
       "goal": "Spot disease in leaf photos and show the signs, so growers can compare.",
       "metric": "97.4%",
@@ -30,6 +31,7 @@ const englishProjects={
     "question": "Can the sound of bees tell us which hive to inspect first?",
     "domain": "Audio analysis",
     "card": {
+      "headline": "Listen to the bees and know which hive to open first",
       "title": "Analyzing hive sounds",
       "goal": "Listen to the bees to pick out hives that may have lost their queen.",
       "metric": "0.81",
@@ -45,6 +47,7 @@ const englishProjects={
     "question": "When check-up slots are limited, who should be invited first?",
     "domain": "Explainable AI",
     "card": {
+      "headline": "Check-up slots are limited. Who should be invited first?",
       "title": "AI study of stroke history",
       "goal": "When check-up slots are limited, pick whom to invite first and say why.",
       "metric": "33/100",
@@ -55,6 +58,7 @@ const englishProjects={
     "name": "Choking first aid support",
     "domain": "First aid",
     "card": {
+      "headline": "When air cannot reach the lungs",
       "title": "Choking first aid support",
       "status": "Research in progress"
     }
@@ -68,6 +72,7 @@ const englishProjects={
     "question": "How do you log overtime for several people from one message?",
     "domain": "Time tracking",
     "card": {
+      "headline": "Overtime messages become a timesheet, with nothing guessed",
       "title": "Time tracking from Chatwork",
       "goal": "Take hours from chat messages and check them against the source before exporting to Excel.",
       "metric": "542",
@@ -83,6 +88,7 @@ const englishProjects={
     "question": "Which weeks will the team be short of interns?",
     "domain": "Workforce planning",
     "card": {
+      "headline": "See staff gaps twelve weeks ahead",
       "title": "Scheduling interns",
       "goal": "Count sessions correctly and see staffing gaps in the next 12 weeks.",
       "metric": "20,000",
@@ -98,6 +104,7 @@ const englishProjects={
     "question": "Which page of the PDF contains the rule you need?",
     "domain": "Document search",
     "card": {
+      "headline": "Type a question and open the page you need",
       "title": "Searching PDF documents",
       "goal": "Find a rule in a long document and open the page that contains it.",
       "metric": "25/26",
@@ -113,6 +120,7 @@ const englishProjects={
     "question": "How do you keep a product looking consistent across scenes?",
     "domain": "Video production",
     "card": {
+      "headline": "A wrong scene goes back before the film is joined",
       "title": "Producing video ads",
       "goal": "Produce video ads while approving every scene before export.",
       "metric": "9",
@@ -128,6 +136,7 @@ const englishProjects={
     "question": "How much more accurate can daily sales forecasts get?",
     "domain": "Sales forecasting",
     "card": {
+      "headline": "Daily sales forecasts with 23% less error",
       "title": "Forecasting retail sales",
       "goal": "Forecast daily sales more closely than reusing last year’s figures.",
       "metric": "23.0–24.4%",
@@ -143,6 +152,7 @@ const englishProjects={
     "question": "How can you tell who is closer to the camera in a photo?",
     "domain": "Computer vision",
     "card": {
+      "headline": "One photo, and an estimate of who is near and who is far",
       "title": "Detecting people in images",
       "goal": "Locate people and heads to estimate who is near and who is far.",
       "metric": "Exercise",

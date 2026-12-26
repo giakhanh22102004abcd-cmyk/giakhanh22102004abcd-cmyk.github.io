@@ -22,6 +22,7 @@ const projects=[
     "limit": "Kết quả kiểm thử chung của dự án chưa cho biết độ chính xác riêng trên ảnh lá. Cần đánh giá thêm trên ảnh lá từ vườn mới.",
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/blob/e19fb34d4eb142bbc8fa6307c7c0791ecd44e26f/reports/more_data.json",
     "card": {
+      "headline": "Chụp một chiếc lá, biết cây bị bệnh gì",
       "title": "Nhận diện bệnh trên lá sầu riêng",
       "goal": "Nhận ra bệnh từ ảnh lá và chỉ rõ dấu hiệu để người trồng đối chiếu.",
       "metric": "97,4%",
@@ -42,6 +43,7 @@ const projects=[
     "limit": "Ở một trại khác tại Canada, kết quả chỉ 0,56, chưa hơn đoán bừa. Chưa có người nuôi ong nào dùng thử ngoài trại. Người nuôi vẫn cần mở tổ kiểm tra.",
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/4711ecf91bba69c08fac63520215ba71c43f4db8/reports/final.json",
     "card": {
+      "headline": "Nghe tiếng ong, biết nên mở tổ nào trước",
       "title": "Phân tích tiếng ong",
       "goal": "Nghe tiếng ong để chọn tổ cần kiểm tra dấu hiệu mất ong chúa.",
       "metric": "0,81",
@@ -62,6 +64,7 @@ const projects=[
     "limit": "Dữ liệu là người Mỹ, chưa thử ở Việt Nam. Khi mời được 37% danh sách, đếm yếu tố nguy cơ chỉ kém 1,8 điểm phần trăm. Phép so này được thêm sau khi nhóm đã xem dữ liệu năm 2025, nên nhóm lặp lại trên dữ liệu 2019–2023 và kết quả cùng chiều. Mô hình không dùng để chẩn đoán hoặc dự báo đột quỵ tương lai.",
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/af91a063f6951b6a4db0e70b2f26ac7be3ccc573/reports/goal_report.md",
     "card": {
+      "headline": "Suất khám có hạn, nên mời ai trước?",
       "title": "Nghiên cứu AI về tiền sử đột quỵ",
       "goal": "Khi suất khám có hạn, chọn người nên mời trước và nói rõ vì sao.",
       "metric": "33/100",
@@ -73,6 +76,7 @@ const projects=[
     "name": "Hỗ trợ sơ cứu hóc dị vật",
     "domain": "Sơ cứu",
     "card": {
+      "headline": "Khi không khí không xuống được phổi",
       "title": "Hỗ trợ sơ cứu hóc dị vật",
       "status": "Đang nghiên cứu"
     }
@@ -91,6 +95,7 @@ const projects=[
     "limit": "Số ca kiểm thử phản ánh hoạt động của phần mềm. Độ chính xác trích xuất trên dữ liệu thực tế cần được đo riêng.",
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/blob/8e283a26d2b0e8a7f78453306e3547b2d151356e/docs/verification/chamcongmautrang-2026-10-21-phan-loai.json",
     "card": {
+      "headline": "Tin nhắn tăng ca thành bảng công, không đoán bừa",
       "title": "Chấm công từ Chatwork",
       "goal": "Lấy giờ làm từ tin nhắn, đối chiếu với tin gốc rồi mới xuất Excel.",
       "metric": "542",
@@ -111,6 +116,7 @@ const projects=[
     "limit": "Đây là các trường hợp kiểm thử sinh tự động. Dữ liệu nhân sự thực tế được giữ riêng.",
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/D-n-HR-Hoanh-/blob/5ffd35931f748595f1c2be519a29f9c43e0cb39d/kiem-chung/KET-QUA.md",
     "card": {
+      "headline": "Thấy trước 12 tuần khi nào thiếu người",
       "title": "Quản lý lịch thực tập",
       "goal": "Đếm đúng số buổi và thấy trước tuần thiếu người trong 12 tuần tới.",
       "metric": "20.000",
@@ -131,6 +137,7 @@ const projects=[
     "limit": "Mỗi lần tra cứu một tệp PDF có lớp văn bản. Với câu hỏi diễn đạt tự nhiên, 12/20 câu có đoạn liên quan trong 5 kết quả đầu.",
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/aio-main-/blob/19892d57ececb566a8671412f6ca800921bee2a5/docs/BENCHMARK.md",
     "card": {
+      "headline": "Gõ một câu hỏi, mở đúng trang cần đọc",
       "title": "Tra cứu tài liệu PDF",
       "goal": "Tìm quy định trong tài liệu dài và mở đúng trang chứa câu trả lời.",
       "metric": "25/26",
@@ -151,6 +158,7 @@ const projects=[
     "limit": "Đây là phạm vi chức năng. Chất lượng phim và chi phí cần đo riêng trên từng đơn hàng.",
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/blob/1c731174b21e6edbafdd672b9ce66dd4ae856861/OpenMontage/workshop/control.py",
     "card": {
+      "headline": "Cảnh nào sai, trả lại trước khi ghép phim",
       "title": "Dựng video quảng cáo",
       "goal": "Dựng video quảng cáo mà vẫn duyệt được từng cảnh trước khi xuất.",
       "metric": "9",
@@ -171,6 +179,7 @@ const projects=[
     "limit": "Các kỳ có ngày trùng nhau. Mức giảm sai số này chỉ phản ánh dữ liệu lịch sử đã đánh giá.",
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/Retail-Analytics-Forecasting-main/blob/77129149c0d561ecad8f582ffc13b87a3442ca88/outputs/backtest/backtest_metrics.csv",
     "card": {
+      "headline": "Dự báo doanh thu từng ngày, sai số giảm 23%",
       "title": "Dự báo doanh thu bán lẻ",
       "goal": "Dự báo doanh thu từng ngày sát hơn cách lấy số cùng ngày năm trước.",
       "metric": "23,0–24,4%",
@@ -190,6 +199,7 @@ const projects=[
     "limit": "Chưa công bố tập kiểm thử và sai số đo khoảng cách.",
     "proof": "",
     "card": {
+      "headline": "Nhìn một bức ảnh, đoán ai gần ai xa",
       "title": "Phát hiện người trong ảnh",
       "goal": "Khoanh vùng người và đầu để ước tính ai ở gần, ai ở xa.",
       "metric": "Thực hành",
