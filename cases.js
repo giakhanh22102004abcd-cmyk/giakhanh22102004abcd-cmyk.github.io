@@ -43,7 +43,7 @@ const cases={
   picks:[
    {q:['So tổ ong với chính nó','Compare a hive with itself'],
     a:['Tiếng ong đổi theo ngày và đêm. Trừ đi điểm lúc tổ còn khỏe rồi gộp cả ngày đưa AUROC trên tổ chưa từng nghe từ 0,60 lên 0,81.','The sound changes between day and night. Subtracting the score from the healthy period and pooling a full day lifts AUROC on an unheard hive from 0.60 to 0.81.'],
-    src:'README.md#cách-hoạt-động'},
+    src:'README.md#cách-hoạt-động',try:{go:'demo/hive/index.html',at:'#soi',t:['Xem điểm từng giờ của một tổ','See one hive hour by hour']}},
    {q:['Bỏ mô hình có điểm cao hơn','Drop the model with the higher score'],
     a:['Có mô hình đạt 0,84 trên bốn tổ này. Đem sang trại khác, nó chỉ còn 0,47, thấp hơn đoán mò. Nhóm giữ mô hình 0,81.','One model reached 0.84 on these four hives. At another apiary it fell to 0.47, worse than guessing. The team kept the one at 0.81.'],
     src:'README.md#kết-quả'},
@@ -66,7 +66,7 @@ const cases={
   picks:[
    {q:['Giữ một mô hình cây, không ghép nhiều mô hình','Keep one tree model, do not blend'],
     a:['Nhóm so 12 mô hình. Ghép thêm chỉ hơn 0,0004 đến 0,0015 AUC-PR, dưới mốc 0,005 đã định trước. Đổi lại sẽ mất lời giải thích chính xác cho từng người.','The team compared 12 models. Blending added only 0.0004 to 0.0015 AUC-PR, below the 0.005 set in advance, and would cost the exact explanation for each person.'],
-    src:'docs/02_huan_luyen_va_kiem_dinh.md#5-so-sánh-mô-hình'},
+    src:'docs/02_huan_luyen_va_kiem_dinh.md#5-so-sánh-mô-hình',try:{go:'demo/health/index.html',at:'#danh-sach',t:['Xem lý do của từng người','See the reasons for each person']}},
    {q:['Chia kiểm định theo vùng đô thị','Split the validation by metro area'],
     a:['145 vùng đô thị được giữ nguyên khối, nên mô hình luôn bị thử trên vùng chưa từng thấy. Luật chọn mô hình chỉ đọc kết quả này, không đọc kết quả năm 2025.','145 metro areas are kept whole, so the model is always tested on areas it has not seen. The selection rule reads only these results, not those of 2025.'],
     src:'README.md#chọn-từ-12-mô-hình-giải-thích-được-từng-người'},
@@ -121,7 +121,7 @@ const cases={
     src:'kiem-chung/KET-QUA.md#bộ-ca-ngẫu-nhiên-20000-ca'},
    {q:['Đếm từng ngày, không ước theo tuần','Count days, do not estimate weeks'],
     a:['Trên 1.498 hồ sơ giả lập, ước theo số tuần cho ngày kết thúc sai ở 93,5% hồ sơ. Quên ngày lễ sai ở 92,4%, có hồ sơ lệch 19 ngày.','On 1,498 simulated records, estimating by weeks gave the wrong end date for 93.5% of them. Forgetting holidays was wrong for 92.4%, by up to 19 days.'],
-    src:'kiem-chung/KET-QUA.md#cách-tính-tay-nhanh-sai-bao-nhiêu'},
+    src:'kiem-chung/KET-QUA.md#cách-tính-tay-nhanh-sai-bao-nhiêu',try:{go:'demo/intern/index.html',at:'#/doi-chieu/mau',t:['Đối chiếu thử một bảng mẫu','Check a sample sheet']}},
    {q:['Một quy tắc đếm cho cả ba phiên bản','One counting rule for all three versions'],
     a:['Bản web, bản máy tính và Apps Script phải cho cùng một ngày kết thúc. Sau khi sửa, cả ba khớp với bộ tính độc lập trên 20.000/20.000 lịch.','The web app, the desktop app and Apps Script must give the same end date. After the fix all three match the independent calculator on 20,000 of 20,000 schedules.'],
     src:'kiem-chung/KET-QUA.md#bộ-ca-ngẫu-nhiên-20000-ca'},
@@ -199,7 +199,7 @@ const cases={
     src:'docs/04-phuong-phap-du-bao.md#47-ensemble-trộn-rồi-hiệu-chỉnh'},
    {q:['Đưa ra khoảng, không chỉ một con số','Give a range, not just one number'],
     a:['Khoảng 80% được thử trên kỳ giữ lại và chứa đúng 77,0–79,5% số ngày doanh thu. Người lập kế hoạch biết con số có thể lệch bao nhiêu.','The 80% range was tested on a held-out period and contained 77.0–79.5% of the revenue days. Whoever plans knows how far off a figure can be.'],
-    src:'docs/05-ket-qua.md#b4-khoảng-dự-báo-và-độ-phủ'}
+    src:'docs/05-ket-qua.md#b4-khoảng-dự-báo-và-độ-phủ',try:{go:'demo/retail/index.html',at:'#forecast/chart-forecast-daily',t:['Xem khoảng dự báo từng ngày','See the daily range']}}
   ],
   miss:{a:['Mô hình giỏi về hình dạng, yếu về mức. Tổng doanh thu năm 2022 bị dự báo thấp hơn thực tế 12,3%. Lấy lại số năm trước còn lệch ít hơn: 10,8%. Chỉ nhìn lịch thì không biết trước năm nào hồi phục.','The model is good at shape and weak at level. It forecast total revenue for 2022 12.3% too low. Simply reusing last year was closer: 10.8% too low. A calendar alone cannot tell that a year will recover.'],src:'docs/05-ket-qua.md#b3-đọc-kết-quả-một-cách-trung-thực'},
   next:{a:['Thêm tín hiệu ngoài lịch như giá và nguồn hàng. Khoảng dự báo cũng cần được chấm lại, vì đến nay mới kiểm chứng trong 12 tháng.','Add signals beyond the calendar, such as prices and supply. The ranges need another test too: so far they are verified for 12 months only.'],src:'docs/04-phuong-phap-du-bao.md#412-giới-hạn'}
@@ -220,7 +220,7 @@ const cases={
    {q:['Chọn mô hình nhìn ảnh một lần','Choose a model that looks once'],
     a:['YOLO11 cho ra khung và nhãn trong một lượt, đủ nhanh để chạy thời gian thực. Bộ công cụ đi kèm theo dõi được quá trình học, hợp để cả nhóm cùng làm.','YOLO11 gives boxes and labels in a single pass, fast enough for real time. Its tools follow the training, which suits a team working together.']},
    {q:['Nói ba mức, chưa nói mét','Say three levels, not meters'],
-    a:['Người càng xa máy ảnh thì khung càng nhỏ. Từ đó nhóm chia ba mức gần, trung bình, xa. Khi chưa hiệu chỉnh máy ảnh, con số mét sẽ không đáng tin nên nhóm không đưa ra.','The further a person is from the camera, the smaller the box. From that the team derives near, middle and far. Without a calibrated camera a figure in meters would not be reliable, so there is none.']}
+    a:['Người càng xa máy ảnh thì khung càng nhỏ. Từ đó nhóm chia ba mức gần, trung bình, xa. Khi chưa hiệu chỉnh máy ảnh, con số mét sẽ không đáng tin nên nhóm không đưa ra.','The further a person is from the camera, the smaller the box. From that the team derives near, middle and far. Without a calibrated camera a figure in meters would not be reliable, so there is none.'],try:{go:'demo/yolo/index.html',t:['Thử trên ảnh mẫu','Try it on a sample picture']}}
   ],
   miss:{a:['Phần lớn lỗi đến từ nhãn và ảnh khó, như người bị che hoặc đứng quá xa. Cảnh đông và thiếu sáng vẫn là chỗ yếu. Nhóm chưa công bố tập kiểm thử.','Most mistakes come from labels and hard photos, such as people who are hidden or too far away. Crowds and poor light are still weak spots. The test set has not been published.']},
   next:{a:['Hiệu chỉnh máy ảnh để đổi ra mét, thêm ảnh cảnh đông và thiếu sáng, rồi đưa mã nguồn lên GitHub.','Calibrate the camera to get meters, add crowded and dark photos, then put the code on GitHub.']}

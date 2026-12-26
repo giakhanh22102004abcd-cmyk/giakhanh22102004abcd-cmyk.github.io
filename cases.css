@@ -32,7 +32,7 @@
 .nb{white-space:nowrap}
 .src{display:inline-block;min-height:32px;margin:10px 26px 0 0;font:400 .96rem/1.5 var(--body);color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .src:hover{text-decoration-thickness:2px}
-.src+.try{font-weight:600}
+.try{font-weight:600}
 
 @media(max-width:1080px){
  /* One step under the other. The wire runs down between them. */
