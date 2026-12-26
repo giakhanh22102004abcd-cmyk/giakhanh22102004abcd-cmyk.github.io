@@ -173,6 +173,16 @@ const cases={
  }
 };
 
+// Where a visitor can put the same question to the project itself: page, place in it, words of the link.
+const trials={
+ leaf:['demo/leaf/index.html','',tr('Thử với ảnh của bạn','Try a photo of yours')],
+ invite:['demo/health/index.html','',tr('Kéo thử số suất khám','Change the number of slots')],
+ health:['demo/health/index.html','#danh-sach',tr('Xem lý do của từng người','See the reasons for each person')],
+ hive:['demo/hive/index.html','#soi',tr('Xem điểm từng giờ của một tổ','See one hive hour by hour')],
+ retail:['demo/retail/index.html','#forecast/chart-forecast-daily',tr('Xem dự báo từng ngày','See the daily forecast')],
+ pdf:['demo/pdf/index.html','',tr('Tự hỏi một câu','Ask a question yourself')],
+ attend:['demo/attend/index.html','#cho-ai-sai',tr('Tự cho AI đọc sai một tin','Make the AI misread a message')]
+};
 function render(id,brief=false){
  const c=cases[id];
  if(!c)return '';
@@ -200,7 +210,7 @@ if(!board)return;
 const panel=board.querySelector('.proof-panel'),buttons=[...board.querySelectorAll('[data-proof]')];
 function show(id){
  for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.proof===id));
- panel.innerHTML=render(id)+`<div class="proof-links"><button type="button" class="btn small-btn" data-detail="${cases[id].project||id}" aria-haspopup="dialog">${tr('Mở dự án','Open the project')}${icon('case-open')}</button>${ext(window.evidence.source(id),tr('Xem số liệu gốc','Check the source figures'),'book')}</div>`;
+ panel.innerHTML=render(id)+`<div class="proof-links"><button type="button" class="btn small-btn" data-detail="${cases[id].project||id}" aria-haspopup="dialog">${tr('Mở dự án','Open the project')}${icon('case-open')}</button>${trials[id]?`<a href="${trials[id][0]+(isEnglish?'?lang=en':'')+trials[id][1]}" target="_blank" rel="noopener">${trials[id][2]}${icon('case-open')}</a>`:''}${ext(window.evidence.source(id),tr('Xem số liệu gốc','Check the source figures'),'book')}</div>`;
 }
 for(const button of buttons)button.addEventListener('click',()=>{
  show(button.dataset.proof);

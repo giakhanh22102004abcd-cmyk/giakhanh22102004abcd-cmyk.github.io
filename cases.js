@@ -31,7 +31,7 @@ const cases={
   next:{a:['Xin ảnh thật từ vườn của người dùng, thêm nút báo đúng hoặc sai rồi học lại. Trong 11 lần huấn luyện, chưa cách nào khác giúp được nhiều như vậy.','Collect real photos from users’ orchards, add a right-or-wrong button and train again. In 11 training runs nothing else helped as much.'],src:'reports/phan-tich-du-lieu-moi.md#4-muốn-tốt-hơn-nữa-thì-làm-gì'}
  },
  hive:{
-  at:'7a004f38fa8288d8eb2e3c266615639812368bd0',
+  at:'daa39a1abd2d6dcd78afca17e01b10d43ec47a53',
   flow:[
    {is:'in',t:['Micro trong tổ, máy ghi ngoài vách','Microphone inside, recorder outside'],d:['mỗi giờ ghi năm phút','five minutes every hour']},
    {is:'rule',t:['Mỗi phút thành 522 con số','Each minute becomes 522 numbers'],d:['tả tiếng ong dao động ra sao','that describe how the sound fluctuates']},
@@ -55,9 +55,9 @@ const cases={
   next:{a:['Thử ở một trại thật theo luật chấm đã viết trước: mở 40 tổ đèn đỏ và 40 tổ đèn xanh để đối chứng. Nhóm chỉ xét thay mô hình khi có thêm 5 lần mất chúa độc lập, hiện có 2.','Try it at a real apiary under scoring rules written in advance: open 40 red hives and 40 green ones as a control. The team will consider a new model only after 5 more independent queen losses; it has 2 so far.'],src:'docs/thu_o_trai.md'}
  },
  health:{
-  at:'d2ea5c5e4e98c9bbf159d8b7f04805e5e7791a16',
+  at:'a3930f8e939288fe10735165fffad4be37d1ad90',
   flow:[
-   {is:'in',t:['Danh sách người, mỗi người 19 thông tin','A list of people, 19 facts each'],d:['tệp Excel, bắt buộc tuổi và giới tính','an Excel file; age and sex are required']},
+   {is:'in',t:['Danh sách người, mỗi người 19 thông tin','A list of people, 19 facts each'],d:['tệp Excel nhân sự đang dùng, cần có tuổi và giới tính','the Excel file HR already uses; age and sex are required']},
    {is:'ai',t:['LightGBM chấm từng hồ sơ','LightGBM scores each record'],d:['học từ 647.463 hồ sơ khảo sát','learned from 647,463 survey records']},
    {is:'ai',t:['TreeSHAP nói rõ vì sao','TreeSHAP says why'],d:['các lý do cộng lại đúng bằng điểm','the reasons add up to the score'],side:{t:['Lý do trái y khoa','Reasons against medical advice'],d:['bị giữ lại, không nêu cho bác sĩ','are held back from the doctor']}},
    {is:'rule',t:['Mời từ trên xuống cho đủ suất','Invites from the top until slots are full'],d:['ai từng đột quỵ hoặc có rung nhĩ được mời trước','a past stroke or atrial fibrillation goes first']},
