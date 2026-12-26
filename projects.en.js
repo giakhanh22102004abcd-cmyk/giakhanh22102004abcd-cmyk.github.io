@@ -71,16 +71,16 @@ const englishProjects={
     "role": "Team lead",
     "name": "AttendSift AI · Chatwork time tracking",
     "approach": "My team and I use a language model (Gemini, Claude or OpenAI) to pull names, dates and hours out of Chatwork messages. Rules in the code check every entry against its message. HR staff can open the original message to settle doubtful entries before finalizing the timesheet.",
-    "result": "On October 21, 2026, 542 tests passed and 1 was skipped. When a staff list is available, the Excel export includes 5 worksheets, one dedicated to collaborators.",
-    "limit": "These tests cover software behavior. Extraction accuracy on real messages needs a separate evaluation.",
+    "result": "The team made the AI’s answer wrong in one place for each of 4,800 made-up messages kept aside. In none of them did the mistake reach the timesheet, while the version before let 63.1% through. In return, 87.5% of those messages wait for a person.",
+    "limit": "The AI in this test is simulated and the team wrote the sentences. How many real messages are read correctly has not been measured.",
     "question": "How do you log overtime for several people from one message?",
     "domain": "Time tracking",
     "card": {
       "headline": "Overtime messages become a timesheet, with nothing guessed",
       "title": "Time tracking from Chatwork",
       "goal": "Take hours from chat messages and check them against the source before exporting to Excel.",
-      "metric": "542",
-      "context": "software tests passed, 1 skipped"
+      "metric": "0/4,800",
+      "context": "made-up messages misread by the AI reach the timesheet, 63.1% before"
     }
   },
   "intern": {

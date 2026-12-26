@@ -300,7 +300,7 @@ const page = {window:{},document:{addEventListener(){}},matchMedia:()=>({matches
 new Script(get('evidence.js'),{filename:'evidence.js'}).runInNewContext(page);
 const {render,source} = page.window.evidence;
 const boards = [...html.matchAll(/data-proof="([a-z0-9]+)"/g)].map(m=>m[1]);
-assert.equal(boards.length,6);
+assert.equal(boards.length,7);
 const headings = new Set([...proof.matchAll(/^## (.+)$/gm)].map(m=>m[1].toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu,'').trim().replace(/\s/g,'-')));
 for(const id of new Set([...boards,'intern','attend','video','yolo'])){
   assert.ok((ids.has(id)||id==='invite') && render(id).includes('evidence-limit'),id);
@@ -516,7 +516,7 @@ for(const lang of ['vi','en'])for(const p of paged){
   assert.equal(read(picture).readUInt16BE(0),0xffd8,picture);
   assert.doesNotMatch(page,privateResearch,file);
 }
-assert.equal(sourced,41);
+assert.equal(sourced,42);
 counted = [paged.length,sourced];
 }
 console.log('OK: garden story, two biomedical figures, chart figures against KIEM-CHUNG.md, English for every Vietnamese text, four films of the first screen, ten project films and their overview, nine apps to try, '+counted[0]+' project pages in two languages, '+counted[1]+' decisions with their source, search and sharing files.');

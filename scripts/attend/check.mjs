@@ -8,6 +8,8 @@ const recorded=json('scripts/attend/answers.json'),first=json('demo/attend/data/
 for(const [batch,answer] of recorded.rounds){const got=ask(batch,recorded.people);try{assert.deepEqual(got,answer);same++}catch{errors.push(batch.map(m=>m.body).join(' / ').slice(0,160))}messages+=batch.length;rows+=answer.rows.length}
 // The first view, a name chosen by a person, and the five sheets of the Excel file.
 assert.deepEqual(ask(first.messages,first.people),first.answer,'the first view differs');
+// An answer of an AI with one mistake: the browser gives what was worked out beforehand, and nothing wrong is counted.
+for(const [mistake,list] of Object.entries(first.trials))for(const [turn,wanted] of list.entries()){const got=JSON.parse(main(JSON.stringify({messages:first.messages,people:first.people,month:10,year:2026,mistake,turn})));assert.deepEqual(got,wanted,mistake+' '+turn);assert.equal(got.leaked,false)}
 const waiting=first.answer.rows.filter(r=>r.group==='unresolved');assert.equal(waiting.length,2);
 const chosen=ask(first.messages,first.people,[{key:waiting[1].key,group:'official',employee:'NV001'}]).rows.find(r=>r.key===waiting[1].key);
 assert.equal(chosen.state,'confirmed');assert.equal(chosen.name,'Nguyễn Minh Quân');

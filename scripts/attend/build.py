@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 SITE, REPO, WHEELS = HERE.parents[1], Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
 OUT = SITE / "demo" / "attend"
 MODULES = ["src/__init__.py", "src/app/__init__.py", "src/app/paths.py", "src/services/__init__.py", "src/utils/__init__.py",
-           *(f"src/services/{n}.py" for n in ("employee_registry", "event_policy", "identity_context", "leave_dates", "paid_break_policy", "personnel_policy", "source_reconciliation", "validation")),
+           *(f"src/services/{n}.py" for n in ("employee_registry", "event_policy", "identity_context", "leave_dates", "paid_break_policy", "personnel_policy", "source_reconciliation", "validation", "analysis_run", "source_evidence", "spoken_time")),
            *(f"src/utils/{n}.py" for n in ("excel_export", "formula_cache", "message_cleaning", "personnel_excel", "workbook_columns", "workbook_style")),
            "templates/template.xlsx"]
 # employee_registry also holds the web routes of the staff list, so it wants Flask at import time. Nothing here calls it.
@@ -93,7 +93,10 @@ def main():
     import run
     first = {"month": 10, "year": 2026, "people": PEOPLE, "messages": FIRST}
     dump = lambda path, data: path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")  # noqa: E731
-    dump(OUT / "data" / "ban-dau.json", {**first, "answer": run.analyze(FIRST, PEOPLE, 10, 2026)})
+    # Four answers with one mistake each, so that the first click needs no Python in the browser.
+    trials = {kind: [run.trial(FIRST, PEOPLE, 10, 2026, kind, turn) for turn in range(1 if kind == "plan" else 4)] for kind in ("amount", "day", "missing", "ghost", "plan")}
+    assert not any(t.get("none") or t["leaked"] for kind in trials.values() for t in kind)
+    dump(OUT / "data" / "ban-dau.json", {**first, "answer": run.analyze(FIRST, PEOPLE, 10, 2026), "trials": trials})
     rnd, recorded = random.Random(20261226), []
     for _ in range(80):
         batch = [message(n, *(lambda s, b: (s, f"{rnd.randint(1, 31):02d}T{rnd.randint(7, 20):02d}:{rnd.randint(0, 59):02d}", b))(*invented(rnd))) for n in range(1, 4)]

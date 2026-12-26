@@ -44,6 +44,13 @@ const seasons=[
  [tr('Năm 2021','2021'),704202,542232,23.0],
  [tr('07/2021 đến 06/2022','Jul 2021 to Jun 2022'),799740,604593,24.4]
 ];
+// Messages with one mistake in the AI's answer: docs/verification/ai-errors-2026-12-27.json of AttendSift-AI.
+const misread=[
+ [tr('Câu nói tự do, để riêng','Free sentences, kept aside'),4800,63.1],
+ [tr('Câu nói tự do, dùng khi phát triển','Free sentences, used while building'),7200,46.8],
+ [tr('Dự định, câu hỏi, câu nhắc hai người','Plans, questions, two people in one line'),2600,21.5],
+ [tr('Câu theo mẫu của công ty','Sentences in the company’s format'),4854,.1]
+];
 // Sample profiles published with the study: reports/tables/local_explanation_examples.json.
 const average=4.19;
 const label={
@@ -148,15 +155,10 @@ const cases={
  },
  attend:{
   section:'4-attendsift-ai',
-  answer:[tr('1 tin','1 message'),'1 message',tr('nhắn thành 4 dòng công. Tên chưa rõ được giữ lại để nhân sự kiểm tra.','becomes 4 timesheet rows. An unclear name is held for HR to check.')],
-  read:tr('Ví dụ lấy từ ca kiểm thử công khai của dự án.','This example comes from the public test suite.'),
-  chart:()=>`<div class="parsed"><blockquote>Team Demo: ngày 15/10<br>Minh Quân + Đức Quân OT 2h<br>Quân OT 1h<br>Lan OT 30p</blockquote><table><thead><tr><th scope="col">${tr('Tên trong tin','Name in the message')}</th><th scope="col">${tr('Tăng ca','Overtime')}</th><th scope="col">${tr('Xử lý','Outcome')}</th></tr></thead><tbody>${[
-   ['Minh Quân',120,'ok',tr('Vào bảng công','Goes to the timesheet')],
-   ['Đức Quân',120,'ok',tr('Vào bảng công','Goes to the timesheet')],
-   ['Quân',60,'check',tr('Cần kiểm tra, trùng hai người','Needs checking, matches two people')],
-   ['Lan',30,'aside',tr('Trang cộng tác viên','Collaborator sheet')]
-  ].map(([name,minutes,kind,text])=>`<tr><th scope="row">${name}</th><td>${minutes} ${tr('phút','min')}</td><td><i class="${kind}" aria-hidden="true"></i>${text}</td></tr>`).join('')}</tbody></table></div>`,
-  limit:tr('542 ca kiểm thử đạt cho thấy phần mềm chạy đúng quy tắc. Tỉ lệ đọc đúng tin nhắn thật cần đo riêng.','542 passing tests show that the software follows its rules. Accuracy on real messages needs its own evaluation.')
+  answer:['63,1% → 0','63.1% → 0',tr('tin bị AI đọc sai lọt vào bảng công, thử trên cùng 4.800 câu giả lập để riêng.','of the messages the AI misread got into the timesheet, on the same 4,800 made-up sentences kept aside.')],
+  read:tr('Thanh càng dài, càng nhiều cái sai lọt vào bảng công.','The longer the bar, the more mistakes reach the timesheet.')+key('before',tr('bản trước','version before'))+key('right',tr('bản này','this version')),
+  chart:()=>`<div class="pairs">${misread.map(([name,messages,before])=>`<div class="pair"><p><strong>${name}</strong><span>${number(messages)} ${tr('tin','messages')}</span></p><div class="bar-row before"><i style="width:${(before*.82).toFixed(1)}%"></i><b>${percent(before)}</b></div><div class="bar-row"><b class="clean">${tr('không tin nào','none')}</b></div></div>`).join('')}</div>`,
+  limit:tr('AI ở đây là mô phỏng, mỗi tin sai đúng một chỗ, câu do nhóm viết. Đổi lại, 87,5% số câu để riêng phải chờ người duyệt. Nhóm chưa đo máy đọc đúng bao nhiêu phần trăm tin nhắn thật.','The AI here is simulated, each message has exactly one mistake, and the team wrote the sentences. In return, 87.5% of the sentences kept aside wait for a person. How many real messages are read correctly has not been measured.')
  },
  video:{
   section:'5-ai-bproduction',

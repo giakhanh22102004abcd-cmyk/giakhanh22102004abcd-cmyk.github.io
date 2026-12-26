@@ -27,7 +27,7 @@ has('Đọc ảnh y khoa DICOM, X-quang',{'Ảnh y khoa':'no'});
 has('Dùng tốt GitHub Copilot, Cursor, Claude Code',{'Công cụ viết mã có AI':'yes'});lacks('Dùng tốt GitHub Copilot, Cursor, Claude Code','Git, GitHub','Ứng dụng LLM');
 has('REST API, microservices, gRPC',{Microservices:'no','gRPC, GraphQL':'no','API, FastAPI':'yes'});lacks('REST API, microservices','Spring, Express, NestJS');
 has('LangGraph, Qdrant, Langfuse, MCP server',{'LangChain, LlamaIndex':'no','FAISS, Milvus, Qdrant, Pinecone':'no','Langfuse, LangSmith':'no',MCP:'no'});
-has('Structured output, guardrails, prompt caching',{'Đầu ra có cấu trúc từ LLM':'yes','Rào chắn, đánh giá LLM':'part','Chi phí, độ trễ LLM':'part'});
+has('Structured output, guardrails, prompt caching',{'Đầu ra có cấu trúc từ LLM':'yes','Rào chắn cho LLM':'yes','Chi phí, độ trễ LLM':'part'});has('Kinh nghiệm đánh giá câu trả lời của LLM, giảm ảo giác',{'Đánh giá LLM':'part','Rào chắn cho LLM':'yes'});
 has('OCR, trích xuất thông tin từ hóa đơn',{'Đọc chữ trong ảnh':'part','Trích xuất thông tin':'yes'});has('Tuân thủ quy định bảo vệ dữ liệu cá nhân',{'Bảo vệ dữ liệu cá nhân':'yes'});
 has('Lượng tử hóa mô hình, huấn luyện trên GPU, distributed training',{'Lượng tử hóa mô hình':'part','GPU, CUDA':'yes','Huấn luyện trên nhiều máy':'no'});
 // A field of study is not a skill, an experience in it is.

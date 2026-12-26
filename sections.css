@@ -62,12 +62,13 @@
 
 .pairs{display:grid;gap:20px;font-family:var(--body)}
 .pairs .pair p{display:flex;justify-content:space-between;gap:12px;margin-bottom:7px;font:400 .97rem/1.4 var(--body)}
-.pairs .pair p span{font-weight:700;color:var(--strong)}
+.pairs .pair p span{flex:none;font-weight:700;color:var(--strong)}
 .bar-row{display:flex;align-items:center;gap:10px;color:var(--sub);font-size:.9rem}
 .bar-row+.bar-row{margin-top:3px}
 .bar-row i{flex:none;height:18px;border-radius:0 4px 4px 0;background:var(--right)}
 .bar-row.before i{background:var(--quiet)}
 .bar-row b{font-weight:600}
+.bar-row .clean{color:var(--accent)}
 
 .asked{display:grid;gap:22px}
 .asked p{display:flex;justify-content:space-between;gap:12px;margin-bottom:9px;font-family:var(--body)}

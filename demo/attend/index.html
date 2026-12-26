@@ -40,6 +40,19 @@
     <form class="hire"><label for="hire" class="sr" data-en="Full name of a new employee">Họ tên nhân viên mới</label><input id="hire" name="name" autocomplete="off" maxlength="60" placeholder="Phạm Ngọc Lan"><button type="submit" data-en="Add">Thêm</button></form>
    </section>
  </div>
+ <section class="fault" aria-labelledby="fault-title">
+  <h2 id="fault-title" data-en="What if the AI misreads a message?">Nếu AI đọc sai một tin thì sao?</h2>
+  <p class="lead" data-en="Pick a mistake. The page makes up an answer of an AI that is wrong in exactly that place, then passes it through the project’s rules.">Chọn một cái sai. Trang làm giả câu trả lời của AI, sai đúng chỗ đó, rồi đưa qua luật của dự án.</p>
+  <div class="mistakes" role="group" aria-label="Chọn cái sai" data-en-label="Pick a mistake">
+   <button type="button" data-mistake="amount" aria-pressed="false" data-en="Wrong hours">Sai số giờ</button>
+   <button type="button" data-mistake="day" aria-pressed="false" data-en="Wrong day">Sai ngày</button>
+   <button type="button" data-mistake="missing" aria-pressed="false" data-en="Someone left out">Bỏ sót một người</button>
+   <button type="button" data-mistake="ghost" aria-pressed="false" data-en="Someone made up">Bịa thêm một người</button>
+   <button type="button" data-mistake="plan" aria-pressed="false" data-en="A plan taken as done">Coi dự định là đã làm</button>
+  </div>
+  <div class="caught"></div>
+  <p class="tip"><span data-en="The team ran the same test on 4,800 made-up sentences kept aside, with a simulated AI. The version before let 63.1% of the mistakes through, this one none. The price: 87.5% of those messages wait for a person. ">Nhóm đã thử cách này trên 4.800 câu giả lập để riêng, với AI mô phỏng: bản trước để lọt 63,1%, bản này không lọt câu nào. Cái giá là 87,5% số câu đó phải chờ người duyệt. </span><a href="https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/blob/27587b8/docs/DO_LOI_AI.md" target="_blank" rel="noopener" data-en="How it was measured">Xem cách đo</a></p>
+ </section>
  <section class="book" aria-labelledby="book-title" hidden>
   <div class="head"><h2 id="book-title" data-en="Inside the Excel file">Bên trong tệp Excel</h2><a class="save" download="Cham_cong_10_2026.xlsx" data-en="Download the file">Tải tệp về</a></div>
   <div class="tabs" role="tablist" aria-label="Các trang tính" data-en-label="Sheets"></div>
@@ -50,7 +63,7 @@
   <h2 id="trust-title" data-en="How far can you trust it?">Tin được tới đâu?</h2>
   <div class="trust-grid">
    <ul>
-    <li data-en="The full application asks an AI model to read every message first, then passes the answer through these same rules. This copy calls no AI, so a sentence in free words may leave no row.">Bản đầy đủ nhờ một mô hình AI đọc tin trước, rồi cho kết quả qua chính các luật này. Bản chạy thử không gọi AI, nên câu viết tự do có thể chưa ra dòng nào.</li>
+    <li data-en="The full application asks an AI model to read every message first, then passes the answer through these same rules. This copy calls no AI, so a sentence in free words may wait for a person or leave no row.">Bản đầy đủ nhờ một mô hình AI đọc tin trước, rồi cho kết quả qua chính các luật này. Bản chạy thử không gọi AI, nên câu viết tự do có thể phải chờ người xem hoặc chưa ra dòng nào.</li>
     <li data-en="This is the project’s Python, unchanged, running in the browser. On 240 test messages it gives the same rows as on a computer.">Đây là mã Python của dự án, giữ nguyên, chạy trong trình duyệt. Trên 240 tin thử, kết quả giống hệt khi chạy trên máy tính.</li>
    </ul>
    <ul>

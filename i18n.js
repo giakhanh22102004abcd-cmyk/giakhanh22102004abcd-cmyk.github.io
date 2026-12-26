@@ -232,6 +232,7 @@ const tr=(vi,en)=>isEnglish?en:vi;
   "Doanh thu bán lẻ": "Retail sales",
   "Ai gần, ai xa": "Near or far",
   "Hỏi thế nào thì tìm trúng?": "Which questions find the right page?",
+  "AI đọc sai thì giờ công có sai theo?": "If the AI misreads, are the hours wrong too?",
   "Sinh viên năm cuối ngành Trí tuệ nhân tạo, đang phụ trách nhóm AI tại một công ty sản xuất video.": "Final-year AI student, currently leading the AI team at a video production company.",
   "11/2026 đến nay": "Nov 2026 to now",
   "Phụ trách bộ phận AI": "AI team lead",

@@ -94,17 +94,17 @@ const projects=[
     "domain": "Chấm công",
     "approach": "Tôi cùng nhóm dùng mô hình ngôn ngữ (Gemini, Claude hoặc OpenAI) để tách người, ngày và giờ công từ tin nhắn Chatwork. Quy tắc trong mã đối chiếu từng dòng với tin gốc. Nhân sự mở lại được tin gốc để kiểm tra những dòng còn nghi vấn trước khi chốt bảng công.",
     "stack": "Python · Flask · PostgreSQL · openpyxl · Gemini, Claude, OpenAI",
-    "result": "Bản ngày 21/10/2026 ghi nhận 542 ca kiểm thử đạt và 1 ca bỏ qua. Khi có danh sách nhân sự, tệp Excel gồm 5 trang tính, trong đó có một trang riêng cho cộng tác viên.",
+    "result": "Nhóm cố ý cho AI trả lời sai một chỗ ở từng tin trong 4.800 tin giả lập để riêng. Không tin nào để cái sai lọt vào bảng công, bản trước để lọt 63,1%. Đổi lại, 87,5% số tin đó phải chờ người duyệt.",
     "notion": "AttendSift-AI-c0a9a2d450698389949d014128fe06c3",
     "repo": "AttendSift-AI",
-    "limit": "Số ca kiểm thử phản ánh hoạt động của phần mềm. Độ chính xác trích xuất trên dữ liệu thực tế cần được đo riêng.",
-    "proof": "https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/blob/8e283a26d2b0e8a7f78453306e3547b2d151356e/docs/verification/chamcongmautrang-2026-10-21-phan-loai.json",
+    "limit": "AI trong phép thử là mô phỏng và câu do nhóm viết. Nhóm chưa đo máy đọc đúng bao nhiêu phần trăm tin nhắn thật.",
+    "proof": "https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/blob/27587b8fc4242ad25b40fc161a5eb0d85dd20639/docs/DO_LOI_AI.md",
     "card": {
       "headline": "Tin nhắn tăng ca thành bảng công, không đoán bừa",
       "title": "Chấm công từ Chatwork",
       "goal": "Lấy giờ làm từ tin nhắn, đối chiếu với tin gốc rồi mới xuất Excel.",
-      "metric": "542",
-      "context": "bài kiểm tra phần mềm đạt, 1 bài bỏ qua"
+      "metric": "0/4.800",
+      "context": "tin giả lập bị AI đọc sai lọt vào bảng công, bản trước 63,1%"
     }
   },
   {

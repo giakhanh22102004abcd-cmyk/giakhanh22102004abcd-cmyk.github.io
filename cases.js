@@ -81,7 +81,7 @@ const cases={
   next:{a:['Đưa phiếu duyệt 12 trang đã làm sẵn cho bác sĩ. Sau đó cần dữ liệu người Việt để thử lại, vì mô hình mới học từ người Mỹ.','Give doctors the 12-page review sheet that is ready. After that it needs Vietnamese data for a new test, because the model has only learned from Americans.'],src:'README.md#bác-sĩ-duyệt-được-từng-câu-từng-hình'}
  },
  attend:{
-  at:'f5b8a5485300e65a048f5652fe2110e373f57377',
+  at:'27587b8fc4242ad25b40fc161a5eb0d85dd20639',
   flow:[
    {is:'in',t:['Tin nhắn Chatwork và danh sách nhân sự','Chatwork messages and the staff list'],d:['lưu nguyên trạng theo từng kỳ','kept as they were for each period']},
    {is:'ai',t:['Mô hình ngôn ngữ gợi ý từng dòng công','A language model suggests each entry'],d:['người nào, ngày nào, bao nhiêu phút','who, which day, how many minutes']},
@@ -98,7 +98,10 @@ const cases={
     src:'README.md#một-tình-huống-dễ-tính-sai'},
    {q:['Vẫn xuất Excel khi còn dòng chưa rõ','Export even with open entries'],
     a:['Chặn cả tệp thì cả kỳ công đứng lại vì một dòng. Nhóm chọn xuất kèm trang Cần kiểm tra. Cái giá là có thể quên dòng chưa tính, nên trang đó ghi nhãn rõ và phiên có thể mở lại.','Blocking the file would stop a whole period because of one entry. The team exports it with a review sheet. The price is that an open entry can be forgotten, so the sheet is clearly labeled and the session can be reopened.'],
-    src:'docs/articles/05-LUA_CHON_VA_DANH_DOI.md#bảng-quyết-định-có-điều-kiện-thay-đổi'}
+    src:'docs/articles/05-LUA_CHON_VA_DANH_DOI.md#bảng-quyết-định-có-điều-kiện-thay-đổi'},
+   {q:['Cố ý cho AI sai để thử lưới an toàn','Make the AI wrong on purpose'],
+    a:['Nhóm dựng tin có sẵn đáp án rồi cho một AI giả trả lời sai đúng một chỗ: thiếu người, sai giờ, sai ngày, bịa thêm người. Bản trước để lọt 63,1% trong 4.800 câu để riêng, bản này không để lọt câu nào. Cái giá là người duyệt phải xem nhiều dòng hơn.','The team wrote messages with known answers and had a stand-in AI answer each with exactly one mistake: a person left out, wrong hours, a wrong day, someone made up. The version before let 63.1% of 4,800 sentences kept aside through, this one none. The price is that reviewers have more entries to look at.'],
+    src:'docs/DO_LOI_AI.md'}
   ],
   miss:{a:['Mỗi lần gọi, Chatwork chỉ trả về một số tin nhất định. Kỳ nào tải thiếu thì bảng công thiếu theo, nên phải xem khoảng thời gian đã đồng bộ trước khi chốt.','Chatwork returns only a limited number of messages per request. If a period was not fully fetched, its timesheet is short too, so the synced range must be checked before closing.'],src:'README.md#từ-tin-nhắn-đến-bảng-công'},
   next:{a:['Đo trên tin nhắn thật đã được người khác gán nhãn. Có phép đo đó mới nêu được AI đọc đúng bao nhiêu phần trăm và tiết kiệm mấy giờ.','Measure on real messages labeled by someone else. Only then can the project say how often the AI reads correctly and how many hours it saves.'],src:'README.md#kết-quả-và-phạm-vi'}
