@@ -1,0 +1,200 @@
+{
+ "vi": {
+  "request": {
+   "people": "Chỉ thấy bàn tay hoặc dáng người, không rõ mặt",
+   "consent": "Đồng ý",
+   "model": "gemini-omni-1.2-flash",
+   "shots": [
+    {
+     "title": "Máy trên bàn gỗ",
+     "seconds": 4,
+     "product": true,
+     "first": true,
+     "picture": "Máy khuếch tán trên bàn gỗ, sương bay lên nhẹ",
+     "opening": "Cận cảnh máy trắng trên bàn gỗ sồi, ngang tầm mắt, nắng cửa sổ dịu từ bên trái.",
+     "action": "Sương bắt đầu bay lên, lan rộng rồi tan dần trong nắng.",
+     "camera": "Đứng yên trên chân máy.",
+     "dialogue": "",
+     "continuity": "Cùng chiếc máy và mặt bàn ở mọi cảnh.",
+     "check": "Máy giống ảnh thật, nắp gỗ sồi, một nút tròn.",
+     "avoid": "Không thêm chữ."
+    },
+    {
+     "title": "Gọi đặt hàng",
+     "seconds": 4,
+     "product": true,
+     "first": true,
+     "picture": "Máy đứng cạnh dòng chữ “Gọi 1900 1234 để được giảm 20%”",
+     "opening": "Trung cảnh máy ở bên phải khung, bên trái là nền tường sáng màu.",
+     "action": "Sương bay đều, dòng chữ hiện dần ở bên trái.",
+     "camera": "Đứng yên.",
+     "dialogue": "",
+     "continuity": "Cùng chiếc máy và mặt bàn ở mọi cảnh.",
+     "check": "Máy đứng đúng phần ba bên phải.",
+     "avoid": "Logo khác."
+    },
+    {
+     "title": "Mở nắp, đổ nước",
+     "seconds": 6,
+     "product": true,
+     "first": false,
+     "picture": "Người dùng mở nắp máy và đổ nước",
+     "opening": "Cận cảnh nắp gỗ sồi, ánh sáng cửa sổ, nền bếp mờ phía sau.",
+     "action": "Cô gái nhìn vào máy quay mỉm cười, nhấc nắp rồi rót nước tới vạch.",
+     "camera": "Đứng yên.",
+     "dialogue": "",
+     "continuity": "Cùng chiếc máy và mặt bàn ở mọi cảnh.",
+     "check": "Nắp nhấc thẳng lên, nước không tràn.",
+     "avoid": "Không thêm chữ."
+    },
+    {
+     "title": "Hẹn giờ trên điện thoại",
+     "seconds": 4,
+     "product": false,
+     "first": false,
+     "picture": "Điện thoại đặt cạnh máy, màn hình hiện ứng dụng hẹn giờ",
+     "opening": "Góc nhìn từ trên xuống, điện thoại nằm giữa khung trên bàn gỗ.",
+     "action": "Ngón tay chạm vào nút hẹn 30 phút trên màn hình.",
+     "camera": "Đứng yên.",
+     "dialogue": "",
+     "continuity": "Cùng mặt bàn gỗ.",
+     "check": "Thấy rõ thao tác chạm.",
+     "avoid": "Không thêm chữ."
+    },
+    {
+     "title": "Câu kết",
+     "seconds": 4,
+     "product": true,
+     "first": true,
+     "picture": "Máy trong phòng khách lúc chiều",
+     "opening": "Toàn cảnh phòng khách, máy trên bàn trà ở tiền cảnh, nắng chiều.",
+     "action": "Rèm cửa lay nhẹ, sương bay lên đều từ máy.",
+     "camera": "Push in chậm rồi pan sang trái.",
+     "dialogue": "Lam Ngọc, máy khuếch tán số 1 Việt Nam, chạy êm cả đêm và tự ngắt khi hết nước cho cả nhà ngủ ngon.",
+     "continuity": "Cùng chiếc máy.",
+     "check": "Máy giống ảnh thật.",
+     "avoid": "Không thêm chữ."
+    }
+   ]
+  },
+  "fixes": [
+   {},
+   {
+    "picture": "Máy đứng bên phải, tường trống bên trái để ghép chữ khi xuất phim",
+    "action": "Sương bay đều, nền bên trái giữ trống."
+   },
+   {
+    "first": true,
+    "picture": "Bàn tay mở nắp máy và đổ nước",
+    "action": "Hai bàn tay nhấc nắp thẳng lên rồi rót nước tới vạch."
+   },
+   {
+    "picture": "Điện thoại đặt cạnh máy, màn hình tắt",
+    "action": "Bàn tay đặt điện thoại xuống cạnh máy, sương bắt đầu bay lên."
+   },
+   {
+    "camera": "Push in chậm.",
+    "dialogue": "Lam Ngọc, chạy êm cả đêm, tự ngắt khi hết nước."
+   }
+  ]
+ },
+ "en": {
+  "request": {
+   "people": "Chỉ thấy bàn tay hoặc dáng người, không rõ mặt",
+   "consent": "Đồng ý",
+   "model": "gemini-omni-1.2-flash",
+   "shots": [
+    {
+     "title": "The device on the table",
+     "seconds": 4,
+     "product": true,
+     "first": true,
+     "picture": "The diffuser on a wooden table, light mist rising",
+     "opening": "Close-up of the white diffuser on an oak table, eye level, soft window light from the left.",
+     "action": "Mist begins to rise, spreads and fades in the sunlight.",
+     "camera": "Locked off on a tripod.",
+     "dialogue": "",
+     "continuity": "Same unit and table in every shot.",
+     "check": "The unit matches the photos: oak lid, one round button.",
+     "avoid": "No added lettering."
+    },
+    {
+     "title": "Call to order",
+     "seconds": 4,
+     "product": true,
+     "first": true,
+     "picture": "The device beside the words “Call 1900 1234 for 20% off”",
+     "opening": "Medium shot, the device on the right of the frame, a plain light wall on the left.",
+     "action": "Mist rises evenly while the headline fades in on the left.",
+     "camera": "Locked off.",
+     "dialogue": "",
+     "continuity": "Same unit and table in every shot.",
+     "check": "The device sits on the right third.",
+     "avoid": "Other logos."
+    },
+    {
+     "title": "Open the lid, add water",
+     "seconds": 6,
+     "product": true,
+     "first": false,
+     "picture": "Someone opens the lid and pours water",
+     "opening": "Close-up of the oak lid, window light, the kitchen soft in the background.",
+     "action": "A girl looks into the camera and smiles, lifts the lid and pours water up to the mark.",
+     "camera": "Locked off.",
+     "dialogue": "",
+     "continuity": "Same unit and table in every shot.",
+     "check": "The lid comes straight up, no water is spilled.",
+     "avoid": "No added lettering."
+    },
+    {
+     "title": "A timer on the phone",
+     "seconds": 4,
+     "product": false,
+     "first": false,
+     "picture": "A phone beside the device, the screen shows the timer app",
+     "opening": "Top view, the phone in the middle of the frame on the wooden table.",
+     "action": "A finger taps the 30 minute button on the screen.",
+     "camera": "Locked off.",
+     "dialogue": "",
+     "continuity": "Same wooden table.",
+     "check": "The tap is easy to see.",
+     "avoid": "No added lettering."
+    },
+    {
+     "title": "Closing line",
+     "seconds": 4,
+     "product": true,
+     "first": true,
+     "picture": "The device in a living room in the afternoon",
+     "opening": "Wide shot of a living room, the device on the coffee table in front, afternoon sun.",
+     "action": "The curtain moves lightly, mist rises evenly from the device.",
+     "camera": "Slow push in, then pan left.",
+     "dialogue": "Lam Ngoc, the number one diffuser in Vietnam, quiet all night long, and it switches itself off when the water runs out.",
+     "continuity": "Same unit.",
+     "check": "The unit matches the photos.",
+     "avoid": "No added lettering."
+    }
+   ]
+  },
+  "fixes": [
+   {},
+   {
+    "picture": "The device on the right, an empty wall on the left for a title added later",
+    "action": "Mist rises evenly, the wall on the left stays empty."
+   },
+   {
+    "first": true,
+    "picture": "Two hands open the lid and pour water",
+    "action": "Two hands lift the lid straight up, then pour water up to the mark."
+   },
+   {
+    "picture": "A phone beside the device, the screen stays off",
+    "action": "A hand puts the phone down beside the device, mist begins to rise."
+   },
+   {
+    "camera": "Slow push in.",
+    "dialogue": "Lam Ngoc. Quiet all night, off by itself when the water runs out."
+   }
+  ]
+ }
+}

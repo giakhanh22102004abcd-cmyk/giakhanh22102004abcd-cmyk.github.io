@@ -30,7 +30,8 @@ const head='<meta name="robots" content="noindex">\n<link rel="stylesheet" href=
 
 // Nghe Tổ: the page listens to a recording with the project's own model, in the browser.
 {const repo='beehive-audio-classification',a=path.join(from,repo,'web/static'),b=path.join(to,'hive');copy(a,b,f=>/^(index\.html|share\.jpg|sw\.js|manifest\.webmanifest)$/.test(f)||/^icons\/icon-(512|mask)/.test(f.replaceAll('\\','/')));
- let t=read(a,'index.html');t=t.replace(/^.*(?:rel="canonical"|rel="manifest"|rel="apple-touch-icon"|property="og:|name="twitter:).*\n/gm,'');t=swap(t,'<meta charset="utf-8">\n','<meta charset="utf-8">\n<script>/* No copy for offline use here */delete Navigator.prototype.serviceWorker</script>\n');t=swap(t,'</head>',head+'<style>.nav{top:var(--gk,0px)}@media(max-width:1023px){.nav.is-open .nav__links{top:calc(var(--nav) + var(--gk,0px))}}</style>\n</head>');
+ if(!/\n\.bar \{\s*position: fixed;/.test(read(a,'css/base.css')))throw Error('Nghe Tổ: the fixed header has changed, so the bar of this site may cover it');
+ let t=read(a,'index.html');t=t.replace(/^.*(?:rel="canonical"|rel="manifest"|rel="apple-touch-icon"|property="og:|name="twitter:).*\n/gm,'');t=swap(t,'<meta charset="utf-8">\n','<meta charset="utf-8">\n<script>/* No copy for offline use here */delete Navigator.prototype.serviceWorker</script>\n');t=swap(t,'</head>',head+'<style>.bar{top:var(--gk,0px)}</style>\n</head>');
  t=t.replace(/<body[^>]*>/,m=>m+'\n'+bar('hive',repo,['Bản chạy thử: trang thật của dự án. Bản ghi được phân tích ngay trong trình duyệt của bạn.','Try it: the project’s real page. Recordings are analysed inside your own browser. In Vietnamese.'])+'<script src="../bar.js"></script>');
  write(t,b,'index.html');fs.copyFileSync(path.join(from,repo,'LICENSE'),path.join(b,'LICENSE'));fs.copyFileSync(path.join(from,repo,'NOTICE.md'),path.join(b,'NOTICE.md'))}
 
@@ -69,7 +70,7 @@ for(const [part,repo] of [['leaf','durian-leaf-disease-classification'],['hive',
 
 write(`# Ứng dụng chạy thử
 
-Năm ứng dụng trong thư mục này chạy trọn trong trình duyệt nên người xem trang có thể dùng thử ngay. Bốn ứng dụng \`hive\`, \`health\`, \`retail\` và \`intern\` được chép từ kho của từng dự án bằng \`node scripts/demos.mjs <thư mục chứa các kho>\`. Muốn sửa ứng dụng, hãy sửa ở kho gốc rồi chạy lại lệnh này.
+Tám ứng dụng trong thư mục này chạy trọn trong trình duyệt nên người xem trang có thể dùng thử ngay. Bốn ứng dụng \`hive\`, \`health\`, \`retail\` và \`intern\` được chép từ kho của từng dự án bằng \`node scripts/demos.mjs <thư mục chứa các kho>\`. Muốn sửa ứng dụng, hãy sửa ở kho gốc rồi chạy lại lệnh này. Bốn trang còn lại được viết riêng cho website, phần tính toán lấy từ mã của dự án.
 
 | Thư mục | Kho gốc | Bản chép |
 | --- | --- | --- |
@@ -81,6 +82,17 @@ Trang \`leaf\` được viết riêng cho website này:
 - Lời giải thích tiếng Việt trong \`leaf/conditions.js\` lấy nguyên từ \`serve/plain.py\`, bản tiếng Anh dịch theo.
 - Mười ảnh mẫu thuộc tập kiểm thử, nguồn CC BY 4.0: [Durian Leaf Disease Dataset](https://doi.org/10.17632/pxzvksbwnj.5), [Vĩnh Long](https://doi.org/10.17632/mhjwyb5p48.1), [DurianLDD](https://www.kaggle.com/datasets/cthng123/durian-leaf-disease-dataset). Mô hình trả lời sai một ảnh trong mười (nấm hồng), trang nói rõ điều này.
 - ONNX Runtime Web 1.31.1 chạy mô hình, giấy phép [MIT](leaf/ort/LICENSE).
+
+Trang \`pdf\` là phần tìm kiếm của [aio-main-](${owner}aio-main-/tree/${commit('aio-main-')}/ai_notebook/pdf), viết lại bằng JavaScript trong \`search.js\` và \`read.js\`:
+
+- \`python scripts/pdf-data.py <kho aio-main->\` xuất hai tài liệu mẫu, 83 câu hỏi có nhãn và câu trả lời của bản Python. \`node scripts/pdf.mjs\` so hai bản với nhau.
+- Tệp PDF của người xem được đọc ngay trong trình duyệt bằng pdf.js 6.5.438, giấy phép [Apache 2.0](pdf/lib/LICENSE).
+
+Trang \`attend\` và \`video\` chạy nguyên mã Python của dự án trong trình duyệt:
+
+- \`attend/app.zip\` chứa các tệp luật và xuất Excel của [AttendSift-AI](${owner}AttendSift-AI/tree/${commit('AttendSift-AI')}/src) cùng openpyxl 3.1.5, giấy phép [MIT](attend/LICENSES.txt). \`video/app.zip\` chứa \`control.py\` và các tệp nó dùng của [AI-bproduction](${owner}AI-bproduction/tree/${commit('AI-bproduction')}/OpenMontage/workshop), giấy phép [AGPL 3.0](video/LICENSE). Tệp \`run.py\` trong mỗi gói là phần nối viết cho trang này, bản gốc nằm ở \`scripts/attend\` và \`scripts/video\`.
+- Python trong trình duyệt là Pyodide 314.0.8 ở thư mục [python](python), giấy phép [MPL 2.0](python/LICENSE), kèm [CPython](python/LICENSE-cpython). Tệp lớn nhất được nén lại, \`boot.js\` mở nén khi tải.
+- \`node scripts/attend/check.mjs\` và \`node scripts/video/check.mjs\` so kết quả với bản chạy bằng Python thường.
 
 Phần thêm vào bốn ứng dụng còn lại: thanh dẫn về trang chính, phông chữ đặt sẵn trên trang và chế độ dữ liệu mẫu của TTS Manager. Bản Nghe Tổ ở đây không giữ bản dùng khi mất mạng. Giấy phép và ghi công của Nghe Tổ nằm trong [hive/NOTICE.md](hive/NOTICE.md). Hình cơ thể 3D trong \`health\` lấy từ Z-Anatomy, giấy phép CC BY-SA 4.0, ghi trong [health/3d/GIAY-PHEP.md](health/3d/GIAY-PHEP.md). Phông Be Vietnam Pro và Geist dùng giấy phép OFL ([Be Vietnam Pro](fonts/OFL.txt), [Geist](fonts/OFL-Geist.txt)).
 `,to,'README.md');

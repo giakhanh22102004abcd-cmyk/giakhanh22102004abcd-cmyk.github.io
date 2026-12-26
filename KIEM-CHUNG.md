@@ -55,11 +55,11 @@ Nhóm phân tích 646.945 đơn hàng. **Sai số tuyệt đối trung bình the
 | Phần được giữ riêng | AUROC sau khi gộp 24 giờ | Khoảng ước lượng theo ngày |
 | --- | ---: | ---: |
 | Từng tổ | 0,81 | 0,70–0,91 |
-| Từng loại máy ghi | 0,69 | 0,56–0,82 |
+| Từng máy ghi, hai chiếc cùng kiểu | 0,69 | 0,56–0,82 |
 | Cả đợt ghi | 0,59 | 0,45–0,73 |
 | Trại khác, ở Montréal, Canada | 0,56 | 0,45–0,73 |
 
-**Cách kiểm tra.** Trong [kết quả mô hình](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/4711ecf91bba69c08fac63520215ba71c43f4db8/reports/final.json), mở `protocols`, đọc trường `own_mark_day` của `hive`, `device` và `cohort`. So sánh `auroc`, `ci_low`, `ci_high`, `n` và `n_alarm`. [Nhật ký huấn luyện](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/4711ecf91bba69c08fac63520215ba71c43f4db8/reports/nhat_ky_huan_luyen.md) mô tả cách thiết lập mốc âm thanh của từng tổ và gộp điểm theo thời gian.
+**Cách kiểm tra.** Trong [kết quả mô hình](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/4711ecf91bba69c08fac63520215ba71c43f4db8/reports/final.json), mở `protocols`, đọc trường `own_mark_day` của `hive`, `device` và `cohort`. So sánh `auroc`, `ci_low`, `ci_high`, `n` và `n_alarm`. Ở phép thử đổi máy ghi, một trong bốn tổ bị xếp ngược. [Nhật ký huấn luyện](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/4711ecf91bba69c08fac63520215ba71c43f4db8/reports/nhat_ky_huan_luyen.md) mô tả cách thiết lập mốc âm thanh của từng tổ và gộp điểm theo thời gian.
 
 **Lời nhắc tới sau bao lâu.** Khi chạy lại luật nhắc trên sổ của bốn tổ, cả bốn lần mất chúa đều được nhắc, sau 5, 20, 39 và 45 giờ. Đổi lại, 6 trong 16 lời nhắc là nhầm. Bảng từng tổ nằm trong [tài liệu Trạm ở trại](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/cf0ac786432d7c07e6f41527b915284b744b11a5/docs/tram_o_trai.md). Dòng Montréal đem nguyên mô hình sang 3 tổ khác, 1.315 bản ghi được chấm, theo [README bản ngày 26/12/2026](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/cf0ac786432d7c07e6f41527b915284b744b11a5/README.md). Hướng dẫn tám động tác mở tổ trên trang của dự án lấy từ tài liệu nuôi ong, chưa có người nuôi nào dùng thử ngoài trại.
 
@@ -233,12 +233,15 @@ Bốn phim ở màn hình đầu dùng lại các cảnh lá sầu riêng, tiế
 
 ## Bản chạy thử trên trang
 
-Năm dự án chạy trọn trong trình duyệt. [Thư mục demo](demo/README.md) ghi phiên bản mã của từng bản chép.
+Tám dự án chạy trọn trong trình duyệt. [Thư mục demo](demo/README.md) ghi phiên bản mã của từng bản.
 
 | Bản chạy thử | Điều đã kiểm tra | Giới hạn |
 | --- | --- | --- |
 | [Nhận bệnh lá sầu riêng](https://giakhanh22102004abcd-cmyk.github.io/demo/leaf/) | Mô hình trong trình duyệt giữ trọng số ở 8 bit, bản gốc giữ 16 bit. Trên 68 ảnh (17 ảnh mẫu của kho, mỗi ảnh thêm bản cắt, xoay và làm tối), hai bản cho cùng kết luận ở 68/68 ảnh, xác suất lệch nhiều nhất 0,026. Với mười ảnh mẫu trên trang, xác suất cao nhất trong trình duyệt lệch bản gốc không quá 0,2 điểm phần trăm | Con số 97,4% thuộc về mô hình gốc, chưa đo lại trên toàn bộ 2.637 ảnh với bản nhẹ. Mô hình trả lời sai một trong mười ảnh mẫu, trang nói rõ |
 | [Xếp thứ tự mời khám đột quỵ](https://giakhanh22102004abcd-cmyk.github.io/demo/health/) | Chép nguyên trang của dự án. Bộ kiểm thử của dự án giữ cho trang này cho cùng con số với phần mềm. Hồ sơ nhập vào được tính ngay trong trình duyệt | 50 người trong danh sách là hồ sơ mẫu. Hình cơ thể 3D từ Z-Anatomy chỉ để minh họa. Không dùng để chẩn đoán |
+| [Tra cứu PDF](https://giakhanh22102004abcd-cmyk.github.io/demo/pdf/) | Phần tìm kiếm viết lại từ Python sang JavaScript. Với 83 câu hỏi có nhãn và 1.000 câu tạo ngẫu nhiên, hai bản trả lời giống hệt ở 1.083/1.083 câu, điểm BM25 lệch dưới 0,0001. Chạy lại 83 câu trong trình duyệt ra đúng 25/26, Recall@5 0,660, MRR 0,796, 12/20 và 6/10. Kiểm tra bằng `node scripts/pdf.mjs` | Tệp của người xem được đọc bằng pdf.js thay cho PyMuPDF. Hai tệp mẫu đọc ra 65/65 đoạn văn giống bản Python. Trên tám tệp khác xuất từ Word, Chrome và LaTeX, 91–100% đoạn văn giống, khác nhiều nhất ở bảng biểu. Chưa cắt riêng từng hình như ứng dụng gốc |
+| [Chấm công từ tin nhắn](https://giakhanh22102004abcd-cmyk.github.io/demo/attend/) | Chạy nguyên các tệp Python của dự án về đối chiếu tin gốc, nhận diện nhân viên, kiểm tra và xuất Excel. Trên 240 tin tạo ngẫu nhiên, 340 dòng công giống hệt khi chạy bằng Python thường. Tệp Excel có đủ năm trang. Kiểm tra bằng `node scripts/attend/check.mjs` | Không gọi mô hình AI, nên chỉ đọc được câu có đủ người, ngày và thời lượng. Tin và tên người là giả |
+| [Soát cảnh video](https://giakhanh22102004abcd-cmyk.github.io/demo/video/) | Chạy nguyên `control.py` cùng các tệp nó dùng. Trên 180 cảnh tạo ngẫu nhiên, lỗi báo ra và câu lệnh gửi đi giống hệt khi chạy bằng Python thường. Kiểm tra bằng `node scripts/video/check.mjs` | Không dựng video. Luật tìm theo từ ngữ nên có thể bỏ sót ý viết cách khác |
 | [Nghe Tổ](https://giakhanh22102004abcd-cmyk.github.io/demo/hive/), [bán lẻ](https://giakhanh22102004abcd-cmyk.github.io/demo/retail/), [TTS Manager](https://giakhanh22102004abcd-cmyk.github.io/demo/intern/) | Chép nguyên mã từ kho dự án. TTS Manager chạy ở chế độ dữ liệu mẫu có sẵn của ứng dụng, tên thực tập sinh là tên giả | Giao diện chỉ có tiếng Việt |
 
 ## Đối chiếu tin tuyển dụng

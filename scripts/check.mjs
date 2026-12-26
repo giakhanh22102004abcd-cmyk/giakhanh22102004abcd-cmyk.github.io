@@ -397,7 +397,10 @@ assert.ok(html.includes('class="tour-open"') && app.includes('markupTour('));
 }
 
 // The apps that run on this site: each one leads back to its project, keeps search engines away and asks no other site for files.
-for(const id of ['leaf','hive','health','retail','intern']){
+const demos = ['leaf','hive','health','attend','intern','pdf','video','retail'];
+assert.deepEqual([...app.matchAll(/projectDemos=window\.projectDemos=Object\.fromEntries\((\[[^\]]+\])/g)].map(m=>JSON.parse(m[1].replaceAll("'",'"')))[0],demos,'the demos in app.js');
+assert.deepEqual([...html.matchAll(/<a href="demo\/(\w+)\/index\.html" target="_blank" rel="noopener">/g)].map(m=>m[1]).filter((id,i,all)=>all.indexOf(id)===i).sort(),[...demos].sort(),'the demos in the footer');
+for(const id of demos){
   const page = get('demo/'+id+'/index.html');
   assert.ok(ids.has(id) && page.includes('href="../../index.html#du-an-'+id+'"') && page.includes('content="noindex"') && page.includes('../bar.js'),'demo '+id);
   for(const [,address] of page.matchAll(/<(?:script|link|img|iframe)\b[^>]*?(?:src|href)="(https?:[^"]+)"/g))assert.fail('demo '+id+' loads '+address);
@@ -410,6 +413,13 @@ for(const id of ['leaf','hive','health','retail','intern']){
   for(const [key,...parts] of box.window.conditions)for(const pair of parts)assert.ok(pair.length===2 && pair[0].length && pair[1].length,key);
 }
 
+// The pages written for this site speak both languages: every text that carries Vietnamese has its English beside it.
+for(const id of ['leaf','pdf','attend','video']){
+  const body = get('demo/'+id+'/index.html').split('<main>')[1].split('</main>')[0];
+  for(const [,tag,attributes,text] of body.matchAll(/<(h1|h2|p|li|button|b|small|span|legend|label|summary)\b([^>]*)>([^<]*[à-ỹđ][^<]*)</gi))assert.ok(/data-en=/.test(attributes),'demo '+id+': no English for "'+text.trim().slice(0,60)+'" in <'+tag+'>');
+}
+for(const [file,part] of [['pyodide.asm.wasm.gz','demo/python/'],['python_stdlib.zip','demo/python/']])assert.ok(get('demo/python/boot.js').includes("'"+file+"':"+read(part+file).length),'size of '+file+' in demo/python/boot.js');
+
 // What search engines and shared links read.
 for(const name of ['robots.txt','sitemap.xml','site.webmanifest','404.html'])assert.ok(existsSync(name),name);
 for(const icon of JSON.parse(get('site.webmanifest')).icons)assert.ok(existsSync(icon.src.split('?')[0]),icon.src);
@@ -417,5 +427,5 @@ const card = read('assets/share.jpg');
 assert.equal(card.readUInt16BE(0),0xffd8);
 assert.ok(html.includes('content="https://giakhanh22102004abcd-cmyk.github.io/assets/share.jpg"'));
 JSON.parse(html.split('<script type="application/ld+json">')[1].split('</script>')[0]);
-console.log('OK: garden story, two biomedical figures, chart figures against KIEM-CHUNG.md, English for every Vietnamese text, four films of the first screen, ten project films and their overview, five apps to try, search and sharing files.');
+console.log('OK: garden story, two biomedical figures, chart figures against KIEM-CHUNG.md, English for every Vietnamese text, four films of the first screen, ten project films and their overview, eight apps to try, search and sharing files.');
 await import('./match.mjs');

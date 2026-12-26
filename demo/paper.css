@@ -1,0 +1,33 @@
+/* Ground rules of the demos that stand on paper, as the project pages of the site do. */
+@font-face{font-family:Inter;src:url(../assets/Inter-400Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Inter;src:url(../assets/Inter-700Bold.woff2) format("woff2");font-weight:600 900;font-display:swap}
+@font-face{font-family:Roman;src:url(../assets/STIX-VI-Regular.woff2) format("woff2");size-adjust:109%;font-display:swap}
+@font-face{font-family:Roman;src:url(../assets/STIX-VI-Medium.woff2) format("woff2");font-weight:500 900;size-adjust:109%;font-display:swap}
+:root{color-scheme:light;--paper:#f5f6f2;--text:#26332f;--strong:#0c1614;--sub:#475651;--line:#d4d9d2;--accent:#0d5f4d;
+ --roman:Roman,'Times New Roman',Times,serif;--sans:Inter,'Segoe UI',Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font:400 1rem/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,fieldset{margin:0;padding:0;border:0}
+button,input,label{font:inherit;color:inherit;touch-action:manipulation}
+button,label{cursor:pointer}button{padding:0;border:0;background:none;text-align:left}
+a{color:var(--accent);text-underline-offset:4px;text-decoration-thickness:1px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:is(button,a,input,textarea,select,[tabindex]):focus-visible,label:has(:focus-visible) span{outline:2px solid var(--accent);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+main{width:min(1240px,90vw);margin:0 auto;padding:clamp(28px,4.4vw,52px) 0 72px}
+h1{font:400 clamp(2.1rem,4.4vw,3.2rem)/1.12 var(--roman);letter-spacing:-.012em;color:var(--strong);text-wrap:balance}
+header p{margin-top:12px;max-width:66ch;color:var(--sub);font-size:1.06rem;text-wrap:pretty}
+.desk{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(26px,3.4vw,52px);align-items:start;margin-top:34px}
+
+/* trust */
+.trust{margin-top:clamp(48px,6vw,84px);padding-top:30px;border-top:1px solid var(--line)}
+.trust h2{font:400 clamp(1.7rem,2.8vw,2.2rem)/1.2 var(--roman);color:var(--strong)}
+.trust-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:26px clamp(26px,3.4vw,52px);margin-top:16px}
+.trust ul{list-style:none}.trust-grid ul{display:grid;align-content:start}
+.trust-grid li{padding:0 0 14px;text-wrap:pretty}.trust-grid li+li{padding-top:14px;border-top:1px solid var(--line)}
+.run{min-height:50px;margin-top:16px;padding:0 22px;border-radius:8px;background:var(--accent);color:#fff;font-weight:600}
+.run:hover{background:#0a4b3d}
+.credit{margin-top:26px;color:var(--sub);font-size:.92rem}
+.need{width:90vw;margin:30px auto}
+@media(max-width:940px){.desk,.trust-grid{grid-template-columns:minmax(0,1fr)}}

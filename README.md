@@ -56,7 +56,7 @@ Website dùng HTML, CSS và JavaScript thuần. GitHub Pages phân phối nội 
 | [Danh sách và trang dự án](https://giakhanh22102004abcd-cmyk.github.io/#du-an) | `projects.js` xếp 10 dự án vào bốn nhóm, mỗi nhóm có một mục tiêu. Mỗi dự án có một tiêu đề riêng nói điều làm được, một kết quả và một ảnh trong `assets/works`, chụp đúng vật chính của dự án trên nền trơn. `app.js` dựng danh sách, tìm theo từ khóa hoặc công nghệ và mở đúng trang dự án theo địa chỉ, chẳng hạn `/#du-an-leaf`. Bấm một kỹ năng trong phần kinh nghiệm để lọc các dự án đã dùng kỹ năng đó. |
 | Phim 3D của từng dự án | `films.js` giữ các bước, lời báo, nguồn đối chiếu và phần nào chỉ để minh họa. Phim trong `assets/film` dài 25 đến 27 giây, không có tiếng và không có chữ riêng, nên dùng chung cho hai ngôn ngữ. Trong danh sách, phim chạy khi rê chuột lên ảnh. Trên trang dự án, phim chạy cạnh tiêu đề, bước đang chiếu sáng lên và bấm một bước để tới đúng đoạn đó. Khi tắt hiệu ứng, chọn giảm chuyển động hoặc tiết kiệm dữ liệu, trang chỉ hiện ảnh và người xem tự bấm phát. |
 | Phim “Cả 10 dự án trong một phút” | Ghép từ mười phim trên bằng `scripts/films/tour.mjs`, mỗi dự án hai cảnh. Phim mở trong một cửa sổ riêng từ đầu danh sách và dừng ở cuối. |
-| Dùng thử ngay | Năm dự án chạy trọn trong trình duyệt ở thư mục [demo](demo/README.md): nhận bệnh lá sầu riêng, trại ong Nghe Tổ, xếp thứ tự mời khám đột quỵ, bảng điều khiển bán lẻ và TTS Manager với dữ liệu mẫu. |
+| Dùng thử ngay | Tám dự án chạy trọn trong trình duyệt ở thư mục [demo](demo/README.md): nhận bệnh lá sầu riêng, trại ong Nghe Tổ, xếp thứ tự mời khám đột quỵ, chấm công từ tin nhắn, lịch thực tập, tra cứu PDF, soát cảnh video và bảng điều khiển bán lẻ. Hai bản chấm công và soát cảnh chạy nguyên mã Python của dự án bằng Pyodide. Bản tra cứu PDF mở được cả tệp của người xem. |
 | Xoay 3D trong Khu vườn AI | `models.js` tải bảng ảnh vật liệu `assets/orchard-surfaces.webp`. Nếu ảnh lỗi, mã tự tạo bề mặt thay thế. Khi kéo xoay, cùng một tập cành, lá, trái, hoa và cỏ được vẽ ở mọi góc nhìn. |
 | Hiệu năng | `performance.js` chỉ giảm độ phân giải khung hình vườn khi kéo. Lúc dừng, trình duyệt lưu cảnh tĩnh để chỉ vẽ lại ong và màn hình thu âm. Trình duyệt có thể dựng cảnh bằng OffscreenCanvas trong Web Worker hoặc dùng Canvas trên luồng chính. |
 | Liên hệ | `contact.js` cho xem trước nội dung và giờ hẹn theo giờ Việt Nam (UTC+7). Bạn xác nhận gửi thư trong ứng dụng email. |
@@ -85,6 +85,9 @@ Chữ của trang là [STIX Two Text](https://github.com/stipub/stixfonts), gi�
 node scripts/check.mjs
 node scripts/match.mjs
 node scripts/ask.mjs
+node scripts/pdf.mjs
+node scripts/attend/check.mjs
+node scripts/video/check.mjs
 ```
 
 `check.mjs` kiểm tra liên kết, tệp ảnh và bản dịch, rồi đối chiếu từng con số trong biểu đồ, vườn 3D và danh sách dự án với [KIEM-CHUNG.md](KIEM-CHUNG.md). `match.mjs` thử ô đối chiếu tin tuyển dụng. Khi thêm đường dẫn tới thư mục chứa các kho dự án, lệnh này kiểm tra từng tệp được dẫn có tồn tại ở đúng phiên bản. `ask.mjs` đo ô Hỏi nhanh. Với 47 câu viết sau khi chốt cách xếp hạng, lần chạy đầu trả đúng đoạn 35/40 câu và báo đúng “chưa có thông tin” 6/7 câu.

@@ -35,7 +35,7 @@ function crowd(found){
 const sources=[['Vĩnh Long',928,949],['DurianLDD',879,892],['Mendeley v5',503,523],['VNDurLeaf',259,273]];
 const batches=[
  [tr('Tổ ong chưa từng nghe','A hive it has never heard'),.81,.70,.91],
- [tr('Loại máy ghi chưa từng gặp','A recorder it has never met'),.69,.56,.82],
+ [tr('Máy ghi khác, cùng kiểu','Another recorder of the same kind'),.69,.56,.82],
  [tr('Đợt ghi âm hoàn toàn mới','An entirely new recording season'),.59,.45,.73],
  [tr('Trại ong khác, ở Canada','Another apiary, in Canada'),.56,.45,.73]
 ];

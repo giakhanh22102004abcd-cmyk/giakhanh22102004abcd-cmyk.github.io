@@ -113,10 +113,18 @@ export async function decode(bytes) {
     y =
       k === 1
         ? all
-        : Float32Array.from({ length: Math.floor(all.length / k) }, (_, i) => all.subarray(i * k, i * k + k).reduce((a, b) => a + b, 0) / k);
+        : Float32Array.from(
+            { length: Math.floor(all.length / k) },
+            (_, i) => all.subarray(i * k, i * k + k).reduce((a, b) => a + b, 0) / k,
+          );
   let sq = 0;
   for (let i = 0; i < y.length; i++) sq += y[i] * y[i];
-  return { buffer, y, rate: buffer.sampleRate / k, level: Math.min(6, 0.12 / Math.max(Math.sqrt(sq / y.length), 1e-4)) }; // the same loudness for every sound: only its manner differs
+  return {
+    buffer,
+    y,
+    rate: buffer.sampleRate / k,
+    level: Math.min(6, 0.12 / Math.max(Math.sqrt(sq / y.length), 1e-4)),
+  }; // the same loudness for every sound: only its manner differs
 }
 
 // ------------------------------------------------------------------ the ear
@@ -135,7 +143,12 @@ export class Ear {
           n.frequency.value = hz;
           return n;
         },
-        chain = [cut('highpass', EDGES[2]), cut('highpass', EDGES[2]), cut('lowpass', EDGES[3]), cut('lowpass', EDGES[3])];
+        chain = [
+          cut('highpass', EDGES[2]),
+          cut('highpass', EDGES[2]),
+          cut('lowpass', EDGES[3]),
+          cut('lowpass', EDGES[3]),
+        ];
       this.all = c.createGain();
       this.band = c.createGain();
       chain.forEach((n, i) => n.connect(chain[i + 1] || this.band));
@@ -247,9 +260,12 @@ export function sharesAt(entries, ms) {
 
 /** The machine's map over the small picture of a recording: one square a band and a window, as strong as what it
  *  added, and the strongest one framed (of one ``band`` when asked). That picture has 64 Mel bands; ROWS says where each region starts. */
+export const MAPPED = 72; // windows: a longer recording than six minutes has no map
 const ROWS = [0, 2, 7, 15, 31, 50, 64].map((v) => (v / 64) * 100);
 export function mapOf(why, windows, band = null) {
-  const all = (why?.squares || []).flatMap((row, i) => (windows[i] && !windows[i].silent ? row.slice(0, WHOLE).map((v, g) => ({ i, g, v })) : [])),
+  const all = (why?.squares || []).flatMap((row, i) =>
+      windows[i] && !windows[i].silent ? row.slice(0, WHOLE).map((v, g) => ({ i, g, v })) : [],
+    ),
     strongest = (list) => list.reduce((a, b) => (b.v > (a?.v ?? 0.02) ? b : a), null), // less than 0.02 is no place at all
     first = strongest(all),
     hot = (band != null && strongest(all.filter((q) => q.g === band))) || first,
@@ -259,7 +275,7 @@ export function mapOf(why, windows, band = null) {
     box = (i, g) =>
       `left:${((windows[i].start / end) * 100).toFixed(2)}%;width:${(((windows[i].end - windows[i].start) / end) * 100).toFixed(2)}%;bottom:${ROWS[g].toFixed(1)}%;height:${(ROWS[g + 1] - ROWS[g]).toFixed(1)}%`;
   let html = '';
-  if (windows.length <= 60)
+  if (windows.length <= MAPPED)
     why.squares.forEach((row, i) =>
       row.slice(0, WHOLE).forEach((v, g) => {
         if (v > most * 0.08 && !windows[i].silent) html += `<i style="${box(i, g)};--v:${(v / most).toFixed(2)}"></i>`;
@@ -270,7 +286,12 @@ export function mapOf(why, windows, band = null) {
 
 export function start(app) {
   const { D, R, $, $$, esc, num, stamp, wall, demos, at } = app;
-  const FACT = { 0: 'Chúa còn trong tổ', 1: 'Chúa đã bị bắt ra', 2: 'Đã thả chúa mới, đàn chưa nhận', 3: 'Đàn đã nhận chúa mới' };
+  const FACT = {
+    0: 'Chúa còn trong tổ',
+    1: 'Chúa đã bị bắt ra',
+    2: 'Đã thả chúa mới, đàn chưa nhận',
+    3: 'Đàn đã nhận chúa mới',
+  };
   let data = null,
     wait = null;
   /** The shares of the four sample hives and the spots to listen to, fetched once. */
@@ -362,7 +383,10 @@ export function start(app) {
         const x = await sound(now);
         if (mine !== asked) return;
         mode = m;
-        ear.play(x.buffer, m === 'spot' ? { piece: pieceOf(now), level: x.level } : { from: mode === 'all' ? from : 0, level: x.level });
+        ear.play(
+          x.buffer,
+          m === 'spot' ? { piece: pieceOf(now), level: x.level } : { from: mode === 'all' ? from : 0, level: x.level },
+        );
         press();
         run();
       } catch {
@@ -426,7 +450,12 @@ export function start(app) {
         ],
         ...(s.kind === 'calm'
           ? []
-          : [['Chỗ này nặng bao nhiêu', `Bỏ riêng ô sáng này ra, điểm của phút đó giảm ${num(s.adds)}. Ô nặng thứ nhì chỉ ${num(second(s))}.`]]),
+          : [
+              [
+                'Chỗ này nặng bao nhiêu',
+                `Bỏ riêng ô sáng này ra, điểm của phút đó giảm ${num(s.adds)}. Ô nặng thứ nhì chỉ ${num(second(s))}.`,
+              ],
+            ]),
         [
           'Sổ nuôi ghi',
           s.kind === 'calm'
@@ -437,10 +466,14 @@ export function start(app) {
         ],
       ];
       say.innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
-      canvas.setAttribute('aria-label', `Ảnh của một phút tiếng tổ ${s.hive}, ${stamp(s.time)}: thời gian đi ngang, tiếng cao ở trên. ${rows[0][1]}`);
+      canvas.setAttribute(
+        'aria-label',
+        `Ảnh của một phút tiếng tổ ${s.hive}, ${stamp(s.time)}: thời gian đi ngang, tiếng cao ở trên. ${rows[0][1]}`,
+      );
       day(s, d);
     }
-    const second = (s) => Math.max(...s.squares.flatMap((r, i) => r.slice(0, WHOLE).filter((_, g) => !(g === 2 && i === s.at / 5))), 0);
+    const second = (s) =>
+      Math.max(...s.squares.flatMap((r, i) => r.slice(0, WHOLE).filter((_, g) => !(g === 2 && i === s.at / 5))), 0);
     /** The day's score taken apart, and the lamp with one band put back. */
     function day(s, d) {
       const p = s.kind === 'calm' ? null : sharesAt(d.entries, wall(s.time));
@@ -474,7 +507,10 @@ export function start(app) {
           .then((x) => {
             if (mine !== asked) return;
             mode = was;
-            ear.play(x.buffer, was === 'spot' ? { piece: pieceOf(s), level: x.level } : { from: where ?? 0, level: x.level });
+            ear.play(
+              x.buffer,
+              was === 'spot' ? { piece: pieceOf(s), level: x.level } : { from: where ?? 0, level: x.level },
+            );
             press();
             run();
           })

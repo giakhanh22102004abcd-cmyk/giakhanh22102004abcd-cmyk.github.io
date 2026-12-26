@@ -20,11 +20,11 @@ window.projectTour=(()=>{
    subject:tr('Từ tiếng ong đến cảnh báo cho người nuôi','From hive audio to a beekeeper alert'),
    steps:tr([
     ['Tại tổ','Cửa tổ ong','Ong ra vào tổ','Khi ong thợ bay ra vào cửa tổ, âm thanh của cả đàn thay đổi. Dự án tìm hiểu liệu tiếng ong có giúp nhận ra đàn mất chúa hay không.'],
-    ['Thu âm','Micro thu âm','Micro gắn trực tiếp trên thùng ong','Micro đặt ngay phía trên cửa tổ và nối với máy ghi âm gắn trên thân thùng. Mô hình phân tích tiếng ong để tìm dấu hiệu đàn mất chúa hoặc chưa chấp nhận chúa mới.'],
+    ['Thu âm','Micro thu âm','Mỗi thùng ong có một máy ghi riêng','Hình đặt micro ngay trên cửa tổ cho dễ thấy. Khi dùng thật, micro nằm giữa khung cầu, hộp pin và thẻ nhớ ở ngoài vách. Mô hình phân tích tiếng ong để tìm dấu hiệu đàn mất chúa hoặc chưa chấp nhận chúa mới.'],
     ['Cảnh báo','Báo cáo mẫu','Người nuôi nhận cảnh báo','“Đàn có dấu hiệu mất chúa. Hãy kiểm tra tổ.” Đây là ví dụ về thông báo trên điện thoại để người nuôi biết nên kiểm tra tổ nào trước.']
    ],[
     ['At the hive','Hive entrance','Bees enter and leave the hive','The sound of the colony changes as workers fly in and out. Can these sounds help reveal signs that the colony has lost its queen?'],
-    ['Record','Microphone','Recording directly at the hive','A microphone mounted above the entrance connects to a recorder on the hive wall. The model analyzes the sound for signs of queen loss or a newly introduced queen the colony has yet to accept.'],
+    ['Record','Microphone','Every hive has its own recorder','The picture shows the microphone above the entrance so that you can see it. In a real hive it sits between the frames, with the battery and the memory card in a box outside. The model analyzes the sound for signs of queen loss or a newly introduced queen the colony has yet to accept.'],
     ['Alert','Sample report','An alert for the beekeeper','“Possible queen loss. Please check the hive.” This sample phone alert helps the beekeeper decide which colony to inspect first.']
    ]),
    note:tr('Cảnh báo trên điện thoại minh họa mục tiêu ứng dụng. Nghiên cứu dùng bản ghi từ bốn tổ. Người nuôi cần kiểm tra trực tiếp để xác nhận.','The phone alert illustrates a proposed use. The study used recordings from four hives. A beekeeper must inspect the colony to confirm its condition.')

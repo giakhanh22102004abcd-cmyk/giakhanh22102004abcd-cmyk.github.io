@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thử tra cứu PDF: hỏi một câu, mở đúng trang · Đặng Gia Khánh</title>
+<meta name="description" content="Gõ một câu hỏi, trang PDF chứa câu trả lời mở ra và dòng cần đọc được tô sáng. Chạy trọn trong trình duyệt.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#06121c">
+<link rel="icon" href="../../assets/gk.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/STIX-VI-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../bar.css">
+<link rel="stylesheet" href="../paper.css">
+<link rel="stylesheet" href="pdf.css">
+<script defer src="search.js"></script>
+<script defer src="read.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div class="gk-try"><a href="../../index.html#du-an-pdf" data-gk="back">← Trang của Đặng Gia Khánh</a><span data-gk="what" data-en="Try it: the project’s own search, inside your browser.">Bản chạy thử: phần tìm kiếm của dự án, ngay trong trình duyệt của bạn.</span><a href="https://github.com/giakhanh22102004abcd-cmyk/aio-main-" target="_blank" rel="noopener" data-gk="code">Mã nguồn</a></div><script src="../bar.js"></script>
+<main>
+ <header>
+  <h1 data-en="Ask a question, land on the right page">Hỏi một câu, mở đúng trang</h1>
+  <p data-en="In a long document the answer is often a single line. The search finds that line and marks it on the original page. It never rewrites anything.">Trong tài liệu dài, câu trả lời thường chỉ là một dòng. Máy tìm dòng đó và tô ngay trên trang gốc, không viết lại câu nào.</p>
+ </header>
+ <div class="desk">
+  <section class="ask" aria-labelledby="ask-title">
+   <h2 id="ask-title" class="sr" data-en="Ask the document">Hỏi tài liệu</h2>
+   <fieldset class="docs"><legend data-en="Document">Tài liệu</legend>
+    <label><input type="radio" name="doc" value="so-tay-nhan-vien" checked><span><b data-en="Staff handbook">Sổ tay nhân viên</b><small data-en="3 pages, a made-up company">3 trang, công ty hư cấu</small></span></label>
+    <label><input type="radio" name="doc" value="tim-kiem-nhi-phan"><span><b data-en="A reading on algorithms">Bài đọc thuật toán</b><small data-en="2 pages, with code">2 trang, có mã lệnh</small></span></label>
+    <label class="own"><input type="file" accept="application/pdf,.pdf"><span><b data-en="Your own PDF">Tệp PDF của bạn</b><small data-en="It never leaves this device">Tệp không rời khỏi máy này</small></span></label>
+   </fieldset>
+   <form class="search" role="search">
+    <label for="q" data-en="What are you looking for?">Bạn cần tìm gì?</label>
+    <div><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search" maxlength="200" spellcheck="false"><button type="submit" data-en="Find">Tìm</button></div>
+   </form>
+   <div class="tries" aria-label="Câu hỏi mẫu" data-en-label="Sample questions" role="group"></div>
+   <div class="found" aria-live="polite"></div>
+  </section>
+  <section class="page" aria-labelledby="page-title">
+   <div class="page-bar"><h2 id="page-title" data-en="Page 1">Trang 1</h2>
+    <div class="turn"><button type="button" data-turn="-1" aria-label="Trang trước" data-en-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" data-turn="1" aria-label="Trang sau" data-en-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
+    <a class="file" href="tai-lieu/so-tay-nhan-vien.pdf" target="_blank" rel="noopener" data-en="Open the PDF">Mở tệp PDF</a></div>
+   <div class="window" tabindex="0" aria-label="Trang tài liệu" data-en-label="Document page"><div class="sheet"></div></div>
+  </section>
+ </div>
+ <section class="trust" aria-labelledby="trust-title">
+  <h2 id="trust-title" data-en="How far can you trust it?">Tin được tới đâu?</h2>
+  <div class="trust-grid">
+   <div class="exam">
+    <p data-en="The project scores itself on 83 questions with a known answer. Your browser can run the same test now.">Dự án tự chấm bằng 83 câu hỏi đã biết đáp án. Trình duyệt của bạn chạy lại được phép chấm đó ngay bây giờ.</p>
+    <button type="button" class="run" data-en="Run the 83 questions">Chạy lại 83 câu hỏi</button>
+    <div class="score" aria-live="polite"></div>
+   </div>
+   <ul>
+    <li data-en="It compares words, not meaning. A question in other words than the document can miss, and a word that happens to match can mislead.">Máy so theo chữ, chưa hiểu nghĩa. Hỏi bằng từ khác với tài liệu thì có thể trượt, và một từ trùng ngẫu nhiên có thể dẫn sai chỗ.</li>
+    <li data-en="No language model writes the answer, so what you read is always a line of the document.">Không có mô hình ngôn ngữ viết câu trả lời, nên điều bạn đọc luôn là một dòng có thật trong tài liệu.</li>
+    <li data-en="The search gives the same answers as the Python version on 1,083 test questions. Your own file is read with pdf.js, so tables may be split a little differently.">Phần tìm kiếm trả lời giống bản Python ở cả 1.083 câu thử. Tệp của bạn được đọc bằng pdf.js nên bảng biểu có thể được chia đoạn hơi khác.</li>
+    <li data-en="A scanned document without a text layer cannot be read yet.">Bản scan không có lớp chữ thì chưa đọc được.</li>
+   </ul>
+  </div>
+  <details class="misses" hidden></details>
+  <p class="credit" data-en="Both sample documents were written for the project. The company and its rules are invented. ">Hai tài liệu mẫu do dự án tự soạn, công ty và quy định trong đó là hư cấu. <a href="lib/LICENSE" target="_blank">pdf.js</a>, Apache 2.0.</p>
+ </section>
+</main>
+<noscript><p class="need">Trang này cần JavaScript. <a href="https://github.com/giakhanh22102004abcd-cmyk/aio-main-">Xem dự án trên GitHub</a></p></noscript>
+</body>
+</html>

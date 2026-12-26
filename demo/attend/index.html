@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thử chấm công từ tin nhắn · Đặng Gia Khánh</title>
+<meta name="description" content="Sửa tin nhắn báo tăng ca, bảng công đổi theo. Mã Python của dự án chạy ngay trong trình duyệt và xuất tệp Excel thật.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#06121c">
+<link rel="icon" href="../../assets/gk.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/STIX-VI-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../bar.css">
+<link rel="stylesheet" href="../paper.css">
+<link rel="stylesheet" href="attend.css">
+<script defer src="attend.js"></script>
+</head>
+<body>
+<div class="gk-try"><a href="../../index.html#du-an-attend" data-gk="back">← Trang của Đặng Gia Khánh</a><span data-gk="what" data-en="Try it: the project’s own Python rules, inside your browser.">Bản chạy thử: bộ luật Python của dự án, ngay trong trình duyệt của bạn.</span><a href="https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI" target="_blank" rel="noopener" data-gk="code">Mã nguồn</a></div><script src="../bar.js"></script>
+<main>
+ <header>
+  <h1 data-en="Overtime messages become a timesheet">Tin nhắn tăng ca thành bảng công</h1>
+  <p data-en="Every row points back to the words it came from. A row without enough proof waits for a person: the machine does not guess.">Mỗi dòng công chỉ về đúng chữ trong tin gốc. Dòng chưa đủ căn cứ thì chờ người xác nhận, máy không đoán.</p>
+ </header>
+ <div class="desk">
+  <section class="talk" aria-labelledby="talk-title">
+   <div class="head"><h2 id="talk-title" data-en="Messages in the group">Tin nhắn trong nhóm</h2><button type="button" class="again" hidden data-en="Start over">Làm lại từ đầu</button></div>
+   <p class="tip" data-en="Everyone here is invented. Change any word and the timesheet follows.">Tên người đều là giả. Sửa chữ nào, bảng công đổi theo.</p>
+   <ol class="messages"></ol>
+   <div class="more" role="group" aria-label="Thêm tin nhắn" data-en-label="Add a message"></div>
+  </section>
+  <section class="sheet" aria-labelledby="sheet-title">
+   <div class="head"><h2 id="sheet-title" data-en="Timesheet, October 2026">Bảng công tháng 10/2026</h2></div>
+   <p class="engine" aria-live="polite"></p>
+   <div class="groups"></div>
+   <div class="export"><button type="button" class="run" data-en="Make the Excel file">Tạo tệp Excel</button><p data-en="The project’s own exporter writes the file, five sheets with formulas.">Chính mã xuất Excel của dự án tạo ra tệp, gồm năm trang và có sẵn công thức.</p></div>
+  </section>
+  <section class="staff" aria-labelledby="staff-title"><h2 id="staff-title" data-en="Official staff">Nhân viên chính thức</h2>
+    <p class="tip" data-en="A name that is not on this list counts as a contractor.">Tên không có trong danh sách này được xếp vào cộng tác viên.</p>
+    <ul class="people"></ul>
+    <form class="hire"><label for="hire" class="sr" data-en="Full name of a new employee">Họ tên nhân viên mới</label><input id="hire" name="name" autocomplete="off" maxlength="60" placeholder="Phạm Ngọc Lan"><button type="submit" data-en="Add">Thêm</button></form>
+   </section>
+ </div>
+ <section class="book" aria-labelledby="book-title" hidden>
+  <div class="head"><h2 id="book-title" data-en="Inside the Excel file">Bên trong tệp Excel</h2><a class="save" download="Cham_cong_10_2026.xlsx" data-en="Download the file">Tải tệp về</a></div>
+  <div class="tabs" role="tablist" aria-label="Các trang tính" data-en-label="Sheets"></div>
+  <div class="grid" role="tabpanel" tabindex="0"></div>
+  <p class="tip" data-en="Columns that hold only zeros are left out of this view. The file has them all.">Cột chỉ toàn số 0 được ẩn ở đây. Tệp tải về có đủ cột.</p>
+ </section>
+ <section class="trust" aria-labelledby="trust-title">
+  <h2 id="trust-title" data-en="How far can you trust it?">Tin được tới đâu?</h2>
+  <div class="trust-grid">
+   <ul>
+    <li data-en="The full application asks an AI model to read every message first, then passes the answer through these same rules. This copy calls no AI, so a sentence in free words may leave no row.">Bản đầy đủ nhờ một mô hình AI đọc tin trước, rồi cho kết quả qua chính các luật này. Bản chạy thử không gọi AI, nên câu viết tự do có thể chưa ra dòng nào.</li>
+    <li data-en="This is the project’s Python, unchanged, running in the browser. On 240 test messages it gives the same rows as on a computer.">Đây là mã Python của dự án, giữ nguyên, chạy trong trình duyệt. Trên 240 tin thử, kết quả giống hệt khi chạy trên máy tính.</li>
+   </ul>
+   <ul>
+    <li data-en="The project’s 542 passing tests check the software. How many real messages it reads right has not been measured yet.">542 bài kiểm thử đạt là để kiểm tra phần mềm. Nhóm chưa đo máy đọc đúng bao nhiêu phần trăm tin nhắn thật.</li>
+    <li data-en="What you type stays on this device.">Những gì bạn gõ không rời khỏi máy này.</li>
+   </ul>
+  </div>
+  <p class="credit" data-en="Python in the browser: ">Python trong trình duyệt: <a href="../python/LICENSE" target="_blank">Pyodide</a>, MPL 2.0, <a href="../python/LICENSE-cpython" target="_blank">CPython</a>, PSF. <a href="LICENSES.txt" target="_blank">openpyxl</a>, MIT.</p>
+ </section>
+</main>
+<noscript><p class="need">Trang này cần JavaScript. <a href="https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI">Xem dự án trên GitHub</a></p></noscript>
+</body>
+</html>

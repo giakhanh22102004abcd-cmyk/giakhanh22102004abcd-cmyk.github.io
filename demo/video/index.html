@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thử soát cảnh video trước khi dựng · Đặng Gia Khánh</title>
+<meta name="description" content="Sửa mô tả từng cảnh, bộ luật của xưởng chỉ ra chỗ mô hình video sẽ làm hỏng trước khi phải trả tiền dựng.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#06121c">
+<link rel="icon" href="../../assets/gk.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/STIX-VI-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../bar.css">
+<link rel="stylesheet" href="../paper.css">
+<link rel="stylesheet" href="video.css">
+<script defer src="video.js"></script>
+</head>
+<body>
+<div class="gk-try"><a href="../../index.html#du-an-video" data-gk="back">← Trang của Đặng Gia Khánh</a><span data-gk="what" data-en="Try it: the workshop’s own checks, inside your browser.">Bản chạy thử: bộ luật soát cảnh của xưởng, ngay trong trình duyệt của bạn.</span><a href="https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/blob/main/OpenMontage/workshop/control.py" target="_blank" rel="noopener" data-gk="code">Mã nguồn</a></div><script src="../bar.js"></script>
+<main>
+ <header>
+  <h1 data-en="Catch the bad shot before paying for it">Bắt cảnh hỏng trước khi trả tiền dựng</h1>
+  <p data-en="A video model charges for every second, also for a clip that comes out wrong. These rules read each shot first and say what will go wrong and how to mend it.">Mô hình video tính tiền theo giây, kể cả khi cảnh dựng ra bị sai. Bộ luật này đọc từng cảnh trước, nói chỗ nào sẽ hỏng và cách sửa.</p>
+ </header>
+ <fieldset class="customer"><legend data-en="What the customer answered">Khách đã trả lời</legend>
+  <label><span data-en="People in the film">Người trong phim</span><select name="people"></select></label>
+  <label><span data-en="Use of AI">Dùng AI</span><select name="consent"></select></label>
+  <label><span data-en="Video model">Mô hình video</span><select name="model"></select></label>
+ </fieldset>
+ <p class="whole" hidden></p>
+ <div class="bench">
+  <section class="strip" aria-labelledby="strip-title"><h2 id="strip-title" data-en="Five shots">Năm cảnh</h2><ol class="shots"></ol></section>
+  <section class="edit" aria-labelledby="edit-title"><h2 id="edit-title"></h2><div class="fields"></div></section>
+  <section class="verdict" aria-labelledby="verdict-title"><h2 id="verdict-title" data-en="What the rules say">Bộ luật nói gì</h2><p class="engine" aria-live="polite"></p><div class="findings" aria-live="polite"></div>
+   <details class="prompt"><summary data-en="See the exact instruction that would be sent">Xem đúng câu lệnh sẽ gửi đi</summary><pre></pre></details></section>
+ </div>
+ <section class="trust" aria-labelledby="trust-title">
+  <h2 id="trust-title" data-en="How far can you trust it?">Tin được tới đâu?</h2>
+  <div class="trust-grid">
+   <ul>
+    <li data-en="The rules look for words, they do not understand. A bad idea put in other words gets through, so the editor still reads every instruction.">Bộ luật tìm theo từ ngữ, không hiểu nghĩa. Ý hỏng mà viết cách khác vẫn lọt, nên người dựng vẫn phải đọc từng câu lệnh.</li>
+    <li data-en="This is the workshop’s Python, unchanged. On 180 test shots it says the same in the browser as on a computer.">Đây là mã Python của xưởng, giữ nguyên. Trên 180 cảnh thử, trình duyệt báo giống hệt khi chạy trên máy tính.</li>
+   </ul>
+   <ul>
+    <li data-en="No video is made here and nothing is sent anywhere. The quality of the finished film has to be judged separately on each order.">Trang này không dựng video và không gửi gì đi. Chất lượng phim hoàn chỉnh phải đánh giá riêng trên từng đơn hàng.</li>
+    <li data-en="The customer and the product are invented.">Khách hàng và sản phẩm ở đây là hư cấu.</li>
+   </ul>
+  </div>
+  <p class="credit" data-en="The workshop builds on OpenMontage and keeps its licence, ">Xưởng phát triển trên OpenMontage và giữ giấy phép <a href="LICENSE" target="_blank">AGPL 3.0</a>. <a href="../python/LICENSE" target="_blank">Pyodide</a>, MPL 2.0, <a href="../python/LICENSE-cpython" target="_blank">CPython</a>, PSF.</p>
+ </section>
+</main>
+<noscript><p class="need">Trang này cần JavaScript. <a href="https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction">Xem dự án trên GitHub</a></p></noscript>
+</body>
+</html>

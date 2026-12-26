@@ -120,7 +120,7 @@ const projectOf=id=>projects.find(p=>p.id===id),groupOf=id=>groups.find(g=>g.pro
 const orderedProjects=groups.flatMap(g=>g.projects.map(projectOf));
 
 // These four run entirely in the browser, so a visitor can try them on this site.
-const projectDemos=window.projectDemos=Object.fromEntries(['leaf','hive','health','retail','intern'].map(id=>[id,'demo/'+id+'/index.html'+(isEnglish?'?lang=en':'')]));
+const projectDemos=window.projectDemos=Object.fromEntries(['leaf','hive','health','attend','intern','pdf','video','retail'].map(id=>[id,'demo/'+id+'/index.html'+(isEnglish?'?lang=en':'')]));
 const tryIt=(id,look)=>projectDemos[id]?`<a class="${look}" href="${projectDemos[id]}" target="_blank" rel="noopener">${tr('Dùng thử ngay','Try it now')}${icon('case-open')}</a>`:'';
 // The list keeps to one headline, one result and one picture for each project. The film, the goal and
 // the reasons wait on the page of the project.
