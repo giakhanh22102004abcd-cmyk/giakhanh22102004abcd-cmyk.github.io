@@ -1,183 +1,148 @@
 'use strict';
 const get = selector => document.querySelector(selector);
+const all = selector => [...document.querySelectorAll(selector)];
+const root = document.documentElement, desk = get('.desk'), card = get('.card'), flip = get('#flip');
 const pageURL = get('link[rel="canonical"]').href;
-const panel = get('#sharePanel');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const store = {
+  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch {} }
+};
+let live = null, front = true;          // live: the card as an object, once the browser draws it
+
+/* Language ---------------------------------------------------------------- */
 const lang = get('#lang');
-const toast = get('.notice');
-const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-const isEn = () => document.documentElement.lang === 'en';
-const labelled = [...document.querySelectorAll('[data-label]')];
-const translated = [...document.querySelectorAll('[data-en]')];
-for (const el of labelled) el.dataset.ariaVi = el.getAttribute('aria-label');
+const isEn = () => root.lang === 'en';
+const say = (vi, en) => isEn() ? en : vi;
+const translated = all('[data-en]'), labelled = all('[data-label]'), portrait = get('.things');
 for (const el of translated) el.dataset.vi = el.textContent;
+for (const el of labelled) el.dataset.ariaVi = el.getAttribute('aria-label');
+portrait.dataset.altVi = portrait.alt;
+const words = () => ({
+  name: 'Đặng Gia Khánh', role: 'AI Engineer', phone: say('0941 761 768', '+84 941 761 768'), email: 'khanhdgqe180087@fpt.edu.vn',
+  scan: say(['Quét để', 'liên hệ'], ['Scan to', 'contact me']), city: say('Đà Nẵng, Việt Nam', 'Da Nang, Vietnam')
+});
 function changeLanguage(english) {
-  document.documentElement.lang = english ? 'en' : 'vi';
-  document.title = english ? 'Đặng Gia Khánh · Contact & portfolio' : 'Đặng Gia Khánh · Liên hệ và hồ sơ';
+  root.lang = english ? 'en' : 'vi';
+  document.title = say('Đặng Gia Khánh · Danh thiếp', 'Đặng Gia Khánh · Business card');
   for (const el of translated) el.textContent = english ? el.dataset.en : el.dataset.vi;
   for (const el of labelled) {
     const label = english ? el.dataset.label : el.dataset.ariaVi;
     el.setAttribute('aria-label', label);
     if (el.tagName === 'BUTTON') el.title = label;
   }
+  portrait.alt = english ? portrait.dataset.alt : portrait.dataset.altVi;
   lang.lang = english ? 'vi' : 'en';
   lang.querySelector('span').textContent = english ? 'VI' : 'EN';
-  lang.setAttribute('aria-label', english ? 'Chuyển sang tiếng Việt' : 'Switch to English');
-  for (const link of document.querySelectorAll('.brand, #home, .cards a')) {
-    link.href = '../?lang=' + document.documentElement.lang + link.hash;
-  }
-  get('.code').alt = english ? 'QR code for Đặng Gia Khánh' : 'Mã QR của Đặng Gia Khánh';
+  lang.setAttribute('aria-label', say('EN, switch to English', 'VI, chuyển sang tiếng Việt'));
+  get('.more a').href = '../?lang=' + root.lang;
+  showSide(front);
+  live?.speak(words());
 }
-const requested = new URL(location.href).searchParams.get('lang');
-let saved;
-try { saved = localStorage.getItem('gk-bio-language'); } catch {}
-changeLanguage((requested || saved) === 'en');
-lang.addEventListener('click', () => {
-  changeLanguage(!isEn());
-  const value = document.documentElement.lang;
-  try {
-    localStorage.setItem('gk-bio-language', value);
-    if (requested) {
-      const url = new URL(location.href);
-      url.searchParams.set('lang', value);
-      history.replaceState(null, '', url);
-    }
-  } catch {}
+
+/* Two sides of a card ------------------------------------------------------- */
+function showSide(state) {
+  front = state;
+  desk.classList.toggle('turned', !front);
+  flip.lastElementChild.textContent = front ? say('Mã QR', 'QR code') : say('Lật lại', 'Flip back');
+  card.setAttribute('aria-label', front
+    ? say('Danh thiếp của Đặng Gia Khánh, AI Engineer. Lật xem mã QR', 'Business card of Đặng Gia Khánh, AI Engineer. Flip to see the QR code')
+    : say('Mặt sau danh thiếp, có mã QR mở trang này. Lật lại mặt trước', 'Back of the card, with a QR code that opens this page. Flip to the front'));
+}
+const turn = () => live ? live.flip() : showSide(!front);
+card.addEventListener('turned', event => showSide(event.detail.front));
+card.addEventListener('click', () => { if (!live) turn(); });
+flip.addEventListener('click', () => {
+  turn();
+  if (card.getBoundingClientRect().top < 0) scrollTo({top: 0, behavior: calm.matches ? 'auto' : 'smooth'});
 });
+addEventListener('keydown', event => { if (event.key === 'Escape' && !front) turn(); });
+const openQR = () => { if (location.hash === '#qr' && front) turn(); };
+addEventListener('hashchange', openQR);
+
+/* Save, copy, share --------------------------------------------------------- */
+const toast = get('.notice');
 let noticeTimer;
-function message(value) {
+function message(value, time = 2600) {
   clearTimeout(noticeTimer);
   toast.textContent = value;
-  toast.classList.add('shown');
-  noticeTimer = setTimeout(() => toast.classList.remove('shown'), 2150);
+  toast.classList.add('show');
+  noticeTimer = setTimeout(() => toast.classList.remove('show'), time);
 }
+// iPhones open the contact sheet straight away when the card is a plain link.
+// Browsers inside Facebook, Zalo and the like may hold files back, so there the way out is named as well.
+const keep = get('.keep'), iPhone = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+const inApp = /FBA[NV]|FB_IAB|Instagram|Zalo|TikTok|musical_ly|BytedanceWebview|Line\//i.test(navigator.userAgent);
+if (iPhone) keep.removeAttribute('download');
+if (inApp) keep.addEventListener('click', () => message(say('Chưa lưu được? Bấm dấu ba chấm, chọn mở bằng trình duyệt', 'Not saved? Tap the three dots and open in your browser'), 7000));
+else if (!iPhone) keep.addEventListener('click', () => message(say('Mở tệp vừa tải để lưu số của Khánh', 'Open the downloaded file to save my number')));
+
 function legacyCopy(value) {
-  const area = document.createElement('textarea');
-  area.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+  const area = document.createElement('textarea'), previous = document.activeElement;
+  area.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
   area.value = value;
-  const previous = document.activeElement;
-  (panel.open ? panel : document.body).append(area);
-  try {
-    area.select();
-    area.setSelectionRange(0, value.length);
-    return document.execCommand('copy');
-  } catch { return false; }
-  finally { area.remove(); previous?.focus({preventScroll:true}); }
+  document.body.append(area);
+  try { area.select(); area.setSelectionRange(0, value.length); return document.execCommand('copy'); }
+  catch { return false; }
+  finally { area.remove(); previous?.focus({preventScroll: true}); }
 }
-const copyMessages = {
-  email: ['Đã sao chép email', 'Email copied'],
-  phone: ['Đã sao chép số điện thoại', 'Phone number copied'],
-  link: ['Đã sao chép liên kết', 'Link copied']
-};
-for (const button of document.querySelectorAll('[data-copy]')) {
-  let resetTimer;
+async function copy(value, done) {
+  try { await navigator.clipboard.writeText(value); }
+  catch { if (!legacyCopy(value)) { window.prompt(say('Sao chép nội dung này', 'Copy this text'), value); return false; } }
+  message(done);
+  live?.glance();
+  return true;
+}
+for (const button of all('[data-copy]')) {
+  let reset;
   button.addEventListener('click', async () => {
-    const key = button.dataset.copy;
-    const value = key === 'link' ? pageURL : button.parentElement.querySelector('a').getAttribute('href').split(':')[1];
-    try { await navigator.clipboard.writeText(value); }
-    catch {
-      if (!legacyCopy(value)) {
-        window.prompt(isEn() ? 'Copy this text' : 'Sao chép nội dung này', value);
-        return;
-      }
-    }
+    const value = button.parentElement.querySelector('a').getAttribute('href').split(':')[1];
+    if (!await copy(value, button.dataset.copy === 'phone' ? say('Đã sao chép số điện thoại', 'Phone number copied') : say('Đã sao chép email', 'Email copied'))) return;
     const mark = button.querySelector('use');
     mark.setAttribute('href', '#check');
-    clearTimeout(resetTimer);
-    resetTimer = setTimeout(() => mark.setAttribute('href', '#copy'), 1600);
-    message(copyMessages[key][Number(isEn())]);
+    clearTimeout(reset);
+    reset = setTimeout(() => mark.setAttribute('href', '#copy'), 1600);
   });
 }
-if (typeof panel.showModal === 'function') {
-  get('#showQR').setAttribute('aria-haspopup', 'dialog');
-  get('#showQR').addEventListener('click', event => {
-    event.preventDefault();
-    toast.classList.remove('shown');
-    panel.append(toast);
-    panel.showModal();
-  });
-  get('#dismiss').addEventListener('click', () => panel.close());
-  panel.addEventListener('click', event => {
-    if (event.target !== panel) return;
-    const rect = panel.getBoundingClientRect();
-    if (event.clientX < rect.left || event.clientX > rect.right ||
-        event.clientY < rect.top || event.clientY > rect.bottom) panel.close();
-  });
-  panel.addEventListener('close', () => {
-    toast.classList.remove('shown');
-    document.body.append(toast);
-  });
-}
-if (navigator.share) {
-  get('#native').hidden = false;
-  get('#native').addEventListener('click', async () => {
-    try { await navigator.share({title: document.title, url: pageURL}); }
-    catch (error) {
-      if (error.name !== 'AbortError') message(isEn() ? 'Use Copy link to share.' : 'Hãy chọn Sao chép liên kết để chia sẻ.');
-    }
-  });
-}
+get('#send').addEventListener('click', async () => {
+  if (navigator.share) {
+    try { return await navigator.share({title: say('Danh thiếp của Đặng Gia Khánh', 'Business card of Đặng Gia Khánh'), url: pageURL}); }
+    catch (error) { if (error.name === 'AbortError') return; }
+  }
+  copy(pageURL, say('Đã sao chép liên kết', 'Link copied'));
+});
+
+/* Day and night ------------------------------------------------------------- */
 const theme = get('#theme');
 function applyTheme(dark) {
-  document.documentElement.classList.toggle('dark', dark);
-  theme.setAttribute('aria-pressed', String(dark));
-  get('meta[name="theme-color"]').content = dark ? '#06111b' : '#f8f7f1';
+  root.classList.toggle('dark', dark);
+  theme.setAttribute('aria-pressed', dark);
+  get('meta[name="theme-color"]').content = dark ? '#2b221b' : '#d9d1c8';
+  live?.night(dark);
 }
-applyTheme(document.documentElement.classList.contains('dark'));
 theme.addEventListener('click', () => {
-  function toggle() {
-    const dark = !document.documentElement.classList.contains('dark');
-    applyTheme(dark);
-    try { localStorage.setItem('gk-bio-theme', dark ? 'dark' : 'light'); } catch {}
-  }
-  if (!motion.matches || !document.startViewTransition) return toggle();
-  const {left, top, width, height} = theme.getBoundingClientRect();
-  document.documentElement.style.setProperty('--origin', (left + width/2) + 'px ' + (top + height/2) + 'px');
-  document.startViewTransition(toggle);
+  const dark = !root.classList.contains('dark');
+  applyTheme(dark);
+  store.set('gk-bio-theme', dark ? 'dark' : 'light');
 });
 
-const clock = new Intl.DateTimeFormat('vi-VN', {
-  timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+changeLanguage((new URL(location.href).searchParams.get('lang') || store.get('gk-bio-language')) === 'en');
+lang.addEventListener('click', () => {
+  changeLanguage(!isEn());
+  store.set('gk-bio-language', root.lang);
+  const url = new URL(location.href);
+  if (!url.searchParams.has('lang')) return;
+  url.searchParams.set('lang', root.lang);
+  try { history.replaceState(null, '', url); } catch {}
 });
-function updateTime() {
-  get('.location time').textContent = clock.format(new Date());
+applyTheme(root.classList.contains('dark'));
+openQR();
+
+/* The living picture. If it cannot be drawn, or takes too long, the photographed card is shown. */
+const settle = () => { live = null; card.style.translate = ''; root.classList.remove('arriving'); desk.classList.remove('alive'); };
+card.addEventListener('lost', settle);
+if (root.classList.contains('arriving')) {
+  setTimeout(() => root.classList.remove('arriving'), 3500);
+  Promise.resolve().then(() => window.liveDesk({desk, things: portrait, card, reach: get('.reach'), words, still: calm.matches, state: () => ({dark: root.classList.contains('dark'), front, landed: !root.classList.contains('arriving')})}))
+    .then(picture => { live = picture; }).catch(settle);
 }
-updateTime();
-setInterval(updateTime, 15000);
-document.body.classList.add('enhanced');
-
-// Pause only the entrances that would otherwise play below the fold.
-if (motion.matches && 'IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.replace('queued', 'arrived');
-      observer.unobserve(entry.target);
-    }
-  }, {rootMargin:'0px 0px 32px'});
-  for (const el of document.querySelectorAll('.contact, .social, #featured, .cards a')) {
-    if (el.getBoundingClientRect().top < innerHeight) continue;
-    el.classList.add('queued');
-    observer.observe(el);
-  }
-}
-
-// Focusing a control must never wait for the entrance or replay it on blur.
-get('main').addEventListener('focusin', event => {
-  event.target.closest('.portfolio, .contact, .social, .cards a')?.classList.add('seen');
-});
-
-// The image and the reflected light move in opposite directions within the frame.
-const portrait = get('.portrait');
-const tracking = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-portrait.addEventListener('pointermove', event => {
-  if (!tracking.matches || event.pointerType === 'touch') return;
-  const bounds = portrait.getBoundingClientRect();
-  portrait.style.setProperty('--x', (event.clientX - bounds.left) / bounds.width - .5);
-  portrait.style.setProperty('--y', (event.clientY - bounds.top) / bounds.height - .5);
-});
-function resetPortrait() {
-  portrait.style.removeProperty('--x');
-  portrait.style.removeProperty('--y');
-}
-portrait.addEventListener('pointerleave', resetPortrait);
-portrait.addEventListener('pointercancel', resetPortrait);

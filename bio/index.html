@@ -3,149 +3,127 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Đặng Gia Khánh · Liên hệ và hồ sơ</title>
-<meta name="theme-color" content="#f8f7f1">
-<meta name="description" content="Liên hệ với Đặng Gia Khánh, AI Engineer tại Đà Nẵng. Lưu danh bạ, xem CV và khám phá các dự án AI của Khánh.">
+<title>Đặng Gia Khánh · Danh thiếp</title>
+<meta name="theme-color" content="#e0d9cf">
+<meta name="description" content="Danh thiếp của Đặng Gia Khánh, AI Engineer tại Đà Nẵng. Lưu danh bạ, gọi 0941 761 768 hoặc gửi email.">
 <link rel="canonical" href="https://giakhanh22102004abcd-cmyk.github.io/bio/">
 <meta property="og:type" content="profile">
+<meta property="og:locale" content="vi_VN">
 <meta property="og:title" content="Đặng Gia Khánh · AI Engineer">
-<meta property="og:description" content="Liên hệ với Khánh, xem CV và khám phá các dự án AI từ tự động hóa đến nông nghiệp.">
+<meta property="og:description" content="Danh thiếp của Khánh: lưu danh bạ, gọi điện, gửi email.">
 <meta property="og:url" content="https://giakhanh22102004abcd-cmyk.github.io/bio/">
-<meta property="og:image" content="https://giakhanh22102004abcd-cmyk.github.io/assets/portrait.webp">
-<meta property="og:image:alt" content="Đặng Gia Khánh">
+<meta property="og:image" content="https://giakhanh22102004abcd-cmyk.github.io/bio/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Đặng Gia Khánh bước ra khỏi khung ảnh, phía trước là danh thiếp AI Engineer có số điện thoại và email">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/gk.svg" type="image/svg+xml">
-<link rel="preload" as="image" href="../assets/portrait.webp">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" as="font" type="font/woff2" href="../assets/Fraunces-VI-Bold.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="Inter-VI-Bold.woff2" crossorigin>
 <script>
-  // Resolve the palette before first paint, even on a slow connection.
-  let savedTheme;
-  try { savedTheme = localStorage.getItem('gk-bio-theme'); } catch {}
-  if (savedTheme ? savedTheme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) {
-    document.documentElement.classList.add('dark');
-  }
+  // Settle the light before the first paint, and hold the still card back while the live one gets ready.
+  let night;
+  try { night = localStorage.getItem('gk-bio-theme'); } catch {}
+  document.documentElement.classList.toggle('dark', night ? night === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.add('ready');
+  if (window.WebGL2RenderingContext && !navigator.connection?.saveData) document.documentElement.classList.add('arriving');
 </script>
-<link rel="stylesheet" href="style.css?v=7">
-<script defer src="contact.js?v=6"></script>
+<link rel="stylesheet" href="style.css?v=11">
+<script defer src="the.js?v=1"></script>
+<script defer src="contact.js?v=11"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "url": "https://giakhanh22102004abcd-cmyk.github.io/bio/",
+  "mainEntity": {
+    "@type": "Person",
+    "name": "Đặng Gia Khánh",
+    "alternateName": "Dang Gia Khanh",
+    "jobTitle": "AI Engineer",
+    "image": "https://giakhanh22102004abcd-cmyk.github.io/assets/portrait.webp",
+    "url": "https://giakhanh22102004abcd-cmyk.github.io/",
+    "email": "mailto:khanhdgqe180087@fpt.edu.vn",
+    "telephone": "+84941761768",
+    "worksFor": {"@type": "Organization", "name": "B Productions"},
+    "affiliation": {"@type": "CollegeOrUniversity", "name": "Đại học FPT Đà Nẵng"},
+    "address": {"@type": "PostalAddress", "addressLocality": "Đà Nẵng", "addressCountry": "VN"},
+    "sameAs": [
+      "https://www.facebook.com/khanh.danggia.524/",
+      "https://www.instagram.com/giakhanhh2210/",
+      "https://www.tiktok.com/@giakhanhh2210",
+      "https://github.com/giakhanh22102004abcd-cmyk"
+    ]
+  }
+}
+</script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true" width="0" height="0">
-<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
 <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
-<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
-<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></symbol>
-<symbol id="facebook" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M21.8 12.1C21.8 6.6 17.4 2.2 12 2.2S2.2 6.6 2.2 12.1c0 4.9 3.6 9 8.3 9.7V15H8v-2.9h2.5V9.9c0-2.5 1.5-4 3.8-4 1.1 0 2.3.2 2.3.2v2.5h-1.3c-1.3 0-1.7.8-1.7 1.6v1.9h2.9L16 15h-2.4v6.8c4.7-.7 8.2-4.8 8.2-9.7Z"/></symbol>
-<symbol id="tiktok" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M13.1 2h3.5a5.4 5.4 0 0 0 5.2 5.2v3.6a9.2 9.2 0 0 1-5.2-1.7v6.5a6.7 6.7 0 1 1-7.7-6.7v3.7a3.1 3.1 0 1 0 4.2 3z"/></symbol>
-<symbol id="notion" viewBox="0 0 24 24"><path d="M3 4.2 17 3l4 3v14L7 21l-4-3zM3 4.2l4 3.1 14-1.2M7 7.3V21"/><path d="M10.5 17V10l5.2 6.5V9.6m-6.1.5 1.8-.2m3.4-.2 1.9-.2m-7.1 7.6 1.9-.2"/></symbol>
-<symbol id="file" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H5V2zm8 0v6h5M9 12h6m-6 4h6"/></symbol>
-<symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.7 22.6c.6.1.8-.2.8-.5v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.3 1.8 1.3 1.1 1.8 2.8 1.3 3.4 1 .1-.7.4-1.2.7-1.5-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.2 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.1c0 .3.2.7.8.5A11.6 11.6 0 0 0 12 .7Z"/></symbol>
-<symbol id="instagram" viewBox="0 0 24 24" stroke-width="2.15"><rect x="2" y="2" width="20" height="20" rx="5.7"/><circle cx="12" cy="12" r="4.7"/><circle cx="18.1" cy="5.9" r="1.32" fill="currentColor" stroke="none"/></symbol>
-<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
 <symbol id="phone" viewBox="0 0 24 24"><path d="M7 3H4.9a2 2 0 0 0-2 2.3A18.4 18.4 0 0 0 18.7 21a2 2 0 0 0 2.3-2v-2.5a2 2 0 0 0-1.6-2l-3.4-.8a1.9 1.9 0 0 0-1.8.5l-1.6 1.6a15.4 15.4 0 0 1-4.5-4.5l1.5-1.5a2 2 0 0 0 .6-1.9L9 4.4A2 2 0 0 0 7 3Z"/></symbol>
 <symbol id="add" viewBox="0 0 24 24"><circle cx="9.5" cy="7.5" r="4.25"/><path d="M2 21v-1.5a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5V21M20 7v6m-3-3h6"/></symbol>
-<symbol id="qr" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="6.5" height="6.5" rx="1"/><rect x="14.5" y="3" width="6.5" height="6.5" rx="1"/><rect x="3" y="14.5" width="6.5" height="6.5" rx="1"/><path d="M14.5 17.5v-3h3m3.5 0v1m0 5.5h-3v-2m-3.5 2h.1"/></symbol>
-<symbol id="share" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1"/></symbol>
-<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
-<g id="silk">
-  <g id="strands">
-    <path id="thread" d="M-60 54C330 152 -46 400 394 565"/>
-    <use href="#thread" transform="rotate(-2 142 310)"/>
-    <use href="#thread" transform="rotate(-4 142 310)"/>
-    <use href="#thread" transform="rotate(-6 142 310)"/>
-  </g>
-  <use href="#strands" transform="rotate(-8 142 310)"/>
-  <use href="#strands" transform="rotate(-16 142 310)"/>
-  <use href="#strands" transform="rotate(-24 142 310)"/>
-</g>
+<symbol id="qr" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM21 14v.01M21 18v3h-3M14 21v-.01M6.5 6.5v.01M17.5 6.5v.01M6.5 17.5v.01"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+<symbol id="facebook" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M21.8 12.1C21.8 6.6 17.4 2.2 12 2.2S2.2 6.6 2.2 12.1c0 4.9 3.6 9 8.3 9.7V15H8v-2.9h2.5V9.9c0-2.5 1.5-4 3.8-4 1.1 0 2.3.2 2.3.2v2.5h-1.3c-1.3 0-1.7.8-1.7 1.6v1.9h2.9L16 15h-2.4v6.8c4.7-.7 8.2-4.8 8.2-9.7Z"/></symbol>
+<symbol id="instagram" viewBox="0 0 24 24" stroke-width="2.15"><rect x="2" y="2" width="20" height="20" rx="5.7"/><circle cx="12" cy="12" r="4.7"/><circle cx="18.1" cy="5.9" r="1.32" fill="currentColor" stroke="none"/></symbol>
+<symbol id="tiktok" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M13.1 2h3.5a5.4 5.4 0 0 0 5.2 5.2v3.6a9.2 9.2 0 0 1-5.2-1.7v6.5a6.7 6.7 0 1 1-7.7-6.7v3.7a3.1 3.1 0 1 0 4.2 3z"/></symbol>
+<symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.7 22.6c.6.1.8-.2.8-.5v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.3 1.8 1.3 1.1 1.8 2.8 1.3 3.4 1 .1-.7.4-1.2.7-1.5-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.2 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.1c0 .3.2.7.8.5A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+<symbol id="notion" viewBox="0 0 24 24"><path d="M3 4.2 17 3l4 3v14L7 21l-4-3zM3 4.2l4 3.1 14-1.2M7 7.3V21"/><path d="M10.5 17V10l5.2 6.5V9.6m-6.1.5 1.8-.2m3.4-.2 1.9-.2m-7.1 7.6 1.9-.2"/></symbol>
 </svg>
-<div class="atmosphere" aria-hidden="true">
-  <svg viewBox="0 0 360 640"><use href="#silk"/></svg>
-  <svg viewBox="0 0 360 640"><use href="#silk"/></svg>
-</div>
-<header>
-  <a class="brand" href="../" aria-label="Website của Đặng Gia Khánh" data-label="Đặng Gia Khánh’s website">
-    <svg aria-hidden="true" viewBox="0 0 60 60"><path fill="currentColor" stroke="none" d="M29.5 1 54 15l-6.9 4L29.5 9 11 19.5v21L26 49V35H16v-7h17v31L4 44V15zM54 21v8l-9 5 11 9-7 4-10-9v15l-4 2V20l4 2v8z"/></svg>
-  </a>
-  <button class="tool js" id="theme" aria-label="Chế độ tối" data-label="Dark mode" aria-pressed="false">
-    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
-    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+<main class="desk">
+  <!-- The desk: his portrait and beads, and the card. These still pictures are there at once; as soon as
+       the browser can, it draws the same things as solid objects one can look around (the.js). -->
+  <picture>
+    <source media="(max-width:759px)" srcset="vat-doc.webp?v=1" width="940" height="816">
+    <img class="things" src="vat-ngang.webp?v=1" width="1060" height="1228" alt="Đặng Gia Khánh mặc áo dài xanh, bước ra khỏi khung ảnh trắng viền vàng, cạnh chuỗi hạt gỗ" data-alt="Đặng Gia Khánh in a green áo dài, leaning out of a white frame with a gilded edge, next to a string of wooden beads" fetchpriority="high">
+  </picture>
+  <div class="lamp" aria-hidden="true"></div>
+  <button class="card" aria-label="Danh thiếp của Đặng Gia Khánh, AI Engineer. Lật xem mã QR">
+    <img class="front" src="the-truoc.webp?v=1" width="1250" height="890" alt="" loading="lazy">
+    <img class="back" src="the-sau.webp?v=1" width="1250" height="890" alt="" loading="lazy">
   </button>
-  <button id="lang" class="tool js" lang="en" aria-label="Switch to English"><svg aria-hidden="true"><use href="#globe"/></svg><span>EN</span></button>
-  <a href="qr.svg" class="tool" id="showQR"><svg aria-hidden="true"><use href="#qr"/></svg><span data-en="Share">Chia sẻ</span></a>
-</header>
-<main>
-  <div class="portrait">
-    <img src="../assets/portrait.webp" width="1024" height="684" alt="Đặng Gia Khánh" fetchpriority="high">
-    <div class="location"><svg aria-hidden="true"><use href="#pin"/></svg><span data-en="Da Nang, Vietnam">Đà Nẵng, Việt Nam</span><time class="js"></time></div>
+
+  <div class="tools js">
+    <button id="send"><svg aria-hidden="true"><use href="#share"/></svg><span data-en="Share">Chia sẻ</span></button>
+    <button id="lang" lang="en" aria-label="EN, switch to English"><svg aria-hidden="true"><use href="#globe"/></svg><span>EN</span></button>
+    <button id="theme" aria-label="Chế độ tối" data-label="Dark mode" aria-pressed="false">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+    </button>
   </div>
-  <section class="intro" aria-labelledby="name">
-    <p class="role">AI Engineer</p>
-    <h1 id="name">Đặng Gia <em>Khánh<svg aria-hidden="true" viewBox="0 0 216 18">
-      <path d="M3 14C29 5 134 -4 206 6Q216 8 210 10C159 4 73 8 8 17Q1 18 3 14Z"/>
-    </svg></em></h1>
-    <p class="story" data-en="At B Productions, my team and I build AI tools that help colleagues log hours via chat, search documents and edit videos.">Tại B Productions, mình cùng nhóm phát triển công cụ AI giúp chấm công qua tin nhắn, tra cứu tài liệu và dựng video.</p>
-    <div class="portfolio">
-      <a href="../" id="home"><svg aria-hidden="true"><use href="#globe"/></svg><span data-en="Portfolio">Xem portfolio</span></a>
-      <a href="../assets/Dang-Gia-Khanh-CV.pdf?v=11" target="_blank" rel="noopener noreferrer" type="application/pdf"><svg aria-hidden="true"><use href="#file"/></svg><span data-en="View CV">Xem CV</span></a>
+
+  <section class="reach" aria-labelledby="name">
+    <div class="who">
+      <h1 id="name" data-rise="letters" data-en="Contact Khánh">Liên&nbsp;hệ với&nbsp;Khánh</h1>
+      <p data-en="AI Engineer in Da Nang, Vietnam. Looking for work in agriculture and biomedicine.">AI Engineer tại Đà Nẵng, đang tìm việc trong nông&nbsp;nghiệp và y&nbsp;sinh.</p>
     </div>
-  </section>
-  <section class="contact" aria-labelledby="contact-title">
-    <div class="subhead">
-      <h2 id="contact-title" data-en="Contact">Liên hệ</h2>
-      <a class="download" href="Dang-Gia-Khanh.vcf?v=4" type="text/vcard" download="Dang-Gia-Khanh.vcf"><svg aria-hidden="true"><use href="#add"/></svg><span data-en="Save contact">Lưu danh bạ</span></a>
+    <div class="main">
+      <a class="keep" data-rise="main" href="Dang-Gia-Khanh.vcf?v=5" type="text/vcard" download="Dang-Gia-Khanh.vcf"><svg aria-hidden="true"><use href="#add"/></svg><span data-en="Save contact">Lưu danh bạ</span></a>
+      <button class="code js" id="flip" data-rise="side" aria-pressed="false"><svg aria-hidden="true"><use href="#qr"/></svg><span data-en="QR code">Mã QR</span></button>
     </div>
-    <div class="item">
-      <a href="mailto:khanhdgqe180087@fpt.edu.vn">
-        <svg aria-hidden="true"><use href="#mail"/></svg><span><small>Email</small><span>khanhdgqe180087@fpt.edu.vn</span></span>
-      </a>
-      <button class="copy js" data-copy="email" aria-label="Sao chép email" data-label="Copy email"><svg aria-hidden="true"><use href="#copy"/></svg></button>
-    </div>
-    <div class="item">
-      <a href="tel:+84941761768">
-        <svg aria-hidden="true"><use href="#phone"/></svg><span><small data-en="Phone">Điện thoại</small><span data-en="+84 941 761 768">0941 761 768</span></span>
-      </a>
-      <button class="copy js" data-copy="phone" aria-label="Sao chép số điện thoại" data-label="Copy phone number"><svg aria-hidden="true"><use href="#copy"/></svg></button>
-    </div>
-  </section>
-  <nav class="social" aria-label="Mạng xã hội và hồ sơ" data-label="Social and professional profiles">
-    <a href="https://www.facebook.com/khanh.danggia.524/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#facebook"/></svg>Facebook</a>
-    <a href="https://www.instagram.com/giakhanhh2210/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#instagram"/></svg>Instagram</a>
-    <a href="https://www.tiktok.com/@giakhanhh2210" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#tiktok"/></svg>TikTok</a>
-    <a href="https://github.com/giakhanh22102004abcd-cmyk" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
-    <a href="https://app.notion.com/p/ng-Gia-Kh-nh-Portfolio-AI-Engineer-c419a2d4506983d0a53b01bd12ce4331" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#notion"/></svg>Notion</a>
-  </nav>
-  <section class="projects" aria-labelledby="featured">
-    <h2 id="featured" data-en="Featured projects">Dự án nổi bật</h2>
-    <div class="cards">
-      <a href="../#du-an-hive">
-        <img src="../assets/hive-audio.webp" width="72" height="72" alt="">
-        <span data-en="Bee sound analysis">Phân tích tiếng ong</span>
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg>
-      </a>
-      <a href="../#du-an-leaf">
-        <img src="../assets/durian-leaf.webp" width="72" height="72" alt="">
-        <span data-en="Durian leaf diseases">Bệnh trên lá sầu riêng</span>
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg>
-      </a>
-      <a href="../#du-an-health">
-        <img src="../assets/stroke-survey.webp" width="72" height="72" alt="">
-        <span data-en="Stroke research">Nghiên cứu đột quỵ</span>
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg>
-      </a>
-    </div>
+      <div class="way">
+        <a href="tel:+84941761768"><i class="coin" data-rise="coin"><svg aria-hidden="true"><use href="#phone"/></svg></i><span><small data-en="Call">Gọi điện</small><b data-en="+84 941 761 768">0941 761 768</b></span></a>
+        <button class="copy js" data-copy="phone" aria-label="Sao chép số điện thoại" data-label="Copy phone number"><svg aria-hidden="true"><use href="#copy"/></svg></button>
+      </div>
+      <div class="way">
+        <a href="mailto:khanhdgqe180087@fpt.edu.vn"><i class="coin" data-rise="coin"><svg aria-hidden="true"><use href="#mail"/></svg></i><span><small data-en="Email">Gửi email</small><b>khanhdgqe180087@fpt.edu.vn</b></span></a>
+        <button class="copy js" data-copy="email" aria-label="Sao chép email" data-label="Copy email"><svg aria-hidden="true"><use href="#copy"/></svg></button>
+      </div>
+    <nav class="social" aria-label="Mạng xã hội và hồ sơ" data-label="Social and professional profiles">
+      <a href="https://www.facebook.com/khanh.danggia.524/" target="_blank" rel="noopener noreferrer"><i class="coin" data-rise="coin"><svg aria-hidden="true"><use href="#facebook"/></svg></i><span>Facebook</span></a>
+      <a href="https://www.instagram.com/giakhanhh2210/" target="_blank" rel="noopener noreferrer"><i class="coin" data-rise="coin"><svg aria-hidden="true"><use href="#instagram"/></svg></i><span>Instagram</span></a>
+      <a href="https://www.tiktok.com/@giakhanhh2210" target="_blank" rel="noopener noreferrer"><i class="coin" data-rise="coin"><svg aria-hidden="true"><use href="#tiktok"/></svg></i><span>TikTok</span></a>
+      <a href="https://github.com/giakhanh22102004abcd-cmyk" target="_blank" rel="noopener noreferrer"><i class="coin" data-rise="coin"><svg aria-hidden="true"><use href="#github"/></svg></i><span>GitHub</span></a>
+      <a href="https://app.notion.com/p/ng-Gia-Kh-nh-Portfolio-AI-Engineer-c419a2d4506983d0a53b01bd12ce4331" target="_blank" rel="noopener noreferrer"><i class="coin" data-rise="coin"><svg aria-hidden="true"><use href="#notion"/></svg></i><span>Notion</span></a>
+    </nav>
+    <p class="more"><span data-en="Want to see my work?">Muốn xem mình đã làm gì?</span> <a href="../" data-en="Visit my website">Xem website giới thiệu</a> <a href="../assets/Dang-Gia-Khanh-CV.pdf?v=11" target="_blank" rel="noopener noreferrer" type="application/pdf" data-en="View CV">Xem CV</a></p>
   </section>
 </main>
-<dialog id="sharePanel" aria-labelledby="share-title">
-  <button id="dismiss" aria-label="Đóng" data-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
-  <h2 id="share-title" data-en="Share contact">Chia sẻ liên hệ</h2>
-  <p data-en="Scan to open Khánh’s contact page.">Quét mã để mở trang liên hệ của Khánh.</p>
-  <img class="code" width="225" height="225" src="qr.svg" alt="Mã QR của Đặng Gia Khánh" loading="lazy">
-  <button class="save" data-copy="link"><svg aria-hidden="true"><use href="#copy"/></svg><span data-en="Copy link">Sao chép liên kết</span></button>
-  <div class="more">
-    <a href="qr.svg" download="Dang-Gia-Khanh-QR.svg"><svg aria-hidden="true"><use href="#down"/></svg><span data-en="Save QR code">Tải mã QR</span></a>
-    <button id="native" hidden><svg aria-hidden="true"><use href="#share"/></svg><span data-en="Share">Chia sẻ</span></button>
-  </div>
-</dialog>
 <div class="notice" role="status"></div>
 </body>
 </html>
