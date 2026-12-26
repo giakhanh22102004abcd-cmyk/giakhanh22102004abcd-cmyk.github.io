@@ -5,7 +5,7 @@
    The sun, the shadows it throws and what the oak mirrors are drawn anew for every picture.
    Plain WebGL 2, no library. Lengths are metres: x to the right, y up, z towards the visitor, whose eye is 2.3 m away. */
 'use strict';
-window.liveRoom = async function ({desk, things, name, sign, still}) {
+window.liveRoom = async function ({desk, things, name, sign, shelf, still}) {
   const {PI, sin, cos, min, max, abs, hypot, round, sqrt, random} = Math;
   const FAR = 2.3, WALL = 1, STEP = .06, LOW = -.955, HIGH = -.615, BOARD = .032, NOSE = .012, DEEP = .015;      // the eye, the wall behind, where the upper step begins, how high both are; how thick a board is, how far it stands out, how thick the letters are
   const clamp = (x, a = 0, b = 1) => min(b, max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -88,7 +88,7 @@ window.liveRoom = async function ({desk, things, name, sign, still}) {
         c = vec3(.030, .031, .034) * (sky + SUNLIGHT * (max(dot(n, SUN), 0.) + .10 * through(vec3(b + n.xy * .05, -1.), .02)) * sun) + .010 * sky;
       }
       vec2 face = p + way * DEEP; float a = type(face, 0.), w = max(fwidth(a) * .75, .08);
-      vec3 cloth = vec3(.0058, .0062, .0074) * (sky + SUNLIGHT * SUN.z * through(vec3(face, -1. + DEEP), 0.)) + .0022 * sky;
+      vec3 cloth = vec3(.0040, .0043, .0052) * (sky + .40 * SUNLIGHT * SUN.z * through(vec3(face, -1. + DEEP), 0.)) + .0016 * sky;      // black enamel: the sun only warms it, so the name reads as well in the light as in the shade
       return mix(c, cloth, smoothstep(.5 - w, .5 + w, a));
     }
     float sole(vec2 p, vec4 s, float r) { vec2 a = p - s.xy, b = s.zw - s.xy; return max(length(a - b * clamp(dot(a, b) / dot(b, b), 0., 1.)) - r, 0.); }
@@ -263,6 +263,7 @@ window.liveRoom = async function ({desk, things, name, sign, still}) {
     if (!(posed && posed.alone)) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); use(man, values); shape(skin); gl.disable(gl.BLEND); }
     // What hangs on the wall as a part of the page goes with it.
     if (!tall && sign) { const far = WALL / (FAR + WALL) * m; sign.style.translate = `${(eye[0] * far).toFixed(2)}px ${(-eye[1] * far).toFixed(2)}px`; }
+    if (shelf) { shelf.style.setProperty('--ex', eye[0].toFixed(4)); shelf.style.setProperty('--ey', eye[1].toFixed(4)); }      // the blocks are seen by the same eye
   }
   const flat = () => { for (const what of [gl.BLEND, gl.DEPTH_TEST, gl.CULL_FACE]) gl.disable(what); };
   const lay = (s, to, w, h, keen) => { gl.bindFramebuffer(gl.FRAMEBUFFER, to); gl.viewport(0, 0, w, h); gl.activeTexture(SCENE); gl.bindTexture(gl.TEXTURE_2D, s.t); use(lens, {dot_: [1 / min(s.w, w), 1 / min(s.h, h)], keen}); square(); };
@@ -320,7 +321,7 @@ window.liveRoom = async function ({desk, things, name, sign, still}) {
 
   // Going back to the still picture: nothing here may listen or draw any more.
   const ears = new AbortController(), eyes = [], hear = (who, what, act, how) => who.addEventListener(what, act, {...how, signal: ears.signal});
-  const lose = () => { cancelAnimationFrame(frame); posed = {}; ears.abort(); eyes.forEach(e => e.disconnect()); canvas.remove(); if (sign) sign.style.translate = ''; gl.getExtension('WEBGL_lose_context')?.loseContext(); desk.dispatchEvent(new Event('lost')); };
+  const lose = () => { cancelAnimationFrame(frame); posed = {}; ears.abort(); eyes.forEach(e => e.disconnect()); canvas.remove(); if (sign) sign.style.translate = ''; if (shelf) shelf.removeAttribute('style'); gl.getExtension('WEBGL_lose_context')?.loseContext(); desk.dispatchEvent(new Event('lost')); };
 
   await made();
   if (!measure()) throw new Error('no page to stand on');

@@ -1,7 +1,7 @@
 'use strict';
 const get = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
-const root = document.documentElement, desk = get('.desk'), plate = get('#plate'), pass = get('.pass');
+const root = document.documentElement, desk = get('.desk'), plate = get('#plate'), pass = get('.pass'), shelf = get('.shelf');
 const pageURL = get('link[rel="canonical"]').href;
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), mouse = matchMedia('(hover: hover) and (pointer: fine)'), broad = matchMedia('(min-width: 760px) and (min-aspect-ratio: 9/10)');
 const store = {
@@ -31,7 +31,7 @@ function changeLanguage(english) {
   lang.lang = english ? 'vi' : 'en';
   lang.querySelector('span').textContent = english ? 'VI' : 'EN';
   lang.setAttribute('aria-label', say('EN, switch to English', 'VI, chuyển sang tiếng Việt'));
-  get('.more a').href = '../?lang=' + root.lang;
+  get('#website').href = '../?lang=' + root.lang;
   const mail = get('[data-mail]');
   mail.href = `${mail.href.split('?')[0]}?subject=${encodeURIComponent(say('Trao đổi công việc', 'Let’s talk about work'))}&body=${encodeURIComponent(say('Chào Khánh,\n\n', 'Hi Khánh,\n\n'))}`;
   get('#text').href = `sms:+84941761768?&body=${encodeURIComponent(say('Chào Khánh, mình xem trang của bạn và muốn trao đổi. Mình là ', 'Hi Khánh, I found your page and would like to talk. I am '))}`;
@@ -206,7 +206,7 @@ if (window.IntersectionObserver) {
 /* What he worked on last, straight from GitHub. Without an answer the line stays as it is written in the page. */
 const WORK = {
   'beehive-audio-classification': ['AI nghe tổ ong', 'beehive AI'], 'durian-leaf-disease-classification': ['AI sầu riêng', 'durian AI'], 'D-n-y-sinh': ['AI y sinh', 'health AI'], 'stroke-risk-explainer': ['AI đột quỵ', 'stroke AI'],
-  'AI-bproduction': ['AI dựng video', 'video AI'], 'AttendSift-AI': ['AI chấm công', 'attendance AI'], 'aio-main-': ['AI tra PDF', 'PDF AI'], 'D-n-HR-Hoanh-': ['quản lý nhân sự', 'HR app'],
+  'AI-bproduction': ['AI dựng video', 'video AI'], 'AttendSift-AI': ['AI chấm công', 'attendance AI'], 'aio-main-': ['AI tra PDF', 'PDF AI'], 'D-n-HR-Hoanh-': ['app quản lý nhân sự', 'HR app'],
   'Retail-Analytics-Forecasting-main': ['dự báo bán hàng', 'sales AI'], 'D-n-coffee': ['dự án cà phê', 'coffee app']
 };
 async function latest() {
@@ -221,8 +221,10 @@ async function latest() {
   if (!repos.length) return;
   const [name, when] = repos[0], day = time => Math.floor((time + 7 * 36e5) / 864e5), ago = day(Date.now()) - day(Date.parse(when));       // days as they are counted in Vietnam
   if (!(ago >= 0 && ago < 7)) return;
-  const line = get('#github small'), vi = ['Hôm nay', 'Hôm qua'][ago] || 'Tuần này', en = ['Today', 'Yesterday'][ago] || 'This week';
-  line.dataset.vi = `${vi}: ${WORK[name][0]}`; line.dataset.en = `${en}: ${WORK[name][1]}`; line.textContent = say(line.dataset.vi, line.dataset.en);
+  const line = get('#today'), tell = (el, vi, en) => { el.dataset.vi = vi; el.dataset.en = en; el.textContent = say(vi, en); };
+  tell(line.querySelector('small'), ['Hôm nay', 'Hôm qua'][ago] || 'Tuần này', ['Today', 'Yesterday'][ago] || 'This week');
+  tell(line.querySelector('b'), `Làm ${WORK[name][0]}`, `${ago === 1 ? 'Worked' : 'Working'} on ${WORK[name][1]}`); if (!translated.includes(line.querySelector('b'))) translated.push(line.querySelector('b'));
+  line.hidden = false;
 }
 addEventListener('load', () => setTimeout(() => latest().catch(() => {}), 600));
 
@@ -250,6 +252,9 @@ tilt.addEventListener('click', async () => {
   message(yes ? say('Nghiêng máy để nhìn quanh', 'Tilt your phone to look around') : say('Máy chưa cho phép. Bạn vuốt ngang trên ảnh nhé', 'Not allowed here. Swipe across the picture instead'), {time: 3600});
 });
 
+/* His places are set on the shelf, one after the other. */
+root.classList.remove('bare'); briefly(shelf, 'placed', 1700);
+
 /* The living room. If it cannot be drawn, or takes too long, the photograph of it stays. */
 const settle = () => { live = null; tilt.hidden = true; root.classList.remove('arriving'); desk.classList.remove('alive'); };
 desk.addEventListener('lost', settle);
@@ -258,6 +263,6 @@ const greet = () => { briefly(get('.number'), 'shine', 1400); briefly(get('.call
 desk.addEventListener('landed', greet, {once: true});
 if (root.classList.contains('arriving')) {
   setTimeout(() => root.classList.remove('arriving'), 3500);
-  Promise.resolve().then(() => window.liveRoom({desk, things: get('.things'), name: get('#name'), sign: plate, still: calm.matches}))
+  Promise.resolve().then(() => window.liveRoom({desk, things: get('.things'), name: get('#name'), sign: plate, shelf, still: calm.matches}))
     .then(room => { live = room; tilt.hidden = !live.asks; }).catch(() => { settle(); setTimeout(greet, 600); });
 }
