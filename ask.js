@@ -33,6 +33,9 @@ const passages=[
  {id:'method',title:tr('Cách Khánh kiểm tra kết quả','How Khánh checks results'),go:open('intern'),
   text:tr('Khi làm TTS Manager, Khánh viết thêm một bộ tính độc lập bằng Python để đối chiếu. Nhờ vậy Khánh phát hiện 379 lịch thực tập bị đếm thừa buổi, sửa quy tắc và thử lại cho khớp cả 20.000 trường hợp giả lập.','While building TTS Manager, Khánh wrote an independent calculator in Python to compare against. It exposed 379 internships with too many sessions counted. He fixed the rule and re-ran all 20,000 simulated cases until they matched.'),
   keys:tr('kiểm chứng kiểm thử kiểm tra cách làm việc quy trình test đảm bảo chất lượng làm sao biết đúng sai tin cậy tin được không lỗi bug sửa lỗi','verify verification testing test process quality reliable trust correct right wrong bug bugs debugging fix')},
+ {id:'safety',title:tr('Khi AI sai thì sao?','What if the AI is wrong?'),go:open('attend'),
+  text:tr('Khánh để AI gợi ý và giữ quyền quyết định cho người. Ở AttendSift AI, dòng công thiếu căn cứ trong tin gốc thì chờ nhân sự. Thử cho AI sai một chỗ ở 4.800 tin giả lập, không cái sai nào lọt vào bảng công. Ở dự án đột quỵ, trợ lý chỉ được nêu con số do phần mềm tính ra.','Khánh lets the AI suggest and leaves the decision to people. In AttendSift AI an entry without evidence in its message waits for HR. With one AI mistake in each of 4,800 made-up messages, none got into the timesheet. In the stroke project the assistant may only state numbers that the software has computed.'),
+  keys:tr('ai sai thì sao ai nhầm ai bịa bịa ra đoán bừa tránh ngăn chống rủi ro an toàn chịu trách nhiệm ai quyết định con người duyệt','ai wrong mistake mistakes misread hallucinate made up risk safe safety responsible human in the loop control')},
  {id:'contact',title:tr('Liên hệ với Khánh','Contact Khánh'),go:{kind:'contact',id:'interview'},
   text:tr('Bạn có thể gửi email tới ','You can email ')+email+tr(' hoặc gọi ',' or call ')+$('#profile-phone').textContent.trim()+tr('. Trang cũng có mẫu mời phỏng vấn, soạn sẵn thư và giờ hẹn.','. The site also has an interview form that prepares the message and the time.'),
   keys:tr('liên lạc nhắn tin gửi số điện thoại email mail hẹn phỏng vấn gọi zalo facebook tiktok gặp mặt trao đổi','phone number email mail address interview call meet reach send message schedule facebook tiktok')},
@@ -223,7 +226,7 @@ async function answer(){
 input.addEventListener('focus',()=>window.loadSkills?.(),{once:true});
 form.addEventListener('submit',event=>{event.preventDefault();answer()});
 input.addEventListener('input',()=>{if(!input.value.trim())box.replaceChildren()});
-for(const text of tr(['Khánh đã dẫn dắt nhóm nào?','Kết quả nhận diện bệnh lá ra sao?','Từng làm gì với dữ liệu y tế?','Khi nào tốt nghiệp?'],['Which teams has he led?','How accurate is the leaf model?','Any work with health data?','When does he graduate?'])){
+for(const text of tr(['Khánh đã dẫn dắt nhóm nào?','Kết quả nhận diện bệnh lá ra sao?','AI sai thì sao?','Từng làm gì với dữ liệu y tế?','Khi nào tốt nghiệp?'],['Which teams has he led?','How accurate is the leaf model?','What if the AI is wrong?','Any work with health data?','When does he graduate?'])){
  const button=document.createElement('button');
  button.type='button';button.textContent=text;
  button.addEventListener('click',()=>{input.value=text;answer()});
