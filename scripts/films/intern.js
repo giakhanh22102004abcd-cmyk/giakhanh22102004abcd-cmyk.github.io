@@ -1,19 +1,21 @@
-/* Internship planner: interns come in by half days, the tool counts every half day, skips holidays and
-   stops at the right one, shows the next twelve weeks, and HR hires in time. Numbers and screens are
-   the sample data of the project: 88 half days, and 7 to 2 interns over twelve weeks. */
+/* Internship planner: interns come in by half days, the tool counts every half day on a wall calendar, skips
+   holidays and stops at the right one, sets up the next twelve weeks as a model on the desk, and HR hires in
+   time. Numbers and screens are the sample data of the project: 88 half days, and 7 to 2 interns over twelve
+   weeks. */
 importScripts('/scripts/films/kit.js');
-const A=5.2,B=10.8,C=15.6,D=21,E=26.4;
+const A=5.2,B=11,C=15.6,D=21.4,E=26.8,WK=10,P=.157,BY=1.44,BZ=-.42;
+/* Two places: the office where people meet, and the wall calendar behind the planning desk. */
+const office=path([[0,.15,1.10,.35,4.9,.10,-.66],[2.8,.20,1.12,.50,4.3,.10,-.22],[A+.8,.10,1.16,.5,3.9,.08,.06],[A+2,.10,1.16,.5,3.9,.08,.06],
+ [D-.3,.51,1.16,1.27,4.3,.07,4.72],[D+1.6,.51,1.16,1.27,4.1,.06,4.85],[E-1,.51,1.17,1.27,3.95,.06,5.25],[E,.15,1.10,.35,4.9,.10,2*PI-.66]]);
+const planning=path([[A-.2,-.20,1.56,-.10,2.60,.05,-.40],[A+1.8,-.08,1.58,-.08,2.98,.06,-.20],[B-.4,.04,1.58,-.08,2.98,.06,.06],[B+1.9,.08,1.58,-.10,2.80,.05,.16],[C-.5,.08,1.54,-.08,2.86,.07,.10],
+ [C+1.2,.0,.93,.20,2.36,.50,-.16],[D-.4,.05,.96,.20,2.42,.46,.12],[D+.7,.05,.96,.20,2.46,.45,.16]]);
 self.film={
- name:'intern',tone:'indigo',steps:[A,B-A,C-B,D-C,E-D],reach:3.6,exposure:1.05,light:{sun:2.7,sky:1.55,fill:1.2,rim:1.8,warm:0xfff0dc,above:0xf2f1ee,below:0x6a5a46},
- camera(t){
-  self.way??=path([
-   [0,.15,1.10,.35,4.9,.10,-.66],[2.8,.20,1.12,.50,4.3,.10,-.22],[A-.4,.10,1.18,.5,4.1,.08,.06],
-   [A+1.3,0,1.25,.2,4.3,.14,.20],[B-.2,0,1.25,.2,4.2,.10,.62],[C-.3,0,1.25,.2,4.0,.13,1.10],
-   [C+1.5,0,1.20,.2,4.3,.30,1.45],[D-.4,0,1.22,.2,4.1,.16,2.25],[D+1.6,.51,1.16,1.27,4.1,.06,4.85],[E-1,.51,1.17,1.27,3.95,.06,5.25],[E,.15,1.10,.35,4.9,.10,2*PI-.66]]);
-  return way(t);
- },
+ name:'intern',tone:'indigo',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.15,rim:1.8,warm:0xfff0dc,above:0xf2f1ee,below:0x6a5a46},
+ camera(t){const there=pass===1?false:pass===2?true:t>A+.3&&t<D+.25;return (there?planning:office)(t)},
  async build(scene){
-  const picture=await officePlate(),room=await indoors(scene,{picture,floorAt:.727,power:1.02,wood:['#9c7a55','#b8946a','#866646']}),hide=veil(scene,picture,{tone:.15,y:.2,tint:[.85,.95,1.25]});
+  const picture=await officePlate(),room=await indoors(scene,{picture,floorAt:.727,power:1.02,wood:['#9c7a55','#b8946a','#866646']}),dim=veil(scene,picture,{tone:.60,y:.2,tint:[.96,.99,1.04]});
+  const inter=new FontFace('Inter','url(/assets/Inter-700Bold.woff2)');await inter.load();self.fonts.add(inter);
+  const write=(x,text,l,t,size,color,align='center')=>{x.font=`700 ${size}px Inter`;x.textAlign=align;x.textBaseline='alphabetic';x.fillStyle=color;x.fillText(text,l,t)};
   const [dash,note,list]=await Promise.all(['dashboard','notifications','interns'].map(n=>photoOf('/scripts/films/ui/intern-'+n+'.webp')));
   const table=desk(1.5,.76);table.position.set(-.75,0,-.1);scene.add(table);const screenMap=texture(crop(list,[0,34,1400,841],1400)),pc=laptop(screenMap);pc.position.set(-.75,.74,-.06);pc.rotation.y=PI;scene.add(pc);const pot=potPlant(.72);pot.position.set(-1.32,.74,-.24);const cup=mug(0x2b4c9b);cup.position.set(-.24,.74,.10);scene.add(pot,cup);
   const hr=await man({shirt:0xdfe7ee,trousers:0x2f3a55,skin:0xd3a581,hair:0x241914,figure:'woman',style:'long',cut:'long',print:'stripe',shoes:0x6b4c3c,glasses:0x5a3a28,face:{long:.2}});scene.add(hr.root);const c1=chair(0x33425c);c1.position.set(-.75,0,-.78);scene.add(c1);
@@ -23,26 +25,37 @@ self.film={
   const next=await man({shirt:0xc46a4a,trousers:0x3c4450,skin:0xd3a581,hair:0x3a2418,figure:'woman',style:'tail',face:{cheek:.7,chin:-.6},shoes:0xe4e2dc,soles:0xf2f1ec});next.pose();tag(next);scene.add(next.root);
 
   /* The calendar: ten weeks side by side, five days each, every day a morning and an afternoon. */
-  const WK=10,P=.262,board=group(scene),free=new Set([17,18,33]),tiles=[];put(rbox(WK*P+.12,5*P+.12,.05,.03),clay(0x16203c,{roughness:.6}),0,0,-.03,board);
-  const white=clay(0xf2f1ea,{roughness:.7}),red=clay(0xd8452f,{roughness:.55});
-  for(let d=0;d<50;d++){const w=floor(d/5),q=d%5,m=put(rbox(P-.026,P-.026,.022,.012),free.has(d)?red:white,(w-(WK-1)/2)*P,(2-q)*P,.008,board);tiles.push(m);if(free.has(d)){const b=badge('cross','#b2301d',.13,0xd8452f);facing.splice(facing.indexOf(b),1);b.position.set(m.position.x,m.position.y,.035);board.add(b)}}
-  const slots=[];for(let d=0;d<50&&slots.length<88;d++)if(!free.has(d))for(let k=0;k<2&&slots.length<88;k++)slots.push([tiles[d].position.x+(k?1:-1)*.056,tiles[d].position.y,k,d]);
-  const half=new T.InstancedMesh(rbox(.094,.20,.06,.012),new T.MeshStandardMaterial({roughness:.42}),88),M=new T.Matrix4(),q0=new T.Quaternion(),p0=v3(),s0=v3(),tone=new T.Color();half.frustumCulled=false;slots.forEach((s,i)=>half.setColorAt(i,tone.set(s[2]?0x3f74d8:0xf2b33d)));board.add(half);board.traverse(o=>{o.castShadow=false});
-  const flagAt=slots[87],goal=badge('flag','#2f8f6c',.24);scene.add(goal);
-  const count=card(.62,.24,sheet(620,240,(x,w,h,n=0)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.textAlign='center';x.fillStyle=n>=88?'#23845f':'#22409a';x.font='700 128px "DejaVu Sans",sans-serif';const a=String(n).padStart(2,'0')+'/88';x.fillText(a,w/2,142);pill(x,40,186,540,24,'#dde3ee',12);pill(x,40,186,540*n/88,24,n>=88?'#2f8f6c':'#2b4fb8',12)}),{r:.05});scene.add(count);let shown=-1;
+  const back=group(scene),oakF=timber(),steel=metal(0x23292e),board=group(back),free=new Set([17,18,33]),tiles=[];board.position.set(0,BY,BZ);
+  put(rbox(WK*P+.10,5*P+.155,.022,.006),clay(0x2b3658,{roughness:.8}),0,.022,-.012,board);for(const s of [-1,1]){put(rbox(WK*P+.19,.042,.066,.010),oakF,0,.022+s*(2.5*P+.095),0,board);put(rbox(.042,5*P+.232,.066,.010),oakF,s*(5*P+.072),.022,0,board);put(rbox(.05,BY-.2,.05,.008),steel,s*.70,-BY/2-.10,-.035,board);put(rbox(.06,.03,.46,.008),steel,s*.70,-BY+.015,0,board)}
+  const white=clay(0xf4f3ee,{roughness:.75}),red=clay(0xd8452f,{roughness:.55}),X=w=>(w-(WK-1)/2)*P,Y=q=>(2-q)*P-.012;
+  for(let w=0;w<WK;w++){const m=put(new T.PlaneGeometry(.10,.045),new T.MeshBasicMaterial({map:sheet(200,90,(x,a,h)=>write(x,String(w+1),a/2,h/2+24,64,'#c9d4f2')),transparent:true,toneMapped:false}),X(w),2.5*P+.026,.003,board);m.castShadow=false}
+  for(let d=0;d<50;d++){const w=floor(d/5),q=d%5,m=put(rbox(P-.014,P-.014,.008,.004),free.has(d)?red:white,X(w),Y(q),.003,board);tiles.push(m);if(free.has(d)){const b=put(new T.PlaneGeometry(.10,.10),new T.MeshBasicMaterial({map:sheet(160,160,(x,a)=>icon(x,'cross',a/2,a/2,130,'#fff')),transparent:true,toneMapped:false}),X(w),Y(q),.0085,board);b.castShadow=false}}
+  const slots=[];for(let d=0;d<50&&slots.length<88;d++)if(!free.has(d))for(let k=0;k<2&&slots.length<88;k++)slots.push([tiles[d].position.x+(k?1:-1)*.0345,tiles[d].position.y,k,d]);
+  // Magnets: yellow for a morning, blue for an afternoon.
+  const half=new T.InstancedMesh(rbox(.060,.122,.018,.007),new T.MeshPhysicalMaterial({roughness:.30,clearcoat:.5,clearcoatRoughness:.2}),88),M=new T.Matrix4(),q0=new T.Quaternion(),e0=new T.Euler(),p0=v3(),s0=v3(),tone=new T.Color();half.frustumCulled=false;half.castShadow=true;half.receiveShadow=true;slots.forEach((s,i)=>half.setColorAt(i,tone.set(s[2]?0x3f74d8:0xf2b33d)));board.add(half);
+  const flagAt=slots[87],goal=group(board);{link(v3(0,0,0),v3(0,.0,.085),.0045,steel,goal);const f=put(rbox(.105,.066,.004,.002),clay(0x2f9a6c,{roughness:.6}),.052,.0,.080,goal);put(ball3(.010,18),clay(0x2f9a6c),0,0,.088,goal);const i2=put(new T.PlaneGeometry(.05,.05),new T.MeshBasicMaterial({map:sheet(96,96,(x,a)=>icon(x,'check',a/2,a/2,92,'#fff')),transparent:true,toneMapped:false}),.056,0,.0826,goal);i2.castShadow=false;goal.position.set(flagAt[0],flagAt[1],.012)}
+  /* A counter with falling digits hangs above the calendar. */
+  const counter=group(board);counter.position.set(0,2.5*P+.232,.006);put(rbox(.58,.188,.055,.014),clay(0x191f2e,{roughness:.45}),0,0,0,counter);
+  const digit=n=>sheet(200,300,(x,w,h,v=0)=>{x.fillStyle='#f7f6f1';x.beginPath();x.roundRect(0,0,w,h,22);x.fill();write(x,String(v),w/2,h/2+82,232,'#1c2740');x.fillStyle='#0b0f18';x.fillRect(0,h/2-2.5,w,5)}),wheels=[-.205,-.105].map(x=>{const map=digit(0),g=group(counter);g.position.set(x,0,.0285);const face2=put(new T.PlaneGeometry(.092,.138),new T.MeshBasicMaterial({map,toneMapped:false,transparent:true}),0,0,.0015,g);face2.castShadow=false;const flap=group(g),fl=put(new T.PlaneGeometry(.092,.069),new T.MeshStandardMaterial({color:0xf7f6f1,side:T.DoubleSide,roughness:.6}),0,.0345,0,flap);fl.castShadow=false;flap.position.z=.004;return {map,flap,v:0,at:-9}});
+  {const m=put(new T.PlaneGeometry(.265,.138),new T.MeshBasicMaterial({map:sheet(576,300,(x,w,h)=>{write(x,'/',70,h/2+76,214,'#8fa0c9');write(x,'88',330,h/2+82,232,'#f7f6f1')}),transparent:true,toneMapped:false}),.105,0,.030,counter);m.castShadow=false}
+  let shown=-1;
   // When does each half day fall? The count waits a moment at a holiday.
-  const beat=slots.map(([,, ,d],i)=>{const skipped=[...free].filter(f=>f<d).length;return i*.074+skipped*.25});const lastBeat=beat[87],T0=A+1.25;
+  const beat=slots.map(([,, ,d],i)=>{const skipped=[...free].filter(f=>f<d).length;return i*.076+skipped*.30}),lastBeat=beat[87],T0=A+1.0;
 
-  /* Twelve weeks: one small figure for every intern. */
-  const plan=[7,6,5,5,5,5,4,3,3,3,3,2],hall=group(scene),FIG=.30,DX=.235;put(rbox(12*DX+.16,.05,1.36,.02),clay(0x16203c,{roughness:.6}),0,-.028,-.36,hall);
-  const enough=person({shirt:0x3f74d8,trousers:0x25324f}),short=person({shirt:0xf08a2a,trousers:0x4a3524}),crowd=[];
-  plan.forEach((n,w)=>{put(rbox(DX-.03,.012,1.26,.006),clay(w?0x24335c:0x35509a),(w-5.5)*DX,.0,-.36,hall);for(let k=0;k<n;k++){const g=(n<4?short:enough).root.clone();g.scale.setScalar(FIG);g.position.set((w-5.5)*DX,.008,.17-k*.165);hall.add(g);crowd.push({g,w,k})}});
-  const line=put(rbox(12*DX+.12,.012,.012,.004),lit(0xffb347,1.2),0,.012,.17-3.5*.165,hall);hall.traverse(o=>{if(o.isMesh)o.receiveShadow=true});
+  /* Twelve weeks as a model on the desk: one small figure for every intern, from the back to the front. The
+     line stands behind the fourth place. Where one is missing there is only a red shape. */
+  const bench=desk(1.72,.74);bench.position.set(0,0,.27);back.add(bench);
+  const plan=[7,6,5,5,5,5,4,3,3,3,3,2],hall=group(back),FIG=.128,DX=.124,DZ=.080,Z0=.285;hall.position.set(0,.742,.27);put(rbox(12*DX+.05,.014,.660,.006),clay(0x2b3658,{roughness:.7}),0,.007,-.010,hall);
+  const ghost=new T.MeshBasicMaterial({color:0xff6a3d,transparent:true,opacity:.42,depthWrite:false,toneMapped:false}),enough=person({shirt:0x3f74d8,trousers:0x25324f}),short=person({shirt:0xf0a02a,trousers:0x4a3524}),missing=person({});missing.root.traverse(o=>{if(o.isMesh){o.material=ghost;o.castShadow=false;o.receiveShadow=false}});
+  const crowd=[];plan.forEach((n,w)=>{const x=(w-5.5)*DX;put(rbox(DX-.012,.006,.560,.003),clay(n<4?0x5b4a3a:0x3a4a78,{roughness:.7}),x,.016,.028,hall);const l=put(new T.PlaneGeometry(.075,.050),new T.MeshBasicMaterial({map:sheet(150,100,(q,a,h)=>write(q,String(w+1),a/2,h/2+26,72,n<4?'#ffc27a':'#dbe4ff')),transparent:true,toneMapped:false}),x,.0205,.292-.0,hall);l.rotation.x=-PI/2;l.position.z=.335-.02;l.castShadow=false;
+   for(let k=0;k<max(n,4);k++){const g=(k>=n?missing:n<4?short:enough).root.clone();g.scale.setScalar(FIG);g.position.set(x,.019,k*DZ-.262);hall.add(g);crowd.push({g,w,k,gone:k>=n})}});
+  const need=put(rbox(12*DX+.03,.0045,.0065,.002),lit(0xffb347,1.25),0,.022,3.5*DZ-.262,hall);need.castShadow=false;
+  self.show=[board,bench,hall];
   const chart=tablet(texture(crop(dash,[731,358,637,282],1280)),1.24,.56,{rim:.018});scene.add(chart);
-  const inbox=tablet(texture(crop(note,[258,42,1120,440],1300)),1.36,.546,{rim:.016});scene.add(inbox);const bell=badge('bell','#d8452f',.18),done=badge('check','#2f8f6c',.20);scene.add(bell,done);
+  const inbox=tablet(texture(crop(note,[258,42,1120,440],1300)),1.36,.546,{rim:.016});scene.add(inbox);const bell=badge('bell','#d8452f',.18),done=badge('check','#2f8f6c',.20);scene.add(bell,done);const front=group(scene);front.add(table,pc,pot,cup,c1);
   return (t,i,c)=>{
-   aim(c);first.feel({smile:.8});next.feel({smile:t>D+1.6?1:.5},hump(D+3.4,D+3.6,E-1.2,E-1.0,t)*.8);hr.feel({smile:t>D+1.6?.9:.3},hump(D+2.2,D+2.4,D+3.3,D+3.5,t));const away=dissolve(S(A+.1,A+.9,t)*(1-S(D-.15,D+.6,t)));hide(away,c,-.95);const real=away<.985,last=t>D-.2&&t<E-.02;
-   for(const o of [table,pc,pot,cup,c1,hr.root,first.root])o.visible=real;next.root.visible=real&&last;
+   aim(c);first.feel({smile:.8});next.feel({smile:t>D+1.6?1:.5},hump(D+3.4,D+3.6,E-1.2,E-1.0,t)*.8);hr.feel({smile:t>D+1.6?.9:.3},hump(D+2.2,D+2.4,D+3.3,D+3.5,t));const away=dissolve(S(A-.1,A+.6,t)*(1-S(D-.1,D+.6,t))),real=away<.5,last=t>D-.2&&t<E-.02;dim(real?0:.55,c,-1.6);
+   front.visible=hr.root.visible=real;first.root.visible=real&&!last;next.root.visible=real&&last;back.visible=!real;
    // The intern walks in. HR enters the schedule.
    if(!last){const g=clamp((t-.1)/3.2),e=1-(1-g)**1.25,from=v3(2.5,0,-.55),to=v3(.62,0,.52),way2=to.clone().sub(from),far=way2.length(),w=far*e;first.root.position.copy(from).addScaledVector(way2,e);const turn=S(3.0,3.6,t);first.root.rotation.y=mix(Math.atan2(way2.x,way2.z),-.62,turn);
     const p=first.walk(w,1-S(.88,1,g));if(turn>0)p.hands={L:{at:[mix(.25,.20,turn),mix(.86,1.08,turn),mix(.10,.36,turn)],pole:[.6,-1,-.3],point:[-.2,.5,1]}};p.nod=.06*turn;first.pose(p);
@@ -53,15 +66,14 @@ self.film={
     const mid=v3().addVectors(hr.root.position,next.root.position).multiplyScalar(.5);mid.y=1.02+mv;const local2=(m,q)=>{const o=q.clone().sub(m.root.position).applyAxisAngle(v3(0,1,0),-m.root.rotation.y);return [o.x,o.y,o.z]},a1=local2(hr,mid),a2=local2(next,mid);const reach=(v,s)=>[mix(-.25,v[0]-.01,s),mix(.88,v[1],s),mix(.08,v[2]-.085,s)];
     hr.pose({hands:{R:{at:reach(a1,shake),pole:[-.7,-.8,-.4],point:[.05,-.02,1],roll:-1.2}},nod:.05,bow:.05*shake});if(shake>0){p.hands={R:{at:reach(a2,shake),pole:[-.7,-.8,-.4],point:[.05,-.02,1],roll:-1.2}};p.nod=.05}next.pose(p)}
    // The count.
-   const b=pop(A+.3,t,.8)*(1-S(C-.2,C+.5,t));board.visible=b>.01;const run=t-T0,n=beat.filter(s=>run>=s).length;
-   if(board.visible){place(board,0,-.12,.0);board.scale.setScalar(max(.01,b)*.85);board.rotation.set(-.10,c.turn+.30*sin((t-A)*.55)-.12,0);slots.forEach(([x,y],k)=>{const u=pop(beat[k],run,.34);M.compose(p0.set(x,y,.05+(1-min(1,u))*.35),q0,s0.setScalar(max(1e-4,u)));half.setMatrixAt(k,M)});half.instanceMatrix.needsUpdate=true}
-   if(n!==shown){shown=n;count.userData.map.redraw(n)}place(count,0,.66,.35);show(count,pop(A+.7,t,.6)*(1-S(C-.2,C+.3,t))*.92);
-   if(board.visible){board.updateMatrixWorld(true);goal.position.copy(board.localToWorld(v3(flagAt[0]+.05,flagAt[1]-.02,.24)))}show(goal,pop(T0+lastBeat+.35,t,.5)*(1-S(C-.2,C+.3,t))*(1+.06*sin(t*6)));
-   // The next twelve weeks.
-   const h=pop(C+.35,t,.7)*(1-S(D-.35,D+.3,t)),slide=Q(C+3.0,C+4.0,t);hall.visible=h>.01;if(hall.visible){place(hall,mix(0,-.44,slide),mix(-.46,-.30,slide),.1);hall.scale.setScalar(max(.01,h)*mix(.90,.60,slide));hall.rotation.y=c.turn+.34*sin((t-C)*.55)-.2;crowd.forEach(({g,w,k})=>{const u=pop(C+.7+w*.13+k*.03,t,.4);g.visible=u>.01;g.scale.setScalar(max(.001,FIG*u*(w>6?1+.06*sin(t*6+w):1)))});line.visible=t>C+2.4;line.scale.x=max(.01,S(C+2.4,C+3.0,t))}
-   place(chart,.56,.10,.6);show(chart,pop(C+3.2,t,.7)*(1-S(D-.3,D+.2,t))*.80);chart.userData.yaw=-.16;
-   const v=pop(D+.5,t,.6)*(1-S(E-1.0,E-.5,t));place(inbox,.76,.34,.25);show(inbox,v*.76);inbox.userData.yaw=-.12;place(bell,1.24,.55,.32);show(bell,pop(D+.8,t,.5)*(1-S(E-1.0,E-.5,t))*(1+.07*sin(t*22)*(1-S(D+1.3,D+2.1,t))));
-   place(done,-.42,.60,.3);show(done,pop(D+2.8,t,.45)*(1-S(E-1.0,E-.5,t)));
+   if(!real){const run=t-T0,n=beat.filter(s=>run>=s).length;slots.forEach(([x,y],k)=>{const u=clamp((run-beat[k]+.30)/.30),e=1-(1-u)**3;M.compose(p0.set(x,y+.05*(1-e),.016+.42*(1-e)),q0.setFromEuler(e0.set(-.5*(1-e),0,.3*sin(k*2.3)*(1-e))),s0.setScalar(u>0?1:1e-4));half.setMatrixAt(k,M)});half.instanceMatrix.needsUpdate=true;half.instanceColor.needsUpdate=true;
+    if(n!==shown){const still=shown<0;shown=n;const text=String(n).padStart(2,'0');wheels.forEach((q,k)=>{if(q.v!==text[k]){q.v=text[k];q.at=still?-9:t;q.map.redraw(text[k])}})}wheels.forEach(q=>{const u=clamp((t-q.at)/.10);q.flap.visible=u<1;q.flap.rotation.x=PI*u});
+    const g=pop(T0+lastBeat+.25,t,.45);goal.visible=g>.01;goal.scale.setScalar(max(.001,g));goal.position.z=.012+.10*(1-min(1,g));
+    // The next twelve weeks.
+    hall.visible=t>B+2.6;crowd.forEach(({g,w,k,gone})=>{const u=pop(gone?C+2.5+w*.10:C+.35+w*.12+k*.035,t,.4);g.visible=u>.01;g.scale.setScalar(max(.001,FIG*u));g.rotation.y=.10*sin(w*3+k*5)});ghost.opacity=.56+.16*sin(t*5);need.visible=t>C+1.9;need.scale.x=max(.01,S(C+1.9,C+2.5,t))}
+   place(chart,.45,.315,.10);show(chart,real?0:pop(C+3.3,t,.7)*.56);chart.userData.yaw=-.14;
+   const v=real?pop(D+.5,t,.6)*(1-S(E-1.0,E-.5,t)):0;place(inbox,.76,.34,.25);show(inbox,v*.76);inbox.userData.yaw=-.12;place(bell,1.24,.55,.32);show(bell,(real?1:0)*pop(D+.8,t,.5)*(1-S(E-1.0,E-.5,t))*(1+.07*sin(t*22)*(1-S(D+1.3,D+2.1,t))));
+   place(done,-.42,.60,.3);show(done,(real?1:0)*pop(D+2.8,t,.45)*(1-S(E-1.0,E-.5,t)));
   };
  }
 };

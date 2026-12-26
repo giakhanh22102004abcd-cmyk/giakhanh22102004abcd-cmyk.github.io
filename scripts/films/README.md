@@ -13,7 +13,7 @@ Thư mục này chứa mã nguồn của mười phim trong [danh sách dự án
 | `plates.mjs` | Vẽ ảnh của từng dự án trong danh sách: chỉ giữ vật chính của phim trên nền trơn |
 | `studio.mjs` | Phần chung của ba lệnh trên |
 | `tour.mjs` | Ghép phim “Cả 10 dự án trong một phút” từ mười phim trên |
-| `ui` | Ảnh chụp ứng dụng thật, chạy với dữ liệu mẫu của từng dự án. `retail.json` là doanh thu theo tháng và dự báo lấy từ dự án bán lẻ |
+| `ui` | Ảnh chụp ứng dụng thật, chạy với dữ liệu mẫu của từng dự án. `retail.json` là doanh thu theo tháng và dự báo lấy từ dự án bán lẻ. `pdf.json` là kết quả thật của câu hỏi trong phim tra cứu PDF, do `pdf-data.mjs` ghi ra |
 
 Cần có Node.js và ffmpeg. Chạy trong thư mục này:
 

@@ -38,7 +38,12 @@ def places(page):
     found = []
     for block in page.get_text("rawdict", flags=pymupdf.TEXTFLAGS_RAWDICT & ~pymupdf.TEXT_PRESERVE_IMAGES)["blocks"]:
         for line in block.get("lines", ()):
-            letters = [c for span in line["spans"] for c in span["chars"]]
+            # Where the file changes to another font it often leaves the space out. The gap is still there.
+            letters = []
+            for c in (c for span in line["spans"] for c in span["chars"]):
+                if letters and c["bbox"][0] - letters[-1]["bbox"][2] > 0.1 * (c["bbox"][3] - c["bbox"][1]):
+                    letters.append({"c": " ", "bbox": c["bbox"]})
+                letters.append(c)
             for word in words("".join(c["c"] for c in letters)):
                 box = [c["bbox"] for c in letters[word.start : word.end]]
                 found.append([min(b[0] for b in box), min(b[1] for b in box), max(b[2] for b in box), max(b[3] for b in box), word.key])

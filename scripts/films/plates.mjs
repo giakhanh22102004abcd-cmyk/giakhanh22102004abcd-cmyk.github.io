@@ -9,8 +9,8 @@ import fs from 'node:fs';import path from 'node:path';import {open,picture,site}
 // picture, from 0 to 1, where the middle of the scene stands.
 const plates={
  leaf:[14.9,1.02],hive:[2.6,.98],health:[18.72,1.1],airway:[8.5,1.09,.5,.556],
- attend:[14.55,.94,.555],intern:[15,1.2,.5,.52],pdf:[17.9,1,.5,.54],video:[14.8,.97,.5,.48],
- retail:[14.8,1.24,.5,.52],yolo:[11.3,.95]
+ attend:[12.6,.98,.5,.5],intern:[14.9,.98,.5,.5],pdf:[15.9,1.05,.5,.5],video:[21.7,1.1,.6,.5],
+ retail:[10.9,.92,.5,.52],yolo:[11.3,1.04]
 };
 const large=['leaf','hive','health','airway'],to=path.join(site,'assets/works');fs.mkdirSync(to,{recursive:true});
 for(const name of process.argv.length>2?process.argv.slice(2):Object.keys(plates)){

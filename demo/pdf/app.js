@@ -13,7 +13,7 @@ if(english){
 }
 /* The last question of each list is one the search cannot answer. It stays on the page on purpose. */
 const TRIES={
- 'so-tay-nhan-vien':[['quên chấm công thì phải làm gì','I forgot to clock in, what now'],['mật khẩu phải dài bao nhiêu ký tự','how long must a password be'],['hoàn ứng','expense refunds'],['mất laptop thì làm gì','I lost my laptop, what now',true]],
+ 'so-tay-nhan-vien':[['quên chấm công thì phải làm gì','I forgot to clock in, what now'],['mật khẩu phải dài bao nhiêu ký tự','how long must a password be'],['nộp hoàn ứng','claiming expenses, as in the film'],['hoàn ứng','expense refunds'],['mất laptop thì làm gì','I lost my laptop, what now',true]],
  'tim-kiem-nhi-phan':[['đệ quy','recursion'],['O(log n)','O(log n)'],['gia ma','pseudocode, typed without accents'],['độ phức tạp thời gian','time complexity',true]],
 };
 const input=$('#q'),found=$('.found'),tries=$('.tries'),sheet=$('.sheet'),view=$('.window'),own=$('.own'),title=$('#page-title'),file=$('.file'),turn=$$('[data-turn]');

@@ -3,6 +3,7 @@ import { readFileSync as read, existsSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
 import { inflateSync } from "node:zlib";
+import { execFileSync } from "node:child_process";
 
 const get = name => read(name, 'utf8');
 const app = get('app.js');
@@ -348,6 +349,9 @@ for(const id of ids){
   assert.equal(figures(film.steps),figures(other.steps),id+' figures in English');
 }
 assert.ok(html.indexOf('src="films.js')>0 && html.indexOf('src="films.js')<html.indexOf('src="app.js') && html.includes('href="films.css'));
+
+// What the search film shows is what the search in demo/pdf answers today.
+execFileSync(process.execPath,['scripts/films/pdf-data.mjs','check'],{stdio:['ignore','ignore','inherit']});
 
 // The first screen: four films in the order of their buttons. Each one lasts as long as its steps, has a
 // name for every thing that is marked, and no figure that KIEM-CHUNG.md does not know.

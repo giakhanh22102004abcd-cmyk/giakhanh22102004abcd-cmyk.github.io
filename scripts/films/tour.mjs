@@ -8,8 +8,8 @@ const master=name=>['master','hd'].map(kind=>`${from}/${name}-${kind}.mp4`).find
 // name, [start, end] of the first scene, [start, end] of the second, and the second shown in the opening
 const shots=[
  ['leaf',[11.4,14.4],[16.5,19.7],16.6],['hive',[1.7,4.7],[16.7,19.8],12.2],['health',[12,14.8],[22.3,25.4],22.4],['airway',[6.3,9.3],[21.5,24.6],6.3],
- ['attend',[6.2,9.2],[21.4,24.4],6.4],['intern',[11.4,14.4],[22.3,25.4],22.3],['pdf',[15.4,18.4],[21.4,24.6],15.6],['video',[16.6,19.6],[22.2,25.2],11.4],
- ['retail',[11.8,14.8],[21.9,25],12],['yolo',[6.6,9.6],[15.7,18.7],6.8]];
+ ['attend',[12,15],[19.1,22.1],12.3],['intern',[11.7,14.7],[18.2,21.2],12.5],['pdf',[13.6,16.6],[22.9,26],13.7],['video',[12.1,15.1],[18.2,21.2],16.4],
+ ['retail',[11.8,14.8],[21.9,25],12],['yolo',[6.4,9.4],[15.6,18.6],16.6]];
 const lead=3.2,soft=.3,inner=.25;
 const inputs=[],graph=[];
 const input=(name,at,long)=>{inputs.push('-ss',at.toFixed(3),'-t',long.toFixed(3),'-i',master(name));return inputs.filter(x=>x==='-i').length-1};

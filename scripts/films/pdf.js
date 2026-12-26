@@ -1,61 +1,110 @@
-/* Searching a long PDF: a rule hides somewhere in a thick handbook. The tool takes the pages apart and
-   notes which words stand on which page, ranks the passages for a question, and opens the very page, so
-   that the reader can check it. The question and the answer are those of the project's own handbook. */
+/* Searching a long PDF: a rule hides somewhere in a handbook. The tool takes the pages apart and keeps, like
+   the card catalogue of a library, a card for every word that says in which passages it stands. A question
+   opens the drawers of its words, the passages are ranked, and the very page opens, so that the reader can
+   check it. Pages, passages, scores and screen are the project's own sample handbook (ui/pdf.json). */
 importScripts('/scripts/films/kit.js');
-const A=5.2,B=10.4,C=14.6,D=19.8,E=25.8;
+const A=5.2,B=10.9,C=16.5,D=21.9,E=27.7,TOP=1.19,CW=.262,CH=.182;
+const readerside=path([[0,0,1.05,.05,4.2,.14,-.70],[2.6,.0,1.08,.0,3.3,.16,-.30],[A+.8,.0,1.02,.05,2.9,.22,.02],[A+1.8,.0,1.02,.05,2.9,.22,.05],
+ [D-.3,.04,1.12,.05,4.1,.12,4.95],[D+1.6,.06,1.12,.05,3.9,.12,5.05],[E-1.0,.08,1.12,.05,3.7,.12,5.36],[E,0,1.05,.05,4.2,.14,2*PI-.70]]);
+const archive=path([[A-.2,-.10,1.34,-.10,2.45,.10,-.42],[A+2.2,.0,1.23,-.05,2.76,.13,-.22],[B-.5,.0,1.20,.0,2.76,.17,.10],
+ [B+1.7,.02,1.15,.05,2.74,.33,.12],[C-.8,.02,1.16,.05,2.68,.32,-.04],[C+.9,.0,1.46,-.05,2.18,.13,-.12],[D-.4,.0,1.45,-.05,2.06,.12,.08],[D+.7,.0,1.44,-.05,2.10,.12,.13]]);
 self.film={
- name:'pdf',tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.4,exposure:1.04,light:{sun:2.6,sky:1.35,fill:1.15,rim:2.0,warm:0xffe2b8,above:0xefe6d6,below:0x5a4632},
- camera(t){
-  self.way??=path([
-   [0,0,1.05,.05,4.2,.14,-.70],[2.6,.0,1.08,.0,3.3,.16,-.30],[A-.5,.0,1.02,.05,2.9,.24,.0],
-   [A+1.6,0,1.30,.0,4.7,.12,.35],[B-.3,0,1.30,.0,4.7,.16,1.25],[C-.3,0,1.28,.0,4.3,.06,1.62],[D-.4,0,1.28,.0,4.3,.09,2.35],
-   [D+1.6,.06,1.12,.05,3.9,.12,5.05],[E-1.0,.08,1.12,.05,3.7,.12,5.36],[E,0,1.05,.05,4.2,.14,2*PI-.70]]);
-  return way(t);
- },
+ name:'pdf',tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.04,light:{sun:2.6,sky:1.35,fill:1.15,rim:2.0,warm:0xffe2b8,above:0xefe6d6,below:0x5a4632},
+ camera(t){const there=pass===1?false:pass===2?true:t>A+.3&&t<D+.25;return (there?archive:readerside)(t)},
  async build(scene){
-  const picture=await libraryPlate(),room=await indoors(scene,{picture,floorAt:.727,power:1.0,wood:['#6d4a30','#87603f','#573a25']}),hide=veil(scene,picture,{tone:.16,y:.2,tint:[1.05,1,.9]});
-  const table=desk(1.6,.80,.74,{legs:0x2a2522});scene.add(table);
-  const [answer,start]=await Promise.all(['04','01'].map(n=>photoOf('/scripts/films/ui/pdf-'+n+'.webp'))),pc=laptop(texture(crop(answer,[0,0,1200,745],1300)));pc.position.set(.34,.74,-.04);pc.rotation.y=PI-.22;scene.add(pc);
-  const reader=await man({shirt:0x7a4a3a,trousers:0x343c46,skin:0xc6966e,hair:0x20150f,style:'side',cut:'long',glasses:true,beard:.45,face:{long:.3,jaw:.2}});scene.add(reader.root);const seat=chair(0x4a3a30);seat.position.set(0,0,-.70);scene.add(seat);
-  const lampOf=group(scene);lampOf.position.set(-.62,.74,-.22);{const m=metal(0xb98d4a,{roughness:.25,metalness:.85});put(new T.CylinderGeometry(.075,.085,.02,40),m,0,.01,0,lampOf);put(new T.CylinderGeometry(.009,.009,.34,14),m,0,.18,0,lampOf);put(new T.CylinderGeometry(.075,.13,.12,48,1,true),clay(0x1f6b52,{side:T.DoubleSide,roughness:.3}),0,.38,0,lampOf);put(ball3(.04,20),lit(0xffe6b8,1.5),0,.355,0,lampOf)}
-  const cup=mug(0xd9c9a8);cup.position.set(.68,.74,.18);scene.add(cup);
-  // Three piles of paper and the handbook, open in front of him.
-  const pile=(x,z,n,r)=>{const g=group(scene);g.userData.pile=true;g.position.set(x,.74,z);for(let i=0;i<n;i++){const m=put(new T.BoxGeometry(.21,.0035,.297),clay(i%5?0xf2efe6:0xe3ddcc,{roughness:.9}),.006*sin(i*2.1),.002+i*.0037,.006*cos(i*1.7),g);m.rotation.y=.05*sin(i*1.3)+r}return g};
-  pile(-.40,.12,34,.2);pile(.62,-.12,20,-.3);
-  const book=group(scene);book.position.set(-.06,.742,.10);book.rotation.y=PI;const faces=[1,2,3,4,5,6].map(n=>written(420,594,{seed:n}));
-  put(rbox(.46,.012,.31,.004),clay(0x7a2f2a),0,.006,0,book);
+  const inter=new FontFace('Inter','url(/assets/Inter-700Bold.woff2)');await inter.load();self.fonts.add(inter);
+  const write=(x,text,l,t,size,color,align='left')=>{x.font=`700 ${size}px Inter`;x.textAlign=align;x.textBaseline='alphabetic';x.fillStyle=color;x.fillText(text,l,t);return x.measureText(text).width};
+  const picture=await libraryPlate(),room=await indoors(scene,{picture,floorAt:.727,power:1.0,wood:['#6d4a30','#87603f','#573a25']}),dim=veil(scene,picture,{tone:.50,y:.2,tint:[1.02,1,.95]});
+  const data=await(await fetch('/scripts/films/ui/pdf.json')).json(),[PW,PH]=data.page,sides=await Promise.all([1,2,3].map(n=>photoOf(`/demo/pdf/tai-lieu/so-tay-nhan-vien-${n}.webp`))),screen=await photoOf('/scripts/films/ui/pdf-demo.webp');
+  /* The reader at his desk, with the thick handbook. */
+  const desk1=group(scene),table=desk(1.6,.80,.74,{legs:0x2a2522});desk1.add(table);
+  const pc=laptop(texture(crop(screen,[0,0,1770,1097],1300)));pc.position.set(.34,.74,-.04);pc.rotation.y=PI-.22;desk1.add(pc);
+  const reader=await man({shirt:0x7a4a3a,trousers:0x343c46,skin:0xc6966e,hair:0x20150f,style:'side',cut:'long',glasses:true,beard:.45,face:{long:.3,jaw:.2}});scene.add(reader.root);const seat=chair(0x4a3a30);seat.position.set(0,0,-.70);desk1.add(seat);
+  const brass=metal(0xc99a4e,{roughness:.28,metalness:.8,emissive:0x2c1c06});
+  const lampOf=group(desk1);lampOf.position.set(-.62,.74,-.22);{put(new T.CylinderGeometry(.075,.085,.02,40),brass,0,.01,0,lampOf);put(new T.CylinderGeometry(.009,.009,.34,14),brass,0,.18,0,lampOf);put(new T.CylinderGeometry(.075,.13,.12,48,1,true),clay(0x1f6b52,{side:T.DoubleSide,roughness:.3}),0,.38,0,lampOf);put(ball3(.04,20),lit(0xffe6b8,1.5),0,.355,0,lampOf)}
+  const cup=mug(0xd9c9a8);cup.position.set(.68,.74,.18);desk1.add(cup);
+  const pile=(x,z,n,r)=>{const g=group(desk1);g.position.set(x,.74,z);for(let i=0;i<n;i++){const m=put(new T.BoxGeometry(.21,.0035,.297),clay(i%5?0xf2efe6:0xe3ddcc,{roughness:.9}),.006*sin(i*2.1),.002+i*.0037,.006*cos(i*1.7),g);m.rotation.y=.05*sin(i*1.3)+r}return g};pile(-.40,.12,34,.2);pile(.62,-.12,20,-.3);
+  const book=group(desk1);book.position.set(-.06,.742,.10);book.rotation.y=PI;const faces=[1,2,3].map(n=>written(420,594,{seed:n}));put(rbox(.46,.012,.31,.004),clay(0x7a2f2a),0,.006,0,book);
   const half=(s,map)=>{const g=new T.PlaneGeometry(.215,.29,16,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const u=(p.getX(i)/.215+.5);p.setZ(i,.030*max(0,sin(PI*clamp((s>0?u:1-u)*1.12)))**.7+.006)}g.computeVertexNormals();const m=put(g,new T.MeshStandardMaterial({map,roughness:.9,side:T.DoubleSide}),s*.1085,.014,0,book);m.rotation.x=-PI/2;return m};half(-1,faces[0]);half(1,faces[1]);
   const leafTurn=group(book);leafTurn.position.set(0,.036,0);const turnPage=put(new T.PlaneGeometry(.215,.29),new T.MeshStandardMaterial({map:faces[2],roughness:.9,side:T.DoubleSide}),.1075,0,0,leafTurn);turnPage.rotation.x=-PI/2;
 
-  /* The pages, taken apart: they circle round the viewer's point, and the words that matter light up. */
-  const N=26,hits=[4,11,17,22],best=11;
-  const pageOf=i=>sheet(300,424,(x,w,h,glow=0)=>{x.fillStyle='#fbfaf5';x.fillRect(0,0,w,h);let y=34;pill(x,30,y,150+40*sin(i),13,'#3c4a52',3);y+=32;for(let r=0;r<20;r++){let a=30;const end=r%6===5?150:270;let k=0;while(a<end-14){const len=min(end-a,14+26*abs(sin(i*7.1+r*3.3+k*1.9))),key=glow&&hits.includes(i)?(i===best?(r*7+k*3)%11<2:(r*7+k*3)%23===0):glow&&(r*5+k*7+i*3)%31===0;pill(x,a,y,len,8,key?(hits.includes(i)?'#f0a500':'#6fc3b0'):'#aab2b5',2);if(key&&hits.includes(i)){x.globalAlpha=.35;pill(x,a-3,y-4,len+6,16,'#ffd84a',4);x.globalAlpha=1}a+=len+7;k++}y+=r%6===5?24:16.5}});
-  const maps=Array.from({length:N},(_,i)=>pageOf(i)),pages=maps.map(map=>{const g=new T.Group(),m=put(new T.PlaneGeometry(.30,.424),new T.MeshStandardMaterial({map,roughness:.85,side:T.DoubleSide}),0,0,0,g);put(new T.PlaneGeometry(.30,.424),clay(0xf4f1e8),0,0,-.002,g).rotation.y=PI;g.traverse(o=>{o.castShadow=false});scene.add(g);return g});let lit2=false;
-  // The question, typed letter by letter, as in the app.
-  const query='hoàn ứng',asking=card(1.30,.22,sheet(1300,220,(x,w,h,n=0)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);icon(x,'search',96,h/2,86,'#2146b8');words(x,query.slice(0,n),176,h/2+30,86,'#1a2438',600);if(n<query.length||1){x.font='600 86px "DejaVu Sans","Liberation Sans",sans-serif';const q=x.measureText(query.slice(0,n)).width;x.fillStyle='#2146b8';x.fillRect(184+q,h/2-44,7,88)}pill(x,w-250,36,214,h-72,'#2146b8',26);icon(x,'search',w-143,h/2,74,'#fff')}),{r:.06,thick:.03});scene.add(asking);let typed=-1;
-  const medals=['1','2','3'].map((n,i)=>{const g=card(.15,.15,sheet(150,150,(x,w)=>{x.fillStyle=['#e9a417','#9fb0b8','#b98052'][i];x.fillRect(0,0,w,w);x.fillStyle='#fff';x.font='700 104px "DejaVu Sans",sans-serif';x.textAlign='center';x.fillText(n,w/2,w/2+38)}),{r:.075});scene.add(g);return g}),bars=[0,1,2].map(i=>{const m=put(rbox(.30,.05,.03,.012),clay([0xe9a417,0x9fb0b8,0xb98052][i]),0,0,0,scene);m.castShadow=false;return m});
-  const found=tablet(texture(crop(answer,[380,150,760,690],1100)),1.10,1.0);scene.add(found);const own=paper(written(420,594,{seed:7,mark:[9,11]}),.21,.297);own.scale.setScalar(1/reader.K);reader.hand('L').add(own);own.position.set(.02,-.17,.09);own.rotation.y=PI;
-  const same=badge('check','#1f8f6c',.20);scene.add(same);const o1=new T.Object3D(),o2=new T.Object3D(),order=[best,4,17];
+  /* The card catalogue: eighteen drawers in the order of the alphabet. */
+  const back=group(scene),walnut=grain(['#74492a','#4f2f17','#8f6038','#633d20']),oakF=new T.MeshStandardMaterial({map:walnut,roughness:.46}),planks=[.0,.31,.57,.83].map(o=>{const m=walnut.clone();m.wrapS=m.wrapT=T.RepeatWrapping;m.offset.set(o,o*1.7);m.needsUpdate=true;return new T.MeshStandardMaterial({map:m,roughness:.42})}),dark=clay(0x2b1d12,{roughness:.8}),frame=group(back);
+  put(rbox(1.70,.034,.56,.008),oakF,0,TOP-.017,-.235,frame);put(rbox(1.66,.040,.52,.008),oakF,0,TOP-.034-3*CH-.030,-.235,frame);for(const s of [-1,1])put(rbox(.036,3*CH+.03,.50,.006),oakF,s*(3*CW+.022),TOP-.034-1.5*CH-.006,-.235,frame);put(rbox(6*CW+.03,3*CH+.02,.02,.004),dark,0,TOP-.034-1.5*CH-.006,-.46,frame);
+  for(let c=1;c<6;c++)put(rbox(.012,3*CH+.01,.46,.002),oakF,(c-3)*CW,TOP-.034-1.5*CH-.006,-.235,frame);for(let r=1;r<3;r++)put(rbox(6*CW,.012,.46,.002),oakF,0,TOP-.040-r*CH,-.235,frame);put(new T.PlaneGeometry(6*CW,3*CH),dark,0,TOP-.034-1.5*CH-.006,-.028,frame);
+  for(const x of [-.76,.76])for(const z of [-.05,-.42])put(rbox(.055,TOP-.034-3*CH-.045,.055,.008),oakF,x,(TOP-.034-3*CH-.045)/2,z,frame);put(rbox(1.52,.045,.03,.006),oakF,0,.20,-.42,frame);
+  const letters=['A','B','C','D Đ','E','G','H','I K','L','M','N','O','P Q','R S','T','U Ư','V','X Y'],spare=new T.InstancedMesh(new T.BoxGeometry(.205,.095,.0012),new T.MeshStandardMaterial({color:0xf0e6cd,roughness:.9}),24);
+  const drawers=letters.map((name,i)=>{const c=i%6,r=floor(i/6),g=group(back),x=(c-2.5)*CW,y=TOP-.040-(r+.5)*CH;g.position.set(x,y,0);
+   put(rbox(CW-.016,CH-.016,.020,.006),planks[(i*7+r)%4],0,0,-.004,g);put(rbox(CW-.030,.008,.36,.002),oakF,0,-CH/2+.020,-.19,g);for(const s of [-1,1])put(rbox(.008,CH-.055,.36,.002),oakF,s*(CW/2-.020),-.012,-.19,g);put(rbox(CW-.030,CH-.055,.008,.002),oakF,0,-.012,-.366,g);
+   put(rbox(.122,.058,.006,.003),brass,0,.030,.008,g);const tag=put(new T.PlaneGeometry(.108,.044),new T.MeshStandardMaterial({map:sheet(432,176,(q,w,h)=>{q.fillStyle='#fbf6e6';q.fillRect(0,0,w,h);write(q,name,w/2,h/2+42,118,'#3a2a18','center')}),roughness:.7}),0,.030,.0116,g);tag.castShadow=false;
+   const stem=put(new T.CylinderGeometry(.005,.007,.016,20),brass,0,-.034,.013,g);stem.rotation.x=PI/2;put(ball3(.0135,28),brass,0,-.034,.026,g).scale.z=.72;
+   const cards=spare.clone();cards.instanceMatrix=new T.InstancedBufferAttribute(new Float32Array(24*16),16);const M=new T.Matrix4(),q=new T.Quaternion();for(let k=0;k<24;k++){q.setFromEuler(new T.Euler(-.10+.03*sin(k*3+i),0,.01*sin(k*5+i)));M.compose(v3(.003*sin(k*7+i),-.020+.004*sin(k*3+i),-.032-k*.0137),q,v3(1,1,1));cards.setMatrixAt(k,M)}cards.castShadow=cards.receiveShadow=true;cards.frustumCulled=false;g.add(cards);
+   return {g,cards,x,y}});
+  const drawerOf=text=>({m:9,l:8,c:2,p:12,d:3,o:11,k:7,v:16,t:14,n:10,h:6,u:15,b:1,x:17}[text.normalize('NFD').replace(/đ/i,'d')[0].toLowerCase()]);
+
+  /* The three pages of the sample handbook stand on the catalogue. A line of light reads them. */
+  const W1=.360,H1=W1*PH/PW,rail=put(rbox(1.42,.030,.075,.006),oakF,0,TOP+.015,-.33,back),pageX=[-.47,0,.47],LEAN=-.07;
+  const marked=(n,boxes,ink='#ffd84a')=>sheet(PW*2,PH*2,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(sides[n],0,0,w,h);x.globalCompositeOperation='multiply';x.fillStyle=ink;for(const [l,t,r,b] of boxes)x.fillRect(l*2-3,t*2-1,(r-l)*2+6,(b-t)*2+2);x.globalCompositeOperation='source-over'});
+  const seen=data.words.map(w=>w.page-1),maps=[0,1,2].map(n=>marked(n,data.words.filter(w=>w.page===n+1).map(w=>w.box),'#bfe6d6')),plain=[0,1,2].map(n=>marked(n,[]));
+  const pages=[0,1,2].map(n=>{const g=group(back);put(new T.BoxGeometry(W1+.004,H1+.004,.003),clay(0xf6f3ea,{roughness:.9}),0,0,0,g);const sheetOf2=map=>new T.MeshStandardMaterial({map,roughness:.85,emissiveMap:map,emissive:0x6a675f}),a=put(new T.PlaneGeometry(W1,H1),sheetOf2(plain[n]),0,0,.002,g),lit2=put(new T.PlaneGeometry(W1,H1),sheetOf2(maps[n]),0,0,.0024,g);lit2.castShadow=a.castShadow=false;
+   lit2.material.onBeforeCompile=s=>{s.uniforms.read=lit2.userData.read={value:0};s.fragmentShader='uniform float read;\n'+s.fragmentShader.replace('#include <map_fragment>','if(vMapUv.y<1.-read)discard;\n#include <map_fragment>')};
+   const ray=put(new T.PlaneGeometry(W1+.03,.004),lit(0x7ff0c8,1.5),0,0,.006,g);const veil2=put(new T.PlaneGeometry(W1+.02,.09),new T.MeshBasicMaterial({map:sheet(16,128,(x,w,h)=>{const q=x.createLinearGradient(0,0,0,h);q.addColorStop(0,'#7ff0c800');q.addColorStop(1,'#7ff0c84d');x.fillStyle=q;x.fillRect(0,0,w,h)}),transparent:true,depthWrite:false,toneMapped:false,blending:T.AdditiveBlending}),0,.045,.005,g);
+   g.userData={lit2,ray,veil2};return g});
+  const onPage=(n,box,z=.01)=>pages[n].localToWorld(v3(((box[0]+box[2])/2/PW-.5)*W1,(.5-(box[1]+box[3])/2/PH)*H1,z));
+  // A small card for every word that is read.
+  const slips=data.words.map(w=>{const width=.050+.024*w.text.length,g=plate3(width,.062,sheet(round(width*4000),248,(x,a,h)=>{x.fillStyle='#fffdf4';x.fillRect(0,0,a,h);x.fillStyle='#2f8f6c';x.fillRect(0,0,16,h);write(x,w.text,a/2+8,h/2+42,122,'#21443a','center')}),{thick:.003,r:.006,rim:.0015,face:false,edge:0xf4ecd6});g.userData.screen.material.toneMapped=false;g.userData.body.castShadow=true;back.add(g);return g});
+
+  /* The question, and the cards of its three words: the numbers are the passages in which a word stands. */
+  const asked=data.query.split(' '),best=data.hits[0].passage;
+  const ask=card(1.10,.165,sheet(1650,248,(x,w,h,n=0)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);icon(x,'search',118,h/2,104,'#0f5d4b');write(x,data.query.slice(0,n),214,h/2+38,104,'#1a2622');x.font='700 104px Inter';const q=x.measureText(data.query.slice(0,n)).width;if(n<data.query.length){x.fillStyle='#0f5d4b';x.fillRect(222+q,h/2-54,8,108)}pill(x,w-262,36,222,h-72,'#0f5d4b',30);icon(x,'search',w-151,h/2,88,'#fff')}),{r:.040,thick:.022});scene.add(ask);let typed=-1;
+  const index=asked.map(word=>{const list=data.index[word],g=plate3(.226,.300,sheet(678,900,(x,w,h,glow=0)=>{x.fillStyle='#fffaf0';x.fillRect(0,0,w,h);x.fillStyle='#0f5d4b';x.fillRect(0,0,w,210);write(x,word,w/2,150,124,'#fff','center');
+    const cols=list.length>4?3:list.length>1?2:1,rows=Math.ceil(list.length/cols),cw=min(200,(w-60)/cols),ch=min(190,(h-270)/rows);list.forEach(([p],i)=>{const c=i%cols,r=floor(i/cols),X=w/2+(c-(cols-1)/2)*cw,Y=240+ch/2+r*ch,on=p===best&&glow>0;pill(x,X-cw*.42,Y-ch*.38,cw*.84,ch*.76,on?'#f2b134':'#e6e2d3',22);write(x,String(p),X,Y+30,on?92:82,on?'#3a2600':'#5b6461','center')})}),{thick:.004,r:.010,rim:.002,face:false,edge:0xf4ecd6});g.userData.screen.material.toneMapped=false;g.userData.body.castShadow=true;back.add(g);return {g,word,drawer:drawers[drawerOf(word)]}});let lit3=false;
+  // Threads of light from the shared number to its place on the page, which lights up.
+  const spotOn=(()=>{const [l,t,r,b]=[78,521,543,553],m=put(new T.PlaneGeometry((r-l)/PW*W1,(b-t)/PH*H1),new T.MeshBasicMaterial({color:0xffc93a,transparent:true,opacity:0,depthWrite:false,toneMapped:false}),((l+r)/2/PW-.5)*W1,(.5-(t+b)/2/PH)*H1,.0032,pages[data.hits[0].page-1]);m.castShadow=false;return m})();
+  const threads=index.map(()=>{const m=new T.Mesh(new T.BufferGeometry(),lit(0xffc24a,1.25,{transparent:true}));m.frustumCulled=false;back.add(m);return m});
+
+  /* The ranking: three wooden steps on the catalogue. The best passage stands on top. */
+  const SW=.98,PT=SW/490,stairs=group(back),hits=data.hits.map((h,k)=>{const y=[.262,.140,.018][k],z=[-.150,-.075,.0][k];put(rbox(1.34,y+.010,.078,.005),oakF,0,TOP+(y+.010)/2,z,stairs);const rod=put(rbox(.62*h.score/data.hits[0].score,.018,.012,.004),brass,0,0,0,stairs);rod.userData={y:TOP+y-.006,z:z+.041,w:.62*h.score/data.hits[0].score};
+   const box=[Math.min(...h.rows.map(r=>r[0])),h.rows[0][1],Math.max(...h.rows.map(r=>r[2])),h.rows.at(-1)[3]],tall=.082,g=plate3(SW,tall,sheet(490*4,round(tall/PT*4),(x,w,hh)=>{x.fillStyle='#fff';x.fillRect(0,0,w,hh);const s=4,t0=(hh-(box[3]-box[1])*s)/2,put4=(l,t)=>[(l-61)*s,(t-box[1])*s+t0];x.imageSmoothingQuality='high';for(const [l,t,r,b] of h.rows){const [a,c]=put4(l-24<61?61:l-24,t-.5);x.drawImage(sides[h.page-1],(l-24<61?61:l-24)*2,(t-.5)*2,(r-l+30)*2,(b-t+1)*2,a,c,(r-l+30)*s,(b-t+1)*s)}x.globalCompositeOperation='multiply';x.fillStyle='#ffd84a';for(const [l,t,r,b] of h.marks){const [a,c]=put4(l,t);x.fillRect(a-5,c-1,(r-l)*s+10,(b-t)*s+2)}x.globalCompositeOperation='source-over'}),{thick:.004,r:.004,rim:.001,face:false,edge:0xfbfaf5});
+   g.userData.screen.material.toneMapped=false;g.userData.body.castShadow=true;back.add(g);
+   const medal=group(back);const m=put(new T.CylinderGeometry(.040,.040,.012,48),metal([0xe2ae45,0xb9c3c8,0xc08a5a][k],{roughness:.3,metalness:.7,emissive:[0x5a3c08,0x2a3033,0x3a2208][k]}),0,0,0,medal);m.rotation.x=PI/2;const num=put(new T.PlaneGeometry(.06,.06),new T.MeshBasicMaterial({map:sheet(160,160,(x,w)=>write(x,String(k+1),w/2,w/2+44,122,['#4a3000','#20282c','#3a1f08'][k],'center')),transparent:true,toneMapped:false}),0,0,.0068,medal);num.castShadow=false;
+   return {g,medal,rod,h,box,to:v3(.05,TOP+y+.010+tall/2,z+.004)}});
+  self.show=[frame,...drawers.map(d=>d.g),rail,...pages,ask,...index.map(o=>o.g),...threads];self.floor=0;
+
+  const found=tablet(texture(crop(screen,[0,0,1770,1152],1500)),1.30,1.30*1152/1770+.02,{rim:.022});scene.add(found);const own=paper(marked(1,data.hits[0].rows),.21,.2718);own.scale.setScalar(1/reader.K);reader.hand('L').add(own);own.position.set(.02,-.17,.09);own.rotation.y=PI;
+  const same=badge('check','#1f8f6c',.20);scene.add(same);
+  const q0=new T.Quaternion(),q1=new T.Quaternion(),e0=new T.Euler(),a0=v3(),b0=v3(),c0=v3(),READ=[A+1.45,A+2.35,A+3.25],PASS=1.45;
+  const leaveAt=data.words.map(w=>READ[w.page-1]+PASS*(w.box[3]/PH)),FLY=1.25,openAt=asked.map((_,k)=>B+2.15+k*.42);
   return (t,i,c)=>{
-   aim(c);reader.feel({smile:t>D?.4+.6*S(D+2.4,D+3.0,t):.1,worry:t<A+1?S(1.8,2.6,t):0});const away=dissolve(S(A+.3,A+1.1,t)*(1-S(D-.1,D+.6,t)));hide(away,c,-1.35);const real=away<.985,back=t>D-.2&&t<E-.02;
-   for(const o of [table,pc,reader.root,seat,lampOf,cup,book])o.visible=real;scene.children.forEach(o=>{if(o.userData.pile)o.visible=real});
-   // He leafs through the handbook and does not find the rule.
-   const flip=((t*.9)%1),f=t<A?S(.15,.85,flip):0;leafTurn.rotation.z=f*PI*.98;leafTurn.visible=t<A+.2&&flip>.12&&flip<.88;
-   reader.root.position.set(-.04,0,-.62);own.visible=back;
-   if(!back){const scratch=S(2.6,3.2,t)*(1-S(4.4,5,t));reader.pose(sit({nod:.42-.12*scratch,bow:.16,turn:.10*sin(t*1.3),hands:{R:{at:[mix(mix(-.12,.14,f),-.13,scratch),mix(.80+.06*sin(PI*f),1.27,scratch),mix(.62,.12,scratch)],pole:[-.8,mix(-.6,-.35,scratch),-.3],point:scratch>.2?[.25,.8,.05]:undefined},L:{at:[.20,.79,.60],pole:[.7,-.6,-.4]}}}))}
-   else{const u=S(D+.6,D+1.4,t),look2=S(D+2.4,D+3,t)*(1-S(D+4.0,D+4.6,t));reader.pose(sit({nod:mix(.28,.20,look2),bow:.10,turn:mix(.24,-.10,look2),hands:{L:{at:[mix(.20,.15,u),mix(.80,.98,u),mix(.55,.42,u)],pole:[.8,-.8,-.2],point:[-.05,.75,.45],roll:.4},R:{at:[-.22,.80,.52],pole:[-.7,-.6,-.4]}}}))}
-   // The pages leave the book and circle.
-   const loose=t>A-.1&&t<D+.5;if(!lit2&&t>B-1.9||lit2&&t<=B-1.9){lit2=t>B-1.9;maps.forEach(m=>m.redraw(lit2?1:0))}
-   pages.forEach((g,n)=>{const out2=Q(A+.05+n*.045,A+1.5+n*.045,t),rank=order.indexOf(n),pick=Q(C+.5,C+1.5,t),end=S(D-.35,D+.25,t);g.visible=loose&&out2>.001&&end<1;if(!g.visible)return;
-    const a=n/N*2*PI+(t-A)*.42,ring=n%2,rr=1.45,y=.30-.52*ring+.05*sin(t*1.3+n);
-    o1.position.set(look.x+rr*cos(a),look.y+y,look.z+rr*sin(a));o1.rotation.set(0,PI/2-a,0);if(rank>=0){place(o2,[0,-.62,.62][rank],[-.02,-.12,-.16][rank],[.55,.35,.35][rank]);o2.quaternion.copy(camera.quaternion);o1.position.lerp(o2.position,pick);o1.quaternion.slerp(o2.quaternion,pick)}
-    g.position.set(-.06,.80,.10).lerp(o1.position,out2);g.quaternion.setFromEuler(new T.Euler(-PI/2,0,0)).slerp(o1.quaternion,out2);const far=rank<0?mix(1,.0,pick):mix(1,[1.75,1.35,1.35][rank],pick);g.scale.setScalar(max(.001,mix(.7,1,out2)*far*(1-end)))});
-   // The question.
-   const q=pop(B+.1,t,.6)*(1-S(D-.4,D+.1,t)),n=min(query.length,max(0,floor((t-B-1.0)/.17)));if(n!==typed){typed=n;asking.userData.map.redraw(n)}place(asking,0,mix(0,.62,Q(C-.1,C+.8,t)),mix(1.6,.75,Q(C-.1,C+.8,t)));show(asking,q*mix(.70,.72,Q(C-.1,C+.8,t)));
-   medals.forEach((g,k)=>{place(g,[0,-.62,.62][k]-[.27,.21,.21][k],[.40,.18,.14][k],.66);show(g,pop(C+1.5+k*.35,t,.45)*(1-S(D-.35,D+.1,t)))});
-   bars.forEach((m,k)=>{const v=[1,.55,.38][k]*S(C+1.7+k*.35,C+2.5+k*.35,t);place(m,[0,-.62,.62][k],[-.47,-.47,-.51][k],.56);m.quaternion.copy(camera.quaternion);m.visible=v>.01&&t<D-.1;m.scale.set(max(.01,v*[1.7,1.35,1.35][k]),1,1)});
+   aim(c);reader.feel({smile:t>D?.4+.6*S(D+2.4,D+3.0,t):.1,worry:t<A+1?S(1.8,2.6,t):0});
+   const away=dissolve(S(A-.1,A+.6,t)*(1-S(D-.1,D+.6,t))),first=away<.5,home=t>D-.2&&t<E-.02;dim(first?0:.62,c,-1.7);
+   desk1.visible=reader.root.visible=first;back.visible=!first;
+   if(first){
+    const flip=((t*.9)%1),f=t<A?S(.15,.85,flip):0;leafTurn.rotation.z=f*PI*.98;leafTurn.visible=t<A+.6&&flip>.12&&flip<.88;reader.root.position.set(-.04,0,-.62);own.visible=home;
+    if(!home){const scratch=S(2.6,3.2,t)*(1-S(4.4,5,t));reader.pose(sit({nod:.42-.12*scratch,bow:.16,turn:.10*sin(t*1.3),hands:{R:{at:[mix(mix(-.12,.14,f),-.13,scratch),mix(.80+.06*sin(PI*f),1.27,scratch),mix(.62,.12,scratch)],pole:[-.8,mix(-.6,-.35,scratch),-.3],point:scratch>.2?[.25,.8,.05]:undefined},L:{at:[.20,.79,.60],pole:[.7,-.6,-.4]}}}))}
+    else{const u=S(D+.6,D+1.4,t),look2=S(D+2.4,D+3,t)*(1-S(D+4.0,D+4.6,t));reader.pose(sit({nod:mix(.28,.20,look2),bow:.10,turn:mix(.24,-.10,look2),hands:{L:{at:[mix(.20,.15,u),mix(.80,.98,u),mix(.55,.42,u)],pole:[.8,-.8,-.2],point:[-.05,.75,.45],roll:.4},R:{at:[-.22,.80,.52],pole:[-.7,-.6,-.4]}}}))}
+   }
    // The page itself, next to his own copy.
-   const v=pop(D+.9,t,.6)*(1-S(E-.9,E-.4,t));place(found,.62,.14,.55);show(found,v*.74);found.userData.yaw=-.12;place(same,.20,.52,.62);show(same,pop(D+3.3,t,.45)*(1-S(E-.9,E-.4,t)));
+   const v=first&&home?pop(D+.9,t,.6)*(1-S(E-.9,E-.4,t)):0;place(found,.60,.12,.55);show(found,v*.80);found.userData.yaw=-.12;place(same,.10,.50,.62);show(same,first&&home?pop(D+3.3,t,.45)*(1-S(E-.9,E-.4,t)):0);
+   ask.visible=false;if(first)return;
+   // The pages come in and stand on the rail. The light reads them from top to bottom.
+   const open=new Float32Array(18);
+   pages.forEach((g,n)=>{const land=Q(A+.0+n*.16,A+.95+n*.16,t);g.position.set(pageX[n],TOP+.030+H1/2-.004+.75*(1-land),-.33+.55*(1-land));g.rotation.set(LEAN-.9*(1-land),0,.25*(1-land)*(n-1));g.visible=land>.001;const r=clamp((t-READ[n])/PASS),on=t>READ[n]&&r<1;const {lit2,ray,veil2}=g.userData;if(lit2.userData.read)lit2.userData.read.value=r;lit2.visible=r>0;ray.visible=veil2.visible=on;ray.position.y=(.5-r)*H1;veil2.position.y=(.5-r)*H1+.045;g.updateMatrixWorld(true)});
+   // Every word that is read goes into the drawer of its first letter.
+   slips.forEach((g,n)=>{const w=data.words[n],s=leaveAt[n],u=(t-s)/FLY,d=drawers[drawerOf(w.text)],k=drawerOf(w.text);open[k]=max(open[k],.62*S(s+FLY-.62,s+FLY-.12,t)*(1-S(s+FLY+.22,s+FLY+.62,t)));g.visible=u>0&&u<1.12;if(!g.visible)return;
+    const from=onPage(w.page-1,w.box),a=Q(0,.86,u),fall=S(.86,1.10,u);a0.lerpVectors(from,v3(mix(from.x,d.x,.4),from.y-.05,.42),a);b0.lerpVectors(v3(mix(from.x,d.x,.4),from.y-.05,.42),v3(d.x,d.y+.135,.105),a);g.position.lerpVectors(a0,b0,a);g.position.y-=.115*fall;q0.setFromEuler(e0.set(LEAN,0,.12*sin(n*3)*sin(PI*a)));g.quaternion.copy(q0).slerp(camera.quaternion,.6*sin(PI*a));g.scale.setScalar(mix(.25,1,S(0,.25,u))*mix(1,.92,fall))});
+   // The question is typed, and the drawers of its words open.
+   const len=data.query.length,n=min(len,max(0,floor((t-B-.55)/.105)));if(n!==typed){typed=n;ask.userData.map.redraw(n)}const showing=pop(B+.05,t,.55)*(1-S(C-.35,C+.1,t));place(ask,0,.425,.42);show(ask,showing*.80);
+   if((t>B+3.75)!==lit3){lit3=t>B+3.75;index.forEach(o=>o.g.userData.map.redraw(lit3?1:0))}
+   index.forEach(({g,drawer},k)=>{const s=openAt[k],o=Q(s-.35,s+.25,t)*(1-Q(C-.10,C+.65,t)),up=Q(s+.05,s+.70,t)*(1-Q(C-.35,C+.30,t));const i2=drawers.indexOf(drawer);open[i2]=max(open[i2],o);g.visible=up>.01;g.position.set(drawer.x,drawer.y-.085+.215*up,.105);g.rotation.set(-.24,0,0);g.scale.setScalar(1);g.updateMatrixWorld(true)});
+   drawers.forEach(({g,cards},k)=>{g.position.z=.262*open[k];cards.visible=open[k]>.01});
+   // The number that all three cards share leads to one passage on page 2.
+   const target=onPage(data.hits[0].page-1,[84,523,540,551],.012),run=S(B+4.0,B+4.9,t),fade=1-S(C-.15,C+.35,t);spotOn.material.opacity=.42*S(B+4.75,B+5.0,t)*(1-S(C+1.3,C+1.6,t));threads.forEach((m,k)=>{m.visible=run>.01&&fade>.01;if(!m.visible)return;const list2=data.index[asked[k]],cols=list2.length>4?3:list2.length>1?2:1,rows=Math.ceil(list2.length/cols),p=list2.findIndex(q=>q[0]===best),cw=min(200,618/cols),ch=min(190,630/rows),X=(p%cols-(cols-1)/2)*cw/678*.226,Y=(.5-(240+ch/2+floor(p/cols)*ch)/900)*.300;
+    a0.copy(index[k].g.localToWorld(v3(X,Y+.022,.008)));const mid=v3(mix(a0.x,target.x,.45),TOP+.20,.34),curve=new T.QuadraticBezierCurve3(a0.clone(),mid,target.clone()),pts=curve.getPoints(40).slice(0,max(2,round(41*run)));m.geometry.dispose();m.geometry=new T.TubeGeometry(new T.CatmullRomCurve3(pts),40,.0034,8);m.material.opacity=.92*fade});
+   // The three passages leave their pages and take their places.
+   const rise=Q(C-.15,C+.55,t);stairs.visible=rise>.01;stairs.scale.set(1,max(.01,rise),1);stairs.position.y=TOP*(1-max(.01,rise));
+   hits.forEach(({g,medal,rod,h,box,to},k)=>{const s=C+.35+[.95,.50,.05][k],u=Q(s,s+1.15,t),from=onPage(h.page-1,[61,box[1],551,box[3]],.012);g.visible=t>s-.35;const lift=S(s-.35,s,t);g.position.lerpVectors(from,to,u);g.position.z+=.34*sin(PI*u)+.03*lift*(1-u);g.position.y+=.06*sin(PI*u);g.rotation.set(LEAN*(1-u)-.05*u,0,0);const small2=W1/PW*490/SW;g.scale.setScalar(max(.001,mix(small2,1,Q(0,1,u))));
+    const m=pop(s+1.10,t,.45);medal.visible=m>.01;medal.position.set(-.535,to.y,to.z+.012);medal.scale.setScalar(max(.001,m));medal.rotation.set(0,.35*sin(t*1.4+k),0);const b=S(s+1.2,s+1.9,t),{y,z,w}=rod.userData;rod.visible=b>.01&&rise>.98;rod.scale.x=max(.001,b);rod.position.set(-.44+w*b/2,y,z)});
   };
  }
 };

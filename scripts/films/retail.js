@@ -1,22 +1,31 @@
-/* Sales forecast for an online fashion shop: ten years of orders, a rhythm that comes back every year,
-   next year's days, the error against last year's numbers, and stock that arrives in time. Every
-   column is a real figure of the project: revenue by month 2013 to 2022, the forecast for 2023, and
-   the mean absolute errors of its three test periods. */
+/* Sales forecast for an online fashion shop: ten years of orders stand in a warehouse as stacks of boxes, one
+   stack for every month, a rhythm that comes back every year, next year in glass boxes, the error against last
+   year's numbers, and stock that arrives in time. The height of every stack is a real figure of the project:
+   revenue by month 2013 to 2022, the forecast for 2023, and the mean absolute errors of its three test periods. */
 importScripts('/scripts/films/kit.js');
-const A=5.2,B=10.6,C=15.2,D=20.2,E=26;
+const A=5.2,B=11.2,C=15.8,D=21,E=26.8,CUTS=[A,C,D];
+/* Four scenes: the shop, the warehouse, the errors on their pallets, the shop again. */
+const shopside=path([[0,.10,1.02,.10,4.6,.12,-.66],[2.6,.05,1.02,.15,3.8,.13,-.22],[A+.8,.05,1.06,.15,3.6,.12,.06],[A+2,.05,1.06,.15,3.6,.12,.06],
+ [D-.3,.14,1.12,1.32,4.8,.11,4.72],[D+1.7,.14,1.14,1.32,4.5,.10,4.90],[E-1.0,.14,1.14,1.32,4.3,.10,5.30],[E,.10,1.02,.10,4.6,.12,2*PI-.66]]);
+const depot=path([[A-.2,-.9,1.0,1.8,6.6,.17,-.66],[A+1.5,-.5,.95,1.0,9.2,.36,-.46],[A+3.4,.36,.75,.30,12.2,.54,-.14],[B-.3,.36,.75,.40,12.2,.52,.10],[B+1.7,.42,.75,1.0,11.9,.44,.18],[C-.6,.42,.80,1.1,11.6,.38,.03],[C+.8,.42,.80,1.1,11.5,.38,.0]]);
+const pallets=path([[C-.2,.0,1.02,.0,8.2,.20,-.40],[C+2.2,.0,1.04,.0,7.5,.15,-.12],[D-.4,.0,1.04,.0,7.2,.13,.18],[D+.8,.0,1.04,.0,7.2,.13,.26]]);
+const sceneAt=t=>{for(const [i,c] of CUTS.entries()){if(t<c-.1)return [i,0];if(t<c+.6)return [i,S(c-.1,c+.6,t)]}return [3,0]};
+/* The far view of the warehouse: racks full of boxes, lamps under the roof. */
+const storePlate=()=>plateOfRoom(async s=>{
+ wallOf(s,0xc4cac9,34,9);const f=put(new T.PlaneGeometry(34,16),clay(0x8f9392,{roughness:.7}),0,0,8,s);f.rotation.x=-PI/2;const up=put(new T.PlaneGeometry(34,16),clay(0xdfe3e2),0,7.4,8,s);up.rotation.x=PI/2;
+ const blue=clay(0x2b4f7a),beam=clay(0xe07a2c),tones=[0xc4935a,0xb98449,0xd0a26c,0xa8763f,0xdcb483];
+ for(const x of [-8.6,-3.6,1.4,6.4])for(let r=0;r<4;r++){put(rbox(4.5,.12,1.1,.02),beam,x+1.1,.12+r*1.45,.9,s);for(let i=0;i<6;i++){const h=.55+.5*random();put(rbox(.62,h,.8,.02),clay(tones[(i*3+r+round(x))%5<0?0:(i*3+r+abs(round(x)))%5],{roughness:.9}),x-.75+i*.74,.18+r*1.45+h/2,.9,s)}}
+ for(const x of [-8.6,-3.6,1.4,6.4,11.4])for(const z of [.4,1.4])put(rbox(.12,6.2,.12,.02),blue,x-1.2,3.1,z,s);
+ for(const x of [-7,-2.4,2.4,7])put(rbox(1.7,.10,.30,.03),lit(0xfff4dc,1.7),x,6.4,4,s);
+},{blur:9,fov:50,at:[0,3.0,0],from:[0,2.6,11],back:0xc4cac9,sky:1.45,sunny:1.9});
 self.film={
  name:'retail',tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:3.6,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.2,rim:1.9,warm:0xffefd8,above:0xf6f0e6,below:0x6a5a46},
- camera(t){
-  self.way??=path([
-   [0,.10,1.02,.10,4.6,.12,-.66],[2.6,.05,1.02,.15,3.8,.13,-.22],[A-.4,.05,1.08,.15,3.9,.12,.04],
-   [A+1.5,0,1.15,.0,4.6,.52,.10],[B-.2,0,1.15,.0,4.5,.46,.62],[B+1.4,0,1.15,.15,4.3,.38,.74],[C-.3,0,1.15,.15,4.2,.34,1.18],
-   [C+1.4,0,1.20,.0,4.3,.12,1.42],[D-.4,0,1.20,.0,4.2,.10,2.15],[D+1.7,.14,1.14,1.32,4.5,.10,4.90],[E-1.0,.14,1.14,1.32,4.3,.10,5.30],[E,.10,1.02,.10,4.6,.12,2*PI-.66]]);
-  return way(t);
- },
+ camera(t){const [i,x]=sceneAt(t),n=pass===1?i:pass===2?i+1:x>.5?i+1:i;return {...[shopside,depot,pallets,shopside][n](t),lens:n===1?35:26}},
  async build(scene){
-  const data=await(await fetch('/scripts/films/ui/retail.json')).json(),picture=await shopPlate(),room=await indoors(scene,{picture,floorAt:.727,power:1.02,wood:['#b28a60','#c79d72','#9d7750']}),hide=veil(scene,picture,{tone:.15,y:.2,tint:[1.05,.98,.9]});
+  const inter=new FontFace('Inter','url(/assets/Inter-700Bold.woff2)');await inter.load();self.fonts.add(inter);
+  const data=await(await fetch('/scripts/films/ui/retail.json')).json(),picture=await shopPlate(),room=await indoors(scene,{picture,floorAt:.727,power:1.02,wood:['#b28a60','#c79d72','#9d7750']});
   const tones=[0xc4543a,0x2f6f8f,0xe0a33a,0x3f5a4a,0xe8e2d6,0x2b3440,0x9c6f8c,0xd98a5a];
-  const table=desk(1.5,.78,.80);table.position.set(-.05,0,0);scene.add(table);
+  const front=group(scene);front.add(room.wall,room.ground);const table=desk(1.5,.78,.80);table.position.set(-.05,0,0);scene.add(table);
   const plan=await photoOf('/scripts/films/ui/retail-plan.webp'),over=await photoOf('/scripts/films/ui/retail-overview.webp'),chartMap=texture(crop(over,[290,335,1130,430],1200)),planMap=texture(crop(plan,[276,420,1140,370],1200));
   const pc=laptop(texture(crop(over,[0,0,1440,894],1300)));pc.position.set(-.52,.80,-.06);pc.rotation.y=PI+.25;scene.add(pc);
   const rack=rail(tones,{w:1.35,n:14});rack.position.set(1.62,0,-.75);rack.rotation.y=-.35;scene.add(rack);
@@ -25,39 +34,61 @@ self.film={
   /* Orders: small receipts that leave the table. */
   const slips=Array.from({length:46},(_,i)=>{const m=put(new T.PlaneGeometry(.075,.11),new T.MeshBasicMaterial({map:null,color:0xffffff,side:T.DoubleSide,toneMapped:false}),0,0,0,scene);m.castShadow=false;return m}),slipMap=sheet(120,176,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);pill(x,16,16,60,12,'#33424b',3);for(let i=0;i<5;i++){pill(x,16,46+i*18,50+14*sin(i*3),7,'#9aa8ae',3);pill(x,86,46+i*18,18,7,'#9aa8ae',3)}pill(x,16,146,88,14,'#e0862a',4)});slips.forEach(m=>{m.material.map=slipMap;m.material.needsUpdate=true});
 
-  /* Ten years, twelve months: 120 columns, then the twelve of the forecast. */
-  const PX=.215,PZ=.205,U=.0033,land=group(scene),top=new T.BoxGeometry(PX*.72,1,PZ*.70);top.translate(0,.5,0);
-  const bars=new T.InstancedMesh(top,new T.MeshStandardMaterial({roughness:.45}),120),M=new T.Matrix4(),q0=new T.Quaternion(),p0=v3(),s0=v3(),tone=new T.Color(),cool=new T.Color('#2f7fb0'),pale=new T.Color('#a9d5e6'),hot=new T.Color('#ffd166'),grey=new T.Color('#7f98a4');bars.castShadow=bars.receiveShadow=true;bars.frustumCulled=false;land.add(bars);
-  put(rbox(12*PX+.16,.05,11.4*PZ+.16,.02),clay(0x1c2a33,{roughness:.7}),0,-.028,.10,land);
-  const next=Array.from({length:12},(_,k)=>{const m=put(rbox(PX*.74,1,PZ*.74,.012),new T.MeshStandardMaterial({color:0xff8a2b,roughness:.25,transparent:true,opacity:.92,emissive:0x8a3500,emissiveIntensity:.35}),0,0,0,land);return m}),X=k=>(k-5.5)*PX,Z=y=>(y-5)*PZ;
-  /* Mean absolute error of the three test periods, in thousands: last year's number, the model. */
-  const tests=[[837.704,643.700],[704.202,542.232],[799.740,604.593]],court=group(scene),H=.00135,plain=clay(0x8fa1aa,{roughness:.6}),fresh=clay(0xff8a2b,{roughness:.35});put(rbox(2.5,.05,.62,.02),clay(0x1c2a33,{roughness:.7}),0,-.026,0,court);
-  const pairs=tests.map(([a,b],i)=>{const x=(i-1)*.80,m=put(rbox(.24,a*H,.24,.014),plain,x-.15,a*H/2,0,court),n=put(rbox(.24,b*H,.24,.014),fresh,x+.15,b*H/2,0,court),gap=put(rbox(.24,(a-b)*H,.24,.014),new T.MeshStandardMaterial({color:0xffc48a,transparent:true,opacity:.20,roughness:.3}),x+.15,(a+b)*H/2,0,court);gap.castShadow=false;const line=put(rbox(.60,.010,.262,.003),lit(0xffe2c2,1.05),x,a*H,0,court);const arrow=group(court);arrow.position.set(x+.15,0,.14);put(new T.CylinderGeometry(.011,.011,1,12),lit(0x4fe3a2,1.1),0,0,0,arrow);const tip=put(new T.ConeGeometry(.036,.07,20),lit(0x4fe3a2,1.1),0,0,0,arrow);tip.rotation.x=PI;return {m,n,gap,line,arrow,tip,a,b}});court.traverse(o=>{if(o.material?.toneMapped===false)o.castShadow=false});
+  /* The warehouse. Ten years stand one behind the other, twelve months side by side, every stack as high as the
+     revenue of its month. */
+  const hall=group(scene),far2=texture(await storePlate());far2.wrapS=T.MirroredRepeatWrapping;const RADIUS=21,WIDE=2*PI*RADIUS/6;far2.repeat.set(6,1);const round5=new T.Mesh(new T.CylinderGeometry(RADIUS,RADIUS,WIDE,120,1,true),new T.MeshBasicMaterial({map:far2,side:T.BackSide,toneMapped:false,color:new T.Color(.86,.86,.88)}));round5.position.y=WIDE*(.735-.5);hall.add(round5);
+  {const c=new OffscreenCanvas(1024,1024),x=c.getContext('2d');x.fillStyle='#74777a';x.fillRect(0,0,1024,1024);for(let i=0;i<20000;i++){const v=85+75*random()|0;x.fillStyle=`rgba(${v},${v+2},${v},${.06+.14*random()})`;x.fillRect(1024*random(),1024*random(),1+3*random(),1+3*random())}for(let i=0;i<26;i++){x.globalAlpha=.03+.03*random();x.fillStyle=random()<.5?'#5e6362':'#b9bdbb';x.beginPath();x.ellipse(1024*random(),1024*random(),60+180*random(),30+90*random(),PI*random(),0,2*PI);x.fill()}x.globalAlpha=1;x.strokeStyle='rgba(60,64,64,.45)';x.lineWidth=3;x.strokeRect(0,0,1024,1024);const map=texture(c);map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(9,9);const g=new T.Mesh(new T.CircleGeometry(RADIUS*.99,96),new T.MeshStandardMaterial({map,roughness:.72}));g.material.userData.env=true;g.material.envMapIntensity=.22;g.rotation.x=-PI/2;g.receiveShadow=true;hall.add(g)}
+  const PX=.70,PZ=.72,U=.0088,X=k=>(k-5.5)*PX,Z=y=>(y-5)*PZ,SIDE=.50;
+  // Cardboard: tape down the middle, a label on the side.
+  const carton=(top,tone=['#c1976a','#b98d5e','#a87c4e'],tape='#dcc093')=>{const c=new OffscreenCanvas(256,256),x=c.getContext('2d');x.fillStyle=tone[0];x.fillRect(0,0,256,256);for(let i=0;i<160;i++){x.globalAlpha=.05+.10*random();x.fillStyle=random()<.5?tone[1]:tone[2];x.fillRect(0,256*random(),256,1+2*random())}x.globalAlpha=1;x.fillStyle=tape;x.globalAlpha=.85;if(top)x.fillRect(0,106,256,44);else x.fillRect(106,0,44,top?256:78);x.globalAlpha=1;if(!top){x.fillStyle='#f4f1ea';x.fillRect(166,150,64,56);x.fillStyle='#5a6266';for(let i=0;i<4;i++)x.fillRect(174,160+i*11,i%2?30:46,4)}x.strokeStyle='rgba(70,44,20,.55)';x.lineWidth=7;x.strokeRect(0,0,256,256);const m=texture(c);return new T.MeshStandardMaterial({map:m,roughness:.88})};
+  const faces=(sides,tops)=>[sides,sides,tops,tops,sides,sides],plain=faces(carton(false),carton(true)),cube=new T.BoxGeometry(SIDE,1,SIDE);
+  // All boxes of all stacks: which month, how high it lies, when it is set down.
+  const boxes=[];for(let y=0;y<10;y++)for(let k=0;k<12;k++){const H=data.hist[y][k]*U,n=max(1,round(H/.27));for(let i=0;i<n;i++)boxes.push({x:X(k)+.014*sin(boxes.length*7.3),z:Z(y)+.014*cos(boxes.length*5.1),y:H*(i+.5)/n,h:H/n,k,turn:.05*sin(boxes.length*3.7),at:.35+y*.27+k*.035+i*.055})}
+  const piles=new T.InstancedMesh(cube,plain,boxes.length),M=new T.Matrix4(),q0=new T.Quaternion(),e0=new T.Euler(),p0=v3(),s0=v3(),tone=new T.Color(),warm=new T.Color('#ffd27a'),usual=new T.Color('#ffffff'),dull=new T.Color('#a7aeb2');piles.castShadow=piles.receiveShadow=true;piles.frustumCulled=false;boxes.forEach((q,i)=>piles.setColorAt(i,usual));hall.add(piles);
+  // White paint on the floor: the months in front, the years at the side, and a yellow lane for every year.
+  const paintOf=(text,w,h,size)=>{const m=put(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:sheet(round(w*220),round(h*220),(x,a,b)=>{x.font=`700 ${size}px Inter`;x.textAlign='center';x.fillStyle='#f3f4ef';x.fillText(text,a/2,b/2+size*.36)}),transparent:true,opacity:.92,depthWrite:false,color:new T.Color(.88,.88,.86)}),0,.012,0,hall);m.rotation.x=-PI/2;m.castShadow=m.receiveShadow=false;return m};
+  for(let k=0;k<12;k++)paintOf(String(k+1),.66,.5,92).position.set(X(k),.012,Z(11)+.02);for(let y=0;y<11;y++)paintOf(String(2013+y),1.0,.42,70).position.set(X(0)-.92,.012,Z(y));
+  const lane=new T.MeshStandardMaterial({color:0xd9b23a,roughness:.7});for(let y=0;y<=11;y++){const m=put(new T.PlaneGeometry(12*PX+.1,.030),lane,0,.008,Z(y)-PZ/2,hall);m.rotation.x=-PI/2;m.castShadow=false}
+  const season=put(new T.PlaneGeometry(3*PX,10*PZ),new T.MeshBasicMaterial({color:0xffc24a,transparent:true,opacity:0,depthWrite:false,toneMapped:false}),X(4),.010,Z(4.5),hall);season.rotation.x=-PI/2;season.castShadow=false;
+  // Next year: the forecast, in boxes of orange glass.
+  const pane=new T.MeshPhysicalMaterial({color:0xff8a2b,roughness:.12,clearcoat:1,transparent:true,opacity:.62,emissive:0xb84a00,emissiveIntensity:.42,depthWrite:false}),edge=new T.LineBasicMaterial({color:0xffc48a,toneMapped:false}),glass2=[];data.fut.forEach((v,k)=>{const H=v*U,n=max(1,round(H/.27));for(let i=0;i<n;i++){const g=group(hall),m=put(new T.BoxGeometry(SIDE,H/n-.012,SIDE),pane,0,0,0,g);m.receiveShadow=false;g.add(new T.LineSegments(new T.EdgesGeometry(m.geometry),edge));g.position.set(X(k),H*(i+.5)/n,Z(10));glass2.push({g,at:.55+k*.17+i*.07})}});
+
+  /* The errors: how many boxes too many or too few, on average, in the three test periods. Behind them stands the
+     stack that last year's numbers would give. */
+  const tests=[[837.704,643.700],[704.202,542.232],[799.740,604.593]],court=group(scene),H2=.00205,ply=clay(0xb48a5a,{roughness:.85}),orange=faces(carton(false,['#cf9a63','#c08a52','#a87444'],'#ff8a2b'),carton(true,['#cf9a63','#c08a52','#a87444'],'#ff8a2b')),greyed=faces(carton(false,['#a9a7a2','#9b9994','#8a8883'],'#c9c7c1'),carton(true,['#a9a7a2','#9b9994','#8a8883'],'#c9c7c1')),fade=new T.MeshStandardMaterial({color:0xffb070,transparent:true,opacity:.26,roughness:.4,depthWrite:false});
+  court.add(round5.clone());{const g=hall.children.find(o=>o.geometry?.type==='CircleGeometry').clone();court.add(g)}
+  const pallet=(x,parent)=>{const g=group(parent);g.position.x=x;for(let i=0;i<5;i++)put(rbox(.66,.022,.105,.004),ply,0,.122,(i-2)*.138,g);for(const q of [-1,0,1])put(rbox(.075,.085,.66,.006),ply,q*.28,.068,0,g);for(let i=0;i<3;i++)put(rbox(.66,.018,.10,.004),ply,0,.012,(i-1)*.27,g);return g};
+  const pairs=tests.map(([a,b],i)=>{const g=group(court);g.position.x=(i-1)*1.74;const build=(x,v,mats)=>{pallet(x,g);const H=v*H2,n=round(H/.245),list=[];for(let j=0;j<n;j++){const m=new T.Mesh(cube,mats);m.castShadow=m.receiveShadow=true;m.scale.y=H/n;g.add(m);list.push({m,x,y:.134+H*(j+.5)/n,turn:.05*sin(i*5+j*3.1+x)})}return list};
+   const last=build(-.40,a,greyed),ours=build(.40,b,orange),top=.134+a*H2,low=.134+b*H2,gap=put(new T.BoxGeometry(SIDE,(a-b)*H2,SIDE),fade,.40,(top+low)/2,0,g);gap.castShadow=false;gap.add(new T.LineSegments(new T.EdgesGeometry(gap.geometry),new T.LineBasicMaterial({color:0xffc48a,toneMapped:false})));
+   const line=put(rbox(1.46,.014,.014,.004),lit(0xffe2c2,1.1),0,top,SIDE/2+.02,g);line.castShadow=false;const arrow=group(g);arrow.position.set(.40,0,SIDE/2+.06);const stem=put(new T.CylinderGeometry(.016,.016,1,14),lit(0x36c98c,1.15),0,0,0,arrow),tip=put(new T.ConeGeometry(.052,.10,24),lit(0x36c98c,1.15),0,0,0,arrow);tip.rotation.x=PI;stem.castShadow=tip.castShadow=false;return {last,ours,gap,line,arrow,stem,tip,top,low}});
+  self.show=[piles,...glass2.map(q=>q.g)];self.floor=0;
   const history=tablet(chartMap,1.34,.51,{rim:.016});scene.add(history);const orders=tablet(planMap,1.34,.435,{rim:.016});scene.add(orders);const own=tablet(planMap,.27,.10,{face:false});own.scale.setScalar(1/owner.K);owner.hand('R').add(own);own.position.set(-.05,-.19,.09);own.rotation.z=PI/2;
   const bell=badge('calendar','#d9772a',.18),done=badge('check','#2f8f6c',.20);scene.add(bell,done);
   const late=Array.from({length:4},(_,i)=>{const p=parcel(.34,.22,.28,[0xc4935a,0xd0a26c][i%2]);scene.add(p);return p}),o1=new T.Object3D();
   return (t,i,c)=>{
-   aim(c);owner.feel({smile:t>D?.4+.6*S(D+2.2,D+3.0,t):.5});const away=dissolve(S(A-.1,A+.8,t)*(1-S(D-.1,D+.6,t)));hide(away,c,-1.0);const seen=away<.985,last=t>D-.2&&t<E-.02;
-   for(const o of [table,pc,rack,owner.root,...shelf])o.visible=seen;box1.visible=seen&&!last;own.visible=last;
-   if(!last){ // He packs an order and closes the box.
+   aim(c);owner.feel({smile:t>D?.4+.6*S(D+2.2,D+3.0,t):.5});const [i0,x0]=sceneAt(t),stageNow=i0+(dissolve(x0)>.5?1:0),seen=stageNow===0||stageNow===3,last=stageNow===3&&t<E-.02;
+   front.visible=seen;hall.visible=stageNow===1;court.visible=stageNow===2;for(const o of [table,pc,rack,...shelf])o.visible=seen;box1.visible=seen&&!last;own.visible=last||stageNow===1;
+   // The big rooms need a wider light.
+   {const wide=stageNow===1?7.6:stageNow===2?4.6:3.6,k=seen?1:2.6,q=sun.shadow.camera;if(q.right!==wide){Object.assign(q,{left:-wide,right:wide,top:wide,bottom:-wide,far:seen?24:52});q.updateProjectionMatrix()}if(!seen){sun.position.sub(look).multiplyScalar(k).add(look)}}
+   owner.root.visible=stageNow!==2;
+   if(stageNow===1){ // She stands in the aisle and looks at the stacks.
+    owner.root.position.set(X(11)+.92,0,Z(8.7));owner.root.rotation.y=-1.9;owner.pose({hands:{R:{at:[-.12,1.13,.33],pole:[-.6,-1,-.2],point:[.45,.42,.7],roll:-2.0},L:{at:[.13,1.12,.36],pole:[.9,-.8,-.2],point:[-.4,.25,.7]}},nod:mix(.22,-.06,S(A+2.4,A+3.2,t)),turn:.30*sin(t*.8)})}
+   else if(!last){ // She packs an order and closes the box.
     const k=.5+.5*sin(t*2.2),u=S(0,.5,t);owner.root.position.set(.22,0,-.62);owner.root.rotation.y=.02;box1.position.set(.22,.80,-.04);owner.pose({hands:{L:{at:[mix(.17,.10,k),1.09+.05*sin(t*4.4),.52],pole:[.9,-.6,-.4],point:[-.3,-.45,.8]},R:{at:[mix(-.17,-.10,k),1.09-.05*sin(t*4.4),.52],pole:[-.9,-.6,-.4],point:[.3,-.45,.8]}},nod:.36,bow:.10,turn:.05*sin(t*1.5)})}
    else{const u=S(D+.7,D+1.5,t),w=S(D+2.4,D+3.1,t);owner.root.position.set(-.05,0,.86);owner.root.rotation.y=-.80;owner.pose({hands:{R:{at:[mix(-.25,-.12,u),mix(.88,1.13,u),mix(.1,.33,u)],pole:[-.6,-1,-.2],point:[.45*u,mix(-1,.42,u),.7],roll:mix(-.35,-2.0,u)},L:{at:[mix(.25,mix(.12,.34,w),u),mix(.88,mix(1.13,1.24,w),u),mix(.1,mix(.36,.36,w),u)],pole:[.9,-.8,-.2],point:[mix(-.4,.75,w),.25,.7]}},nod:mix(.32,.06,w),turn:.35*w,bow:.03})}
    // Orders fly up, one after the other, and rain onto the calendar of ten years.
-   slips.forEach((m,n)=>{const s=.4+n*.105,u=clamp((t-s)/2.6);m.visible=t>s&&u<1&&t<A+1.9;if(!m.visible)return;o1.position.set(.22,1.02,-.04);place(m,-.95+1.9*((n*.618)%1),-.18+.62*((n*.37)%1),.35);m.position.lerpVectors(o1.position,m.position,Q(0,.62,u));m.position.y+=.30*sin(PI*u);const drop=Q(A+.5,A+1.6,t);if(drop>0){place(o1,-.9+1.8*((n*.618)%1),-.45,0);m.position.lerp(o1.position,drop)}m.quaternion.copy(camera.quaternion);m.rotateZ(.5*sin(n*2+t));m.rotateY(.6*sin(n+t*1.6));m.scale.setScalar(max(.001,S(0,.15,u)*(1-S(A+1.2,A+1.7,t))))});
-   // The years.
-   const g=pop(A+.4,t,.8)*(1-S(C-.25,C+.45,t));land.visible=g>.01;
-   if(land.visible){place(land,0,mix(-.34,-.44,S(B,B+1.4,t)),0);land.scale.setScalar(max(.01,g)*mix(.80,.72,S(B,B+1.4,t)));land.rotation.y=c.turn+.30*sin((t-A)*.42)-.28;const season=S(A+3.7,A+4.7,t),step=S(B-.1,B+.6,t);
-    for(let y=0;y<10;y++)for(let k=0;k<12;k++){const n=y*12+k,v=data.hist[y][k],up=Q(A+1.1+y*.23+k*.03,A+1.8+y*.23+k*.03,t);M.compose(p0.set(X(k),0,Z(y)),q0,s0.set(1,max(.002,v*U*up),1));bars.setMatrixAt(n,M);tone.copy(cool).lerp(pale,clamp((v-45)/225));if(k>=3&&k<=5)tone.lerp(hot,season*.92);else tone.lerp(grey,season*.35);bars.setColorAt(n,tone)}bars.instanceMatrix.needsUpdate=true;bars.instanceColor.needsUpdate=true;
-    next.forEach((m,k)=>{const up=Q(B+.5+k*.16,B+1.15+k*.16,t),h=max(.002,data.fut[k]*U*up);m.visible=up>.002;m.position.set(X(k),h/2,Z(10));m.scale.y=h})}
-   place(history,.42,.62,.30);history.userData.yaw=-.10;show(history,pop(B+2.5,t,.6)*(1-S(C-.4,C+.1,t))*.86);
+   slips.forEach((m,n)=>{const s=.4+n*.105,u=clamp((t-s)/2.6);m.visible=stageNow===0&&t>s&&u<1&&t<A+1.9;if(!m.visible)return;o1.position.set(.22,1.02,-.04);place(m,-.95+1.9*((n*.618)%1),-.18+.62*((n*.37)%1),.35);m.position.lerpVectors(o1.position,m.position,Q(0,.62,u));m.position.y+=.30*sin(PI*u);const drop=Q(A+.5,A+1.6,t);if(drop>0){place(o1,-.9+1.8*((n*.618)%1),-.45,0);m.position.lerp(o1.position,drop)}m.quaternion.copy(camera.quaternion);m.rotateZ(.5*sin(n*2+t));m.rotateY(.6*sin(n+t*1.6));m.scale.setScalar(max(.001,S(0,.15,u)*(1-S(A+1.2,A+1.7,t))))});
+   // The years: box after box is set down, then the busy months light up.
+   if(stageNow===1){const glow=S(A+4.1,A+5.0,t)*(1-.55*S(B+.2,B+.9,t));boxes.forEach((q,n)=>{const u=clamp((t-A-q.at)/.42),e=u*u;M.compose(p0.set(q.x,q.y+1.5*(1-e),q.z),q0.setFromEuler(e0.set(0,q.turn+.5*(1-e),0)),u>0?s0.set(1,q.h,1):s0.setScalar(1e-4));piles.setMatrixAt(n,M);tone.copy(usual).lerp(q.k>=3&&q.k<=5?warm:dull,glow*(q.k>=3&&q.k<=5?1:.75));piles.setColorAt(n,tone)});piles.instanceMatrix.needsUpdate=true;piles.instanceColor.needsUpdate=true;season.material.opacity=.42*glow;
+    glass2.forEach(({g,at})=>{const u=pop(B+at,t,.42);g.visible=u>.01;g.scale.setScalar(max(.001,u))})}
+   place(history,1.62,1.02,1.2);history.userData.yaw=-.10;show(history,stageNow===1?pop(B+2.7,t,.6)*1.7:0);
    // The error, before and after.
-   const e=pop(C+.35,t,.7)*(1-S(D-.35,D+.25,t));court.visible=e>.01;if(court.visible){place(court,0,-.56,0);court.scale.setScalar(max(.01,e)*.98);court.rotation.y=c.turn+.32*sin((t-C)*.6)-.12;
-    pairs.forEach((q,n)=>{const s=C+.9+n*.42,a=Q(s,s+.7,t),b=Q(s+.75,s+1.3,t),d=Q(s+1.35,s+2.0,t),h=mix(q.a,q.b,d)*H;q.m.scale.y=max(.002,a);q.m.position.y=q.a*H*a/2;q.n.scale.y=max(.002,b*h/(q.b*H));q.n.position.y=b*h/2;q.line.visible=b>.5;q.gap.visible=d>.05;q.gap.scale.y=max(.002,d);q.gap.position.y=q.a*H-(q.a-q.b)*H*d/2;q.arrow.visible=d>.3;const len=(q.a-q.b)*H*d;q.arrow.position.y=q.a*H-len/2;q.arrow.children[0].scale.y=max(.001,len-.05);q.tip.position.y=-len/2+.035})}
+   if(stageNow===2)pairs.forEach((q,n)=>{const s=C+.35+n*.40,drop=(l,t0)=>l.forEach(({m,x,y,turn},j)=>{const u=clamp((t-t0-j*.07)/.36),e=u*u;m.visible=u>0;m.position.set(x,y+1.2*(1-e),0);m.rotation.y=turn+.4*(1-e)});drop(q.last,s);drop(q.ours,s+.55);const b2=pop(s+1.05,t,.35),d=Q(s+1.55,s+2.25,t);q.gap.visible=b2>.01&&d<.99;q.gap.scale.setScalar(max(.001,min(1,b2)));q.gap.position.y=(q.top+q.low)/2+.55*d;q.gap.scale.multiplyScalar(1-.55*d);q.line.visible=t>s+1.0;q.line.scale.x=max(.01,S(s+1.0,s+1.35,t));const len=(q.top-q.low)*d;q.arrow.visible=d>.05;q.arrow.position.y=q.top-len/2;q.stem.scale.y=max(.001,len-.08);q.tip.position.y=-len/2+.05});
    // The plan, and the parcels that come in before the busy months.
-   const v=pop(D+.6,t,.6)*(1-S(E-1.0,E-.5,t));place(orders,.72,.42,.25);show(orders,v*.86);orders.userData.yaw=-.12;place(bell,.13,.63,.32);show(bell,pop(D+1.0,t,.5)*(1-S(E-1.0,E-.5,t))*.9);
+   const v=seen&&last?pop(D+.6,t,.6)*(1-S(E-1.0,E-.5,t)):0;place(orders,.72,.42,.25);show(orders,v*.86);orders.userData.yaw=-.12;place(bell,.13,.63,.32);show(bell,(last?1:0)*pop(D+1.0,t,.5)*(1-S(E-1.0,E-.5,t))*.9);
    late.forEach((p,n)=>{const s=D+1.8+n*.42,u=clamp((t-s)/.9),k=u<1?u:1;p.visible=last&&t>s&&t<E-.45;p.position.set(.45+(n%2)*.17-.03*(n>>1),0,1.50+(n%2)*.40);p.position.y=mix(2.2,(n>>1)*.222,S(0,.75,k));p.rotation.y=-1.15+.12*sin(n*2.7);p.scale.setScalar(max(.01,S(0,.2,k)*(1-S(E-.9,E-.5,t))))});
    rack.userData.list.forEach((q,n)=>{q.visible=!last||n%3===0||t>D+3.6+n*.05});
-   place(done,1.02,.0,.35);show(done,pop(D+4.1,t,.45)*(1-S(E-1.0,E-.5,t)));
+   place(done,1.02,.0,.35);show(done,(last?1:0)*pop(D+4.1,t,.45)*(1-S(E-1.0,E-.5,t)));
   };
  }
 };

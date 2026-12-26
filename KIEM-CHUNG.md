@@ -235,7 +235,7 @@ Hai mô hình giới thiệu hai bài toán y sinh. Mô hình đầu cho thấy 
 
 [Xem trên website](https://giakhanh22102004abcd-cmyk.github.io/#du-an)
 
-Mỗi dự án có một phim 3D dài 25 đến 27 giây, chia thành năm bước. Người, đồ vật và khung cảnh được dựng bằng máy tính. Bảng dưới đây ghi rõ phần nào lấy từ dự án và phần nào chỉ để minh họa.
+Mỗi dự án có một phim 3D dài 25 đến 29 giây, chia thành năm bước. Người, đồ vật và khung cảnh được dựng bằng máy tính. Bảng dưới đây ghi rõ phần nào lấy từ dự án và phần nào chỉ để minh họa.
 
 | Phim | Lấy từ dự án | Chỉ để minh họa |
 | --- | --- | --- |
@@ -243,12 +243,12 @@ Mỗi dự án có một phim 3D dài 25 đến 27 giây, chia thành năm bư�
 | Tiếng ong | Trang Nghe Tổ bản ngày 25/12/2026, ở cỡ điện thoại, với tổ mẫu S4. Bảng cột có đúng 522 cột, bằng số đặc trưng của mỗi phút âm thanh. Vòng 24 đoạn là 24 giờ gần nhất | Chiều cao từng cột, máy ghi gắn phía trước tổ, cảnh mở tổ |
 | Tiền sử đột quỵ | Hồ sơ mẫu 0142: 6,3%, mức nền 3,8%, ngưỡng cần lưu ý 3,5%, ngưỡng cao 7,8%. Tăng huyết áp +1,6, hút thuốc +1,5, tuổi +0,9, mỡ máu cao +0,7, phần kéo xuống cộng lại −2,1. Mô hình triển khai có 300 cây ([tham số](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/c3f0ce1b2e17768643411ddceaaf661c67fb1250/reports/tables/best_params.json)) | Đường đi trong từng cây, tỉ lệ lá đỏ và lá xanh, cuộc gặp ở phòng khám |
 | Hóc dị vật | Mô hình thân trên ở mục Mô hình giải phẫu | Toàn bộ tình huống. Phim không phải hướng dẫn sơ cứu |
-| Chấm công | Tin nhắn có hai người tên Quân lấy từ ca kiểm thử của dự án: Minh Quân 120 phút, Đức Quân 120 phút, Lan 30 phút, “Quân” 60 phút chờ xác nhận. Tệp Excel có 5 trang tính | Việc chọn Đức Quân ở bước xác nhận |
-| Lịch thực tập | Mặc định 88 buổi. Số người theo 12 tuần là 7, 6, 5, 5, 5, 5, 4, 3, 3, 3, 3, 2 như trên màn hình mẫu | Vị trí ngày nghỉ trên lịch, mức cần 4 người |
-| Tra cứu PDF | Câu hỏi “hoàn ứng” và câu trả lời ở trang 2, mục 6 của sổ tay mẫu: nộp trong vòng 10 ngày làm việc | Các trang bay trong phim, điểm của trang thứ hai và thứ ba |
-| Video quảng cáo | Sản phẩm, sáu cảnh, logo và bảng kiểm định từ phim mẫu “Lam Ngọc” | Cảnh chai bị méo, buổi chụp ảnh |
-| Doanh thu bán lẻ | 120 cột là doanh thu từng tháng 2013–2022, 12 cột cam là dự báo 2023 cộng theo tháng. Ở cả mười năm, tháng 4, 5 và 6 đều cao hơn trung bình tháng của năm đó ít nhất 26%. Ba cặp cột là MAE 837.704 → 643.700, 704.202 → 542.232 và 799.740 → 604.593 | Cửa hàng, thùng hàng |
-| Phát hiện người | Các bước của bài thực hành: khung người, khung đầu, so kích thước | Đường phố và người trong phim. Khung được tính từ vị trí thật của nhân vật trong cảnh dựng, không phải kết quả chạy YOLO11 |
+| Chấm công | Tin nhắn có hai người tên Quân lấy từ ca kiểm thử của dự án: Minh Quân 120 phút, Đức Quân 120 phút, Lan 30 phút, “Quân” 60 phút chờ xác nhận. Tệp Excel có 5 trang tính | Kệ thẻ chấm công, tên của những người không có trong tin. Việc chọn Đức Quân ở bước xác nhận |
+| Lịch thực tập | Mặc định 88 buổi. Số người theo 12 tuần là 7, 6, 5, 5, 5, 5, 4, 3, 3, 3, 3, 2 như trên màn hình mẫu | Vị trí ngày nghỉ trên lịch, mức cần 4 người mỗi tuần, lịch treo tường và mô hình trên bàn |
+| Tra cứu PDF | Ba trang giấy là sổ tay mẫu của dự án, chia thành 38 đoạn. Câu hỏi “nộp hoàn ứng” cho đúng ba đoạn 26, 25 và 36, điểm BM25 là 6,71, 5,77 và 4,65. Thanh đồng dưới mỗi đoạn dài theo điểm. Số trên ba thẻ là các đoạn có từ “nộp”, “hoàn” và “ứng”. [Bản chạy thử](https://giakhanh22102004abcd-cmyk.github.io/demo/pdf/index.html) trả lời giống như vậy | Tủ phích thay cho bảng từ khóa trong máy. Chỉ 16 từ được vẽ khi bay vào ngăn |
+| Video quảng cáo | Sản phẩm, sáu cảnh, logo và bảng kiểm định từ phim mẫu “Lam Ngọc” | Buổi chụp ảnh, bàn xoay với sáu cảnh thu nhỏ, chai bị méo và mục “Không đạt” trên bảng kiểm. Bảng kiểm trong ảnh gốc ghi góc 1, lần 1 và đạt cả |
+| Doanh thu bán lẻ | Chiều cao 120 chồng thùng là doanh thu từng tháng 2013–2022, 12 chồng thùng kính cam là dự báo 2023 cộng theo tháng. Ở cả mười năm, tháng 4, 5 và 6 đều cao hơn trung bình tháng của năm đó ít nhất 26%. Ba cặp chồng thùng trên kệ gỗ là MAE 837.704 → 643.700, 704.202 → 542.232 và 799.740 → 604.593 | Cửa hàng, nhà kho và số thùng trong mỗi chồng |
+| Phát hiện người | Các bước của bài thực hành: khung người, khung đầu, so kích thước | Đường phố và người trong phim. Khung và chùm sáng được tính từ vị trí thật của nhân vật trong cảnh dựng, theo phép chiếu của một máy ảnh có góc nhìn dọc 39 độ. Đây không phải kết quả chạy YOLO11 |
 
 Phim “Cả 10 dự án trong một phút” ghép từ mười phim trên, mỗi dự án hai cảnh. Phim không thêm hình hay số liệu mới.
 

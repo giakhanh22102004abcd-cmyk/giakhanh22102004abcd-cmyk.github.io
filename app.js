@@ -282,7 +282,7 @@ function projectPage(p){
    projects comes near, or when a project opens before that. */
 let caseFile;
 function loadCases(){
- return caseFile??=Promise.all([['script','src','cases.js?v=20261227b'],['link','href','cases.css?v=20261227b']].map(([tag,key,file])=>new Promise((done,failed)=>
+ return caseFile??=Promise.all([['script','src','cases.js?v=20261227c'],['link','href','cases.css?v=20261227c']].map(([tag,key,file])=>new Promise((done,failed)=>
   document.head.append(Object.assign(document.createElement(tag),{[key]:file,onload:done,onerror:failed},tag==='link'?{rel:'stylesheet'}:{}))))).catch(()=>{caseFile=null});
 }
 async function fillCase(p){
@@ -347,5 +347,5 @@ if(isEnglish)for(const link of $$('.pf-garden,a[href^="demo/"],a[href="bio/index
  new IntersectionObserver(([entry],watcher)=>{
   if(!entry.isIntersecting)return;
   watcher.disconnect();
-  document.head.append(Object.assign(document.createElement('script'),{src:'match.js?v=20261227b'}));
+  document.head.append(Object.assign(document.createElement('script'),{src:'match.js?v=20261227c'}));
  },{rootMargin:'1200px'}).observe(desk)}
