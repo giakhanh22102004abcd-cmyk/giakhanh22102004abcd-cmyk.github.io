@@ -2,13 +2,14 @@
 
 [Portfolio](https://giakhanh22102004abcd-cmyk.github.io/) · [CV PDF](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf?v=11) · [Nguồn nghiên cứu đột quỵ](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/main/NGUON.md) · [Liên hệ](https://giakhanh22102004abcd-cmyk.github.io/#lien-he)
 
-Tài liệu này chỉ ra cách kiểm tra các con số trong hồ sơ ứng tuyển. Mỗi liên kết GitHub mở đúng phiên bản đã đối chiếu, kể cả khi nhánh chính thay đổi. Các kết quả dưới đây dựa trên báo cáo, bảng số liệu và mã nguồn đã lưu. Lần rà soát ngày 15/12/2026 kiểm tra lại phép tính và phạm vi đo, chưa huấn luyện lại mô hình hay chạy lại toàn bộ kiểm thử. Ngày 25/12/2026 bổ sung nguồn cho các biểu đồ trên website.
+Tài liệu này chỉ ra cách kiểm tra các con số trong hồ sơ ứng tuyển. Mỗi liên kết GitHub mở đúng phiên bản đã đối chiếu, kể cả khi nhánh chính thay đổi. Các kết quả dưới đây dựa trên báo cáo, bảng số liệu và mã nguồn đã lưu. Lần rà soát ngày 15/12/2026 kiểm tra lại phép tính và phạm vi đo, chưa huấn luyện lại mô hình hay chạy lại toàn bộ kiểm thử. Ngày 25/12/2026 bổ sung nguồn cho các biểu đồ trên website. Ngày 26 và 27/12/2026 thêm số đo mới của sầu riêng, Nghe Tổ, PDF, chấm công và TTS Manager, mỗi số nằm trong mục của dự án đó.
 
 | Câu hỏi khi đọc hồ sơ | Nên xem |
 | --- | --- |
 | Mô hình còn hiệu quả khi đổi nguồn dữ liệu? | [Sầu riêng](#1-nhận-diện-bệnh-trên-lá-sầu-riêng) · [Nghe Tổ](#3-nghe-tổ) |
 | Mức cải thiện được tính so với phương án nào? | [Dự báo doanh thu](#2-dự-báo-doanh-thu-bán-lẻ) · [TTS Manager](#6-tts-manager) |
 | Chức năng nào đã được kiểm thử? | [AttendSift AI](#4-attendsift-ai) · [AI-bproduction](#5-ai-bproduction) |
+| AI đọc sai, hoặc câu chưa rõ thì sao? | [AttendSift AI](#4-attendsift-ai) · [TTS Manager](#6-tts-manager) |
 | Khi nào kết quả dễ bị hiểu sai? | [Khánh AI Notebook](#7-khánh-ai-notebook) · [Stroke Risk Explainer](#8-stroke-risk-explainer) |
 
 ## 1. Nhận diện bệnh trên lá sầu riêng
