@@ -123,6 +123,7 @@ self.film={
   const display=group(scene),glassOf=plate3(.76,1.352,sheet(720,1280,playing),{thick:.034,r:.014,edge:0x0d1114,rim:.013,face:false});glassOf.position.y=1.20;display.add(glassOf);put(rbox(.09,.62,.05,.01),iron,0,.31,-.035,display);put(rbox(.66,.022,.42,.008),iron,0,.011,-.02,display);
   const done=badge('check','#1f9b6f',.2);scene.add(done);const o1=new T.Object3D(),q1=new T.Quaternion(),flat=new T.Euler();
 
+  self.anchors={product:p=>real.localToWorld(p.set(0,.12,0)),shot:p=>photos[1].getWorldPosition(p),tray0:p=>trays[0].getWorldPosition(p),tray1:p=>trays[1].getWorldPosition(p),tray2:p=>trays[2].getWorldPosition(p),monitor:p=>viewer.getWorldPosition(p),sketch:p=>sets[2].hinge.getWorldPosition(p),bad:p=>sets[4].g.localToWorld(p.set(0,.30,WALL+.22)),list:p=>slate.localToWorld(p.set(-.16,.06,.01)),reel:p=>display.localToWorld(p.set(.10,.62,.03))};
   // When each set stands in front, and how far the turntable has turned.
   const front=[0,1,2,3,4,5].map(n=>B+1.15+n*.98),turnOf=t=>{let a=0;for(let n=1;n<6;n++)a+=Q(front[n]-.60,front[n]-.02,t);a-=Q(C+.25,C+1.05,t);a+=1.6*S(D-.9,D+.9,t);return a};
   return (t,i,c)=>{

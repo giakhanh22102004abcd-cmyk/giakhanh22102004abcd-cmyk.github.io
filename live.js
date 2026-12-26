@@ -5,9 +5,10 @@
 window.liveScene=(()=>{
 const english=document.documentElement.lang==='en',tr=(vi,en)=>english?en:vi,revision=new URL(document.currentScript.src).search,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),calm=matchMedia('(prefers-reduced-motion: reduce)');
 /* box: the frame of the film. onTime: the second that is shown. onReady, onFail: the scene stands, or this
-   machine cannot draw it. For the first screen: shape (wide or square), part() says how large the whole film
-   would be in this frame and where the frame begins in it, and onPlaces gets the places of the named things. */
-function open(box,{name,label,total,time,shape,part,before=null,onTime,onReady,onFail,onPlaces}){
+   machine cannot draw it. things: what has a name on the picture, onPlaces gets their places. For the
+   first screen: shape (wide or square), and part() says how large the whole film would be in this frame and where
+   the frame begins in it. */
+function open(box,{name,label,total,time,shape,part,things,before=null,onTime,onReady,onFail,onPlaces}){
  const canvas=document.createElement('canvas'),pen=canvas.getContext('bitmaprenderer'),hint=document.createElement('p'),worker=new Worker('scripts/films/live-engine.js'+revision),fingers=new Map(),view={turn:0,tilt:0,near:1},glide={turn:0,tilt:0};
  let t=time,playing=false,busy=false,ready=false,closed=false,seen=true,fresh=true,fine=false,scale=1,usual=30,room=[-1.4,1.4],drag=null,held=false,last=0,loop=0,times=[],sent=0,rest=0,hello=0,movedAt=0;
  canvas.className='film-live';canvas.tabIndex=0;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',tr('Cảnh 3D: ','3D scene: ')+label+'. '+tr('Phím mũi tên để xoay, phím cộng và trừ để lại gần hoặc lùi ra.','Arrow keys turn it, plus and minus come nearer or go back.'));
@@ -33,7 +34,7 @@ function open(box,{name,label,total,time,shape,part,before=null,onTime,onReady,o
   }
   wake();
  };
- worker.postMessage({type:'open',name,shape});
+ worker.postMessage({type:'open',name,shape,things});
  const size=k=>{const r=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),q=Math.min(1,1600/(r.width*d))*d*k;return [Math.max(2,Math.round(r.width*q)),Math.max(2,Math.round(r.height*q))]};
  const draw=k=>{busy=true;sent=performance.now();const [W,H]=size(k);worker.postMessage({type:'look',t,...view,W,H,part:part?.()})};
  const wake=()=>{if(!loop&&!closed)loop=requestAnimationFrame(step)};

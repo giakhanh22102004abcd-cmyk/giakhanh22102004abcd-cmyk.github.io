@@ -21,6 +21,18 @@
 .film.turning :is(img,video){opacity:0;transition:opacity .3s .4s}
 .film-hint{position:absolute;z-index:2;left:12px;top:12px;max-width:calc(100% - 24px);padding:9px 14px 10px;border-radius:8px;background:#0b151ad9;color:#fff;font:500 .95rem/1.35 var(--body);pointer-events:none;transition:opacity .5s}
 :is(.film.touched .film-hint,.film-hint.gone){opacity:0}
+/* The names of things, tied to them by a line, see film-names.js */
+.film .names{position:absolute;z-index:1;inset:0;pointer-events:none}
+.film .names svg{position:absolute;inset:0;width:100%;height:100%;stroke:#fff;stroke-width:1.5;filter:drop-shadow(0 0 1px #0b151a) drop-shadow(0 0 1px #0b151a)}
+.film .names g{opacity:0;transition:opacity .3s}
+.film .names circle{fill:#fff;stroke:#0b151a;stroke-width:1.5}
+.film .names .on{opacity:1}
+.film .names span{position:absolute;translate:-50% -50%;width:max-content;max-width:min(230px,56%);padding:7px 13px 8px;border-radius:6px;opacity:0;transition:opacity .35s;background:#0b151aeb;color:#fff;font:600 .93rem/1.3 var(--body);text-align:center;text-wrap:balance}
+.film .names small{display:block;margin-top:2px;font:400 .84em/1.35 var(--body)}
+.film .names .find{padding:8px 16px 10px;background:#ff9a3d;color:#1f0e00;font:500 clamp(1.15rem,1.45vw,1.5rem)/1.2 var(--head)}
+.film .names .find small{font-size:.9rem}
+@media(max-width:640px){.film .names .wide{display:none}.film .names span{padding:4px 9px 5px;font-size:.78rem}.film .names .find{padding:5px 11px 6px;font-size:1.02rem}.film .names .find small{font-size:.76rem}}
+@media(prefers-reduced-motion:reduce){.film .names :is(span,g){transition:none}}
 /* What the person in the film is told. */
 .film-say{position:absolute;z-index:1;left:3.2%;bottom:4.5%;max-width:min(72%,430px);padding:11px 17px 12px;border-radius:8px;background:#fff;box-shadow:0 14px 40px #0008;color:#0c1614;font:500 clamp(1rem,1.4vw,1.2rem)/1.3 var(--read);text-wrap:balance}
 @media(prefers-reduced-motion:no-preference){.film-say{animation:film-say .3s ease-out both}@keyframes film-say{from{opacity:0;transform:translateY(8px)}}}

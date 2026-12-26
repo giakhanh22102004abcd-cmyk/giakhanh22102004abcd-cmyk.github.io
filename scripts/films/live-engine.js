@@ -4,9 +4,9 @@
 importScripts('engine.js'+self.location.search);
 let at=t=>t,things=null;
 /* On the first screen the scene stands beside the words and runs at its own pace, see opening-plan.js. The page
-   also learns where the things are that it puts a name on. */
-function begin({name,shape}){
- if(!shape)return open({name,W:1280,H:800});
+   always learns where the things are that it puts a name on. */
+function begin({name,shape,things:named}){
+ if(!shape){things=named||null;return open({name,W:1280,H:800})}
  importScripts('/scripts/films/opening-plan.js');const {views,pace,sizes,warp,names}=self.openingPlan,[W,H]=sizes[shape];
  orbit.part=[W,H,0,0];things=names[name].map(([thing])=>thing);
  return open({name,W,H,view:views[name][shape]}).then(info=>{at=warp(info.steps,pace[name]);return info});
@@ -19,6 +19,6 @@ onmessage=async({data:d})=>{
   // part: how large the whole film would be in this frame, and where its cut-out begins.
   Object.assign(orbit,{turn:d.turn,tilt:d.tilt,near:d.near});if(d.part)orbit.part=[d.part[0]*d.W,d.part[1]*d.H,d.part[2]*d.W,d.part[3]*d.H];
   frame(clamp(at(d.t),0,total-.001));
-  const picture=sheetOf.transferToImageBitmap();postMessage({type:'picture',picture,t:d.t,room:orbit.room,places:things?.map(placeOf)},[picture]);
+  const picture=(direct?canvas:sheetOf).transferToImageBitmap();postMessage({type:'picture',picture,t:d.t,room:orbit.room,places:things?.map(placeOf)},[picture]);
  }catch(error){postMessage({type:'failed',reason:String(error?.stack||error)})}
 };

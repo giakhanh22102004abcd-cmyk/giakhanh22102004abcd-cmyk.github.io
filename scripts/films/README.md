@@ -11,6 +11,7 @@ Thư mục này chứa mã nguồn của mười phim trong [danh sách dự án
 | `live-engine.js` | Vẽ cảnh của một phim ngay trên máy người xem để họ tự xoay, `live.js` ở thư mục gốc gọi tệp này. Phim giữ góc quay của mình, người xem chỉ cộng thêm góc xoay. `film.swing` giới hạn góc xoay của cảnh chỉ dựng mặt trước, `self.span` tránh góc bị vật khác che, `self.pivot` là điểm mà cảnh xoay quanh |
 | `opening-plan.js` | Bốn phim ở màn hình đầu: chỗ đứng của cảnh trong khổ ngang và khổ vuông, độ dài từng bước, lúc hiện từng tên |
 | `make.mjs`, `opening.mjs` | Vẽ phim của dự án, vẽ phim ở màn hình đầu |
+| `names.mjs` | Ghi vào `film-names.js` ở thư mục gốc đường đi của từng vật có tên trong phim. Tên, thời điểm và chỗ đặt nhãn sửa tay trong tệp đó, vật khai trong `self.anchors` của kịch bản |
 | `plates.mjs` | Vẽ ảnh của từng dự án trong danh sách: chỉ giữ vật chính của phim trên nền trơn |
 | `studio.mjs` | Phần chung của ba lệnh trên |
 | `tour.mjs` | Ghép phim “Cả 10 dự án trong một phút” từ mười phim trên |

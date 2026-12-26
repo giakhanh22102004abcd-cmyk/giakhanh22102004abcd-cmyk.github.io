@@ -80,7 +80,7 @@ const line=navigator.connection;
 const wide=box=>box.clientWidth>=560&&box.clientWidth*devicePixelRatio>1080&&document.documentElement.dataset.fx!=='1'&&(navigator.hardwareConcurrency||4)>=4&&!line?.saveData&&!/[23]g/.test(line?.effectiveType||'');
 // The scene of a film can be turned where a worker can draw 3D and the machine is not a weak one.
 const canTurn=()=>typeof OffscreenCanvas==='function'&&'transferToImageBitmap' in OffscreenCanvas.prototype&&'ImageBitmapRenderingContext' in window&&typeof WebGL2RenderingContext==='function'&&document.documentElement.dataset.fx!=='1'&&(navigator.hardwareConcurrency||4)>=4&&(navigator.deviceMemory||8)>=4&&!line?.saveData&&!/[23]g/.test(line?.effectiveType||'');
-const loadLive=async()=>window.liveScene||new Promise((ok,no)=>{const s=document.createElement('script');s.src='live.js'+revision;s.onload=()=>ok(window.liveScene);s.onerror=no;document.head.append(s)});
+const load=(file,thing)=>async()=>window[thing]||new Promise((ok,no)=>{const s=document.createElement('script');s.src=file+revision;s.onload=()=>ok(window[thing]);s.onerror=no;document.head.append(s)}),loadLive=load('live.js','liveScene'),loadNames=load('film-names.js','filmNames');
 
 const image=(id,alt)=>`<picture><source type="image/avif" srcset="assets/film/${fileOf(id)}.avif${revision}"><img src="assets/film/${fileOf(id)}.webp${revision}" width="960" height="600" alt="${alt}"></picture>`;
 // The list shows a plate of its own: the thing that the project is about, on a plain dark ground.
@@ -128,13 +128,14 @@ const mayStart=()=>!calm.matches&&!navigator.connection?.saveData&&document.docu
 function mount(root,now=false){
  const box=root.querySelector('.film'),id=box.dataset.film,film=filmOf(id),from=start(film),caption=root.querySelector('.tour-now'),before=caption?.innerHTML;
  const items=[...root.querySelectorAll('.film-steps li')],toggle=box.querySelector('.film-toggle'),say=box.querySelector('.film-say'),name=toggle.getAttribute('aria-label').split(': ').slice(1).join(': ');
- let video=null,frame=0,step=-1,wanted=false,stopped=false,seen=0,pending=null,live=null;const turner=box.querySelector('.film-turn');
+ let video=null,frame=0,step=-1,wanted=false,stopped=false,seen=0,pending=null,live=null,names=null,gone=false;const turner=box.querySelector('.film-turn');
  function show(t){
   let i=from.length-1;while(i>=(film.lead?0:1)&&t<from[i]-.02)i--;
   if(i!==step){step=i;if(caption)tell(i);items.forEach((li,n)=>{li.classList.toggle('on',n===i);li.classList.toggle('done',n<i);if(n===i)li.firstElementChild.setAttribute('aria-current','step');else li.firstElementChild.removeAttribute('aria-current')})}
   items[i]?.style.setProperty('--go',Math.min(1,(t-from[i])/film.seconds[i]).toFixed(3));
   const now=film.say?.find(([a,b])=>t>=a&&t<b);
   if(now){if(say.hidden||say.textContent!==now[2]){say.textContent=now[2];say.hidden=false}}else say.hidden=true;
+  names?.tie(t);
  }
  // The line under the overview film: which project this is and what happens in it.
  const tell=i=>{caption.innerHTML=i<0?before:`<b>${items[i].textContent}</b> ${film.lines[i]} <button type="button" data-detail="${film.order[i]}" aria-haspopup="dialog">${tr('Mở dự án','Open the project')}</button>`};
@@ -161,18 +162,20 @@ function mount(root,now=false){
   show(t);
  }));
  /* "Turn the scene": the film stops, and the scene of the same second takes its place, see live.js. */
- const back=()=>{const t=live.t;live.close();live=null;turner.innerHTML=icons.turn+`<span>${tr('Xoay cảnh 3D','Turn it in 3D')}</span>`;stopped=false;chosen=player;if(!video||video.readyState<1)pending=t;else video.currentTime=t;show(t);play();label()};
+ const back=()=>{const t=live.t;live.close();live=null;names?.turned(null);turner.innerHTML=icons.turn+`<span>${tr('Xoay cảnh 3D','Turn it in 3D')}</span>`;stopped=false;chosen=player;if(!video||video.readyState<1)pending=t;else video.currentTime=t;show(t);play();label()};
  async function enter(){
   const t=video?.currentTime||pending||film.still||0;stopped=true;chosen=null;pause();turner.disabled=true;box.classList.add('waiting');
-  const cannot=()=>{live=null;box.classList.remove('waiting');turner.hidden=true;label();const p=Object.assign(document.createElement('p'),{className:'film-hint',textContent:tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.')});p.setAttribute('role','status');box.append(p);setTimeout(()=>p.remove(),6000);stopped=false;queue()};
+  const cannot=()=>{live=null;names?.turned(null);box.classList.remove('waiting');turner.hidden=true;label();const p=Object.assign(document.createElement('p'),{className:'film-hint',textContent:tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.')});p.setAttribute('role','status');box.append(p);setTimeout(()=>p.remove(),6000);stopped=false;queue()};
   try{await loadLive()}catch{turner.disabled=false;return cannot()}
   if(!box.isConnected)return;
-  live=window.liveScene.open(box,{name:fileOf(id),label:name,total:film.seconds.reduce((a,b)=>a+b,0),time:t,onTime:show,onFail:cannot,onReady:()=>{box.classList.remove('waiting');turner.disabled=false;turner.innerHTML=icons.film+`<span>${tr('Về phim','Back to film')}</span>`;show(t);label();live.focus()}});
+  live=window.liveScene.open(box,{name:fileOf(id),label:name,things:names?.things,before:names?.layer||null,onPlaces:places=>names?.turned(places),total:film.seconds.reduce((a,b)=>a+b,0),time:t,onTime:show,onFail:cannot,onReady:()=>{box.classList.remove('waiting');turner.disabled=false;turner.innerHTML=icons.film+`<span>${tr('Về phim','Back to film')}</span>`;show(t);label();live.focus()}});
  }
  if(turner&&canTurn()){turner.hidden=false;turner.addEventListener('click',()=>live?back():enter())}
+ // The names of the things in the film, only on the page of a project.
+ if(turner)loadNames().then(all=>{if(!gone){names=all.attach(box,id);names?.tie(live?.t??video?.currentTime??0)}}).catch(()=>{});
  players.add(player);watch.observe(box);
  if(now){chosen=player;seen=1;play()}
- return ()=>{live?.close();live=null;cancelAnimationFrame(frame);watch.unobserve(box);players.delete(player);if(chosen===player)chosen=null;if(video){video.pause();video.removeAttribute('src');video.load();video.remove()}};
+ return ()=>{gone=true;live?.close();live=null;names?.close();cancelAnimationFrame(frame);watch.unobserve(box);players.delete(player);if(chosen===player)chosen=null;if(video){video.pause();video.removeAttribute('src');video.load();video.remove()}};
 }
 /* The film nearest to the middle of the window plays. One that the visitor started keeps playing
    as long as it can be seen. */

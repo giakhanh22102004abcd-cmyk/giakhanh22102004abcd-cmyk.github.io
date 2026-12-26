@@ -233,12 +233,15 @@ function turnTo(c){
  faceViewer(tilt);
 }
 const shoot=k=>{renderer.render(scene,camera);ink.globalAlpha=k;ink.drawImage(canvas,0,0)};
+let direct=false; // live only: the picture is on the canvas itself, nothing had to be laid over it
 function frame(t){
+ direct=false;
  // A cut between two shots, softened: the first one holds its last picture, the second one its first.
  const cut=self.film.cut;if(cut&&abs(t-cut)<.24){pass=0;stage(min(t,cut-.001));shoot(1);stage(max(t,cut+.001));shoot(S(cut-.24,cut+.24,t));return}
- pass=0;blend=0;stage(t);const b=blend;
+ pass=0;blend=0;stage(t);const b=blend,back=S(total-.5,total,t);
+ if(orbit&&(b<=.004||b>=.996)&&back<=.004){renderer.render(scene,camera);direct=true;return}
  if(b>.004&&b<.996){pass=1;stage(t);shoot(1);pass=2;stage(t);shoot(b);pass=0}else shoot(1);
- const back=S(total-.5,total,t);if(back>.004){stage(0);shoot(back)}
+ if(back>.004){stage(0);shoot(back)}
 }
 /* The places of the things that the page puts a name on, as parts of the picture. A film lists them in self.anchors. */
 function places(t){

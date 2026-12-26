@@ -70,6 +70,7 @@ self.film={
    const medal=group(back);const m=put(new T.CylinderGeometry(.040,.040,.012,48),metal([0xe2ae45,0xb9c3c8,0xc08a5a][k],{roughness:.3,metalness:.7,emissive:[0x5a3c08,0x2a3033,0x3a2208][k]}),0,0,0,medal);m.rotation.x=PI/2;const num=put(new T.PlaneGeometry(.06,.06),new T.MeshBasicMaterial({map:sheet(160,160,(x,w)=>write(x,String(k+1),w/2,w/2+44,122,['#4a3000','#20282c','#3a1f08'][k],'center')),transparent:true,toneMapped:false}),0,0,.0068,medal);num.castShadow=false;
    return {g,medal,rod,h,box,to:v3(.05,TOP+y+.010+tall/2,z+.004)}});
   self.show=[frame,...drawers.map(d=>d.g),rail,...pages,ask,...index.map(o=>o.g),...threads];self.floor=0;
+  self.anchors={page:p=>pages[1].localToWorld(p.set(.05,.05,.01)),slip:p=>{const d=drawers[drawerOf('hoàn')];p.set(d.x,d.y,.20)},card:p=>index[2].g.localToWorld(p.set(.10,.09,.01)),shared:p=>p.copy(onPage(data.hits[0].page-1,[84,523,540,551],.012)),best:p=>hits[0].g.localToWorld(p.set(.36,.02,.01)),rod:p=>hits[1].rod.getWorldPosition(p),found:p=>found.localToWorld(p.set(.30,.05,.01))};
 
   const found=tablet(texture(crop(screen,[0,0,1770,1152],1500)),1.30,1.30*1152/1770+.02,{rim:.022});scene.add(found);const own=paper(marked(1,data.hits[0].rows),.21,.2718);own.scale.setScalar(1/reader.K);reader.hand('L').add(own);own.position.set(.02,-.17,.09);own.rotation.y=PI;
   const same=badge('check','#1f8f6c',.20);scene.add(same);

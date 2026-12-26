@@ -51,6 +51,7 @@ self.film={
    for(let k=0;k<max(n,4);k++){const g=(k>=n?missing:n<4?short:enough).root.clone();g.scale.setScalar(FIG);g.position.set(x,.019,k*DZ-.262);hall.add(g);crowd.push({g,w,k,gone:k>=n})}});
   const need=put(rbox(12*DX+.03,.0045,.0065,.002),lit(0xffb347,1.25),0,.022,3.5*DZ-.262,hall);need.castShadow=false;
   self.show=[board,bench,hall];
+  self.anchors={morning:p=>board.localToWorld(p.set(slots[0][0],slots[0][1],.03)),afternoon:p=>board.localToWorld(p.set(slots[21][0],slots[21][1],.03)),counter:p=>counter.localToWorld(p.set(.27,0,.03)),holiday:p=>tiles[33].getWorldPosition(p),end:p=>goal.localToWorld(p.set(.05,0,.08)),line:p=>hall.localToWorld(p.set(-.70,.03,3.5*DZ-.262)),missing:p=>{const q=crowd.find(q=>q.w===9&&q.gone);q.g.getWorldPosition(p);p.y+=.08},intern:p=>p.copy(first.root.position).setY(1.30)};
   const chart=tablet(texture(crop(dash,[731,358,637,282],1280)),1.24,.56,{rim:.018});scene.add(chart);
   const inbox=tablet(texture(crop(note,[258,42,1120,440],1300)),1.36,.546,{rim:.016});scene.add(inbox);const bell=badge('bell','#d8452f',.18),done=badge('check','#2f8f6c',.20);scene.add(bell,done);const front=group(scene);front.add(table,pc,pot,cup,c1);
   return (t,i,c)=>{

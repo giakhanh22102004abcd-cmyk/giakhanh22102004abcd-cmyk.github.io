@@ -62,6 +62,7 @@ self.film={
   const summary=tablet(texture(crop(pages[1],[0,0,1350,513],1350)),1.3,.51,{rim:.018});scene.add(summary);
   const drops=pockets.filter(p=>p.name).map((p,i)=>{const m=put(rbox(.030,.018,.003,.002),lit(0xffffff,1),0,0,0,back);m.castShadow=false;return {m,p,i}});
   self.show=[rack,...cards,...arrows,ask];
+  self.anchors={chat:p=>bubble.getWorldPosition(p),words:p=>note.localToWorld(p.set(.05,-.04,.02)),card:p=>cards[3].getWorldPosition(p),hold:p=>holder.g.localToWorld(p.set(.05,-.02,-.38)),reader:p=>p.copy(hr.root.position).setY(1.42),book:p=>book[4].localToWorld(p.set(.40,.25,.01))};
 
   const tone=new T.Color(),tmp=new T.Object3D(),q0=new T.Quaternion(),q1=new T.Quaternion(),p1=v3(),p2=v3(),rackDir=v3(-.55,-.10,-.80).normalize();
   // From a place in the room to the frame of a standing person.

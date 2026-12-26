@@ -109,7 +109,7 @@ for (const m of directory.matchAll(/href="(https:[^"]+|assets\/[^"]+)"/g)) {
 assert.ok(!html.includes('anatomy.webp')&&!app.includes('brain3d.js'));
 const privateResearch = /tn03|m1-(?:viewer|training|photos|video|model)/i;
 for (const name of ['index.html','app.js','i18n.js','projects.js','projects.en.js','agri-viewer.js','contact.js','project-tour.js','practice-model.js','body-motion.js','showcase.css','README.md','KIEM-CHUNG.md',
-  'base.css','gallery.css','contact.css','footer.css','opening.js','opening-marks.js','opening.css','works.css','films.js','films.css','live.js','world-kit.js','field.js','field-world.js','field.css','atlas.js','atlas-names.js','atlas-world.js','atlas-model.js','chest-model.js','anatomy-kit.js','atlas.css','stroke-model.js','sections.css','evidence.js','ask.js','cases.js','cases.css','project.js','project.css','garden.html','404.html','site.webmanifest','sitemap.xml']) {
+  'base.css','gallery.css','contact.css','footer.css','opening.js','opening-marks.js','opening.css','works.css','films.js','films.css','film-names.js','live.js','world-kit.js','field.js','field-world.js','field.css','atlas.js','atlas-names.js','atlas-world.js','atlas-model.js','chest-model.js','anatomy-kit.js','atlas.css','stroke-model.js','sections.css','evidence.js','ask.js','cases.js','cases.css','project.js','project.css','garden.html','404.html','site.webmanifest','sitemap.xml']) {
   assert.doesNotMatch(get(name),privateResearch,name);
 }
 for (const name of [...readdirSync('.'), ...readdirSync('assets',{recursive:true})]) {
@@ -348,6 +348,23 @@ for(const id of ids){
   const figures = steps=>steps.join(' ').replace(/tháng \d+/g,'').replace(/\D/g,'');
   assert.equal(figures(film.steps),figures(other.steps),id+' figures in English');
 }
+// The names on the films: known figures only, the same ones in both languages, inside the time of the film, and for
+// every name the way of its thing. After a change to a film, a time or a thing: node scripts/films/names.mjs.
+{
+  const [vi,other] = ['vi','en'].map(lang=>{const page = {window:{},tr:(vi,en)=>lang==='vi'?vi:en};new Script(get('film-names.js'),{filename:'film-names.js'}).runInNewContext(page);return page.window.filmNames});
+  assert.deepEqual(new Set(Object.keys(vi.names)),ids,'Names for every film');
+  for(const id of ids){
+    const total = spoken.vi[id].seconds.reduce((a,b)=>a+b,0);assert.equal(vi.tracks[id]?.length,vi.names[id].length,id+' tracks');
+    vi.names[id].forEach(([thing,from,to,u,v,text,kind='',small=''],i)=>{
+      const where = id+' name '+text, row = other.names[id][i], words = text+' '+small, abroad = row[5]+' '+(row[7]||''), figures = s=>s.replace(/tháng \d+/gi,'').replace(/\D/g,'');
+      assert.ok(from<to && to<=total && u>0 && u<1 && v>0 && v<1 && text.trim() && row[5].trim(),where);assert.ok(['','find','wide'].includes(kind),where);
+      assert.equal(figures(words),figures(abroad),where+' in English');
+      for(const [figure] of words.matchAll(/\d+,\d+|\d{3,}/g))assert.ok(proof.includes(figure)||html.includes(figure),where+': '+figure);
+      if(thing)assert.equal(vi.tracks[id][i].length,2*(Math.round((to-from+.8)*5)+1),where+': run node scripts/films/names.mjs '+id);
+    });
+  }
+}
+
 // The scenes that a visitor can turn: every film has its script, the first screen a view for both shapes, and the
 // stage draws with its own copy of three.js.
 {
@@ -356,7 +373,7 @@ for(const id of ids){
   assert.equal(lib.THREE.REVISION,'160');assert.equal(typeof lib.THREE.RoundedBoxGeometry,'function');
   for(const id of ids)assert.match(get('scripts/films/'+(spoken.vi[id].file||id)+'.js'),/self\.film=\{/,id+' scene');
   for(const [name,{wide,square}] of Object.entries(plan.openingPlan.views))for(const view of [wide,square])assert.ok(view.cx.length===5&&view.cy.length===5&&view.zoom.length===5,name+' view');
-  assert.ok(get('scripts/films/live-engine.js').includes("importScripts('engine.js'")&&get('films.js').includes("s.src='live.js'")&&html.includes('class="telling-turn" hidden'));
+  assert.ok(get('scripts/films/live-engine.js').includes("importScripts('engine.js'")&&get('films.js').includes("load('live.js','liveScene'),loadNames=load('film-names.js','filmNames')")&&html.includes('class="telling-turn" hidden'));
 }
 assert.ok(html.indexOf('src="films.js')>0 && html.indexOf('src="films.js')<html.indexOf('src="app.js') && html.includes('href="films.css'));
 
