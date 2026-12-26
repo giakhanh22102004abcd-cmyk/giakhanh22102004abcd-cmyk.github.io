@@ -97,11 +97,11 @@ const cases={
     a:['Danh sách có Minh Quân và Đức Quân, tin chỉ ghi “Quân OT 1h”. Dòng đó đứng chờ nhân sự. Tài khoản của người báo hộ cũng không được dùng để đoán.','The list has Minh Quân and Đức Quân, the message only says “Quân OT 1h”. That entry waits for HR. The account of the person who reported it is not used to guess either.'],
     src:'README.md#một-tình-huống-dễ-tính-sai'},
    {q:['Vẫn xuất Excel khi còn dòng chưa rõ','Export even with open entries'],
-    a:['Chặn cả tệp thì cả kỳ công đứng lại vì một dòng. Nhóm chọn xuất kèm trang Cần kiểm tra. Cái giá là có thể quên dòng chưa tính, nên trang đó ghi nhãn rõ và phiên có thể mở lại.','Blocking the file would stop a whole period because of one entry. The team exports it with a review sheet. The price is that an open entry can be forgotten, so the sheet is clearly labelled and the session can be reopened.'],
+    a:['Chặn cả tệp thì cả kỳ công đứng lại vì một dòng. Nhóm chọn xuất kèm trang Cần kiểm tra. Cái giá là có thể quên dòng chưa tính, nên trang đó ghi nhãn rõ và phiên có thể mở lại.','Blocking the file would stop a whole period because of one entry. The team exports it with a review sheet. The price is that an open entry can be forgotten, so the sheet is clearly labeled and the session can be reopened.'],
     src:'docs/articles/05-LUA_CHON_VA_DANH_DOI.md#bảng-quyết-định-có-điều-kiện-thay-đổi'}
   ],
   miss:{a:['Mỗi lần gọi, Chatwork chỉ trả về một số tin nhất định. Kỳ nào tải thiếu thì bảng công thiếu theo, nên phải xem khoảng thời gian đã đồng bộ trước khi chốt.','Chatwork returns only a limited number of messages per request. If a period was not fully fetched, its timesheet is short too, so the synced range must be checked before closing.'],src:'README.md#từ-tin-nhắn-đến-bảng-công'},
-  next:{a:['Đo trên tin nhắn thật đã được người khác gán nhãn. Có phép đo đó mới nêu được AI đọc đúng bao nhiêu phần trăm và tiết kiệm mấy giờ.','Measure on real messages labelled by someone else. Only then can the project say how often the AI reads correctly and how many hours it saves.'],src:'README.md#kết-quả-và-phạm-vi'}
+  next:{a:['Đo trên tin nhắn thật đã được người khác gán nhãn. Có phép đo đó mới nêu được AI đọc đúng bao nhiêu phần trăm và tiết kiệm mấy giờ.','Measure on real messages labeled by someone else. Only then can the project say how often the AI reads correctly and how many hours it saves.'],src:'README.md#kết-quả-và-phạm-vi'}
  },
  intern:{
   at:'4b5aed441a7263a39d112c397a1c8a89001f67a0',
@@ -165,7 +165,7 @@ const cases={
     a:['Trước đây Xưởng gửi bất cứ chỉ dẫn nào cho mô hình. Nay mỗi lần báo giá đều qua 32 loại lỗi. Muốn vượt mức chặn phải ghi lý do, và lý do được lưu vào dự án.','The studio used to send any instruction to the model. Now every quote passes 32 kinds of mistakes first. Overriding a block needs a written reason, which is kept with the project.'],
     src:'docs/DANH_GIA.md#5-khâu-kiểm-soát-trước-khi-gửi-model'},
    {q:['Sản phẩm phải bắt đầu từ ảnh thật','Products start from a real photo'],
-    a:['Khi khách đã gửi ảnh, cảnh có sản phẩm mà không bám ảnh thật nào sẽ bị chặn. Mục tiêu là nhãn, màu và hình dáng trong phim giống sản phẩm khách bán.','Once the client has sent photos, a product shot that is not tied to one of them is blocked. The aim is that label, colour and shape match what the client sells.'],
+    a:['Khi khách đã gửi ảnh, cảnh có sản phẩm mà không bám ảnh thật nào sẽ bị chặn. Mục tiêu là nhãn, màu và hình dáng trong phim giống sản phẩm khách bán.','Once the client has sent photos, a product shot that is not tied to one of them is blocked. The aim is that label, color and shape match what the client sells.'],
     src:'OpenMontage/workshop/control.py#L202-L224'},
    {q:['Chữ và logo ghép sau, không để AI vẽ','Text and logo are added later, not drawn by AI'],
     a:['Số điện thoại, địa chỉ web hay giá nằm trong chỉ dẫn hình đều bị chặn. Chữ lấy từ kịch bản, sửa được từng dòng và chỉ ghép khi xuất phim.','Phone numbers, web addresses or prices inside an image instruction are blocked. Text comes from the script, can be edited line by line and is added only at export.'],
@@ -209,15 +209,15 @@ const cases={
    {is:'man',t:['Nhóm xem lại ca nhận sai','The team reviews the mistakes'],d:['sửa nhãn hoặc thêm ảnh khó, rồi học lại','mend labels or add hard photos, train again']}
   ],
   picks:[
-   {q:['Chốt quy ước gán nhãn từ đầu','Settle the labelling rules first'],
+   {q:['Chốt quy ước gán nhãn từ đầu','Settle the labeling rules first'],
     a:['Không có quy ước chung thì mỗi người gán một kiểu và mô hình học sai theo. Nhóm chọn hai lớp là toàn thân và đầu, rồi kiểm tra lại từng khung.','Without shared rules everyone labels in their own way and the model learns the mistakes. The team chose two classes, whole body and head, and checked every box again.']},
    {q:['Chọn mô hình nhìn ảnh một lần','Choose a model that looks once'],
     a:['YOLO11 cho ra khung và nhãn trong một lượt, đủ nhanh để chạy thời gian thực. Bộ công cụ đi kèm theo dõi được quá trình học, hợp để cả nhóm cùng làm.','YOLO11 gives boxes and labels in a single pass, fast enough for real time. Its tools follow the training, which suits a team working together.']},
-   {q:['Nói ba mức, chưa nói mét','Say three levels, not metres'],
-    a:['Người càng xa máy ảnh thì khung càng nhỏ. Từ đó nhóm chia ba mức gần, trung bình, xa. Khi chưa hiệu chỉnh máy ảnh, con số mét sẽ không đáng tin nên nhóm không đưa ra.','The further a person is from the camera, the smaller the box. From that the team derives near, middle and far. Without a calibrated camera a figure in metres would not be reliable, so there is none.']}
+   {q:['Nói ba mức, chưa nói mét','Say three levels, not meters'],
+    a:['Người càng xa máy ảnh thì khung càng nhỏ. Từ đó nhóm chia ba mức gần, trung bình, xa. Khi chưa hiệu chỉnh máy ảnh, con số mét sẽ không đáng tin nên nhóm không đưa ra.','The further a person is from the camera, the smaller the box. From that the team derives near, middle and far. Without a calibrated camera a figure in meters would not be reliable, so there is none.']}
   ],
   miss:{a:['Phần lớn lỗi đến từ nhãn và ảnh khó, như người bị che hoặc đứng quá xa. Cảnh đông và thiếu sáng vẫn là chỗ yếu. Nhóm chưa công bố tập kiểm thử.','Most mistakes come from labels and hard photos, such as people who are hidden or too far away. Crowds and poor light are still weak spots. The test set has not been published.']},
-  next:{a:['Hiệu chỉnh máy ảnh để đổi ra mét, thêm ảnh cảnh đông và thiếu sáng, rồi đưa mã nguồn lên GitHub.','Calibrate the camera to get metres, add crowded and dark photos, then put the code on GitHub.']}
+  next:{a:['Hiệu chỉnh máy ảnh để đổi ra mét, thêm ảnh cảnh đông và thiếu sáng, rồi đưa mã nguồn lên GitHub.','Calibrate the camera to get meters, add crowded and dark photos, then put the code on GitHub.']}
  }
 };
 const kinds={in:['Đầu vào','Input'],ai:['AI','AI'],rule:['Quy tắc','Rules'],man:['Con người','Person'],out:['Đầu ra','Output']};

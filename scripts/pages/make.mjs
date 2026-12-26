@@ -150,7 +150,6 @@ fs.writeFileSync(path.join(site,'sitemap.xml'),`<?xml version="1.0" encoding="UT
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
  <url><loc>${home}</loc>${pair('?lang=vi','?lang=en')}</url>
 ${all.vi.map((p,i)=>[p,all.en[i]].map(q=>` <url><loc>${home+q.page}</loc>${pair(p.page,all.en[i].page)}</url>`).join('\n')).join('\n')}
- <url><loc>${home}garden.html</loc></url>
 </urlset>
 `);
 await browser.close();server.close();

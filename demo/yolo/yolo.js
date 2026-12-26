@@ -31,7 +31,7 @@ function call(){
  }).catch(error=>{ready=null;throw error});
 }
 const broken=()=>{engine.textContent=tr('Trình duyệt này chưa chạy được mô hình. Bạn thử Chrome, Edge, Safari hay Firefox bản mới.','This browser could not run the model. Please try a recent Chrome, Edge, Safari or Firefox.')};
-/* The picture goes in with its own proportions. Grey bars fill it up to a multiple of 32, as Ultralytics does. */
+/* The picture goes in with its own proportions. Gray bars fill it up to a multiple of 32, as Ultralytics does. */
 const bench=document.createElement('canvas'),hand=bench.getContext('2d',{willReadFrequently:true});let fitted=null;
 function ask(source,w,h,long){
  const s=Math.min(1,long/Math.max(w,h)),iw=Math.round(w*s),ih=Math.round(h*s),W=Math.ceil(iw/32)*32,H=Math.ceil(ih/32)*32,x=(W-iw)/2|0,y=(H-ih)/2|0;
