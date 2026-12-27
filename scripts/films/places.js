@@ -26,12 +26,16 @@ async function outdoors(scene,{plate=2,radius=17,horizon=.66,eyeLevel=1.6,copies
  return {wall,ground,grass,picture};
 }
 /* A room: the photograph stands behind, a modelled floor runs up to it. */
-async function indoors(scene,{plate=0,picture=null,far=5.2,size=9.4,floorAt=.60,power=1,wood=['#6e5a46','#8a735a','#58483a']}={}){
+async function indoors(scene,{plate=0,picture=null,far=5.2,size=9.4,floorAt=.60,power=1,wood=['#6e5a46','#8a735a','#58483a'],tiles=null}={}){
  picture??=await plateOf(plate);const map=new T.CanvasTexture(picture);map.colorSpace=T.SRGBColorSpace;map.wrapS=T.MirroredRepeatWrapping;
  // The wall goes all the way round, so that the view can turn. The picture stands in the middle of the back.
  const R=far*1.9,n=2*Math.round(PI*R/size);map.repeat.set(n,1);map.offset.x=.5-(n/2)%1;const wall=new T.Mesh(new T.CylinderGeometry(R,R,size,128,1,true),new T.MeshBasicMaterial({map,side:T.BackSide,toneMapped:false,color:new T.Color(power,power,power)}));
  wall.position.set(0,size*(floorAt-.5),R-far);scene.add(wall);
  const c=new OffscreenCanvas(1024,1024),x=c.getContext('2d');for(let i=0;i<8;i++){x.fillStyle=wood[i%wood.length];x.fillRect(0,i*128,1024,128);for(let k=0;k<90;k++){x.strokeStyle=`rgba(${random()<.5?'30,22,14':'190,160,120'},${.05+.10*random()})`;x.lineWidth=.6+1.6*random();const y=i*128+128*random();x.beginPath();x.moveTo(0,y);x.bezierCurveTo(300,y+6*(random()-.5),700,y+6*(random()-.5),1024,y);x.stroke()}x.fillStyle='#1d150e';x.fillRect(0,i*128,1024,2.5);const s=1024*random();x.fillRect(s,i*128,2.5,128)}
+ // A clinic has tiles that can be wiped: sixty-five centimetres wide, hardly different from each other, with narrow joints.
+ if(tiles){let r=77;const dice=()=>(r=(Math.imul(r,1664525)+1013904223)>>>0)/2**32;for(let i=0;i<16;i++){const u=i%4*256,v=(i>>2)*256;x.fillStyle=tiles[floor(dice()*tiles.length)];x.fillRect(u,v,256,256);
+  for(let k=0;k<420;k++){x.fillStyle=dice()<.5?'rgba(255,255,255,.07)':'rgba(40,48,50,.06)';const q=1+2.6*dice()**2;x.fillRect(u+256*dice(),v+256*dice(),q,q)}}
+  x.fillStyle='rgba(66,76,78,.62)';for(let i=0;i<4;i++){x.fillRect(i*256-1.5,0,3,1024);x.fillRect(0,i*256-1.5,1024,3)}x.fillRect(1022.5,0,1.5,1024);x.fillRect(0,1022.5,1024,1.5)}
  const boards=new T.CanvasTexture(c);boards.colorSpace=T.SRGBColorSpace;boards.wrapS=boards.wrapT=T.RepeatWrapping;boards.repeat.set(5,5);boards.anisotropy=8;
  const ground=new T.Mesh(new T.CircleGeometry(far*1.25,80),new T.MeshStandardMaterial({map:boards,roughness:.42,metalness:0,transparent:true}));ground.rotation.x=-PI/2;ground.receiveShadow=true;
  ground.material.onBeforeCompile=s=>{s.vertexShader='varying vec2 vFar;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFar=position.xy;');s.fragmentShader='varying vec2 vFar;\n'+s.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\ngl_FragColor.a*=1.-smoothstep(${(far*.62).toFixed(2)},${(far*1.18).toFixed(2)},length(vFar));`)};
