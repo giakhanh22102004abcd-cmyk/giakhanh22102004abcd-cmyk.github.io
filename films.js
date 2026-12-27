@@ -73,7 +73,8 @@ const tour={file:'tour',manual:true,lead:3.05,seconds:[5.65,5.55,5.35,5.55,5.45,
   ['The AI marks the disease on a leaf and the phone tells the grower.','A microphone listens to the hive and the beekeeper is told when the queen may be in trouble.','The AI scores a record and medical staff invite the people to see first.','An object blocks the airway. In real life, call 115 at once. Research in progress.','The AI reads overtime from chat messages. A name that fits two people is held for HR.','The tool counts 88 sessions and HR is told before people run short.','Type a question and the software opens the page that answers it.','The AI makes each scene, and a scene that shows the product wrongly is sent back.','The AI forecasts daily sales and the shop owner stocks up before the busy season.','YOLO11 frames every person, then compares sizes to estimate who is near.'])};
 const revision=new URL(document.currentScript.src).search;
 const icons={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13"/></svg>',
- turn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.2 16.6 9.8v5L12 17.4l-4.6-2.6v-5z"/><path d="M7.4 9.8 12 12.4l4.6-2.6M12 12.4v5"/><path d="M4.2 15.2C2.6 14.2 2 13 2.3 11.6M19.8 8.8c1.6 1 2.2 2.2 1.9 3.6M20.2 15.4l1.5-3 2 2.4M3.8 8.6l-1.5 3-2-2.4"/></svg>',film:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5l-7 7 7 7M3 12h18"/></svg>'};
+ turn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.2 16.6 9.8v5L12 17.4l-4.6-2.6v-5z"/><path d="M7.4 9.8 12 12.4l4.6-2.6M12 12.4v5"/><path d="M4.2 15.2C2.6 14.2 2 13 2.3 11.6M19.8 8.8c1.6 1 2.2 2.2 1.9 3.6M20.2 15.4l1.5-3 2 2.4M3.8 8.6l-1.5 3-2-2.4"/></svg>',film:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5l-7 7 7 7M3 12h18"/></svg>',
+ more:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2V4h5.2M14.8 4H20v5.2M20 14.8V20h-5.2M9.2 20H4v-5.2"/></svg>',less:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 4v5.2H4M20 9.2h-5.2V4M14.8 20v-5.2H20M4 14.8h5.2V20"/></svg>'};
 const filmOf=id=>id==='tour'?tour:films[id],fileOf=id=>filmOf(id).file||id,start=film=>film.seconds.map((s,i)=>film.seconds.slice(0,i).reduce((a,b)=>a+b,film.lead||0));
 // A sharper copy, 1280 pixels wide, goes to large sharp screens on a good line. Everyone else gets 960.
 const line=navigator.connection;
@@ -184,28 +185,44 @@ function mount(root,now=false){
     words, they come with the scene that the visitor turns, and go with it. */
  const nameThings=()=>names?null:loadNames().then(all=>{if(!gone&&!names){names=all.attach(box,id);if(names)names.press=n=>live?.visit(n);names?.tie(live?.t??video?.currentTime??0)}}).catch(()=>{});
  const unname=()=>{if(tile){names?.close();names=null}else names?.turned(null)};
+ /* The scene over the whole screen, with what can be tried under it or beside it. An iPhone has no full screen for
+    anything but films, so there it fills the window. A phone that can be told to turns the picture on its side. */
+ const host=box.parentElement,sheet=host.closest('dialog'),page=document.documentElement;let whole=null,scrolled=0,after=null;
+ const isWhole=()=>host.classList.contains('whole');
+ const dress=()=>{const on=isWhole(),words=on?tr('Thu nhỏ lại','Leave full screen'):tr('Phóng ra cả màn hình','Fill the whole screen');whole.innerHTML=on?icons.less:icons.more;whole.setAttribute('aria-label',words);whole.title=words};
+ const plain=()=>{const then=after;after=null;host.classList.remove('whole');page.classList.remove('whole-on');if(whole)dress();requestAnimationFrame(()=>{(sheet||window).scrollTo({top:scrolled,behavior:'instant'});then?.();queue()})};
+ const fill=on=>{
+  if(on===isWhole())return;
+  if(!on){if(document.fullscreenElement===host)document.exitFullscreen().catch(plain);else plain();return}
+  scrolled=sheet?sheet.scrollTop:scrollY;host.classList.add('whole');page.classList.add('whole-on');dress();queue();
+  Promise.resolve(host.requestFullscreen?.({navigationUI:'hide'})).then(()=>{if(document.fullscreenElement&&matchMedia('(pointer:coarse)').matches)return screen.orientation?.lock?.('landscape')}).catch(()=>{});
+ };
+ const shrunk=()=>{if(isWhole()&&!document.fullscreenElement)plain()},small=e=>{if(e.key==='Escape'&&isWhole()){e.preventDefault();e.stopPropagation();fill(false)}};
+ const widen=()=>{if(whole)return;whole=document.createElement('button');whole.type='button';whole.className='film-whole';dress();whole.addEventListener('click',()=>fill(!isWhole()));box.append(whole)};
+ const narrow=()=>{whole?.remove();whole=null;fill(false)};
+ if(turner){document.addEventListener('fullscreenchange',shrunk);host.addEventListener('keydown',small)}
  /* "Turn the scene": the film stops, and the scene of the same second takes its place, see live.js. */
- const back=()=>{const t=live.t;live.close();live=null;unname();if(tile)grow(false);turner.innerHTML=icons.turn+`<span>${tr('Xoay 360° và tự thử','Turn it and try it')}</span>`;stopped=false;chosen=player;if(!video||video.readyState<1)pending=t;else video.currentTime=t;show(t);play();label()};
+ const back=()=>{const t=live.t;narrow();live.close();live=null;unname();if(tile)grow(false);turner.innerHTML=icons.turn+`<span>${tr('Xoay 360° và tự thử','Turn it and try it')}</span>`;stopped=false;chosen=player;if(!video||video.readyState<1)pending=t;else video.currentTime=t;show(t);play();label()};
  async function enter(){
   const t=video?.currentTime||pending||film.still||0;stopped=true;chosen=null;pause();turner.disabled=true;box.classList.add('waiting');
-  const cannot=()=>{live=null;unname();if(tile)grow(false);box.classList.remove('waiting');broken=true;offer();label();const p=Object.assign(document.createElement('p'),{className:'film-hint',textContent:tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.')});p.setAttribute('role','status');box.append(p);setTimeout(()=>p.remove(),6000);stopped=false;queue()};
+  const cannot=()=>{live=null;narrow();unname();if(tile)grow(false);box.classList.remove('waiting');broken=true;offer();label();const p=Object.assign(document.createElement('p'),{className:'film-hint',textContent:tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.')});p.setAttribute('role','status');box.append(p);setTimeout(()=>p.remove(),6000);stopped=false;queue()};
   ahead(fileOf(id),true);try{await Promise.all([loadLive(),nameThings()])}catch{turner.disabled=false;return cannot()}
   if(!box.isConnected)return;
   // Only one scene is alive at a time. On the wall it takes the whole row, so that there is room to look around.
   dispatchEvent(new CustomEvent('gk-scene',{detail:box}));if(tile)grow(true);
-  live=window.liveScene.open(box,{name:fileOf(id),label:name,things:names?.things,before:names?.layer||null,onPlaces:places=>names?.turned(places),total:film.seconds.reduce((a,b)=>a+b,0),time:t,onTime:show,onFail:cannot,onReady:()=>{box.classList.remove('waiting');turner.disabled=false;turner.innerHTML=icons.film+`<span>${tr('Về phim','Back to film')}</span>`;show(t);label();live.focus()}});
+  live=window.liveScene.open(box,{name:fileOf(id),label:name,things:names?.things,before:names?.layer||null,onPlaces:places=>names?.turned(places),total:film.seconds.reduce((a,b)=>a+b,0),time:t,onTime:show,onFail:cannot,onReady:()=>{box.classList.remove('waiting');turner.disabled=false;turner.innerHTML=icons.film+`<span>${tr('Về phim','Back to film')}</span>`;show(t);label();widen();live.focus()}});
  }
  const grow=on=>{root.classList.toggle('big',on);requestAnimationFrame(()=>{const top=document.getElementById('header')?.offsetHeight||0;scrollBy({top:on?box.getBoundingClientRect().top-top-14:box.getBoundingClientRect().top-(innerHeight-box.offsetHeight)/2,behavior:calm.matches?'instant':'smooth'})})};
  // The button comes and goes with the effects switch.
  let broken=false;const offer=()=>{const can=!!live||!broken&&canTurn();turner.hidden=!can;box.classList.toggle('graspable',can)};
- if(turner){turner.addEventListener('click',()=>live?back():enter());grasp(box,()=>{if(!live&&!turner.hidden&&!turner.disabled)enter()});offer();offers.add(offer)}
- const alone=e=>{if(live&&e.detail!==box){live.close();live=null;unname();if(tile)root.classList.remove('big');turner.innerHTML=icons.turn+`<span>${tr('Xoay 360° và tự thử','Turn it and try it')}</span>`;stopped=false;label();queue()}};
+ if(turner){turner.addEventListener('click',()=>{if(!live)enter();else if(isWhole()){after=back;fill(false)}else back()});grasp(box,()=>{if(!live&&!turner.hidden&&!turner.disabled)enter()});offer();offers.add(offer)}
+ const alone=e=>{if(live&&e.detail!==box){narrow();live.close();live=null;unname();if(tile)root.classList.remove('big');turner.innerHTML=icons.turn+`<span>${tr('Xoay 360° và tự thử','Turn it and try it')}</span>`;stopped=false;label();queue()}};
  addEventListener('gk-scene',alone);
  if(tile){root.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){rested=player;queue()}});root.addEventListener('pointerleave',()=>{if(rested===player)rested=null})}
  if(turner&&!tile)nameThings();
  players.add(player);watch.observe(box);
  if(now){chosen=player;seen=1;play()}
- return ()=>{gone=true;offers.delete(offer);removeEventListener('gk-scene',alone);live?.close();live=null;names?.close();cancelAnimationFrame(frame);watch.unobserve(box);players.delete(player);if(chosen===player)chosen=null;if(video){video.pause();video.removeAttribute('src');video.load();video.remove()}};
+ return ()=>{gone=true;offers.delete(offer);removeEventListener('gk-scene',alone);document.removeEventListener('fullscreenchange',shrunk);host.removeEventListener('keydown',small);if(isWhole())plain();live?.close();live=null;names?.close();cancelAnimationFrame(frame);watch.unobserve(box);players.delete(player);if(chosen===player)chosen=null;if(video){video.pause();video.removeAttribute('src');video.load();video.remove()}};
 }
 /* Whoever pulls at a film sideways wants to turn it: that opens the scene as the button does. */
 function grasp(box,open){
@@ -224,6 +241,7 @@ let queued=0;
 const queue=()=>{if(!queued)queued=setTimeout(choose,140)};
 function choose(){
  queued=0;
+ if(document.documentElement.classList.contains('whole-on')){for(const p of players)if(p.on)p.pause();return}
  const dialog=document.querySelector('dialog[open]'),here=p=>!dialog||dialog.contains(p.box);
  if(chosen&&(chosen.seen<.2||!here(chosen)))chosen=null;
  let best=chosen||(rested&&!rested.stopped&&rested.seen>.4&&here(rested)&&mayStart()?rested:null);

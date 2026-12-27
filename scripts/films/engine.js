@@ -292,7 +292,7 @@ function turnTo(c){
  const more=wide&&self.trial?1.42:1; // the lifted scene of something tried shows more of the ground
  for(const m of curtains)if(m.visible){
   const f=mix(m.userData.f,min(m.userData.f,-2.8),away),v=veils.get(m);if(f<0){fog.color.copy(m.userData.haze||=hazeOf(m));fog.near=deep-.3*f;fog.far=deep-.97*f}
-  m.position.copy(eye).addScaledVector(ahead,deep-f);m.quaternion.copy(camera.quaternion);m.scale.setScalar(2*(deep-f)*Math.tan(lens/2*PI/180)*1.14*max(1,tall)*more);if(v){m.scale.x*=v[0];m.scale.y*=v[1]}
+  m.position.copy(eye).addScaledVector(ahead,deep-f);m.quaternion.copy(camera.quaternion);m.scale.setScalar(2*(deep-f)*Math.tan(lens/2*PI/180)*1.14*(wide?1:tall*max(1,aspect/1.6))*more);if(v){m.scale.x*=v[0];m.scale.y*=v[1]}
  }
  faceViewer(tilt);
 }

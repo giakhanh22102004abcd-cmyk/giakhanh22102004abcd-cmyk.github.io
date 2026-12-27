@@ -25,8 +25,28 @@
 /* While the scene is being built, a line under the words shows how far it is. */
 .film-hint.building{padding-bottom:13px;overflow:hidden}
 .film-hint.building:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--mint,#8fdcc0);transform:scaleX(var(--far,.03));transform-origin:0 50%;transition:transform .45s cubic-bezier(.2,.7,.3,1)}
+/* The scene over the whole screen: the picture, and under it what can be tried. On a phone that lies on its side this stands beside it. */
+.film-whole{position:absolute;right:12px;top:12px;z-index:2;display:grid;place-items:center;width:46px;height:46px;border:1px solid #ffffff59;border-radius:8px;background:#0b151ab3;color:#fff;transition:border-color .2s}
+.film-whole:hover{border-color:#fff}
+.film-whole svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.whole.whole.whole{position:fixed;z-index:90;inset:0;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);box-sizing:border-box;width:auto;max-width:none;height:auto;margin:0;padding:0;border:0;background:#0b151a}
+.whole.whole.whole>:not(.film,.trial){display:none}
+.whole.whole.whole>.film{grid-area:1/1;order:0;width:100%;height:100%;aspect-ratio:auto;margin:0;border-radius:0}
+.whole.whole.whole>.film canvas{-webkit-mask:none;mask:none;touch-action:none}
+.whole.whole.whole>.trial{grid-area:2/1;order:0;margin:0;padding:12px max(20px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.whole.whole.whole>.film :is(.film-toggle,.film-turn){bottom:14px}
+.whole.whole.whole>.film .film-toggle,.whole.whole.whole>.film .film-whole{right:14px}
+.whole.whole.whole>.film .film-turn{right:70px}
+@media(max-height:560px) and (min-aspect-ratio:3/2){
+ .whole.whole.whole{grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(200px,31vw,300px)}
+ .whole.whole.whole>.trial{grid-area:1/2;align-content:start;overflow:auto;overscroll-behavior:contain;padding:14px max(14px,env(safe-area-inset-right)) 14px 16px}
+ .whole.whole.whole>.trial .trial-say{flex-basis:100%}
+}
+.whole-on{overflow:hidden;scrollbar-gutter:auto}
+.whole-on :is(header,.dismiss){visibility:hidden}
 /* What the visitor can try in the scene, see tryOut in live.js. */
 .bare .names{visibility:hidden}
+.tried .film-say{display:none} /* the film's own words, about its own case */
 .trial{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;min-height:76px;padding:12px 0 6px;color:#fff;font:500 1rem/1.4 var(--body)}
 .trial p{margin:0;max-width:none;color:inherit;font:inherit}
 .trial-ask{flex:1 0 100%;text-wrap:pretty}
@@ -68,4 +88,8 @@
 .film-real a{white-space:nowrap;color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .film-real a:hover{color:var(--strong)}
 .film-note{color:var(--muted);font:400 .9rem/1.5 var(--body);text-wrap:pretty}
-@media(max-width:640px){.film-say{padding:8px 13px 9px;max-width:64%;font-size:1rem}}
+@media(max-width:640px){.film-say{padding:8px 13px 9px;max-width:64%;font-size:1rem}
+ /* There is no room for the first hint and a name side by side. */
+ .film .names{transition:opacity .35s}.film:not(.touched):has(.film-hint:not(.gone)) .names{opacity:0}
+ .film-turn{padding:0 13px 0 11px}.trial-chips button{padding-inline:12px;font-size:.93rem}.trial-chips .seen{padding:4px 12px 4px 5px}
+}
