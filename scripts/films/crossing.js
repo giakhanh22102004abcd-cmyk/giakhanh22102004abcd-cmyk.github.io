@@ -139,7 +139,7 @@ function walkLight(scene,x,z){
 }
 /* Everything together. */
 async function crossing(scene){
- const picture=await streetAround(),wall=fronts(scene,picture);road(scene);pavement(scene);
+ const picture=await behind('street',streetAround),wall=fronts(scene,picture);road(scene);pavement(scene);
  for(const [x,z,high] of [[-7.4,-11.3,6.6],[6.5,-11.3,6.2],[-15.2,-11.3,6.8],[14.2,-11.3,6.4],[-17,6.6,6.4],[17,6.6,6.4]]){const t=streetTree(scene,x,z,{high,leaves:8200,size:.25,clumps:11});t.position.y=.15;const pit=put(new T.PlaneGeometry(1.1,1.1),clay(0x5b4a38,{roughness:1}),x,.154,z,scene);pit.rotation.x=-PI/2;pit.castShadow=false}
  // Two cars wait at the line.
  carAt(scene,-7.45,2.75,0,0xdcdfe0);carAt(scene,-6.90,-.80,0,0x31566f);

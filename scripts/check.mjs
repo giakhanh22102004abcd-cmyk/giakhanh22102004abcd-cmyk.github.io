@@ -212,6 +212,9 @@ console.log('OK: public project scope and routes, archived garden, the ten scene
  for(const f of [...shared,...Object.values(own).flat(),...Object.keys(own).map(n=>'scripts/films/'+n+'.js'),...Object.keys(crew).flatMap(peopleOf)])assert.ok(existsSync(f),'fetched ahead: '+f);assert.equal(Object.keys(own).length,10);
  // Everyone who plays in a scene is on its list, and the licences of the people and of the hands lie beside them.
  for(const [name,list] of Object.entries(crew)){const s=get('scripts/films/'+name+'.js'),cast=new Set([...s.matchAll(/who:'([a-z]+)'/g)].map(m=>m[1]));if(name==='yolo')for(const m of s.match(/const looks=\[([^\]]+)\]/)[1].matchAll(/'([a-z]+)'/g))cast.add(m[1]);assert.deepEqual([...cast].sort(),[...list].sort(),name+': the people of the scene')}
+ // What stands behind a scene is kept as a picture (surroundings.mjs): one for every room that a film asks for, and no more.
+ const told=JSON.parse(get('assets/live/surroundings.json')),rooms=new Set(Object.keys(own).flatMap(n=>[...(get('scripts/films/'+n+'.js')+(n==='yolo'?get('scripts/films/crossing.js'):'')).matchAll(/behind\('([a-z]+)'/g)].map(m=>m[1])));
+ assert.deepEqual([...rooms].sort(),Object.keys(told).sort());for(const n of rooms)assert.ok(existsSync('assets/live/'+n+'.avif')&&Number.isInteger(told[n].seed),'surroundings: '+n);
  assert.match(get('assets/people/LICENSE.txt'),/MIT/);assert.ok(existsSync('assets/hand-LICENSE.txt'))}
 
 // The live 3D scenes load the same version of the shared model files.

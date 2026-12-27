@@ -3,6 +3,8 @@
 let worker,wait={};
 const ask=(kind,message)=>new Promise(done=>{wait[kind]=done;worker.postMessage(message)});
 window.begin=(name,W,H,view,plain)=>{worker=new Worker('engine.js');worker.onerror=e=>{console.error(e.message+' '+e.filename+':'+e.lineno);wait.ready?.({failed:e.message})};worker.onmessage=({data})=>{if(data.failed)console.error(data.failed);wait[data.type]?.(data)};return ask('ready',{type:'open',name,W,H,view,plain})};
-window.still=async t=>{const {bytes}=await ask('frame',{type:'frame',t}),b=new Uint8Array(bytes);let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)};
+const text=bytes=>{const b=new Uint8Array(bytes);let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)};
+window.still=async t=>text((await ask('frame',{type:'frame',t})).bytes);
+window.surroundings=async()=>(await ask('surroundings',{type:'surroundings'})).list.map(p=>({...p,bytes:text(p.bytes)}));
 window.places=times=>ask('places',{type:'places',times});window.strains=times=>ask('strains',{type:'strains',times});
 </script>

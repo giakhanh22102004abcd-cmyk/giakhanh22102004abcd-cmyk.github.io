@@ -22,7 +22,7 @@ self.film={
   return [clinic,boards,self.wide||self.trial?near:counter,clinic][n](t)},
  async build(scene){
   await useInter();
-  const room=await indoors(scene,{picture:await clinicPlate(),floorAt:ROOM.floorAt,power:.80,wood:['#8b8f8e','#a5a9a6','#777c7b']}),hide=veil(scene,room.picture,{tone:.20,y:.2,tint:[.55,1,1.05]}),beyond=veil(scene,room.picture,{tone:.47,y:.2,tint:[.84,1,1.02]});
+  const room=await indoors(scene,{picture:await behind('clinic',clinicPlate),floorAt:ROOM.floorAt,power:.80,wood:['#8b8f8e','#a5a9a6','#777c7b']}),hide=veil(scene,room.picture,{tone:.20,y:.2,tint:[.55,1,1.05]}),beyond=veil(scene,room.picture,{tone:.47,y:.2,tint:[.84,1,1.02]});
   const shot=await photoOf('/scripts/films/ui/health-08.webp'),why=texture(crop(shot,[634,12,684,612],1100)),answer=texture(crop(shot,[124,12,490,282],980)),both=texture(crop(shot,[112,8,1212,740],1212));
   const table=desk(1.6,.78,.74,{legs:0x3b4a50});scene.add(table);
   const pc=laptop(both);pc.position.set(.16,.74,.02);pc.rotation.y=PI-.05;scene.add(pc);const cup=mug(0x2b7f86);cup.position.set(.62,.74,.18);scene.add(cup);const pot=potPlant(.7);pot.position.set(.66,.74,-.20);scene.add(pot);

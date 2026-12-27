@@ -357,6 +357,7 @@ onmessage=async({data})=>{
   if(data.type==='open'){const info=await open(data);postMessage({type:'ready',...info})}
   else if(data.type==='places')postMessage({type:'places',list:data.times.map(places)});
   else if(data.type==='strains')postMessage({type:'strains',list:data.times.map(strains)});
+  else if(data.type==='surroundings'){const list=[];for(const [name,{picture,room,seed}] of Object.entries(self.surroundings||{}))list.push({name,room,seed,bytes:await(await picture.convertToBlob({type:'image/png'})).arrayBuffer()});postMessage({type:'surroundings',list})}
   else if(data.type==='frame'){
    if(!self.warm){self.warm=true;frame(data.t)}
    frame(data.t);const blob=await sheetOf.convertToBlob({type:'image/jpeg',quality:.95}),bytes=await blob.arrayBuffer();postMessage({type:'frame',bytes},[bytes]);

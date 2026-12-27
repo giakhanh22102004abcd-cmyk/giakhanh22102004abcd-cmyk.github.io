@@ -29,7 +29,7 @@ self.film={
   return {...[shopside,depot,pallets,shopside][n](t),lens:n===1?35:26}},
  async build(scene){
   await useInter();
-  const data=await(await fetch('/scripts/films/ui/retail.json')).json(),picture=await shopPlate(),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1.02,wood:['#b28a60','#c79d72','#9d7750']});
+  const data=await(await fetch('/scripts/films/ui/retail.json')).json(),picture=await behind('shop',shopPlate),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1.02,wood:['#b28a60','#c79d72','#9d7750']});
   const tones=[0xc4543a,0x2f6f8f,0xe0a33a,0x3f5a4a,0xe8e2d6,0x2b3440,0x9c6f8c,0xd98a5a];
   const front=group(scene);front.add(room.wall,room.ground);const table=desk(1.5,.78,.80);table.position.set(-.05,0,0);scene.add(table);
   const plan=await photoOf('/scripts/films/ui/retail-plan.webp'),over=await photoOf('/scripts/films/ui/retail-overview.webp'),chartMap=texture(crop(over,[290,335,1130,430],1200));
@@ -42,7 +42,7 @@ self.film={
 
   /* The warehouse. Ten years stand one behind the other, twelve months side by side, every stack as high as the
      revenue of its month. */
-  const hall=group(scene),far2=texture(await storePlate());far2.wrapS=T.MirroredRepeatWrapping;const RADIUS=21,WIDE=2*PI*RADIUS/6;far2.repeat.set(6,1);const round5=new T.Mesh(new T.CylinderGeometry(RADIUS,RADIUS,WIDE,120,1,true),new T.MeshBasicMaterial({map:far2,side:T.BackSide,toneMapped:false,color:new T.Color(.86,.86,.88)}));round5.position.y=WIDE*(.6-.5);hall.add(round5);
+  const hall=group(scene),far2=texture(await behind('hall',storePlate));far2.wrapS=T.MirroredRepeatWrapping;const RADIUS=21,WIDE=2*PI*RADIUS/6;far2.repeat.set(6,1);const round5=new T.Mesh(new T.CylinderGeometry(RADIUS,RADIUS,WIDE,120,1,true),new T.MeshBasicMaterial({map:far2,side:T.BackSide,toneMapped:false,color:new T.Color(.86,.86,.88)}));round5.position.y=WIDE*(.6-.5);hall.add(round5);
   {const c=new OffscreenCanvas(1024,1024),x=c.getContext('2d');x.fillStyle='#74777a';x.fillRect(0,0,1024,1024);for(let i=0;i<20000;i++){const v=85+75*random()|0;x.fillStyle=`rgba(${v},${v+2},${v},${.06+.14*random()})`;x.fillRect(1024*random(),1024*random(),1+3*random(),1+3*random())}for(let i=0;i<26;i++){x.globalAlpha=.03+.03*random();x.fillStyle=random()<.5?'#5e6362':'#b9bdbb';x.beginPath();x.ellipse(1024*random(),1024*random(),60+180*random(),30+90*random(),PI*random(),0,2*PI);x.fill()}x.globalAlpha=1;x.strokeStyle='rgba(60,64,64,.45)';x.lineWidth=3;x.strokeRect(0,0,1024,1024);const map=texture(c);map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(9,9);const g=new T.Mesh(new T.CircleGeometry(RADIUS*.99,96),new T.MeshStandardMaterial({map,roughness:.72}));g.material.userData.env=true;g.material.envMapIntensity=.22;g.rotation.x=-PI/2;g.receiveShadow=true;hall.add(g)}
   const PX=.70,PZ=.72,U=.0088,X=k=>(k-5.5)*PX,Z=y=>(y-5)*PZ,SIDE=.50;
   // Cardboard: tape down the middle, a label on the side.
