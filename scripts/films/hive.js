@@ -71,10 +71,17 @@ self.film={
   const ring=halo(.62,0xff7a1c,1.5,.02);ring.position.set(0,.03,0);scene.add(ring);const fine=[1,2].map(i=>{const g=halo(.56,0x5fe0a8,.9,.012);g.position.set(spots[i][0],.03,spots[i][1]);scene.add(g);return g});
   const waves=Array.from({length:5},()=>{const w=put(new T.TorusGeometry(1,.010,8,90),air(0xffd27a,1),0,0,0,scene);return w});
   const frame3=group(scene);{const wood=clay(0xc99b5c,{roughness:.8}),face=texture(comb(1000,470,11,240));put(rbox(.56,.024,.03,.004),wood,0,.13,0,frame3);put(rbox(.46,.016,.022,.004),wood,0,-.125,0,frame3);for(const s of [-1,1])put(rbox(.018,.25,.024,.004),wood,s*.225,0,0,frame3);for(const s of [-1,1]){const f=put(new T.PlaneGeometry(.432,.236),new T.MeshStandardMaterial({map:face,roughness:.7}),0,0,s*.010,frame3);if(s<0)f.rotation.y=PI}}
-  const from=v3(2.7,0,-2.5),to=v3(0,0,-.62),way3=to.clone().sub(from),far=way3.length(),stand=v3(2.55,0,1.42),mouth=v3(),lidAt=v3();
+  // A small table at his right hand, where the lid lies while the hive is open.
+  const ASIDE=-1.62,FAR=.54,TABLE=.72,table=group(scene);{const wood=new T.MeshStandardMaterial({map:grain(['#a97c4a','#8f6638','#bb9058','#9a7042']),roughness:.8});put(rbox(.56,.030,.50,.004),wood,0,TABLE-.015,0,table);
+   for(const x of [-1,1])for(const z of [-1,1])put(rbox(.044,TABLE-.03,.044,.004),wood,x*.235,(TABLE-.03)/2,z*.205,table);for(const z of [-1,1]){put(rbox(.43,.060,.020,.003),wood,0,TABLE-.065,z*.205,table);put(rbox(.43,.034,.018,.003),wood,0,.20,z*.205,table)}for(const x of [-1,1])put(rbox(.020,.060,.37,.003),wood,x*.235,TABLE-.065,0,table)}
+  table.position.set(sin(ASIDE)*FAR,0,-FAR+cos(ASIDE)*FAR);table.rotation.y=ASIDE;
+  const from=v3(2.7,0,-2.5),to=v3(0,0,-FAR),way3=to.clone().sub(from),far=way3.length(),stand=v3(2.55,0,1.42);
   scene.updateMatrixWorld(true);const mic=v3();box.localToWorld(mic.set(-.05,-.12,.86));
   self.show=[yard[0],...waves];self.floor=.005;
   self.anchors={mic:p=>p.copy(mic),box:p=>box.localToWorld(p.set(.36,.36,.80)),grid:p=>field.localToWorld(p.set(.72,.30,.0)),odd:p=>field.localToWorld(p.set(.55,.36,-.34)),phone:p=>screen.getWorldPosition(p),lens:p=>lens.getWorldPosition(p),crown:p=>crown.getWorldPosition(p),hive:p=>box.localToWorld(p.set(0,.9,0))};
+  // The way of the lid: how high its middle is and how far he has turned with it. The way of the frame: from its
+  // place in the hive, 0, to his eyes, 1.
+  const lidUp=t=>.86+.13*S(D+3.1,D+3.55,t)-(.13+.78-TABLE)*S(D+3.85,D+4.2,t),lidTurn=t=>S(D+3.3,D+4.0,t),combUp=t=>S(D+4.85,D+5.55,t),combAt=e=>[mix(.655,1.17,e),mix(FAR,.40,e)];
   return (t,i,c)=>{
    aim(c);h.tick(t,.33);box.position.set(0,0,0);box.rotation.set(0,0,0);box.scale.setScalar(1);for(const n of [22,23,24,26,27])parts[n].visible=false;buzz(t);
    // Rings of sound around the microphone.
@@ -94,22 +101,26 @@ self.film={
    }
    // The beekeeper reads the message.
    keeper.feel({smile:t>E-2.2?.8:.1,worry:hump(C+1.2,C+2,D,X,t)*.7});
-   keeper.root.visible=dusk<.985&&t>C-.5&&t<E-.05;yard.forEach(g=>{g.visible=dusk<.985});const g=clamp((t-D-.2)/2.6),done=S(D+2.6,D+3.0,t);
+   keeper.root.visible=dusk<.985&&t>C-.5&&t<E-.01;yard.forEach(g=>{g.visible=dusk<.985});const g=clamp((t-D-.2)/2.6),done=S(D+2.6,D+3.0,t);
    if(keeper.root.visible){
     if(t<X){const up=S(C+.2,C+1,t);keeper.root.position.copy(stand);keeper.root.rotation.y=.95;own2.visible=true;
      keeper.pose({hands:{R:keeper.read('R',up)},turn:-.10*up,nod:.38*up,bow:.03})}
     else{own2.visible=false;const w=far*g;keeper.root.position.copy(from).addScaledVector(way3,w/far);keeper.root.rotation.y=mix(Math.atan2(way3.x,way3.z),0,done);const p=keeper.walk(w,1-S(.9,1,g));
-     if(done>0){ // lifts the lid, sets it aside, then takes a frame out
-      const a=S(D+2.8,D+3.2,t),b=S(D+3.2,D+4.0,t),d=S(D+4.0,D+4.4,t),e2=S(D+4.5,D+5.4,t),away=S(E-1.1,E-.5,t);
-      const lift=[mix(.0,.62,b),mix(.86,1.06,b*(1-.45*d))-.42*d*b,mix(.62,.60,b)],fy=mix(.80,1.17,e2),span=.29;
-      const hold=(s)=>d<1?[lift[0]+s*mix(.345,.304,a),lift[1]-.045,lift[2]]:[s*mix(.45,span,S(D+4.3,D+4.7,t)),fy+.13,mix(.60,.44,e2)];
+     if(done>0){
+      // He takes the lid by its sides, turns with it and lays it on the table, turns back, takes a frame by its two
+      // ends and only then lifts it. A hand is on every thing that moves.
+      const a=S(D+2.75,D+3.1,t),k=S(D+4.2,D+4.85,t),turned=lidTurn(t)-S(D+4.25,D+4.85,t),high=lidUp(t),rise=combUp(t),[fy,fz]=combAt(rise),bow=mix(.34,.52,k)*a*(1-.92*rise),out=sin(PI*k);
+      keeper.root.rotation.y+=ASIDE*turned;
+      const grab=s=>{const x=[s*mix(.345,.304,a),high-.045,FAR-.17],y=[s*.276,fy+.125,fz];return [mix(x[0],y[0],k)+s*.10*out,mix(x[1],y[1],k)+.09*out,mix(x[2],y[2],k)]};
       // The fingers go under the edge of the lid, later round the ends of the frame, the thumbs lie on top.
-      p.hands=Object.fromEntries([['L',1],['R',-1]].map(([k,s])=>[k,keeper.arm(k,a,{at:hold(s),hold:[.085,.022,.020],along:[-s*.22,-.18,1],up:[-s*.10,1,.20],pole:[s*.85,-.8,-.3],grip:'hold'})]));
-      p.nod=.30-.08*e2;p.bow=.12*(1-e2)+.03;p.turn=.25*b*(1-d);}
+      p.hands=Object.fromEntries([['L',1],['R',-1]].map(([n,s])=>[n,keeper.arm(n,a,{at:grab(s),hold:[.085,.022,.020],along:[-s*.22,-.18,1],up:[-s*.10,1,.20],pole:[s*.85,-.8,-.3],grip:'hold'})]));
+      // Small steps on the spot while he turns.
+      if(p.feet)for(const [u,n] of [[turned*2,'L'],[turned*2-1,'R']])p.feet[n][2]+=.045*sin(PI*clamp(u));
+      p.nod=.34-.12*rise;p.bow=bow+.03;p.turn=0}
      keeper.pose(p)}
    }
-   {const a=S(D+3.15,D+3.2,t),b=S(D+3.2,D+4.0,t),d=S(D+4.0,D+4.4,t),back=S(E-.35,E-.05,t),k=1-back;lid.position.set(-(.0+(-.62)*b)/.40*k*-1,((.20*b*(1-.45*d)-.42*d*b)/.40)*k,((-.0)*b)/.40);lid.position.x=(.62*b/.40)*k;lid.rotation.z=-.10*b*k;lid.visible=true;hollow.visible=b>.01;}
-   const e2=S(D+4.5,D+5.4,t),gone=S(E-1.0,E-.6,t);frame3.visible=t>D+4.35&&gone<1;frame3.position.set(0,mix(.80,1.17,e2)-.36*gone,-.62+mix(.60,.44,e2));frame3.rotation.set(-.10*e2,0,0);
+   {const th=ASIDE*lidTurn(t),up=t>D+3.1;lid.position.set(up?sin(th)*FAR/.40:0,up?(lidUp(t)-.86)/.40:0,up?(cos(th)-1)*FAR/.40:0);lid.rotation.y=up?th:0;hollow.visible=up;table.visible=t>=X}
+   const e2=combUp(t),[fy,fz]=combAt(e2);frame3.visible=t>D+3.1;frame3.scale.setScalar(.95);frame3.position.set(0,fy,fz-FAR);frame3.rotation.set(-.10*e2,0,0);
    // The lens on the queen.
    const z=pop(D+5.35,t,.5)*(1-S(E-1.0,E-.6,t));spot(lens,.46,.24,.55);show(lens,z);spot(crown,.68,.47,.62);show(crown,pop(D+5.6,t,.45)*(1-S(E-1.0,E-.6,t)));
    // The message itself, large.

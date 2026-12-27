@@ -65,7 +65,17 @@ self.film={
   self.anchors={stack:p=>p.set(X(8),data.hist[8][8]*U+.02,Z(8)),season:p=>p.set(X(5),data.hist[9][5]*U+.02,Z(9)),next:p=>p.set(X(6)+.1,data.fut[6]*U*.6,Z(10)+SIDE/2),before:p=>{p.set(-.40,pairs[0].top-.10,SIDE/2);pairs[0].line.parent.localToWorld(p)},after:p=>{p.set(.40,pairs[0].low-.10,SIDE/2);pairs[0].line.parent.localToWorld(p)},plan:p=>orders.localToWorld(p.set(-.40,-.05,.01))};
   const history=tablet(chartMap,1.34,.51,{rim:.016});scene.add(history);const orders=tablet(planMap,1.34,.435,{rim:.016});scene.add(orders);const own=give(owner,'R',device(texture(crop(plan,[276,212,1140,786],1140)),TABLET),ATEDGE);
   const bell=badge('calendar','#d9772a',.18),done=badge('check','#2f8f6c',.20);scene.add(bell,done);
-  const late=Array.from({length:4},(_,i)=>{const p=parcel(.34,.22,.28,[0xc4935a,0xd0a26c][i%2]);scene.add(p);return p}),o1=new T.Object3D();
+  /* The new stock comes in on a hand truck. The origin of the truck is the axle of its wheels, the parcels stand on
+     its toe plate, and the man holds the cross bar at the top. */
+  const courier=await man({shirt:0x4a6b8f,trousers:0x2f343b,skin:0xc9986f,style:'side',beard:.2,cut:'tee',face:{jaw:.2,wide:.2},shoes:0x2a2c30,soles:0xe9e7e1});scene.add(courier.root);
+  const truck=group(scene),BAR=.93;truck.rotation.order='YXZ';{
+   const steel=clay(0xb23a2c,{roughness:.42,metalness:.25}),dark=clay(0x1d2024,{roughness:.6}),zinc=clay(0xa9b0b4,{roughness:.35,metalness:.7});
+   for(const x of [-1,1]){link(v3(x*.13,-.09,0),v3(x*.13,.80,0),.013,steel,truck);link(v3(x*.13,.80,0),v3(x*.17,BAR,-.055),.013,steel,truck);put(new T.SphereGeometry(.0132,14,10),steel,x*.13,.80,0,truck);put(new T.SphereGeometry(.0132,14,10),steel,x*.17,BAR,-.055,truck);
+    const tyre=put(new T.CylinderGeometry(.098,.098,.042,36),dark,x*.205,0,-.045,truck);tyre.rotation.z=PI/2;const hub=put(new T.CylinderGeometry(.052,.052,.046,28),zinc,x*.205,0,-.045,truck);hub.rotation.z=PI/2;link(v3(x*.13,.09,0),v3(x*.17,0,-.045),.009,steel,truck)}
+   link(v3(-.17,BAR,-.055),v3(.17,BAR,-.055),.013,steel,truck);for(const x of [-1,1])link(v3(x*.155,BAR,-.055),v3(x*.060,BAR,-.055),.0165,dark,truck);link(v3(-.205,0,-.045),v3(.205,0,-.045),.008,zinc,truck);
+   for(const y of [.14,.42,.68])link(v3(-.13,y,0),v3(.13,y,0),.010,steel,truck);put(rbox(.32,.008,.25,.002),zinc,0,-.090,.125,truck);
+   for(let i=0;i<4;i++){const b=parcel(.34,.205,.27,[0xc4935a,0xd0a26c][i%2]);b.position.set(.006*(i%2?1:-1),-.086+i*.206,.152);b.rotation.y=.03*sin(i*2.7);truck.add(b)}}
+  const o1=new T.Object3D(),bar=v3();
   return (t,i,c)=>{
    aim(c);owner.feel({smile:t>D?.4+.6*S(D+2.2,D+3.0,t):.5});const [i0,x0]=sceneAt(t),stageNow=i0+(dissolve(x0)>.5?1:0),seen=stageNow===0||stageNow===3,last=stageNow===3&&t<E-.02;
    front.visible=seen;hall.visible=stageNow===1;court.visible=stageNow===2;for(const o of [table,pc,rack,...shelf])o.visible=seen;box1.visible=seen&&!last;own.visible=last||stageNow===1;
@@ -86,10 +96,16 @@ self.film={
    // The error, before and after.
    if(stageNow===2)pairs.forEach((q,n)=>{const s=C+.35+n*.40,drop=(l,t0)=>l.forEach(({m,x,y,turn},j)=>{const u=clamp((t-t0-j*.07)/.36),e=u*u;m.visible=u>0;m.position.set(x,y+1.2*(1-e),0);m.rotation.y=turn+.4*(1-e)});drop(q.last,s);drop(q.ours,s+.55);const b2=pop(s+1.05,t,.35),d=Q(s+1.55,s+2.25,t);q.gap.visible=b2>.01&&d<.99;q.gap.scale.setScalar(max(.001,min(1,b2)));q.gap.position.y=(q.top+q.low)/2+.55*d;q.gap.scale.multiplyScalar(1-.55*d);q.line.visible=t>s+1.0;q.line.scale.x=max(.01,S(s+1.0,s+1.35,t));const len=(q.top-q.low)*d;q.arrow.visible=d>.05;q.arrow.position.y=q.top-len/2;q.stem.scale.y=max(.001,len-.08);q.tip.position.y=-len/2+.05});
    // The plan, and the parcels that come in before the busy months.
-   const v=seen&&last?pop(D+.6,t,.6)*(1-S(E-1.0,E-.5,t)):0;place(orders,.72,.42,.25);show(orders,v*.86);orders.userData.yaw=-.12;place(bell,.13,.63,.32);show(bell,(last?1:0)*pop(D+1.0,t,.5)*(1-S(E-1.0,E-.5,t))*.9);
-   late.forEach((p,n)=>{const s=D+1.8+n*.42,u=clamp((t-s)/.9),k=u<1?u:1;p.visible=last&&t>s&&t<E-.45;p.position.set(.45+(n%2)*.17-.03*(n>>1),0,1.50+(n%2)*.40);p.position.y=mix(2.2,(n>>1)*.222,S(0,.75,k));p.rotation.y=-1.15+.12*sin(n*2.7);p.scale.setScalar(max(.01,S(0,.2,k)*(1-S(E-.9,E-.5,t))))});
+   const v=seen&&last?pop(D+.6,t,.6)*(1-S(E-1.0,E-.5,t)):0;place(orders,.19,.535,.25);show(orders,v*.70);orders.userData.yaw=-.06;place(bell,-.275,.690,.32);show(bell,(last?1:0)*pop(D+1.0,t,.5)*(1-S(E-1.0,E-.5,t))*.9);
+   // He walks in from the back door, stops, and sets the truck upright.
+   courier.root.visible=truck.visible=last;
+   if(last){const go=clamp((t-D-.6)/2.5),way=1-(1-go)**1.7,far=2.5*way,stop=S(D+3.0,D+3.5,t),axle=mix(.70,.47,stop),tilt=mix(.40,.03,stop),z=4.98-far;
+    courier.root.position.set(.62,0,z);courier.root.rotation.y=PI;truck.position.set(.62,.098,z-axle);truck.rotation.set(-tilt,PI,0);
+    const step=courier.walk(far,1-S(.86,1,go)),grips=s=>[s*.105,.098+BAR*cos(tilt)+.055*sin(tilt)-.004,axle-BAR*sin(tilt)-.055*cos(tilt)];
+    const holds=(k,s)=>courier.arm(k,1,{at:grips(s),hold:[.082,.030,0],along:[-s*.10,-.30,1],up:[-s,.05,0],pole:[s*.75,-.7,-.5],grip:'fist'});
+    courier.feel({smile:.35+.4*stop});courier.pose({...step,hands:{L:holds('L',1),R:holds('R',-1)},swing:undefined,bow:mix(.12,.03,stop),nod:mix(.05,.10,stop),turn:.45*S(D+3.2,D+3.8,t)})}
    rack.userData.list.forEach((q,n)=>{q.visible=!last||n%3===0||t>D+3.6+n*.05});
-   place(done,1.02,.0,.35);show(done,(last?1:0)*pop(D+4.1,t,.45)*(1-S(E-1.0,E-.5,t)));
+   place(done,.60,-.04,.35);show(done,(last?1:0)*pop(D+4.1,t,.45)*(1-S(E-1.0,E-.5,t)));
   };
  }
 };
