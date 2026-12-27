@@ -441,8 +441,8 @@ function cast(here) {
   if (matchMedia('(forced-colors: active)').matches) return;
   const enter = (made, keep) => made.then(own => { if (live !== here) return own.leave(); here.receive(own); if (own.show() > 60 && !sure) return own.leave(); keep(own); }).catch(() => {}), light = robotLight, still = calm.matches;
   enter(window.liveNumber({desk, number: figures, light, still}), own => { raised = own; });
-  enter(window.liveKeys({desk, home: get('.reach'), keys: all('.reach .call, .reach .key'), light, still}), own => { tiles = own; });
-  enter(window.liveKeys({desk, home: get('.places'), keys: [get('.rows')], idle: true, light, still}), own => { board = own; });
+  enter(window.liveKeys({desk, home: get('.reach'), keys: all('.reach .call, .reach .key'), after: 520, light, still}), own => { tiles = own; });
+  enter(window.liveKeys({desk, home: get('.places'), keys: [get('.rows')], idle: true, after: 1000, light, still}), own => { board = own; });
 }
 
 /* Somebody keeps him company: a small robot that greets, looks at what one is about to press, and shows it on its face. */

@@ -99,7 +99,7 @@ window.liveNumber = async function ({desk, number, light, still}) {
   const wake = () => { if (still) { press.x = press.to; for (const {up} of figures) up.x = up.to; return paint(); } if (!frame && !gone) { last = performance.now(); frame = requestAnimationFrame(loop); } };
   function loop(now) {
     frame = 0; if (gone) return; const dt = min(.05, max(0, (now - last) / 1000)); last = now; let busy = 0;
-    if (sweepAt >= 0) { const was = sweepAt; sweepAt += dt / 1.15; for (const f of figures) { const at = (f.middle / box.wide + .25) / 1.6; if (was < at && sweepAt >= at) f.up.v += .115 * m; } busy = 1; if (sweepAt >= 1) sweepAt = -1; }      // a light runs over them, and each gives a small jump as it passes
+    if (sweepAt >= 0) { const was = sweepAt; sweepAt += dt / 1.15; for (const f of figures) { const at = (f.middle / box.wide + .25) / 1.6; if (was < at && sweepAt >= at) { f.up.to = max(0, f.up.to); f.up.v += .115 * m; } } busy = 1; if (sweepAt >= 1) sweepAt = -1; }      // a light runs over them, and each gives a small jump as it passes
     for (let n = 4; n--;) { busy = max(busy && 1, press.step(dt / 4)); for (const {up} of figures) busy = max(busy, up.step(dt / 4) / m * 40); }
     paint(); if (busy > .004) frame = requestAnimationFrame(loop);
   }
@@ -110,12 +110,13 @@ window.liveNumber = async function ({desk, number, light, still}) {
   hear(number, 'pointerdown', event => { if (event.button) return; rest(); press.to = 1; wake(); }); for (const what of ['pointerup', 'pointercancel']) hear(window, what, () => { if (press.to) { press.to = 0; wake(); } });
   hear(canvas, 'webglcontextlost', leave); hear(desk, 'lost', leave);
   let later = 0; const again = () => { clearTimeout(later); later = setTimeout(async () => { number.classList.remove('cast'); if (await cast()) { paint(); number.classList.add('cast'); } }, 70); }, eyes = new ResizeObserver(() => { const b = word.getBoundingClientRect(); if (!gone && box && (abs(b.width + .40 * size - box.wide) > 1.5 || parseFloat(getComputedStyle(word).fontSize) !== size)) again(); });
+  const rise = () => { for (const {up} of figures) up.x = up.to = -.0132 * m; setTimeout(() => { if (sweepAt < 0) sweepAt = 0; wake(); }, 330); };      // flat at first, they rise out of the front, each as the light reaches it
   await document.fonts?.ready; if (!await cast()) throw new Error('no number'); eyes.observe(number);
   return {
     canvas, leave, cast: again,
-    show() { number.prepend(canvas); paint(); const t = performance.now(); paint(); seen(); number.classList.add('cast'); return performance.now() - t; },      // tells how long one picture takes
+    show() { number.prepend(canvas); paint(); const t = performance.now(); paint(); seen(); const took = performance.now() - t; if (!still) { rise(); paint(); } number.classList.add('cast'); return took; },      // tells how long one picture takes
     shine() { if (still || !box || sweepAt >= 0) return; sweepAt = 0; wake(); },
-    pose({run = -1, ups = [], pressed = 0} = {}) { sweepAt = run; press.x = pressed; figures.forEach((f, i) => { f.up.x = (ups[i] || 0) * .0105 * m; }); gone = true; paint(); },      // held still, for a picture of it
+    pose({run = -1, ups = [], pressed = 0} = {}) { sweepAt = run; press.x = pressed; figures.forEach((f, i) => { f.up.x = f.up.to = (ups[i] || 0) * .0105 * m; }); gone = true; paint(); },      // held still, for a picture of it
     at(m_, ox_, oy_, eye_) { if (gone) return; const moved = m !== m_ || ox !== ox_ || oy !== oy_; if (!moved && max(abs(eye[0] - eye_[0]), abs(eye[1] - eye_[1])) < 2e-4) return; [m, ox, oy, eye] = [m_, ox_, oy_, [...eye_]]; if (moved) place(); paint(); }
   };
 };

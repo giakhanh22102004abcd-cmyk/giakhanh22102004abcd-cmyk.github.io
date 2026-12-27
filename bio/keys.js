@@ -3,7 +3,7 @@
    and the words on it go along. They stay the keys of the page all the time; where nothing can be drawn, so do their slabs made of plain
    style (style.css). Lengths are dots of the page, y downwards. */
 'use strict';
-window.liveKeys = async function ({desk, home, keys, idle = false, light, still}) {      // home: what they lie in; idle: a slab that only bears something, and is not to be pressed itself
+window.liveKeys = async function ({desk, home, keys, idle = false, after = 0, light, still}) {      // home: what they lie in; idle: a slab that only bears something, and is not to be pressed itself; after: how long it waits before it rises
   const {min, max, abs, round, ceil} = Math, FAR = 2.3, MANY = keys.length;
   const {canvas, gl, at, seen} = await window.kiln('tiles', light, `
     uniform vec4 slab[${MANY}], how[${MANY}]; uniform vec3 body;      // slab: the middle of each, and half its size; how: how deep its face lies (less than nothing: it comes out), how round its corners are, where along it a light runs, and 1 if it is blue, with half as much more when a hand is near; body: how thick they are, how round their edges, how much their faces bulge
@@ -30,7 +30,7 @@ window.liveKeys = async function ({desk, home, keys, idle = false, light, still}
   let m = 0, ox = 0, oy = 0, eye = [0, 0, FAR], home_ = [0, 0], box = null, gone = false, frame = 0, last = 0, sweep = -1, sight = true;
   /* Where they are. A key that is pressed right now is measured as if it were not. */
   function measure() {
-    for (const {el} of all) el.style.removeProperty('--in');
+    for (const key of all) { key.el.style.removeProperty('--in'); key.now = ''; }
     const own = home.getBoundingClientRect(), dpr = devicePixelRatio || 1, snap = v => round(v * dpr) / dpr, areas = all.map(({el}) => el.getBoundingClientRect()), there = areas.filter(a => a.width); if (!there.length) return false;
     const pad = ceil(.05 * m + 6), x = snap(min(...there.map(a => a.left)) - own.left - pad), y = snap(min(...there.map(a => a.top)) - own.top - pad), wide = ceil(max(...there.map(a => a.right)) - own.left + pad - x), high = ceil(max(...there.map(a => a.bottom)) - own.top + pad - y), fine = min(dpr * (dpr < 2 ? 2 : 1), 3);
     all.forEach((key, i) => { const a = areas[i]; Object.assign(key, {x: a.left - own.left - x + a.width / 2, y: a.top - own.top - y + a.height / 2, wide: a.width / 2, high: a.height / 2, round: min(parseFloat(getComputedStyle(key.el).borderTopLeftRadius) || 0, a.height / 2)}); });
@@ -47,7 +47,7 @@ window.liveKeys = async function ({desk, home, keys, idle = false, light, still}
   const wake = () => { if (gone) return; if (still) { for (const {press, up} of all) { press.x = press.to; up.x = up.to; } return paint(); } if (!frame) { last = performance.now(); frame = requestAnimationFrame(loop); } };
   function loop(now) {
     frame = 0; if (gone) return; const dt = min(.05, max(0, (now - last) / 1000)); last = now; let busy = 0;
-    if (sweep >= 0) { sweep += dt / 1.1; busy = 1; if (sweep >= 1) sweep = -1; }
+    if (sweep >= 0) { const was = sweep; sweep += dt / 1.1; busy = 1; if (was < .42 && sweep >= .42) for (const {blue, up} of all) if (blue) up.v += 44; if (sweep >= 1) sweep = -1; }      // where the light passes, the blue one gives a small jump
     for (let n = 4; n--;) for (const {press, up} of all) busy = max(busy, press.step(dt / 4), up.step(dt / 4));
     if (busy <= .002) for (const {press, up} of all) { press.x = press.to; up.x = up.to; press.v = up.v = 0; }
     paint(); if (busy > .002) frame = requestAnimationFrame(loop);
@@ -60,12 +60,13 @@ window.liveKeys = async function ({desk, home, keys, idle = false, light, still}
   }
   for (const what of ['pointerup', 'pointercancel']) hear(window, what, () => { for (const key of all) if (key.press.to) { key.press.to = 0; wake(); } });
   hear(canvas, 'webglcontextlost', leave); hear(desk, 'lost', leave);
+  const rise = () => all.forEach(({up}, i) => { up.x = up.to = -2; setTimeout(() => { if (up.to < 0) up.to = 0; wake(); }, after + 80 * i); });      // flat at first, they rise out of the front, one after the other
   const eyes = new ResizeObserver(() => { if (!gone && box && measure()) paint(); }), view = new IntersectionObserver(([{isIntersecting}]) => { sight = isIntersecting; if (sight && !gone) paint(); });      // out of sight, nothing is drawn
   return {
     canvas, leave,
-    show() { if (!measure()) throw new Error('no keys'); home.prepend(canvas); paint(); const t = performance.now(); paint(); seen(); home.classList.add('fired'); for (const {el} of all) eyes.observe(el); eyes.observe(home); view.observe(canvas); return performance.now() - t; },      // tells how long one picture takes
+    show() { if (!measure()) throw new Error('no keys'); home.prepend(canvas); paint(); const t = performance.now(); paint(); seen(); const took = performance.now() - t; if (!still) { rise(); paint(); } home.classList.add('fired'); for (const {el} of all) eyes.observe(el); eyes.observe(home); view.observe(canvas); return took; },      // tells how long one picture takes
     shine() { if (still || !box || sweep >= 0) return; sweep = 0; wake(); },
-    pose({run = -1, ups = [], pressed = []} = {}) { sweep = run; all.forEach((key, i) => { key.up.x = ups[i] || 0; key.press.x = pressed[i] || 0; }); gone = true; paint(); },      // held still, for a picture of it
+    pose({run = -1, ups = [], pressed = []} = {}) { sweep = run; all.forEach((key, i) => { key.up.x = key.up.to = ups[i] || 0; key.press.x = pressed[i] || 0; }); gone = true; paint(); },      // held still, for a picture of it
     at(m_, ox_, oy_, eye_) { if (gone) return; const moved = m !== m_ || ox !== ox_ || oy !== oy_; if (!moved && max(abs(eye[0] - eye_[0]), abs(eye[1] - eye_[1])) < 2e-4) return; [m, ox, oy, eye] = [m_, ox_, oy_, [...eye_]]; if (moved && box) measure(); paint(); }
   };
 };
