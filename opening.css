@@ -59,6 +59,10 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
 .onward{position:absolute;z-index:2;left:var(--gap);bottom:clamp(20px,3.4vh,34px);display:grid;place-items:center;width:46px;height:46px;border:1px solid #ffffff59;border-radius:50%;color:#fff;transition:border-color .2s}
 .onward:hover{border-color:#fff}
 .onward svg{width:20px;height:20px;stroke-width:1.5}
+/* For whoever has one minute. */
+.minute{position:absolute;z-index:2;left:calc(var(--gap) + 64px);bottom:clamp(20px,3.4vh,34px);min-height:46px;color:#fff;text-shadow:0 1px 10px #000a}
+.minute:hover{color:var(--mint)}
+.minute[hidden]{display:none}
 
 /* The other scenes: the name stands at the foot, so that the whole height belongs to the film. */
 .scene{--h:clamp(484px,min(100vh - var(--bar),57vw),1320px)}
@@ -155,6 +159,7 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
  .screen:not(.touched):has(.film-hint:not(.gone)) .names{opacity:0}
  .telling-note{margin-top:6px}
  .onward{display:none}
+ .minute{position:static;align-self:flex-start;margin:10px 5% 0}
  .opening .intro .who{margin:8px 5% 0}
  .opening .intro .hero-actions{margin:20px 5% 0}
 }

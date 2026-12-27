@@ -39,7 +39,8 @@ prefer.addEventListener?.('change',()=>{selectedFx=null;setFX()});
 setFX();
 const menuItems=$$('.nav-item');
 const submenuFor=button=>document.getElementById(button.getAttribute('aria-controls'));
-$('#nav-projects').innerHTML=groups.map((group,i)=>`<div role="group" aria-labelledby="menu-${i}"><p id="menu-${i}">${group.name}</p>${group.projects.map(id=>`<button type="button" data-detail="${id}" aria-haspopup="dialog">${projects.find(p=>p.id===id).card.title}</button>`).join('')}</div>`).join('');
+$('#nav-projects').innerHTML=groups.map((group,i)=>`<div role="group" aria-labelledby="menu-${i}"><p id="menu-${i}">${group.name}</p>${group.projects.map(id=>`<button type="button" data-detail="${id}" aria-haspopup="dialog">${projects.find(p=>p.id===id).card.title}</button>`).join('')}</div>`).join('')
+ +`<button type="button" class="tour-open" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>${tr('Cả 10 dự án trong một phút','All 10 projects in one minute')}</button>`;
 for(const item of $$('.profile-links a:not([href*="KIEM-CHUNG.md"])'))$('#nav-profile').append(item.cloneNode(true));
 function reveal(button){
  for(const item of menuItems){
@@ -154,7 +155,7 @@ const appViews={
  yolo:[tr('Đưa một tấm ảnh, AI khoanh từng người rồi vẽ lại cả cảnh nhìn từ trên cao.','Give it a photo: the AI marks every person and redraws the scene from above.')]
 };
 const appView=id=>{
- const [text,at='']=appViews[id]||[];if(!text)return '';const file='assets/app/'+id,mark='?v=20261228l';
+ const [text,at='']=appViews[id]||[];if(!text)return '';const file='assets/app/'+id,mark='?v=20261228m';
  return `<section class="page-app"><div class="app-words"><h3>${tr('Bản chạy thử','Try the app')}</h3><p>${text}</p>${tryIt(id,'secondary',at)}</div><a class="app-shot" href="${projectDemos[id]+at}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><picture>${['avif','webp'].map(kind=>`<source media="(max-width:600px)" type="image/${kind}" srcset="${file}-phone.${kind}${mark}" width="780" height="1240">`).join('')}<source type="image/avif" srcset="${file}.avif${mark}"><img src="${file}.webp${mark}" width="1440" height="900" loading="lazy" decoding="async" alt=""></picture></a></section>`;
 };
 // The list keeps to one headline, one result and one picture for each project. The film, the goal and
@@ -181,11 +182,11 @@ if(window.projectFilms)for(const tile of $$('.wall-tile')){
  tile.querySelector('.film').outerHTML=window.projectFilms.markupTile(tile.dataset.scene,name);
  window.projectFilms.mount(tile);
 }
-// All ten films in one minute, for whoever has little time.
-const overview=$('.tour-open');
+// All ten films in one minute, for whoever has little time: on the first screen, in the menu and above the list.
 if(window.projectFilms){
- overview.hidden=false;
- overview.addEventListener('click',()=>{
+ for(const button of $$('.tour-open'))button.hidden=false;
+ document.addEventListener('click',e=>{
+  if(!e.target.closest('.tour-open'))return;
   openDialog(`<div class="page tour">${window.projectFilms.markupTour(Object.fromEntries(projects.map(p=>[p.id,p.card.title])))}</div>`);
   closeFilm=window.projectFilms.mount(inner.querySelector('.tour'),true);
  });
@@ -281,7 +282,7 @@ function filterProjects(){
 }
 // The list of skills is only fetched by someone who is about to use it.
 let skillList;
-const loadSkills=window.loadSkills=()=>skillList??=new Promise(done=>document.head.append(Object.assign(document.createElement('script'),{src:'match.js?v=20261228l',onload(){searchIndex=null;done();drawTools();filterProjects()},onerror:()=>done()})));
+const loadSkills=window.loadSkills=()=>skillList??=new Promise(done=>document.head.append(Object.assign(document.createElement('script'),{src:'match.js?v=20261228m',onload(){searchIndex=null;done();drawTools();filterProjects()},onerror:()=>done()})));
 query.addEventListener('focus',loadSkills,{once:true});
 function showProjects({text='',source=false}={}){query.value=text;sourceOnly.checked=source;if(text)loadSkills();filterProjects()}
 showProjects({text:typeof restored.query==='string'?restored.query:'',source:restored.sourceOnly===true});
@@ -385,7 +386,7 @@ function projectPage(p){
    projects comes near, or when a project opens before that. */
 let caseFile;
 function loadCases(){
- return caseFile??=Promise.all([['script','src','cases.js?v=20261228l'],['link','href','cases.css?v=20261228l']].map(([tag,key,file])=>new Promise((done,failed)=>
+ return caseFile??=Promise.all([['script','src','cases.js?v=20261228m'],['link','href','cases.css?v=20261228m']].map(([tag,key,file])=>new Promise((done,failed)=>
   document.head.append(Object.assign(document.createElement(tag),{[key]:file,onload:done,onerror:failed},tag==='link'?{rel:'stylesheet'}:{}))))).catch(()=>{caseFile=null});
 }
 async function fillCase(p){
