@@ -215,6 +215,7 @@ h1 span{display:block;width:max-content}
 
 /* To pass him on */
 dialog{border:0;padding:0;margin:auto;color:var(--ink);max-width:none;max-height:none}
+dialog:not([open]){display:none}      /* where such a thing is not known yet, it would lie open below the page */
 dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
 /* His card: a slab like the others, seen by the same eye, whose every move it answers. --lean says how strongly, --dx and --dy how much of its sides shows. */
 .pass{
@@ -391,7 +392,7 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
 }
 /* Little room, on half a screen or on a low one: the names of his places are all that is said of them, and in the list what a line is about stands
    above it, as on a telephone. So his address has the size of a line to be read. */
-@media (min-width:760px) and (min-aspect-ratio:9/10) and (max-width:1000px),(min-width:760px) and (min-aspect-ratio:9/10) and (max-height:724px){
+@media (min-width:760px) and (min-aspect-ratio:9/10) and (max-width:1000px),(min-width:760px) and (min-aspect-ratio:9/10) and (max-height:670px){
   .shelf{--p:calc(.209*var(--m));--left:calc(.4105*var(--m));margin-left:calc(.2955*var(--m))}
   .shelf small{display:none}
   .shelf a{font-size:calc(.178*var(--p)*var(--z))}
@@ -404,9 +405,9 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
   .peek{top:auto;bottom:0;height:min(100%,4.5em)}
 }
 @media (min-width:760px) and (min-aspect-ratio:9/10) and (max-height:830px){.rows{margin-top:1.2em}}
-/* A low window, as most laptops have one: the stage moves up, what he is looking for takes one line, and all of it is there without scrolling */
-@media (min-width:760px) and (min-aspect-ratio:9/10) and (max-height:724px){
-  .desk{--m:max(272px,min(352px,(100vw - 72px)/2.62,(100*var(--vh) - 144px)/1.498)); --free:max(0px,100*var(--vh) - 1.498*var(--m) - 144px); --oy:calc(.25*var(--m) + .36*var(--free))}
+/* A window as low as most laptops have it: the stage moves up and takes all the height there is, what he is looking for has one line, and nobody has to scroll */
+@media (min-width:760px) and (min-aspect-ratio:9/10) and (max-height:724px),(min-width:760px) and (min-aspect-ratio:9/10) and (min-aspect-ratio:3/2) and (max-height:911px){
+  .desk{--m:max(272px,min(440px,(100vw - 72px)/2.62,(100*var(--vh) - 144px)/1.498)); --free:max(0px,100*var(--vh) - 1.498*var(--m) - 144px); --oy:calc(.25*var(--m) + .36*var(--free))}
   .role{--line:calc(1.219*var(--m)*var(--z)/26.7);font-size:min(1em,max(var(--line),var(--line) + (var(--free) - 118px)*99))}      /* two lines, if there is height for them */
   :lang(en) .role{--line:calc(1.219*var(--m)*var(--z)/28.1)}
   .call{min-height:calc(2.9em + .13*var(--free))}
@@ -421,6 +422,6 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
   .desk::after{left:calc(var(--side) + (var(--tx) + var(--tw))*var(--m) - 1px);right:0;background-position:100% 0}
   .alive::before,.alive::after{display:none}
 }
-@media (min-width:760px) and (min-aspect-ratio:19/10) and (min-height:857px),(min-width:760px) and (min-aspect-ratio:19/10) and (min-height:641px) and (min-resolution:1.2dppx),(min-width:760px) and (min-aspect-ratio:19/10) and (min-height:559px) and (min-resolution:1.45dppx){.desk::before,.desk::after{background-image:url(bac-ngang-lon.webp?v=1)}}      /* the same of the two that the picture takes, so that nothing is fetched twice over */
+@media (min-width:760px) and (min-aspect-ratio:19/10) and (min-height:765px),(min-width:760px) and (min-aspect-ratio:19/10) and (min-height:641px) and (min-resolution:1.2dppx),(min-width:760px) and (min-aspect-ratio:19/10) and (min-height:559px) and (min-resolution:1.45dppx){.desk::before,.desk::after{background-image:url(bac-ngang-lon.webp?v=1)}}      /* the same of the two that the picture takes, so that nothing is fetched twice over */
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (forced-colors:active){.figures,.tiles{display:none}.solid .cast span{opacity:1}.call{border:2px solid}.number i{display:none}.seek{position:relative;z-index:1}}
