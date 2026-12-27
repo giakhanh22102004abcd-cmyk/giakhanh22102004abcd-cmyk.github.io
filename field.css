@@ -26,6 +26,8 @@
 .story-text .section-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;width:fit-content;pointer-events:none}
 .story-text .section-head h2{font-size:clamp(2.1rem,min(3.9vw,7vh),4rem)}
 .spin{color:#aebec3;font:400 1rem/1.4 var(--body)}
+/* Only what can be turned asks for it. */
+.story:not(.live) .spin{visibility:hidden}
 .story-steps{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;margin:0;padding:0;list-style:none}
 .story-steps:before{content:"";position:absolute;z-index:-1;inset:-70px calc(50% - 50vw) -40px;background:linear-gradient(#0b1a1e00,#0b1a1ee0 60%,#0b1a1e)}
 .story-steps button{position:relative;display:block;width:100%;min-height:52px;padding:14px 0 6px;color:#aebec3;font:400 1.04rem/1.35 var(--body);text-align:left;text-wrap:balance;transition:color .25s}

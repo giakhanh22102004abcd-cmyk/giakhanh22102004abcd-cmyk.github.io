@@ -78,7 +78,7 @@ cd giakhanh22102004abcd-cmyk.github.io && python3 -m http.server 8000
 | Phim “Cả 10 dự án trong một phút” | Ghép từ mười phim trên bằng `scripts/films/tour.mjs`, mỗi dự án hai cảnh. Phim mở trong một cửa sổ riêng từ phần “Sáu dự án khác” và dừng ở cuối. |
 | Dùng thử ngay | Chín dự án chạy trọn trong trình duyệt ở thư mục [demo](demo/README.md): nhận bệnh lá sầu riêng, trại ong Nghe Tổ, xếp thứ tự mời khám đột quỵ, chấm công từ tin nhắn, lịch thực tập, tra cứu PDF, soát cảnh video, bảng điều khiển bán lẻ và xếp người gần xa trong ảnh. Hai bản chấm công và soát cảnh chạy nguyên mã Python của dự án bằng Pyodide. Ở bản chấm công, người xem chọn một cái sai của AI rồi xem luật của dự án giữ lại thế nào. Bản tra cứu PDF mở được cả tệp của người xem. |
 | Xoay 3D trong Khu vườn AI | `models.js` tải bảng ảnh vật liệu `assets/orchard-surfaces.webp`. Nếu ảnh lỗi, mã tự tạo bề mặt thay thế. Khi kéo xoay, cùng một tập cành, lá, trái, hoa và cỏ được vẽ ở mọi góc nhìn. |
-| Hiệu năng | `performance.js` chỉ giảm độ phân giải khung hình vườn khi kéo. Lúc dừng, trình duyệt lưu cảnh tĩnh để chỉ vẽ lại ong và màn hình thu âm. Trình duyệt có thể dựng cảnh bằng OffscreenCanvas trong Web Worker hoặc dùng Canvas trên luồng chính. |
+| Hiệu năng | Mỗi mô hình 3D vẽ trong một Web Worker riêng và báo cho `performance.js` biết mỗi khung mất bao lâu. Vẽ chậm thì hình bớt nét, vẫn chậm thì giữ ảnh tĩnh của chính cảnh đó. Ảnh tĩnh chỉ nhường chỗ khi mô hình đã vẽ xong trước mắt người xem. Trang đã thử trên Chrome, Firefox 162 và WebKitGTK 2.52. Trình duyệt nào không vẽ được 3D thì trang không mời xoay. Ở khu vườn cũ, lúc kéo chỉ giảm độ phân giải, lúc dừng chỉ vẽ lại ong và màn hình thu âm. |
 | Liên hệ | `contact.js` cho xem trước nội dung và giờ hẹn theo giờ Việt Nam (UTC+7). Bạn xác nhận gửi thư trong ứng dụng email. |
 
 ## Phạm vi minh họa và nguồn
@@ -111,3 +111,11 @@ node scripts/video/check.mjs
 ```
 
 `check.mjs` kiểm tra liên kết, tệp ảnh và bản dịch, rồi đối chiếu từng con số trong biểu đồ, vườn 3D và danh sách dự án với [KIEM-CHUNG.md](KIEM-CHUNG.md). `match.mjs` thử ô đối chiếu tin tuyển dụng. Khi thêm đường dẫn tới thư mục chứa các kho dự án, lệnh này kiểm tra từng tệp được dẫn có tồn tại ở đúng phiên bản. `ask.mjs` đo ô Hỏi nhanh. Với 47 câu viết sau khi chốt cách xếp hạng, lần chạy đầu trả đúng đoạn 35/40 câu và báo đúng “chưa có thông tin” 6/7 câu.
+
+Đo ngày 28/12/2026 bằng Lighthouse 12.8.2 trên máy chủ HTTP/2 có nén, giống cách GitHub Pages gửi tệp:
+
+| Trang | Hiệu năng | Trợ năng | Thực hành tốt | SEO |
+| --- | --- | --- | --- | --- |
+| Trang chủ, máy tính | 100 | 100 | 100 | 100 |
+| Trang chủ, điện thoại, mạng 4G chậm | 96 | 100 | 100 | 100 |
+| Trang dự án Nghe Tổ, điện thoại, mạng 4G chậm | 98 | 100 | 100 | 100 |
