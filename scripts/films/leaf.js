@@ -118,9 +118,10 @@ self.film={
     thrips:['field_thrips',1,'Bọ trĩ, độ chắc 99,3%. Ứng dụng nhận ra cả sâu hại, không chỉ vết bệnh trên lá.','Thrips, 99.3% sure. The app knows pests as well, not only the marks of a disease.'],
     coffee:['coffee',0,'Không nhận ra cây trong ảnh nên ứng dụng không gọi tên bệnh nào.','It finds no plant in the photo, so the app names no disease.']};
    const CUT=2.5,load=async f=>createImageBitmap(await(await fetch(f)).blob());
-   self.act=async key=>{
-    if(key===null){sample=null;return}
+   let wanted=null;self.act=async key=>{
+    wanted=key;if(key===null){sample=null;return}
     const [file,more,vi,en]=SAMPLES[key],[photo2,...pages]=await Promise.all([load(`/demo/leaf/samples/${file}.jpg`),load(`/scripts/films/ui/leaf-${key}-2.webp`),...(more?[load(`/scripts/films/ui/leaf-${key}-3.webp`)]:[])]);
+    if(wanted!==key)return; // another photo was chosen meanwhile
     print.map.redraw(photo2);sample={pages:[screens[0],...pages]};own.userData.map.redraw(0);
     return {from:B-.55,to:X-.6,run:CUT+(X-.6)-(Y+.05),bare:true,say:[vi,en],second:c=>c<CUT?B-.55+.16*c:Y+.05+(c-CUT)};
    };

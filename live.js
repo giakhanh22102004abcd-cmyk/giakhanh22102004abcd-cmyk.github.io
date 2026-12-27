@@ -42,6 +42,8 @@ function open(box,{name,label,total,time,shape,part,things,before=null,seat,onTi
  worker.postMessage({type:'open',name,shape,things});
  const size=k=>{const r=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),q=Math.min(1,1600/(r.width*d))*d*k;return [Math.max(2,Math.round(r.width*q)),Math.max(2,Math.round(r.height*q))]};
  const draw=(k,full=rich)=>{busy=true;sent=performance.now();const [W,H]=size(k);worker.postMessage({type:'look',t,...view,W,H,part:part?.(),clock:act?.clock||0,rich:full})};
+ // A sound that goes with what was tried leads the clock. Some browsers say only now and then how far it has come.
+ const heardAt=next=>{const s=bar.sound;if(!s)return next;const at=s.currentTime;return at&&!s.paused&&Math.abs(next-at)<.3?next:at};
  const wake=()=>{if(!loop&&!closed)loop=requestAnimationFrame(step)};
  const moving=()=>!!hello||!!flight||!drag&&(Math.abs(outside())>.002||Math.abs(glide.turn)>.0004||Math.abs(glide.tilt)>.0004);
  // room: how far the scene can be tilted and, where it matters, turned at this moment.
@@ -51,7 +53,7 @@ function open(box,{name,label,total,time,shape,part,things,before=null,seat,onTi
   loop=0;const past=Math.min(.1,(now-(last||now))/1000);last=now;
   if(playing&&seen){t+=past;if(t>=total)t-=total;fresh=true;onTime(t)}
   // Something that the visitor tried runs by a clock of its own, and the film moves from one second to another with it.
-  if(act&&!act.over&&seen){act.clock=calm.matches?act.run:Math.min(act.run,bar.sound?bar.sound.currentTime:act.clock+past);const u=act.clock/act.run;t=act.from+(act.to-act.from)*u;fresh=true;onTime(t);if(u>=1||bar.sound?.ended){act.over=true;act.clock=act.run}}
+  if(act&&!act.over&&seen){act.clock=calm.matches?act.run:Math.min(act.run,heardAt(act.clock+past));const u=act.clock/act.run;t=act.from+(act.to-act.from)*u;fresh=true;onTime(t);if(u>=1||bar.sound?.ended){act.over=true;act.clock=act.run}}
   if(!drag&&Math.abs(outside())>.002){view.turn+=outside()*(1-.9**(past*60||1));fresh=true}
   if(flight){
    const u=clamp((now-flight.at)/flight.time,0,1),e=u*u*(3-2*u);if(!flight.only)view.way=e;if(!flight.free)for(const k of ['turn','tilt','near'])view[k]=flight.from[k]+(flight.to[k]-flight.from[k])*e;
