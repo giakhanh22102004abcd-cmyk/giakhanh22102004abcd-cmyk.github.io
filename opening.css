@@ -1,13 +1,14 @@
 /* The four large scenes: a film as wide as the window with a name on its quiet left side and one line at its
    foot that says what happens. Nothing else. The first one also carries the name of the site. */
 .opening{
- --h:clamp(600px,min(100vh,57vw),1320px);--gap:max(5%,calc((100% - 1392px)/2));
+ --h:clamp(560px,min(100vh,57vw),1320px);--gap:max(5%,calc((100% - 1392px)/2));
  container-type:inline-size;--side:max(5cqw,calc((100cqw - 1392px)/2)); /* the same edge, for children that are narrower than the window */
  position:relative;isolation:isolate;overflow:hidden;height:var(--h);background:var(--ink);
  display:grid;grid-template:"words film" minmax(0,1fr)/calc(var(--gap) + .415*(100% - 2*var(--gap))) minmax(0,1fr);
 }
-@supports(height:100svh){.opening{--h:clamp(600px,min(100svh,57vw),1320px)}}
-.screen{position:absolute;z-index:-1;inset:0 0 0 auto;width:min(100%,calc(var(--h)*2.3));background:var(--ink)}
+@supports(height:100svh){.opening{--h:clamp(560px,min(100svh,57vw),1320px)}}
+/* A film is twice as wide as it is high. It fills the window up to 2.5; only a flatter window shows ground beside it. */
+.screen{position:absolute;z-index:-1;inset:0 0 0 auto;width:min(100%,calc(var(--h)*2.5));background:var(--ink)}
 /* The film can be taken and turned by hand. */
 .screen:has(.reel){touch-action:pan-y}
 .graspable .screen{cursor:grab}
@@ -55,14 +56,14 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
 .onward svg{width:20px;height:20px;stroke-width:1.5}
 
 /* The other scenes: the name stands at the foot, so that the whole height belongs to the film. */
-.scene{--h:clamp(540px,min(100vh - var(--bar),57vw),1320px)}
-@supports(height:100svh){.scene{--h:clamp(540px,min(100svh - var(--bar),57vw),1320px)}}
+.scene{--h:clamp(484px,min(100vh - var(--bar),57vw),1320px)}
+@supports(height:100svh){.scene{--h:clamp(484px,min(100svh - var(--bar),57vw),1320px)}}
 .scene .intro{align-self:end;padding:0 24px clamp(24px,4.2vh,42px) 0}
 .scene h2{font-size:clamp(2.3rem,min(3.9vw,8.2vh),4.5rem);line-height:1.05;letter-spacing:-.026em;color:#fff}
-.scene .screen:after,html:lang(en) .scene .screen:after{background:radial-gradient(64% 84% at 0 100%,#0b151af5 0,#0b151ac9 42%,#0b151a00),
+/* The first gradient lets the left edge of the film sink into the ground, as soon as there is ground beside it. */
+.scene .screen:after,html:lang(en) .scene .screen:after{background:linear-gradient(90deg,#0b151a,#0b151a00 min(14%,max(0px,100cqw - var(--h)*2.5)*999)),
+  radial-gradient(64% 84% at 0 100%,#0b151af5 0,#0b151ac9 42%,#0b151a00),
   linear-gradient(0deg,#0b151a 0,#0b151af0 9%,#0b151ac7 20%,#0b151a80 29%,#0b151a00 43%),linear-gradient(180deg,#0b151a,#0b151a00 15%)}
-@media(min-aspect-ratio:23/10){.scene .screen:after,html:lang(en) .scene .screen:after{background:linear-gradient(90deg,#0b151a,#0b151a00 14%),radial-gradient(64% 84% at 0 100%,#0b151af5 0,#0b151ac9 42%,#0b151a00),
-  linear-gradient(0deg,#0b151a 0,#0b151af0 9%,#0b151ac7 20%,#0b151a80 29%,#0b151a00 43%),linear-gradient(180deg,#0b151a,#0b151a00 15%)}}
 
 /* What happens in the film right now */
 .telling{

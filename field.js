@@ -36,7 +36,7 @@ const places=[[[.206,.305],[-.247,.304],[.398,.496],[.423,-.193]],[[-.321,.065]]
 let step=-1,level=1,live=false,worker=null,failed=false,opened=false,busy=false,sent=0;
 const pace=window.portfolioFX.pacer(()=>measure());
 let width=0,height=0,area={x:0,y:0,w:1,h:1},time=0,settled=false,arrived=false;
-let turnBy=0,tiltBy=0,spin=0,quiet=0,drag=null,hand=[0,0],lean=[0,0],near=false,beside=true;
+let turnBy=0,tiltBy=0,spin=0,quiet=0,drag=null,hand=[0,0],lean=[0,0],near=false,beside=true,whole=false;
 
 /* The steps */
 function show(next){
@@ -115,6 +115,14 @@ function aim(view){
  Object.assign(goal,{x:view.at[0],y:view.at[1],z:view.at[2],turn:view.turn,tilt:view.tilt,far:Math.log(box/(scale*2*tan(LENS/2))),face:view.face,see:view.see,find:view.find,hear:view.hear});
  for(const k of keys)if(state[k]===undefined){state[k]=goal[k];speed[k]=0}
 }
+// The camera starts at the whole garden, or, when somebody already sees the still picture, where
+// that one was taken: two gardens of different sizes must not fade into each other.
+const inView=()=>{const box=scene.getBoundingClientRect();return box.top<innerHeight&&box.bottom>0};
+function place(){
+ whole=step<0&&!inView();
+ if(!whole)for(const k of keys)delete state[k];
+ aim(whole?overview:views[max(0,step)]);
+}
 function fly(dt){
  let rest=0;
  for(const k of keys){
@@ -136,7 +144,10 @@ function drawn({names,marks}){
  busy=false;
  if(!live)return;
  pace.frame(performance.now()-sent,level);
- if(!story.classList.contains('live')){canvas.hidden=false;story.classList.add('live')}
+ if(!story.classList.contains('live')){
+  if(whole&&inView()){place();return}
+  canvas.hidden=false;story.classList.add('live');
+ }
  const ready=arrived&&settled&&names.length===shown.length&&names.every((n,i)=>n===shown[i].name);
  story.classList.toggle('moving',!ready);
  if(ready){const w=scene.clientWidth,h=scene.clientHeight;draw2D(marks.map(([x,y])=>[w*(.5+x/2),h*(.5-y/2)]),area.h)}
@@ -171,10 +182,9 @@ function start(){
   worker.onmessage=({data})=>{
    if(data.type==='drawn')drawn(data);
    else if(data.type==='ready'){
-    opened=true;pace.begin();measure();
-    // Somebody already looks at the still picture: the camera starts where that one was taken, without the flight.
-    if(step>=0)for(const k of keys)delete state[k];
-    aim(step<0?overview:views[step]);
+    opened=true;pace.begin();measure();place();
+    // Nobody there yet: the model takes the place of the still picture before anyone comes.
+    if(!inView())send();
    }
    else{if(/WebGL2/.test(data.reason))window.portfolioFX.flatten();retreat()}
   };

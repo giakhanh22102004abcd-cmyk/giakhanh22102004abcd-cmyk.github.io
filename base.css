@@ -86,7 +86,7 @@ p,li,dd,blockquote,figcaption{font-family:var(--read)}
 
 /* Header. It lies on the film at the top and turns solid as soon as the page moves. */
 header{position:fixed;z-index:20;inset:0 0 auto;height:var(--bar);border-bottom:1px solid transparent;background:linear-gradient(#0b151ad9,#0b151a00) padding-box;transition:background-color .3s,border-color .3s}
-header.scrolled,header.expanded{background:#0b151a;border-color:#ffffff1c}
+header.scrolled,header.expanded{background:#0b151a;border-color:#ffffff1c;transition-duration:.08s}
 .bar,.tools,.brand,.bar nav,.nav-item,.fx{display:flex;align-items:center}
 .bar{width:min(90%,1392px);height:100%;margin:auto;justify-content:space-between;gap:24px}
 .brand{gap:12px;color:#fff;font:500 1.24rem/1.15 var(--head);letter-spacing:-.012em;white-space:nowrap}
@@ -143,8 +143,10 @@ header:not(.scrolled,.expanded) .tools .invite:hover{border-color:#fff}
 .quick-contact:hover{border-color:#fff}
 @media(max-width:1069px){.tools .invite{display:none}.quick-contact{display:grid}}
 @media(min-width:741px) and (max-width:900px){.bar{gap:14px}.bar nav{gap:18px}.bar nav a{font-size:.92rem}.disclose{width:22px}.brand{font-size:1.1rem}.brand img{width:34px;height:34px}}
+/* A phone held sideways: the picture needs every line. */
+@media(max-height:480px){:root{--bar:56px}.brand img{width:32px;height:32px}.submenu a{padding-block:8px}}
+@media(max-width:740px) and (min-height:481px){:root{--bar:66px}}
 @media(max-width:740px){
- :root{--bar:66px}
  .brand{font-size:1.14rem;gap:10px}.brand img{width:34px;height:34px}.brand small{font-size:.78rem}
  .tools{gap:12px}
  .quick-contact{width:42px;height:42px}

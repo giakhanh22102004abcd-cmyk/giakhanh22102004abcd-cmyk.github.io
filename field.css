@@ -1,7 +1,7 @@
 /* The garden: a live 3D scene, one window high, that the visitor turns by hand. Its name stands at the top,
    four places to fly to at the foot. field.js keeps its subject between the two. */
-.story{--pin:clamp(560px,100vh - var(--bar),1100px);position:relative;background:#0b1a1e}
-@supports(height:100svh){.story{--pin:clamp(560px,100svh - var(--bar),1100px)}}
+.story{--pin:clamp(484px,100vh - var(--bar),1100px);position:relative;background:#0b1a1e}
+@supports(height:100svh){.story{--pin:clamp(484px,100svh - var(--bar),1100px)}}
 .story-pin{position:relative;height:var(--pin);overflow:hidden}
 /* Daylight behind the garden, so that dark leaves keep their outline. */
 .story-pin:before{content:"";position:absolute;inset:0;background:radial-gradient(52% 62% at 50% 50%,#24434a,#0b1a1e)}
