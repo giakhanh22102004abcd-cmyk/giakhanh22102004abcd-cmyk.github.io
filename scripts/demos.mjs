@@ -98,7 +98,7 @@ Trang \`attend\` và \`video\` chạy nguyên mã Python của dự án trong tr
 
 Trang \`yolo\` minh họa bài thực hành phát hiện người và xếp gần xa:
 
-- Mô hình \`yolo/model/yolo11n-pose-web.bin\` làm từ YOLO11n-pose của [Ultralytics](https://github.com/ultralytics/ultralytics) bằng \`scripts/yolo/pack.py\`, giấy phép [AGPL 3.0](yolo/LICENSE). Trọng số giữ ở 8 bit, phép tính vẫn ở 32 bit. Trên 40 ảnh, 175 trong 176 người trùng với bản Python.
+- Mô hình \`yolo/model/yolo11n-pose-web.bin\` làm từ YOLO11n-pose của [Ultralytics](https://github.com/ultralytics/ultralytics) bằng \`scripts/yolo/pack.py\`, giấy phép [AGPL 3.0](yolo/LICENSE). Trọng số giữ ở 8 bit, phép tính vẫn ở 32 bit. Trên 40 ảnh, cả 158 người mà bản Python tìm thấy đều có ở bản này.
 - Ba ảnh mẫu là cảnh 3D, dựng bằng \`scripts/yolo/make.mjs\` cùng bộ công cụ làm phim. \`scripts/yolo/measure.py\` đo lại các con số trên trang và ghi vào \`yolo/mau\`.
 - Trang dùng chung ONNX Runtime Web với trang \`leaf\`.
 

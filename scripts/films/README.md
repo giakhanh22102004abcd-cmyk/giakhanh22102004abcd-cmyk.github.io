@@ -52,4 +52,12 @@ Hai lệnh `film` lưu phim và ảnh đầu vào `assets/opening`. Lệnh cuố
 
 Phim “Cả 10 dự án trong một phút” ghép lại từ các phim đã có: `node tour.mjs ../../assets/film ../../assets/film`.
 
+## Cảnh xoay 360° mở nhanh
+
+Khi người xem bấm xoay, phần lâu nhất là lúc card đồ họa dựng vật liệu. Ba điều giữ cho lúc này ngắn, khoảng 1,5 đến 2,5 giây trên máy tính xách tay có đồ họa tích hợp (trước đó 4 đến 8 giây):
+
+- Lớp bóng ở chỗ các vật chạm nhau (`corners` trong `engine.js`) chỉ cần độ sâu. Mỗi vật liệu có một bản gọn cho việc này (`twinOf`), thay vì dựng lần hai cả vật liệu đầy đủ. Vật liệu tự cắt bớt một phần của nó thì giữ nguyên.
+- Mọi vật liệu được giao cho card cùng lúc, ngay khi vật xuất hiện trong lúc dựng cảnh, nên card làm song song. `warmUp` vẽ thử một ảnh nhỏ trước khi đưa cảnh ra, để lúc xoay không khựng.
+- Phim nào vẽ thêm một ảnh bên trong ảnh, như ống ngắm điện thoại ở `video.js`, thì khai trong `self.inner`.
+
 Số liệu nào lấy từ dự án và cảnh nào chỉ để minh họa được ghi trong [KIEM-CHUNG.md](../../KIEM-CHUNG.md#phim-3d-trong-danh-sách-dự-án).

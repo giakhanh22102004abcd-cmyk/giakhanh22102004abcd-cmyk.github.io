@@ -210,20 +210,20 @@ Dự án thứ chín là bài thực hành thị giác máy tính về phát hi�
 
 | Cách đo kích thước | Cặp người xếp đúng thứ tự | Tỉ lệ khoảng cách lệch (trung vị) | Chín phần mười số người lệch dưới |
 | --- | ---: | ---: | ---: |
-| Chỉ chiều cao khung | 775 / 837 (92,6%) | 11,3% | 41,3% |
-| Thêm chiều dài thân khi không thấy chân | 801 / 837 (95,7%) | 7,3% | 18,1% |
+| Chỉ chiều cao khung | 622 / 688 (90,4%) | 11,9% | 43,7% |
+| Thêm chiều dài thân khi không thấy chân | 657 / 688 (95,5%) | 6,9% | 21,6% |
 
 | Người đứng thoáng, cách máy ảnh | Tìm thấy |
 | --- | ---: |
-| Dưới 9 m | 349 / 349 |
-| Từ 9 đến 12 m | 81 / 89 |
-| Trên 12 m | 28 / 66 |
+| Dưới 9 m | 347 / 349 |
+| Từ 9 đến 12 m | 54 / 89 |
+| Trên 12 m | 12 / 66 |
 
-Thêm 76 người bị che hoặc nằm sát mép ảnh, tìm thấy 26 người.
+Thêm 76 người bị che hoặc nằm sát mép ảnh, tìm thấy 25 người. Có 3 khung không trúng ai. Phố có cửa hàng, cây và biển hiệu nên người đứng xa dễ lẫn vào phía sau.
 
-**Cách kiểm tra.** `node scripts/yolo/make.mjs` dựng các cảnh từ công thức cố định trong `scripts/yolo/plan.js`. `python scripts/yolo/measure.py` cho mô hình xem ảnh rồi in lại các số trên. Bản trong trình duyệt giữ trọng số ở 8 bit: trên 40 cảnh, 175 trong 176 người trùng với bản Python, độ chồng khung trung vị 0,993.
+**Cách kiểm tra.** `node scripts/yolo/make.mjs` dựng các cảnh từ công thức cố định trong `scripts/yolo/plan.js`. `python scripts/yolo/measure.py` cho mô hình xem ảnh rồi in lại các số trên. Bản trong trình duyệt giữ trọng số ở 8 bit: trên 40 cảnh, cả 158 người mà bản Python tìm thấy đều có ở bản này, độ chồng khung trung vị 0,993.
 
-**Giới hạn.** Người trong cảnh 3D cao gần bằng nhau và ánh sáng tốt. Ảnh đường phố thật có trẻ em, người ngồi, đám đông và trời tối, nên cần đo riêng. Khoảng cách chỉ là tỉ lệ, chưa đổi ra mét.
+**Giới hạn.** Người trong cảnh 3D chỉ có hai chiều cao, 1,63 m và 1,72 m, và ánh sáng tốt. Ảnh đường phố thật có trẻ em, người ngồi, đám đông và trời tối, nên cần đo riêng. Khoảng cách chỉ là tỉ lệ, chưa đổi ra mét.
 
 ## 10. [Hỗ trợ sơ cứu hóc dị vật](https://giakhanh22102004abcd-cmyk.github.io/#du-an-m1)
 

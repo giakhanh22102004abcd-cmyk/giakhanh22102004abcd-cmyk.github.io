@@ -204,7 +204,7 @@ const projects=[
     "domain": "Thị giác máy tính",
     "approach": "Nhóm tôi gán nhãn người và vùng đầu, kiểm tra từng khung rồi huấn luyện YOLO11. Kích thước khung cho biết mỗi người đang ở mức gần, trung bình hay xa.",
     "stack": "Python · YOLO11",
-    "result": "Quy trình chạy trọn từ gán nhãn, huấn luyện tới chia mức gần xa, và được dùng làm bài thực hành môn Thị giác máy tính. Bản chạy thử trên website xếp đúng thứ tự gần xa 801 trong 837 cặp người (95,7%), đo trên 120 cảnh phố dựng 3D biết trước khoảng cách.",
+    "result": "Quy trình chạy trọn từ gán nhãn, huấn luyện tới chia mức gần xa, và được dùng làm bài thực hành môn Thị giác máy tính. Bản chạy thử trên website xếp đúng thứ tự gần xa 657 trong 688 cặp người (95,5%), đo trên 120 cảnh phố dựng 3D biết trước khoảng cách.",
     "notion": "YOLO11-ph-t-hi-n-ng-i-v-u-9229a2d45069824bb3a48124e712a372",
     "limit": "Phép đo này dùng YOLO11n-pose có sẵn và cảnh dựng 3D, chưa phải ảnh đường phố thật. Khoảng cách là tương đối, chưa đổi ra mét. Mô hình nhóm tự huấn luyện, mã nguồn và tập kiểm thử chưa công bố.",
     "proof": "",
@@ -212,7 +212,7 @@ const projects=[
       "headline": "Nhìn một bức ảnh, đoán ai gần ai xa",
       "title": "Phát hiện người trong ảnh",
       "goal": "Khoanh vùng người và đầu để ước tính ai ở gần, ai ở xa.",
-      "metric": "95,7%",
+      "metric": "95,5%",
       "context": "cặp người xếp đúng gần xa, thử trên cảnh phố 3D"
     }
   }

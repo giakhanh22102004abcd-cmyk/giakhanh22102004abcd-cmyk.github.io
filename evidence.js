@@ -144,12 +144,12 @@ const cases={
  },
  yolo:{
   section:'9-yolo11-phát-hiện-người-và-vùng-đầu',
-  answer:['95,7%','95.7%',tr('cặp người được xếp đúng thứ tự gần xa. Nếu chỉ nhìn chiều cao khung thì được 92,6%.','of pairs are put in the right order from near to far. The height of the box alone gives 92.6%.')],
+  answer:['95,5%','95.5%',tr('cặp người được xếp đúng thứ tự gần xa. Nếu chỉ nhìn chiều cao khung thì được 90,4%.','of pairs are put in the right order from near to far. The height of the box alone gives 90.4%.')],
   read:tr('Mỗi chấm là một người đứng thoáng trong 120 cảnh phố dựng 3D.','Each dot is a person in clear view in 120 street scenes made in 3D.')+key('right',tr('tìm thấy','found'))+key('missed',tr('bỏ sót','missed')),
   chart:()=>`<div class="asked">${[
-   [tr('Cách máy ảnh dưới 9 m','Less than 9 m from the camera'),349,349],
-   [tr('Từ 9 đến 12 m','9 to 12 m'),81,89],
-   [tr('Trên 12 m','More than 12 m'),28,66]
+   [tr('Cách máy ảnh dưới 9 m','Less than 9 m from the camera'),347,349],
+   [tr('Từ 9 đến 12 m','9 to 12 m'),54,89],
+   [tr('Trên 12 m','More than 12 m'),12,66]
   ].map(([name,right,total])=>`<div><p><strong>${name}</strong><span>${right}/${total}</span></p>${dots(right,total)}</div>`).join('')}</div>`,
   limit:tr('Đo bằng YOLO11n-pose có sẵn trên cảnh dựng 3D, chưa phải ảnh đường phố thật.','Measured with the ready-made YOLO11n-pose on scenes made in 3D, not on photos of real streets.')
  },
