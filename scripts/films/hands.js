@@ -83,7 +83,7 @@ const HAND=(()=>{
     // From above, a ray finds the skin; the plate lies a little higher in the middle and sinks into it at its rim.
     const o=add(add(from,dir,mid+y*l*.5),side,x*w*.55),way=unit(add([back[0]*1,back[1],back[2]],side,x*.52)),far=min(...hit(v3(...o),v3(...way)),.02);
     let p=add(o,way,far<.02?far:.006);p=add(p,back,.00042-.00080*S(.72,1,r)+(y>0?-.0003*y*y:0)+(i===4?.0002:0));
-    pos.push(p);own.push(unit(add(add([0,0,0],back),add(add([0,0,0],side,x*.62),dir,.18*y))));bind.push([[3+3*i,1]]);mark.push([.05,.05,.05,-1-r]);inner.push(0);paint.push(y>.86?[1.36,1.38,1.36]:y<-.55&&abs(x)<.8?[1.26,1.20,1.18]:[1.18,1.02,1.00]);
+    pos.push(p);own.push(unit(add(add([0,0,0],back),add(add([0,0,0],side,x*.62),dir,.18*y))));bind.push([[3+3*i,1]]);mark.push([.05,.05,.05,-1-r]);inner.push(0);paint.push(y>.84?[1.44,1.46,1.42]:y<-.52&&abs(x)<.72?[1.30,1.18,1.15]:[1.20,.94,.92]);
    }
    for(let v=0;v<M;v++)for(let u=0;u<M;u++){const a=first+v*(M+1)+u,b=a+1,c=a+M+1,d=c+1;index.push(a,b,c,b,d,c)}
   });
@@ -159,19 +159,27 @@ const HAND=(()=>{
 float h3(vec3 p){p=fract(p*.3183+vec3(.71,.113,.419));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float noise3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float bell(float x,float w){x/=w;return exp(-x*x);}
-float wrinkle(float d,float side,float w){d=abs(d+w);return side>0.?.50*bell(d,.60)+.55*bell(d-2.0,.62)+.32*bell(d-4.1,.70):.8*bell(d,.80)+.28*bell(d-2.0,.60);}
+float wrinkle(float d,float side,float w){d=abs(d+w);return side>0.?.62*bell(d,.62)+.66*bell(d-2.1,.60)+.42*bell(d-4.3,.66)+.18*bell(d-6.4,.7):.95*bell(d,.70)+.34*bell(d-1.9,.55);}
+// The small fields into which the lines of the skin divide it: 0 on a line, growing towards the middle of a field.
+float web(vec3 p){vec3 i=floor(p),f=p-i;float a=9.,b=9.;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){vec3 g=vec3(x,y,z),r=g+.12+.76*vec3(h3(i+g),h3(i+g+17.3),h3(i+g+41.7))-f;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
 `+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-float nail=step(vMark.w,-.5),side=vInner,much=max(0.,vMark.w)*smoothstep(.05,.55,abs(side)),w=1.5*(noise3(vRest*.30)-.5)+.25*sin(vRest.y*.9+vRest.z);
-float crease=(1.-smoothstep(.9,2.4,length(fwidth(vRest))))*much*(.45+.9*noise3(vRest*vec3(.5,.35,.5)))*min(1.,(side>0.?.22:.75)*wrinkle(vMark.x,side,w)+wrinkle(vMark.y,side,w)+(side>0.?.45:.7)*wrinkle(vMark.z,side,w));
-float seen=1.-smoothstep(.35,.95,length(fwidth(vRest))),fine=seen*((noise3(vRest*vec3(1.5,2.6,2.6))-.5)+.6*(noise3(vRest*vec3(3.4,5.2,5.2))-.5)),blood=noise3(vRest*.075)*.6+noise3(vRest*.19)*.4-.5;
+float nail=step(vMark.w,-.5),side=vInner,much=max(0.,vMark.w)*smoothstep(.05,.55,abs(side)),w=1.7*(noise3(vRest*.30)-.5)+.25*sin(vRest.y*.9+vRest.z),grain=length(fwidth(vRest));
+float crease=(1.-smoothstep(.9,2.4,grain))*much*(.55+.8*noise3(vRest*vec3(.5,.35,.5)))*min(1.,(side>0.?.24:.85)*wrinkle(vMark.x,side,w)+wrinkle(vMark.y,side,w)+(side>0.?.55:.8)*wrinkle(vMark.z,side,w));
+// Inside the hand: the long line round the ball of the thumb, and the lines across the wrist.
+float palm=smoothstep(.10,.50,-side)*(1.-nail),long2=clamp((vRest.x-4.)/74.,0.,1.);
+crease=min(1.,crease+(1.-smoothstep(.9,2.4,grain))*palm*(.45+.8*noise3(vRest*.22+4.))*(.60*bell(vRest.y-(1.+25.*pow(long2,1.8))-1.5*w,.75)*smoothstep(12.,24.,vRest.x)*step(vRest.x,76.)+.50*bell(vRest.x+1.-1.2*w+.02*vRest.y*vRest.y*.4,.62)+.30*bell(vRest.x+5.6-w,.6)));
+float seen=1.-smoothstep(.35,.95,grain),cell=0.;if(seen>.02&&nail<.5){cell=1.-smoothstep(.0,.34,web(vRest*vec3(1.05,.86,.86)));cell*=seen*(.5+.5*smoothstep(-.3,.3,side))*(.35+1.1*noise3(vRest*.33+2.));}
+float fine=seen*((noise3(vRest*vec3(1.5,2.6,2.6))-.5)+.6*(noise3(vRest*vec3(3.4,5.2,5.2))-.5)),blood=noise3(vRest*.075)*.6+noise3(vRest*.19)*.4-.5,patchy=noise3(vRest*.42+7.)-.5;
 // The back of the hand: the tendons that run to the four knuckles, a few veins between them, redder joints and finger tips.
 float back=smoothstep(.15,.65,side)*(1.-nail),run=clamp((vRest.x-6.)/84.,0.,1.),field=back*smoothstep(8.,30.,vRest.x)*(1.-smoothstep(74.,92.,vRest.x));
 float cords=0.;for(int i=0;i<4;i++){float k=float(i),end=k<.5?29.:k<1.5?8.5:k<2.5?-12.:-30.5;cords=max(cords,bell(vRest.y-mix(end*.34,end,run),2.5));}
 float vein=bell(noise3(vRest*vec3(.040,.066,.05)+vec3(3.1,1.7,.4))-.5,.050)*(.35+.65*smoothstep(.35,.6,noise3(vRest*.022+9.)))*mix(field,.55*smoothstep(-.2,.6,side+.4),smoothstep(-8.,-46.,vRest.x));
 float joint=(1.-nail)*max(back*.8*bell(vMark.y+1.,6.5),max(back*.6*bell(vMark.z,4.5),back*.5*bell(vMark.x,8.)))*step(vMark.x,49.),tip=(1.-nail)*smoothstep(7.,17.,vMark.z)*step(vMark.z,40.);
-float skinHigh=(1.-nail)*(.000062*fine-(side>0.?.00019:.00008)*crease+.00026*cords*field+.00012*vein),rim=nail*smoothstep(1.82,2.,-vMark.w);
-diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.41,.36),(1.-nail)*crease*(side>0.?.62:.50))*(1.+(1.-nail)*(.11*fine+vec3(.045,-.22,-.21)*blood))*mix(vec3(1.),vec3(.70,.52,.47),rim)*mix(vec3(1.),vec3(.84,.92,.98),.55*vein)*mix(vec3(1.),vec3(.98,.80,.75),.62*joint+.42*tip);`+(arm?'':'diffuseColor.a*=smoothstep('+(cut-51).toFixed(1)+','+(cut-39).toFixed(1)+',vRest.x);'))
-  .replace('#include <normal_fragment_maps>',`vec3 sp=-vViewPosition,sx=dFdx(sp),sy=dFdy(sp),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);normal=normalize(max(abs(dt),.7*length(cross(sx,sy)))*normal-sign(dt)*(clamp(dFdx(skinHigh),-4e-5,4e-5)*r1+clamp(dFdy(skinHigh),-4e-5,4e-5)*r2));`)
-  .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor-.05+.16*fine,.24,nail);`)};m.customProgramCacheKey=()=>'skin2'+(arm||0)+'|'+cut;return m};
+float skinHigh=(1.-nail)*(.000060*fine-.000034*cell-(side>0.?.00026:.00016)*crease+.00030*cords*field+.00014*vein),rim=nail*smoothstep(1.64,1.88,-vMark.w);
+diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.34,.29),(1.-nail)*crease*(side>0.?.66:.72))*mix(vec3(1.),vec3(.80,.72,.68),.26*cell)*(1.+(1.-nail)*(.12*fine+vec3(.06,-.30,-.30)*blood+vec3(.02,-.10,-.13)*patchy))*mix(vec3(1.),vec3(.62,.44,.39),rim)*mix(vec3(1.),vec3(.80,.91,.98),.62*vein)*mix(vec3(1.),vec3(.96,.76,.70),.55*joint+.36*tip);`+(arm?'':'diffuseColor.a*=smoothstep('+(cut-51).toFixed(1)+','+(cut-39).toFixed(1)+',vRest.x);'))
+  .replace('#include <normal_fragment_maps>',`vec3 sp=-vViewPosition,sx=dFdx(sp),sy=dFdy(sp),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);normal=normalize(max(abs(dt),.7*length(cross(sx,sy)))*normal-sign(dt)*(clamp(dFdx(skinHigh),-6e-5,6e-5)*r1+clamp(dFdy(skinHigh),-6e-5,6e-5)*r2));`)
+  .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor-.10+.20*fine+.12*cell+.10*patchy,.20,nail);`)
+  // Light goes a little way through skin: where it fades into shade the skin glows red.
+  .replace('#include <lights_physical_pars_fragment>',T.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );','reflectedLight.directDiffuse+=saturate((dot(geometryNormal,directLight.direction)+vec3(.20,.09,.06))/vec3(1.20,1.09,1.06))*directLight.color*BRDF_Lambert(material.diffuseColor);'))};m.customProgramCacheKey=()=>'skin3'+(arm||0)+'|'+cut;return m};
  return {load,hand,poses,bones,poseOf,alive};
 })();

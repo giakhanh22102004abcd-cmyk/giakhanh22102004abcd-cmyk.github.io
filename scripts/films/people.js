@@ -30,6 +30,8 @@ function rounder(d){
  const morphs=d.morphs.map(([name,a,b,count])=>{const at2=d.take(Uint16Array,a,count),to=d.take(Int16Array,b,count*3),m=new Float32Array(made*3);at2.forEach((v,i)=>{for(let c=0;c<3;c++)m[3*v+c]=to[3*i+c]});from.forEach(([q,r],i)=>{for(let c=0;c<3;c++)m[3*(n+i)+c]=(m[3*q+c]+m[3*r+c])/2});return [name,m]});
  return d.fine={n:made,parts,p,nn,u,ji,jw,index:new Uint16Array(index),morphs};
 }
+// The colour of the hands: that of the neck, a little less yellow.
+const toneOf=d=>(d.tone.length?new T.Color(...d.tone):new T.Color(.62,.33,.18)).multiply(new T.Color(1,.99,1.07));
 async function figure({who,size=1,tint=null,shade=1}){
  const d=await figureOf(who),fine=rounder(d),n=fine.n,g=new T.BufferGeometry(),pos=fine.p.map(x=>x/16e3*size);
  const N=new Float32Array(n*3);for(let i=0;i<n;i++)for(let c=0;c<3;c++)N[3*i+c]=fine.nn[4*i+c]/127;
@@ -43,9 +45,28 @@ async function figure({who,size=1,tint=null,shade=1}){
  const {maps}=d,mat=(map,normalMap,o)=>new T.MeshStandardMaterial({map,normalMap,normalScale:new T.Vector2(1,1),roughness:.82,metalness:0,side:T.DoubleSide,shadowSide:T.BackSide,...o});
  const cloth=mat(maps.body,maps.bodyN,{color:new T.Color(tint??0xffffff).multiplyScalar(shade)}),skin=mat(maps.face,maps.faceN,{roughness:.56,color:new T.Color(shade,shade,shade)}),hair=maps.hair&&mat(maps.hair,null,{roughness:.62,alphaTest:.42,shadowSide:T.DoubleSide}),things=maps.things&&mat(maps.things,null,{roughness:.3,...(d.clear?{transparent:true,depthWrite:false}:{side:T.FrontSide})});
  skin.emissive.set(0x3a1408).multiplyScalar(.16);
+ /* Short hair is only painted on the skull. It gets strands that run down from the crown, and loses the shine of skin.
+    Where it is: the dark parts of the picture above the brows and behind the ears. */
+ {const C=bones.Head.p,brow=(d.height-.112)*size,mid2=C.z+.012*size;skin.onBeforeCompile=q=>{q.uniforms.crown={value:v3(C.x,brow,mid2)};q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vHead;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHead=position;');
+  q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vHead;uniform vec3 crown;float hairy=0.,strand=0.;
+float hh(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+float hn(vec2 x,float n){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);float a=mod(i.x,n),b=mod(i.x+1.,n);return mix(mix(hh(vec2(a,i.y)),hh(vec2(b,i.y)),f.x),mix(hh(vec2(a,i.y+1.)),hh(vec2(b,i.y+1.)),f.x),f.y);}`)
+   .replace('#include <map_fragment>',`#include <map_fragment>
+hairy=(1.-smoothstep(.030,.085,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))))*smoothstep(0.,.02,max(vHead.y-crown.y,crown.z-vHead.z));
+if(hairy>.01){vec3 o=vHead-crown;float a=atan(o.x,o.z)/6.2831853+.5,far4=clamp(1.6-length(fwidth(vHead))*900.,0.,1.);strand=.6*hn(vec2(a*170.,o.y*34.),170.)+.4*hn(vec2(a*420.+3.,o.y*60.),420.)-.5;strand*=far4;diffuseColor.rgb*=mix(1.,.62+1.05*strand,hairy);}`)
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.74-.30*strand,hairy);')};skin.customProgramCacheKey=()=>'head'}
+ // The place of every point round the two forearms and along them, in metres from the wrist.
+ const arm=new Float32Array(n*3);for(let i=0;i<n;i++)arm[3*i+2]=-9;
+ if(d.bare||d.sleeves)for(const q of ['L_','R_']){const at=v3(),H=bones[q+'Hand'].p,ax=H.clone().sub(bones[q+'Forearm'].p).normalize(),e1=v3(0,0,1).addScaledVector(ax,-ax.z).normalize(),e2=ax.clone().cross(e1),own=d.bones.map(([name])=>name===q+'Hand'||name===q+'Forearm');for(let i=0;i<n;i++){let w=0;for(let k=0;k<4;k++)if(own[fine.ji[4*i+k]])w+=fine.jw[4*i+k];if(w>127){at.fromArray(pos,3*i).sub(H).divideScalar(size);arm[3*i]=at.dot(e1);arm[3*i+1]=at.dot(e2);arm[3*i+2]=at.dot(ax)}}}
+ if(d.sleeves){ // From close by the cloth of a sleeve shows its threads: ribs of a good millimetre that run aslant round the arm.
+  g.setAttribute('arm',new T.BufferAttribute(arm,3));cloth.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 arm;varying vec3 vArm;').replace('#include <begin_vertex>','#include <begin_vertex>\nvArm=arm;');
+   q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vArm;float ribs=0.;').replace('#include <map_fragment>',`#include <map_fragment>
+{float near2=(1.-smoothstep(.35,.95,length(fwidth(vArm))*1000.))*smoothstep(-.18,-.14,vArm.z);if(near2>.01){float a=atan(vArm.y,vArm.x)*170.,b=vArm.z*5200.;ribs=near2*sin(a+b)*(.72+.28*sin(a-b));diffuseColor.rgb*=1.+.085*ribs;}}`)
+    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{vec3 sp=-vViewPosition,sx=dFdx(sp),sy=dFdy(sp),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);if(dt!=0.)normal=normalize(abs(dt)*normal-sign(dt)*3e-5*(dFdx(ribs)*r1+dFdy(ribs)*r2));}')};cloth.customProgramCacheKey=()=>'sleeve'}
  if(d.bare){ // A bare forearm takes on the colour of the hand towards the wrist, and ends where the hand has taken over.
-  const along=new Float32Array(n).fill(-9),at=new T.Vector3();for(const q of ['L_','R_']){const H=bones[q+'Hand'].p,ax=H.clone().sub(bones[q+'Forearm'].p).normalize(),own=d.bones.map(([name])=>name===q+'Hand'||name===q+'Forearm');for(let i=0;i<n;i++){let w=0;for(let k=0;k<4;k++)if(own[fine.ji[4*i+k]])w+=fine.jw[4*i+k];if(w>127)along[i]=at.fromArray(pos,3*i).sub(H).dot(ax)/size}}
-  g.setAttribute('wrist',new T.BufferAttribute(along,1));const flesh={value:new T.Color(...d.tone)};
+  const along=new Float32Array(n);for(let i=0;i<n;i++)along[i]=arm[3*i+2];
+  g.setAttribute('wrist',new T.BufferAttribute(along,1));const flesh={value:toneOf(d)};
   cloth.onBeforeCompile=q=>{q.uniforms.flesh=flesh;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute float wrist;varying float vWrist;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWrist=wrist;');
    q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 flesh;varying float vWrist;').replace('#include <map_fragment>','#include <map_fragment>\nif(vWrist>-.034)discard;diffuseColor.rgb=mix(diffuseColor.rgb,flesh*vec3(.98,.87,.79),smoothstep(-.215,-.056,vWrist));')};cloth.customProgramCacheKey=()=>'bare arm'}
  const mesh=(kinds,parent)=>{const q=g.clone();q.morphAttributes=g.morphAttributes;q.morphTargetsRelative=true;q.setIndex(new T.BufferAttribute(ix,1));const mats=[];for(const [a,c,k] of fine.parts)if(kinds.includes(k)&&[cloth,skin,hair,things][k]){q.addGroup(a,c,mats.length);mats.push([cloth,skin,hair,things][k])}if(!mats.length)return null;const m=new T.SkinnedMesh(q,mats);m.frustumCulled=false;m.boundingSphere=new T.Sphere(v3(0,.9,0),2.6);m.castShadow=m.receiveShadow=true;m.bind(skeleton,new T.Matrix4());parent.add(m);return m};
@@ -57,7 +78,7 @@ async function figure({who,size=1,tint=null,shade=1}){
  const limb=(s,a,b,c)=>{const [p,q,r]=[a,b,c].map(x=>B[s+x].p),way=r.clone().sub(p).normalize(),pole=q.clone().sub(p);pole.addScaledVector(way,-pole.dot(way));const f=b==='Forearm'?long:1;return {l1:p.distanceTo(q)*f,l2:q.distanceTo(r)*f,pole,f1:frameOf(q.clone().sub(p),pole).invert(),f2:frameOf(r.clone().sub(q),pole).invert()}};
  const arms={L:limb('L_','UpperArm','Forearm','Hand'),R:limb('R_','UpperArm','Forearm','Hand')},legs={L:limb('L_','Thigh','Calf','Foot'),R:limb('R_','Thigh','Calf','Foot')};
  const bent=(a,b,{l1,l2},pole)=>{const w=b.clone().sub(a),len=min(w.length(),(l1+l2)*.999);w.normalize();b.copy(a).addScaledVector(w,len);const x=(l1*l1-l2*l2+len*len)/(2*len);pole.addScaledVector(w,-pole.dot(w)).normalize();return a.clone().addScaledVector(w,x).addScaledVector(pole,sqrt(max(0,l1*l1-x*x)))};
- return {d,root,skull,trunk,face,things:things2,bones:B,put:put2,after,arms,legs,bent,dist,names,I,tone:d.tone.length?new T.Color(...d.tone):new T.Color(.62,.33,.18),height:d.height*size,skin,cloth};
+ return {d,root,skull,trunk,face,things:things2,bones:B,put:put2,after,arms,legs,bent,dist,names,I,tone:toneOf(d),height:d.height*size,skin,cloth};
 }
 /* A figure that acts. It understands the same poses as man() in man.js and gives back the same tools.
    seat: how much higher it sits than its hips say. smile: how friendly it looks when nothing else is said. */
