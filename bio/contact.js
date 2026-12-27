@@ -129,7 +129,7 @@ function handOver(which, event) {
 pass.addEventListener('close', () => { setCode(broad.matches ? before : ''); desk.classList.remove('taken'); awake?.release().catch(() => {}); awake = null; });
 pass.addEventListener('click', event => { if (event.target === pass || event.target.closest('.close')) pass.close(); });      // beside it, or the cross
 plate.addEventListener('click', () => { if (pass.open || !pass.showModal) return; const which = asked; openPass(which, plate); });
-get('#show').addEventListener('click', () => openPass('', get('#show')));
+for (const from of all('#show, .him')) from.addEventListener('click', () => openPass('', from));
 addEventListener('keydown', event => { if (event.key === 'Escape' && asked && !pass.open) setCode(''); });
 broad.addEventListener?.('change', () => setCode(''));
 const openQR = () => { if (location.hash === '#qr' || /[?&]the\b/.test(location.search)) openPass(''); };

@@ -40,6 +40,8 @@ html:not(.ready) .js{display:none!important}
 .poke{z-index:1;border-radius:30%;touch-action:manipulation;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .poke.held{cursor:grabbing}
 .alive .things{visibility:hidden}
+/* His outline, as far as one can touch him */
+.him{position:absolute;z-index:1;left:calc(var(--ox) - .32*var(--m));top:calc(var(--oy) - .23*var(--m));width:calc(.75*var(--m));height:calc(1.12*var(--m));touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;clip-path:polygon(47.2% 4.8%,61.6% 1.2%,76.7% 8.4%,74.1% 20.4%,86% 31.3%,93.9% 50.5%,97.5% 66.2%,77.7% 71%,48.9% 71%,43.6% 86.6%,43.6% 99.1%,6.9% 99.1%,1.6% 87.8%,22% 83%,31.1% 63.8%,20.3% 56.5%,25.6% 50.5%,54.4% 42.1%,58% 26.4%,52.5% 21.2%,50.1% 14.5%)}
 /* His name as it stands on the wall. The room is drawn over it, letter upon letter. */
 h1{position:absolute;left:var(--edge);top:calc(var(--oy) - .1726*var(--m));font-weight:700;font-size:calc(.2031*var(--m));line-height:calc(.2249*var(--m));letter-spacing:-.012em;white-space:nowrap}
 h1 span{display:block;width:max-content}
