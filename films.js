@@ -96,6 +96,13 @@ const crew={leaf:['grower'],hive:['keeper'],health:['doctor','patient'],airway:[
 const fetched=new Set();
 const ahead=(name,now)=>{if(!now&&line?.saveData||!canTurn())return;for(const f of [...shared,'scripts/films/'+name+'.js',...(own[name]||[]),...(now||innerWidth>=1000&&!matchMedia('(pointer:coarse)').matches?peopleOf(name):[])])if(!fetched.has(f)){fetched.add(f);fetch(f+revision,now?{}:{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>{})}};
 
+/* A film may show how one thing becomes the next. A scene that stands still shows a step best while most of its
+   things have their names on. spans: from when to when each name is there. */
+const rests=(starts,seconds,spans)=>starts.map((a,i)=>{
+ let most=0,run=[];for(let t=a+.35;t<a+seconds[i]-.3;t+=.1){const n=spans.filter(([p,q])=>t>p+.25&&t<q-.15).length;if(n>most){most=n;run=[t]}else if(n&&n===most&&t-run.at(-1)<.11)run.push(t)}
+ return most?run[run.length>>1]:a+seconds[i]*.62;
+});
+
 const image=(id,alt)=>`<picture><source type="image/avif" srcset="assets/film/${fileOf(id)}.avif${revision}"><img src="assets/film/${fileOf(id)}.webp${revision}" width="960" height="600" alt="${alt}"></picture>`;
 // The list shows a plate of its own: the thing that the project is about, on a plain dark ground.
 const still=id=>`<div class="film" aria-hidden="true"><picture><source type="image/avif" srcset="assets/works/${fileOf(id)}.avif${revision}"><img src="assets/works/${fileOf(id)}.webp${revision}" width="1400" height="875" alt="" loading="lazy"></picture></div>`;
@@ -176,7 +183,7 @@ function mount(root,now=false){
  const player={root,box,play,pause,tile,manual:!!film.manual,get seen(){return seen},set seen(v){seen=v},get stopped(){return stopped},get on(){return wanted}};
  toggle.addEventListener('click',()=>{if(live){live.play(!live.playing);label();return}if(video&&!video.paused){stopped=true;chosen=null;pause()}else{stopped=false;chosen=player;for(const p of players)if(p!==player)p.pause();play()}});
  items.forEach((li,i)=>li.firstElementChild.addEventListener('click',()=>{
-  const t=from[i]+.04;if(live){live.seek(t);return}
+  const t=from[i]+.04;if(live){live.seek(stills()[i]);return}
   stopped=false;chosen=player;for(const p of players)if(p!==player)p.pause();
   if(!video||video.readyState<1){pending=t;play()}else{video.currentTime=t;play()}
   show(t);
@@ -184,6 +191,7 @@ function mount(root,now=false){
  /* The names of the things: on the page of a project they belong to the film. On the wall, where the films carry no
     words, they come with the scene that the visitor turns, and go with it. */
  const nameThings=()=>names?null:loadNames().then(all=>{if(!gone&&!names){names=all.attach(box,id);if(names)names.press=n=>live?.visit(n);names?.tie(live?.t??video?.currentTime??0)}}).catch(()=>{});
+ const stills=()=>rests(from,film.seconds,names?.spans||[]);
  const unname=()=>{if(tile){names?.close();names=null}else names?.turned(null)};
  /* The scene over the whole screen, with what can be tried under it or beside it. An iPhone has no full screen for
     anything but films, so there it fills the window. A phone that can be told to turns the picture on its side. */
@@ -210,7 +218,7 @@ function mount(root,now=false){
   if(!box.isConnected)return;
   // Only one scene is alive at a time. On the wall it takes the whole row, so that there is room to look around.
   dispatchEvent(new CustomEvent('gk-scene',{detail:box}));if(tile)grow(true);
-  live=window.liveScene.open(box,{name:fileOf(id),label:name,things:names?.things,before:names?.layer||null,onPlaces:places=>names?.turned(places),total:film.seconds.reduce((a,b)=>a+b,0),time:t,onTime:show,onFail:cannot,onReady:()=>{box.classList.remove('waiting');turner.disabled=false;turner.innerHTML=icons.film+`<span>${tr('Về phim','Back to film')}</span>`;show(t);label();widen();live.focus()}});
+  live=window.liveScene.open(box,{name:fileOf(id),label:name,things:names?.things,rests:stills(),before:names?.layer||null,onPlaces:places=>names?.turned(places),total:film.seconds.reduce((a,b)=>a+b,0),time:t,onTime:show,onFail:cannot,onReady:()=>{box.classList.remove('waiting');turner.disabled=false;turner.innerHTML=icons.film+`<span>${tr('Về phim','Back to film')}</span>`;show(t);label();widen();live.focus()}});
  }
  const grow=on=>{root.classList.toggle('big',on);requestAnimationFrame(()=>{const top=document.getElementById('header')?.offsetHeight||0;scrollBy({top:on?box.getBoundingClientRect().top-top-14:box.getBoundingClientRect().top-(innerHeight-box.offsetHeight)/2,behavior:calm.matches?'instant':'smooth'})})};
  // The button comes and goes with the effects switch.
@@ -259,5 +267,5 @@ addEventListener('scroll',queue,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const p of players)p.pause();else queue()});
 document.addEventListener('close',queue,true);
 new MutationObserver(()=>{queue();for(const offer of offers)offer()}).observe(document.documentElement,{attributeFilter:['data-fx','data-fx-choice']});
-return {films,tour,still,preview,markup,markupTile,markupTour,mount,refresh:queue,live:{can:canTurn,offers,ahead,load:loadLive,grasp,turn:icons.turn,film:icons.film}};
+return {films,tour,still,preview,markup,markupTile,markupTour,mount,refresh:queue,live:{can:canTurn,offers,ahead,load:loadLive,rests,grasp,turn:icons.turn,film:icons.film}};
 })();

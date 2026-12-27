@@ -7,8 +7,8 @@ const english=document.documentElement.lang==='en',tr=(vi,en)=>english?en:vi,rev
 /* box: the frame of the film. onTime: the second that is shown. onReady, onFail: the scene stands, or this
    machine cannot draw it. things: what has a name on the picture, onPlaces gets their places. For the
    first screen: shape (wide or square), and part() says how large the whole film would be in this frame and where
-   the frame begins in it. seat(row): where the row of things to try goes, if not right under the picture. */
-function open(box,{name,label,total,time,shape,part,things,before=null,seat,onTime,onReady,onFail,onPlaces}){
+   the frame begins in it. rests: the second at which each step is best looked at when it stands still. seat(row): where the row of things to try goes, if not right under the picture. */
+function open(box,{name,label,total,time,shape,part,things,rests,before=null,seat,onTime,onReady,onFail,onPlaces}){
  const canvas=document.createElement('canvas'),pen=canvas.getContext('bitmaprenderer'),hint=document.createElement('p'),worker=new Worker('scripts/films/live-engine.js'+revision),fingers=new Map(),view={turn:0,tilt:0,near:1,way:1,trip:0},glide={turn:0,tilt:0};
  let rich=false,poor=false; // the shade in the corners: always on a fast machine, on others as soon as the scene stands still
  let act=null,bar=null,t=time,playing=false,busy=false,ready=false,closed=false,seen=true,fresh=true,fine=false,scale=1,usual=30,room=[-1.4,1.4],drag=null,held=false,last=0,loop=0,times=[],sent=0,rest=0,hello=0,movedAt=0,press=null,flight=null,visiting=false,told=0;
@@ -24,7 +24,10 @@ function open(box,{name,label,total,time,shape,part,things,before=null,seat,onTi
   if(d.type==='ready'){ready=true;hint.style.setProperty('--far',1);clearTimeout(patience);fresh=true;wake();return}
   if(d.type==='acted')return acted(d);
   if(d.type==='picked')return fly(d);
-  busy=false;pen.transferFromImageBitmap(d.picture);if(d.room&&!flight)room=d.room;if(d.places)onPlaces?.(d.places);
+  busy=false;pen.transferFromImageBitmap(d.picture);
+  // A still picture that fell between two shots: the worker moved on to the next clear moment.
+  if(d.rest!==undefined&&!playing&&!act&&d.t===t){t=d.rest;onTime(t)}
+  if(d.room&&!flight)room=d.room;if(d.places)onPlaces?.(d.places);
   if(d.lost&&visiting&&!flight)pick({back:true});
   if(fine)fine=false;else{
    // How long a picture takes decides how many points the next ones have.
@@ -40,9 +43,9 @@ function open(box,{name,label,total,time,shape,part,things,before=null,seat,onTi
   }
   wake();
  };
- worker.postMessage({type:'open',name,shape,things});
+ worker.postMessage({type:'open',name,shape,things,rests});
  const size=k=>{const r=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),q=Math.min(1,1600/(r.width*d))*d*k;return [Math.max(2,Math.round(r.width*q)),Math.max(2,Math.round(r.height*q))]};
- const draw=(k,full=rich)=>{busy=true;sent=performance.now();const [W,H]=size(k);worker.postMessage({type:'look',t,...view,W,H,part:part?.(),clock:act?.clock||0,rich:full})};
+ const draw=(k,full=rich)=>{busy=true;sent=performance.now();const [W,H]=size(k);worker.postMessage({type:'look',t,still:!playing&&!act,...view,W,H,part:part?.(),clock:act?.clock||0,rich:full})};
  // A sound that goes with what was tried leads the clock. Some browsers say only now and then how far it has come.
  const heardAt=next=>{const s=bar.sound;if(!s)return next;const at=s.currentTime;return at&&!s.paused&&Math.abs(next-at)<.3?next:at};
  const wake=()=>{if(!loop&&!closed)loop=requestAnimationFrame(step)};

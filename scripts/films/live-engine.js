@@ -55,15 +55,16 @@ const tried=async key=>{const r=await self.act?.(key);kept=null;self.trial=key==
 const back=s=>{if(!self.openingPlan)return s;let a=0,b=60;for(let i=0;i<40;i++){const m=(a+b)/2;if(at(m)<s)a=m;else b=m}return a};
 onmessage=async({data:d})=>{
  try{
-  if(d.type==='open'){orbit={turn:0,tilt:0,near:1,room:null};await begin(d);self.told=null;postMessage({type:'ready'});return}
+  if(d.type==='open'){orbit={turn:0,tilt:0,near:1,room:null};await begin(d);self.rests=d.rests?.map(at);self.told=null;postMessage({type:'ready'});return}
   if(d.type==='act'){await tried(d.key);return}
   if(d.type==='pick'){const key=d.back||d.n!==undefined?undefined:visit.touch(d);if(key!==undefined)await tried(key);else postMessage({type:'picked',...visit.pick(d)});return}
   if(canvas.width!==d.W||canvas.height!==d.H){renderer.setSize(d.W,d.H,false);sheetOf.width=d.W;sheetOf.height=d.H}
   // part: how large the whole film would be in this frame, and where its cut-out begins.
   Object.assign(orbit,{turn:d.turn,tilt:d.tilt,near:d.near,aim:visit.aim(d)});if(d.part)orbit.part=[d.part[0]*d.W,d.part[1]*d.H,d.part[2]*d.W,d.part[3]*d.H];
-  self.clock=d.clock||0;self.rich=!!d.rich;frame(clamp(self.trial?.second?self.trial.second(self.clock):at(d.t),0,total-.001));
+  self.clock=d.clock||0;self.rich=!!d.rich;let now=clamp(self.trial?.second?self.trial.second(self.clock):at(d.t),0,total-.001),rest;
+  if(d.still&&!self.trial){const u=clearOf(now);if(u!==now){now=u;rest=back(u)}}frame(now);
   // Seen from the side or from behind, a thing may stand behind others. Then it goes without its name.
   const round=abs(((d.turn+PI)%(2*PI)+2*PI)%(2*PI)-PI)>1.1,lost=visit.lost(d);
-  const picture=(direct?canvas:sheetOf).transferToImageBitmap();postMessage({type:'picture',picture,t:d.t,room:orbit.room,lost,places:things?.map(thing=>round?null:placeOf(thing))},[picture]);
+  const picture=(direct?canvas:sheetOf).transferToImageBitmap();postMessage({type:'picture',picture,t:d.t,rest,room:orbit.room,lost,places:things?.map(thing=>round?null:placeOf(thing))},[picture]);
  }catch(error){postMessage({type:'failed',reason:String(error?.stack||error)})}
 };

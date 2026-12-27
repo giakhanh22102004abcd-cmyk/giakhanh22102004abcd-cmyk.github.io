@@ -117,7 +117,7 @@ function attach(box,id){
  }
  const size=new ResizeObserver(lay);size.observe(box);document.fonts?.ready.then(lay);
  // press: what happens when a name in a turned scene is pressed, set by films.js.
- const me={press:null,layer,things:rows.map(r=>r[0]),tie,turned(p){places=p;tie(clock)},close(){size.disconnect();layer.remove()}};
+ const me={press:null,layer,things:rows.map(r=>r[0]),spans:rows.map(r=>[r[1],r[2]]),tie,turned(p){places=p;tie(clock)},close(){size.disconnect();layer.remove()}};
  return me;
 }
 return {names,tracks,attach};

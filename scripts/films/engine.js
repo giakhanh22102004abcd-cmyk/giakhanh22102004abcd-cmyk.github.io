@@ -379,6 +379,14 @@ function frame(t){
  if(b>.004&&b<.996){pass=1;stage(t);shoot(1);pass=2;stage(t);shoot(b);pass=0}else shoot(1);
  if(back>.004){stage(0);shoot(back)}
 }
+/* Live only. While one shot melts into the next, two pictures lie over each other. That is no moment to stand still in:
+   then the next one is taken in which a step is well seen (self.rests, from the page), or simply the next clear one. */
+let rested=[-1,0];
+function clearOf(t){
+ if(rested[0]===t)return rested[1];let u=t;const melting=()=>cuts().find(c=>abs(u-c)<.24);
+ for(let i=0;i<30;i++){const c=melting();if(c!==undefined)u=(i?0:self.rests?.find(r=>r>u+.1))||c+.25;if(u>total-.5){u=self.rests?.[0]||0;break}pass=0;blend=0;stage(u);if(blend<=.004||blend>=.996){if(melting()===undefined)break}else u=(i?0:self.rests?.find(r=>r>u+.1))||u+.06}
+ rested=[t,u];return u;
+}
 /* The places of the things that the page puts a name on, as parts of the picture. A film lists them in self.anchors. */
 function places(t){
  const all={};if(!self.anchors)return all;pass=0;blend=0;stage(t);

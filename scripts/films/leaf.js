@@ -132,7 +132,7 @@ self.film={
    // The camera on its mast searches the crown and stops at the sick leaf.
    const u=t<A-.6?Q(0,A-.6,t)*.93+.04*sin(t*2.2):.93+.07*S(A-.6,A+.6,t),lock=S(A-.2,A+1.1,t);
    aimAt(tour.getPoint(clamp(u)),(1-S(A+2.6,A+3.2,t))*(t>E-1?S(E-.3,E+.5,t):1)*(.62+.04*sin(t*7)),mix(1.15,.56,lock));
-   const s=A+1.75,f=t<s?0:Math.exp(-(t-s)*7);front.copy(eye).lerp(look,.12);flash.position.copy(front);flash.quaternion.copy(camera.quaternion);flash.material.opacity=.85*f;flash.visible=f>.01;
+   const s=A+1.75,f=t<s?0:Math.exp(-(t-s)*7);front.copy(eye).lerp(look,.12);flash.position.copy(front);flash.quaternion.copy(camera.quaternion);flash.material.opacity=(orbit?.10:.85)*f;flash.visible=f>.01;
    star.visible=f>.01;star.position.copy(lens);star.scale.setScalar(1.7*f+.01);
    // The photo leaves the camera, comes up to the viewer and becomes the leaf.
    const k=Q(s+.15,s+1.35,t),lift=Q(B-.7,B+.6,t);photo.visible=t>s+.12&&t<B+1.15;
