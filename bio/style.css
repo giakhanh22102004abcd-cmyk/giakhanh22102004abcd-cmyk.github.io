@@ -21,6 +21,7 @@ svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .symbols{position:absolute}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:8px}
 html:not(.ready) .js{display:none!important}
+html:not(.ready) .quick{grid-template-columns:repeat(3,1fr)}
 
 /* The room */
 .desk{--vh:1vh}
@@ -151,6 +152,8 @@ h1 span{display:block;width:max-content}
 .rows b{grid-column:2;font-size:calc(clamp(15px,.0385*var(--page),21px)*var(--y));line-height:1.35;overflow-wrap:anywhere}
 .way b{font-size:12px;font-size:calc(clamp(8.4px,(var(--page) - 138px)/16.5,21px)*var(--t))}
 .way a{padding-right:0}
+.way b{transition:color .3s}
+.way.copied b{color:var(--blue)}
 .way .copy{width:52px;display:grid;place-items:center;border-top-right-radius:inherit}
 /* What waits behind the last three lines: a print stands in a slit beside each, and comes out as soon as one is about to press.
    It is laid out as large as it comes, and --down says how much of it is out of sight as long as it only stands there. */

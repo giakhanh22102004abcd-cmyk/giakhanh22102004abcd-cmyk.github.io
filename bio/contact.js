@@ -101,13 +101,18 @@ function setCode(which) {
   nameCodes();
 }
 // The robot holds the card up, or else it comes out of what was pressed, and turns over on its way; the sign itself leaves the wall. As long as it is shown to somebody, the screen of a telephone stays awake.
-let awake = null, before = '';
+let awake = null, before = '', mine = 0; const layers = [];      // layers: what lies over the page, the last one on top; mine: steps back that this page takes by itself
+const touch = matchMedia('(hover: none)');
+// On a telephone the key that leads back closes what was opened last, and does not leave the page
+const lay = box => { box.showModal(); if (touch.matches && navigator.userActivation?.isActive !== false) { history.pushState({over: 1}, ''); layers.push(box); } };
+addEventListener('popstate', () => { if (mine) mine--; else layers.pop()?.close(); });
+for (const box of all('dialog')) box.addEventListener('close', () => { const at = layers.indexOf(box); if (at < 0) return; layers.splice(at, 1); mine++; history.back(); });
 const REST = 'rotateY(calc(var(--ex,0)*-1*var(--lean))) rotateX(calc(var(--ey,0)*-1*var(--lean)))', EASE = 'cubic-bezier(.2,.8,.25,1)';
 function openPass(which, from) {
   if (!pass.showModal || pass.open) return;
   const own = from === plate, by = robot?.touch.getBoundingClientRect(), given = from && !own && by?.top > 0 && by.bottom < innerHeight && robot.gives();
   const {left, top, width, height} = (given ? by : from?.getBoundingClientRect()) || {}, small = Math.min(1, width * (given ? .8 : 1) / Math.min(372, innerWidth - 28));
-  before = asked; pass.classList.toggle('single', which === 'call' || which === 'text'); setCode(which); pass.showModal(); desk.classList.toggle('taken', own);
+  before = asked; pass.classList.toggle('single', which === 'call' || which === 'text'); setCode(which); if (from) lay(pass); else pass.showModal(); desk.classList.toggle('taken', own);
   if (width && !calm.matches) pass.animate?.({opacity: [own || given ? 1 : 0, 1, 1], transform: [
     `perspective(1200px) translate(${(left + width / 2 - innerWidth / 2).toFixed(1)}px,${(top + height * (given ? -.1 : .5) - innerHeight / 2).toFixed(1)}px) scale(${small.toFixed(3)}) rotateY(${own ? -40 : given ? -32 : -170}deg) rotateX(0deg)`,
     `perspective(1200px) translate(0px,0px) scale(1) ${REST}`]}, {duration: given ? 800 : 640, delay: given ? 140 : 0, fill: 'backwards', easing: given ? 'cubic-bezier(.5,0,.15,1)' : EASE});
@@ -159,11 +164,16 @@ for (const el of all('.reach a, .reach button, .places a, .places button, .tools
 const keep = get('.save'), iPhone = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 const inApp = /FBA[NV]|FB_IAB|Instagram|Zalo|TikTok|musical_ly|BytedanceWebview|Line\//i.test(navigator.userAgent);
 if (iPhone) keep.removeAttribute('download');
+// Whoever keeps his number or passes him on is thanked by the robot, as soon as the page is in sight again
+const thank = after => setTimeout(() => {
+  if (!document.hidden) return robot?.thanks();
+  const back = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', back); setTimeout(() => robot?.thanks(), 600); }; document.addEventListener('visibilitychange', back);
+}, after);
 keep.addEventListener('click', event => {
   if (handOver('save', event)) return message(say(...SCAN.save.told), {time: 4200});
   briefly(keep, 'did', 2600); store.set('gk-bio-kept', '1');
   if (inApp) message(say('Chưa lưu được? Bấm dấu ba chấm, chọn mở bằng trình duyệt', 'Not saved? Tap the three dots and open in your browser'), {time: 7000});
-  else if (!iPhone) message(say('Mở tệp vừa tải để lưu số của Khánh', 'Open the downloaded file to save my number'), {done: true, time: 3600});
+  else { thank(1100); if (!iPhone) message(say('Mở tệp vừa tải để lưu số của Khánh', 'Open the downloaded file to save my number'), {done: true, time: 3600}); }
 });
 
 function legacyCopy(value) {
@@ -186,7 +196,7 @@ for (const button of all('[data-copy]')) {
   button.addEventListener('click', async () => {
     const phone = button.dataset.copy === 'phone', value = phone ? say('0941761768', '+84941761768') : button.parentElement.querySelector('a').getAttribute('href').split(/[:?]/)[1];
     if (!await copy(value, phone ? say('Đã sao chép số điện thoại', 'Phone number copied') : say('Đã sao chép email', 'Email copied'))) return;
-    briefly(button, 'did', 1900);
+    briefly(button, 'did', 1900); if (phone) briefly(figures, 'shine', 1400); else briefly(button.parentElement, 'copied', 1500);      // what was copied lights up
     const name = button.querySelector('span');
     if (name) { name.textContent = say('Đã chép', 'Copied'); clearTimeout(button.timer); button.timer = setTimeout(() => { name.textContent = say(name.dataset.vi, name.dataset.en); }, 1900); }
   });
@@ -206,7 +216,7 @@ for (const number of all('.number, .who a')) number.addEventListener('click', ev
 const about = () => say(`Đặng Gia Khánh, AI Engineer. Gọi ${NUMBER[0]} hoặc xem ở đây:`, `Đặng Gia Khánh, AI Engineer. Call ${NUMBER[1]} or have a look:`);
 const send = async event => {
   if (navigator.share && matchMedia('(hover: none)').matches) {
-    try { return await navigator.share({title: 'Đặng Gia Khánh · AI Engineer', text: about(), url: pageURL}); }
+    try { await navigator.share({title: 'Đặng Gia Khánh · AI Engineer', text: about(), url: pageURL}); return thank(400); }
     catch (error) { if (error.name === 'AbortError') return; }
   }
   if (pass.showModal) openPass('', event?.currentTarget); else get('#words').click();
@@ -218,7 +228,7 @@ get('#words').addEventListener('click', async () => {
 
 /* The card as a picture, for a chat. A telephone hands it on to Zalo or Messenger, a computer saves it. Browsers inside other
    apps often can do neither: there it is shown large, to be held and saved. */
-const picture = get('.picture'), sheet = get('.sheet'), touch = matchMedia('(hover: none)');
+const picture = get('.picture'), sheet = get('.sheet');
 let photo = null;
 
 /* Browsers inside other apps do not always let one ring. There the same press copies the number, and whoever is still here a moment later is told so. */
@@ -250,11 +260,11 @@ picture.addEventListener('click', async event => {
   if (!sheet.showModal) return;
   event.preventDefault();
   if (photo instanceof File && navigator.canShare?.({files: [photo]})) {
-    try { return await navigator.share({files: [photo]}); }
+    try { await navigator.share({files: [photo]}); return thank(400); }
     catch (error) { if (error.name === 'AbortError') return; }
   }
   sheet.querySelector('img').src = picture.href;
-  sheet.showModal();
+  lay(sheet);
 });
 sheet.addEventListener('click', event => { if (event.target.tagName !== 'IMG') sheet.close(); });
 
@@ -376,7 +386,8 @@ desk.addEventListener('lost', event => {
 const greet = () => { briefly(get('.number'), 'shine', 1400); briefly(get('.call'), 'act', 950); };
 desk.addEventListener('landed', () => { if (!robot) greet(); }, {once: true});      // where the robot is, it does so when it points at the number
 const drawers = new Promise(done => document.readyState === 'complete' ? done() : document.addEventListener('DOMContentLoaded', done, {once: true}));      // this script comes first, so that every key answers at once; what draws comes after it
-const begin = () => drawers.then(() => window.liveRoom({desk, things: get('.things'), name: get('#name'), craft: get('.role b'), sign: plate, near: [shelf, get('.reach'), get('.rows'), pass], still: calm.matches}))
+const sized = () => new Promise(done => { if (desk.clientWidth || !window.ResizeObserver) return done(); const seen = new ResizeObserver(() => { if (desk.clientWidth) { seen.disconnect(); done(); } }); seen.observe(desk); });      // a page made ready out of sight has no width yet
+const begin = () => drawers.then(sized).then(() => window.liveRoom({desk, things: get('.things'), name: get('#name'), craft: get('.role b'), sign: plate, near: [shelf, get('.reach'), get('.rows'), pass], still: calm.matches}))
   .then(room => { live = room; tilt.hidden = !live.asks; company().catch(() => {}); }).catch(() => { settle(); setTimeout(greet, 600); });
 if (root.classList.contains('arriving')) { setTimeout(() => root.classList.remove('arriving'), 3500); begin(); }
 

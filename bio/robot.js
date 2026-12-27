@@ -147,7 +147,7 @@ window.liveRobot = async function ({desk, still}) {
   // The signs its face can show, drawn from the same shapes as the keys of the page. On the other half: his mark, for its chest.
   const drawing = document.createElement('canvas'); drawing.width = 384; drawing.height = 192; const pen = drawing.getContext('2d'); texture(1, drawing, true);
   const SIGNS = {phone: 'M7 3H4.9a2 2 0 0 0-2 2.3A18.4 18.4 0 0 0 18.7 21a2 2 0 0 0 2.3-2v-2.5a2 2 0 0 0-1.6-2l-3.4-.8a1.9 1.9 0 0 0-1.8.5l-1.6 1.6a15.4 15.4 0 0 1-4.5-4.5l1.5-1.5a2 2 0 0 0 .6-1.9L9 4.4A2 2 0 0 0 7 3Z',
-    chat: 'M6 3.5h12a3.5 3.5 0 0 1 3.5 3.5v7a3.5 3.5 0 0 1-3.5 3.5h-6.5L6.5 21.5v-4H6A3.5 3.5 0 0 1 2.5 14V7A3.5 3.5 0 0 1 6 3.5Z', tick: 'm4 12.8 5.2 5.2L20.5 6.2', left: 'M12 15.4C12 10.6 8.4 7.9 2.8 7.9 2.8 12.7 6.4 15.4 12 15.4Z', right: 'M12 12.2C12 6.9 15.7 3.6 21.4 3.6 21.4 8.9 17.7 12.2 12 12.2Z', beat: 'M1.2 12.6H6l2.2-6.2 4 12.2 2.8-9 1.6 3h6.2', mark: 'M29.5 1 54 15l-6.9 4L29.5 9 11 19.5v21L26 49V35H16v-7h17v31L4 44V15zM54 21v8l-9 5 11 9-7 4-10-9v15l-4 2V20l4 2v8z'};
+    chat: 'M6 3.5h12a3.5 3.5 0 0 1 3.5 3.5v7a3.5 3.5 0 0 1-3.5 3.5h-6.5L6.5 21.5v-4H6A3.5 3.5 0 0 1 2.5 14V7A3.5 3.5 0 0 1 6 3.5Z', tick: 'm4 12.8 5.2 5.2L20.5 6.2', heart: 'M12 20.8C5.2 16 2.4 12.5 2.4 8.7 2.4 5.7 4.7 3.5 7.5 3.5 9.4 3.5 11 4.5 12 6.2 13 4.5 14.6 3.5 16.5 3.5 19.3 3.5 21.6 5.7 21.6 8.7 21.6 12.5 18.8 16 12 20.8Z', left: 'M12 15.4C12 10.6 8.4 7.9 2.8 7.9 2.8 12.7 6.4 15.4 12 15.4Z', right: 'M12 12.2C12 6.9 15.7 3.6 21.4 3.6 21.4 8.9 17.7 12.2 12 12.2Z', beat: 'M1.2 12.6H6l2.2-6.2 4 12.2 2.8-9 1.6 3h6.2', mark: 'M29.5 1 54 15l-6.9 4L29.5 9 11 19.5v21L26 49V35H16v-7h17v31L4 44V15zM54 21v8l-9 5 11 9-7 4-10-9v15l-4 2V20l4 2v8z'};
   let drawn = '', began = 0, ink = 9, inked = 9; const alive = () => drawn === 'sprout' || drawn === 'pulse';      // two of them move: how long ago one of these began, for the picture on the canvas now and for the next
   function draw(which) {
     if (drawn === which && (ink === inked || !alive())) return; drawn = which; inked = ink; pen.setTransform(1, 0, 0, 1, 0, 0); pen.fillStyle = '#000'; pen.fillRect(0, 0, 384, 192); pen.strokeStyle = pen.fillStyle = '#fff'; pen.lineCap = pen.lineJoin = 'round';
@@ -161,15 +161,15 @@ window.liveRobot = async function ({desk, still}) {
     } else
     if (which instanceof Image) { pen.setTransform(1, 0, 0, 1, 0, 0); pen.drawImage(which, 15, 15, 162, 162); } else
     if (!path) { pen.setTransform(1, 0, 0, 1, 0, 0); pen.font = '700 72px Be, sans-serif'; pen.textAlign = 'center'; pen.fillText(which, 96, 121, 184); } else
-    if (which === 'tick') { pen.lineWidth = 3.6; pen.stroke(path); } else { pen.lineWidth = 1.4; pen.fill(path); if (which === 'phone') pen.stroke(path); else { pen.strokeStyle = '#000'; pen.lineWidth = 2.6; pen.stroke(new Path2D('M8 10.5v.01M12 10.5v.01M16 10.5v.01')); } }
+    if (which === 'tick') { pen.lineWidth = 3.6; pen.stroke(path); } else { pen.lineWidth = 1.4; pen.fill(path); if (which !== 'chat') pen.stroke(path); else { pen.strokeStyle = '#000'; pen.lineWidth = 2.6; pen.stroke(new Path2D('M8 10.5v.01M12 10.5v.01M16 10.5v.01')); } }
     gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, drawing); gl.generateMipmap(gl.TEXTURE_2D);
   }
   draw('phone');
 
   /* How it moves: every joint is pulled towards its goal by a spring of its own */
   const spring = (value, stiff, damp) => ({x: value, v: 0, to: value, stiff, damp, step(dt) { this.v += ((this.to - this.x) * this.stiff - this.v * this.damp) * dt; this.x += this.v * dt; return abs(this.v) * .1 + abs(this.to - this.x); }});
-  const yaw = spring(.23, 80, 13.5), nod = spring(.12, 90, 15), lean = spring(0, 60, 9), turn = spring(.10, 34, 10), eyeX = spring(0, 420, 38), eyeY = spring(0, 420, 38), open = spring(0, 900, 56), glad = spring(0, 300, 34), tell = spring(0, 300, 34), spark = spring(0, 60, 14), squash = spring(0, 420, 17), swing = spring(0, 74, 6.5), pullX = spring(0, 420, 30), pullY = spring(0, 420, 30);
-  const arms = [spring, spring].map(s => [s(.30, 90, 13), s(-.12, 110, 12), s(.25, 90, 15)]), springs = [yaw, nod, lean, turn, open, glad, tell, spark, squash, swing, ...arms.flat()];
+  const yaw = spring(.23, 80, 13.5), nod = spring(.12, 90, 15), lean = spring(0, 60, 9), turn = spring(.10, 34, 10), eyeX = spring(0, 420, 38), eyeY = spring(0, 420, 38), open = spring(0, 900, 56), glad = spring(0, 300, 34), tell = spring(0, 300, 34), spark = spring(0, 60, 14), squash = spring(0, 420, 17), swing = spring(0, 74, 6.5), bow = spring(0, 80, 15), pullX = spring(0, 420, 30), pullY = spring(0, 420, 30);
+  const arms = [spring, spring].map(s => [s(.30, 90, 13), s(-.12, 110, 12), s(.25, 90, 15)]), springs = [yaw, nod, lean, turn, open, glad, tell, spark, squash, swing, bow, ...arms.flat()];
   let held = null, finger = false, hung = false, drift = 0, dropped = 0, tipped = 0;      // the hand that holds it, whether it is a finger, whether it hangs by its antenna, how fast it flies to the side, when it was let go; how far the phone is tipped to the side
   let up = 0, rise = 0, wave = 0, whirl = 0, aim = null;
   // where things are: the scale of the page, and where on it the eye looks straight ahead
@@ -183,7 +183,7 @@ window.liveRobot = async function ({desk, still}) {
   const give = (at, values) => { for (const what in values) if (at[what] !== undefined) { const v = values[what]; if (typeof v === 'number') gl.uniform1f(at[what], v); else if (what === 'joint') gl.uniformMatrix4fv(at[what], false, v); else if (what === 'arm' || what === 'lump') gl.uniform4fv(at[what], v); else gl[`uniform${v.length}fv`](at[what], v); } };
   function paint() {
     if (!box || gl.isContextLost()) return;
-    const s = squash.x, base = mul(joint([0, hung ? TOP : 0, 0], 0, 0, swing.x), joint([0, 0, 0], turn.x + 2 * PI * whirl * whirl * (3 - 2 * whirl), 0, 0, 1 + s * .35, 1 - s * .7)), body = mul(base, joint([0, .06, 0], (yaw.x - turn.x) * .22, -nod.x * .06, lean.x * .5)), head = mul(body, joint(NECK, (yaw.x - turn.x) * .78, -nod.x, lean.x - (hung ? 0 : swing.x * .5))), [w, h] = [canvas.width, canvas.height];
+    const s = squash.x, base = mul(joint([0, hung ? TOP : 0, 0], 0, 0, swing.x), joint([0, 0, 0], turn.x + 2 * PI * whirl * whirl * (3 - 2 * whirl), 0, 0, 1 + s * .35, 1 - s * .7)), body = mul(base, joint([0, .06, 0], (yaw.x - turn.x) * .22, bow.x * .42 - nod.x * .06, lean.x * .5)), head = mul(body, joint(NECK, (yaw.x - turn.x) * .78, bow.x * .30 - nod.x, lean.x - (hung ? 0 : swing.x * .5))), [w, h] = [canvas.width, canvas.height];
     const values = {view: [box.w, box.h, ox - box.x, oy - box.y], m, eye, stand: STAND, size, up, bright: 10.4, joint: [...base, ...body, ...head], arm: arms.flatMap(([a, b, c]) => [a.x + (hung ? 0 : abs(swing.x) * 2.2), b.x, c.x, 0]), lump: [...move(body, [0, .112, 0]), .060, ...move(head, [0, .258, 0]), .080], gaze: [eyeX.x, eyeY.x, clamp(open.x, 0, 1.3), clamp(glad.x)], tell: clamp(tell.x), spark: clamp(spark.x), lifted: clamp(up / .12), mirror: 0};
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const use = ({p, at}, more) => { gl.useProgram(p); gl.uniform1i(at.light, 0); if (at.sign_) gl.uniform1i(at.sign_, 1); give(at, {...values, ...more}); };
@@ -208,7 +208,7 @@ window.liveRobot = async function ({desk, still}) {
     yaw.to = clamp(a, -1, 1.1); nod.to = clamp(b * .8, tell.to ? -.26 : -.44, .34); turn.to = clamp(a * .4, -.3, .42); eyeX.to = clamp((a - yaw.x) * .034, -.021, .021); eyeY.to = clamp((b - nod.x) * .030, -.014, .012);
   }
   let blinks = 0, idle = 0, seen = 0, asleep = false, left = 0, lit = '';      // lit: which word of the line about his work it is speaking of
-  const blink = () => { open.to = .02; soon(.10, () => { open.to = 1; }); }, field = which => { if (which !== lit) desk.dispatchEvent(new CustomEvent('field', {detail: lit = which})); }, say = which => { field(which === 'sprout' ? 'farm' : which === 'pulse' ? 'health' : ''); if (which) { if (drawn !== which && tell.x > .5) tell.x = .15; if (drawn !== which || !tell.to) { began = clock(); ink = 0; } draw(which); } tell.to = which ? 1 : 0; }, rest = () => { aim = null; glad.to = 0; say(''); point(false); lean.to = 0; };
+  const blink = () => { open.to = .02; soon(.10, () => { open.to = 1; }); }, field = which => { if (which !== lit) desk.dispatchEvent(new CustomEvent('field', {detail: lit = which})); }, say = which => { field(which === 'sprout' ? 'farm' : which === 'pulse' ? 'health' : ''); if (which) { if (drawn !== which && tell.x > .5) tell.x = .15; if (drawn !== which || !tell.to) { began = clock(); ink = 0; } draw(which); } tell.to = which ? 1 : 0; }, rest = () => { aim = null; glad.to = 0; say(''); point(false); lean.to = bow.to = 0; };
   const stretch = (which, ...how) => which.forEach(([a, b, c]) => { [a.to, b.to, c.to] = how; }), point = on => on ? stretch([arms[0]], 1.18, .06, 1.05) : stretch(arms, .30, -.12, .25);
   const jump = v => { squash.to = .10; soon(.09, () => { squash.to = 0; squash.v = -1.6; rise = v; up = .0005; }); };
   function step(dt) {
@@ -295,7 +295,7 @@ window.liveRobot = async function ({desk, still}) {
     pose({hands = [], sign: which = '', ...o}, ...where) {
       ink = 9;
       forget(); clearTimeout(nap); cancelAnimationFrame(frame); if (where.length) { [m, ox, oy] = where; eye = [0, 0, FAR]; } up = o.up || 0; reach = max(0, up - .02); aim = null; fit(); look(); if (which) draw(which);
-      const all = {yaw, nod, lean, turn, open, glad, tell, spark, eyeX, eyeY}, rest_ = {yaw: yaw.to, nod: nod.to, turn: turn.to, open: 1, tell: +!!which}; for (const what in all) all[what].x = o[what] ?? rest_[what] ?? 0;
+      const all = {yaw, nod, lean, turn, open, glad, tell, spark, bow, eyeX, eyeY}, rest_ = {yaw: yaw.to, nod: nod.to, turn: turn.to, open: 1, tell: +!!which}; for (const what in all) all[what].x = o[what] ?? rest_[what] ?? 0;
       arms.forEach((arm, i) => arm.forEach((s, k) => { s.x = hands[i]?.[k] ?? [.30, -.12, .25][k]; })); squash.x = 0; gone = true; paint();
     },
     /* The room tells for which eye it was drawn, and where everything is. */
@@ -322,6 +322,8 @@ window.liveRobot = async function ({desk, still}) {
     waves() { if (still || first || held || asleep || up > 0 || clock() - waved < 20) return; waved = clock(); rest(); wave = 1.3; glad.to = 1; soon(1.4, () => { glad.to = 0; }); wake(); },      // not at every turn
     // It holds his card up to the visitor, with a little hop. Says whether it could.
     gives() { if (still || first || held || up > 0) return false; rouse(); forget(); rest(); aim = null; reach = .10; fit(); paint(); jump(1.15); stretch(arms, 2.05, .18, .30); glad.to = 1; soon(.75, () => { point(false); }); soon(1.6, () => { glad.to = 0; }); soon(3.4, live); wake(); return true; },
+    // Somebody keeps his number or passes him on: two hops, a heart on its face, and then it bows
+    thanks() { if (still || first || held || up > 0) return; rouse(); forget(); rest(); aim = null; wave = 0; reach = .10; fit(); paint(); say('heart'); stretch(arms, 1.95, .25, .20); jump(1.15); soon(.50, () => jump(.95)); soon(1.05, () => { point(false); }); soon(1.35, () => { bow.to = 1; }); soon(2.15, () => { bow.to = 0; }); soon(3.0, () => { say(''); glad.to = 1; }); soon(3.9, () => { glad.to = 0; }); soon(5.6, live); wake(); },
     poke(told) { if (still || first || up > 0 || clock() - dropped < .5) return; rouse(); forget(); rest(); reach = .10; fit(); paint(); jump(1.5); soon(.09, () => { whirl = 1; }); glad.to = 1; soon(1.0, () => { glad.to = 0; aim = number(); point(true); say('phone'); told(); }); soon(2.9, rest); soon(4.5, live); wake(); }
   };
 };
