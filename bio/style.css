@@ -209,11 +209,11 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
 .ways .key:active{transform:translateY(3px);box-shadow:0 0 0 #cdd3db}
 @media (max-width:759px){.pass{--lean:68deg;--dx:calc(var(--ex,0)*46px);--dy:calc(5px - var(--ey,0)*34px)}}       /* a telephone is moved less than a mouse */
 @media (max-height:560px){.pass{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto auto auto 1fr;gap:12px 24px;width:min(640px,100vw - 28px);text-align:left}.pass:not([open]){display:none}.sign{grid-row:1/6;width:min(276px,34vw,72vh);margin:0}.pass :is(h2,.sides){grid-area:2/2;margin:0 38px 0 0}.pass .who{grid-area:3/2;margin:0;padding:0;border:0}.who a{margin:0}.pass .ways{grid-area:4/2;margin:0}}
-.sheet{background:none;color:#fff;text-align:center}
-.sheet::backdrop{background:#23272d}
-.sheet img{display:block;width:min(100vw - 28px,80vh - 104px);width:min(100vw - 28px,80svh - 104px);height:auto;margin:auto;border-radius:10px}
-.sheet p{margin:14px 0 10px;font-weight:700}
-.sheet button{height:46px;padding:0 30px;border-radius:12px;font-weight:700;color:var(--ink);background:var(--white)}
+.sheet{background:none;text-align:center;overflow:visible}
+.sheet::backdrop{background:linear-gradient(#dfe1e3,#eceef0)}
+.sheet img{display:block;width:min(100vw - 36px,80vh - 112px);width:min(100vw - 36px,80svh - 112px);height:auto;margin:auto;border-radius:16px;box-shadow:0 2px 0 #c9cfd6,0 5px 0 #b4bbc5,0 28px 46px -18px rgba(28,34,44,.5)}
+.sheet p{margin:24px 0 12px;font-weight:700}
+.sheet button{min-height:50px;padding:0 34px;border-radius:12px;font-weight:700;background:var(--white);box-shadow:0 0 0 1px var(--line),0 3px 0 #cdd3db,0 8px 14px -7px rgba(28,34,44,.35)}
 @media (hover:hover){
   .call:hover{background:var(--over)}
   .solid .call:hover{background-image:linear-gradient(177deg,#3c70f7,#2256df 54%,#1b4bc9)}
