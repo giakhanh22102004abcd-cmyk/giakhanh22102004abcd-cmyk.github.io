@@ -162,5 +162,7 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
  .telling-tools{gap:7px}
  :is(.telling-more,.telling-turn){padding:0 12px;font-size:.9rem}
 }
-@media(max-width:345px){.telling-turn svg{display:none}:is(.telling-more,.telling-turn){padding:0 9px}}
+@media(max-width:440px){.telling-turn svg{display:none}:is(.telling-more,.telling-turn){padding:0 11px}}
+@media(max-width:375px){:is(.telling-more,.telling-turn){padding:0 8px;font-size:.84rem}.telling-more svg{display:none}}
+@media(max-width:345px){.telling-tools{gap:5px}:is(.telling-more,.telling-turn){padding:0 6px;font-size:.78rem}}
 @media(prefers-reduced-motion:reduce){.reel,.reel video,.names span,.names g{transition:none}}
