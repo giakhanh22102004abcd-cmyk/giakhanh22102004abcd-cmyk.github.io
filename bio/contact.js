@@ -287,20 +287,34 @@ if (root.classList.contains('arriving')) {
     .then(room => { live = room; tilt.hidden = !live.asks; company().catch(() => {}); }).catch(() => { settle(); setTimeout(greet, 600); });
 }
 
+/* The sign on a key as a picture by itself, white on nothing. Ringing him has one of its own. */
+const signs = new Map();
+function signOf(key) {
+  if (key.matches('.call, .number, .reachable a:first-child')) return Promise.resolve('phone');
+  if (!signs.has(key)) signs.set(key, (async () => {
+    const own = key.querySelector('svg:not(.code)'), from = key === plate ? get('#qr') : document.querySelector(own.querySelector('use')?.getAttribute('href') || 'nothing') || own, drawing = from.cloneNode(true), image = new Image();
+    drawing.querySelector('.tick')?.remove();
+    image.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="232" height="232" viewBox="${drawing.getAttribute('viewBox')}" color="#fff" fill="none" stroke="#fff" stroke-width="${drawing.getAttribute('stroke-width') || 2}" stroke-linecap="round" stroke-linejoin="round">${drawing.innerHTML}</svg>`);
+    await image.decode(); return image;
+  })());
+  return signs.get(key);
+}
+
 /* Somebody keeps him company: a small robot that greets, looks at what one is about to press, and shows it on its face. */
 async function company() {
   const who = await window.liveRobot({desk, still: calm.matches}); if (!live) return who.leave();
   live.canvas.after(who.canvas, who.touch); live.receive(who); robot = who; who.enter(greet);
-  const SIGNS = {phone: '.call, .number', chat: '#text, .quick a:first-child'}, signOf = key => Object.keys(SIGNS).find(sign => key.matches(SIGNS[sign])) || '';
-  let over = null;
+  // Whatever one is about to press, its sign comes up on its face. The keys below it, it points at; for the rest a glance will do.
+  let over = null; const show = (key, long) => signOf(key).then(sign => { if (robot === who && (long || over === key)) who.shows(sign, key, long || (key.closest('.reach') ? 0 : 1.6), !!key.closest('.reach')); });
   document.addEventListener('pointerover', event => {
-    if (event.pointerType !== 'mouse') return; const key = event.target.closest('a, button'), sign = key ? signOf(key) : ''; if (key === over) return;
-    if (sign) who.shows(sign, key); else if (over && signOf(over)) who.rests(); over = key;
+    if (event.pointerType !== 'mouse') return; const key = event.target.closest('a, button'), was = over; if (key === over) return; over = key === who.touch ? null : key;
+    if (over) show(over); else if (was) who.rests();
   });
-  document.addEventListener('pointermove', event => { if (event.pointerType === 'mouse' && !(over && signOf(over))) who.follow(event.clientX, event.clientY); }, {passive: true});
-  document.addEventListener('pointerdown', event => { const key = event.target.closest('a, button'); if (event.pointerType !== 'mouse' && key && key !== who.touch) who.shows(signOf(key), key, 1.8); }, {passive: true});
+  document.addEventListener('pointermove', event => { if (event.pointerType === 'mouse' && !over?.closest('.reach')) who.follow(event.clientX, event.clientY); }, {passive: true});
+  document.addEventListener('pointerdown', event => { const key = event.target.closest('a, button'); if (event.pointerType !== 'mouse' && key && key !== who.touch) show(key, 1.8); }, {passive: true});
   who.touch.addEventListener('click', () => who.poke(greet));
   desk.addEventListener('glance', () => blocks?.wave());
   while (shelf.classList.contains('placed')) await new Promise(done => setTimeout(done, 150));      // the blocks of the page have come to rest: now they can be drawn as real ones
-  if (live) live.receive(blocks = await window.liveBlocks({shelf, still: calm.matches})); if (!live) blocks?.leave();
+  if (live) live.receive(blocks = await window.liveBlocks({shelf, sign: signOf, still: calm.matches})); if (!live) blocks?.leave();
+  for (const key of all('.desk a, .desk button, .reachable>*')) if (key !== who.touch) signOf(key).catch(() => {});      // ready before anybody comes near
 }
