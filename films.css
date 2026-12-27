@@ -1,6 +1,7 @@
 /* The project films: a picture, the film over it, what a person in the film is told, and the steps. The
    steps get their form on the page of a project, see works.css. */
 .film{position:relative;isolation:isolate;aspect-ratio:16/10;overflow:hidden;border-radius:var(--radius);background:#16242a}
+.film.graspable{cursor:grab;touch-action:pan-y}
 .film :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .film video{opacity:0;transition:opacity .35s}
 .film.live video{opacity:1}

@@ -66,8 +66,8 @@ self.film={
 
   /* The beekeeper, the tablet with the real page, and what he opens. */
   const keeper=await man({shirt:0xece7d9,trousers:0xe2dbc8,skin:0xc99a72,hat:netHat(),cut:'long',age:.25,face:{jaw:.2,long:.4,nose:.2},shoes:0x5a5f52,soles:0x2b2e28});scene.add(keeper.root);
-  const page=await photoOf('/scripts/films/ui/hive-2.webp'),paint=(x,w,hh)=>x.drawImage(page,0,0,w,hh),own2=handset(.105,.225,paint,false);own2.scale.setScalar(1/keeper.K);keeper.hand('R').add(own2);own2.position.set(0,-.17,.07);
-  const screen=handset(.60,1.27,paint);scene.add(screen);const bell=badge('bell','#ee6b2f',.17);scene.add(bell);
+  const page=await photoOf('/scripts/films/ui/hive-2.webp'),paint=(x,w,hh)=>x.drawImage(page,0,0,w,hh),own2=give(keeper,'R',device(sheet(585,1266,paint)),INPALM);
+  const screen=device(sheet(585,1266,paint),PHONE,{k:7.1});scene.add(screen);const bell=badge('bell','#ee6b2f',.15);bell.userData.flat=true;scene.add(bell);
   const ring=halo(.62,0xff7a1c,1.5,.02);ring.position.set(0,.03,0);scene.add(ring);const fine=[1,2].map(i=>{const g=halo(.56,0x5fe0a8,.9,.012);g.position.set(spots[i][0],.03,spots[i][1]);scene.add(g);return g});
   const waves=Array.from({length:5},()=>{const w=put(new T.TorusGeometry(1,.010,8,90),air(0xffd27a,1),0,0,0,scene);return w});
   const frame3=group(scene);{const wood=clay(0xc99b5c,{roughness:.8}),face=texture(comb(1000,470,11,240));put(rbox(.56,.024,.03,.004),wood,0,.13,0,frame3);put(rbox(.46,.016,.022,.004),wood,0,-.125,0,frame3);for(const s of [-1,1])put(rbox(.018,.25,.024,.004),wood,s*.225,0,0,frame3);for(const s of [-1,1]){const f=put(new T.PlaneGeometry(.432,.236),new T.MeshStandardMaterial({map:face,roughness:.7}),0,0,s*.010,frame3);if(s<0)f.rotation.y=PI}}
@@ -97,13 +97,14 @@ self.film={
    keeper.root.visible=dusk<.985&&t>C-.5&&t<E-.05;yard.forEach(g=>{g.visible=dusk<.985});const g=clamp((t-D-.2)/2.6),done=S(D+2.6,D+3.0,t);
    if(keeper.root.visible){
     if(t<X){const up=S(C+.2,C+1,t);keeper.root.position.copy(stand);keeper.root.rotation.y=.95;own2.visible=true;
-     keeper.pose({hands:{R:{at:[mix(-.26,-.10,up),mix(.86,1.23,up),mix(.10,.34,up)],pole:[-.5,-1,-.3],point:[.18*up,mix(-1,.66,up),.62*up+.2],roll:mix(-.35,-2.0,up)},L:{at:[.24,.86+.02*sin(t*2),.08],pole:[.6,-1,-.4]}},turn:-.16*up,nod:.34*up,bow:.03})}
+     keeper.pose({hands:{R:keeper.read('R',up)},turn:-.10*up,nod:.38*up,bow:.03})}
     else{own2.visible=false;const w=far*g;keeper.root.position.copy(from).addScaledVector(way3,w/far);keeper.root.rotation.y=mix(Math.atan2(way3.x,way3.z),0,done);const p=keeper.walk(w,1-S(.9,1,g));
      if(done>0){ // lifts the lid, sets it aside, then takes a frame out
       const a=S(D+2.8,D+3.2,t),b=S(D+3.2,D+4.0,t),d=S(D+4.0,D+4.4,t),e2=S(D+4.5,D+5.4,t),away=S(E-1.1,E-.5,t);
       const lift=[mix(.0,.62,b),mix(.86,1.06,b*(1-.45*d))-.42*d*b,mix(.62,.60,b)],fy=mix(.80,1.17,e2),span=.29;
-      const hold=(s)=>d<1?[lift[0]+s*mix(.34,.32,a),lift[1],lift[2]]:[s*mix(.45,span,S(D+4.3,D+4.7,t)),fy+.13,mix(.60,.44,e2)];
-      p.hands={L:{at:hold(1),pole:[.8,-.7,-.3],point:[-.1,-.25,1]},R:{at:hold(-1),pole:[-.8,-.7,-.3],point:[.1,-.25,1]}};if(a<1)for(const k of ['L','R']){const s=k==='L'?1:-1;p.hands[k].at=[mix(s*.26,p.hands[k].at[0],a),mix(.86,p.hands[k].at[1],a),mix(.1,p.hands[k].at[2],a)]}
+      const hold=(s)=>d<1?[lift[0]+s*mix(.345,.304,a),lift[1]-.045,lift[2]]:[s*mix(.45,span,S(D+4.3,D+4.7,t)),fy+.13,mix(.60,.44,e2)];
+      // The fingers go under the edge of the lid, later round the ends of the frame, the thumbs lie on top.
+      p.hands=Object.fromEntries([['L',1],['R',-1]].map(([k,s])=>[k,keeper.arm(k,a,{at:hold(s),hold:[.085,.022,.020],along:[-s*.22,-.18,1],up:[-s*.10,1,.20],pole:[s*.85,-.8,-.3],grip:'hold'})]));
       p.nod=.30-.08*e2;p.bow=.12*(1-e2)+.03;p.turn=.25*b*(1-d);}
      keeper.pose(p)}
    }
@@ -112,7 +113,7 @@ self.film={
    // The lens on the queen.
    const z=pop(D+5.35,t,.5)*(1-S(E-1.0,E-.6,t));spot(lens,.46,.24,.55);show(lens,z);spot(crown,.68,.47,.62);show(crown,pop(D+5.6,t,.45)*(1-S(E-1.0,E-.6,t)));
    // The message itself, large.
-   const p=pop(C+.75,t,.7)*(1-S(D-.25,D+.2,t));spot(screen,.42,.0,.62);show(screen,p*.80);screen.userData.yaw=-.14;spot(bell,.42+.255,.445,.70);show(bell,pop(C+1.2,t,.5)*(1-S(D-.25,D+.2,t))*(1+.07*sin(t*22)*(1-S(C+1.6,C+2.5,t))));
+   const p=pop(C+.75,t,.7)*(1-S(D-.25,D+.2,t));spot(screen,.42,.0,.62);show(screen,p);spot(bell,.42+.255,.500,.70);show(bell,pop(C+1.2,t,.5)*(1-S(D-.25,D+.2,t))*(1+.07*sin(t*22)*(1-S(C+1.6,C+2.5,t))));
    show(ring,pop(D+.35,t,.6)*(1-S(E-.7,E-.2,t))*(1+.05*sin(t*6)));fine.forEach((g2,n)=>show(g2,pop(D+.6+n*.2,t,.5)*(1-S(E-.7,E-.2,t))));
   };
  }

@@ -3,13 +3,14 @@
    opens the drawers of its words, the passages are ranked, and the very page opens, so that the reader can
    check it. Pages, passages, scores and screen are the project's own sample handbook (ui/pdf.json). */
 importScripts('/scripts/films/kit.js');
+const SHEET=[.150,.040,.0500]; // where the page lies in his hand
 const A=5.2,B=10.9,C=16.5,D=21.9,E=27.7,TOP=1.19,CW=.262,CH=.182;
 const readerside=path([[0,0,1.05,.05,4.2,.14,-.70],[2.6,.0,1.08,.0,3.3,.16,-.30],[A+.8,.0,1.02,.05,2.9,.22,.02],[A+1.8,.0,1.02,.05,2.9,.22,.05],
  [D-.3,.04,1.12,.05,4.1,.12,4.95],[D+1.6,.06,1.12,.05,3.9,.12,5.05],[E-1.0,.08,1.12,.05,3.7,.12,5.36],[E,0,1.05,.05,4.2,.14,2*PI-.70]]);
 const archive=path([[A-.2,-.10,1.34,-.10,2.45,.10,-.42],[A+2.2,.0,1.23,-.05,2.76,.13,-.22],[B-.5,.0,1.20,.0,2.76,.17,.10],
  [B+1.7,.02,1.15,.05,2.74,.33,.12],[C-.8,.02,1.16,.05,2.68,.32,-.04],[C+.9,.0,1.46,-.05,2.18,.13,-.12],[D-.4,.0,1.45,-.05,2.06,.12,.08],[D+.7,.0,1.44,-.05,2.10,.12,.13]]);
 self.film={
- name:'pdf',tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,swing:1.3,exposure:1.04,light:{sun:2.6,sky:1.35,fill:1.15,rim:2.0,warm:0xffe2b8,above:0xefe6d6,below:0x5a4632},
+ name:'pdf',tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.04,light:{sun:2.6,sky:1.35,fill:1.15,rim:2.0,warm:0xffe2b8,above:0xefe6d6,below:0x5a4632},
  camera(t){const there=pass===1?false:pass===2?true:t>A+.3&&t<D+.25;return (there?archive:readerside)(t)},
  async build(scene){
   await useInter();
@@ -31,6 +32,8 @@ self.film={
   /* The card catalogue: eighteen drawers in the order of the alphabet. */
   const back=group(scene),walnut=grain(['#74492a','#4f2f17','#8f6038','#633d20']),oakF=new T.MeshStandardMaterial({map:walnut,roughness:.46}),planks=[.0,.31,.57,.83].map(o=>{const m=walnut.clone();m.wrapS=m.wrapT=T.RepeatWrapping;m.offset.set(o,o*1.7);m.needsUpdate=true;return new T.MeshStandardMaterial({map:m,roughness:.42})}),dark=clay(0x2b1d12,{roughness:.8}),frame=group(back);
   put(rbox(1.70,.034,.56,.008),oakF,0,TOP-.017,-.235,frame);put(rbox(1.66,.040,.52,.008),oakF,0,TOP-.034-3*CH-.030,-.235,frame);for(const s of [-1,1])put(rbox(.036,3*CH+.03,.50,.006),oakF,s*(3*CW+.022),TOP-.034-1.5*CH-.006,-.235,frame);put(rbox(6*CW+.03,3*CH+.02,.02,.004),dark,0,TOP-.034-1.5*CH-.006,-.46,frame);
+  // Behind the cabinet, where only a visitor who turns the scene looks: a panel in three fields.
+  if(orbit){put(rbox(6*CW+.03,3*CH+.02,.004,.001),planks[1],0,TOP-.034-1.5*CH-.006,-.472,frame);for(const x of [-1,1])put(rbox(.045,3*CH+.01,.012,.003),oakF,x*CW,TOP-.034-1.5*CH-.006,-.479,frame)}
   for(let c=1;c<6;c++)put(rbox(.012,3*CH+.01,.46,.002),oakF,(c-3)*CW,TOP-.034-1.5*CH-.006,-.235,frame);for(let r=1;r<3;r++)put(rbox(6*CW,.012,.46,.002),oakF,0,TOP-.040-r*CH,-.235,frame);put(new T.PlaneGeometry(6*CW,3*CH),dark,0,TOP-.034-1.5*CH-.006,-.028,frame);
   for(const x of [-.76,.76])for(const z of [-.05,-.42])put(rbox(.055,TOP-.034-3*CH-.045,.055,.008),oakF,x,(TOP-.034-3*CH-.045)/2,z,frame);put(rbox(1.52,.045,.03,.006),oakF,0,.20,-.42,frame);
   const letters=['A','B','C','D Đ','E','G','H','I K','L','M','N','O','P Q','R S','T','U Ư','V','X Y'],spare=new T.InstancedMesh(new T.BoxGeometry(.205,.095,.0012),new T.MeshStandardMaterial({color:0xf0e6cd,roughness:.9}),24);
@@ -72,7 +75,7 @@ self.film={
   self.show=[frame,...drawers.map(d=>d.g),rail,...pages,ask,...index.map(o=>o.g),...threads];self.floor=0;
   self.anchors={page:p=>pages[1].localToWorld(p.set(.05,.05,.01)),slip:p=>{const d=drawers[drawerOf('hoàn')];p.set(d.x,d.y,.20)},card:p=>index[2].g.localToWorld(p.set(.10,.09,.01)),shared:p=>p.copy(onPage(data.hits[0].page-1,[84,523,540,551],.012)),best:p=>hits[0].g.localToWorld(p.set(.36,.02,.01)),rod:p=>hits[1].rod.getWorldPosition(p),found:p=>found.localToWorld(p.set(.30,.05,.01))};
 
-  const found=tablet(texture(crop(screen,[0,0,1770,1152],1500)),1.30,1.30*1152/1770+.02,{rim:.022});scene.add(found);const own=paper(marked(1,data.hits[0].rows),.21,.2718);own.scale.setScalar(1/reader.K);reader.hand('L').add(own);own.position.set(.02,-.17,.09);own.rotation.y=PI;
+  const found=tablet(texture(crop(screen,[0,0,1770,1152],1500)),1.30,1.30*1152/1770+.02,{rim:.022});scene.add(found);const own=paper(marked(1,data.hits[0].rows),.21,.2718);give(reader,'L',own,SHEET);
   const same=badge('check','#1f8f6c',.20);scene.add(same);
   const q0=new T.Quaternion(),q1=new T.Quaternion(),e0=new T.Euler(),a0=v3(),b0=v3(),c0=v3(),READ=[A+1.45,A+2.35,A+3.25],PASS=1.45;
   const leaveAt=data.words.map(w=>READ[w.page-1]+PASS*(w.box[3]/PH)),FLY=1.25,openAt=asked.map((_,k)=>B+2.15+k*.42);
@@ -82,8 +85,8 @@ self.film={
    desk1.visible=reader.root.visible=first;back.visible=!first;
    if(first){
     const flip=((t*.9)%1),f=t<A?S(.15,.85,flip):0;leafTurn.rotation.z=f*PI*.98;leafTurn.visible=t<A+.6&&flip>.12&&flip<.88;reader.root.position.set(-.04,0,-.62);own.visible=home;
-    if(!home){const scratch=S(2.6,3.2,t)*(1-S(4.4,5,t));reader.pose(sit({nod:.42-.12*scratch,bow:.16,turn:.10*sin(t*1.3),hands:{R:{at:[mix(mix(-.12,.14,f),-.13,scratch),mix(.80+.06*sin(PI*f),1.27,scratch),mix(.62,.12,scratch)],pole:[-.8,mix(-.6,-.35,scratch),-.3],point:scratch>.2?[.25,.8,.05]:undefined},L:{at:[.20,.79,.60],pole:[.7,-.6,-.4]}}}))}
-    else{const u=S(D+.6,D+1.4,t),look2=S(D+2.4,D+3,t)*(1-S(D+4.0,D+4.6,t));reader.pose(sit({nod:mix(.28,.20,look2),bow:.10,turn:mix(.24,-.10,look2),hands:{L:{at:[mix(.20,.15,u),mix(.80,.98,u),mix(.55,.42,u)],pole:[.8,-.8,-.2],point:[-.05,.75,.45],roll:.4},R:{at:[-.22,.80,.52],pole:[-.7,-.6,-.4]}}}))}
+    if(!home){const scratch=S(2.6,3.2,t)*(1-S(4.4,5,t));reader.pose(sit({nod:.42-.12*scratch,bow:.16,turn:.10*sin(t*1.3),hands:{R:between(reader.arm('R',1,{at:[mix(-.13,.15,f),.795+.075*sin(PI*f),.60],hold:PINCH,along:[.18,-.34,1],up:[1,.25,0],pole:[-.85,-.6,-.35],grip:'pinch'}),reader.arm('R',1,{at:[-.088,1.275+.008*sin(t*13),.085],hold:tipOf('rest',1),along:[.30,.92,-.22],up:[0,-.22,-1],pole:[-.95,-.5,-.1],grip:'rest'}),scratch),L:reader.lay('L',[.205,.785,.44])}}))}
+    else{const u=S(D+.6,D+1.4,t),look2=S(D+2.4,D+3,t)*(1-S(D+4.0,D+4.6,t));reader.pose(sit({nod:mix(.28,.20,look2),bow:.10,turn:mix(.24,-.10,look2),hands:{L:between(reader.lay('L',[.20,.79,.42]),reader.read('L',1,{at:[.07,1.075,.40],hold:SHEET,lean:.05,look:.62,grip:'tablet'}),u),R:reader.lay('R',[-.21,.785,.40])}}))}
    }
    // The page itself, next to his own copy.
    const v=first&&home?pop(D+.9,t,.6)*(1-S(E-.9,E-.4,t)):0;place(found,.60,.12,.55);show(found,v*.80);found.userData.yaw=-.12;place(same,.10,.50,.62);show(same,first&&home?pop(D+3.3,t,.45)*(1-S(E-.9,E-.4,t)):0);

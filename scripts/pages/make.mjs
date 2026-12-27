@@ -12,7 +12,7 @@
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';
 const here=path.dirname(fileURLToPath(import.meta.url)),site=path.join(here,'../..'),need=createRequire(process.env.TOOLS?path.join(process.env.TOOLS,'x.js'):path.join(here,'../films/x.js'));
 const {chromium}=need('playwright'),sharp=need('sharp'),home='https://giakhanh22102004abcd-cmyk.github.io/';
-const mark='20261227f',only=process.argv.slice(2);
+const mark='20261227g',only=process.argv.slice(2);
 const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',webp:'image/webp',avif:'image/avif',woff2:'font/woff2',mp4:'video/mp4',json:'application/json'};
 const server=http.createServer((q,r)=>{if(q.url==='/blank'){r.writeHead(200,{'content-type':types.html}).end('<!doctype html><title>blank</title>');return}let f=path.join(site,decodeURIComponent(new URL(q.url,'http://x').pathname));if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!f.startsWith(site)||!fs.existsSync(f)){r.writeHead(404).end();return}r.writeHead(200,{'content-type':types[f.split('.').pop()]||'application/octet-stream'}).end(fs.readFileSync(f))});
 await new Promise(done=>server.listen(0,'127.0.0.1',done));
@@ -20,8 +20,8 @@ const local=`http://127.0.0.1:${server.address().port}/`;
 const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']});
 const attr=text=>text.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const say={
- vi:{all:'Tất cả dự án',other:'English',invite:'Mời phỏng vấn',home:'Trang chính',skip:'Tới nội dung chính',who:'AI Engineer, Đà Nẵng',card:'Thẻ liên hệ và mã QR',cv:'CV có ảnh',figures:'Nguồn số liệu',contact:'Liên hệ',more:'Xem thêm',turn:'Tự xoay mô hình 3D trên trang chính',copied:'Đã sao chép liên kết.'},
- en:{all:'All projects',other:'Tiếng Việt',invite:'Invite to interview',home:'Main page',skip:'Skip to content',who:'AI Engineer, Da Nang',card:'Contact card and QR code',cv:'CV with photo',figures:'Data sources',contact:'Contact',more:'More',turn:'Turn the 3D model on the main page',copied:'Link copied.'}
+ vi:{all:'Tất cả dự án',other:'English',invite:'Mời phỏng vấn',home:'Trang chính',skip:'Tới nội dung chính',who:'AI Engineer, Đà Nẵng',card:'Thẻ liên hệ và mã QR',cv:'CV có ảnh',figures:'Nguồn số liệu',contact:'Liên hệ',more:'Xem thêm',copied:'Đã sao chép liên kết.'},
+ en:{all:'All projects',other:'Tiếng Việt',invite:'Invite to interview',home:'Main page',skip:'Skip to content',who:'AI Engineer, Da Nang',card:'Contact card and QR code',cv:'CV with photo',figures:'Data sources',contact:'Contact',more:'More',copied:'Link copied.'}
 };
 /* Reads the project pages of one language. */
 async function collect(lang){
@@ -47,8 +47,6 @@ async function collect(lang){
    for(const li of root.querySelectorAll('.film-steps li')){li.className='';li.removeAttribute('style');li.firstElementChild.removeAttribute('aria-current')}
    $('.film-say').hidden=true;$('.film-say').textContent='';
    // The model to turn needs the machinery of the main page.
-   const model=$('.page-model');
-   if(model){const a=document.createElement('a');a.className='share';a.href=main+'#du-an-'+id;a.innerHTML='<svg aria-hidden="true"><use href="#turn"/></svg>'+say.turn;$('[data-share]').after(a);model.remove()}
    const order=projects.filter(p=>p.page),ordered=groups.flatMap(g=>g.projects).map(x=>order.find(p=>p.id===x)).filter(Boolean),at=ordered.findIndex(p=>p.id===id);
    for(const [i,b] of [...root.querySelectorAll('.project-nav button')].entries()){const p=ordered[(at+(i?1:-1)+ordered.length)%ordered.length],a=swap(b,'a',{});a.setAttribute('href',p.page);a.innerHTML=a.querySelector('small').outerHTML+p.card.headline}
    // Drawings of the icons in use, copied from the main page.

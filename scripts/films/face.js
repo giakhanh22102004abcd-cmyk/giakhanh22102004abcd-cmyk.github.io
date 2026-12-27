@@ -73,7 +73,8 @@ function visage(m,{skin,hair,figure='man',face={},age=0,beard=.5,smile=.5,brow,g
  {const keep=[];for(let i=0;i<ix.length;i+=3){V.forEach((p,k)=>p.fromBufferAttribute(pos,ix[i+k]));const y=(V[0].y+V[1].y+V[2].y)/3,a=(abs(V[0].x)+abs(V[1].x)+abs(V[2].x))/3,z=(V[0].z+V[1].z+V[2].z)/3;V[1].sub(V[0]);V[2].sub(V[0]);V[1].cross(V[2]).normalize();if(!(y>.79&&y<1.0&&a>.07&&a<.25&&z>.28&&V[1].z<-.12))keep.push(ix[i],ix[i+1],ix[i+2])}geo.setIndex(keep)}
  const lips=lady?[.88,.50,.50]:[.90,.68,.64],stubble=lady?0:beard;
  for(let i=0;i<n;i++){
-  const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),a=abs(x),q=bend(x,y,z);if(inner.has(i)&&y<.8745)q[2]-=.024;rest.set(q,3*i);uv[2*i]=x/1.2+.5;uv[2*i+1]=y/1.5;
+  const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),a=abs(x),q=bend(x,y,z);if(inner.has(i)&&y<.8745)q[2]-=.024;rest.set(q,3*i);uv[2*i]=x/1.2+.5;uv[2*i+1]=y/1.5*mix(.22,1,S(-.06,.12,z)); // the lines of the forehead belong to the front alone
+
   let r=1,g=1,b=1;const by=(k,p,q2,s2)=>{r*=1-k*(1-p);g*=1-k*(1-q2);b*=1-k*(1-s2)},front=S(.02,.20,z);
   by(front*exp(-(((a-.205)/.085)**2+((y-.755)/.085)**2)),1.03,lady?.86:.92,lady?.84:.90);            // cheeks
   by(exp(-((x/.075)**2+((y-.725)/.055)**2))*S(.44,.52,z),1.02,.90,.87);                               // tip of the nose

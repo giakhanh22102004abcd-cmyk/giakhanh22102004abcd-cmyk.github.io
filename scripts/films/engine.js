@@ -228,20 +228,20 @@ function stage(t){
 /* Badges and screens keep turning to the viewer. A solid thing does so only in the film: a visitor who turns the
    scene sees it from the side. */
 function faceViewer(tilt,all){
- for(const g of facing)if(g.visible&&g.userData.free!==true&&(all||!g.userData.solid)){const p=g.getWorldPosition(v3()),a=Math.atan2(eye.x-p.x,eye.z-p.z);const q=g.parent?.getWorldQuaternion(new T.Quaternion())??new T.Quaternion();g.quaternion.copy(q.invert()).multiply(new T.Quaternion().setFromEuler(new T.Euler(-(g.userData.nod??.7)*tilt,a+(g.userData.yaw||0),g.userData.roll||0,'YXZ')))}
+ for(const g of facing)if(g.userData.flat){if(g.visible)g.quaternion.copy(g.parent?.getWorldQuaternion(new T.Quaternion()).invert()??new T.Quaternion()).multiply(camera.quaternion)}else if(g.visible&&g.userData.free!==true&&(all||!g.userData.solid)){const p=g.getWorldPosition(v3()),a=Math.atan2(eye.x-p.x,eye.z-p.z);const q=g.parent?.getWorldQuaternion(new T.Quaternion())??new T.Quaternion();g.quaternion.copy(q.invert()).multiply(new T.Quaternion().setFromEuler(new T.Euler(-(g.userData.nod??.7)*tilt,a+(g.userData.yaw||0),g.userData.roll||0,'YXZ')))}
  scene.updateMatrixWorld(true);
 }
-/* The visitor's own view: round the point that the film looks at, or round self.pivot, never below the floor and
-   not past self.span or film.swing, where something stands in the way or only a front was built. The blurred
+/* The visitor's own view: all the way round the point that the film looks at, or round self.pivot, and never below
+   the floor. self.clearing takes away what he would otherwise stand in. The blurred
    curtains that some films hang behind their subject go along, and further back the more the view differs. The
    floor fades into their colour. */
 const hazeOf=m=>{const {map,color}=m.material,c=new OffscreenCanvas(1,1),x=c.getContext('2d'),{width:w,height:h}=map.image,v=map.offset.y,n=map.repeat.y;x.drawImage(map.image,0,h*(1-v-.55*n),w,h*.3*n,0,0,1,1);const [r,g,b]=x.getImageData(0,0,1,1).data;return new T.Color(r/255,g/255,b/255).convertSRGBToLinear().multiply(color)};
 const sight=(from,to)=>new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(from,to,camera.up)),ahead=v3();
 function turnTo(c){
  const film=self.film,middle=self.pivot||look,arm=kept.eye.clone().sub(middle),far=arm.length()*orbit.near,rise=Math.asin(arm.y/arm.length()),turn=Math.atan2(arm.x,arm.z)+orbit.turn,low=Math.asin(clamp((.12-middle.y)/far,-1,1)),tilt=clamp(rise+orbit.tilt,low,1.42);
- orbit.room=[low-rise,1.42-rise,...self.span||(film.swing?[-film.swing,film.swing]:[])];
+ orbit.room=[low-rise,1.42-rise];
  // What is turned stays at its place in the picture, also when the film looks a little past it.
- eye.set(sin(turn)*cos(tilt),sin(tilt),cos(turn)*cos(tilt)).multiplyScalar(far).add(middle);camera.position.copy(eye);
+ eye.set(sin(turn)*cos(tilt),sin(tilt),cos(turn)*cos(tilt)).multiplyScalar(far).add(middle);camera.position.copy(eye);self.clearing?.(eye);
  camera.quaternion.copy(sight(eye,middle)).multiply(sight(kept.eye,middle).invert()).multiply(sight(kept.eye,look));
  const lens=c.lens||film.lens||26,aspect=canvas.width/canvas.height,tall=wide?1:1.6/aspect;
  if(wide){ // The first screen: the scene stands beside the words, and the frame shows a part of the film.

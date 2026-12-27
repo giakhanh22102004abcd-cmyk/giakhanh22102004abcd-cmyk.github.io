@@ -87,7 +87,7 @@ self.film={
   const weights=parts.map(([v,name],i)=>{const h=v*HK,g=cast(.054,h,0xd23c28);g.userData.to=v3((i-1.5)*.121,0,i===0||i===3?.055:.098);const pin=put(new T.CylinderGeometry(.0026,.0026,.040,12),chrome,0,h+.020,0,g),tag=badge(name,'#d8452f',.092);tag.position.set(0,h+.080,0);tag.userData.nod=0;g.add(tag);g.userData.h=h;return g});
   const rubber=new T.MeshPhysicalMaterial({color:0x2fb27c,roughness:.16,clearcoat:1,clearcoatRoughness:.08}),SPOT=[[-.36,.66,.02],[-.17,.80,-.05],[.05,.86,.02],[.385,.64,.03],[.235,.80,-.04]],balloons=lifts.map((v,i)=>{const r=.098*Math.cbrt(v/.6),g=group(scale),pts=Array.from({length:26},(_,k)=>{const a=k/25*PI,y=-cos(a),w=sin(a)*(y<0?1-.16*y*y*(1):1);return new T.Vector2(max(0,r*w),r*(y<0?1.22*y:1.04*y))}),m=put(new T.LatheGeometry(pts,44),rubber,0,0,0,g);const knot=put(new T.ConeGeometry(r*.11,r*.16,16),rubber,0,-r*1.27,0,g);return {g,r,v,at:v3(...SPOT[i]),tie:v3(.262*cos(2.72+[0,1,2,4,3][i]*.92),TOP2+.016,.262*sin(2.72+[0,1,2,4,3][i]*.92)),string:put(new T.CylinderGeometry(.0013,.0013,1,6),clay(0xe9efe9),0,0,0,scale)}});
   self.show=[scale];self.floor=.741;
-  const chart=tablet(why,1.10,.984);scene.add(chart);const card=tablet(answer,1.0,.575);scene.add(card);const page=tablet(both,.30,.186,{face:false});page.scale.setScalar(1/nurse.K);nurse.hand('R').add(page);
+  const chart=tablet(why,1.10,.984);scene.add(chart);const card=tablet(answer,1.0,.575);scene.add(card);const page=give(nurse,'R',device(texture(crop(shot,[112,8,1073,740],1073)),TABLET),ATEDGE);
   const ask=badge('calendar','#0d7f86',.2),tick=badge('check','#2fa36f',.11);scene.add(ask,tick);
   const rest=v3(-.30,.742,.10);
   self.anchors={record:p=>record.getWorldPosition(p),fork0:p=>hero.localToWorld(p.set(nodeX(0,0),nodeY(0),.02)),needle:p=>hand.localToWorld(p.set(0,.118,.004)),dial:p=>dial.getWorldPosition(p),...Object.fromEntries(weights.map((g,n)=>['r'+(n+1),p=>g.localToWorld(p.set(.030,g.userData.h+.106,0))])),base:p=>average.localToWorld(p.set(.078,3.8*HK*(.054/.078)**2*.55,0)),low:p=>balloons[3].g.getWorldPosition(p),chart:p=>chart.getWorldPosition(p),card:p=>card.getWorldPosition(p),ask:p=>ask.getWorldPosition(p),guest:p=>guest.root.getWorldPosition(p)};
@@ -98,7 +98,7 @@ self.film={
    aim(c);nurse.feel({smile:.5},hump(D+1.0,D+1.3,E-1.7,E-1.4,t));guest.feel({smile:t>D?.45:.15},hump(.5,.7,1.7,1.9,t));
    const [i0,x0]=sceneAt(t),now=i0+(dissolve(x0)>.5&&x0>0?1:0),office=now===0||now===3,talk=now===3&&t<E-.02;
    // The words of the first screen stand on a calm ground while the answers fly up.
-   self.span=now===1?[-.95,.95]:null;self.pivot=now===2?HUB:null; // only the front of the boards is built; the scale turns round itself
+   self.pivot=now===2?HUB:null; // the scale turns round itself
    const calm=!self.wide||now?0:x0>0?1:dissolve(S(2.5,3.3,t));if(now===1)hide(1,c,-.45);else hide(calm,c,-.55);beyond(now===2?1:0,c,-2.6);
    for(const o of [table,pc,cup,pot,c1,c2])o.visible=office&&calm<.5;room.ground.visible=calm<.5&&now!==1;wall.visible=now===1;scale.visible=bench2.visible=now===2;lamp2.visible=true;for(const b of balloons)b.string.visible=now===2;
    // Close to the boards the light needs a finer shadow, and a wide one for the whole wall.
@@ -109,12 +109,12 @@ self.film={
    chip.forEach((g,n)=>{const k=office?pop(2.9+n*.07,t,.5)*(1-S(A-.45+n*.02,A+.15+n*.02,t)):0;const a=n<11?n:n-11,col=a%4,row=floor(a/4);show(g,t<E-1?k:0);if(k>.01&&t<E-1){if(n<11)place(g,-.03+col*.185+(row%2)*.05,.30-row*.20,.92);else place(g,-.06+(n-11)*.098,-.30,.92);const m=Q(A-.55+n*.02,A+.25+n*.02,t);if(m>0){const o=new T.Object3D();place(o,.0,.0,.8);g.position.lerp(o.position,m)}}});
    nurse.root.visible=guest.root.visible=office&&calm<.5;
    if(!talk){nurse.root.position.set(.14,0,-.62);nurse.root.rotation.y=0;guest.root.position.set(-1.08,0,.36);guest.root.rotation.y=1.25;page.visible=false;
-    const w=.012*sin(t*13);nurse.pose(sit({hands:{L:{at:[.10,.80+w,.52],pole:[.7,-.6,-.4]},R:{at:[-.08,.80-w,.52],pole:[-.7,-.6,-.4]}},nod:.20,turn:-.35*S(.5,1.1,t)*(1-S(2,2.6,t))}));
-    guest.pose(sit({hands:{L:{at:[.14,.56,.36],pole:[.6,-.4,-.6],point:[-.3,-.1,1]},R:{at:[-.14,.56,.36],pole:[-.6,-.4,-.6],point:[.3,-.1,1]}},nod:.04+.05*sin(t*2.2),bow:.02}))}
-   else{page.visible=true;page.position.set(-.07,-.19,.10);page.rotation.set(0,0,PI/2);
-    const g=S(D+.3,D+1.2,t),e=S(D+2.3,D+3.0,t);nurse.root.position.set(.14,0,1.62);nurse.root.rotation.y=-1.95;guest.root.position.set(-.38,0,.86);guest.root.rotation.y=.0;
-    nurse.pose({hands:{R:{at:[-.12,1.13,.33],pole:[-.6,-1,-.2],point:[.45,.42,.7],roll:-2.0},L:{at:[mix(.18,.24,e),mix(1.02,1.10,e)+.02*sin(t*3),mix(.34,.46,e)],pole:[.8,-1,-.2],point:[-.35*(1-e)+.2*e,.25,1]}},nod:mix(.30,.06,e),turn:mix(-.05,.12,e),bow:.03});
-    guest.pose({hands:{L:{at:[.13,1.0,.24],pole:[.8,-.8,-.2],point:[-1,.1,.2]},R:{at:[-.24,.86,.06],pole:[-.6,-1,-.4]}},nod:.24-.10*e+.08*sin((t-D-3)*6)*e*(1-S(D+4.2,D+4.6,t)),turn:.05,bow:.03})}
+    const w=.012*sin(t*13);nurse.pose(sit({hands:{L:nurse.type('L',w),R:nurse.type('R',-w)},nod:.20,turn:-.35*S(.5,1.1,t)*(1-S(2,2.6,t))}));
+    guest.pose(sit({hands:guest.lap(),nod:.04+.05*sin(t*2.2),bow:.02}))}
+   else{page.visible=true;    const g=S(D+.3,D+1.2,t),e=S(D+2.3,D+3.0,t);nurse.root.position.set(.14,0,1.62);nurse.root.rotation.y=-1.95;guest.root.position.set(-.38,0,.86);guest.root.rotation.y=.0;
+    const held=nurse.read('R',1,{at:[-.02,1.17,.36],hold:ATEDGE,lean:.04,look:.66,grip:'tablet'}),shows=nurse.tap('L',onGlass(held,.030+.020*sin(t*2.2),-.010+.012*sin(t*3.1),.004+.012*max(0,sin(t*4))),[-.40,.02,.90],[-.55,.75,.15]),offers=nurse.arm('L',1,{at:[.36,1.10+.02*sin(t*3),.42],along:[.18,.22,1],up:[.75,.35,-.2],pole:[.9,-1,-.2],grip:'open'});
+    nurse.pose({hands:{R:held,L:between(shows,offers,e)},nod:mix(.34,.06,e),turn:mix(-.05,.12,e),bow:.03});
+    guest.pose({nod:.24-.10*e+.08*sin((t-D-3)*6)*e*(1-S(D+4.2,D+4.6,t)),turn:.05,bow:.03})}
    // One board first: its ball asks three questions of the record. Then all of them.
    if(now===1){
     const lamp3=mix(.40,1,S(A+2.35,A+3.3,t));for(const f of fronts)f.material.color.setScalar(lamp3);oak2.color.setHex(0xb98f5c).multiplyScalar(lamp3);

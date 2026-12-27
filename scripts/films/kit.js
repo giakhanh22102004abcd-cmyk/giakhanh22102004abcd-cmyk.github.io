@@ -19,7 +19,7 @@ function veil(scene,picture,{tone=.55,y=.30,tint=[1,1,1]}={}){
 }
 /* A crop of a picture as a screen: [left, top, width, height] in its own pixels. */
 const crop=(image,[l,t,w,h],W=w)=>{const c=new OffscreenCanvas(W,round(h*W/w)),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(image,l,t,w,h,0,0,c.width,c.height);return c};
-function tablet(map,w,h,{face=true,rim=.035,thick=.028,dark=0x10181d}={}){const g=plate3(w,h,map,{thick:thick*w,r:.05*w,edge:dark,face,rim:rim*w});g.userData.body.material.roughness=.32;g.userData.body.material.metalness=.35;g.userData.nod=0;g.traverse(o=>{o.castShadow=false});return g}
+function tablet(map,w,h,{face=true,rim=.012,thick=.016,dark=0x10181d}={}){const g=plate3(w,h,map,{thick:thick*w,r:.032*w,edge:dark,face,rim:rim*w});g.userData.flat=face;g.userData.body.material.roughness=.32;g.userData.body.material.metalness=.35;g.userData.nod=0;g.traverse(o=>{o.castShadow=false});return g}
 // A phone that shows the real app, or a piece of it that scrolls.
 const handset=(w,h,paint,face=true)=>{const map=sheet(585,1266,paint),g=plate3(w,h,map,{thick:.075*h/1.24,r:.125*w/.62,edge:0x10181d,face,rim:.035*w/.62});g.userData.body.material.roughness=.3;g.userData.nod=0;g.traverse(o=>{o.castShadow=false});return g};
 const badge=(name,colour,size=.17,edge=0xffffff)=>{const g=plate3(size,size,sheet(256,256,(x,w)=>{x.fillStyle=colour;x.fillRect(0,0,w,w);icon(x,name,w/2,w/2,160,'#fff')}),{r:size/2,edge,thick:.12*size,rim:.04*size});g.userData.nod=0;g.traverse(o=>{o.castShadow=false});return g};
@@ -57,6 +57,8 @@ function chair(color=0x2c3a44){const g=new T.Group(),m=clay(color,{roughness:.8}
 const written=(w,h,{seed=1,mark=null,head=true,bg='#fbfaf5'}={})=>sheet(w,h,(x)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);const m=w*.10;let y=h*.09;if(head){pill(x,m,y,w*.52,h*.022,'#46535b',3);y+=h*.055}let n=0;while(y<h*.92){const r=abs(sin(seed*12.9+n*78.2))*.999,end=n%6===5;if(mark&&n>=mark[0]&&n<=mark[1]){x.fillStyle='#ffe066';x.fillRect(m-w*.02,y-h*.008,(w-2*m)*(end?.55:.98)+w*.04,h*.027)}let a=m;const right=m+(w-2*m)*(end?.5+.2*r:.94+.06*r);let q=0;while(a<right-6){const len=min(right-a,w*(.035+.075*abs(sin(seed*3.1+n*5.3+q*2.7))));pill(x,a,y,len,h*.010,mark&&n>=mark[0]&&n<=mark[1]?'#4a4420':'#9aa3a8',2);a+=len+w*.014;q++}y+=h*(end?.044:.0265);n++}});
 const paper=(map,w=.21,h=.297)=>{const g=new T.Group();put(new T.BoxGeometry(w,h,.0012),[0,0,0,0].map(()=>clay(0xf4f2ea)).concat(new T.MeshStandardMaterial({map,roughness:.85}),clay(0xf4f2ea)),0,0,0,g);return g};
 /* Sitting at a desk. seat: height of the seat; the hands lie where they are told to. */
+/* The back of a board that the film never shows: a visitor who walks round it finds plywood and two battens. */
+const backOf=(parent,wood,w,h,x,y,z)=>{if(!orbit)return;const ply=new T.MeshStandardMaterial({map:wood.map,color:0xe6d3b4,roughness:.86});put(rbox(w,h,.004,.0015),ply,x,y,z-.002,parent);for(const s of [-1,1])put(rbox(w*.97,.052,.014,.003),wood,x,y+s*h*.30,z-.011,parent)};
 const sit=(o={})=>({down:.40,fore:0,bow:.10,nod:.16,feet:{L:[.12,.40,0,0],R:[-.12,.36,0,0]},...o});
 /* The same as spot, but measured on the picture itself: right, up, and out of the picture. */
 const eyeward=v3(),upward=v3();

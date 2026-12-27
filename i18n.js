@@ -25,7 +25,7 @@ const tr=(vi,en)=>isEnglish?en:vi;
    try{localStorage.setItem('gk-language',next)}catch{}
    const url=new URL(location.href);
    url.searchParams.set('lang',next);
-   const targets=[...document.querySelectorAll('main section[id],footer')];
+   const targets=[...document.querySelectorAll('main :is(section,details[open])[id],footer')];
    const here=targets.filter(node=>node.getBoundingClientRect().top<=innerHeight*.33).at(-1);
    if(box.closest('footer'))url.hash='chan-trang';
    else if(here)url.hash=here.id==='trang-chu'?'':here.id;
@@ -44,6 +44,46 @@ const tr=(vi,en)=>isEnglish?en:vi;
  document.querySelector('meta[property="og:description"]').content='AI for agriculture and biomedicine. See 10 projects, measured results and 3D models.';
  document.querySelector('link[rel=canonical]').href+='?lang=en';
  const copy={
+  "Bên trong": "Inside",
+  "Nghe tiếng ong, biết nên mở tổ nào trước": "Listen to the bees and know which hive to open first",
+  "Khu vườn 360°": "The garden in 360°",
+  "Kéo để xoay": "Drag to turn",
+  "Suất khám có hạn, nên mời ai trước?": "Check-up slots are limited. Who should be invited first?",
+  "Điểm giúp xếp thứ tự mời khám, không phải chẩn đoán.": "The score helps decide whom to invite first. It is not a diagnosis.",
+  "Khi không khí không xuống được phổi": "When air cannot reach the lungs",
+  "Đang nghiên cứu. Đây không phải hướng dẫn sơ cứu.": "Research in progress. This is not first-aid advice.",
+  "Sáu dự án khác": "Six more projects",
+  "Cả 10 dự án trong một phút": "All 10 projects in one minute",
+  "Dựng video quảng cáo": "Producing video ads",
+  "Dự báo doanh thu": "Forecasting sales",
+  "Phát hiện người trong ảnh": "Detecting people in images",
+  "Kinh nghiệm và kỹ năng": "Experience and skills",
+  "So với tin tuyển dụng của bạn": "Compare with your job post",
+  "Tìm dự án theo công nghệ": "Find projects by technology",
+  "Xem phim tiếp theo": "See the next film",
+  "Xem kỹ hơn": "Look closer",
+  "Trại ong 3D: một máy ghi âm gắn bên thùng ong": "3D apiary: an audio recorder on the side of a beehive",
+  "Phòng khám 3D: cán bộ y tế ngồi cùng một người đến khám": "3D clinic: a member of the medical staff with a visitor",
+  "Cảnh 3D: một người ngồi ăn ở bàn": "3D scene: a man eating at a table",
+  "Chụp chiếc lá nghi bệnh": "It photographs a suspicious leaf",
+  "AI phóng to lá và khoanh vết bệnh": "The AI zooms in and marks the diseased areas",
+  "Điện thoại báo tên bệnh và việc nên làm": "The phone names the disease and what to do",
+  "Người trồng tới đúng cây, kiểm tra và khoanh vùng": "The grower goes to that tree, checks it and fences it off",
+  "Micro ở tổ ghi lại tiếng ong": "A microphone at the hive records the bees",
+  "Mỗi phút âm thanh thành 522 con số": "Each minute of sound becomes 522 numbers",
+  "AI so 24 giờ gần nhất với lúc tổ này còn ổn": "The AI compares the last 24 hours with when this hive was fine",
+  "Sổ theo dõi trên điện thoại báo động cho người nuôi": "The log on the phone alerts the beekeeper",
+  "Người nuôi mở đúng tổ đó để tìm ong chúa": "The beekeeper opens that hive and looks for the queen",
+  "Cán bộ y tế nhập 19 thông tin: tuổi, bệnh đã có, thói quen": "Medical staff enter 19 facts: age, illnesses, habits",
+  "300 cây quyết định cùng chấm hồ sơ này": "300 decision trees score the record together",
+  "Ra điểm 6,3%, vượt mức cần lưu ý 3,5%": "The score is 6.3%, above the 3.5% attention level",
+  "AI nói rõ từng lý do đẩy điểm lên hoặc kéo xuống": "The AI states each reason that raised or lowered the score",
+  "Cán bộ y tế đối chiếu rồi mời người này khám trước": "The staff check the reasons and invite this person first",
+  "Người đang ăn bỗng không nói, không ho được": "Someone who is eating suddenly cannot speak or cough",
+  "Một vật nhỏ chặn ngang đường thở": "A small object blocks the airway",
+  "Không khí không xuống được hai lá phổi": "No air reaches the lungs",
+  "Mục tiêu: không khí xuống phổi trở lại": "The goal: air reaches the lungs again",
+  "Khi gặp thật: gọi 115 ngay": "In real life: call 115 at once",
   "Dự án": "Projects",
   "Y sinh": "Biomedicine",
   "Khu vườn nhìn từ mọi phía": "The garden from every side",
@@ -86,7 +126,7 @@ const tr=(vi,en)=>isEnglish?en:vi;
   "Cơ": "Muscles",
   "Não và mạch máu": "Brain and vessels",
   "Tên các cấu trúc trong hình": "Names of the structures in the picture",
-  "Xem như sách giải phẫu": "View as an anatomy atlas",
+  "Sách giải phẫu": "Anatomy atlas",
   "Mục tiêu của tôi": "My goal",
   "Mục tiêu của đề tài": "Goal of this research",
   "Đang nghiên cứu": "Research in progress",
@@ -293,6 +333,8 @@ const tr=(vi,en)=>isEnglish?en:vi;
   const key=node.data.trim().replace(/\s+/g,' ');
   if(Object.hasOwn(copy,key))node.data=node.data.replace(node.data.trim(),copy[key]);
  }
+ // The page of every project exists in both languages.
+ for(const link of document.querySelectorAll('a[data-detail][href]'))if(englishProjects[link.dataset.detail]?.page)link.setAttribute('href',englishProjects[link.dataset.detail].page);
  for(const key of ['title','alt','aria-label','placeholder']){
   for(const element of document.querySelectorAll('['+key+']')){
    const label=element.getAttribute(key);

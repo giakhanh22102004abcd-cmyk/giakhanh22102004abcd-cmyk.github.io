@@ -108,8 +108,8 @@ for (const m of directory.matchAll(/href="(https:[^"]+|assets\/[^"]+)"/g)) {
 }
 assert.ok(!html.includes('anatomy.webp')&&!app.includes('brain3d.js'));
 const privateResearch = /tn03|m1-(?:viewer|training|photos|video|model)/i;
-for (const name of ['index.html','app.js','i18n.js','projects.js','projects.en.js','agri-viewer.js','contact.js','project-tour.js','practice-model.js','body-motion.js','showcase.css','README.md','KIEM-CHUNG.md',
-  'base.css','gallery.css','contact.css','footer.css','opening.js','opening-marks.js','opening.css','works.css','films.js','films.css','film-names.js','live.js','world-kit.js','field.js','field-world.js','field.css','atlas.js','atlas-names.js','atlas-world.js','atlas-model.js','chest-model.js','anatomy-kit.js','atlas.css','stroke-model.js','sections.css','evidence.js','ask.js','cases.js','cases.css','project.js','project.css','garden.html','404.html','site.webmanifest','sitemap.xml']) {
+for (const name of ['index.html','app.js','i18n.js','projects.js','projects.en.js','contact.js','body-motion.js','README.md','KIEM-CHUNG.md',
+  'base.css','gallery.css','contact.css','footer.css','opening.js','opening-marks.js','opening.css','outside.css','scripts/films/hands.js','scripts/films/man.js','scripts/films/wear.js','works.css','films.js','films.css','film-names.js','live.js','world-kit.js','field.js','field-world.js','field.css','atlas.js','atlas-names.js','atlas-world.js','atlas-model.js','chest-model.js','anatomy-kit.js','atlas.css','sections.css','evidence.js','ask.js','cases.js','cases.css','project.js','project.css','garden.html','404.html','site.webmanifest','sitemap.xml']) {
   assert.doesNotMatch(get(name),privateResearch,name);
 }
 for (const name of [...readdirSync('.'), ...readdirSync('assets',{recursive:true})]) {
@@ -144,13 +144,20 @@ console.log('OK: contact details, syntax, 10 projects, 8 source permalinks, loca
 
 // Keep the landing page and its shared sources in step.
 const hero = html.split('class="hero-actions"')[1].split('</div>')[0];
-assert.match(hero, /href="#du-an"[^>]*>.*Xem dự án/);
 assert.ok(hero.includes('Dang-Gia-Khanh-CV.pdf') && hero.includes('>GitHub</a>'));
-assert.ok(html.includes('id="giai-phap"'));
+// The outer page holds one scene for every project: four that fill the window and a wall with six. Texts stand in the
+// rooms below, closed until somebody wants them.
+const scenes = [...html.matchAll(/data-scene="([a-z0-9]+)"/g)].map(m=>m[1]);
+assert.deepEqual(scenes,['leaf','hive','health','m1','attend','intern','pdf','video','retail','yolo']);
+assert.equal((html.match(/<section class="opening[ "]/g)||[]).length,4);
+assert.ok(/class="onward" href="#phim"/.test(html) && html.split('<nav')[1].includes('<a href="#phim">Dự án</a>'));
+for(const id of scenes)assert.ok(html.split('data-scene="'+id+'"')[1].split(/<\/section>|<\/li>\n/)[0].includes('data-detail="'+id+'"'),id+': the way inside');
+const rooms = [...html.matchAll(/<details class="room[^"]*" id="([a-z-]+)"/g)].map(m=>m[1]);
+assert.deepEqual(rooms,['thuc-hanh','ve-toi','tuyen-dung','hoi-dap','du-an']);
+assert.ok(!/<details[^>]*\sopen/.test(html));
 const guides = new Script('(' + app.split('const projectGuides=')[1].split(';')[0] + ')').runInNewContext();
 assert.deepEqual(Object.keys(guides).sort(),catalog.filter(p=>p.repo).map(p=>p.id).sort());
 for(const entry of Object.values(guides)) assert.ok(entry.length===3 && entry.every(Boolean));
-assert.match(html,/href="showcase\.css(?:\?[^"]*)?"/);
 assert.match(html,/src="assets\/avatar\.webp(?:\?[^"]*)?"/);
 const route = app.match(/function routeProject\(\)\s*\{[\s\S]*?\n\}/)?.[0];
 assert.ok(route,'Project router');
@@ -161,7 +168,6 @@ for(const id of ids){
   });
   assert.equal(opened,id,'Cannot open #du-an-'+id);
 }
-assert.equal((html.match(/data-door=/g)||[]).length,3);
 assert.equal((html.match(/class="quick-contact"/g)||[]).length,1);
 assert.equal(new Set(original.map(p=>p.notion.slice(-32))).size,9);
 assert.equal(new Set(original.filter(p=>p.repo).map(p=>p.repo)).size,8);
@@ -180,17 +186,12 @@ for(const m of (html+garden).matchAll(/srcset="([^"]+)"/g)){
 for(const part of ['low','high'])assert.ok(existsSync('assets/cloud-'+part+'.webp'));
 for(const name of ['portrait','robot','referee','khanh'])for(const size of ['','-thumb'])assert.ok(existsSync('assets/'+name+size+'.webp'),name+size);
 for(const m of html.matchAll(/aria-controls="([^"]+)"/g))assert.ok(html.includes('id="'+m[1]+'"'),m[1]);
-const viewer=get('agri-viewer.js');
-const tour=get('project-tour.js');
-assert.match(html,/src="project-tour\.js(?:\?[^"]*)?"/);
-assert.ok(app.includes('projectTour.markup(') && viewer.includes('projectTour.mount('));
-assert.ok(viewer.includes('body-motion.js') && get('stroke-model.js').includes('buildBodyMotion('));
+// The figure of the films starts from this file.
 assert.match(get('body-motion.js'),/window\.buildBodyMotion\s*=/);
-assert.ok(tour.includes("file+'-guide.mp4'") && viewer.includes('models[root.dataset.agri][0]'));
 // Every project page opens with its headline. The page of the research topic says no more than its status.
 {
   const source = app.match(/function projectPage\(p\)\{[\s\S]*?\n\}/)[0], quiet = ()=>'';
-  const box = {window:{projectFilms:{markup:()=>({picture:'',steps:'',real:'',note:''})},evidence:{render:quiet}},guidedProjects:{},projectGuides:guides,projectDemos:{},groups,names:{},gh:'https://github.com/x',notion:'https://app.notion.com/p/',tr:vi=>vi,icon:quiet,ext:(url,title)=>'<a href="'+url+'">'+title+'</a>',goalLine:text=>'<p class="goal-line">'+text+'</p>',resultOf:card=>card.status||card.metric,tryIt:quiet,tourOf:quiet,neighbours:quiet};
+  const box = {window:{projectFilms:{markup:()=>({picture:'',steps:'',real:'',note:''})},evidence:{render:quiet}},projectGuides:guides,projectDemos:{},groups,names:{},gh:'https://github.com/x',notion:'https://app.notion.com/p/',tr:vi=>vi,icon:quiet,ext:(url,title)=>'<a href="'+url+'">'+title+'</a>',goalLine:text=>'<p class="goal-line">'+text+'</p>',resultOf:card=>card.status||card.metric,tryIt:quiet,tourOf:quiet,neighbours:quiet};
   new Script(source+';this.page=projectPage').runInNewContext(box);
   for(const project of catalog){
     const markup = box.page(project);
@@ -198,55 +199,17 @@ assert.ok(tour.includes("file+'-guide.mp4'") && viewer.includes('models[root.dat
     assert.ok(project===m1?!/href=|Cách làm|goal-line/.test(markup)&&markup.includes('Đang nghiên cứu')&&markup.includes('data-contact="m1"'):markup.includes(project.card.goal)&&markup.includes(project.limit),project.id+' page');
   }
 }
-const anchors=JSON.parse(tour.match(/const anchors\s*=\s*(\{[\s\S]*?\})\s*;/)[1]);
-const stages={health:4,hive:3,leaf:3,m1:3};
-assert.deepEqual(Object.keys(anchors).sort(),Object.keys(stages));
-for (const language of [0,1]) {
-  const context={window:{},tr:(...options)=>options[language]};
-  new Script(tour,{filename:'project-tour.js'}).runInNewContext(context);
-  for(const [id,count] of Object.entries(stages)){
-    const image={health:'stroke-survey',m1:'practice',leaf:'durian-leaf',hive:'hive-audio'}[id];
-    const markup=context.window.projectTour.markup(id,image,'');
-    assert.deepEqual([...markup.matchAll(/data-phase="(\d+)"/g)].map(m=>+m[1]),Array.from({length:count},(_,i)=>i),id+' stages');
-    if(id==='m1'){
-      assert.doesNotMatch(markup,/\bhref\s*=|https?:|www\.|mailto:/i);
-      assert.deepEqual([...markup.matchAll(/\bsrc="([^"]+)"/g)].map(m=>m[1].split('?')[0]),['assets/practice.webp']);
-    }
-  }
-}
-// The generated, short MP4s carry a version 0 or 1 movie header.
-function checkVideo(path,seconds){
-  const bytes=read(path);
-  assert.equal(bytes.subarray(4,8).toString(),'ftyp',path);
-  if(!seconds)return;
-  const header=bytes.indexOf('mvhd');
-  assert.ok(header>0,path+' movie header');
-  const wide=bytes[header+4]===1;
-  const offset=header+(wide?24:16);
-  const rate=bytes.readUInt32BE(offset);
-  const ticks=wide?Number(bytes.readBigUInt64BE(offset+4)):bytes.readUInt32BE(offset+4);
-  assert.ok(Math.abs(ticks/rate-seconds)<.1,path+' must run for '+seconds+'s');
-}
-for(const [id,file] of Object.entries({m1:'practice',health:'stroke',leaf:'durian',hive:'hive'})){
-  assert.ok(viewer.includes(id+":['"+file+"'") && existsSync(file+'-model.js'));
-  const duration=stages[id]*6;
-  checkVideo('assets/'+file+'-guide.mp4',duration);
-  assert.equal(anchors[id].length,duration*5,id+' guide positions at 5 Hz');
-  for(const pair of anchors[id]) {
-    assert.ok(Array.isArray(pair) && pair.length===2 && pair.every(n=>Number.isFinite(n)&&n>=0&&n<=1000),id+' position');
-  }
-}
 assert.ok(!existsSync('assets/practice-result.svg'));
 // The archived garden is the only page that still draws the orchard of models.js.
 assert.ok(!html.includes('models.js"') && !app.includes('models.js'));
 assert.equal(get('performance.js').match(/importScripts\(.*?(\?v=\d+)/)?.[1],garden.match(/src="models\.js(\?v=\d+)"/)?.[1]);
 for (const f of ['models.js','brain3d.js','performance.js'])assert.ok(get(f).includes('magnification'));
-console.log('OK: public project scope and routes, archived garden, interactive layers, project tours and fallback videos, responsive images, model and worker version.');
+console.log('OK: public project scope and routes, archived garden, the ten scenes and five rooms, responsive images, model and worker version.');
 
 // The live 3D scenes load the same version of the shared model files.
 const version = file => html.match(new RegExp('src="'+file+'\\.js(\\?v=[\\w-]+)"'))?.[1];
 assert.ok(version('field'));
-for(const file of ['agri-viewer','project-tour','atlas-names','atlas'])assert.equal(version('field'),version(file),file+' loads the same model files');
+for(const file of ['atlas-names','atlas'])assert.equal(version('field'),version(file),file+' loads the same model files');
 for(const file of ['field-world.js','atlas-world.js'])assert.ok(get(file).includes("importScripts('world-kit.js'"),file);
 
 // The garden story: four steps, and for every step a view, a still picture and the places of its labels.
@@ -263,7 +226,7 @@ for(const [,figure] of story.matchAll(/<strong>([^<]+)<\/strong>/g))assert.ok(pr
 
 // The two biomedical figures: three moments and three pages of an atlas each. Every label has a
 // mark on the model, a name in both languages, a place on the still picture and structures that exist.
-const atlas = get('atlas.js'), chapters = html.split('id="y-sinh"')[1].split('</section>')[0];
+const atlas = get('atlas.js'), chapters = html.split('<section class="bio').slice(1).map(part=>part.split('</section>')[0]).join('');
 const {names:anatomy,alias} = (()=>{const context={window:{}};new Script(get('atlas-names.js')).runInNewContext(context);return context.window.anatomyNames})();
 const {figures,spots} = new Function(atlas.match(/const L=0,R=1;\nconst figures=\{[\s\S]*?\n\};/)[0]+atlas.match(/const WIDE=[\s\S]*?\}\};/)[0].replace('places=','spots=')+'return {figures,spots}')();
 assert.deepEqual(Object.keys(figures),['blood','air']);
@@ -382,18 +345,17 @@ assert.ok(html.indexOf('src="films.js')>0 && html.indexOf('src="films.js')<html.
 // What the search film shows is what the search in demo/pdf answers today.
 execFileSync(process.execPath,['scripts/films/pdf-data.mjs','check'],{stdio:['ignore','ignore','inherit']});
 
-// The first screen: four films in the order of their buttons. Each one lasts as long as its steps, has a
+// The four large scenes, each a film. Each one lasts as long as its steps, has a
 // name for every thing that is marked, and no figure that KIEM-CHUNG.md does not know.
 {
   const source = get('opening.js').match(/const stories=(\{[\s\S]*?\n\});/)[1], box = {window:{}};
   new Script(get('opening-marks.js')).runInNewContext(box);
   const [vi,en] = [0,1].map(i=>new Function('tr','return '+source)((...options)=>options[i])), marks = box.window.openingMarks;
-  assert.deepEqual([...html.matchAll(/data-chapter="([a-z0-9]+)"/g)].map(m=>m[1]),['leaf','hive','health','m1']);
   assert.deepEqual(Object.keys(vi),['leaf','hive','health','m1']);
   const limits = {'-wide':9e6,'-wide-small':6.5e6,'-square':6e6};
   for(const [id,story] of Object.entries(vi)){
     const other = en[id], total = story.seconds.reduce((a,b)=>a+b,0), track = marks[story.film];
-    assert.ok(story.seconds.length===5 && story.short.length===5 && other.short.length===5 && spoken.vi[id].steps.length===5,id+' steps');
+    assert.ok(story.seconds.length===5 && spoken.vi[id].steps.length===5,id+' steps');
     for(const [shape,limit] of Object.entries(limits)){
       const file = 'assets/opening/'+story.film+shape+'.mp4';
       assert.ok(Math.abs(seconds(file)-total)<.12,file+' lasts '+seconds(file)+' s, its steps '+total+' s');
@@ -410,13 +372,13 @@ execFileSync(process.execPath,['scripts/films/pdf-data.mjs','check'],{stdio:['ig
       const digits = value=>value.replace(/\D/g,'');
       assert.equal(digits(text+(small||'')),digits(other.names[i][0]+(other.names[i][4]||'')),id+' figures of '+text+' in English');
     });
-    assert.ok(story.note.trim() && other.note.trim() && story.note!==other.note,id+' note');
+    // What the page says before any script runs is what the film says. The two scenes about health say what they are not.
+    const start = html.split('data-scene="'+id+'"')[1].split('</section>')[0];
+    assert.ok(start.includes('<span>'+spoken.vi[id].steps[0]+'</span>'),id+' first caption');
+    assert.deepEqual([...start.split('class="telling-steps"')[1].split('</ol>')[0].matchAll(/<button type="button" aria-label="([^"]+)"/g)].map(m=>m[1]),[...spoken.vi[id].steps],id+' captions');
+    const care = start.match(/class="telling-note">([^<]+)</)?.[1];
+    assert.ok(id==='m1'?care.startsWith('Đang nghiên cứu.'):id==='health'?/không phải chẩn đoán/.test(care):!care,id+' note');
   }
-  assert.ok(vi.m1.note.startsWith('Đang nghiên cứu.') && en.m1.note.startsWith('Research in progress.'));
-  // What the page says before any script runs is what the first film says.
-  const start = html.split('class="telling"')[1].split('</section>')[0];
-  assert.ok(start.includes('<span>'+spoken.vi.leaf.steps[0]+'</span>') && start.includes(vi.leaf.note));
-  assert.deepEqual([...start.split('class="telling-steps"')[1].split('</ol>')[0].matchAll(/<button type="button">([^<]+)</g)].map(m=>m[1]),[...vi.leaf.short]);
 }
 
 // The overview film: ten scenes in the order of its list, as long as the file says.

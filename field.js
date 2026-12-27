@@ -145,7 +145,8 @@ function move(dt){
  time+=dt;
  for(let i=0;i<4;i++)fly(dt/4);
  quiet=max(0,quiet-dt);
- if(!drag){turnBy+=spin*dt;spin*=exp(-2.6*dt);if(!quiet){const k=1-exp(-1.4*dt);turnBy-=turnBy*k;tiltBy-=tiltBy*k}}
+ // All the way round, and back by the shorter way.
+ if(!drag){turnBy+=spin*dt;spin*=exp(-2.6*dt);turnBy-=2*PI*Math.round(turnBy/(2*PI));if(!quiet){const k=1-exp(-1.4*dt);turnBy-=turnBy*k;tiltBy-=tiltBy*k}}
  const k=1-exp(-4*dt);lean=lean.map((x,i)=>x+((near?hand[i]:0)-x)*k);
  send();
  return level===3?60:30;
@@ -189,7 +190,7 @@ function listen(){
  canvas.addEventListener('pointermove',event=>{
   if(drag&&event.pointerId===drag.id){
    const dx=event.clientX-drag.x,dy=event.clientY-drag.y,gap=max(8,event.timeStamp-drag.t);
-   turnBy=max(-2.6,min(2.6,turnBy-dx*.006));tiltBy=max(-.3,min(.55,tiltBy+dy*.004));
+   turnBy-=dx*.0065;tiltBy=max(-.3,min(.55,tiltBy+dy*.004));
    spin=.6*spin+.4*max(-3,min(3,-dx*.006/gap*1000));
    Object.assign(drag,{x:event.clientX,y:event.clientY,t:event.timeStamp});quiet=3.5;
   }

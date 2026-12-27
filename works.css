@@ -108,12 +108,8 @@ html:lang(en) .page #panel-title{font-size:clamp(2.2rem,min(4.1vw,8.2vh),4.4rem)
 .page-text h3:not(:first-child){margin-top:38px}
 .page-text section>p{margin-top:18px;font-size:1.14rem;line-height:1.66;color:var(--text);text-wrap:pretty}
 .page-text .detail .scope{color:var(--sub);font-size:1.06rem}
-/* The model to turn takes the whole width: the scene on the left, its stages on the right. */
-.page-model{grid-column:1/-1;min-width:0}
-.page-model h3{font-size:clamp(1.8rem,2.6vw,2.5rem);font-weight:400;letter-spacing:-.018em}
-/* The research topic has no text of its own: the model comes first, the facts stand in a row under it. */
+/* The research topic has no text of its own: its facts stand in a row under the film. */
 .page-body.brief{gap:clamp(32px,3.4vw,52px)}
-.brief .page-model{order:-1;margin-top:0}
 .brief .page-facts{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:16px clamp(28px,4.6vw,76px);align-items:start}
 .brief .page-facts dl:empty{display:none}
 .brief .page-facts :is(.film-real,.film-note,.share){margin:0;padding:0;border:0}

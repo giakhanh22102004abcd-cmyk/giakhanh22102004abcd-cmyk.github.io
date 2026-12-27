@@ -93,7 +93,7 @@ function start(root,key){
   pin(null);waited=0;
   beats.forEach((b,i)=>{const on=!atlas&&i===moment;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.style.setProperty('--go',playing&&on?0:1)});
   tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(atlas&&i===page)));
-  root.classList.toggle('as-atlas',atlas);change.lastElementChild.textContent=atlas?tr('Quay lại câu chuyện','Back to the story'):tr('Xem như sách giải phẫu','View as an anatomy atlas');
+  root.classList.toggle('as-atlas',atlas);change.lastElementChild.textContent=atlas?tr('Quay lại câu chuyện','Back to the story'):tr('Sách giải phẫu','Anatomy atlas');
   layers.hidden=list.hidden=!atlas;story.hidden=atlas;
   measure();label();aim();
   if(!root.classList.contains('live'))picture();
@@ -145,8 +145,8 @@ function start(root,key){
    const strong=document.createElement('strong');strong.textContent=tr(text[0],text[1]);
    note.replaceChildren(strong,...(text[2]?[' '+tr(text[2],text[3])]:[]));
   }else note.textContent=!live?atlas?tr('Chọn một tên để đọc chú thích.','Choose a name to read about it.'):''
-   :mouse.matches?tr('Kéo để xoay. Rê chuột lên hình để đọc tên.','Drag to turn it. Point at the figure to read a name.')
-   :tr('Vuốt ngang để xoay. Chạm vào hình để đọc tên.','Swipe sideways to turn it. Tap the figure to read a name.');
+   :mouse.matches?tr('Kéo để xoay','Drag to turn')
+   :tr('Vuốt ngang để xoay','Swipe sideways to turn');
   if(opened)worker.postMessage({type:'light',names:now?.lit?.length?now.lit:null});
  }
 

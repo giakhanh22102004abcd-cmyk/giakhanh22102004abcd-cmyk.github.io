@@ -91,6 +91,12 @@ document.addEventListener('focusin',e=>{
 });
 // Contact forms use the same account URLs as the footer.
 const socialURL=key=>document.querySelector('.profile-icons use[href="#'+key+'"]').closest('a').href;
+/* The rooms: results, experience, the job post, questions and the list. Outside stands only their name, the
+   words wait inside until someone asks for them. */
+function enterRoom(id){const room=document.getElementById(id)?.closest('details.room');if(room)room.open=true;return room}
+document.addEventListener('click',e=>{const link=e.target.closest('a[href^="#"]');if(link)enterRoom(link.hash.slice(1))},true);
+addEventListener('hashchange',()=>enterRoom(location.hash.slice(1)));
+if(enterRoom(location.hash.slice(1)))document.getElementById(location.hash.slice(1)).scrollIntoView();
 const navigation=$$('#nav a[href^="#"]').map(a=>[a,$(a.hash)]);
 let current;
 function scrollState(){
@@ -140,6 +146,12 @@ $('#cases').innerHTML=groups.map((group,i)=>`<section class="project-group" data
   </li>`).join('')}</ul>
  </section>`).join('');
 for(const row of $$('.project-row'))window.projectFilms?.preview(row);
+// The wall: every other project as a film that can be turned, with nothing but its name.
+if(window.projectFilms)for(const tile of $$('.wall-tile')){
+ const name=tile.querySelector('h3').textContent.trim();
+ tile.querySelector('.film').outerHTML=window.projectFilms.markupTile(tile.dataset.scene,name);
+ window.projectFilms.mount(tile);
+}
 // All ten films in one minute, for whoever has little time.
 const overview=$('.tour-open');
 if(window.projectFilms){
@@ -240,7 +252,7 @@ function filterProjects(){
 }
 // The list of skills is only fetched by someone who is about to use it.
 let skillList;
-const loadSkills=window.loadSkills=()=>skillList??=new Promise(done=>document.head.append(Object.assign(document.createElement('script'),{src:'match.js?v=20261227f',onload(){searchIndex=null;done();drawTools();filterProjects()},onerror:()=>done()})));
+const loadSkills=window.loadSkills=()=>skillList??=new Promise(done=>document.head.append(Object.assign(document.createElement('script'),{src:'match.js?v=20261227g',onload(){searchIndex=null;done();drawTools();filterProjects()},onerror:()=>done()})));
 query.addEventListener('focus',loadSkills,{once:true});
 function showProjects({text='',source=false}={}){query.value=text;sourceOnly.checked=source;if(text)loadSkills();filterProjects()}
 showProjects({text:typeof restored.query==='string'?restored.query:'',source:restored.sourceOnly===true});
@@ -251,10 +263,9 @@ addEventListener('gk-switch',event=>{
  const state={url:event.detail,query:query.value,sourceOnly:sourceOnly.checked};
  try{sessionStorage.setItem('gk-switch',JSON.stringify(state))}catch{}
 });
-// One of the three doors under the introduction leads to the eight projects with public code.
-for(const link of $$('a[href="#du-an"]'))link.addEventListener('click',()=>showProjects({source:link.dataset.door==='code'}));
+for(const link of $$('a[href="#du-an"]'))link.addEventListener('click',()=>showProjects());
 function goToSection(id){
- const el=document.getElementById(id);
+ const el=document.getElementById(id);enterRoom(id);
  if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
  el.setAttribute('tabindex','-1');el.focus({preventScroll:true});el.scrollIntoView();
 }
@@ -275,9 +286,8 @@ function drawTools(){
 }
 drawTools();
 const panel=$('#panel'),inner=$('#inner');
-let closeViewer;
 function openDialog(html){
- closeViewer?.();closeViewer=null;closeFilm?.();closeFilm=null;
+ closeFilm?.();closeFilm=null;
  inner.innerHTML=html;if(!panel.open)panel.showModal();
  panel.scrollTop=0;$('.dismiss').focus({preventScroll:true});
 }
@@ -292,19 +302,8 @@ const projectGuides={
  retail:['cài-đặt-và-kiểm-thử','Chạy kiểm thử','Run tests'],
  health:['ai-cũng-tính-lại-được-các-con-số','Tính lại các con số','Recompute the figures']
 };
-const guidedProjects={
- leaf:['durian-leaf',tr('Từ tán sầu riêng đến các đốm nâu trên lá','From a durian tree to the brown spots on a leaf')],
- hive:['hive-audio',tr('Micro và máy ghi âm gắn trên thùng ong, kèm cảnh báo minh họa cho người nuôi','A hive-mounted microphone and recorder, with a sample alert for the beekeeper')],
- health:['stroke-survey',tr('Tắc mạch não và tình huống mất thăng bằng','A blocked brain artery and a possible loss of balance')],
- m1:['practice',tr('Người hỗ trợ dùng thiết bị minh họa trên nộm có dị vật đường thở','A helper operates a fictional device on a manikin with an obstructed airway')]
-};
 const goalLine=text=>`<p class="goal-line"><span><strong>${names.goal}:</strong> <span>${text}</span></span></p>`;
 let closeFilm;
-function tourOf(id,info){
- const [image,description]=info;
- if(window.projectTour&&window.openProjectViewer)return window.projectTour.markup(id,image,description);
- return `<figure class="agri-demo"><img src="assets/${image}.webp" alt="${description}"></figure>`;
-}
 // The previous and the next project, in the order of the list.
 function neighbours(id){
  const at=orderedProjects.findIndex(p=>p.id===id),all=orderedProjects.length;
@@ -317,7 +316,7 @@ function neighbours(id){
 /* The page of a project opens with its headline and its film. The reasons follow in a calm column, the
    facts for a check stand beside it. */
 function projectPage(p){
- const {id}=p,{headline,title,goal,status}=p.card,research=id==='m1',film=window.projectFilms?.markup(id,title),model=guidedProjects[id];
+ const {id}=p,{headline,title,goal,status}=p.card,research=id==='m1',film=window.projectFilms?.markup(id,title);
  const guide=projectGuides[id],fact=(name,value)=>value?`<div><dt>${name}</dt><dd>${value}</dd></div>`:'';
  // Four repositories have an introduction in English. An English reader gets that one instead of a heading in the Vietnamese one.
  const abroad=tr(false,{hive:'README.en.md',health:'README.en.md',retail:'README.en.md',attend:'README_EN.md'}[id]);
@@ -348,7 +347,6 @@ function projectPage(p){
     <button type="button" class="share" data-share>${icon('copy')}${tr('Sao chép liên kết','Copy link')}</button><span role="status" class="share-status"></span>
    </aside>
    ${research?'':'<div class="page-case" data-case="more"></div>'}
-   ${model?`<section class="page-model"><h3>${tr('Tự xoay mô hình 3D','Turn the 3D model yourself')}</h3>${tourOf(id,model)}</section>`:''}
   </div>
   ${neighbours(id)}
  </article>`;
@@ -357,7 +355,7 @@ function projectPage(p){
    projects comes near, or when a project opens before that. */
 let caseFile;
 function loadCases(){
- return caseFile??=Promise.all([['script','src','cases.js?v=20261227f'],['link','href','cases.css?v=20261227f']].map(([tag,key,file])=>new Promise((done,failed)=>
+ return caseFile??=Promise.all([['script','src','cases.js?v=20261227g'],['link','href','cases.css?v=20261227g']].map(([tag,key,file])=>new Promise((done,failed)=>
   document.head.append(Object.assign(document.createElement(tag),{[key]:file,onload:done,onerror:failed},tag==='link'?{rel:'stylesheet'}:{}))))).catch(()=>{caseFile=null});
 }
 async function fillCase(p){
@@ -378,8 +376,7 @@ function showDetail(id,fromURL=false){
   else history.pushState(state,'',hash);
  }
  openDialog(projectPage(p));fillCase(p);
- const stage=inner.querySelector('.agri-stage'),film=inner.querySelector('.film-stage');
- if(stage)closeViewer=window.openProjectViewer(stage);
+ const film=inner.querySelector('.film-stage');
  if(film)closeFilm=window.projectFilms.mount(film);
 }
 function routeProject(){
@@ -389,12 +386,14 @@ function routeProject(){
 }
 addEventListener('hashchange',routeProject);
 panel.addEventListener('close',()=>{
- closeViewer?.();closeViewer=null;closeFilm?.();closeFilm=null;
+ closeFilm?.();closeFilm=null;
  if(!location.hash.startsWith('#du-an-'))return;
  if(history.state?.project)history.back();
  else{
-  history.replaceState(null,'','#du-an');
-  document.getElementById('du-an').scrollIntoView({behavior:'instant'});
+  // Whoever came by a link to one project finds its film behind the page.
+  const place=$('[data-scene="'+location.hash.replace('#du-an-','')+'"]');
+  history.replaceState(null,'',location.pathname+location.search);
+  place?.scrollIntoView({behavior:'instant',block:place.matches('.wall-tile')?'center':'start'});
  }
 });
 document.addEventListener('click',async e=>{
