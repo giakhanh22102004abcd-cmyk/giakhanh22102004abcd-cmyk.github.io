@@ -143,14 +143,28 @@ addEventListener('hashchange', openQR);
 /* Save, copy, share --------------------------------------------------------- */
 const toast = get('.notice');
 let noticeTimer;
+// It is the robot that says it, wherever it can be seen: on a wide window beside itself on the step, where nothing else stands, else on a line of its
+// own above the number. --x, --y: the corner that stays where it is, --t: how far along it the robot is
+function beside() {
+  const of = (what, el = get(what)) => el.getBoundingClientRect(), here = robot && of('', robot.touch), seen = here && here.top > 0 && here.bottom < innerHeight, set = values => { for (const k in values) toast.style.setProperty(k, values[k].toFixed(1) + 'px'); };
+  if (broad.matches) { const b = of('.role b'), m = get('.things').offsetWidth / parseFloat(getComputedStyle(desk).getPropertyValue('--tw')); set({'--x': b.left + .53 * m, '--y': scrollY + b.bottom + .026 * m, '--u': m}); toast.classList.toggle('aside', b.bottom > 0); }
+  else { const b = of('.number'); if (seen) set({'--x': b.left, '--y': scrollY + b.top - 5, '--t': (here.left + here.right) / 2 - b.left}); toast.classList.toggle('aside', !!seen); }
+  toast.classList.toggle('said', !!seen);
+}
+// No wider than its longest line
+function fitted() {
+  const words = toast.lastElementChild, lines = document.createRange(); toast.style.width = ''; if (!toast.classList.contains('aside')) return;
+  lines.selectNodeContents(words); toast.style.width = Math.ceil(lines.getBoundingClientRect().width * words.offsetWidth / words.getBoundingClientRect().width + 1) + toast.offsetWidth - words.offsetWidth + 'px';
+}
 function message(value, {done = false, time = 2600} = {}) {
-  clearTimeout(noticeTimer);
+  clearTimeout(noticeTimer); beside();
   toast.classList.remove('did');
-  toast.lastElementChild.textContent = value;
+  toast.lastElementChild.textContent = value; fitted();
   toast.classList.add('show');
   if (done) { void toast.offsetWidth; toast.classList.add('did'); }
-  noticeTimer = setTimeout(() => toast.classList.remove('show'), time);
+  noticeTimer = setTimeout(quiet, time); desk.classList.toggle('telling', toast.classList.contains('aside'));
 }
+function quiet() { toast.classList.remove('show'); desk.classList.remove('telling'); }
 // A state that lasts for a moment, and starts anew when it is asked for again
 const states = new WeakMap();
 function briefly(el, state, time) {
@@ -457,7 +471,7 @@ bubble.addEventListener('click', async () => {
   try {
     aloud('playback'); ears = ears || new (window.AudioContext || window.webkitAudioContext)(); ears.resume();      // only the press itself may open them
     await voice(); toast.setAttribute('aria-live', 'off');
-    const stop = await window.liveVoice.speak(lang, ears, {robot: who, number: () => raised, write: (text, time) => message(text, {time}), act: () => { briefly(get('.call'), 'act', 950); tiles?.shine(); }, over() { hush = null; voiced(); toast.classList.remove('show'); toast.removeAttribute('aria-live'); ears.suspend(); aloud('auto'); }});
+    const stop = await window.liveVoice.speak(lang, ears, {robot: who, number: () => raised, write: (text, time) => message(text, {time}), act: () => { briefly(get('.call'), 'act', 950); tiles?.shine(); }, over() { hush = null; voiced(); quiet(); toast.removeAttribute('aria-live'); ears.suspend(); aloud('auto'); }});
     hush = stop; if (robot !== who || root.lang !== lang || document.hidden) stop();
   } catch { aloud('auto'); message(say('Chưa mở được tiếng. Bấm lại giúp mình', 'No sound yet. Please try again')); }
   bubble.classList.remove('wait'); voiced();
