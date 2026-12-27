@@ -5,9 +5,9 @@
    The sun, the shadows it throws and what the oak mirrors are drawn anew for every picture.
    Plain WebGL 2, no library. Lengths are metres: x to the right, y up, z towards the visitor, whose eye is 2.3 m away. */
 'use strict';
-window.liveRoom = async function ({desk, things, name, sign, shelf, still}) {
+window.liveRoom = async function ({desk, things, name, craft, sign, near = [], still}) {
   const {PI, sin, cos, min, max, abs, hypot, round, sqrt, random} = Math;
-  const FAR = 2.3, WALL = 1, STEP = .06, LOW = -.955, HIGH = -.615, BOARD = .032, NOSE = .012, DEEP = .015;      // the eye, the wall behind, where the upper step begins, how high both are; how thick a board is, how far it stands out, how thick the letters are
+  const FAR = 2.3, WALL = 1, STEP = .06, LOW = -.955, HIGH = -.615, BOARD = .032, NOSE = .012, DEEP = .011, THIN = .006;      // the eye, the wall behind, where the upper step begins, how high both are; how thick a board is, how far it stands out, how thick the letters of his name are, and those of his craft
   const clamp = (x, a = 0, b = 1) => min(b, max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
   const breathe = () => new Promise(done => setTimeout(done));        // lets the page answer a tap between two pieces of work
   const picture = src => { const image = new Image(); image.src = src; return image.decode().then(() => image); };
@@ -69,12 +69,11 @@ window.liveRoom = async function ({desk, things, name, sign, shelf, still}) {
   const room = program(`
     layout(location=0) in vec3 at; layout(location=1) in vec3 nor; layout(location=2) in float made; out vec3 here, N; flat out float kind;
     void main() { here = at; N = nor; kind = made; gl_Position = seen(at); }`, `
-    in vec3 here, N; flat in float kind; out vec4 o; uniform vec4 box; uniform vec3 front;
-    const float DEEP = ${DEEP.toFixed(3)};
+    in vec3 here, N; flat in float kind; out vec4 o; uniform vec4 box; uniform vec3 front; uniform float below;
     float type(vec2 p, float lod) { vec2 q = vec2(p.x - box.x, box.y - p.y) / box.zw; return q.x < 0. || q.y < 0. || q.x > 1. || q.y > 1. ? 0. : textureLod(rise, q, lod).r; }
     vec3 wall(vec2 p) {                       // the wall with his name on it, as cut letters that stand off it
       vec4 g = texture(grain, p * .62), far = texture(grain, p.yx * .17 + .3); float sun = through(vec3(p, -1.), 0.), dots = m * float(textureSize(rise, 0).x) / (box.z * m), rake = 1. + ((g.b - .5) * 1.1 + (far.b - .5) * .9);
-      vec3 sky = spread(vec3(p, -1.), 0.), base = vec3(.80, .795, .78) * (1. + (far.r - .5) * .05 + (g.r - .5) * .025), here;
+      vec3 sky = spread(vec3(p, -1.), 0.), base = vec3(.80, .795, .78) * (1. + (far.r - .5) * .05 + (g.r - .5) * .025), here; float DEEP = p.y < below ? ${THIN.toFixed(3)} : ${DEEP.toFixed(3)};
       vec2 q = vec2(p.x - box.x, box.y - p.y) / box.zw;
       if (q.x < -.05 || q.y < -.05 || q.x > 1.08 || q.y > 1.08) return base * (sky + SUNLIGHT * SUN.z * sun * rake);
       vec2 way = (eye.xy - p) / (eye.z + 1.), to = SUN.xy / SUN.z; float px = float(textureSize(rise, 0).x) / box.z;      // dots of the lettering in a metre
@@ -209,16 +208,20 @@ window.liveRoom = async function ({desk, things, name, sign, shelf, still}) {
   texture('person', person); await breathe();
 
   /* Where things are on the page: the still picture gives the scale */
-  let m = 276, ox = 0, oy = 0, wide = 1, high = 1, dpr = 1, dense = 1, able = 1, swift = false, looks = 0, exact = [0, 0], box = [0, 0, 1, 1], shift = 0, free = [.2, .3], tall = true, front = [1, 1, 1];
+  let m = 276, ox = 0, oy = 0, wide = 1, high = 1, dpr = 1, dense = 1, able = 1, swift = false, looks = 0, exact = [0, 0], box = [0, 0, 1, 1], shift = 0, free = [.2, .3], tall = true, front = [1, 1, 1], below = -9;
   let forced = 0; try { forced = +localStorage.getItem('gk-bio-3d') || 0; } catch {}      // how sharp, whatever the device can do (for testing)
   if (forced) able = forced;
-  // His name, letter by letter where the page has it: seen from the usual place, the faces of the cut letters cover the words below them.
+  // His name, letter by letter where the page has it, and on a wide page what he does: seen from the usual place, the faces of the cut letters cover the words below them.
   function emboss() {
-    const b = desk.getBoundingClientRect(), it = name.getBoundingClientRect(), pad = 10, w = it.width + pad * 2, h = it.height + pad * 2, x0 = it.left - b.left - pad, y0 = it.top - b.top - pad, k = min(clamp(devicePixelRatio || 1, 2, 3), 2000 / w), c = document.createElement('canvas'); c.width = round(w * k); c.height = round(h * k);
-    const g = c.getContext('2d'), style = getComputedStyle(name), range = document.createRange(); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.setTransform(k, 0, 0, k, -x0 * k, -y0 * k); g.fillStyle = '#fff'; g.font = `700 ${style.fontSize} ${style.fontFamily}`;
-    const {fontBoundingBoxAscent: up, fontBoundingBoxDescent: down} = g.measureText('H');
-    for (const line of name.children) { const node = line.firstChild; for (let i = 0; i < node.length; i++) { range.setStart(node, i); range.setEnd(node, i + 1); const l = range.getBoundingClientRect(); g.fillText(node.data[i], l.left - b.left, l.top - b.top + up * l.height / (up + down)); } }
-    const q = (FAR + WALL - DEEP) / FAR / m; box = [(x0 - ox) * q, (oy - y0) * q, w * q, h * q]; lettering(c);
+    const lines = [...name.children], b = desk.getBoundingClientRect(); if (craft && said('--craft')) lines.push(craft);
+    const areas = lines.map(line => line.getBoundingClientRect()), pad = 10, x0 = min(...areas.map(a => a.left)) - b.left - pad, y0 = min(...areas.map(a => a.top)) - b.top - pad, w = max(...areas.map(a => a.right)) - b.left + pad - x0, h = max(...areas.map(a => a.bottom)) - b.top + pad - y0;
+    const k = min(clamp(devicePixelRatio || 1, 2, 3), 2000 / w), c = document.createElement('canvas'); c.width = round(w * k); c.height = round(h * k);
+    const g = c.getContext('2d'), range = document.createRange(); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.setTransform(k, 0, 0, k, -x0 * k, -y0 * k); g.fillStyle = '#fff';
+    for (const line of lines) {
+      const node = line.firstChild, style = getComputedStyle(line); g.font = `700 ${style.fontSize} ${style.fontFamily}`; const {fontBoundingBoxAscent: up, fontBoundingBoxDescent: down} = g.measureText('H');
+      for (let i = 0; i < node.length; i++) { range.setStart(node, i); range.setEnd(node, i + 1); const l = range.getBoundingClientRect(); g.fillText(node.data[i], l.left - b.left, l.top - b.top + up * l.height / (up + down)); }
+    }
+    const q = (FAR + WALL - DEEP) / FAR / m; box = [(x0 - ox) * q, (oy - y0) * q, w * q, h * q]; below = lines.length > name.children.length ? (oy - areas.at(-1).top + b.top) * q : -9; lettering(c);
   }
   // The canvas has exactly the dots of the screen. What moves is drawn as finely as this device can (flow); what rests always has every dot.
   function size() {
@@ -257,13 +260,13 @@ window.liveRoom = async function ({desk, things, name, sign, shelf, still}) {
   }
   function paint(to, w, h, aside = [0, 0]) {                   // the whole room, drawn into one of those canvases; aside: by how much of a dot it is shifted
     eye = [eyeX.x, eyeY.x, FAR];
-    const values = {view: [wide, high, ox + aside[0], oy + aside[1]], m, eye, box, front, shift, bright: 10.4, wind: [breeze * (.030 * sin(time * .9) + .014 * sin(time * 2.3)), breeze * .016 * sin(time * .7), breeze * .010 * sin(time * 1.3), 0]};
+    const values = {view: [wide, high, ox + aside[0], oy + aside[1]], m, eye, box, front, shift, below, bright: 10.4, wind: [breeze * (.030 * sin(time * .9) + .014 * sin(time * 2.3)), breeze * .016 * sin(time * .7), breeze * .010 * sin(time * 1.3), 0]};
     gl.bindFramebuffer(gl.FRAMEBUFFER, to); gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
     use(room, values); shape(place); gl.disable(gl.DEPTH_TEST);
     if (!(posed && posed.alone)) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); use(man, values); shape(skin); gl.disable(gl.BLEND); }
     // What hangs on the wall as a part of the page goes with it.
     if (!tall && sign) { const far = WALL / (FAR + WALL) * m; sign.style.translate = `${(eye[0] * far).toFixed(2)}px ${(-eye[1] * far).toFixed(2)}px`; }
-    if (shelf) { shelf.style.setProperty('--ex', eye[0].toFixed(4)); shelf.style.setProperty('--ey', eye[1].toFixed(4)); }      // the blocks are seen by the same eye
+    for (const thing of near) { thing.style.setProperty('--ex', eye[0].toFixed(4)); thing.style.setProperty('--ey', eye[1].toFixed(4)); }      // the blocks and the figures of his number are seen by the same eye
     guest?.at(m, ox, oy, eye);                                // and so is whoever else is in the room
   }
   const flat = () => { for (const what of [gl.BLEND, gl.DEPTH_TEST, gl.CULL_FACE]) gl.disable(what); };
@@ -322,7 +325,7 @@ window.liveRoom = async function ({desk, things, name, sign, shelf, still}) {
 
   // Going back to the still picture: nothing here may listen or draw any more.
   const ears = new AbortController(), eyes = [], hear = (who, what, act, how) => who.addEventListener(what, act, {...how, signal: ears.signal});
-  const lose = () => { cancelAnimationFrame(frame); posed = {}; ears.abort(); eyes.forEach(e => e.disconnect()); canvas.remove(); if (sign) sign.style.translate = ''; if (shelf) shelf.removeAttribute('style'); gl.getExtension('WEBGL_lose_context')?.loseContext(); desk.dispatchEvent(new Event('lost')); };
+  const lose = () => { cancelAnimationFrame(frame); posed = {}; ears.abort(); eyes.forEach(e => e.disconnect()); canvas.remove(); if (sign) sign.style.translate = ''; for (const thing of near) { thing.style.removeProperty('--ex'); thing.style.removeProperty('--ey'); } gl.getExtension('WEBGL_lose_context')?.loseContext(); desk.dispatchEvent(new Event('lost')); };
 
   await made();
   if (!measure()) throw new Error('no page to stand on');

@@ -10,6 +10,19 @@ const store = {
 };
 let live = null, robot = null, asked = '';          // live: the room as a place, once the browser draws it; robot: who keeps him company there; asked: which code is up, '' being the way to this page
 
+/* The number is made of solid figures: five layers behind the text are their sides. --nx and --ny say where the eye is, seen from the number. */
+const figures = get('.number');
+for (let k = 5; k; k--) { const side = document.createElement('i'), text = figures.lastElementChild; side.setAttribute('aria-hidden', 'true'); side.style.setProperty('--k', k); side.dataset.en = text.dataset.en; side.textContent = text.textContent; text.before(side); }
+const slabs = all('.call, .reach .key, .rows');
+function stand() {
+  const it = get('.things').getBoundingClientRect(), said = what => parseFloat(getComputedStyle(desk).getPropertyValue(what)) || 0, m = it.width / said('--tw'); if (!it.width) return;
+  const eye = {x: it.left + (said('--him') - said('--tx')) * m, y: it.top + said('--ty') * m}, own = figures.getBoundingClientRect(), areas = slabs.map(slab => slab.getBoundingClientRect());
+  figures.style.setProperty('--nx', `${(eye.x - own.left).toFixed(1)}px`); figures.style.setProperty('--ny', `${(eye.y - own.top).toFixed(1)}px`);
+  slabs.forEach((slab, i) => { slab.style.setProperty('--bx', `${(eye.x - areas[i].left - areas[i].width / 2).toFixed(1)}px`); slab.style.setProperty('--by', `${(eye.y - areas[i].top - areas[i].height / 2).toFixed(1)}px`); });
+  desk.classList.add('solid');
+}
+stand(); if (window.ResizeObserver) { const seen = new ResizeObserver(stand); seen.observe(desk); seen.observe(figures); } else addEventListener('resize', stand);
+
 /* Language ---------------------------------------------------------------- */
 const lang = get('#lang');
 const isEn = () => root.lang === 'en';
@@ -136,7 +149,7 @@ async function copy(value, done, time) {
   try { await navigator.clipboard.writeText(value); }
   catch { if (!legacyCopy(value)) { message(say('Máy không cho chép: ', 'Copying is blocked: ') + value, {time: 9000}); return false; } }
   message(done, {done: true, time});
-  robot?.shows('tick', null, 1.7);
+  robot?.shows('tick', desk.classList.contains('turned') ? plate : null, 1.7);      // it looks at the code, when one has just come up
   return true;
 }
 for (const button of all('[data-copy]')) {
@@ -238,6 +251,7 @@ changeLanguage((new URL(location.href).searchParams.get('lang') || store.get('gk
 lang.addEventListener('click', () => {
   changeLanguage(!isEn());
   store.set('gk-bio-language', root.lang);
+  robot?.shows(say('Chào', 'Hello'), null, 1.7);
   const url = new URL(location.href);
   if (!url.searchParams.has('lang')) return;
   url.searchParams.set('lang', root.lang);
@@ -264,7 +278,7 @@ const greet = () => { briefly(get('.number'), 'shine', 1400); briefly(get('.call
 desk.addEventListener('landed', greet, {once: true});
 if (root.classList.contains('arriving')) {
   setTimeout(() => root.classList.remove('arriving'), 3500);
-  Promise.resolve().then(() => window.liveRoom({desk, things: get('.things'), name: get('#name'), sign: plate, shelf, still: calm.matches}))
+  Promise.resolve().then(() => window.liveRoom({desk, things: get('.things'), name: get('#name'), craft: get('.role b'), sign: plate, near: [shelf, get('.reach'), get('.rows')], still: calm.matches}))
     .then(room => { live = room; tilt.hidden = !live.asks; company().catch(() => {}); }).catch(() => { settle(); setTimeout(greet, 600); });
 }
 

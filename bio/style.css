@@ -29,7 +29,7 @@ html:not(.ready) .js{display:none!important}
   --side:calc((var(--page) - var(--span)*var(--m))/2); --ox:calc(var(--side) + var(--him)*var(--m)); --oy:calc(.334*var(--m));
   --high:calc(var(--oy) + .647*var(--m)); --low:calc(var(--oy) + .987*var(--m)); --edge:calc(var(--side) + .0653*var(--m)); --live:calc(var(--low) + .26*var(--m));
   --tx:-.35; --ty:.334; --tw:2.1146; --th:1.8;              /* the still picture: how far to the left it begins, how far above the eye, how wide and how high it is */
-  position:relative;overflow:hidden;overflow:clip;min-height:100vh;min-height:100svh;padding:calc(var(--low) + 15px) var(--edge) calc(94px + env(safe-area-inset-bottom));
+  position:relative;isolation:isolate;overflow:hidden;overflow:clip;min-height:100vh;min-height:100svh;padding:calc(var(--low) + 15px) var(--edge) calc(94px + env(safe-area-inset-bottom));
   background:linear-gradient(var(--wall) calc(var(--oy) + .666*var(--m)),var(--oak) 0 var(--low),var(--front) 0);
 }
 .things,.live{position:absolute;pointer-events:none;user-select:none;-webkit-user-drag:none}
@@ -42,7 +42,7 @@ html:not(.ready) .js{display:none!important}
 /* His name as it stands on the wall. The room is drawn over it, letter upon letter. */
 h1{position:absolute;left:var(--edge);top:calc(var(--oy) - .1726*var(--m));font-weight:700;font-size:calc(.2031*var(--m));line-height:calc(.2249*var(--m));letter-spacing:-.012em;white-space:nowrap}
 h1 span{display:block;width:max-content}
-.role{position:absolute;left:calc(var(--ox) + .102*var(--m));top:calc(var(--high) + .034*var(--m));font-size:13px;font-size:clamp(12px,.0475*var(--m),18px);line-height:1.4;color:var(--soft)}
+.role{position:absolute;left:calc(var(--ox) + .102*var(--m));top:calc(var(--high) + .034*var(--m));font-size:14px;font-size:clamp(12px,.05*var(--m),28px);line-height:1.38;color:var(--soft)}
 .role b{display:block;font-size:1.09em;color:var(--ink);white-space:nowrap}
 .role i,.role em{display:none;font-style:normal}
 
@@ -55,20 +55,34 @@ h1 span{display:block;width:max-content}
 /* What brings one to him */
 .reach,.places{position:relative;z-index:2}
 .reach{container-type:inline-size}
-.number{display:block;width:max-content;font-weight:700;font-size:calc((100vw - 36px)/6.6);font-size:calc(100cqw/6.6);line-height:1.12;letter-spacing:-.012em;white-space:nowrap;color:var(--blue)}
+.number{position:relative;display:block;width:max-content;font-weight:700;font-size:calc((100vw - 36px)/6.6);font-size:calc(100cqw/6.6);line-height:1.12;letter-spacing:-.012em;white-space:nowrap;color:var(--blue)}
 @supports (-webkit-background-clip:text) or (background-clip:text){
-  .number{background:linear-gradient(105deg,transparent 44%,rgba(255,255,255,.8) 50%,transparent 56%) 130% 0/260% 100% no-repeat,linear-gradient(177deg,#2458e4 14%,#1746c8 52%,#123db0 88%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .011em 0 #0b2a88) drop-shadow(.02em .032em .026em rgba(13,24,66,.34))}
-  .number.shine{animation:shine 1.15s .1s cubic-bezier(.4,.1,.5,1)}
+  .number span{display:block;background:linear-gradient(105deg,transparent 44%,rgba(255,255,255,.8) 50%,transparent 56%) 130% 0/260% 100% no-repeat,linear-gradient(177deg,#2b60ec 14%,#1746c8 54%,#1340b8 88%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .011em 0 #0b2a88) drop-shadow(.02em .032em .026em rgba(13,24,66,.34))}
+  .number.shine span{animation:shine 1.15s .1s cubic-bezier(.4,.1,.5,1)}
 }
+/* Solid figures: behind the faces, which stay as crisp as any text, lie their sides, layer upon layer, seen by the same eye as the room. */
+.number i{position:absolute;left:0;top:0;font-style:normal;color:#0c2d94;transform:translateZ(calc(var(--k)*-.003*var(--m)));user-select:none;-webkit-user-select:none}
+.number i:first-child{text-shadow:.012em .05em .05em rgba(13,24,66,.42)}
+.solid .number{perspective:calc(2.3*var(--m));perspective-origin:calc(var(--nx) + var(--ex,0)*var(--m)) calc(var(--ny) - var(--ey,0)*var(--m))}
+.solid .number span{position:relative;filter:none}
 @keyframes shine{to{background-position:-60% 0,0 0}}
 :lang(en) .number{font-size:calc((100vw - 36px)/8.15);font-size:calc(100cqw/8.15);line-height:1.38}
 .keys{display:flex;gap:10px;margin-top:10px}
-.call,.key{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:4px 16px;border-radius:12px;font-weight:700;font-size:16px;line-height:1.2;white-space:nowrap;transition:background-color .15s,border-color .15s,transform .12s,box-shadow .15s}
-.call{flex:1;color:var(--white);background:var(--blue);font-size:18px;box-shadow:0 1px 2px rgba(16,34,92,.35),0 7px 16px -6px rgba(16,44,140,.55)}
+.call,.key{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;min-height:clamp(56px,13cqw,84px);padding:4px 16px;border-radius:12px;font-weight:700;font-size:16px;font-size:clamp(16px,4cqw,24px);line-height:1.2;white-space:nowrap;transition:background-color .15s,border-color .15s,transform .12s,box-shadow .15s}
+.call{flex:1;color:var(--white);background:var(--blue);font-size:18px;font-size:clamp(18px,4.6cqw,28px);box-shadow:0 1px 2px rgba(16,34,92,.35),0 7px 16px -6px rgba(16,44,140,.55)}
 .key{background:var(--white);border:1px solid var(--line);box-shadow:0 1px 2px rgba(28,34,44,.07)}
 .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-.quick .key{flex-direction:column;gap:6px;min-width:0;min-height:66px;padding:4px 0;font-size:12.5px;font-size:clamp(11px,3.5cqw,14px);letter-spacing:-.01em}
+.quick .key{flex-direction:column;gap:6px;min-width:0;min-height:66px;min-height:clamp(66px,17cqw,104px);padding:4px 0;font-size:12.5px;font-size:clamp(11px,3.5cqw,21px);letter-spacing:-.01em}
+.reach svg{width:clamp(24px,5.6cqw,36px);height:clamp(24px,5.6cqw,36px)}
+.reach .copy svg{width:clamp(21px,4.9cqw,32px);height:clamp(21px,4.9cqw,32px)}
 .call:active,.key:active{transform:translateY(1px);box-shadow:0 0 0 transparent}
+
+/* The keys and the list are slabs that lie on the same front as his number: what one sees of their sides depends on where the eye is.
+   --bx and --by say how far away the eye is from the middle of each, --rise how much of that shows. */
+.solid :is(.call,.key,.rows){--rise:.0052;--sx:calc((var(--bx,0px) + var(--ex,0)*var(--m))*var(--rise));--sy:calc((var(--by,0px) - var(--ey,0)*var(--m))*var(--rise))}
+.solid .call{box-shadow:calc(.25*var(--sx)) calc(.25*var(--sy)) 0 var(--deep),calc(.5*var(--sx)) calc(.5*var(--sy)) 0 var(--deep),calc(.75*var(--sx)) calc(.75*var(--sy)) 0 var(--deep),var(--sx) var(--sy) 0 var(--deep),0 1px 2px rgba(16,34,92,.35),0 8px 16px -6px rgba(16,44,140,.5);--deep:#0c2d94}
+.solid :is(.key,.rows){--deep:#cdd3db;box-shadow:calc(.25*var(--sx)) calc(.25*var(--sy)) 0 var(--deep),calc(.5*var(--sx)) calc(.5*var(--sy)) 0 var(--deep),calc(.75*var(--sx)) calc(.75*var(--sy)) 0 var(--deep),var(--sx) var(--sy) 0 var(--deep),0 1px 2px rgba(28,34,44,.12),0 6px 12px -7px rgba(28,34,44,.3)}
+.solid :is(.call,.key):active{transform:translate(var(--sx),var(--sy));box-shadow:none}      /* pressed, it goes into the front */
 
 /* His places on the net: five solid blocks on a shelf, seen in true perspective by the same eye as the room.
    --p is the room each of them has, --far how deep on the shelf it stands, --up how high above the shelf the eye is,
@@ -78,7 +92,7 @@ h1 span{display:block;width:max-content}
   position:relative;display:grid;grid-template-columns:repeat(5,var(--p));justify-content:center;margin:20px calc(-1*var(--edge)) 0;padding-top:calc(.292*var(--m));text-align:center
 }
 .shelf::before{content:'';position:absolute;left:0;right:0;top:calc(.108*var(--m));height:calc(.234*var(--m));background:linear-gradient(rgba(38,28,18,.3),rgba(38,28,18,0) 9%),url(ke.webp?v=1) 50% 0/100% 100% no-repeat;-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent)}
-.shelf a{position:relative;z-index:1;perspective:calc(2.3*var(--m));perspective-origin:calc(var(--ex,0)*var(--m) - var(--left) - var(--i)*var(--p)) calc((0 - var(--up) - var(--ey,0))*var(--m));padding-top:.6em;font-size:clamp(11.4px,.172*var(--p),17px);line-height:1.3}
+.shelf a{position:relative;z-index:1;perspective:calc(2.3*var(--m));perspective-origin:calc(var(--ex,0)*var(--m) - var(--left) - var(--i)*var(--p)) calc((0 - var(--up) - var(--ey,0))*var(--m));padding-top:.6em;font-size:clamp(11.4px,.172*var(--p),23px);line-height:1.3}
 .shelf a:focus-visible{outline:none}
 .shelf a:focus-visible .face{outline:9px solid var(--blue);outline-offset:7px}
 .shelf b,.shelf small{display:block;white-space:nowrap;letter-spacing:-.012em}
@@ -110,18 +124,18 @@ h1 span{display:block;width:max-content}
 .rows>*+*::before{content:'';position:absolute;left:52px;right:0;top:0;height:1px;background:var(--line)}
 .way{display:flex;align-items:stretch}
 .way a{flex:1;min-width:0}
-.rows>a,.way a{display:grid;grid-template-columns:24px 1fr;column-gap:14px;align-content:center;align-items:center;min-height:58px;padding:6px 14px}
+.rows>a,.way a{display:grid;grid-template-columns:24px 1fr;column-gap:14px;align-content:center;align-items:center;min-height:clamp(58px,.149*var(--page),90px);padding:6px 14px}
 .rows>a{grid-template-columns:24px 1fr 16px}
 .rows [hidden]{display:none}
 .rows a>svg:first-child{grid-row:1/3}
-.rows small{font-size:12.5px;line-height:1.3;color:var(--soft)}
-.rows b{grid-column:2;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
-.way b{font-size:14px;font-size:clamp(11.5px,(var(--page) - 138px)/16.5,16px)}
+.rows small{font-size:clamp(12.5px,.032*var(--page),17px);line-height:1.3;color:var(--soft)}
+.rows b{grid-column:2;font-size:clamp(15px,.0385*var(--page),21px);line-height:1.35;overflow-wrap:anywhere}
+.way b{font-size:14px;font-size:clamp(11.5px,(var(--page) - 138px)/16.5,21px)}
 .way a{padding-right:0}
 .rows .go{grid-area:1/3/3/4;width:16px;height:16px;color:#8a919b}
 .way .copy{width:52px;display:grid;place-items:center}
 .copy svg{width:21px;height:21px}
-.seek{margin:0 0 2px;font-size:14px;line-height:1.35;color:var(--soft)}
+.seek{margin:0 0 2px;font-size:14px;font-size:clamp(12.5px,.0507*var(--m),22px);line-height:1.35}
 
 /* The sign on the wall of a wide page. It turns over when a telephone is to take something along. */
 .plate{display:none}
@@ -154,7 +168,7 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
   .key:hover,.rows>a:hover,.way a:hover,.way .copy:hover{background:var(--press)}
   .key:hover{border-color:#b9c3d3}
   .tools button:hover,.close:hover{background:rgba(21,23,26,.08)}
-  .number:hover{animation:shine .9s cubic-bezier(.4,.1,.5,1)}
+  .number:hover span{animation:shine .9s cubic-bezier(.4,.1,.5,1)}
 }
 
 /* Every action answers in its own way: what one touches moves the way the thing it stands for does. */
@@ -225,25 +239,27 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
 /* A wide page shows it all at once: number and keys on the lower step, the places on the upper one, the code on the wall. */
 @media (min-width:760px) and (min-aspect-ratio:9/10){
   .desk{
-    --m:max(281px,min((100vw - 72px)/2.62,(100*var(--vh) - 266px)/1.319,100*var(--vh)/2.07)); --span:2.62; --him:1.214; --free:max(0px,100*var(--vh) - 1.319*var(--m) - max(270px,.55*var(--m))); --oy:calc(.331*var(--m) + .52*var(--free)); --tall:0; --sun:-.4543; --edge:var(--side); --pad:calc(.055*var(--m));
-    --tx:-.9; --ty:.731; --tw:4.25; --th:2.14; --row:4.7em;
+    --m:max(281px,min((100vw - 72px)/2.62,(100*var(--vh) - 266px)/1.319,100*var(--vh)/2.07)); --span:2.62; --him:1.214; --free:max(0px,100*var(--vh) - 1.319*var(--m) - max(270px,.55*var(--m))); --oy:calc(.331*var(--m) + .3*var(--free)); --tall:0; --craft:1; --sun:-.4543; --edge:var(--side); --pad:calc(.055*var(--m));
+    --tx:-.9; --ty:.731; --tw:4.25; --th:2.14; --row:calc(4.7em + .085*var(--free));
     display:grid;grid-template-columns:calc(1.274*var(--m)) calc(1.346*var(--m));grid-template-rows:auto 1fr;justify-content:center;align-items:start;padding:var(--high) 0 0;font-size:clamp(15px,.0345*var(--m),30px)
   }
   .tools{top:10px;left:auto;right:14px}
   #show{display:none}
-  .role{position:relative;left:auto;top:auto;grid-area:1/1;margin-top:calc(.388*var(--m));padding-right:var(--pad);font-size:1em;line-height:1.4;text-wrap:pretty}
-  .role b,.role i{display:inline;font-size:1em}
-  .role em{display:inline-block}                   /* where the line is too short, the second sentence takes one of its own */
+  .role{position:static;grid-area:1/1;margin-top:calc(.388*var(--m));padding-right:var(--pad);font-size:1em;line-height:1.4;text-wrap:pretty}
+  .role i+span+i{display:inline}
+  .role :not(b){position:relative;z-index:1}
+  .role b{position:absolute;z-index:-1;left:var(--edge);top:calc(var(--oy) + .5*var(--m));font-size:calc(.078*var(--m));line-height:1.2;letter-spacing:-.008em}      /* what he does stands on the wall as well, below his name */
+  .role em{display:inline-block;color:var(--ink)}                   /* where the line is too short, the second sentence takes one of its own */
   .seek{display:none}
   .reach{grid-area:2/1;padding:0 var(--pad) .6em 0;container-type:normal}
   .number{font-size:calc((1.274*var(--m) - var(--pad))/6.62)}
   :lang(en) .number{font-size:calc((1.274*var(--m) - var(--pad))/8.2);line-height:1.3}
   .keys{gap:.6em;margin-top:.35em}
-  .call,.key{min-height:3.35em;padding:0 1.1em;border-radius:.7em;font-size:1em;gap:.6em}
-  .call{font-size:1.1em;min-height:3.05em}
-  .quick{gap:.6em;margin-top:.6em}
-  .quick .key{min-height:3.75em;font-size:.86em;gap:.35em}
-  .call svg,.key svg{width:1.5em;height:1.5em}
+  .call,.key{min-height:calc(3.35em + .05*var(--free));padding:0 1.1em;border-radius:.7em;font-size:1em;gap:.6em}
+  .call{font-size:1.1em;min-height:calc(3.05em + .05*var(--free))}
+  .quick{gap:.6em;margin-top:calc(.6em + .015*var(--free))}
+  .quick .key{min-height:calc(3.75em + .085*var(--free));font-size:.86em;gap:.35em}
+  .reach svg,.reach .copy svg{width:1.5em;height:1.5em}
   .quick .key svg{width:1.7em;height:1.7em}
   .places{grid-area:1/2/3/3;padding:0 0 .6em var(--pad)}
   .shelf{--p:calc(.1946*var(--m));--far:.3;--up:.647;--left:calc(.433*var(--m));--s:.156;--t:.05;--turn:17deg;--drop:.3;--base:calc(.032*var(--m));justify-content:start;margin:0 0 0 calc(.318*var(--m));padding:0}
@@ -263,15 +279,15 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
   .way .copy svg{width:1.35em;height:1.35em}
   .plate{display:block;position:absolute;z-index:1;left:calc(var(--ox) + .598*var(--m));top:calc(var(--oy) - .19*var(--m));width:calc(.41*var(--m));height:calc(.498*var(--m));perspective:calc(3.3*var(--m));touch-action:manipulation}
   .board{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.45,.05,.25,1)}
-  .side{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:8.5% 8.5% 0;border-radius:calc(.010*var(--m));background:linear-gradient(115deg,#fff,#f1f2f3);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 .5px rgba(20,24,30,.14),calc(.004*var(--m)) calc(.003*var(--m)) calc(.004*var(--m)) rgba(26,28,32,.34),calc(.022*var(--m)) calc(.014*var(--m)) calc(.03*var(--m)) rgba(26,28,32,.24)}
+  .side{--q:1;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(8.5%*var(--q)) calc(8.5%*var(--q)) 0;border-radius:calc(.010*var(--m)*var(--q));background:linear-gradient(115deg,#fff,#f1f2f3);backface-visibility:hidden;-webkit-backface-visibility:hidden;--e:calc(.001*var(--m)*var(--q));box-shadow:0 0 0 calc(.5px*var(--q)) rgba(20,24,30,.14),calc(4*var(--e)) calc(3*var(--e)) calc(4*var(--e)) rgba(26,28,32,.34),calc(22*var(--e)) calc(14*var(--e)) calc(30*var(--e)) rgba(26,28,32,.24)}
   .side img,.side svg{display:block;width:100%;height:auto;aspect-ratio:1}
-  .side b{margin-top:5.5%;font-size:calc(.036*var(--m));line-height:1.2;white-space:nowrap}
-  .back{transform:rotateY(180deg)}
+  .side b{margin-top:5.5%;font-size:calc(.036*var(--m)*var(--q));line-height:1.2;white-space:nowrap}
+  .back{--q:2.774;inset:0 auto auto 0;width:calc(100%*var(--q));height:calc(100%*var(--q));transform-origin:0 0;transform:translateX(calc(.41*var(--m))) rotateY(180deg) scale(.36049)}      /* built as large as it comes, twice over: so it stays crisp when it turns and comes closer */
   .plate:hover .board{transform:translateZ(calc(.1*var(--m))) rotateY(-7deg) rotateX(3deg);transition-duration:.35s}
   .desk.turned .board{transform:translateZ(calc(.92*var(--m))) rotateY(180deg)}                  /* it turns, and comes a little closer */
   .notice{top:12px;bottom:auto;left:31vw;transform:translate(-50%,-24px)}
 }
 @media (min-width:760px) and (min-aspect-ratio:9/10) and (max-width:1000px){.shelf{--p:calc(.204*var(--m))}.shelf small{display:none}.shelf a{font-size:calc(.184*var(--p))}.rows>a,.way a{grid-template-columns:1.5em 4.4em 1fr;column-gap:.7em;padding-left:.8em}.rows>a{grid-template-columns:1.5em 4.4em 1fr 1em}}
-@media (min-width:760px) and (min-aspect-ratio:9/10) and (max-height:830px){.desk{--row:3.7em}.rows{margin-top:1.2em}}
+@media (min-width:760px) and (min-aspect-ratio:9/10) and (max-height:830px){.desk{--row:calc(3.7em + .085*var(--free))}.rows{margin-top:1.2em}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{.tools,.notice,.reachable{display:none}}
