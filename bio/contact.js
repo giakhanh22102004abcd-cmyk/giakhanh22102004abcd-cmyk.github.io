@@ -132,7 +132,7 @@ plate.addEventListener('click', () => { if (pass.open || !pass.showModal) return
 get('#show').addEventListener('click', () => openPass('', get('#show')));
 addEventListener('keydown', event => { if (event.key === 'Escape' && asked && !pass.open) setCode(''); });
 broad.addEventListener?.('change', () => setCode(''));
-const openQR = () => { if (location.hash === '#qr') openPass(''); };
+const openQR = () => { if (location.hash === '#qr' || /[?&]the\b/.test(location.search)) openPass(''); };
 addEventListener('hashchange', openQR);
 
 /* Save, copy, share --------------------------------------------------------- */
@@ -161,7 +161,7 @@ const inApp = /FBA[NV]|FB_IAB|Instagram|Zalo|TikTok|musical_ly|BytedanceWebview|
 if (iPhone) keep.removeAttribute('download');
 keep.addEventListener('click', event => {
   if (handOver('save', event)) return message(say(...SCAN.save.told), {time: 4200});
-  briefly(keep, 'did', 2600);
+  briefly(keep, 'did', 2600); store.set('gk-bio-kept', '1');
   if (inApp) message(say('Chưa lưu được? Bấm dấu ba chấm, chọn mở bằng trình duyệt', 'Not saved? Tap the three dots and open in your browser'), {time: 7000});
   else if (!iPhone) message(say('Mở tệp vừa tải để lưu số của Khánh', 'Open the downloaded file to save my number'), {done: true, time: 3600});
 });
@@ -200,7 +200,7 @@ for (const which of ['call', 'text']) SCAN[which].key.addEventListener('click', 
 get('[data-mail]').addEventListener('click', () => { if (mouse.matches) copy(EMAIL, say('Đã chép email. Dán vào Gmail là gửi được', 'Email copied. Paste it where you write'), 3600); });
 
 // The large number does what the key below it does.
-get('.number').addEventListener('click', event => { if (mouse.matches) { event.preventDefault(); if (asked === 'call') setCode(''); SCAN.call.key.click(); } });
+for (const number of all('.number, .who a')) number.addEventListener('click', event => { if (mouse.matches) { event.preventDefault(); if (pass.open) { before = 'call'; pass.close(); } if (asked === 'call') setCode(''); SCAN.call.key.click(); } });
 
 // Whoever gets it sees his name and his number at once. A telephone hands it on by itself, a computer shows what there is to pass on.
 const about = () => say(`Đặng Gia Khánh, AI Engineer. Gọi ${NUMBER[0]} hoặc xem ở đây:`, `Đặng Gia Khánh, AI Engineer. Call ${NUMBER[1]} or have a look:`);
@@ -220,6 +220,20 @@ get('#words').addEventListener('click', async () => {
    apps often can do neither: there it is shown large, to be held and saved. */
 const picture = get('.picture'), sheet = get('.sheet'), touch = matchMedia('(hover: none)');
 let photo = null;
+
+/* Whoever comes back from ringing him is shown how to keep the number: once, and not whoever has it already. */
+let rang = 0;
+if (touch.matches) for (const key of all('a[href^="tel:"]')) key.addEventListener('click', () => { rang = Date.now(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !rang || Date.now() - rang < 3000) return; rang = 0;
+  if (store.get('gk-bio-kept')) return; store.set('gk-bio-kept', '1');
+  setTimeout(() => {
+    if (pass.open) return; message(say('Lưu số Khánh để lần sau gọi nhanh hơn', 'Save my number for the next call'), {time: 5200});
+    const {top, bottom} = keep.getBoundingClientRect(); if (top < 0 || bottom > innerHeight) return;
+    briefly(keep, 'called', 3300); signOf(keep).then(sign => robot?.shows(sign, keep, 2.8, true)).catch(() => {});
+  }, 700);
+});
+
 function fetchPicture() {
   if (photo || !touch.matches) return;
   photo = fetch(picture.href).then(answer => answer.ok ? answer.blob() : null).then(blob => { photo = blob && new File([blob], picture.download, {type: 'image/jpeg'}); }).catch(() => { photo = null; });
@@ -319,7 +333,7 @@ tilt.addEventListener('click', async () => {
 
 /* The robot in the visitor's own room, holding a plate with his name and number. Telephones can do that by themselves: iPhones with Quick Look,
    where a key below it rings him, others with the viewer that comes with Google. Browsers inside other apps cannot, and are not offered it. */
-const ar = get('#ar'), road = document.createElement('a'), android = /Android/i.test(navigator.userAgent) && !/Firefox|OculusBrowser/i.test(navigator.userAgent);
+const ar = get('#ar'), road = Object.assign(document.createElement('a'), {href: 'robot.glb'}), android = /Android/i.test(navigator.userAgent) && !/Firefox|OculusBrowser/i.test(navigator.userAgent);
 const quick = iPhone && (window.webkit?.messageHandlers ? /CriOS\/|EdgiOS\/|FxiOS\/|GSA\/|DuckDuckGo\//.test(navigator.userAgent) : road.relList.supports?.('ar'));
 if (!inApp && (android || quick)) {
   ar.hidden = false; road.style.display = 'none'; if (quick) { road.rel = 'ar'; road.append(new Image()); } document.body.append(road);
@@ -332,6 +346,12 @@ if (!inApp && (android || quick)) {
   });
 }
 if (location.hash === '#ar') { message(say('Máy này chưa đặt được robot vào phòng', 'This phone cannot put the robot in your room'), {time: 5000}); history.replaceState(null, '', location.pathname + location.search); }
+
+/* Kept on a home screen, the page is his card: it opens with the code, and does so without a network too (sw.js). */
+if ((matchMedia('(display-mode: standalone)').matches || navigator.standalone) && navigator.serviceWorker) {
+  const seen = () => [location.href.split('#')[0], ...performance.getEntriesByType('resource').map(entry => entry.name)];
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(({active}) => { active.postMessage(seen()); setTimeout(() => active.postMessage(seen()), 7000); }).catch(() => {});
+}
 
 /* His places are set on the shelf, one after the other. */
 root.classList.remove('bare'); briefly(shelf, 'placed', 1700);
@@ -356,7 +376,7 @@ if (root.classList.contains('arriving')) { setTimeout(() => root.classList.remov
 const signs = new Map();
 function signOf(key) {
   if (key.matches('.word')) return Promise.resolve(key.matches('.farm') ? 'sprout' : 'pulse');
-  if (key.matches('.call, .number, .reachable a:first-child')) return Promise.resolve('phone');
+  if (key.matches('.call, .number, .who a, .reachable a:first-child')) return Promise.resolve('phone');
   if (!signs.has(key)) signs.set(key, (async () => {
     const own = key.querySelector('svg:not(.code)') || get(key.value ? '.save svg' : '#qr'), from = key === plate ? get('#qr') : document.querySelector(own.querySelector('use')?.getAttribute('href') || 'nothing') || own, drawing = from.cloneNode(true), image = new Image();
     drawing.querySelector('.tick')?.remove();
@@ -369,7 +389,10 @@ function signOf(key) {
 /* Somebody keeps him company: a small robot that greets, looks at what one is about to press, and shows it on its face. */
 async function company() {
   const here = live, who = await window.liveRobot({desk, still: calm.matches}); if (live !== here) return who.leave();
-  here.canvas.after(who.canvas, who.touch); here.receive(who); robot = who; who.enter(greet);
+  // Whoever comes from one of his places is greeted with its sign
+  const trail = `${document.referrer} ${location.search} ${navigator.userAgent}`, place = [['tiktok', /tiktok|ttclid|musical_ly|bytedance/i], ['instagram', /instagram|igsh/i], ['facebook', /facebook\.com|fb\.com|fbclid|messenger\.com|FBA[NV]|FB_IAB/i], ['github', /\/\/github\.com/i], ['notion', /notion\.(so|site|com)/i]].find(([, known]) => known.test(trail))?.[0];
+  const hello = place && await signOf(get(`.shelf .${place}`)).catch(() => null); if (live !== here) return who.leave();
+  here.canvas.after(who.canvas, who.touch); here.receive(who); robot = who; who.enter(greet, hello);
   const ears = new AbortController(), hear = (what, act, whom = document) => whom.addEventListener(what, act, {passive: true, signal: ears.signal}); desk.addEventListener('lost', () => ears.abort(), {once: true});
   // Whatever one is about to press, its sign comes up on its face. The keys below it, it points at; for the rest a glance will do.
   let over = null; const show = (key, long) => signOf(key).then(sign => { if (robot === who && (long || over === key)) who.shows(sign, key, long || (key.closest('.reach') ? 0 : 1.6), !!key.closest('.reach')); });
