@@ -133,5 +133,7 @@ window.liveBlocks = async function ({shelf, still}) {
   const leave = () => { gone = true; cancelAnimationFrame(frame); ears.abort(); eyes.disconnect(); canvas.remove(); shelf.classList.remove('drawn'); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
   const eyes = new ResizeObserver(() => { if (!gone && fit()) paint(); }); if (!fit()) throw new Error('no shelf'); shelf.prepend(canvas); paint(); shelf.classList.add('drawn'); eyes.observe(shelf);
   hear(canvas, 'webglcontextlost', leave);
-  let was = ''; return {canvas, leave, at(m_, ox, oy, eye_) { const now = [m_, ox, oy].join(), moved = now !== was; if (gone || !moved && max(abs(eye[0] - eye_[0]), abs(eye[1] - eye_[1])) < 2e-4) return; was = now; eye = [...eye_]; if (moved) fit(); paint(); }};
+  // One after the other they give a small jump: somebody is looking at them
+  const wave = () => { if (!still) own.forEach((b, i) => setTimeout(() => { if (gone || b.hop || b.up.to) return; b.rise = .66; b.hop = .0004; b.turn.v -= 3.4; wake(); }, 320 + i * 90)); };
+  let was = ''; return {canvas, leave, wave, at(m_, ox, oy, eye_) { const now = [m_, ox, oy].join(), moved = now !== was; if (gone || !moved && max(abs(eye[0] - eye_[0]), abs(eye[1] - eye_[1])) < 2e-4) return; was = now; eye = [...eye_]; if (moved) fit(); paint(); }};
 };
