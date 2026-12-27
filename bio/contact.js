@@ -8,7 +8,7 @@ const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
   set(key, value) { try { localStorage.setItem(key, value); } catch {} }
 };
-let live = null, robot = null, asked = '';          // live: the room as a place, once the browser draws it; robot: who keeps him company there; asked: which code is up, '' being the way to this page
+let live = null, robot = null, blocks = null, asked = '';          // live: the room as a place, once the browser draws it; robot, blocks: what else is drawn in it; asked: which code is up, '' being the way to this page
 
 /* The number is made of solid figures: five layers behind the text are their sides. --nx and --ny say where the eye is, seen from the number. */
 const figures = get('.number');
@@ -48,8 +48,13 @@ function changeLanguage(english) {
   const mail = get('[data-mail]');
   mail.href = `${mail.href.split('?')[0]}?subject=${encodeURIComponent(say('Trao đổi công việc', 'Let’s talk about work'))}&body=${encodeURIComponent(say('Chào Khánh,\n\n', 'Hi Khánh,\n\n'))}`;
   get('#text').href = `sms:+84941761768?&body=${encodeURIComponent(say('Chào Khánh, mình xem trang của bạn và muốn trao đổi. Mình là ', 'Hi Khánh, I found your page and would like to talk. I am '))}`;
-  nameCodes();
+  nameCodes(); tellTime();
 }
+
+/* Whoever looks at this from another part of the world sees what time it is where he is, before ringing him in the middle of the night */
+const away = new Date().getTimezoneOffset() !== -420, there = get('#there');
+function tellTime() { if (away) { there.textContent = new Date().toLocaleTimeString(say('vi-VN', 'en-US'), {timeZone: 'Asia/Ho_Chi_Minh', hour: 'numeric', minute: '2-digit'}); there.hidden = false; } }
+if (away) setInterval(tellTime, 15000);
 
 /* A computer hands over to the telephone in the visitor's hand ------------------
    The sign on the wall turns over and shows a code that rings him, writes to him or keeps his number. Pressed again while its
@@ -271,7 +276,7 @@ tilt.addEventListener('click', async () => {
 root.classList.remove('bare'); briefly(shelf, 'placed', 1700);
 
 /* The living room. If it cannot be drawn, or takes too long, the photograph of it stays. */
-const settle = () => { live = robot = null; tilt.hidden = true; root.classList.remove('arriving'); desk.classList.remove('alive'); };
+const settle = () => { blocks?.leave(); live = robot = blocks = null; tilt.hidden = true; root.classList.remove('arriving'); desk.classList.remove('alive'); };
 desk.addEventListener('lost', settle);
 // Once, when everything has come to rest, a light runs over the number and the telephone rings.
 const greet = () => { briefly(get('.number'), 'shine', 1400); briefly(get('.call'), 'act', 950); };
@@ -295,4 +300,6 @@ async function company() {
   document.addEventListener('pointermove', event => { if (event.pointerType === 'mouse' && !(over && signOf(over))) who.follow(event.clientX, event.clientY); }, {passive: true});
   document.addEventListener('pointerdown', event => { const key = event.target.closest('a, button'); if (event.pointerType !== 'mouse' && key && key !== who.touch) who.shows(signOf(key), key, 1.8); }, {passive: true});
   who.touch.addEventListener('click', () => who.poke(greet));
+  while (shelf.classList.contains('placed')) await new Promise(done => setTimeout(done, 150));      // the blocks of the page have come to rest: now they can be drawn as real ones
+  if (live) live.receive(blocks = await window.liveBlocks({shelf, still: calm.matches})); if (!live) blocks?.leave();
 }

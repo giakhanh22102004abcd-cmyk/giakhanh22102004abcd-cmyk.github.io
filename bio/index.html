@@ -25,10 +25,11 @@
   document.documentElement.classList.add('ready', 'bare');
   if (window.WebGL2RenderingContext && !navigator.connection?.saveData) document.documentElement.classList.add('arriving');
 </script>
-<link rel="stylesheet" href="style.css?v=23">
-<script defer src="the.js?v=13"></script>
+<link rel="stylesheet" href="style.css?v=24">
+<script defer src="the.js?v=14"></script>
 <script defer src="robot.js?v=4"></script>
-<script defer src="contact.js?v=22"></script>
+<script defer src="blocks.js?v=1"></script>
+<script defer src="contact.js?v=23"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -78,7 +79,7 @@
     <source media="(max-width:759px), (max-aspect-ratio:899/1000)" srcset="bac-doc.webp?v=3">
     <img class="things" src="bac-ngang.webp?v=4" alt="Đặng Gia Khánh mặc vest đen, ngồi trên bậc gỗ bên bức tường trắng có nắng cửa sổ" data-alt="Đặng Gia Khánh in a black suit, sitting on a wooden step by a white wall with sunlight from a window" fetchpriority="high">
   </picture>
-  <p class="role"><b>AI Engineer</b><i>, </i><span data-en="Da Nang">Đà Nẵng</span><i>. </i><em data-en="Looking for work in agriculture and biomedicine">Đang tìm việc trong nông nghiệp và y&nbsp;sinh</em></p>
+  <p class="role"><b>AI Engineer</b><i>, </i><span data-en="Da Nang">Đà Nẵng</span><time id="there" hidden></time><i>. </i><em data-en="Looking for work in agriculture and biomedicine">Đang tìm việc trong nông nghiệp và y&nbsp;sinh</em></p>
   <!-- On a wide page a sign hangs on the wall: whoever sits at a computer takes the number along with the telephone. -->
   <button class="plate js" id="plate" aria-label="Quét để liên hệ. Mã QR mở trang này trên điện thoại">
     <span class="board"><span class="side"><img src="qr.svg?v=4" width="410" height="410" alt=""><b data-en="Scan to contact me">Quét để liên hệ</b></span><span class="side back"><svg class="code" viewBox="0 0 1 1"></svg><b></b></span></span>

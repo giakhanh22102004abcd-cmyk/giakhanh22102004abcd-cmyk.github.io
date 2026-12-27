@@ -45,6 +45,8 @@ h1 span{display:block;width:max-content}
 .role{position:absolute;left:calc(var(--ox) + .102*var(--m));top:calc(var(--high) + .034*var(--m));font-size:14px;font-size:clamp(12px,.05*var(--m),28px);line-height:1.38;color:var(--soft)}
 .role b{display:block;font-size:1.09em;color:var(--ink);white-space:nowrap}
 .role i,.role em{display:none;font-style:normal}
+.role time{display:block}
+.role time[hidden]{display:none}
 
 /* Corner tools */
 .tools{position:absolute;z-index:3;top:max(4px,env(safe-area-inset-top));left:calc(var(--edge) - 10px);display:flex;gap:2px}
@@ -88,7 +90,7 @@ h1 span{display:block;width:max-content}
    --p is the room each of them has, --far how deep on the shelf it stands, --up how high above the shelf the eye is,
    --left how far to the right of the eye the first place begins. */
 .shelf{
-  --p:calc(.25*var(--page) - .5*var(--edge) - .0488*var(--m)); --far:.12; --up:.85; --left:calc(-2.5*var(--p)); --s:.205; --t:.062; --base:calc(.034*var(--m)); --turn:15deg; --drop:.17;
+  --p:calc(.25*var(--page) - .5*var(--edge) - .0488*var(--m)); --far:.12; --up:.85; --left:calc(-2.5*var(--p)); --s:.205; --t:.062; --foot:.034; --base:calc(var(--foot)*var(--m)); --turn:15deg; --drop:.17;
   position:relative;display:grid;grid-template-columns:repeat(5,var(--p));justify-content:center;margin:20px calc(-1*var(--edge)) 0;padding-top:calc(.292*var(--m));text-align:center
 }
 .shelf::before{content:'';position:absolute;left:0;right:0;top:calc(.108*var(--m));height:calc(.234*var(--m));background:linear-gradient(rgba(38,28,18,.3),rgba(38,28,18,0) 9%),url(ke.webp?v=1) 50% 0/100% 100% no-repeat;-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent)}
@@ -117,6 +119,13 @@ h1 span{display:block;width:max-content}
 .notion{--face:linear-gradient(#fbfbf9,#fbfbf9);--side:#c9cacb}
 .notion .face{color:#111}
 .shelf a::after{content:'';position:absolute;z-index:-1;left:50%;bottom:calc(100% + var(--base) + var(--lift));width:calc(1.28*var(--s)*var(--m));height:calc(.07*var(--m));margin-left:calc(-.6*var(--s)*var(--m));border-radius:50%;background:radial-gradient(closest-side,rgba(44,26,10,.62),rgba(44,26,10,.34) 45%,rgba(44,26,10,0));transition:opacity .3s,transform .5s;--lift:calc(var(--up)*var(--far)/2.4*var(--m) - .035*var(--m))}
+
+/* Drawn as real things (blocks.js), they take the place of these. */
+.blocks{position:absolute;z-index:1;pointer-events:none;animation:seen .4s}
+.drawn .block{visibility:hidden;transition:visibility 0s .4s}
+.drawn a::after{opacity:0;transition:opacity 0s .4s}
+@keyframes seen{from{opacity:0}}
+.drawn a:focus-visible b{outline:3px solid var(--blue);outline-offset:3px;border-radius:3px}
 
 /* The rest of what there is to see of him, one line each */
 .rows{margin-top:18px;background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(28,34,44,.07);overflow:hidden}
@@ -234,7 +243,7 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
 .notice.did svg{display:block}
 
 @media (max-width:759px) and (hover:hover) and (pointer:fine){.desk{--page:calc(100vw - 17px)}}       /* the scroll bar of a computer takes its share */
-@media (max-width:345px){.reachable button{display:none}.shelf small{display:none}}
+@media (max-width:345px){.reachable button{display:none}.shelf small{display:none}.reach .key.copy{gap:.4em;padding-inline:.6em;font-size:14.5px}}
 
 /* A wide page shows it all at once: number and keys on the lower step, the places on the upper one, the code on the wall. */
 @media (min-width:760px) and (min-aspect-ratio:9/10){
@@ -246,7 +255,8 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
   .tools{top:10px;left:auto;right:14px}
   #show{display:none}
   .role{position:static;grid-area:1/1;margin-top:calc(.388*var(--m));padding-right:var(--pad);font-size:1em;line-height:1.4;text-wrap:pretty}
-  .role i+span+i{display:inline}
+  .role time~i,.role time:not([hidden]){display:inline}
+  .role time::before{content:', '}
   .role :not(b){position:relative;z-index:1}
   .role b{position:absolute;z-index:-1;left:var(--edge);top:calc(var(--oy) + .5*var(--m));font-size:calc(.078*var(--m));line-height:1.2;letter-spacing:-.008em}      /* what he does stands on the wall as well, below his name */
   .role em{display:inline-block;color:var(--ink)}                   /* where the line is too short, the second sentence takes one of its own */
@@ -262,7 +272,7 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
   .reach svg,.reach .copy svg{width:1.5em;height:1.5em}
   .quick .key svg{width:1.7em;height:1.7em}
   .places{grid-area:1/2/3/3;padding:0 0 .6em var(--pad)}
-  .shelf{--p:calc(.1946*var(--m));--far:.3;--up:.647;--left:calc(.433*var(--m));--s:.156;--t:.05;--turn:17deg;--drop:.3;--base:calc(.032*var(--m));justify-content:start;margin:0 0 0 calc(.318*var(--m));padding:0}
+  .shelf{--p:calc(.1946*var(--m));--far:.3;--up:.647;--left:calc(.433*var(--m));--s:.156;--t:.05;--turn:17deg;--drop:.3;--foot:.032;justify-content:start;margin:0 0 0 calc(.318*var(--m));padding:0}
   .shelf::before{display:none}
   .shelf a{padding-top:.75em;font-size:min(.9em,.178*var(--p));line-height:1.35}
   .shelf a::after{--lift:calc(var(--up)*var(--far)/2.6*var(--m) - .026*var(--m));height:calc(.052*var(--m))}
