@@ -227,7 +227,9 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
     const k = min(clamp(devicePixelRatio || 1, 2, 3), 2000 / w), c = document.createElement('canvas'); c.width = round(w * k); c.height = round(h * k);
     const g = c.getContext('2d'), range = document.createRange(), letters = [], W = 512, H = 256, small = document.createElement('canvas'), s = small.getContext('2d', {willReadFrequently: true}); small.width = W; small.height = H; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.setTransform(k, 0, 0, k, -x0 * k, -y0 * k); g.fillStyle = '#fff';
     for (const line of lines) {
-      const node = line.firstChild, style = getComputedStyle(line); g.font = `700 ${style.fontSize} ${style.fontFamily}`; const {fontBoundingBoxAscent: up, fontBoundingBoxDescent: down} = g.measureText('H');
+      const node = line.firstChild, style = getComputedStyle(line); const set = much => { g.font = `700 ${parseFloat(style.fontSize) * much}px ${style.fontFamily}`; }; set(1);
+      range.selectNodeContents(node); const own = (range.getBoundingClientRect().width - node.length * (parseFloat(style.letterSpacing) || 0)) / g.measureText(node.data).width; if (abs(own - 1) > .02 && own > .4 && own < 2.5) set(own);      // where words are enlarged for large print, those on a canvas may be so twice over
+      const {fontBoundingBoxAscent: up, fontBoundingBoxDescent: down} = g.measureText('H');
       for (let i = 0; i < node.length; i++) { range.setStart(node, i); range.setEnd(node, i + 1); const l = range.getBoundingClientRect(); const at = [node.data[i], l.left - b.left, l.top - b.top + up * l.height / (up + down)]; g.fillText(...at); letters.push({at, font: g.font, x: l.left + l.width / 2 - b.left, y: l.top + l.height / 2 - b.top, l}); }
     }
     const q = (FAR + WALL - DEEP) / FAR / m; box = [(x0 - ox) * q, (oy - y0) * q, w * q, h * q]; below = lines.length > name.children.length ? (oy - areas.at(-1).top + b.top) * q : -9; lettering(c);

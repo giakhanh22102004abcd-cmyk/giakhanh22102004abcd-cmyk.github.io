@@ -25,11 +25,19 @@
 <link rel="preload" as="font" type="font/woff2" href="be-vietnam-pro-vietnamese-700-normal.woff2" crossorigin>
 <script>
   document.documentElement.classList.add('ready', 'bare');
+  // On a telephone set to large print, the browsers inside other apps enlarge the words and nothing else, and others make the page itself narrower. How much, a word tells.
+  function largePrint() {
+    const word = document.createElement('i'), style = document.documentElement.style, set = (what, value) => Math.abs(value - 1) > .01 ? style.setProperty(what, value) : style.removeProperty(what);
+    word.style.cssText = 'position:absolute;visibility:hidden;font:100px/1 serif'; word.textContent = 'a'; document.documentElement.append(word); const much = word.getBoundingClientRect().height / 100 || 1, small = innerWidth > 200 ? Math.min(1, innerWidth / 320) : 1; word.remove();      // (a page made ready out of sight has no width yet)
+    set('--t', 1 / much); set('--z', small / much); set('--y', small * Math.min(1, 1.1 / much));
+  }
+  largePrint();
   if (window.WebGL2RenderingContext && !navigator.connection?.saveData) document.documentElement.classList.add('arriving');
 </script>
-<link rel="stylesheet" href="style.css?v=37">
-<script defer src="contact.js?v=36"></script>
-<script defer src="the.js?v=20"></script>
+<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="paper.css?v=1" media="print">
+<script defer src="contact.js?v=37"></script>
+<script defer src="the.js?v=21"></script>
 <script defer src="robot.js?v=12"></script>
 <script defer src="blocks.js?v=7"></script>
 <script type="application/ld+json">
