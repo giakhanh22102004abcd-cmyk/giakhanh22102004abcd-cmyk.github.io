@@ -41,6 +41,20 @@ html:not(.ready) .quick{grid-template-columns:repeat(3,1fr)}
 .robot{pointer-events:none}
 .poke{z-index:1;border-radius:30%;touch-action:manipulation;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .poke.held{cursor:grabbing}
+/* What the robot is asked to speak with: it hangs beside its head, on a telephone over the wall, else over the step */
+.bubble{position:absolute;z-index:2;left:var(--l);top:var(--t);translate:-100% -50%;display:grid;place-items:center;grid-auto-flow:column;gap:6px;min-width:36px;height:36px;margin-left:-5px;padding:0 9px;border-radius:12px;font-weight:700;font-size:14px;line-height:1;white-space:nowrap;color:var(--blue);background:linear-gradient(#fff 40%,#f0f2f5);box-shadow:inset 0 -2px 2px -1px rgba(60,70,86,.24),0 1px 2px rgba(28,34,44,.22),0 7px 14px -6px rgba(28,34,44,.42);transform-origin:100% 60%;animation:pops .34s cubic-bezier(.3,1.5,.5,1);transition:opacity .2s}
+.bubble::after{content:'';position:absolute;left:100%;top:50%;margin:-4px 0 0 -5px;width:9px;height:9px;border-radius:0 2px 0 0;background:#f8f9fa;transform:rotate(45deg) skew(12deg,12deg);box-shadow:1px -1px 1px -.5px rgba(28,34,44,.18)}
+.bubble::before{content:'';position:absolute;top:-6px;right:-3px;bottom:-6px;left:-6px}      /* a finger is wider than it */
+.bubble svg{width:19px;height:19px}
+.bubble span{display:none}
+.bubble:active{transform:scale(.94)}
+.bubble .hush,.bubble.on .wave,.bubble.on .horn{display:none}
+.bubble.on .hush{display:inline}
+.bubble.on{color:#fff;background:linear-gradient(#2b60ec,#1746c8)}
+.bubble.on::after{background:#1f51d8}
+.bubble.wait svg{animation:seen .5s infinite alternate}
+.poke.held~.bubble{opacity:0;pointer-events:none}
+@keyframes pops{from{transform:scale(0)}}
 .alive .things{visibility:hidden}
 /* His outline, as far as one can touch him */
 .him{position:absolute;z-index:1;left:calc(var(--ox) - .32*var(--m));top:calc(var(--oy) - .23*var(--m));width:calc(.75*var(--m));height:calc(1.12*var(--m));touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;clip-path:polygon(47.2% 4.8%,61.6% 1.2%,76.7% 8.4%,74.1% 20.4%,86% 31.3%,93.9% 50.5%,97.5% 66.2%,77.7% 71%,48.9% 71%,43.6% 86.6%,43.6% 99.1%,6.9% 99.1%,1.6% 87.8%,22% 83%,31.1% 63.8%,20.3% 56.5%,25.6% 50.5%,54.4% 42.1%,58% 26.4%,52.5% 21.2%,50.1% 14.5%)}
@@ -321,6 +335,9 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
     display:grid;grid-template-columns:calc(1.274*var(--m)) calc(1.346*var(--m));grid-template-rows:auto auto 1fr;justify-content:center;align-items:start;padding:var(--high) 0 0;--e:clamp(15px,.0345*var(--m),30px);font-size:calc(var(--e)*var(--z))
   }
   .tools{top:10px;left:auto;right:14px}
+  .bubble{left:var(--r);translate:0 -50%;margin-left:7px;padding:0 13px 0 10px;transform-origin:0 60%}
+  .bubble::after{left:0;margin-left:-4px;transform:rotate(225deg) skew(12deg,12deg)}
+  .bubble span{display:block}
   #show{display:none}
   .role{position:static;grid-area:1/1;margin-top:calc(.388*var(--m));padding-right:var(--pad);font-size:1em;line-height:1.4;text-wrap:pretty}
   .role time~i,.role time:not([hidden]){display:inline}

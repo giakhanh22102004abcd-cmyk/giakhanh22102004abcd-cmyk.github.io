@@ -334,7 +334,7 @@ if (navigator.vibrate) for (const el of all('.reach a, .reach button, .places a,
 const abroad = ![...navigator.languages || []].some(code => /^vi/i.test(code)) && new Date().getTimezoneOffset() !== -420 && !/bot|crawl|spider/i.test(navigator.userAgent);
 changeLanguage((new URL(location.href).searchParams.get('lang') || store.get('gk-bio-language') || (abroad ? 'en' : 'vi')) === 'en');
 lang.addEventListener('click', () => {
-  changeLanguage(!isEn());
+  changeLanguage(!isEn()); hush?.(); voiced();
   store.set('gk-bio-language', root.lang);
   robot?.shows(say('Chào', 'Hello'), null, 1.7);
   const url = new URL(location.href);
@@ -381,7 +381,7 @@ root.classList.remove('bare'); briefly(shelf, 'placed', 1700);
 /* The living room. If it cannot be drawn, or takes too long, the photograph of it stays. Telephones take the drawing away from a page
    that is out of sight, while one writes to him elsewhere, say: whoever comes back finds it drawn anew. */
 let staying = null;
-const settle = () => { blocks?.leave(); raised?.leave(); tiles?.leave(); board?.leave(); live = robot = blocks = raised = tiles = board = staying = null; tilt.hidden = true; root.classList.remove('arriving'); desk.classList.remove('alive'); };
+const settle = () => { hush?.(); bubble.remove(); blocks?.leave(); raised?.leave(); tiles?.leave(); board?.leave(); live = robot = blocks = raised = tiles = board = staying = null; tilt.hidden = true; root.classList.remove('arriving'); desk.classList.remove('alive'); };
 let chances = 2;
 desk.addEventListener('lost', event => {
   settle(); if (!event.detail) { weak(); return stay().catch(() => {}); } if (!chances) return; chances--;
@@ -422,7 +422,7 @@ function signOf(key) {
   if (key.matches('.call, .number, .who a, .reachable a:first-child')) return Promise.resolve('phone');
   if (!signs.has(key)) signs.set(key, (async () => {
     const own = key.querySelector('svg:not(.code)') || get(key.value ? '.save svg' : '#qr'), from = key === plate ? get('#qr') : document.querySelector(own.querySelector('use')?.getAttribute('href') || 'nothing') || own, drawing = from.cloneNode(true), image = new Image();
-    drawing.querySelector('.tick')?.remove();
+    drawing.querySelector('.tick, .hush')?.remove();
     image.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="232" height="232" viewBox="${drawing.getAttribute('viewBox')}" color="#fff" fill="none" stroke="#fff" stroke-width="${drawing.getAttribute('stroke-width') || 2}" stroke-linecap="round" stroke-linejoin="round">${drawing.innerHTML}</svg>`);
     await image.decode(); return image;
   })());
@@ -445,14 +445,31 @@ function cast(here) {
   enter(window.liveKeys({desk, home: get('.places'), keys: [get('.rows')], idle: true, after: 1000, light, still}), own => { board = own; });
 }
 
+/* The robot can speak as well: who he is, and his number, figure by figure. Nothing is heard before somebody asks for it. */
+const bubble = document.createElement('button'); let hush = null, ears = null;      // hush: how to stop it; ears: where it is heard
+bubble.type = 'button'; bubble.className = 'bubble'; bubble.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path class="horn" d="M3 9.4v5.2h3.7l5.3 4.3V5.1L6.7 9.4z"/><path class="wave" d="M15.7 8.8a4.6 4.6 0 0 1 0 6.4M18.6 5.9a8.6 8.6 0 0 1 0 12.2"/><rect class="hush" x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor"/></svg><span></span>';
+const voiced = () => { bubble.lastChild.textContent = hush ? say('Dừng', 'Stop') : say('Nghe', 'Listen'); bubble.setAttribute('aria-label', hush ? say('Dừng, đừng đọc nữa', 'Stop speaking') : say('Nghe robot giới thiệu Khánh và đọc số điện thoại', 'Hear the robot introduce Khánh and read out his number')); bubble.classList.toggle('on', !!hush); };
+bubble.addEventListener('click', async () => {
+  if (hush) return hush(); if (!robot || bubble.classList.contains('wait')) return; const who = robot, lang = root.lang;
+  bubble.classList.add('wait'); ears = ears || new (window.AudioContext || window.webkitAudioContext)(); ears.resume();      // only the press itself may open them
+  try {
+    await import('./voice.js?v=1'); toast.setAttribute('aria-live', 'off');
+    const stop = await window.liveVoice.speak(lang, ears, {robot: who, number: () => raised, write: (text, time) => message(text, {time}), act: () => { briefly(get('.call'), 'act', 950); tiles?.shine(); }, over() { hush = null; voiced(); toast.classList.remove('show'); toast.removeAttribute('aria-live'); ears.suspend(); }});
+    hush = stop; if (robot !== who || root.lang !== lang || document.hidden) stop();
+  } catch { message(say('Chưa mở được tiếng. Bấm lại giúp mình', 'No sound yet. Please try again')); }
+  bubble.classList.remove('wait'); voiced();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) hush?.(); });
+
 /* Somebody keeps him company: a small robot that greets, looks at what one is about to press, and shows it on its face. */
 async function company() {
-  const here = live; await drawers; if (live !== here) return; cast(here); const who = await window.liveRobot({desk, still: calm.matches}); if (live !== here) return who.leave();
+  const here = live; await drawers; if (live !== here) return; cast(here); const who = await window.liveRobot({desk, still: calm.matches, bubble}); if (live !== here) return who.leave();
   if (here.quiet) { here.receive(who); if (!nimble(who)) { who.leave(); throw new Error('no graphics chip'); } who.canvas.addEventListener('webglcontextlost', () => { if (live === here && robot === who) desk.dispatchEvent(new CustomEvent('lost', {detail: true})); }); }
   // Whoever comes from one of his places is greeted with its sign
   const trail = `${document.referrer} ${location.search} ${navigator.userAgent}`, place = [['tiktok', /tiktok|ttclid|musical_ly|bytedance/i], ['instagram', /instagram|igsh/i], ['facebook', /facebook\.com|fb\.com|fbclid|messenger\.com|FBA[NV]|FB_IAB/i], ['github', /\/\/github\.com/i], ['notion', /notion\.(so|site|com)/i]].find(([, known]) => known.test(trail))?.[0];
   const hello = feast() || place && await signOf(get(`.shelf .${place}`)).catch(() => null); if (live !== here) return who.leave();
   here.canvas.after(who.canvas, who.touch); if (!here.quiet) here.receive(who); robot = who; who.enter(greet, hello);
+  setTimeout(() => { if (robot === who && (window.AudioContext || window.webkitAudioContext)) { voiced(); who.touch.after(bubble); } }, calm.matches ? 0 : 2300);      // it says so while it waves
   const ears = new AbortController(), hear = (what, act, whom = document) => whom.addEventListener(what, act, {passive: true, signal: ears.signal}); desk.addEventListener('lost', () => ears.abort(), {once: true});
   // Whatever one is about to press, its sign comes up on its face. The keys below it, it points at; for the rest a glance will do.
   let over = null; const show = (key, long) => signOf(key).then(sign => { if (robot === who && (long || over === key)) who.shows(sign, key, long || (key.closest('.reach') ? 0 : 1.6), !!key.closest('.reach')); });
