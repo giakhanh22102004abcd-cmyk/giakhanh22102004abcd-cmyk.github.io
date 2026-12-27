@@ -2,6 +2,8 @@
    film itself: the same models, the same light and the same second. live.js on the page sends the moment and
    the view, and gets a picture back. */
 importScripts('engine.js'+self.location.search);
+// While the scene is built the page learns how far it is. Nobody knows beforehand how many files a scene needs: each one brings it a part of the rest of the way.
+{let far=0;self.told=to=>{if(far>=1)return;far=Math.max(far,to??far+(.74-far)*.09*(far<.74));postMessage({type:'progress',far})}}
 let at=t=>t,things=null;
 /* On the first screen the scene stands beside the words and runs at its own pace, see opening-plan.js. The page
    always learns where the things are that it puts a name on. */
@@ -53,7 +55,7 @@ const tried=async key=>{const r=await self.act?.(key);kept=null;self.trial=key==
 const back=s=>{if(!self.openingPlan)return s;let a=0,b=60;for(let i=0;i<40;i++){const m=(a+b)/2;if(at(m)<s)a=m;else b=m}return a};
 onmessage=async({data:d})=>{
  try{
-  if(d.type==='open'){orbit={turn:0,tilt:0,near:1,room:null};await begin(d);postMessage({type:'ready'});return}
+  if(d.type==='open'){orbit={turn:0,tilt:0,near:1,room:null};await begin(d);self.told=null;postMessage({type:'ready'});return}
   if(d.type==='act'){await tried(d.key);return}
   if(d.type==='pick'){const key=d.back||d.n!==undefined?undefined:visit.touch(d);if(key!==undefined)await tried(key);else postMessage({type:'picked',...visit.pick(d)});return}
   if(canvas.width!==d.W||canvas.height!==d.H){renderer.setSize(d.W,d.H,false);sheetOf.width=d.W;sheetOf.height=d.H}

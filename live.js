@@ -13,14 +13,15 @@ function open(box,{name,label,total,time,shape,part,things,before=null,seat,onTi
  let rich=false,poor=false; // the shade in the corners: always on a fast machine, on others as soon as the scene stands still
  let act=null,bar=null,t=time,playing=false,busy=false,ready=false,closed=false,seen=true,fresh=true,fine=false,scale=1,usual=30,room=[-1.4,1.4],drag=null,held=false,last=0,loop=0,times=[],sent=0,rest=0,hello=0,movedAt=0,press=null,flight=null,visiting=false,told=0;
  canvas.className='film-live';canvas.tabIndex=0;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',tr('Cảnh 3D: ','3D scene: ')+label+'. '+tr('Phím mũi tên để xoay, phím cộng và trừ để lại gần hoặc lùi ra, phím Enter để tới vật ở giữa, phím Esc để về toàn cảnh.','Arrow keys turn it, plus and minus come nearer or go back, Enter goes to the thing in the middle, Escape back to the whole scene.'));
- hint.className='film-hint';hint.setAttribute('role','status');hint.textContent=tr('Đang dựng cảnh 3D…','Building the 3D scene…');box.insertBefore(canvas,before);box.append(hint);
+ hint.className='film-hint building';hint.setAttribute('role','status');hint.textContent=tr('Đang dựng cảnh 3D…','Building the 3D scene…');box.insertBefore(canvas,before);box.append(hint);
  const fail=reason=>{if(closed)return;console.warn('live scene: '+reason);close();onFail()};
  const patience=setTimeout(()=>{if(!ready)fail('took too long')},45000);
  worker.onerror=e=>fail(e.message);
  worker.onmessage=({data:d})=>{
   if(closed)return;
   if(d.type==='failed')return fail(d.reason);
-  if(d.type==='ready'){ready=true;clearTimeout(patience);fresh=true;wake();return}
+  if(d.type==='progress'){hint.style.setProperty('--far',d.far.toFixed(3));return}
+  if(d.type==='ready'){ready=true;hint.style.setProperty('--far',1);clearTimeout(patience);fresh=true;wake();return}
   if(d.type==='acted')return acted(d);
   if(d.type==='picked')return fly(d);
   busy=false;pen.transferFromImageBitmap(d.picture);if(d.room&&!flight)room=d.room;if(d.places)onPlaces?.(d.places);
@@ -34,7 +35,7 @@ function open(box,{name,label,total,time,shape,part,things,before=null,seat,onTi
    clearTimeout(rest);if(scale<1||!rich)rest=setTimeout(()=>{if(!closed&&!busy&&!fresh&&!playing&&!moving()&&(!act||act.over)){fine=true;draw(1,usual<140)}},220);
   }
   if(!box.classList.contains('turning')){
-   box.classList.add('turning');hint.textContent=matchMedia('(pointer:coarse)').matches?tr('Vuốt ngang để xoay, chạm vào vật để tới gần','Swipe to turn, tap a thing to go to it'):tr('Kéo để xoay, bấm vào vật để tới gần','Drag to turn, press a thing to go to it');
+   box.classList.add('turning');hint.classList.remove('building');hint.textContent=matchMedia('(pointer:coarse)').matches?tr('Vuốt ngang để xoay, chạm vào vật để tới gần','Swipe to turn, tap a thing to go to it'):tr('Kéo để xoay, bấm vào vật để tới gần','Drag to turn, press a thing to go to it');
    if(!calm.matches)hello=performance.now()+500;setTimeout(()=>hint.classList.add('gone'),7000);bar=tryOut(name,box,seat,key=>{if(ready){hello=0;worker.postMessage({type:'act',key})}});onReady();
   }
   wake();

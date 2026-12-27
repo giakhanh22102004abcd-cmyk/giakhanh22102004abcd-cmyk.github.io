@@ -6,7 +6,8 @@
 const ROOT=new URL('../../',self.location.href).href,MARK=self.location.search,fromTop=f=>/^(https?|blob|data):/.test(f)?f:ROOT+f.replace(/^\//,'')+(f.includes('?')?'':MARK);
 importScripts(fromTop('vendor/three-films.min.js'));
 {const load=self.importScripts;self.importScripts=(...files)=>{files=files.filter(f=>!/three/.test(f)).map(fromTop);if(files.length)load(...files)}}
-{const get=self.fetch.bind(self);self.fetch=(url,o)=>get(typeof url==='string'?fromTop(url):url,o)}
+// self.told, set by live-engine.js, hears how far the building has come: from 0 to 1, and a step for every file that arrives.
+{const get=self.fetch.bind(self);self.fetch=(url,o)=>get(typeof url==='string'?fromTop(url):url,o).then(r=>{self.told?.();return r})}
 importScripts('world-kit.js');
 
 const clamp=(x,a=0,b=1)=>max(a,min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
@@ -202,7 +203,7 @@ function warmUp(){
 }
 async function open({name,W,H,view,plain}){
  if(view)self.wide=view;
- importScripts('/scripts/films/'+name+'.js');
+ importScripts('/scripts/films/'+name+'.js');self.told?.(.18);
  const film=self.film;canvas=new OffscreenCanvas(W,H);sheetOf=new OffscreenCanvas(W,H);ink=sheetOf.getContext('2d',{alpha:false});
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setSize(W,H,false);
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=film.exposure??1.12;
@@ -215,13 +216,13 @@ async function open({name,W,H,view,plain}){
  sun.castShadow=true;sun.shadow.mapSize.setScalar(2048);const s=film.reach??3;Object.assign(sun.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:.5,far:24});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;sun.shadow.radius=5;
  // The lights turn with the viewer, so that no side of the scene falls dark while the view goes round.
  self.follow=(turn)=>{const turnLamp=(l,x,y,z)=>{l.position.set(x*cos(turn)+z*sin(turn),y,-x*sin(turn)+z*cos(turn)).add(look);l.target.position.copy(look);l.target.updateMatrixWorld()};turnLamp(sun,-3.6,5.8,4.6);turnLamp(fill,4.6,1.8,4.6);turnLamp(rim,2.8,3.8,-5.2)};
- play=await film.build(scene);if(wide){renderer.setSize(W,H,false);widen()}
+ self.told?.(.26);play=await film.build(scene);self.told?.(.78);if(wide){renderer.setSize(W,H,false);widen()}
  bare=!!plain;if(bare){scene.updateMatrixWorld(true);clear()}
  scene.traverse(o=>{if(o.isMesh&&o.material&&'envMapIntensity' in o.material&&!o.material.userData.env)o.material.envMapIntensity=film.reflect??.55});
  let at=0;starts=film.steps.map(s=>{const a=at;at+=s;return a});total=at;
  // All shaders are handed to the graphics card at once: it translates them side by side, one after the other takes twice as long.
  renderer.compile(scene,camera);
- frame(0);if(orbit)warmUp();let triangles=renderer.info.render.triangles;
+ frame(0);if(orbit){self.told?.(.86);warmUp()}let triangles=renderer.info.render.triangles;
  return {steps:film.steps,triangles};
 }
 /* The scene can also be drawn live, see live-engine.js. orbit then says how far the visitor has turned away from

@@ -22,6 +22,9 @@
 .film.turning :is(img,video){opacity:0;transition:opacity .3s .4s}
 .film-hint{position:absolute;z-index:2;left:12px;top:12px;max-width:calc(100% - 24px);padding:9px 14px 10px;border-radius:8px;background:#0b151ad9;color:#fff;font:500 .95rem/1.35 var(--body);pointer-events:none;transition:opacity .5s}
 :is(.film.touched .film-hint,.film-hint.gone){opacity:0}
+/* While the scene is being built, a line under the words shows how far it is. */
+.film-hint.building{padding-bottom:13px;overflow:hidden}
+.film-hint.building:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--mint,#8fdcc0);transform:scaleX(var(--far,.03));transform-origin:0 50%;transition:transform .45s cubic-bezier(.2,.7,.3,1)}
 /* What the visitor can try in the scene, see tryOut in live.js. */
 .bare .names{visibility:hidden}
 .trial{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;min-height:76px;padding:12px 0 6px;color:#fff;font:500 1rem/1.4 var(--body)}
