@@ -58,6 +58,8 @@ const HAND=(()=>{
   {const was=P.slice();for(let r=0;r<2;r++){const [Q]=finer(P,W,F);for(let i=0;i<n0;i++)for(let c=0;c<3;c++)P[i*W+c]+=.7*(was[i*W+c]-Q[i*W+c])}}
   for(let r=0;r<times;r++)[P,F]=finer(P,W,F);
   const n=P.length/W,place=new Float32Array(n*3),pos=[],paint=[],mark=[],inner=[],bind=[];for(let i=0;i<n;i++)for(let c=0;c<3;c++)place[3*i+c]=P[i*W+c];
+  // The end of the wrist takes on the oval of the forearm and sinks into it, so that the two skins meet without a step.
+  for(let i=0;i<n;i++){const x=place[3*i],w=S(-.008,-.036,x);if(w>0){const y=place[3*i+1],z=place[3*i+2],l=Math.hypot(y/.0284,z/.0189)||1,k=mix(1.012,.955,S(-.036,-.053,x))/l;place[3*i+1]=mix(y,y*k,w);place[3*i+2]=mix(z,z*k,w)}}
   const N=normalsOf(place,F);
   for(let i=0;i<n;i++){
    const p=[place[3*i],place[3*i+1],place[3*i+2]],nz=N[3*i+2],w=P.subarray(i*W+3,i*W+W),q=follow(p,w);pos.push(p);
@@ -120,11 +122,12 @@ const HAND=(()=>{
   paint.forEach((c,i)=>C.set(c,i*3));g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('color',new T.BufferAttribute(C,3));
   g.setAttribute('rest',new T.BufferAttribute(new Float32Array(pos.flat()),3));g.setAttribute('mark',new T.BufferAttribute(new Float32Array(mark.flat()),4));g.setAttribute('inner',new T.BufferAttribute(new Float32Array(inner),1));
   const flip=[];for(let i=0;i<index.length;i+=3)s>0?flip.push(index[i],index[i+1],index[i+2]):flip.push(index[i],index[i+2],index[i+1]);g.setIndex(flip);
-  const mesh=new T.Mesh(g,material);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;let last='';const round=new Float32Array(skin*3);
+  const mesh=new T.Mesh(g,material);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.userData.s=s;let last='';const round=new Float32Array(skin*3);
   // arm: the way of the forearm, seen from the hand (a, b, c). The skin of the wrist goes with it, so that a bent wrist has no step.
-  mesh.shape=(say,arm=[1,0,0])=>{
-   const key=JSON.stringify([say,arm.map(x=>Math.round(x*500))]);if(key===last)return;last=key;
-   const way=unit(arm),turnBy=Math.acos(clamp(way[0],-1,1)),axis=turnBy>.004?unit([0,-way[2],way[1]]):[0,1,0];
+  // spin: how far the hand is turned round the forearm. The end of the wrist stays behind with the arm.
+  mesh.shape=(say,arm=[1,0,0],spin=0)=>{
+   const key=JSON.stringify([say,arm.map(x=>Math.round(x*500)),Math.round(spin*200)]);if(key===last)return;last=key;
+   const way=mesh.userData.way=unit(arm),turnBy=Math.acos(clamp(way[0],-1,1)),axis=turnBy>.004?unit([0,-way[2],way[1]]):[0,1,0];
    const now=bones(poseOf(say)).flat(),turn=[{M:SAME,o:[0,0,0]}],halves=[];
    now.forEach((q,i)=>{const own=moved(LYING[i],q),before=i%3?turn[i].M:SAME,k=half(before,own.M),bent=Math.acos(clamp((before[0][0]*own.M[0][0]+before[1][0]*own.M[1][0]+before[2][0]*own.M[2][0]+before[0][1]*own.M[0][1]+before[1][1]*own.M[1][1]+before[2][1]*own.M[2][1]+before[0][2]*own.M[0][2]+before[1][2]*own.M[1][2]+before[2][2]*own.M[2][2]-1)/2,-1,1));turn.push({M:own.M,o:shiftOf(own)});
     // A bent joint stands out a little on the back of the finger.
@@ -135,6 +138,7 @@ const HAND=(()=>{
     for(const [k,m] of bind[i]){if(!k){a+=m*x;b+=m*y;c+=m*z;continue}const {M,o}=turn[k];a+=m*(M[0][0]*x+M[0][1]*y+M[0][2]*z+o[0]);b+=m*(M[1][0]*x+M[1][1]*y+M[1][2]*z+o[1]);c+=m*(M[2][0]*x+M[2][1]*y+M[2][2]*z+o[2]);if(nail){e+=m*(M[0][0]*u+M[0][1]*v+M[0][2]*w);f+=m*(M[1][0]*u+M[1][1]*v+M[1][2]*w);h+=m*(M[2][0]*u+M[2][1]*v+M[2][2]*w)}}
     // Under a sleeve the wrist is drawn in a little, so that it does not come through the cloth.
     if(sleeve&&x<.008){const q=1-.27*S(.008,-.020,x);b*=q;c*=q}
+    if(spin&&x<-.002){const q=-s*spin*S(-.002,-.046,x),C0=cos(q),S0=sin(q);[b,c]=[b*C0-c*S0,b*S0+c*C0]}
     if(x<.016&&turnBy>.004){const q=turnBy*S(.014,-.026,x),C1=cos(q),S1=sin(q),V1=1-C1,[,j,k]=axis,d=j*b+k*c;[a,b,c]=[a*C1+(j*c-k*b)*S1,b*C1+k*a*S1+j*d*V1,c*C1-j*a*S1+k*d*V1]}
     at[3*i]=a;at[3*i+1]=b;at[3*i+2]=c;if(nail){N[3*i]=-s*h;N[3*i+1]=-e;N[3*i+2]=f}
     P[3*i]=-s*c/K;P[3*i+1]=-a/K;P[3*i+2]=b/K;

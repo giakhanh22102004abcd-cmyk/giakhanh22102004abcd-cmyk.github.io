@@ -43,6 +43,11 @@ async function figure({who,size=1,tint=null,shade=1}){
  const {maps}=d,mat=(map,normalMap,o)=>new T.MeshStandardMaterial({map,normalMap,normalScale:new T.Vector2(1,1),roughness:.82,metalness:0,side:T.DoubleSide,shadowSide:T.BackSide,...o});
  const cloth=mat(maps.body,maps.bodyN,{color:new T.Color(tint??0xffffff).multiplyScalar(shade)}),skin=mat(maps.face,maps.faceN,{roughness:.56,color:new T.Color(shade,shade,shade)}),hair=maps.hair&&mat(maps.hair,null,{roughness:.62,alphaTest:.42,shadowSide:T.DoubleSide}),things=maps.things&&mat(maps.things,null,{roughness:.3,...(d.clear?{transparent:true,depthWrite:false}:{side:T.FrontSide})});
  skin.emissive.set(0x3a1408).multiplyScalar(.16);
+ if(d.bare){ // A bare forearm takes on the colour of the hand towards the wrist, and ends where the hand has taken over.
+  const along=new Float32Array(n).fill(-9),at=new T.Vector3();for(const q of ['L_','R_']){const H=bones[q+'Hand'].p,ax=H.clone().sub(bones[q+'Forearm'].p).normalize(),own=d.bones.map(([name])=>name===q+'Hand'||name===q+'Forearm');for(let i=0;i<n;i++){let w=0;for(let k=0;k<4;k++)if(own[fine.ji[4*i+k]])w+=fine.jw[4*i+k];if(w>127)along[i]=at.fromArray(pos,3*i).sub(H).dot(ax)/size}}
+  g.setAttribute('wrist',new T.BufferAttribute(along,1));const flesh={value:new T.Color(...d.tone)};
+  cloth.onBeforeCompile=q=>{q.uniforms.flesh=flesh;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute float wrist;varying float vWrist;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWrist=wrist;');
+   q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 flesh;varying float vWrist;').replace('#include <map_fragment>','#include <map_fragment>\nif(vWrist>-.034)discard;diffuseColor.rgb=mix(diffuseColor.rgb,flesh*vec3(.98,.87,.79),smoothstep(-.215,-.056,vWrist));')};cloth.customProgramCacheKey=()=>'bare arm'}
  const mesh=(kinds,parent)=>{const q=g.clone();q.morphAttributes=g.morphAttributes;q.morphTargetsRelative=true;q.setIndex(new T.BufferAttribute(ix,1));const mats=[];for(const [a,c,k] of fine.parts)if(kinds.includes(k)&&[cloth,skin,hair,things][k]){q.addGroup(a,c,mats.length);mats.push([cloth,skin,hair,things][k])}if(!mats.length)return null;const m=new T.SkinnedMesh(q,mats);m.frustumCulled=false;m.boundingSphere=new T.Sphere(v3(0,.9,0),2.6);m.castShadow=m.receiveShadow=true;m.bind(skeleton,new T.Matrix4());parent.add(m);return m};
  const skull=new T.Group();root.add(skull);const trunk=mesh([0],root),things2=mesh([3],root),face=mesh([1,2],skull);
  // The library gives its women short arms: with these factors the wrist hangs where it does on a person of that height.
@@ -103,7 +108,7 @@ async function actor({who,size=1,hat=null,smile=.22,seat=.02,glove=null,tint=nul
    // The forearm turns with the hand: most of the way in the arm itself, the rest at the wrist.
    const fore1=frameOf(way,elbowPole).multiply(arms[k].f2),a=L.thumb.clone().applyQuaternion(fore1),b=v3(0,0,1).applyQuaternion(L.hand.quaternion);a.addScaledVector(way,-a.dot(way)).normalize();b.addScaledVector(way,-b.dot(way)).normalize();
    const angle=Math.atan2(v3().crossVectors(a,b).dot(way),clamp(a.dot(b),-1,1));put(n+'Forearm',elbow,Q().setFromAxisAngle(way,angle*.62).multiply(fore1));put(n+'Hand',wrist,L.hand.quaternion.clone().multiply(L.rest));
-   const r=way.clone().applyQuaternion(L.hand.quaternion.clone().invert());L.palm.shape(h?.grip??grip,[-r.y,r.z,-s*r.x]);
+   const r=way.clone().applyQuaternion(L.hand.quaternion.clone().invert());L.palm.shape(h?.grip??grip,[-r.y,r.z,-s*r.x],f.d.bare?angle*(self.SPIN??.38):0);
   }
  }
  /* What a living face does by itself: it blinks, looks about a little and never stands quite still.

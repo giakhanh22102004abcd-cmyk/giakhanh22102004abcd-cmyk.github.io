@@ -10,6 +10,7 @@ const english=document.documentElement.lang==='en',tr=(vi,en)=>english?en:vi,rev
    the frame begins in it. seat(row): where the row of things to try goes, if not right under the picture. */
 function open(box,{name,label,total,time,shape,part,things,before=null,seat,onTime,onReady,onFail,onPlaces}){
  const canvas=document.createElement('canvas'),pen=canvas.getContext('bitmaprenderer'),hint=document.createElement('p'),worker=new Worker('scripts/films/live-engine.js'+revision),fingers=new Map(),view={turn:0,tilt:0,near:1,way:1,trip:0},glide={turn:0,tilt:0};
+ let rich=false,poor=false; // the shade in the corners: always on a fast machine, on others as soon as the scene stands still
  let act=null,bar=null,t=time,playing=false,busy=false,ready=false,closed=false,seen=true,fresh=true,fine=false,scale=1,usual=30,room=[-1.4,1.4],drag=null,held=false,last=0,loop=0,times=[],sent=0,rest=0,hello=0,movedAt=0,press=null,flight=null,visiting=false,told=0;
  canvas.className='film-live';canvas.tabIndex=0;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',tr('Cảnh 3D: ','3D scene: ')+label+'. '+tr('Phím mũi tên để xoay, phím cộng và trừ để lại gần hoặc lùi ra, phím Enter để tới vật ở giữa, phím Esc để về toàn cảnh.','Arrow keys turn it, plus and minus come nearer or go back, Enter goes to the thing in the middle, Escape back to the whole scene.'));
  hint.className='film-hint';hint.setAttribute('role','status');hint.textContent=tr('Đang dựng cảnh 3D…','Building the 3D scene…');box.insertBefore(canvas,before);box.append(hint);
@@ -27,9 +28,10 @@ function open(box,{name,label,total,time,shape,part,things,before=null,seat,onTi
   if(fine)fine=false;else{
    // How long a picture takes decides how many points the next ones have.
    times.push(performance.now()-sent);if(times.length>9)times.shift();usual=[...times].sort((a,b)=>a-b)[times.length>>1];
-   if(times.length>=5){if(usual>46&&scale>.42){scale=Math.max(.42,scale*.8);times=[]}else if(usual<15&&scale<1){scale=Math.min(1,scale*1.2);times=[]}}
+   if(times.length>=5){if(usual>46&&scale>.42){scale=Math.max(.42,scale*.8);times=[]}else if(usual<15&&scale<1){scale=Math.min(1,scale*1.2);times=[]}
+    if(!rich&&!poor&&scale===1&&usual<9){rich=true;times=[]}else if(rich&&usual>17){rich=false;poor=true;times=[]}}
    // As soon as the scene stands still, it is drawn once more with all its points.
-   clearTimeout(rest);if(scale<1)rest=setTimeout(()=>{if(!closed&&!busy&&!fresh&&!playing&&!moving()){fine=true;draw(1)}},220);
+   clearTimeout(rest);if(scale<1||!rich)rest=setTimeout(()=>{if(!closed&&!busy&&!fresh&&!playing&&!moving()&&(!act||act.over)){fine=true;draw(1,usual<140)}},220);
   }
   if(!box.classList.contains('turning')){
    box.classList.add('turning');hint.textContent=matchMedia('(pointer:coarse)').matches?tr('Vuốt ngang để xoay, chạm vào vật để tới gần','Swipe to turn, tap a thing to go to it'):tr('Kéo để xoay, bấm vào vật để tới gần','Drag to turn, press a thing to go to it');
@@ -39,7 +41,7 @@ function open(box,{name,label,total,time,shape,part,things,before=null,seat,onTi
  };
  worker.postMessage({type:'open',name,shape,things});
  const size=k=>{const r=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),q=Math.min(1,1600/(r.width*d))*d*k;return [Math.max(2,Math.round(r.width*q)),Math.max(2,Math.round(r.height*q))]};
- const draw=k=>{busy=true;sent=performance.now();const [W,H]=size(k);worker.postMessage({type:'look',t,...view,W,H,part:part?.(),clock:act?.clock||0})};
+ const draw=(k,full=rich)=>{busy=true;sent=performance.now();const [W,H]=size(k);worker.postMessage({type:'look',t,...view,W,H,part:part?.(),clock:act?.clock||0,rich:full})};
  const wake=()=>{if(!loop&&!closed)loop=requestAnimationFrame(step)};
  const moving=()=>!!hello||!!flight||!drag&&(Math.abs(outside())>.002||Math.abs(glide.turn)>.0004||Math.abs(glide.tilt)>.0004);
  // room: how far the scene can be tilted and, where it matters, turned at this moment.
@@ -123,7 +125,7 @@ const trials={
  yolo:{ask:['Cho một người đi lại gần hoặc ra xa, xem khung đổi cỡ','Send someone nearer or farther and watch the frame change size'],then:['Bấm thẳng vào một người cũng được','You can also press a person'],chips:[['last','Người xa nhất bước lại gần','The farthest one comes nearer'],['first','Người gần nhất đi ra xa','The nearest one walks away'],['home','Về chỗ cũ','Everyone back']]},
  video:{ask:['Cảnh số 5 quay ra cái chai bị méo. Bạn duyệt thế nào?','Scene 5 shows a melted bottle. What do you decide?'],chips:[['back','Trả lại, quay lại cảnh này','Send it back'],['pass','Cho qua','Let it through']]},
  leaf:{ask:['Đưa một tấm ảnh thật cho ứng dụng, xem nó trả lời gì','Give the app a real photo and see what it answers'],then:['Ba ảnh đầu là ảnh kiểm thử, AI chưa từng thấy khi học','The first three are test photos the AI never learned from'],chips:[['algal','Lá đốm rong','Algal spot',,'demo/leaf/samples/small/algal_spot.webp'],['thrips','Con bọ trĩ','Thrips',,'demo/leaf/samples/small/field_thrips.webp'],['healthy','Lá khỏe','Healthy leaf',,'demo/leaf/samples/small/healthy.webp'],['coffee','Ly cà phê','A cup of coffee',,'demo/leaf/samples/small/coffee.webp']]},
- hive:{ask:['Bật loa, nghe tiếng thật của một tổ ong rồi xem máy so thế nào','Turn on the sound: listen to a real hive and see how it is compared'],then:['Đây là tổ máy bắt rõ nhất trong bốn tổ đã thử','This is the clearest case of the four hives that were tested'],chips:[['queen','Lúc còn chúa','With its queen','assets/sound/hive-queen.mp3'],['queenless','Sau khi mất chúa','After losing her','assets/sound/hive-queenless.mp3'],['newqueen','Chúa mới chưa được nhận','A new queen, not accepted','assets/sound/hive-newqueen.mp3']]}
+ hive:{ask:['Bật loa, nghe tiếng thật của một tổ ong rồi xem máy so thế nào','Turn on the sound: listen to a real hive and see how it is compared'],then:['Đây là tổ máy bắt rõ nhất trong bốn tổ đã thử','This is the clearest case of the four hives that were tested'],chips:[['queen','Lúc còn chúa','With its queen','assets/sound/hive-queen.mp3'],['queenless','Sau khi mất chúa','After losing her','assets/sound/hive-queenless.mp3'],['newqueen','Có chúa mới','A new queen','assets/sound/hive-newqueen.mp3']]}
 };
 return {open};
 })();

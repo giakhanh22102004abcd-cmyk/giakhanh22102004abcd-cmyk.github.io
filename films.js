@@ -98,7 +98,7 @@ function markup(id,alt){
  const film=films[id];
  if(!film)return null;
  return {
-  picture:`<div class="film" data-film="${id}">${image(id,alt)}<p class="film-say" hidden></p><button type="button" class="film-turn" hidden>${icons.turn}<span>${tr('Xoay 360°','Turn 360°')}</span></button><button type="button" class="film-toggle" aria-label="${tr('Phát phim','Play the film')}: ${alt}">${icons.play}</button></div>`,
+  picture:`<div class="film" data-film="${id}">${image(id,alt)}<p class="film-say" hidden></p><button type="button" class="film-turn" hidden>${icons.turn}<span>${tr('Xoay 360° và tự thử','Turn it and try it')}</span></button><button type="button" class="film-toggle" aria-label="${tr('Phát phim','Play the film')}: ${alt}">${icons.play}</button></div>`,
   steps:`<ol class="film-steps" aria-label="${tr('Các bước trong phim','Steps in the film')}">${film.steps.map(s=>`<li><button type="button">${s}</button></li>`).join('')}</ol>`,
   real:`<p class="film-real"><b>${tr('Ngoài thực tế','In practice')}</b> ${film.real[0]} <a href="${film.real[1]}" target="_blank" rel="noopener">${film.real[2]}</a></p>`,
   note:`<p class="film-note">${film.note}</p>`
@@ -181,7 +181,7 @@ function mount(root,now=false){
  const nameThings=()=>names?null:loadNames().then(all=>{if(!gone&&!names){names=all.attach(box,id);if(names)names.press=n=>live?.visit(n);names?.tie(live?.t??video?.currentTime??0)}}).catch(()=>{});
  const unname=()=>{if(tile){names?.close();names=null}else names?.turned(null)};
  /* "Turn the scene": the film stops, and the scene of the same second takes its place, see live.js. */
- const back=()=>{const t=live.t;live.close();live=null;unname();if(tile)grow(false);turner.innerHTML=icons.turn+`<span>${tr('Xoay 360°','Turn 360°')}</span>`;stopped=false;chosen=player;if(!video||video.readyState<1)pending=t;else video.currentTime=t;show(t);play();label()};
+ const back=()=>{const t=live.t;live.close();live=null;unname();if(tile)grow(false);turner.innerHTML=icons.turn+`<span>${tr('Xoay 360° và tự thử','Turn it and try it')}</span>`;stopped=false;chosen=player;if(!video||video.readyState<1)pending=t;else video.currentTime=t;show(t);play();label()};
  async function enter(){
   const t=video?.currentTime||pending||film.still||0;stopped=true;chosen=null;pause();turner.disabled=true;box.classList.add('waiting');
   const cannot=()=>{live=null;unname();if(tile)grow(false);box.classList.remove('waiting');broken=true;offer();label();const p=Object.assign(document.createElement('p'),{className:'film-hint',textContent:tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.')});p.setAttribute('role','status');box.append(p);setTimeout(()=>p.remove(),6000);stopped=false;queue()};
@@ -195,7 +195,7 @@ function mount(root,now=false){
  // The button comes and goes with the effects switch.
  let broken=false;const offer=()=>{const can=!!live||!broken&&canTurn();turner.hidden=!can;box.classList.toggle('graspable',can)};
  if(turner){turner.addEventListener('click',()=>live?back():enter());grasp(box,()=>{if(!live&&!turner.hidden&&!turner.disabled)enter()});offer();offers.add(offer)}
- const alone=e=>{if(live&&e.detail!==box){live.close();live=null;unname();if(tile)root.classList.remove('big');turner.innerHTML=icons.turn+`<span>${tr('Xoay 360°','Turn 360°')}</span>`;stopped=false;label();queue()}};
+ const alone=e=>{if(live&&e.detail!==box){live.close();live=null;unname();if(tile)root.classList.remove('big');turner.innerHTML=icons.turn+`<span>${tr('Xoay 360° và tự thử','Turn it and try it')}</span>`;stopped=false;label();queue()}};
  addEventListener('gk-scene',alone);
  if(tile){root.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){rested=player;queue()}});root.addEventListener('pointerleave',()=>{if(rested===player)rested=null})}
  if(turner&&!tile)nameThings();

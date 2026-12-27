@@ -317,22 +317,22 @@ float k=max(0.,1.-sum*4.6/(pow(R,6.)*24.)*R);gl_FragColor=vec4(k,-p.z/80.,0.,1.)
 let haze=null;
 function shoot(k){
  const soft=shot?.soft,W=canvas.width,H=canvas.height;ink.globalAlpha=k;
- if(!soft||!self.subject){renderer.render(scene,camera);if(self.film.corners!==0)corners(self.film.corners??.62);ink.drawImage(canvas,0,0);return}
+ const dark=(!orbit||self.rich)&&self.film.corners!==0?self.film.corners??.62:0;if(!soft||!self.subject){renderer.render(scene,camera);if(dark)corners(dark);ink.drawImage(canvas,0,0);return}
  const near=self.subject,seen=near.map(o=>o.visible),r=soft*H/max(1,orbit?.near||1);near.forEach(o=>{o.visible=false});renderer.render(scene,camera);near.forEach((o,i)=>{o.visible=seen[i]});
  if('filter' in ink){ink.filter=`blur(${r.toFixed(1)}px)`;ink.drawImage(canvas,-2*r,-2*r,W+4*r,H+4*r);ink.filter='none'}
  else{ // Without the blur of the browser: nineteen copies, a little apart, on a small sheet.
   const q=.25,w=max(8,W*q|0),h=max(8,H*q|0);haze||=[0,1].map(()=>new OffscreenCanvas(8,8).getContext('2d'));for(const x of haze){x.canvas.width=w;x.canvas.height=h;x.imageSmoothingQuality='high'}const [a,b]=haze;a.drawImage(canvas,0,0,w,h);
   for(let i=0;i<19;i++){const d=1.9*r*q*sqrt(i/18);b.globalAlpha=1/(i+1);b.drawImage(a.canvas,d*cos(i*2.4),d*sin(i*2.4))}ink.imageSmoothingQuality='high';ink.drawImage(b.canvas,-2,-2,W+4,H+4)}
  const rest=scene.children.filter(o=>o.visible&&!o.isLight&&!near.includes(o)),ground=scene.background;rest.forEach(o=>{o.visible=false});scene.background=null;renderer.setClearColor(0,0);
- renderer.shadowMap.autoUpdate=false;renderer.render(scene,camera);if(self.film.corners!==0)corners(self.film.corners??.62);ink.drawImage(canvas,0,0);rest.forEach(o=>{o.visible=true});scene.background=ground;
+ renderer.shadowMap.autoUpdate=false;renderer.render(scene,camera);if(dark)corners(dark);ink.drawImage(canvas,0,0);rest.forEach(o=>{o.visible=true});scene.background=ground;
 }
-let direct=false; // live only: the picture is on the canvas itself, nothing had to be laid over it
+let direct=false; // live only: the picture is on the canvas itself, nothing had to be laid over it. self.rich: with the shade in the corners
 function frame(t){
  direct=false;
  // A cut between two shots, softened: the first one holds its last picture, the second one its first.
  const cut=cuts().find(c=>abs(t-c)<.24);if(cut){pass=0;stage(min(t,cut-.001));shoot(1);stage(max(t,cut+.001));shoot(S(cut-.24,cut+.24,t));return}
  pass=0;blend=0;stage(t);const b=blend,back=S(total-.5,total,t);
- if(orbit&&(b<=.004||b>=.996)&&back<=.004&&!shot?.soft){renderer.render(scene,camera);direct=true;return}
+ if(orbit&&(b<=.004||b>=.996)&&back<=.004&&!shot?.soft){renderer.render(scene,camera);if(self.rich&&self.film.corners!==0)corners(self.film.corners??.62);direct=true;return}
  if(b>.004&&b<.996){pass=1;stage(t);shoot(1);pass=2;stage(t);shoot(b);pass=0}else shoot(1);
  if(back>.004){stage(0);shoot(back)}
 }

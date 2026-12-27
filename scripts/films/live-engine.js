@@ -59,7 +59,7 @@ onmessage=async({data:d})=>{
   if(canvas.width!==d.W||canvas.height!==d.H){renderer.setSize(d.W,d.H,false);sheetOf.width=d.W;sheetOf.height=d.H}
   // part: how large the whole film would be in this frame, and where its cut-out begins.
   Object.assign(orbit,{turn:d.turn,tilt:d.tilt,near:d.near,aim:visit.aim(d)});if(d.part)orbit.part=[d.part[0]*d.W,d.part[1]*d.H,d.part[2]*d.W,d.part[3]*d.H];
-  self.clock=d.clock||0;frame(clamp(self.trial?.second?self.trial.second(self.clock):at(d.t),0,total-.001));
+  self.clock=d.clock||0;self.rich=!!d.rich;frame(clamp(self.trial?.second?self.trial.second(self.clock):at(d.t),0,total-.001));
   // Seen from the side or from behind, a thing may stand behind others. Then it goes without its name.
   const round=abs(((d.turn+PI)%(2*PI)+2*PI)%(2*PI)-PI)>1.1,lost=visit.lost(d);
   const picture=(direct?canvas:sheetOf).transferToImageBitmap();postMessage({type:'picture',picture,t:d.t,room:orbit.room,lost,places:things?.map(thing=>round?null:placeOf(thing))},[picture]);

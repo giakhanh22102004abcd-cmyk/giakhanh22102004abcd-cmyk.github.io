@@ -199,7 +199,7 @@ function state(){
 }
 toggle.addEventListener('click',()=>{if(live){live.play(!live.playing);state();return}wanted=!wanted;sync()});
 /* "Turn it": the film stops and the scene of the same moment takes its place. */
-const face=on=>{turner.innerHTML=(on?kit.film:kit.turn)+`<span>${on?tr('Về phim','Back to film'):tr('Xoay 360°','Turn 360°')}</span>`};
+const face=on=>{turner.innerHTML=(on?kit.film:kit.turn)+`<span>${on?tr('Về phim','Back to film'):tr('Xoay 360° và tự thử','Turn it and try it')}</span>`};
 // Leaves the scene. The film goes on from the moment that it showed.
 function leave(){const t=live?live.t:0;live?.close();live=places=null;resting=false;face(false);turner.disabled=false;screen.classList.remove('waiting');return t}
 async function enter(){
