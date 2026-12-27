@@ -8,7 +8,7 @@ const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
   set(key, value) { try { localStorage.setItem(key, value); } catch {} }
 };
-let live = null, robot = null, blocks = null, raised = null, asked = '';          // live: the room as a place, once the browser draws it; robot, blocks, raised (the figures of his number): what else is drawn in it; asked: which code is up, '' being the way to this page
+let live = null, robot = null, blocks = null, raised = null, tiles = null, board = null, asked = '';          // live: the room as a place, once the browser draws it; robot, blocks, raised (the figures of his number), tiles (the keys below it), board (the slab under the list): what else is drawn in it; asked: which code is up, '' being the way to this page
 
 /* The number is made of solid figures: five layers behind the text are their sides. --nx and --ny say where the eye is, seen from the number. */
 const figures = get('.number');
@@ -380,7 +380,8 @@ root.classList.remove('bare'); briefly(shelf, 'placed', 1700);
 
 /* The living room. If it cannot be drawn, or takes too long, the photograph of it stays. Telephones take the drawing away from a page
    that is out of sight, while one writes to him elsewhere, say: whoever comes back finds it drawn anew. */
-const settle = () => { blocks?.leave(); raised?.leave(); live = robot = blocks = raised = null; tilt.hidden = true; root.classList.remove('arriving'); desk.classList.remove('alive'); };
+let staying = null;
+const settle = () => { blocks?.leave(); raised?.leave(); tiles?.leave(); board?.leave(); live = robot = blocks = raised = tiles = board = staying = null; tilt.hidden = true; root.classList.remove('arriving'); desk.classList.remove('alive'); };
 let chances = 2;
 desk.addEventListener('lost', event => {
   settle(); if (!event.detail) { weak(); return stay().catch(() => {}); } if (!chances) return; chances--;
@@ -388,19 +389,20 @@ desk.addEventListener('lost', event => {
   document.addEventListener('visibilitychange', back); back();
 });
 // Once, when everything has come to rest, a light runs over the number and the telephone rings.
-const shine = () => { if (raised && figures.classList.contains('cast')) raised.shine(); else briefly(figures, 'shine', 1400); };
+const shine = () => { if (raised && figures.classList.contains('cast')) raised.shine(); else briefly(figures, 'shine', 1400); setTimeout(() => tiles?.shine(), 620); };      // from the number it runs on to the key that calls it
 const greet = () => { shine(); briefly(get('.call'), 'act', 950); };
 desk.addEventListener('landed', () => { if (!robot) greet(); }, {once: true});      // where the robot is, it does so when it points at the number
 const drawers = new Promise(done => document.readyState === 'complete' ? done() : document.addEventListener('DOMContentLoaded', done, {once: true}));      // this script comes first, so that every key answers at once; what draws comes after it
 const sized = () => new Promise(done => { if (desk.clientWidth || !window.ResizeObserver) return done(); const seen = new ResizeObserver(() => { if (desk.clientWidth) { seen.disconnect(); done(); } }); seen.observe(desk); });      // a page made ready out of sight has no width yet
 const door = new Promise(done => window.liveRoom ? done() : document.addEventListener('room', done, {once: true})), shut = drawers.then(() => { if (!window.liveRoom) throw new Error('no room'); });      // the room is opened as soon as its script is there; who else is at home in it comes when all of them are
 const begin = () => Promise.race([door, shut]).then(sized).then(() => { if (Date.now() - store.get('gk-bio-weak') < 2592e5) throw new Error('no graphics chip'); return window.liveRoom({desk, things: get('.things'), name: get('#name'), craft: get('.role b'), sign: plate, near: [shelf, get('.reach'), get('.rows'), pass], still: calm.matches}); })
-  .then(room => { live = room; tilt.hidden = !live.asks; company().catch(() => {}); }, error => { settle(); if (/chip/.test(error.message)) weak(); return stay(); }).catch(() => { settle(); setTimeout(greet, 600); });
+  .then(room => { live = room; tilt.hidden = !live.asks; company().catch(() => {}); }, error => { if (/chip/.test(error.message)) weak(); if (!staying) settle(); return stay(); }).catch(() => { settle(); setTimeout(greet, 600); });
 
 /* Where the room is too much for a device, its photograph stays, and those who are at home in it are drawn into that; the eye rests then.
    The device is not asked again for three days. */
 const sure = store.get('gk-bio-3d'), weak = () => { if (!sure) store.set('gk-bio-weak', Date.now()); };
-async function stay() {
+const stay = () => staying = staying || lodge();
+async function lodge() {
   const things = get('.things'), guests = [], said = what => parseFloat(getComputedStyle(desk).getPropertyValue(what)) || 0; let where = null; await things.decode?.().catch(() => {});
   const measure = () => {
     const b = desk.getBoundingClientRect(), it = things.getBoundingClientRect(), m = it.width / said('--tw'); if (!it.width) return;
@@ -434,10 +436,13 @@ function feast() {
   return ['2027-02-06', '2028-01-26', '2029-02-13', '2030-02-02', '2031-01-23'].some(first => within(since(first), 1, 5)) ? 'Tết' : '';
 }
 
-/* His number, cast in enamel. Whoever has colours of his own, or a device that is too slow for it, keeps the figures of the page. */
+/* His number and the keys below it, cast in enamel. Whoever has colours of his own, or a device that is too slow for it, keeps those of the page. */
 function cast(here) {
   if (matchMedia('(forced-colors: active)').matches) return;
-  window.liveNumber({desk, number: figures, light: robotLight, still: calm.matches}).then(own => { if (live !== here) return own.leave(); here.receive(own); if (own.show() > 60 && !store.get('gk-bio-3d')) return own.leave(); raised = own; }).catch(() => {});
+  const enter = (made, keep) => made.then(own => { if (live !== here) return own.leave(); here.receive(own); if (own.show() > 60 && !sure) return own.leave(); keep(own); }).catch(() => {}), light = robotLight, still = calm.matches;
+  enter(window.liveNumber({desk, number: figures, light, still}), own => { raised = own; });
+  enter(window.liveKeys({desk, home: get('.reach'), keys: all('.reach .call, .reach .key'), light, still}), own => { tiles = own; });
+  enter(window.liveKeys({desk, home: get('.places'), keys: [get('.rows')], idle: true, light, still}), own => { board = own; });
 }
 
 /* Somebody keeps him company: a small robot that greets, looks at what one is about to press, and shows it on its face. */
