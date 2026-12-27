@@ -1,104 +1,91 @@
-/* Hands. One skin over the bones of a hand, measured on a grown man. The skin is found once, as the zero of a smooth
-   distance field round the bones, and then follows the joints. Lengths are in metres. a runs from the wrist to the
+/* Hands. The skin is the generic hand of the W3C Immersive Web group (assets/hand.json, MIT licence, see
+   hand-LICENSE.txt beside it): the shape of a real hand, with the joints in it. Here it is made finer, gets nails and
+   the colours of skin, and is bent into the poses of the films. Lengths are in metres. a runs from the wrist to the
    fingers, b towards the thumb, c out of the palm. The model is a left hand, the right one is its mirror image. */
 const HAND=(()=>{
- const add=(p,q,k=1)=>[p[0]+q[0]*k,p[1]+q[1]*k,p[2]+q[2]*k],dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],cross=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]],unit=p=>{const l=Math.hypot(...p)||1;return [p[0]/l,p[1]/l,p[2]/l]},mix3=(p,q,k)=>[mix(p[0],q[0],k),mix(p[1],q[1],k),mix(p[2],q[2],k)],R=PI/180;
- // Index, middle, ring and little finger: the knuckle, three lengths, four radii, how far it stands off.
- const FINGERS=[
-  {at:[.0915,.0290,-.0010],len:[.0415,.0250,.0205],r:[.0104,.0092,.0082,.0070],off:5},
-  {at:[.0955,.0085,-.0030],len:[.0460,.0290,.0215],r:[.0106,.0094,.0084,.0072],off:1},
-  {at:[.0900,-.0120,-.0018],len:[.0425,.0270,.0215],r:[.0101,.0088,.0079,.0068],off:-3.5},
-  {at:[.0795,-.0305,.0018],len:[.0335,.0195,.0190],r:[.0091,.0078,.0070,.0061],off:-9}];
- const THUMB={at:[.0190,.0190,.0075],len:[.0440,.0335,.0265],r:[.0140,.0117,.0108,.0084]};
+ const add=(p,q,k=1)=>[p[0]+q[0]*k,p[1]+q[1]*k,p[2]+q[2]*k],dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],cross=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]],unit=p=>{const l=Math.hypot(...p)||1;return [p[0]/l,p[1]/l,p[2]/l]},less=(p,d)=>unit(add(p,d,-dot(p,d))),R=PI/180;
+ // The joints of the model: knuckle, middle joint, end joint, tip; for the thumb its root, two joints and the tip.
+ const JOINTS=[
+  [[.09201,.02914,-.00071],[.13377,.02761,.00253],[.15793,.02628,.00474],[.18048,.02379,.00355]],
+  [[.09166,.00731,-.00548],[.13813,.00295,-.001],[.16537,-.0001,.00177],[.18987,-.00339,-.00032]],
+  [[.08471,-.01188,-.00149],[.12633,-.02118,.00286],[.1519,-.02761,.00614],[.17493,-.0322,.00767]],
+  [[.07391,-.02954,.00571],[.10742,-.03678,.01009],[.12642,-.04337,.01295],[.14718,-.04874,.01437]],
+  [[.03597,.03097,.01257],[.05923,.04977,.0267],[.08314,.0725,.03569],[.09738,.09079,.04435]]];
+ // Where the soft side of every finger looks. The little finger closes towards the ball of the thumb.
+ const SOFT=[[-.084,-.06,.995],[-.1,.021,.995],[-.085,.12,.989],[-.082,.254,.964]],THUMBSOFT=[[.441,-.851,.284],[.519,-.745,.419],[.677,-.668,.311]];
+ const FINGERS=JOINTS.map((q,i)=>{const d=q.slice(1).map((p,k)=>add(p,q[k],-1)),len=d.map(p=>Math.hypot(...p)),dir=d.map(unit);if(i===4)return {at:q[0],len,dir};
+  const along=unit([dir[0][0],dir[0][1],0]),side=less(unit(cross(SOFT[i],dir[0])),along);return {at:q[0],len,dir,along,side}});
+ // The bones of the model as it lies: where each begins, where it points, its side towards the thumb and its soft side.
+ const LYING=FINGERS.flatMap((q,i)=>q.dir.map((d,k)=>{const side=i<4?less(q.side,d):unit(cross(less(THUMBSOFT[k],d),d));return [JOINTS[i][k],d,side,cross(d,side)]}));
  /* The joints for a pose. f: for every finger the bend of its three joints, and how far it is spread. t: where the ball
     of the thumb points, sideways and out of the palm, and the bend of its two joints. All in degrees. */
  function bones({f,t}){
-  const out=FINGERS.map((q,i)=>{const [m,p,d,o=0]=f[i],s=(q.off+o)*R,along=[cos(s),sin(s),0],side=[-sin(s),cos(s),0];let at=q.at,bend=0;
-   return [m,p,d].map((x,k)=>{bend+=x*R;const dir=add([along[0]*cos(bend),along[1]*cos(bend),0],[0,0,1],sin(bend)),bone={from:at,dir,side,palm:cross(dir,side),len:q.len[k],r:[q.r[k],q.r[k+1]]};at=add(at,dir,q.len[k]);bone.to=at;return bone})});
-  {const {az,el,m,i,turn=0,down=0}=t;let dir=unit([cos(el*R)*cos(az*R),cos(el*R)*sin(az*R),sin(el*R)]);
+  const out=FINGERS.slice(0,4).map((q,i)=>{const [m,p,d,o=0]=f[i],c=cos(o*R),s=sin(o*R),spin=v=>[v[0]*c-v[1]*s,v[0]*s+v[1]*c,v[2]],along=spin(q.along),side=spin(q.side),soft=cross(along,side);let at=q.at,bend=0;
+   return [m,p,d].map((x,k)=>{bend+=x*R;const dir=add([along[0]*cos(bend),along[1]*cos(bend),along[2]*cos(bend)],soft,sin(bend)),bone={from:at,dir,side,palm:cross(dir,side),len:q.len[k]};at=add(at,dir,q.len[k]);bone.to=at;return bone})});
+  {const {az,el,m,i,turn=0,down=0}=t,q=FINGERS[4];let dir=unit([cos(el*R)*cos(az*R),cos(el*R)*sin(az*R),sin(el*R)]);
    // The thumb bends across the palm, and with down it comes to rest on what lies there.
-   let palm=[mix(.18,.30,down),mix(-.80,-.35,down)+.5*sin(turn*R),mix(.58,-.88,down)];palm=unit(add(palm,dir,-dot(palm,dir)));const side=cross(palm,dir);let at=THUMB.at;
-   out.push([0,m,i].map((x,k)=>{const c=cos(x*R),s=sin(x*R),d=unit(add([dir[0]*c,dir[1]*c,dir[2]*c],palm,s));palm=unit(add([palm[0]*c,palm[1]*c,palm[2]*c],dir,-s));dir=d;const bone={from:at,dir,side,palm,len:THUMB.len[k],r:[THUMB.r[k],THUMB.r[k+1]]};at=add(at,dir,THUMB.len[k]);bone.to=at;return bone}));}
+   let palm=less([mix(.441,.30,down),mix(-.851,-.35,down)+.5*sin(turn*R),mix(.284,-.88,down)],dir);const side=cross(palm,dir);let at=q.at;
+   out.push([0,m,i].map((x,k)=>{const c=cos(x*R),s=sin(x*R),d=unit(add([dir[0]*c,dir[1]*c,dir[2]*c],palm,s));palm=unit(add([palm[0]*c,palm[1]*c,palm[2]*c],dir,-s));dir=d;const bone={from:at,dir,side,palm,len:q.len[k]};at=add(at,dir,q.len[k]);bone.to=at;return bone}));}
   return out;
  }
- // The skin is found on a hand with its fingers well apart, so that each has a skin of its own.
- const REST={f:[[14,24,12,9],[14,25,13,2.5],[14,25,13,-4.5],[14,25,13,-12]],t:{az:44,el:22,m:8,i:10}};
- const rest=bones(REST);
- // A cone with round ends, and how far along it a point lies.
- const cone=(p,a,b,r0,r1)=>{const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],u=p[0]-a[0],v=p[1]-a[1],w=p[2]-a[2],h=clamp((u*x+v*y+w*z)/(x*x+y*y+z*z));return Math.hypot(u-x*h,v-y*h,w-z*h)-(r0+(r1-r0)*h)};
- const soft=(a,b,k)=>{const h=max(0,k-abs(a-b))/k;return min(a,b)-h*h*k*.25};
- const flesh=[];
- FINGERS.forEach((q,i)=>flesh.push([[.014,q.at[1]*.56,-.001],add(q.at,[0,0,.0012]),.0128,[.0120,.0122,.0116,.0104][i]]));
- flesh.push([[.016,.0130,.0085],add(rest[4][0].to,[-.004,-.004,-.001]),.0168,.0125]);   // the ball of the thumb
- flesh.push([[.016,-.0195,.0070],[.064,-.0285,.0062],.0150,.0112]);                       // the heel under the little finger
- flesh.push([[.0815,.0230,.0058],[.0735,-.0265,.0066],.0096,.0088]);                       // the pads under the fingers
- for(const s of [-1,1])flesh.push([[-.060,.0118*s,.0005],[.010,.0125*s,.0005],.0182,.0190]); // the wrist
- const palmAt=p=>{let d=1;for(const [a,b,r0,r1] of flesh)d=soft(d,cone(p,a,b,r0,r1),.013);return d};
- const fingerAt=(p,i)=>{let d=1;const joints=rest[i];
-  joints.forEach((q,k)=>{const n=q.palm,thumb=i===4;
-   d=soft(d,cone(p,q.from,q.to,q.r[0],q.r[1]),.0030);
-   // The soft side is fuller than the back, the middle joint a little thicker than the bones beside it.
-   d=soft(d,cone(p,add(add(q.from,q.dir,q.len*.14),n,.0013),add(add(q.from,q.dir,q.len*.84),n,k===2?.0020:.0013),q.r[0]*.96,q.r[1]*(k===2?1.02:.97)),.0070);
-   if(k===1&&!thumb)d=soft(d,Math.hypot(p[0]-q.from[0]+n[0]*.0010,p[1]-q.from[1]+n[1]*.0010,p[2]-q.from[2]+n[2]*.0010)-q.r[0]*1.01,.0060);
-  });return d};
- const field=p=>{const d=palmAt(p);let out=d;for(let i=0;i<5;i++)out=min(out,soft(d,fingerAt(p,i),i===4?.014:.0095));return out};
- /* The skin: a grid is laid through the field, the cells that the skin passes give a point each. */
- function skin(h){
-  const lo=[-.050,-.074,-.028],n=[Math.ceil(.262/h),Math.ceil(.184/h),Math.ceil(.106/h)],B=6,[X,Y,Z]=n,V=new Float32Array(X*Y*Z).fill(1),id=(x,y,z)=>(z*Y+y)*X+x,at=(x,y,z)=>[lo[0]+x*h,lo[1]+y*h,lo[2]+z*h];
-  for(let bz=0;bz<Z;bz+=B)for(let by=0;by<Y;by+=B)for(let bx=0;bx<X;bx+=B){const d=field(at(bx+B/2-.5,by+B/2-.5,bz+B/2-.5));const far=abs(d)>h*B*.95;for(let z=bz;z<min(Z,bz+B);z++)for(let y=by;y<min(Y,by+B);y++)for(let x=bx;x<min(X,bx+B);x++)V[id(x,y,z)]=far?d:field(at(x,y,z))}
-  const pos=[],cell=new Int32Array(X*Y*Z).fill(-1),index=[],corner=[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]],edge=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
-  for(let z=0;z<Z-1;z++)for(let y=0;y<Y-1;y++)for(let x=0;x<X-1;x++){
-   const v=corner.map(([i,j,k])=>V[id(x+i,y+j,z+k)]);if(v.every(q=>q>0)||v.every(q=>q<=0))continue;
-   let c=0;const m=[0,0,0];for(const [a,b] of edge)if(v[a]>0!==v[b]>0){const t=v[a]/(v[a]-v[b]);for(let q=0;q<3;q++)m[q]+=mix(corner[a][q],corner[b][q],t);c++}
-   cell[id(x,y,z)]=pos.length;pos.push(at(x+m[0]/c,y+m[1]/c,z+m[2]/c));
-  }
-  for(let z=1;z<Z-1;z++)for(let y=1;y<Y-1;y++)for(let x=1;x<X-1;x++){const a=V[id(x,y,z)]>0;
-   for(const [dx,dy,dz] of [[1,0,0],[0,1,0],[0,0,1]]){if(V[id(x+dx,y+dy,z+dz)]>0===a)continue;
-    const q=dx?[cell[id(x,y,z)],cell[id(x,y-1,z)],cell[id(x,y-1,z-1)],cell[id(x,y,z-1)]]:dy?[cell[id(x,y,z)],cell[id(x,y,z-1)],cell[id(x-1,y,z-1)],cell[id(x-1,y,z)]]:[cell[id(x,y,z)],cell[id(x-1,y,z)],cell[id(x-1,y-1,z)],cell[id(x,y-1,z)]];
-    if(q.some(i=>i<0))continue;a?index.push(q[0],q[2],q[1],q[0],q[3],q[2]):index.push(q[0],q[1],q[2],q[0],q[2],q[3])}}
-  const e=.0006,slope=p=>[field([p[0]+e,p[1],p[2]])-field([p[0]-e,p[1],p[2]]),field([p[0],p[1]+e,p[2]])-field([p[0],p[1]-e,p[2]]),field([p[0],p[1],p[2]+e])-field([p[0],p[1],p[2]-e])].map(x=>x/(2*e));
-  const normal=[];for(let i=0;i<pos.length;i++){for(let k=0;k<2;k++){const g=slope(pos[i]),l=dot(g,g)||1;pos[i]=add(pos[i],g,-field(pos[i])/l)}normal[i]=unit(slope(pos[i]))}
-  return {pos,normal,index};
+ /* The model is made finer: every triangle becomes four, and the new points are rounded off as on a real surface (the
+    rule of Loop). What belongs to a point, its place and its bones, is mixed in the same way. */
+ function finer(P,wide,F){
+  const n=P.length/wide,edges=new Map(),key=(a,b)=>a<b?a*65536+b:b*65536+a;let count=0;
+  for(let t=0;t<F.length;t+=3)for(let k=0;k<3;k++){const a=F[t+k],b=F[t+(k+1)%3],c=F[t+(k+2)%3],e=edges.get(key(a,b));if(e)e.push(c);else edges.set(key(a,b),[n+count++,a,b,c])}
+  const Q=new Float64Array((n+count)*wide),near=Array.from({length:n},()=>[]),rim=new Map();
+  for(const [,a,b,,d] of edges.values()){near[a].push(b);near[b].push(a);if(d===undefined)for(const [x,y] of [[a,b],[b,a]])rim.set(x,[...rim.get(x)||[],y])}
+  const mixInto=(o,list)=>{for(const [i,k] of list)for(let c=0;c<wide;c++)Q[o*wide+c]+=k*P[i*wide+c]};
+  for(let i=0;i<n;i++){const r=rim.get(i);if(r)mixInto(i,[[i,.75],[r[0],.125],[r[1],.125]]);else{const m=near[i].length,b=m>3?3/(8*m):3/16;mixInto(i,[[i,1-m*b],...near[i].map(j=>[j,b])])}}
+  for(const [o,a,b,c,d] of edges.values())mixInto(o,d===undefined?[[a,.5],[b,.5]]:[[a,.375],[b,.375],[c,.125],[d,.125]]);
+  const G=[];for(let t=0;t<F.length;t+=3){const [a,b,c]=[F[t],F[t+1],F[t+2]],[x,y,z]=[[a,b],[b,c],[c,a]].map(e=>edges.get(key(...e))[0]);G.push(a,x,z,b,y,x,c,z,y,x,y,z)}
+  return [Q,G];
  }
- /* Which bones a point of the skin goes with, and how much. 0 is the palm, 1 + 3 i + k the bone k of finger i. In the
-    webs between the fingers and at the ball of the thumb the skin belongs to both sides, so that nothing tears. */
- function follow(p){
-  const own=[0,1,2,3,4].map(i=>fingerAt(p,i)),flat=palmAt(p),least=min(own[0],own[1],own[2],own[3]),thumb=S(.0125,-.0095,own[4]-min(flat,least)),near=own.map((d,i)=>i===4?thumb:(1-thumb)*exp(-(((d-least)/.0015)**2))),sum=near[0]+near[1]+near[2]+near[3]||1;
-  const w=new Float64Array(16);let main=4,at=0;
-  rest.forEach((chain,i)=>{
-   const part=i===4?near[4]:near[i]/sum*(1-thumb);if(part<.002)return;
-   let best=1e9,s=0,run=0;chain.forEach((q,k)=>{const u=[p[0]-q.from[0],p[1]-q.from[1],p[2]-q.from[2]],raw=dot(u,q.dir),t=k===0?min(q.len,raw):k===2?max(0,raw):clamp(raw,0,q.len),d=Math.hypot(...add(u,q.dir,-max(t,-.03)));if(d<best){best=d;s=run+t}run+=q.len});
-   const l0=chain[0].len,l1=l0+chain[1].len,ball=i===4,w1=ball?S(-.006,.030,s):S(-.015,.023,s),w2=S(l0-(ball?.012:.0080),l0+(ball?.012:.0080),s),w3=S(l1-.0068,l1+.0068,s);
-   w[0]+=part*(1-w1);w[1+3*i]+=part*w1*(1-w2);w[2+3*i]+=part*w1*w2*(1-w3);w[3+3*i]+=part*w1*w2*w3;
-   if(part>=.5||at===0){main=i;at=s}
-  });
-  const all=w.reduce((x,y)=>x+y,0)||1;return {i:main,s:at,list:[...w].map((x,k)=>[k,x/all]).filter(q=>q[1]>.004)};
+ const normalsOf=(P,F,N=new Float32Array(P.length))=>{N.fill(0);for(let t=0;t<F.length;t+=3){const a=F[t]*3,b=F[t+1]*3,c=F[t+2]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(const i of [a,b,c]){N[i]+=x;N[i+1]+=y;N[i+2]+=z}}for(let i=0;i<N.length;i+=3){const l=Math.hypot(N[i],N[i+1],N[i+2])||1;N[i]/=l;N[i+1]/=l;N[i+2]/=l}return N};
+ /* Along which finger a point lies, and how far from its knuckle. On the palm: the finger whose bone runs under it. */
+ function follow(p,w){
+  let i=0,most=0;for(let k=0;k<5;k++){const sum=w[1+3*k]+w[2+3*k]+w[3+3*k];if(sum>most){most=sum;i=k}}
+  if(most<.35){let best=9;for(let k=0;k<4;k++){const q=FINGERS[k],u=clamp(p[0]/q.at[0],.1,1),d=abs(p[1]-q.at[1]*mix(.55,1,u));if(d<best){best=d;i=k}}return {i,s:min(0,dot(add(p,FINGERS[i].at,-1),FINGERS[i].along))}}
+  let best=1e9,s=0,run=0;FINGERS[i].dir.forEach((d,k)=>{const u=add(p,JOINTS[i][k],-1),raw=dot(u,d),l=FINGERS[i].len[k],t=k===0?min(l,raw):k===2?max(0,raw):clamp(raw,0,l),far=Math.hypot(...add(u,d,-t));if(far<best){best=far;s=run+t}run+=l});
+  return {i,s};
  }
- let model;
- function make(){
-  const {pos,normal,index}=skin(.0025),paint=[],bind=[],mark=[],inner=[],count=pos.length;
-  for(let k=0;k<count;k++){
-   const p=pos[k],q=follow(p),n=normal[k];bind.push(q.list);
+ let model=null,file=null;
+ const load=async()=>{file||=await(await fetch('/assets/hand.json')).json()};
+ function make(times=1){
+  const W=19,n0=file.points.length/3;let P=new Float64Array(n0*W),F=file.faces;
+  for(let i=0;i<n0;i++){for(let c=0;c<3;c++)P[i*W+c]=file.points[3*i+c]*file.unit;const b=file.bind[i];for(let k=0;k<b.length;k+=2)P[i*W+3+b[k]]=b[k+1]/100}
+  // Rounding makes the hand a little smaller. The corners are moved out beforehand by as much.
+  {const was=P.slice();for(let r=0;r<2;r++){const [Q]=finer(P,W,F);for(let i=0;i<n0;i++)for(let c=0;c<3;c++)P[i*W+c]+=.7*(was[i*W+c]-Q[i*W+c])}}
+  for(let r=0;r<times;r++)[P,F]=finer(P,W,F);
+  const n=P.length/W,place=new Float32Array(n*3),pos=[],paint=[],mark=[],inner=[],bind=[];for(let i=0;i<n;i++)for(let c=0;c<3;c++)place[3*i+c]=P[i*W+c];
+  const N=normalsOf(place,F);
+  for(let i=0;i<n;i++){
+   const p=[place[3*i],place[3*i+1],place[3*i+2]],nz=N[3*i+2],w=P.subarray(i*W+3,i*W+W),q=follow(p,w);pos.push(p);
+   /* A point goes with its bones. Between two of them stands a third that is bent half as far: without it a bent
+      finger would grow thin at its joint. 0 is the palm, 1+3i+k the bone k of finger i, 16+3i+k the half way to it. */
+   const own=[...w],list=[],roots=own[1]+own[4]+own[7]+own[10]+own[13]||1,all=own.reduce((a,b)=>a+b,0)||1,wrist=own[0];
+   for(let f=0;f<5;f++)for(let k=2;k>=0;k--){const c=1+3*f+k,part=k?own[c-1]:wrist*own[c]/roots,h=min(part,own[c]);if(h<.002)continue;own[c]-=h;if(k)own[c-1]-=h;else own[0]-=h;list.push([16+3*f+k,2*h/all])}
+   own.forEach((x,k)=>{if(x/all>.002)list.push([k,x/all])});bind.push(list);
    // Redder over the joints and at the tips, paler in the palm, a little darker in the folds.
-   const inside=S(-.2,.7,n[2]),chain=rest[q.i],l0=chain[0].len,l1=l0+chain[1].len,l2=l1+chain[2].len,joint=exp(-(((q.s-l0)/.0050)**2))+.8*exp(-(((q.s-l1)/.0040)**2))+(q.i<4?.7*exp(-((q.s/.0070)**2)):0),tip=S(l2-.011,l2+.003,q.s),red=.35*joint*(1-inside)+.55*tip+.18*inside,fold=inside*(.55*exp(-(((q.s-l0)/.0016)**2))+.5*exp(-(((q.s-l1)/.0015)**2)));
+   const finger=FINGERS[q.i],l0=finger.len[0],l1=l0+finger.len[1],l2=l1+finger.len[2],inside=S(-.2,.7,nz),joint=exp(-(((q.s-l0)/.0055)**2))+.8*exp(-(((q.s-l1)/.0045)**2))+(q.i<4?.7*exp(-((q.s/.0075)**2)):0),tip=S(l2-.014,l2+.001,q.s),red=.35*joint*(1-inside)+.55*tip+.18*inside,fold=inside*(.55*exp(-(((q.s-l0)/.0016)**2))+.5*exp(-(((q.s-l1)/.0015)**2)));
    // How far each joint of the finger is along it, and whether this is the back or the inside: the creases are drawn from it.
-   mark.push([q.i<4?q.s:.05,q.s-l0,q.s-l1,q.i===4&&q.s<.02?0:(q.i<4?1:.8)*S(.004,.016,q.s+(q.i<4?.012:0))*(q.i<4?1:S(.020,.034,q.s))]);inner.push(-n[2]);
+   mark.push([q.i<4?q.s:.05,q.s-l0,q.s-l1,q.i===4&&q.s<.02?0:(q.i<4?1:.8)*S(.004,.016,q.s+(q.i<4?.012:0))*(q.i<4?1:S(.020,.034,q.s))]);inner.push(-nz);
    const light=mix(1,.97,S(-.030,.020,p[0]))+.10*inside*S(-.02,.05,p[0])-.05*joint*(1-inside)-.16*fold+.025*sin(p[0]*410)*sin(p[1]*530+1)+.02*sin(p[0]*1100+p[2]*900);
    paint.push([light*(1+.05*red),light*(1-.13*red),light*(1-.15*red)]);
   }
-  // Nails: a curved plate on the back of every last bone.
-  rest.forEach((chain,i)=>{const q=chain[2],w=i===4?.0072:[.0056,.0059,.0055,.0046][i],l=i===4?.0150:[.0116,.0122,.0116,.0096][i],back=[-q.palm[0],-q.palm[1],-q.palm[2]],N=8,first=pos.length;
-   for(let v=0;v<=N;v++)for(let u=0;u<=N;u++){
-    let x=u/N*2-1,y=v/N*2-1;const r=max(abs(x),abs(y)),e=r?r/((abs(x)**3.4+abs(y)**3.4)**(1/3.4)):1;x*=e;y*=e;
-    // The plate lies on the skin: from above the bone outwards to where the skin is, a little higher in the middle.
-    let p=add(add(q.from,q.dir,q.len*.56+y*l*.5+.0012),q.side,x*w);p=add(p,back,q.r[1]*.6);for(let k=0;k<9;k++)p=add(p,back,-field(p)*.9);
-    p=add(p,back,.00055-.00085*S(.70,1,r)+(y>0?-.0004*y*y:0)+(i===4?.0002:0));
-    pos.push(p);normal.push(unit(add(add([0,0,0],back),add(add([0,0,0],q.side,x*.62),q.dir,.18*y))));bind.push([[3+3*i,1]]);mark.push([.05,.05,.05,-1-r]);inner.push(0);paint.push(y>.86?[1.36,1.38,1.36]:y<-.55&&abs(x)<.8?[1.26,1.20,1.18]:[1.18,1.02,1.00]);
+  // Nails: a curved plate on the back of every last bone, laid on the skin that a ray from the bone meets there.
+  const skin=n,g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(place,3));g.setIndex(F);const hit=raysOf(new T.Mesh(g)),index=[...F],own=[];
+  FINGERS.forEach((q,i)=>{const [from,dir,side,palm]=LYING[3*i+2],w=i===4?.0068:[.0053,.0057,.0053,.0044][i],l=i===4?.0142:[.0108,.0114,.0108,.0090][i],back=[-palm[0],-palm[1],-palm[2]],M=10,first=pos.length,mid=q.len[2]-.0016-l/2;
+   for(let v=0;v<=M;v++)for(let u=0;u<=M;u++){
+    let x=u/M*2-1,y=v/M*2-1;const r=max(abs(x),abs(y)),e=r?r/((abs(x)**3.4+abs(y)**3.4)**(1/3.4)):1;x*=e;y*=e;
+    // From above, a ray finds the skin; the plate lies a little higher in the middle and sinks into it at its rim.
+    const o=add(add(from,dir,mid+y*l*.5),side,x*w*.55),way=unit(add([back[0]*1,back[1],back[2]],side,x*.52)),far=min(...hit(v3(...o),v3(...way)),.02);
+    let p=add(o,way,far<.02?far:.006);p=add(p,back,.00042-.00080*S(.72,1,r)+(y>0?-.0003*y*y:0)+(i===4?.0002:0));
+    pos.push(p);own.push(unit(add(add([0,0,0],back),add(add([0,0,0],side,x*.62),dir,.18*y))));bind.push([[3+3*i,1]]);mark.push([.05,.05,.05,-1-r]);inner.push(0);paint.push(y>.86?[1.36,1.38,1.36]:y<-.55&&abs(x)<.8?[1.26,1.20,1.18]:[1.18,1.02,1.00]);
    }
-   for(let v=0;v<N;v++)for(let u=0;u<N;u++){const a=first+v*(N+1)+u,b=a+1,c=a+N+1,d=c+1;index.push(a,b,c,b,d,c)}
+   for(let v=0;v<M;v++)for(let u=0;u<M;u++){const a=first+v*(M+1)+u,b=a+1,c=a+M+1,d=c+1;index.push(a,b,c,b,d,c)}
   });
-  const frames=rest.flat().map(q=>[q.from,q.dir,q.side,q.palm]);
-  return {pos,normal,index,paint,bind,frames,mark,inner};
+  return {pos,index,faces:F,skin,own,paint,bind,mark,inner};
  }
  /* Poses. Fingers from the index to the little one: knuckle, middle joint, end joint, spread. */
  const poses={
@@ -107,10 +94,10 @@ const HAND=(()=>{
   fist:{f:[[62,86,42],[66,88,44],[70,88,44],[72,86,44]],t:{az:26,el:42,m:38,i:42}},
   // A phone lies between the ball of the thumb and the tips of the fingers, whose pads touch its edge. The angles are
   // worked out for a phone at INPALM and a tablet at ATEDGE in man.js, so that nothing hovers and nothing goes through.
-  phone:{f:[[10,59,37,3],[7,71,45],[7,61,39],[7,39,25,-3]],t:{az:59,el:64,m:49,i:38,down:1}},
-  swipe:{f:[[10,59,37,3],[7,71,45],[7,61,39],[7,39,25,-3]],t:{az:51,el:46,m:14,i:43,down:1}},
-  side:{f:[[10,59,37,3],[7,71,45],[7,61,39],[7,39,25,-3]],t:{az:77,el:22,m:6,i:6,down:.68}},
-  tablet:{f:[[12,19,11,4],[12,18,11],[12,19,11],[15,21,12,-4]],t:{az:89,el:63,m:55,i:40,down:1}},
+  phone:{f:[[8,56,34,3],[9,76,46.5],[10,75,46],[9,56,34,-3]],t:{az:69.4,el:36.7,m:40.2,i:30.4,turn:-2.9,down:.59}},
+  swipe:{f:[[8,56,34,3],[9,76,46.5],[10,75,46],[9,56,34,-3]],t:{az:78,el:35.7,m:57.4,i:44.3,turn:10.9,down:.45}},
+  side:{f:[[8,56,34,3],[9,76,46.5],[10,75,46],[9,56,34,-3]],t:{az:73.7,el:14.9,m:20.9,i:23.9,turn:-5,down:.23}},
+  tablet:{f:[[8,14,8,4],[8,15,9],[8,15,9],[10,18,10,-4]],t:{az:61.2,el:52,m:36.6,i:53.2,turn:16.7,down:1.13}},
   type:{f:[[22,36,20,3],[24,40,22],[26,40,22],[26,38,20,-4]],t:{az:34,el:26,m:10,i:10}},
   touch:{f:[[14,14,8],[46,58,30],[56,64,34],[60,62,34]],t:{az:32,el:36,m:22,i:26}},
   wrap:{f:[[30,26,14,3],[32,28,15],[33,29,16],[34,30,16,-4]],t:{az:48,el:34,m:10,i:12}},
@@ -122,24 +109,35 @@ const HAND=(()=>{
  const blend=(p,q,k)=>({f:p.f.map((x,i)=>[0,1,2,3].map(n=>mix(x[n]||0,q.f[i][n]||0,k))),t:Object.fromEntries(['az','el','m','i','turn','down'].map(n=>[n,mix(p.t[n]||0,q.t[n]||0,k)]))});
  // say: the name of a pose, or a number from open 0 to a fist 1, or [pose, pose, part].
  const poseOf=say=>typeof say==='number'?say<.36?blend(poses.open,poses.rest,clamp(say/.36)):blend(poses.rest,poses.fist,clamp((say-.36)/.84)):Array.isArray(say)?blend(poseOf(say[0]),poseOf(say[1]),clamp(say[2])):poses[say]||poses.rest;
+ // The turn and the shift that bring a bone from where it lies in the model to where it is in a pose.
+ const moved=([from,d,b,c],q)=>{const M=[0,1,2].map(r=>[0,1,2].map(k=>q.dir[r]*d[k]+q.side[r]*b[k]+q.palm[r]*c[k]));return {M,from,to:q.from}};
+ const shiftOf=({M,from,to})=>[0,1,2].map(r=>to[r]-M[r][0]*from[0]-M[r][1]*from[1]-M[r][2]*from[2]),SAME=[[1,0,0],[0,1,0],[0,0,1]];
+ // Half way between two turns: the mean of both, made square again.
+ const half=(A,B)=>{const x=unit([0,1,2].map(r=>A[r][0]+B[r][0])),y=less([0,1,2].map(r=>A[r][1]+B[r][1]),x),z=cross(x,y);return [0,1,2].map(r=>[x[r],y[r],z[r]])};
  /* A hand for one arm: s is 1 for the left one. The group's own frame: fingers down -y, thumb to z, the palm to -s x. */
  function hand(s,material,K){
-  model||=make();const {pos,normal,index,paint,bind,frames,mark,inner}=model,n=pos.length,g=new T.BufferGeometry(),P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3);
+  model||=make();const {pos,index,faces,skin,own,paint,bind,mark,inner}=model,n=pos.length,g=new T.BufferGeometry(),P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),at=new Float64Array(n*3);
   paint.forEach((c,i)=>C.set(c,i*3));g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('color',new T.BufferAttribute(C,3));
   g.setAttribute('rest',new T.BufferAttribute(new Float32Array(pos.flat()),3));g.setAttribute('mark',new T.BufferAttribute(new Float32Array(mark.flat()),4));g.setAttribute('inner',new T.BufferAttribute(new Float32Array(inner),1));
   const flip=[];for(let i=0;i<index.length;i+=3)s>0?flip.push(index[i],index[i+1],index[i+2]):flip.push(index[i],index[i+2],index[i+1]);g.setIndex(flip);
-  const mesh=new T.Mesh(g,material);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;let last='';
+  const mesh=new T.Mesh(g,material);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;let last='';const round=new Float32Array(skin*3);
   // arm: the way of the forearm, seen from the hand (a, b, c). The skin of the wrist goes with it, so that a bent wrist has no step.
   mesh.shape=(say,arm=[1,0,0])=>{
    const key=JSON.stringify([say,arm.map(x=>Math.round(x*500))]);if(key===last)return;last=key;
    const way=unit(arm),turnBy=Math.acos(clamp(way[0],-1,1)),axis=turnBy>.004?unit([0,-way[2],way[1]]):[0,1,0];
-   const now=bones(poseOf(say)).flat(),turn=now.map((q,i)=>{const [from,d,b,c]=frames[i],M=[0,1,2].map(r=>[0,1,2].map(k=>q.dir[r]*d[k]+q.side[r]*b[k]+q.palm[r]*c[k]));return {M,o:[0,1,2].map(r=>q.from[r]-M[r][0]*from[0]-M[r][1]*from[1]-M[r][2]*from[2])}});
+   const now=bones(poseOf(say)).flat(),turn=[{M:SAME,o:[0,0,0]}],halves=[];
+   now.forEach((q,i)=>{const own=moved(LYING[i],q),before=i%3?turn[i].M:SAME,k=half(before,own.M),bent=Math.acos(clamp((before[0][0]*own.M[0][0]+before[1][0]*own.M[1][0]+before[2][0]*own.M[2][0]+before[0][1]*own.M[0][1]+before[1][1]*own.M[1][1]+before[2][1]*own.M[2][1]+before[0][2]*own.M[0][2]+before[1][2]*own.M[1][2]+before[2][2]*own.M[2][2]-1)/2,-1,1));turn.push({M:own.M,o:shiftOf(own)});
+    // A bent joint stands out a little on the back of the finger.
+    const o=shiftOf({M:k,from:own.from,to:own.to}),b=LYING[i][3],out=-(i<12?.0016:.0008)*S(.3,1.5,bent);halves.push({M:k,o:o.map((x,r)=>x+out*(k[r][0]*b[0]+k[r][1]*b[1]+k[r][2]*b[2]))})});
+   turn.push(...halves);
    for(let i=0;i<n;i++){
-    const [x,y,z]=pos[i],[u,v,w]=normal[i];let a=0,b=0,c=0,e=0,f=0,h=0;
-    for(const [k,m] of bind[i]){if(!k){a+=m*x;b+=m*y;c+=m*z;e+=m*u;f+=m*v;h+=m*w;continue}const {M,o}=turn[k-1];a+=m*(M[0][0]*x+M[0][1]*y+M[0][2]*z+o[0]);b+=m*(M[1][0]*x+M[1][1]*y+M[1][2]*z+o[1]);c+=m*(M[2][0]*x+M[2][1]*y+M[2][2]*z+o[2]);e+=m*(M[0][0]*u+M[0][1]*v+M[0][2]*w);f+=m*(M[1][0]*u+M[1][1]*v+M[1][2]*w);h+=m*(M[2][0]*u+M[2][1]*v+M[2][2]*w)}
-    if(x<.016&&turnBy>.004){const q=turnBy*S(.014,-.026,x),C1=cos(q),S1=sin(q),V1=1-C1,[,j,k]=axis,spin=(u1,v1,w1)=>{const d=j*v1+k*w1;return [u1*C1+(j*w1-k*v1)*S1,v1*C1+k*u1*S1+j*d*V1,w1*C1-j*u1*S1+k*d*V1]};[a,b,c]=spin(a,b,c);[e,f,h]=spin(e,f,h)}
-    P[3*i]=-s*c/K;P[3*i+1]=-a/K;P[3*i+2]=b/K;const l=Math.hypot(e,f,h)||1;N[3*i]=-s*h/l;N[3*i+1]=-e/l;N[3*i+2]=f/l;
+    const [x,y,z]=pos[i],nail=i>=skin,[u,v,w]=nail?own[i-skin]:[0,0,0];let a=0,b=0,c=0,e=0,f=0,h=0;
+    for(const [k,m] of bind[i]){if(!k){a+=m*x;b+=m*y;c+=m*z;continue}const {M,o}=turn[k];a+=m*(M[0][0]*x+M[0][1]*y+M[0][2]*z+o[0]);b+=m*(M[1][0]*x+M[1][1]*y+M[1][2]*z+o[1]);c+=m*(M[2][0]*x+M[2][1]*y+M[2][2]*z+o[2]);if(nail){e+=m*(M[0][0]*u+M[0][1]*v+M[0][2]*w);f+=m*(M[1][0]*u+M[1][1]*v+M[1][2]*w);h+=m*(M[2][0]*u+M[2][1]*v+M[2][2]*w)}}
+    if(x<.016&&turnBy>.004){const q=turnBy*S(.014,-.026,x),C1=cos(q),S1=sin(q),V1=1-C1,[,j,k]=axis,d=j*b+k*c;[a,b,c]=[a*C1+(j*c-k*b)*S1,b*C1+k*a*S1+j*d*V1,c*C1-j*a*S1+k*d*V1]}
+    at[3*i]=a;at[3*i+1]=b;at[3*i+2]=c;if(nail){N[3*i]=-s*h;N[3*i+1]=-e;N[3*i+2]=f}
+    P[3*i]=-s*c/K;P[3*i+1]=-a/K;P[3*i+2]=b/K;
    }
+   normalsOf(at.subarray(0,skin*3),faces,round);for(let i=0;i<skin;i++){N[3*i]=-s*round[3*i+2];N[3*i+1]=-round[3*i];N[3*i+2]=round[3*i+1]}
    g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;g.computeBoundingSphere();
   };
   mesh.shape('rest');return mesh;
@@ -168,5 +166,5 @@ float skinHigh=(1.-nail)*(.000062*fine-(side>0.?.00019:.00008)*crease+.00026*cor
 diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.41,.36),(1.-nail)*crease*(side>0.?.62:.50))*(1.+(1.-nail)*(.11*fine+vec3(.045,-.22,-.21)*blood))*mix(vec3(1.),vec3(.70,.52,.47),rim)*mix(vec3(1.),vec3(.84,.92,.98),.55*vein)*mix(vec3(1.),vec3(.98,.80,.75),.62*joint+.42*tip);`+(arm?'':'diffuseColor.a*=smoothstep(-50.,-37.,vRest.x);'))
   .replace('#include <normal_fragment_maps>',`vec3 sp=-vViewPosition,sx=dFdx(sp),sy=dFdy(sp),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);normal=normalize(max(abs(dt),.7*length(cross(sx,sy)))*normal-sign(dt)*(clamp(dFdx(skinHigh),-4e-5,4e-5)*r1+clamp(dFdy(skinHigh),-4e-5,4e-5)*r2));`)
   .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor-.05+.16*fine,.24,nail);`)};m.customProgramCacheKey=()=>'skin2'+(arm||0);return m};
- return {hand,poses,bones,poseOf,alive};
+ return {load,hand,poses,bones,poseOf,alive};
 })();
