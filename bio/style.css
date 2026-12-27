@@ -134,21 +134,40 @@ h1 span{display:block;width:max-content}
 .drawn a:focus-visible b{outline:3px solid var(--blue);outline-offset:3px;border-radius:3px}
 
 /* The rest of what there is to see of him, one line each */
-.rows{margin-top:18px;background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(28,34,44,.07);overflow:hidden}
+.rows{--row:clamp(58px,.149*var(--page),90px);--round:12px;margin-top:18px;background:var(--white);border:1px solid var(--line);border-radius:var(--round);box-shadow:0 1px 2px rgba(28,34,44,.07)}
 .rows>*{position:relative}
+.rows>:first-child{border-radius:calc(var(--round) - 1px) calc(var(--round) - 1px) 0 0}
+.rows>:last-child{border-radius:0 0 calc(var(--round) - 1px) calc(var(--round) - 1px)}
 .rows>*+*::before{content:'';position:absolute;left:52px;right:0;top:0;height:1px;background:var(--line)}
 .way{display:flex;align-items:stretch}
-.way a{flex:1;min-width:0}
-.rows>a,.way a{display:grid;grid-template-columns:24px 1fr;column-gap:14px;align-content:center;align-items:center;min-height:clamp(58px,.149*var(--page),90px);padding:6px 14px}
-.rows>a{grid-template-columns:24px 1fr 16px}
+.way a{flex:1;min-width:0;border-top-left-radius:inherit}
+.rows>a,.way a{display:grid;grid-template-columns:24px 1fr;column-gap:14px;align-content:center;align-items:center;min-height:var(--row);padding:6px 14px}
 .rows [hidden]{display:none}
 .rows a>svg:first-child{grid-row:1/3}
 .rows small{font-size:clamp(12.5px,.032*var(--page),17px);line-height:1.3;color:var(--soft)}
 .rows b{grid-column:2;font-size:clamp(15px,.0385*var(--page),21px);line-height:1.35;overflow-wrap:anywhere}
 .way b{font-size:14px;font-size:clamp(11.5px,(var(--page) - 138px)/16.5,21px)}
 .way a{padding-right:0}
-.rows .go{grid-area:1/3/3/4;width:16px;height:16px;color:#8a919b}
-.way .copy{width:52px;display:grid;place-items:center}
+.way .copy{width:52px;display:grid;place-items:center;border-top-right-radius:inherit}
+/* What waits behind the last three lines: a print stands in a slit beside each, and comes out as soon as one is about to press.
+   It is laid out as large as it comes, and --down says how much of it is out of sight as long as it only stands there. */
+.peek{display:none}
+@supports (aspect-ratio:1){
+  .rows>a{padding-right:calc(1.1*var(--row) + 24px)}
+  .peek{--slit:8%;--rest:.667;--down:7.8%;--up:2%;display:block;position:absolute;right:14px;top:0;height:100%;aspect-ratio:1.1;pointer-events:none}
+  .peek::before{content:'';position:absolute;left:-5%;right:-5%;bottom:calc(var(--slit) - .12em);height:.2em;border-radius:50%/60%;background:linear-gradient(#59616b,#2f353d 45%,#8c949e 80%,#d5d9de);transform-origin:95.5% 50%;transition:transform .5s cubic-bezier(.3,1.4,.45,1)}
+  .peek>span{position:absolute;inset:0;clip-path:inset(-300% -40% var(--slit) -80%)}
+  .peek img{position:absolute;right:0;bottom:var(--slit);width:150%;max-width:none;height:auto;border-radius:4px;outline:1px solid rgba(20,24,30,.15);outline-offset:-1px;box-shadow:0 1px 3px rgba(28,34,44,.22),6px 4px 16px -5px rgba(28,34,44,.42);transform-origin:100% 100%;transform:translateY(var(--down)) scale(var(--rest));transition:transform .5s cubic-bezier(.3,1.4,.45,1)}
+  .peek [height='453']{--down:31.7%;--up:5.5%}
+  .solid .peek img{box-shadow:calc(.2*var(--sx)) calc(.2*var(--sy)) 0 #b9c0c9,calc(.4*var(--sx)) calc(.4*var(--sy)) 0 #b9c0c9,0 1px 3px rgba(28,34,44,.22),6px 4px 16px -5px rgba(28,34,44,.42)}
+  .rows .act{z-index:1}
+  .act .peek img{transform:translateY(calc(.6*var(--down))) scale(.76)}
+  .act .peek::before{transform:scaleX(1.13)}
+  .rows>a:focus-visible{z-index:1}
+  .rows>a:focus-visible .peek img{transform:translateY(var(--up))}
+  .rows>a:focus-visible .peek::before{transform:scaleX(1.48)}
+  .rows .peek img.down,.shut .peek img{transform:translateY(104%) scale(var(--rest));transition:transform .24s ease-in}
+}
 .copy svg{width:21px;height:21px}
 .word{padding-bottom:.08em;background:linear-gradient(var(--blue),var(--blue)) 0 100%/0 .13em no-repeat;transition:color .3s,background-size .5s}      /* a word the robot can tell about */
 .word.lit{color:var(--blue);background-size:100% .13em}
@@ -202,7 +221,6 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
 .act .up{animation:leap .5s cubic-bezier(.4,0,.3,1)}
 .act .down{animation:drop .5s cubic-bezier(.4,0,.3,1)}
 .copy.act rect{animation:slide .42s}
-.rows .act>.go{animation:leave .46s cubic-bezier(.5,0,.3,1)}
 .shelf .act .block{animation:hop .6s cubic-bezier(.3,0,.4,1)}
 .act .dot{animation:say .5s}
 .act .dot:nth-child(3),.key:hover .dot:nth-child(3){animation-delay:.11s}
@@ -214,7 +232,6 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
 @keyframes drop{45%{translate:0 6px;opacity:0}46%{translate:0 -6px;opacity:0}}
 @keyframes say{40%{translate:0 -4px}}
 @keyframes slide{40%{translate:-5px -5px}}
-@keyframes leave{45%{transform:translate(9px,-9px);opacity:0}46%{transform:translate(-9px,9px);opacity:0}}
 @keyframes pop{35%{scale:.8}70%{scale:1.13}}
 @keyframes roll{to{rotate:180deg}}
 @keyframes hop{34%{translate:0 calc(-.07*var(--m)) 0;rotate:y -38deg}68%{translate:0 0 0;rotate:y 7deg}}
@@ -231,7 +248,9 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
   .copy:hover rect{animation:slide .42s}
   .key:hover .dot{animation:say .5s}
   .way a:hover .flap{scale:1 -.62}
-  .rows>a:hover>.go{animation:leave .46s cubic-bezier(.5,0,.3,1);color:var(--ink)}
+  .rows>a:hover{z-index:1}
+  .rows>a:hover .peek img{transform:translateY(var(--up))}
+  .rows>a:hover .peek::before{transform:scaleX(1.48)}
   .shelf a:hover .block{transform:translate3d(0,calc(-.03*var(--m)),calc(.05*var(--m))) rotateY(-9deg) scale3d(.33333,.33333,.33333)}
   .shelf a:hover::after{opacity:.55;transform:scale(1.12,1.2)}
   .shelf a:hover b{color:var(--blue)}
@@ -258,7 +277,7 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
 @media (min-width:760px) and (min-aspect-ratio:9/10){
   .desk{
     --m:max(281px,min((100vw - 72px)/2.62,(100*var(--vh) - 266px)/1.319,100*var(--vh)/2.07)); --span:2.62; --him:1.214; --free:max(0px,100*var(--vh) - 1.319*var(--m) - max(270px,.55*var(--m))); --oy:calc(.331*var(--m) + .3*var(--free)); --tall:0; --craft:1; --sun:-.4543; --edge:var(--side); --pad:calc(.055*var(--m));
-    --tx:-.9; --ty:.731; --tw:4.25; --th:2.14; --row:3.4em;
+    --tx:-.9; --ty:.731; --tw:4.25; --th:2.14;
     display:grid;grid-template-columns:calc(1.274*var(--m)) calc(1.346*var(--m));grid-template-rows:auto auto 1fr;justify-content:center;align-items:start;padding:var(--high) 0 0;font-size:clamp(15px,.0345*var(--m),30px)
   }
   .tools{top:10px;left:auto;right:14px}
@@ -285,16 +304,16 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
   .shelf::before{display:none}
   .shelf a{padding-top:.75em;font-size:min(.9em,.178*var(--p));line-height:1.35}
   .shelf a::after{--lift:calc(var(--up)*var(--far)/2.6*var(--m) - .026*var(--m));height:calc(.052*var(--m))}
-  .rows{flex:1 0 auto;display:flex;flex-direction:column;margin-top:1.5em;border-radius:.75em}
+  .rows{flex:1 0 auto;display:flex;flex-direction:column;margin-top:1.5em;--row:3.4em;--round:.75em}
   .rows>*{flex:1 1 0;min-height:var(--row)}
   .rows>a,.way a{grid-template-columns:1.5em 5em 1fr;column-gap:.85em;min-height:var(--row);padding:0 0 0 1em}
-  .rows>a{grid-template-columns:1.5em 5em 1fr 1em;padding-right:1.1em}
+  .rows>a{padding-right:calc(1.4*var(--row))}
+  .peek{right:1em}
   .rows>*+*::before{left:3.35em}
   .rows a>svg:first-child{grid-row:1;width:1.6em;height:1.6em}
   .rows small{font-size:1em}
   .rows b,.way b{grid-column:3;font-size:min(1.12em,(1.291*var(--m) - 11.6em)/15.9)}      /* as large as his address may be, and all of them alike */
   .way b{white-space:nowrap}
-  .rows .go{grid-area:1/4;width:1em;height:1em}
   .way .copy{width:3.2em}
   .way .copy svg{width:1.35em;height:1.35em}
   .plate{display:block;position:absolute;z-index:1;left:calc(var(--ox) + .598*var(--m));top:calc(var(--oy) - .19*var(--m));width:calc(.41*var(--m));height:calc(.498*var(--m));perspective:calc(3.3*var(--m));touch-action:manipulation}
@@ -309,7 +328,7 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
   .desk.turned .board{transform:translateZ(calc(.92*var(--m))) rotateY(180deg)}                  /* it turns, and comes a little closer */
   .notice{top:12px;bottom:auto;left:31vw;transform:translate(-50%,-24px)}
 }
-@media (min-width:760px) and (min-aspect-ratio:9/10) and (max-width:1000px){.shelf{--p:calc(.204*var(--m))}.shelf small{display:none}.shelf a{font-size:calc(.184*var(--p))}.rows>a,.way a{grid-template-columns:1.5em 4.4em 1fr;column-gap:.7em;padding-left:.8em}.rows>a{grid-template-columns:1.5em 4.4em 1fr 1em}}
+@media (min-width:760px) and (min-aspect-ratio:9/10) and (max-width:1000px){.shelf{--p:calc(.204*var(--m))}.shelf small{display:none}.shelf a{font-size:calc(.184*var(--p))}.rows>a,.way a{grid-template-columns:1.5em 4.4em 1fr;column-gap:.7em;padding-left:.8em}}
 @media (min-width:760px) and (min-aspect-ratio:9/10) and (max-height:830px){.rows{margin-top:1.2em}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{.tools,.notice,.reachable{display:none}}

@@ -44,11 +44,12 @@ function changeLanguage(english) {
   lang.lang = english ? 'vi' : 'en';
   lang.querySelector('span').textContent = english ? 'VI' : 'EN';
   lang.setAttribute('aria-label', say('EN, switch to English', 'VI, chuyển sang tiếng Việt'));
-  get('#website').href = '../?lang=' + root.lang;
+  const site = get('#website'), front = site.querySelector('img'), seen = `xem/trang${english ? '-en' : ''}.webp?v=1`; site.href = '../?lang=' + root.lang;
+  if (front.getAttribute('src') !== seen) front.src = seen;
   const mail = get('[data-mail]');
   mail.href = `${mail.href.split('?')[0]}?subject=${encodeURIComponent(say('Trao đổi công việc', 'Let’s talk about work'))}&body=${encodeURIComponent(say('Chào Khánh,\n\n', 'Hi Khánh,\n\n'))}`;
   get('#text').href = `sms:+84941761768?&body=${encodeURIComponent(say('Chào Khánh, mình xem trang của bạn và muốn trao đổi. Mình là ', 'Hi Khánh, I found your page and would like to talk. I am '))}`;
-  nameCodes(); tellTime();
+  nameCodes(); tellTime(); leadOn();
 }
 
 /* Whoever looks at this from another part of the world sees what time it is where he is, before ringing him in the middle of the night */
@@ -226,12 +227,26 @@ if (window.IntersectionObserver) {
   for (const el of all('.number, .call')) watch.observe(el);
 }
 
+/* The prints that stand in the list come up when it is first seen, one after the other. */
+const list = get('.rows'), prints = all('.peek img');
+if (window.IntersectionObserver) {
+  list.classList.add('shut');
+  Promise.all(prints.map(print => print.decode().catch(() => {}))).then(() => new IntersectionObserver((entries, watch) => {
+    if (!entries.some(entry => entry.isIntersecting)) return; watch.disconnect();
+    prints.forEach((print, i) => { print.style.transitionDelay = `${.12 * i}s`; }); list.classList.remove('shut'); setTimeout(() => { for (const print of prints) print.style.transitionDelay = ''; }, 900);
+  }, {threshold: .4}).observe(list));
+}
+
 /* What he worked on last, straight from GitHub. Without an answer the line stays as it is written in the page. */
-const WORK = {
-  'beehive-audio-classification': ['AI nghe tổ ong', 'beehive AI'], 'durian-leaf-disease-classification': ['AI sầu riêng', 'durian AI'], 'D-n-y-sinh': ['AI y sinh', 'health AI'], 'stroke-risk-explainer': ['AI đột quỵ', 'stroke AI'],
-  'AI-bproduction': ['AI dựng video', 'video AI'], 'AttendSift-AI': ['AI chấm công', 'attendance AI'], 'aio-main-': ['AI tra PDF', 'PDF AI'], 'D-n-HR-Hoanh-': ['app quản lý nhân sự', 'HR app'],
-  'Retail-Analytics-Forecasting-main': ['dự báo bán hàng', 'sales AI'], 'D-n-coffee': ['dự án cà phê', 'coffee app']
+const WORK = {                                              // in his language, in English, its picture, its page on his website in both
+  'beehive-audio-classification': ['AI nghe tổ ong', 'beehive AI', 'ong', 'nghe-tieng-ong', 'beehive-sounds'], 'durian-leaf-disease-classification': ['AI sầu riêng', 'durian AI', 'sau-rieng', 'benh-la-sau-rieng', 'durian-leaf-disease'],
+  'stroke-risk-explainer': ['AI đột quỵ', 'stroke AI', 'dot-quy', 'uu-tien-kham-dot-quy', 'stroke-check-up-priority'], 'D-n-y-sinh': ['AI y sinh', 'health AI', 'co-the'],
+  'AI-bproduction': ['AI dựng video', 'video AI', 'video', 'dung-video-quang-cao', 'ad-video-studio'], 'AttendSift-AI': ['AI chấm công', 'attendance AI', 'cham-cong', 'cham-cong-tu-tin-nhan', 'timesheets-from-chat'],
+  'aio-main-': ['AI tra PDF', 'PDF AI', 'pdf', 'tra-cuu-pdf', 'pdf-search'], 'D-n-HR-Hoanh-': ['app quản lý nhân sự', 'an HR app', 'nhan-su', 'lich-thuc-tap', 'intern-scheduling'],
+  'Retail-Analytics-Forecasting-main': ['dự báo bán hàng', 'sales AI', 'ban-hang', 'du-bao-doanh-thu', 'revenue-forecast'], 'D-n-coffee': ['dự án cà phê', 'a coffee app']
 };
+let shown = null;                                           // the two addresses the last line leads to, once it speaks of one project
+function leadOn() { if (shown) get('#today').href = say(...shown); }
 async function latest() {
   let repos = null;
   try { const kept = JSON.parse(store.get('gk-bio-work')); if (Date.now() - kept.at < 36e5) repos = kept.repos; } catch {}      // asked once an hour at most
@@ -248,6 +263,12 @@ async function latest() {
   tell(line.querySelector('small'), ['Hôm nay', 'Hôm qua'][ago] || 'Tuần này', ['Today', 'Yesterday'][ago] || 'This week');
   tell(line.querySelector('b'), `Làm ${WORK[name][0]}`, `${ago === 1 ? 'Worked' : 'Working'} on ${WORK[name][1]}`);
   line.classList.add('fresh');
+  // It leads to the page that tells about it, and to the source where there is none
+  const [, , view, vi, en] = WORK[name], source = `https://github.com/giakhanh22102004abcd-cmyk/${name}`; shown = [source, source]; leadOn();
+  if (vi) fetch(`../du-an/${vi}/`, {method: 'HEAD'}).then(answer => { if (!answer.ok) return; shown = [`../du-an/${vi}/`, `../en/projects/${en}/`]; line.removeAttribute('target'); leadOn(); }).catch(() => {});
+  if (!view) return;
+  const print = line.querySelector('.peek img'), next = new Image(); next.src = `xem/${view}.webp?v=1`; await next.decode();      // the picture of it takes the place of the one that stands there
+  print.classList.add('down'); setTimeout(() => { print.src = next.src; print.classList.remove('down'); }, 260);
 }
 addEventListener('load', () => setTimeout(() => latest().catch(() => {}), 600));
 
