@@ -37,8 +37,13 @@ self.film={
   const rack=rail(tones,{w:1.35,n:14});rack.position.set(1.62,0,-.75);rack.rotation.y=-.35;scene.add(rack);
   const owner=await man({who:'owner'});scene.add(owner.root);
   const box1=parcel(.34,.20,.26);scene.add(box1);const shelf=[];for(let i=0;i<7;i++){const p=parcel(.30+.04*(i%2),.20,.26,[0xc4935a,0xb98449,0xd0a26c][i%3]);p.position.set(-1.55+.02*sin(i*3)+(i>3?.36:0),(i%4)*.202,-.75+.02*cos(i*2));p.rotation.y=.12*sin(i*2.7)+.25;scene.add(p);shelf.push(p)}
-  /* Orders: small receipts that leave the table. */
-  const slips=Array.from({length:46},(_,i)=>{const m=put(new T.PlaneGeometry(.075,.11),new T.MeshBasicMaterial({map:null,color:0xffffff,side:T.DoubleSide,toneMapped:false}),0,0,0,scene);m.castShadow=false;return m}),slipMap=sheet(120,176,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);pill(x,16,16,60,12,'#33424b',3);for(let i=0;i<5;i++){pill(x,16,46+i*18,50+14*sin(i*3),7,'#9aa8ae',3);pill(x,86,46+i*18,18,7,'#9aa8ae',3)}pill(x,16,146,88,14,'#e0862a',4)});slips.forEach(m=>{m.material.map=slipMap;m.material.needsUpdate=true});
+  /* Orders: a printer beside the laptop gives a receipt for each, and the receipts leave in one line, over her head and
+     behind it, so that none comes between her and the viewer. */
+  const printer=group(scene);printer.position.set(-.145,.80,.07);printer.rotation.y=.10;{
+   const shellOf=clay(0x2b3237,{roughness:.5}),lid=clay(0x3a4349,{roughness:.42});put(rbox(.135,.092,.17,.014),shellOf,0,.047,0,printer);put(rbox(.127,.026,.10,.010),lid,0,.104,-.028,printer);
+   put(rbox(.090,.004,.007,.0015),clay(0x0c0f11,{roughness:.6}),0,.1185,.030,printer);put(new T.SphereGeometry(.0042,14,10),lit(0x57e39a,1.5),.048,.098,.056,printer)}
+  const SLOT=v3(-.142,.935,.10),line=new T.CatmullRomCurve3([SLOT,v3(-.155,1.12,.09),v3(-.32,1.40,-.10),v3(-.68,1.60,-.52),v3(-.84,1.77,-1.02),v3(-.42,1.885,-1.36),v3(.25,1.895,-1.43),v3(.95,1.895,-1.43),v3(1.75,1.93,-1.36),v3(2.75,2.03,-1.20)],false,'centripetal');
+  const slips=Array.from({length:22},(_,i)=>{const m=put(new T.PlaneGeometry(.075,.11),new T.MeshBasicMaterial({map:null,color:0xffffff,side:T.DoubleSide,toneMapped:false}),0,0,0,scene);m.castShadow=false;return m}),slipMap=sheet(120,176,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);pill(x,16,16,60,12,'#33424b',3);for(let i=0;i<5;i++){pill(x,16,46+i*18,50+14*sin(i*3),7,'#9aa8ae',3);pill(x,86,46+i*18,18,7,'#9aa8ae',3)}pill(x,16,146,88,14,'#e0862a',4)});slips.forEach(m=>{m.material.map=slipMap;m.material.needsUpdate=true});
 
   /* The warehouse. Ten years stand one behind the other, twelve months side by side, every stack as high as the
      revenue of its month. */
@@ -101,7 +106,7 @@ self.film={
   standing();owner.pose({hands:{R:heldAt,L:onPlan(D+1)},nod:.32,bow:.03});self.held=onto(own,{side:-.02,over:.46,dx:.004,dy:-.010,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.50,cy:.48,zoom:1.16}}});self.subject=[owner.root];
   return (t,i,c)=>{
    aim(c);owner.feel({smile:t>D?.4+.6*S(D+2.2,D+3.0,t):.5});const [i0,x0]=sceneAt(t),stageNow=i0+(dissolve(x0)>.5?1:0),seen=stageNow===0||stageNow===3,last=stageNow===3&&t<E-.02;
-   front.visible=seen;hall.visible=stageNow===1;court.visible=stageNow===2;for(const o of [table,pc,rack,...shelf])o.visible=seen;box1.visible=seen&&!last;own.visible=last||stageNow===1;
+   front.visible=seen;hall.visible=stageNow===1;court.visible=stageNow===2;for(const o of [table,pc,printer,rack,...shelf])o.visible=seen;box1.visible=seen&&!last;own.visible=last||stageNow===1;
    // The big rooms need a wider light.
    if(!c.soft){const wide=stageNow===1?7.6:stageNow===2?4.6:3.6,k=seen?1:2.6,q=sun.shadow.camera;if(q.right!==wide){Object.assign(q,{left:-wide,right:wide,top:wide,bottom:-wide,far:seen?24:52});q.updateProjectionMatrix()}if(!seen){sun.position.sub(look).multiplyScalar(k).add(look)}}
    owner.root.visible=stageNow!==2;
@@ -111,8 +116,10 @@ self.film={
    else if(!last){ // She packs an order and closes the box.
     const k=.5+.5*sin(t*2.2),u=S(0,.5,t);owner.root.position.set(.22,0,-.53);owner.root.rotation.y=.02;box1.position.set(.22,.80,-.13);const press=(k2,s,d)=>owner.arm(k2,1,{at:[s*mix(.150,.085,k),1.030+.012*d*sin(t*4.4),.40],hold:[.105,.0,.017],along:[-s*.50,-.34,1],up:[-s,.10,.10],pole:[s*.95,-.6,-.3],grip:'flat'});owner.pose({hands:{L:press('L',1,1),R:press('R',-1,-1)},nod:.36,bow:.10,turn:.05*sin(t*1.5)})}
    else{const w=S(P-.25,P+.45,t),shows=owner.arm('L',1,{at:[.36,1.14,.37],along:[.30,.20,1],up:[.8,.35,-.2],pole:[.9,-1,-.2],grip:'open'});standing();owner.pose({hands:{R:heldAt,L:t<P?onPlan(t):between(onPlan(D+1.8),shows,w)},nod:t<P?.32:mix(.32,.06,w),turn:t<P?0:.35*w,bow:.03})}
-   // Orders fly up, one after the other, and rain onto the calendar of ten years.
-   slips.forEach((m,n)=>{const s=.4+n*.105,u=clamp((t-s)/2.6);m.visible=stageNow===0&&t>s&&u<1&&t<A+1.9;if(!m.visible)return;o1.position.set(.22,1.02,-.13);place(m,-.95+1.9*((n*.618)%1),-.18+.62*((n*.37)%1),.35);m.position.lerpVectors(o1.position,m.position,Q(0,.62,u));m.position.y+=.30*sin(PI*u);const drop=Q(A+.5,A+1.6,t);if(drop>0){place(o1,-.9+1.8*((n*.618)%1),-.45,0);m.position.lerp(o1.position,drop)}m.quaternion.copy(camera.quaternion);m.rotateZ(.5*sin(n*2+t));m.rotateY(.6*sin(n+t*1.6));m.scale.setScalar(max(.001,S(0,.15,u)*(1-S(A+1.2,A+1.7,t))))});
+   // Orders leave the printer one after the other, all along one line.
+   slips.forEach((m,n)=>{const out=.25+n*.24,u=(t-out-.34)/3.5;m.visible=stageNow===0&&t>out&&u<1;if(!m.visible)return;
+    // First it comes out of the slot, then it goes along the line.
+    const p=clamp((t-out)/.34);line.getPointAt(max(0,u)**1.12,m.position);m.quaternion.copy(camera.quaternion);const free=S(0,.10,u);m.rotateZ(free*.20*sin(n*2.4+t*.8));m.rotateY(free*.45*sin(n*1.7+t*1.3));m.scale.set(1,p,1);m.position.y-=.055*(1-p)});
    // The years: box after box is set down, then the busy months light up.
    if(stageNow===1){const glow=S(A+4.1,A+5.0,t)*(1-.55*S(B+.2,B+.9,t)),sinkNow=S(.15,1.15,self.clock),level=k=>month===null?1:mix(sunk[k],sinks[k],sinkNow);self.signs?.();boxes.forEach((q,n)=>{const u=clamp((t-A-q.at)/.42),e=u*u;const f=level(q.k);M.compose(p0.set(q.x,q.y*f+1.5*(1-e),q.z),q0.setFromEuler(e0.set(0,q.turn+.5*(1-e),0)),u>0?s0.set(1,q.h*f,1):s0.setScalar(1e-4));piles.setMatrixAt(n,M);if(month===null)tone.copy(usual).lerp(q.k>=3&&q.k<=5?warm:dull,glow*(q.k>=3&&q.k<=5?1:.75));else tone.copy(usual).lerp(q.k===month?warm:dull,q.k===month?.55:.8);piles.setColorAt(n,tone)});piles.instanceMatrix.needsUpdate=true;piles.instanceColor.needsUpdate=true;season.material.opacity=month===null?.42*glow:.34;season.position.set(month===null?X(4):X(month),.010,month===null?Z(4.5):Z(5));season.scale.set(month===null?1:1/3,month===null?1:1.1,1);
     glass2.forEach(({g,at,k,y})=>{const u=pop(B+at,t,.42),f=level(k);g.visible=u>.01;g.scale.setScalar(max(.001,u));g.scale.y*=f;g.position.y=y*f})}
