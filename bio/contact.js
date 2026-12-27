@@ -77,7 +77,7 @@ const SCAN = {
 const nameCodes = () => {
   for (const which in SCAN) { const word = SCAN[which].key.querySelector('span'); word.textContent = asked === which ? say(...SCAN[which].again) : say(word.dataset.vi, word.dataset.en); }
   const {title, does} = SCAN[asked] || {title: ['Quét để liên hệ', 'Scan to contact me'], does: ['mở trang này trên điện thoại', 'open this page on a phone']};
-  get('#scan').textContent = say(...title); get('#hint').textContent = asked ? say(...NUMBER) : say('Đưa mã này cho người bên cạnh', 'Show this to whoever is beside you');
+  get('#scan').textContent = say(...title);
   if (asked) get('.back b').textContent = say(...title);
   plate.title = say('Xem mã to hơn', 'See a larger code'); plate.setAttribute('aria-label', say(`${title[0]}. Mã QR để ${does[0]}, bấm để xem to hơn`, `${title[1]}. QR code to ${does[1]}, press to see it larger`));
 };
@@ -91,25 +91,45 @@ function drawCode(svg, which) {
   svg.setAttribute('viewBox', '0 0 53.4 53.4');
   svg.innerHTML = `<rect class="line" x=".75" y=".75" width="51.9" height="51.9" rx="3.7" stroke-width="1.1"/><g transform="translate(6.2 6.2) scale(${41 / n})"><path shape-rendering="crispEdges" d="${d}"/>${eyes}<path class="line" transform="translate(${n / 2 - 12 * k} ${n / 2 - 12 * k}) scale(${k})" stroke-width="2.5" d="${sign}"/></g>`;
 }
+const sides = all('.sides button');
 function setCode(which) {
   asked = which;
   if (which) for (const svg of all('.code')) drawCode(svg, which);
   desk.classList.toggle('turned', !!which && broad.matches);
   pass.classList.toggle('asked', !!which);
+  for (const side of sides) side.setAttribute('aria-pressed', side.value === which);
   nameCodes();
 }
-const openPass = which => { if (!pass.showModal || pass.open) return; setCode(which); pass.showModal(); };
+// The robot holds the card up, or else it comes out of what was pressed, and turns over on its way; the sign itself leaves the wall. As long as it is shown to somebody, the screen of a telephone stays awake.
+let awake = null, before = '';
+const REST = 'rotateY(calc(var(--ex,0)*-1*var(--lean))) rotateX(calc(var(--ey,0)*-1*var(--lean)))', EASE = 'cubic-bezier(.2,.8,.25,1)';
+function openPass(which, from) {
+  if (!pass.showModal || pass.open) return;
+  const own = from === plate, by = robot?.touch.getBoundingClientRect(), given = from && !own && by?.top > 0 && by.bottom < innerHeight && robot.gives();
+  const {left, top, width, height} = (given ? by : from?.getBoundingClientRect()) || {}, small = Math.min(1, width * (given ? .8 : 1) / Math.min(372, innerWidth - 28));
+  before = asked; pass.classList.toggle('single', which === 'call' || which === 'text'); setCode(which); pass.showModal(); desk.classList.toggle('taken', own);
+  if (width && !calm.matches) pass.animate?.({opacity: [own || given ? 1 : 0, 1, 1], transform: [
+    `perspective(1200px) translate(${(left + width / 2 - innerWidth / 2).toFixed(1)}px,${(top + height * (given ? -.1 : .5) - innerHeight / 2).toFixed(1)}px) scale(${small.toFixed(3)}) rotateY(${own ? -40 : given ? -32 : -170}deg) rotateX(0deg)`,
+    `perspective(1200px) translate(0px,0px) scale(1) ${REST}`]}, {duration: given ? 800 : 640, delay: given ? 140 : 0, fill: 'backwards', easing: given ? 'cubic-bezier(.5,0,.15,1)' : EASE});
+  if (touch.matches) navigator.wakeLock?.request('screen').then(lock => { if (pass.open) awake = lock; else lock.release(); }).catch(() => {});
+}
+// On its other side is his number for the contacts of whoever scans it, without any page in between
+for (const side of sides) side.addEventListener('click', () => {
+  if (side.value === asked) return; if (calm.matches || !pass.animate) return setCode(side.value);
+  const way = side.value ? 1 : -1, edge = turn => `perspective(1200px) translate(0px,0px) scale(.94) rotateY(${turn}deg) rotateX(0deg)`, rest = `perspective(1200px) translate(0px,0px) scale(1) ${REST}`;
+  pass.animate({transform: [rest, edge(90 * way), edge(-90 * way), rest], offset: [0, .36, .36, 1], easing: ['ease-in', 'linear', EASE]}, {duration: 620}); setTimeout(() => { if (pass.open) setCode(side.value); }, 224);
+});
 function handOver(which, event) {
   if (!mouse.matches || !pass.showModal || asked === which && (pass.open || desk.classList.contains('turned'))) return false;
   event.preventDefault();
   if (broad.matches) { setCode(which); live?.nod(); if (plate.getBoundingClientRect().top < 0) scrollTo({top: 0, behavior: calm.matches ? 'auto' : 'smooth'}); }
-  else openPass(which);
+  else openPass(which, SCAN[which].key);
   return true;
 }
-pass.addEventListener('close', () => { if (!broad.matches) setCode(''); });
+pass.addEventListener('close', () => { setCode(broad.matches ? before : ''); desk.classList.remove('taken'); awake?.release().catch(() => {}); awake = null; });
 pass.addEventListener('click', event => { if (event.target === pass || event.target.closest('.close')) pass.close(); });      // beside it, or the cross
-plate.addEventListener('click', () => { if (pass.open || !pass.showModal) return; const which = asked; openPass(which); });
-get('#show').addEventListener('click', () => openPass(''));
+plate.addEventListener('click', () => { if (pass.open || !pass.showModal) return; const which = asked; openPass(which, plate); });
+get('#show').addEventListener('click', () => openPass('', get('#show')));
 addEventListener('keydown', event => { if (event.key === 'Escape' && asked && !pass.open) setCode(''); });
 broad.addEventListener?.('change', () => setCode(''));
 const openQR = () => { if (location.hash === '#qr') openPass(''); };
@@ -184,12 +204,12 @@ get('.number').addEventListener('click', event => { if (mouse.matches) { event.p
 
 // Whoever gets it sees his name and his number at once. A telephone hands it on by itself, a computer shows what there is to pass on.
 const about = () => say(`Đặng Gia Khánh, AI Engineer. Gọi ${NUMBER[0]} hoặc xem ở đây:`, `Đặng Gia Khánh, AI Engineer. Call ${NUMBER[1]} or have a look:`);
-const send = async () => {
+const send = async event => {
   if (navigator.share && matchMedia('(hover: none)').matches) {
     try { return await navigator.share({title: 'Đặng Gia Khánh · AI Engineer', text: about(), url: pageURL}); }
     catch (error) { if (error.name === 'AbortError') return; }
   }
-  if (pass.showModal) openPass(''); else get('#words').click();
+  if (pass.showModal) openPass('', event?.currentTarget); else get('#words').click();
 };
 get('#send').addEventListener('click', send);
 get('#words').addEventListener('click', async () => {
@@ -328,7 +348,7 @@ desk.addEventListener('lost', event => {
 // Once, when everything has come to rest, a light runs over the number and the telephone rings.
 const greet = () => { briefly(get('.number'), 'shine', 1400); briefly(get('.call'), 'act', 950); };
 desk.addEventListener('landed', () => { if (!robot) greet(); }, {once: true});      // where the robot is, it does so when it points at the number
-const begin = () => Promise.resolve().then(() => window.liveRoom({desk, things: get('.things'), name: get('#name'), craft: get('.role b'), sign: plate, near: [shelf, get('.reach'), get('.rows')], still: calm.matches}))
+const begin = () => Promise.resolve().then(() => window.liveRoom({desk, things: get('.things'), name: get('#name'), craft: get('.role b'), sign: plate, near: [shelf, get('.reach'), get('.rows'), pass], still: calm.matches}))
   .then(room => { live = room; tilt.hidden = !live.asks; company().catch(() => {}); }).catch(() => { settle(); setTimeout(greet, 600); });
 if (root.classList.contains('arriving')) { setTimeout(() => root.classList.remove('arriving'), 3500); begin(); }
 
@@ -338,7 +358,7 @@ function signOf(key) {
   if (key.matches('.word')) return Promise.resolve(key.matches('.farm') ? 'sprout' : 'pulse');
   if (key.matches('.call, .number, .reachable a:first-child')) return Promise.resolve('phone');
   if (!signs.has(key)) signs.set(key, (async () => {
-    const own = key.querySelector('svg:not(.code)'), from = key === plate ? get('#qr') : document.querySelector(own.querySelector('use')?.getAttribute('href') || 'nothing') || own, drawing = from.cloneNode(true), image = new Image();
+    const own = key.querySelector('svg:not(.code)') || get(key.value ? '.save svg' : '#qr'), from = key === plate ? get('#qr') : document.querySelector(own.querySelector('use')?.getAttribute('href') || 'nothing') || own, drawing = from.cloneNode(true), image = new Image();
     drawing.querySelector('.tick')?.remove();
     image.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="232" height="232" viewBox="${drawing.getAttribute('viewBox')}" color="#fff" fill="none" stroke="#fff" stroke-width="${drawing.getAttribute('stroke-width') || 2}" stroke-linecap="round" stroke-linejoin="round">${drawing.innerHTML}</svg>`);
     await image.decode(); return image;

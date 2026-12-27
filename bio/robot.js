@@ -320,6 +320,8 @@ window.liveRobot = async function ({desk, still}) {
     tip(x) { if (still || first || asleep) return; tipped = x * .24; wake(); },
     rests() { if (still || first || held) return; rest(); wake(); },
     waves() { if (still || first || held || asleep || up > 0 || clock() - waved < 20) return; waved = clock(); rest(); wave = 1.3; glad.to = 1; soon(1.4, () => { glad.to = 0; }); wake(); },      // not at every turn
+    // It holds his card up to the visitor, with a little hop. Says whether it could.
+    gives() { if (still || first || held || up > 0) return false; rouse(); forget(); rest(); aim = null; reach = .10; fit(); paint(); jump(1.15); stretch(arms, 2.05, .18, .30); glad.to = 1; soon(.75, () => { point(false); }); soon(1.6, () => { glad.to = 0; }); soon(3.4, live); wake(); return true; },
     poke(told) { if (still || first || up > 0 || clock() - dropped < .5) return; rouse(); forget(); rest(); reach = .10; fit(); paint(); jump(1.5); soon(.09, () => { whirl = 1; }); glad.to = 1; soon(1.0, () => { glad.to = 0; aim = number(); point(true); say('phone'); told(); }); soon(2.9, rest); soon(4.5, live); wake(); }
   };
 };

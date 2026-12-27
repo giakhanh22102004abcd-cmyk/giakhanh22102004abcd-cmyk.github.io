@@ -364,8 +364,8 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
     hear(window, 'pointermove', event => { if (event.pointerType === 'touch') return; gaze(event.clientX / innerWidth * 2 - 1, 1 - event.clientY / innerHeight * 2); feel(event); wake(.4); }, {passive: true});
     hear(document.documentElement, 'pointerleave', () => { gaze(0, 0); lift.to = 0; wake(); });
     let finger = null;
-    hear(desk, 'pointerdown', event => { if (event.pointerType === 'touch') { finger = {id: event.pointerId, x: event.clientX, y: event.clientY}; feel(event); } wake(.6); }, {passive: true});
-    hear(desk, 'pointermove', event => { if (finger && finger.id === event.pointerId) { gaze((finger.x - event.clientX) / 130, (event.clientY - finger.y) / 160); feel(event); wake(.4); } }, {passive: true});      // the room is pushed along with the finger
+    hear(window, 'pointerdown', event => { if (event.pointerType === 'touch') { finger = {id: event.pointerId, x: event.clientX, y: event.clientY}; feel(event); } wake(.6); }, {passive: true});
+    hear(window, 'pointermove', event => { if (finger && finger.id === event.pointerId) { gaze((finger.x - event.clientX) / 130, (event.clientY - finger.y) / 160); feel(event); wake(.4); } }, {passive: true});      // the room, or the card held up before it, is pushed along with the finger
     for (const end of ['pointerup', 'pointercancel']) hear(window, end, event => { if (finger && finger.id === event.pointerId) { finger = null; lift.to = 0; if (!level) gaze(0, 0); wake(.4); } });
     hear(window, 'scroll', () => { if (!level) eyeY.to = -clamp(scrollY / 300, 0, 1) * .15; wake(.4); }, {passive: true});
   }
