@@ -42,7 +42,7 @@ const stories={
    [tr('Tuổi +0,9','Age +0.9'),[.825,.31],[.62,.20],'row'],
    [tr('Mỡ máu cao +0,7','High cholesterol +0.7'),[.825,.385],[.62,.27],'row'],
    [tr('Không đái tháo đường −0,3','No diabetes −0.3'),[.90,.46],[.70,.075]],
-   [tr('6,3%: nên mời\nkhám chuyên sâu','6.3%: invite for\na full check-up'),[.93,.34],[.80,.20],'say']
+   [tr('6,3%: nên mời\nkhám chuyên sâu','6.3%: invite for\na full check-up'),[.93,.34],[.80,.09],'say']
   ]},
  m1:{film:'airway',seconds:[4.4,4.4,4,4.6,4.6],
   names:[
