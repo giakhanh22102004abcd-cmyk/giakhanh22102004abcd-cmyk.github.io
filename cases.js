@@ -31,7 +31,7 @@ const cases={
   next:{a:['Xin ảnh thật từ vườn của người dùng, thêm nút báo đúng hoặc sai rồi học lại. Trong 11 lần huấn luyện, chưa cách nào khác giúp được nhiều như vậy.','Collect real photos from users’ orchards, add a right-or-wrong button and train again. In 11 training runs nothing else helped as much.'],src:'reports/phan-tich-du-lieu-moi.md#4-muốn-tốt-hơn-nữa-thì-làm-gì'}
  },
  hive:{
-  at:'993e7c64c1ca4b79203fb94a26205cf184344b8f',
+  at:'f94c3a6c9d46a43bdb8118d566f8dcbb5b7695f7',
   flow:[
    {is:'in',t:['Micro trong tổ, máy ghi ngoài vách','Microphone inside, recorder outside'],d:['mỗi giờ ghi năm phút','five minutes every hour']},
    {is:'rule',t:['Mỗi phút thành 522 con số','Each minute becomes 522 numbers'],d:['tả tiếng ong dao động ra sao','that describe how the sound fluctuates']},
@@ -51,11 +51,11 @@ const cases={
     a:['Chỉ học từ hai cảm biến này, AUROC trên tổ lạ được 0,46. Chúng không giúp được gì nên mô hình chỉ nghe tiếng.','Trained on those two sensors alone, AUROC on an unheard hive was 0.46. They did not help, so the model only listens.'],
     src:'README.md#mục-tiêu-và-đã-tới-đâu'}
   ],
-  miss:{a:['Chưa có người nuôi thật nào dùng, và máy ghi tự ráp mới chạy trong máy giả lập. Phủ tiếng mưa dựng trên máy suốt sáu giờ thì đèn đổi màu ở 53 trong 100 giờ, nên phải chờ đủ 24 giờ khô ráo. Gặp máy ghi lạ, 522 con số không hơn việc chỉ nhìn một con số: cả hai cùng 0,69. Ở mức theo dõi, máy bỏ sót 35% số giờ có vấn đề.','No beekeeper has used it yet, and the self-built recorder has only run in a simulator. Six hours of computer-made rain laid over the recordings changed the light in 53 of 100 hours, so one has to wait for 24 dry hours. With an unfamiliar recorder the 522 numbers do no better than a single one: both reach 0.69. At the watch level it misses 35% of the hours with a problem.'],src:'README.md#giới-hạn'},
+  miss:{a:['Chưa có người nuôi thật nào dùng, và máy ghi tự ráp mới chạy trong máy giả lập. Điểm 0,81 lấy tiếng lúc khỏe ở mười hai giờ đầu của mỗi tổ. Lấy mười hai giờ khỏe khác thì ở giữa là 0,76. Mưa to suốt sáu giờ, dựng trên máy, làm đèn đổi màu ở 53 trong 100 giờ, nên phải chờ đủ 24 giờ khô ráo. Gặp máy ghi lạ, 522 con số không hơn việc chỉ nhìn một con số: cả hai cùng 0,69. Ở mức theo dõi, máy bỏ sót 35% số giờ có vấn đề. Ong nội kêu cao hơn nên đèn chưa dùng được cho giống này.','No beekeeper has used it yet, and the self-built recorder has only run in a simulator. The 0.81 takes the first twelve healthy hours of each hive as its reference. With twelve other healthy hours the middle result is 0.76. Six hours of computer-made heavy rain changed the light in 53 of 100 hours, so one has to wait for 24 dry hours. With an unfamiliar recorder the 522 numbers do no better than a single one: both reach 0.69. At the watch level it misses 35% of the hours with a problem. The Asian honey bee sounds higher, so the lights cannot be used for it yet.'],src:'README.md#giới-hạn'},
   next:{a:['Thử ở một trại thật theo luật chấm đã viết trước: mở 40 tổ đèn đỏ và 40 tổ đèn xanh để đối chứng. Nhóm chỉ xét thay mô hình khi có thêm 5 lần mất chúa độc lập, hiện có 2.','Try it at a real apiary under scoring rules written in advance: open 40 red hives and 40 green ones as a control. The team will consider a new model only after 5 more independent queen losses; it has 2 so far.'],src:'docs/thu_o_trai.md'}
  },
  health:{
-  at:'24fe080ddb8a44ff72358abe45e8911b5e351918',
+  at:'fc3595e4bcaf7c41ee4009f264c4c8a960c8a783',
   flow:[
    {is:'in',t:['Danh sách người, mỗi người 19 thông tin','A list of people, 19 facts each'],d:['tệp Excel nhân sự đang dùng, cần có tuổi và giới tính','the Excel file HR already uses; age and sex are required']},
    {is:'ai',t:['LightGBM chấm từng hồ sơ','LightGBM scores each record'],d:['học từ 647.463 hồ sơ khảo sát','learned from 647,463 survey records']},
@@ -67,7 +67,7 @@ const cases={
   picks:[
    {q:['Giữ một mô hình cây, không ghép nhiều mô hình','Keep one tree model, do not blend'],
     a:['Nhóm so 12 mô hình. Ghép thêm chỉ hơn 0,0004 đến 0,0015 AUC-PR, dưới mốc 0,005 đã định trước. Đổi lại sẽ mất lời giải thích chính xác cho từng người.','The team compared 12 models. Blending added only 0.0004 to 0.0015 AUC-PR, below the 0.005 set in advance, and would cost the exact explanation for each person.'],
-    src:'docs/02_huan_luyen_va_kiem_dinh.md#5-so-sánh-mô-hình',try:{go:'demo/health/index.html',at:'#danh-sach',t:['Xem lý do của từng người','See the reasons for each person']}},
+    src:'docs/02_huan_luyen_va_kiem_dinh.md#5-so-sánh-mô-hình',try:{go:'demo/health/index.html',at:'#danh-sach',t:['Bấm một người, xem bệnh trên cơ thể 3D','Pick a person and see the illness on a 3D body']}},
    {q:['Chia kiểm định theo vùng đô thị','Split the validation by metro area'],
     a:['145 vùng đô thị được giữ nguyên khối, nên mô hình luôn bị thử trên vùng chưa từng thấy. Luật chọn mô hình chỉ đọc kết quả này, không đọc kết quả năm 2025.','145 metro areas are kept whole, so the model is always tested on areas it has not seen. The selection rule reads only these results, not those of 2025.'],
     src:'README.md#chọn-từ-12-mô-hình-giải-thích-được-từng-người'},
@@ -79,7 +79,7 @@ const cases={
     src:'docs/03_web_va_quy_trinh.md#73-chụp-ảnh-bệnh-án-có-nguy-cơ-không-vì-đang-có-gì-hồ-sơ-còn-thiếu-gì'}
   ],
   miss:{a:['Nhóm đặt mốc tìm đủ 80% số ca và chưa đạt: mời 37% danh sách mới gặp 79,4%. Chưa bác sĩ nào duyệt câu chữ và hình 3D của trang bệnh nhân. Bước đọc ảnh chưa được đo trên bệnh án thật.','The team aimed to find 80% of cases and has not reached it: inviting 37% of the list finds 79.4%. No doctor has yet reviewed the wording or the 3D pictures of the patient page. Reading photos has not been measured on real records.'],src:'reports/goal_report.md'},
-  next:{a:['Đưa phiếu duyệt 12 trang đã làm sẵn cho bác sĩ. Sau đó cần dữ liệu người Việt để thử lại, vì mô hình mới học từ người Mỹ.','Give doctors the 12-page review sheet that is ready. After that it needs Vietnamese data for a new test, because the model has only learned from Americans.'],src:'README.md#bác-sĩ-duyệt-được-từng-câu-từng-hình'}
+  next:{a:['Đưa phiếu duyệt đã làm sẵn cho bác sĩ: bản đầy đủ 18 trang, bản 2 trang cho người chỉ có 10 phút. Sau đó cần dữ liệu người Việt để thử lại, vì mô hình mới học từ người Mỹ.','Give doctors the review sheet that is ready: 18 pages in full, 2 pages for those with only ten minutes. After that it needs Vietnamese data for a new test, because the model has only learned from Americans.'],src:'README.md#bác-sĩ-duyệt-được-từng-câu-từng-hình'}
  },
  attend:{
   at:'27587b8fc4242ad25b40fc161a5eb0d85dd20639',

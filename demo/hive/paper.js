@@ -1,4 +1,5 @@
-// What the page puts on paper: the list of the day, a label for every hive, and a sheet for the wall of the shed.
+// What the page puts on paper: the list of the day, a label for every hive, a sheet for the wall of the shed, and one for the day the
+// recorders are put in.
 // It is loaded when somebody prints, and works without a network like the rest of the page.
 
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -24,14 +25,16 @@ async function put(kind, inside) {
   print();
 }
 
-export function start({ esc, keyOf, LAMP, RANK, DO, least, day, drawn, acts, picture }) {
+export function start({ esc, keyOf, LAMP, RANK, DO, least, day, whole, drawn, acts, picture, scene, door }) {
   /** The list of the day: first the hives to open, numbered in the order of the round, with boxes to tick beside each. */
   const list = (rows, round) => {
     const turn = (r) => (round.includes(r) ? round.indexOf(r) : 1e3 + RANK[r.state] * 100),
       told = (r) =>
         r.turn && round.includes(r)
           ? `<b>Tới lịch mở định kỳ.</b> ${r.idle} ngày chưa mở. Nhìn cả bệnh và ve.`
-          : `<b>${esc(r.title)}.</b> ${r.due ? `Tới hẹn: ${esc(r.due.ask)} ` : ''}${esc(r.reason)} ${esc(r.how)}`,
+          : r.wait
+            ? `<b>Đã mở, chờ ngày hẹn.</b> Xem lại ngày ${r.checked.again.split('-').reverse().slice(0, 2).map(Number).join('/')}.`
+            : `<b>${esc(r.title)}.</b> ${r.due ? `Tới hẹn: ${esc(r.due.ask)} ` : ''}${esc(r.reason)} ${esc(r.how)}`,
       d = new Date();
     return put(
       'list',
@@ -48,17 +51,17 @@ export function start({ esc, keyOf, LAMP, RANK, DO, least, day, drawn, acts, pic
 
   /** The address that opens one hive on any phone holding the yard's notebook: by its zone and name, not by a number of this machine. */
   const linkTo = (h) => {
-    const page = new URL('./', location.href),
+    const page = new URL('./', own() ? `${door}/` : location.href),
       key = [h.zone, h.name].filter(Boolean).map(keyOf).join('/');
     return `${page.origin}${page.pathname}?to=${key || encodeURIComponent(h.id)}#mo-to`;
   };
-  /** This machine's own name for itself leads another phone nowhere. */
+  /** This machine's own name for itself leads another phone nowhere; ``door`` is the name a station gives to the phones of its Wi-Fi. */
   const own = () =>
     !/^https?:$/.test(location.protocol) || /^(localhost|127\.|0\.0\.0\.0|\[)|\.localhost$/.test(location.hostname);
 
   /** Two labels in a row, four rows on a sheet: the number to be read from ten steps away, the code to open that hive's notebook. */
   async function labels(hives) {
-    const plain = own();
+    const plain = own() && !door;
     await put(
       'labels',
       hives
@@ -103,7 +106,7 @@ export function start({ esc, keyOf, LAMP, RANK, DO, least, day, drawn, acts, pic
         )
         .join(
           '',
-        )}</ul><p class="fd-sheet__rain"><b>Vừa mưa to, gió lớn?</b> Chờ đủ ${day} giờ khô ráo rồi hãy tin đèn. Mưa nhiều ngày thì mở theo lịch.</p><h2>Mở tổ: tám động tác</h2><ol class="fd-sheet__moves">${acts.MOVES.map(
+        )}</ul><p class="fd-sheet__rain"><b>Máy báo tổ gần như im tiếng?</b> Ra xem ngay: đàn có thể đã bỏ đi, hoặc micro bị rơi, bị bít.</p><p class="fd-sheet__rain"><b>Mưa to, gió lớn, máy nổ gần?</b> Chờ ${day} giờ khô ráo rồi hãy tin đèn. Mưa mãi thì mở theo lịch.</p><h2>Mở tổ: tám động tác</h2><ol class="fd-sheet__moves">${acts.MOVES.map(
         (m, i) => `<li><img src="${picture(m.id)}" alt=""><p><b>${i + 1}. ${esc(m.name)}</b>${esc(m.act)}</p></li>`,
       ).join('')}</ol><h2>Thấy gì, làm ngay việc gì</h2><table><tbody>${Object.values(acts.FINDINGS)
         .map(
@@ -115,5 +118,44 @@ export function start({ esc, keyOf, LAMP, RANK, DO, least, day, drawn, acts, pic
         )}</tbody></table><p class="fd-sheet__foot">Máy chỉ nghe ra chuyện ong chúa và có thể nhầm: bệnh và ve phải nhìn bằng mắt.</p><p class="fd-sheet__who">Người trông trại, điện thoại:<u></u> Cán bộ thú y, điện thoại:<u></u></p>`,
     );
   };
-  return { list, labels, sheet };
+  /** One page to carry along on the day the recorders are put in: everything else rests on the healthy sound, so it is asked for box by box. */
+  const mount = (hives) => {
+    const rows = [...hives, ...Array(Math.max(0, 12 - hives.length)).fill({ name: '', zone: '' })];
+    return put(
+      'sheet fd-paper--mount',
+      `<h1>Ngày đặt máy</h1><ol class="fd-mount__where">${[
+        [
+          'step-1',
+          'Micro giữa thùng, hộp ngoài vách',
+          'Gắn khung lưới có micro vào giữa cầu ở giữa thùng, sát dưới thanh trên. Luồn dây ra, pin và thẻ ở ngoài.',
+        ],
+        [
+          'place',
+          'Chỗ yên',
+          'Lúc máy nổ, loa hay xe đang chạy, ghi thử một phút rồi nghe lại. To ngang tiếng ong là quá gần: máy nổ dời xa gấp ba, loa và đường xe xa gấp mười.',
+        ],
+        ['step-2', 'Chỉnh máy ghi', 'Mỗi giờ năm phút, lưu tệp WAV. Xem lại ngày giờ, pin, chỗ trống trong thẻ.'],
+      ]
+        .map(([id, what, how], i) => `<li><img src="${scene(id)}" alt=""><p><b>${i + 1}. ${what}</b>${how}</p></li>`)
+        .join('')}</ol><h2>Trước khi ghi tiếng lúc khỏe: đủ năm điều</h2><ul class="fd-mount__ask">${[
+        'Trời khô ráo, lặng gió, và còn khô ít nhất nửa ngày nữa.',
+        'Đã tắt máy nổ, máy bơm, loa ở gần.',
+        'Đã mở tổ, thấy ong chúa và trứng mới.',
+        'Đã đậy nắp, ong đã yên lại.',
+        'Máy đang ghi, giờ trên máy đúng.',
+      ]
+        .map((x) => `<li><i></i>${x}</li>`)
+        .join(
+          '',
+        )}</ul><p class="fd-sheet__rain"><b>Rồi để yên cho máy ghi đủ ${whole} bản, mỗi giờ một bản.</b> Lẫn dù một giờ mưa to hay máy nổ thì ghi lại: mọi ngày sau đều đem so với tiếng này.</p><h2>Đánh dấu cho từng tổ</h2><table><thead><tr><th>Khu</th><th>Tổ</th><th>Ngày, giờ bắt đầu ghi</th><th class="fd-tick">Thấy chúa, trứng mới</th><th class="fd-tick">Trời khô, xung quanh yên</th><th class="fd-tick">Đủ ${whole} bản</th><th>Ghi chú</th></tr></thead><tbody>${rows
+        .map(
+          (h) =>
+            `<tr><td>${esc(h.zone || '')}</td><td><b>${esc(h.name)}</b></td><td></td><td></td><td></td><td></td><td></td></tr>`,
+        )
+        .join(
+          '',
+        )}</tbody></table><p class="fd-sheet__foot">Về nhà: mở trang Nghe Tổ, bấm <b>Đưa bản ghi vào</b>, chọn cả thẻ nhớ, đánh dấu “Tổ này khỏe lúc bắt đầu ghi”.</p>`,
+    );
+  };
+  return { list, labels, sheet, mount };
 }

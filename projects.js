@@ -43,7 +43,7 @@ const projects=[
     "result": "Với dữ liệu từ 4 tổ trong 2 đợt lấy ong chúa, AUROC sau khi gộp 24 giờ đạt 0,81 khi giữ riêng từng tổ để kiểm thử. Khi giữ riêng cả một đợt, chỉ số giảm còn 0,59. Chạy lại luật nhắc trên bốn tổ này, cả bốn lần mất chúa đều được nhắc, chậm nhất sau 45 giờ. Đổi lại, 6 trong 16 lời nhắc là nhầm.",
     "notion": "Ph-n-lo-i-m-thanh-t-ong-71f9a2d45069831b8726812e0b46d84c",
     "repo": "beehive-audio-classification",
-    "limit": "Ở một trại khác tại Canada, kết quả chỉ 0,56, chưa hơn đoán bừa. Chưa có người nuôi ong nào dùng thử ngoài trại. Người nuôi vẫn cần mở tổ kiểm tra.",
+    "limit": "Ở một trại khác tại Canada, kết quả chỉ 0,56, chưa hơn đoán bừa. Điểm 0,81 lấy tiếng lúc khỏe ở mười hai giờ đầu, lấy giờ khỏe khác thì ở giữa là 0,76. Đèn chưa dùng được cho ong nội. Chưa có người nuôi ong nào dùng thử ngoài trại, và người nuôi vẫn cần mở tổ kiểm tra.",
     "proof": "https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/4711ecf91bba69c08fac63520215ba71c43f4db8/reports/final.json",
     "card": {
       "headline": "Nghe tiếng ong, biết nên mở tổ nào trước",

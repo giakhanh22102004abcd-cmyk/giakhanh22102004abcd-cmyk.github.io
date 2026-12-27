@@ -48,6 +48,13 @@ Trong [10 dự án](https://giakhanh22102004abcd-cmyk.github.io/#du-an), 8 dự 
 
 Website dùng HTML, CSS và JavaScript thuần. GitHub Pages phân phối nội dung tĩnh từ nhánh `main`.
 
+Chạy thử trên máy của bạn, không cần cài gói nào. `--depth 1` bỏ qua các bản phim cũ trong lịch sử nên chỉ tải khoảng 190 MB:
+
+```bash
+git clone --depth 1 https://github.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk.github.io.git
+cd giakhanh22102004abcd-cmyk.github.io && python3 -m http.server 8000
+```
+
 | Thành phần | Cách triển khai |
 | --- | --- |
 | Trang chủ | `index.html` chứa toàn bộ nội dung tiếng Việt. `i18n.js` đổi sang tiếng Anh. Chọn [tiếng Anh](https://giakhanh22102004abcd-cmyk.github.io/?lang=en) hoặc [tiếng Việt](https://giakhanh22102004abcd-cmyk.github.io/?lang=vi). |

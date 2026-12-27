@@ -77,6 +77,8 @@ Nhóm phân tích 646.945 đơn hàng. **Sai số tuyệt đối trung bình the
 
 **Hai chỗ yếu đo thêm ngày 26 và 27/12/2026.** Nhóm phủ tiếng mưa và tiếng gió do máy tính dựng lên 1.222 bản ghi thật. Mưa to ngang tiếng ong trong sáu giờ làm đèn đổi màu ở 53 trong 100 giờ, gió thì 16. Chưa có bản ghi mưa thật nào để thử. Nhóm cũng cho chọn một trong 24 con số mà không nhìn tổ đem chấm: ở tổ lạ được 0,67, kém mô hình; ở máy ghi lạ được 0,69, ngang mô hình. Xem câu 7 và câu 27 của [tài liệu phản biện](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/4242e49b4fb4fea25bdc69fa2f2d487956da8547/docs/phan_bien.md).
 
+**Lấy tiếng lúc khỏe vào lúc khác.** Con số 0,81 dùng mười hai giờ đầu của mỗi tổ. Ngày 27/12/2026 nhóm chấm lại với mười hai giờ khỏe liền nhau bất kỳ, 66.330 cách chọn: ở giữa là 0,76, chín phần mười số cách nằm giữa 0,64 và 0,84. Hai lần lấy mốc của cùng một tổ cho đèn khác màu ở 36 trong 100 giờ. Tiếng ong nội (*Apis cerana*) cao hơn ong ngoại; kéo tiếng lên cao như vậy thì đèn đổi màu ở 27 trong 100 giờ, nên trang của dự án không thắp đèn cho ong nội. Xem câu 34 và câu 40 của [tài liệu phản biện bản 2.1.0](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/f94c3a6c9d46a43bdb8118d566f8dcbb5b7695f7/docs/phan_bien.md).
+
 **Giới hạn.** AUROC đo khả năng xếp giờ có vấn đề cao hơn giờ ổn định. Khi giữ riêng một tổ, dữ liệu huấn luyện vẫn có thể chứa tổ cùng đợt ghi. Khoảng ước lượng khi giữ riêng cả đợt chứa mức ngẫu nhiên 0,50. Cần thêm đợt ghi độc lập trước khi đánh giá khả năng áp dụng tại trại mới.
 
 ## 4. AttendSift AI
@@ -236,8 +238,8 @@ Trang của mỗi dự án có sơ đồ đường đi của dữ liệu, ba ho�
 | Dự án | Phiên bản đã đối chiếu | Tài liệu |
 | --- | --- | --- |
 | Sầu riêng | [`7307cf60`](https://github.com/giakhanh22102004abcd-cmyk/durian-leaf-disease-classification/tree/7307cf60ddf733933a7f1fce3c446bfb19c769a4) | README, phân tích 11 lần huấn luyện, báo cáo ngoài phòng thí nghiệm |
-| Nghe Tổ | [`993e7c64`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/tree/993e7c64c1ca4b79203fb94a26205cf184344b8f) | README, luật thử ở trại |
-| Stroke Risk Explainer | [`24fe080d`](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/tree/24fe080ddb8a44ff72358abe45e8911b5e351918) | README, tài liệu huấn luyện, báo cáo mục tiêu |
+| Nghe Tổ | [`f94c3a6c`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/tree/f94c3a6c9d46a43bdb8118d566f8dcbb5b7695f7) | README, luật thử ở trại |
+| Stroke Risk Explainer | [`fc3595e4`](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/tree/fc3595e4bcaf7c41ee4009f264c4c8a960c8a783) | README, tài liệu huấn luyện, báo cáo mục tiêu |
 | AttendSift AI | [`27587b8f`](https://github.com/giakhanh22102004abcd-cmyk/AttendSift-AI/tree/27587b8fc4242ad25b40fc161a5eb0d85dd20639) | README, loạt bài thiết kế |
 | TTS Manager | [`16c4aa02`](https://github.com/giakhanh22102004abcd-cmyk/D-n-HR-Hoanh-/tree/16c4aa026e0318c7c5d0118d839e96e1fd05849a) | README, báo cáo kiểm chứng |
 | Khánh AI Notebook | [`401adef7`](https://github.com/giakhanh22102004abcd-cmyk/aio-main-/tree/401adef7ff9995b2e4f856fb7f98c19b08f1dc00) | Kiến trúc, kết quả đo |

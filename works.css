@@ -103,6 +103,15 @@ html:lang(en) .page #panel-title{font-size:clamp(2.2rem,min(4.1vw,8.2vh),4.4rem)
 .page-way,.page-case{grid-column:1/-1;min-width:0}
 .page-way h3{font-size:clamp(1.8rem,2.6vw,2.5rem);font-weight:400;letter-spacing:-.018em}
 .page-way .lead{max-width:68ch;margin-top:14px;font-size:1.14rem;line-height:1.66;color:var(--text);text-wrap:pretty}
+/* The app itself, photographed. Its words stand in the narrow column, as the facts further down. */
+.page-app{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,310px);gap:24px clamp(40px,7vw,128px);align-items:end;min-width:0}
+.app-words{grid-column:2;grid-row:1}
+.app-words h3{font-size:clamp(1.6rem,2.1vw,2rem);font-weight:400;letter-spacing:-.016em}
+.app-words p{margin:12px 0 20px;color:var(--text);font-size:1.08rem;line-height:1.6;text-wrap:pretty}
+.app-shot{grid-column:1;grid-row:1;display:block;overflow:hidden;border:1px solid #0b151a2b;border-radius:12px;box-shadow:0 1px 2px #0b151a14,0 18px 44px -20px #0b151a59}
+.app-shot :is(picture,img){display:block;width:100%;height:auto}
+.app-shot img{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.app-shot:hover img{transform:scale(1.012)}
 .page-text{min-width:0;max-width:800px}
 .page-text section+section{margin-top:54px}
 .page-text h3{font-size:clamp(1.6rem,2.1vw,2rem);font-weight:400;letter-spacing:-.016em}
@@ -152,7 +161,8 @@ html:lang(en) .page #panel-title{font-size:clamp(2.2rem,min(4.1vw,8.2vh),4.4rem)
  .page .film-steps button{min-height:44px;padding:9px 0 9px 16px;font-size:1rem}
  .page .film-steps button:before,.page .film-steps .on button:after{inset:7px auto 7px 0;width:2px;height:auto}
  .page .film-steps .on button:after{transform:scaleY(var(--go,0));transform-origin:0 0}
- .page-body{grid-template-columns:minmax(0,1fr)}
+ .page-body,.page-app{grid-template-columns:minmax(0,1fr)}
+ .app-words,.app-shot{grid-column:1;grid-row:auto}
  .page-facts{padding-top:32px;border-top:1px solid var(--line)}
  .brief .page-facts{grid-template-columns:minmax(0,1fr);padding:0;border:0}
  #panel:has(.page) .dismiss{top:10px;right:14px;width:42px;height:42px}

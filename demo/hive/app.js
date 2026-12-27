@@ -10,10 +10,24 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const D = JSON.parse($('#hv-data').textContent);
 const R = D.rules;
 const at = (path) => new URL(path, document.baseURI).href;
-const { AudioError, SAMPLE_RATE, analyze, monitor, npMean, parseWav, readModel, round4, sniffRate, wall } =
-  await import(at(D.files.engine));
+const {
+  AudioError,
+  SAMPLE_RATE,
+  analyze,
+  faultOf,
+  hushed,
+  monitor,
+  npMean,
+  parseWav,
+  readModel,
+  round4,
+  sniffRate,
+  wall,
+} = await import(at(D.files.engine));
 const W = await import(at(D.files.reason));
 const B = await import(at(D.files.book));
+const S = await import(at(D.files.sound));
+S.reads(at(D.files.vorbis));
 const { go, call } = await import(at(D.files.nav));
 const WS = Math.round(D.first.analysis.window_seconds || 5); // seconds in one window of a recording
 const root = document.documentElement;
@@ -86,7 +100,7 @@ function pressedOf(h) {
 // every close-call flag in plain words
 const dayFlag = (k, mon) =>
   ({
-    few_marks: `Mốc mới có ${mon.mark_recordings} bản ghi; cần ít nhất ${R.mark_min_recordings}.`,
+    few_marks: `Mốc mới có ${mon.mark_recordings} bản ghi; cần đủ ${R.mark_hours}.`,
     few_recordings: `${Math.round(mon.hours)} giờ gần nhất mới có ${mon.recordings} bản ghi; cần ít nhất ${R.monitor_min_recordings}.`,
     alarm_threshold: `Điểm ngày nằm cách một vạch dưới ${num(R.monitor_margin)}.`,
   })[k] || k;
@@ -118,7 +132,7 @@ function startWorker() {
       return;
     }
     w.jobs.delete(data.id);
-    if (data.error) job.reject(data.plain ? new AudioError(data.error) : new Error(data.error));
+    if (data.error) job.reject(data.file ? new AudioError(data.error) : new Error(data.error));
     else job.resolve(data.result);
   };
   w.it.onerror = () => {
@@ -162,7 +176,11 @@ async function engineRun(samples, rate, options, onStep) {
     })
     .then(readModel);
   const model = await own;
-  return samples ? analyze(model, samples, rate, options) : null;
+  try {
+    return samples ? analyze(model, samples, rate, options) : null;
+  } catch (e) {
+    throw faultOf(e);
+  }
 }
 /** The engine and its model (1.3 MB) are fetched once the keeper turns to the form, not with the page. */
 let warmed = false;
@@ -180,7 +198,7 @@ const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
 async function decodeBlob(blob) {
   const buffer = await blob.arrayBuffer();
   if (!buffer.byteLength) throw new AudioError('Tệp rỗng.');
-  const wav = parseWav(buffer);
+  const wav = parseWav(buffer) || (await S.readOgg(buffer).catch(() => null)); // null for a file that neither can read
   if (wav) return wav;
   const own = sniffRate(buffer),
     rate = own >= 8000 && own <= 96000 ? own : 48000;
@@ -249,10 +267,19 @@ function save(h = null) {
       changed.clear();
       const kept = await B.store(book, ids);
       tabs?.postMessage('written');
+      stay();
       return kept;
     });
   }
   return writing;
+}
+/** Once the notebook holds a hive, the browser is asked not to clear it when the phone runs full. */
+let stays = false;
+async function stay() {
+  const s = navigator.storage;
+  if (stays || !book.hives.length || !s?.persist || 'mozInnerScreenX' in window) return; // Firefox would put a question of its own over the page
+  stays = true;
+  if (!(await s.persisted().catch(() => true))) await s.persist().catch(() => false);
 }
 /** Another window of this browser wrote into the notebook: this one goes on from there. */
 if (tabs)
@@ -281,6 +308,7 @@ function toEntry(a, { t, mark, file, size }) {
     file,
     size,
     score_raw: a.verdict.status === 'nobee' ? null : a.verdict.score_raw, // no bees heard: no part of the day, as at the station
+    loud: a.loudness, // how loud the hum was: a hive whose bees are gone is told by it
     dur: a.duration_s,
     n: a.n_windows,
     ws: a.window_seconds,
@@ -470,7 +498,7 @@ function drawChart(el, { t, panels, events = [], tip, label, breakAt = Infinity,
           pen = true;
         });
         g += `<path class="hv-ln hv-se--${s.cls}" d="${d}"/>`;
-        const end = s.end ? s.values.findLastIndex((v) => v != null) : -1;
+        const end = s.end ? s.values.map((v) => v != null).lastIndexOf(true) : -1;
         if (end >= 0)
           g += `<circle class="hv-one hv-se--${s.cls}" cx="${f(sx(t[end]))}" cy="${f(sy(s.values[end]))}" r="4"/>`;
         if (t.length === 1 && s.values[0] != null)
@@ -633,6 +661,12 @@ function wireSound(host) {
   const audio = $('.hv-audio', host),
     hear = $('[data-hear]', host);
   if (!audio) return;
+  S.playable(audio.src).then(
+    (src) => {
+      if (src !== audio.src) audio.src = src;
+    },
+    () => {}, // no line: the player itself says it has nothing to play
+  );
   let piece = null;
   const calm = () => {
     piece = null;
@@ -670,13 +704,15 @@ function wireSound(host) {
       audio.play().catch(calm);
     };
   $$('[data-ab]', host).forEach((b) => {
-    b.onclick = () => {
+    b.onclick = async () => {
       if (b.getAttribute('aria-pressed') === 'true') return;
+      $$('[data-ab]', host).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const src = await S.playable(b.dataset.ab).catch(() => b.dataset.ab);
+      if (b.getAttribute('aria-pressed') !== 'true') return; // the other one was pressed meanwhile
       const t = audio.currentTime,
         on = !audio.paused,
         keep = piece;
-      $$('[data-ab]', host).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      audio.src = b.dataset.ab;
+      audio.src = src;
       audio.addEventListener(
         'loadedmetadata',
         () => {
@@ -724,7 +760,7 @@ const shelf = (() => {
   const small = async (blob) => {
     if (blob.size < 6e6) return blob;
     const { y, rate } = await W.decode(await blob.arrayBuffer());
-    return wavOf([y], Math.round(rate));
+    return S.wavOf([y], Math.round(rate));
   };
   return {
     put: async (h, kind, x) => {
@@ -823,6 +859,9 @@ const zoneBox = $('[data-zone-field]'),
   nameIn = $('[data-name-in]'),
   zoneIn = $('[data-zone-in]'),
   zoneList = $('[data-zone-list]');
+const beeBox = $('[data-bee-field]'),
+  beeIn = $('[data-bee-in]'),
+  beeHint = $('[data-bee-hint]');
 const timeIn = $('[data-time]'),
   markIn = $('[data-mark]'),
   fileIn = $('[data-file]'),
@@ -872,18 +911,24 @@ function renderHives() {
   zoneBox.hidden = !h || !!demo;
   if (h && document.activeElement !== zoneIn) zoneIn.value = h.zone || '';
   if (h && document.activeElement !== nameIn) nameIn.value = h.name;
+  beeBox.hidden = zoneBox.hidden || h.id.startsWith('tram:'); // what lives in a hive of the station, its folder says
+  if (h) beeIn.value = h.bee || '';
+  beeHint.hidden = !h?.bee;
   zoneList.innerHTML = [...new Set(book.hives.map((x) => x.zone).filter(Boolean))]
     .map((z) => `<option value="${esc(z)}">`)
     .join('');
 }
-/** New hives, each { name, zone }; the last one is then the open one. */
+/** New hives, each { name, zone, bee }; the last one is then the open one. Where nobody says which bees live in them, their names do,
+ *  or else the yard: 'noi' in a yard of native bees. */
 function addHives(list) {
-  const made = list.map(({ name, zone }) => ({
-    id: B.newId('h'),
-    name: name.slice(0, 40),
-    zone: zone || '',
-    entries: [],
-  }));
+  const native = book.hives.length > 0 && book.hives.every((h) => h.bee === 'noi'),
+    made = list.map(({ name, zone, bee }) => ({
+      id: B.newId('h'),
+      name: name.slice(0, 40),
+      zone: zone || '',
+      ...((bee ?? (native || B.isNative(`${zone || ''} ${name}`) ? 'noi' : '')) ? { bee: 'noi' } : {}),
+      entries: [],
+    }));
   if (!made.length) return made;
   if (!book.hives.length) navigator.storage?.persist?.().catch(() => {}); // a notebook of one's own is not for the browser to clear away
   book.hives.push(...made);
@@ -896,7 +941,7 @@ function addHives(list) {
 function addHive(name) {
   hiveName.value = '';
   hiveNew.hidden = true;
-  return addHives([{ name, zone: hive()?.zone }])[0]; // a new hive most often stands beside the last one
+  return addHives([{ name, zone: hive()?.zone, bee: hive()?.bee }])[0]; // a new hive most often stands beside the last one
 }
 
 dayEl.innerHTML = `<div class="hv-day"><div data-day-verdict aria-live="polite"></div><div data-day-legend></div><div class="hv-chart" data-series></div>
@@ -948,6 +993,9 @@ async function renderDay() {
     flags = [
       ...mon.close_call.map((k) => dayFlag(k, mon)),
       ...(hard ? [`Có tệp nén ${Math.round(B.rateOf(hard))} kbps. ${B.KEEP_WHOLE}`] : []),
+      ...(!d && h?.bee
+        ? ['Ong nội: mô hình chỉ học ong ngoại. Đèn và điểm ở đây để nghiên cứu, không phải lời khuyên.']
+        : []),
     ]
       .map((x) => `<li>${esc(x)}</li>`)
       .join('');
@@ -995,7 +1043,7 @@ async function renderDay() {
   )}</div>
     <dl class="hv-facts">
       <div><dt>Bản ghi trong ${Math.round(mon.hours)} giờ gần nhất</dt><dd>${mon.recordings}<span> cần ${R.monitor_min_recordings}</span></dd></div>
-      <div><dt>Mốc của tổ</dt><dd>${num(mon.mark)}<span> từ ${mon.mark_recordings} bản ghi, cần ${R.mark_min_recordings}</span></dd></div>
+      <div><dt>Mốc của tổ</dt><dd>${num(mon.mark)}<span> từ ${mon.mark_recordings} bản ghi, cần đủ ${R.mark_hours}</span></dd></div>
       <div><dt>Khoảng đang tính</dt><dd>${mon.from ? `${stamp(mon.from)}<span> đến ${stamp(mon.to)}</span>` : '–'}</dd></div>
     </dl>
     ${flags ? `<ul class="hv-flags">${flags}</ul>` : ''}
@@ -1404,6 +1452,15 @@ for (const el of [nameIn, zoneIn])
     renderHives();
     renderDay();
   });
+beeIn.addEventListener('change', () => {
+  const h = demo ? null : hive();
+  if (!h) return;
+  if (beeIn.value) h.bee = beeIn.value;
+  else delete h.bee;
+  save(h);
+  renderHives();
+  renderDay();
+});
 $('[data-hive-add]').addEventListener('click', () => {
   hiveNew.hidden = !hiveNew.hidden;
   if (!hiveNew.hidden) hiveName.focus();
@@ -1449,33 +1506,6 @@ fileIn.addEventListener('change', async () => {
 
 // the microphone: mono, untouched by the browser's noise filters, kept as 16-bit WAV
 let rec = null;
-/** A WAV file of 16 bits from pieces of sound: numbers from -1 to 1, or already 16-bit ones. */
-function wavOf(chunks, rate) {
-  const n = chunks.reduce((a, c) => a + c.length, 0);
-  const buf = new DataView(new ArrayBuffer(44 + n * 2));
-  const text = (o, s) => {
-    for (let i = 0; i < s.length; i++) buf.setUint8(o + i, s.charCodeAt(i));
-  };
-  text(0, 'RIFF');
-  buf.setUint32(4, 36 + n * 2, true);
-  text(8, 'WAVEfmt ');
-  buf.setUint32(16, 16, true);
-  buf.setUint16(20, 1, true);
-  buf.setUint16(22, 1, true);
-  buf.setUint32(24, rate, true);
-  buf.setUint32(28, rate * 2, true);
-  buf.setUint16(32, 2, true);
-  buf.setUint16(34, 16, true);
-  text(36, 'data');
-  buf.setUint32(40, n * 2, true);
-  let o = 44;
-  for (const c of chunks)
-    for (let i = 0; i < c.length; i++, o += 2) {
-      const s = c instanceof Int16Array ? c[i] / 0x7fff : Math.max(-1, Math.min(1, c[i]));
-      buf.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-    }
-  return new Blob([buf], { type: 'audio/wav' });
-}
 function stopRecord() {
   if (!rec) return;
   const { stream, ctx, proc, src, chunks, timer } = rec;
@@ -1496,7 +1526,7 @@ function stopRecord() {
   const d = new Date();
   picked = {
     size: 0,
-    blob: wavOf(chunks, rate),
+    blob: S.wavOf(chunks, rate),
     name: `thu-am-${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}.wav`,
   };
   fileName.textContent = `${picked.name} · ${mmss(seconds)}`;
@@ -1553,7 +1583,7 @@ async function askServer(blob, name, sensors, hour, mark) {
     as = name;
   if (!/\.(wav|flac|ogg|mp3)$/i.test(name)) {
     const { samples, rate } = await decodeBlob(blob);
-    file = wavOf([samples], rate);
+    file = S.wavOf([samples], rate);
     as = `${name}.wav`;
   }
   const fd = new FormData();
@@ -1597,7 +1627,7 @@ async function hear(h, blob, { t, mark, file, size, sensors = {} }, onStep) {
   return {
     entry: toEntry(j, { t, mark, file, size }),
     paint: () => (j.picture?.rgba ? imageOf(j.picture) : j.picture),
-    sound: j.sound ? wavOf([j.sound], SAMPLE_RATE) : blob,
+    sound: j.sound ? S.wavOf([j.sound], SAMPLE_RATE) : blob,
   };
 }
 
@@ -1711,11 +1741,13 @@ function openHive(id) {
 async function tellingOf(h) {
   const all = byTimeDesc(h),
     g = bandOf(h);
-  const day = all
+  const day = (hushed(all, D.hush) ? [] : all) // a hive that has fallen silent is told by its last recording
     .filter((e) => !e.mark && e.parts && wall(e.t) > wall(all[0].t) - 24 * 3600e3)
     .sort((a, b) => b.parts[g] - a.parts[g]);
   if (all[0] && atStation(h, all[0])) return day[0] || all[0];
-  const kept = (await Promise.all(['ro', 'moi'].map((kind) => shelf.get(h.id, kind)))).filter(Boolean);
+  const kept = (
+    await Promise.all((day.length ? ['ro', 'moi'] : ['moi', 'ro']).map((kind) => shelf.get(h.id, kind)))
+  ).filter(Boolean);
   return kept.map((x) => all.find((e) => e.id === x.id)).find(Boolean) || day[0] || all[0] || null;
 }
 /** The two sounds to put side by side when a hive is opened: healthy, and the one its lamp rests on, with the second of the marked place. */
@@ -1757,19 +1789,25 @@ function fromStation(list) {
   let news = false;
   const first = !book.hives.length;
   const listed = new Set(list.map((s) => s.id));
-  for (const s of list) {
+  for (const { checks = [], ...s } of list) {
     // a hive whose folder has moved to another zone comes under another id: what the keeper found in it goes along
     const h =
       book.hives.find((x) => x.id === s.id) ||
       book.hives.find((x) => x.id.startsWith('tram:') && x.name === s.name && !listed.has(x.id));
     if (!h) {
-      book.hives.push({ ...s, checks: [] });
+      book.hives.push({ ...s, checks: B.joined([], checks) || [] });
       news = true;
       continue;
+    }
+    const all = B.joined(h.checks, checks); // opened by somebody with another phone
+    if (all) {
+      h.checks = all;
+      news = true;
     }
     if (
       h.id === s.id &&
       (h.zone || '') === (s.zone || '') &&
+      (h.bee || '') === (s.bee || '') &&
       h.entries.length === s.entries.length &&
       h.entries.at(-1)?.t === s.entries.at(-1)?.t
     )
@@ -1799,6 +1837,7 @@ const shared = {
   D,
   R,
   B,
+  S,
   $,
   $$,
   go,
@@ -1811,6 +1850,7 @@ const shared = {
   KEY,
   demos,
   monitorLocal,
+  hushed: (entries) => hushed(entries, D.hush),
   at,
   server,
   save,
@@ -1853,4 +1893,20 @@ const shared = {
   goVisit() {},
 };
 W.start(shared);
+{
+  // the listening game is fetched by whoever presses its button
+  const go = $('[data-quiz] [data-again]'),
+    first = async (ev) => {
+      ev.stopPropagation();
+      try {
+        const [quiz, icons] = await Promise.all([import(at(D.files.quiz)), import(at(D.files.visit))]);
+        go.removeEventListener('click', first);
+        quiz.start(shared, icons);
+        go.click();
+      } catch {
+        go.textContent = 'Chưa tải được, bấm lại';
+      }
+    };
+  go?.addEventListener('click', first);
+}
 (await import(at(D.files.field))).start(shared);

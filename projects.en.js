@@ -29,7 +29,7 @@ const englishProjects={
     "name": "Nghe Tổ · Beehive audio classification",
     "approach": "Each minute of sound becomes 522 numbers. Logistic regression and a random forest together score how likely it is that a colony has lost its queen or has yet to accept a new one. The score is compared with the same hive when it was healthy, then averaged over a day. The beekeeper sees which hive in which area to open and why, and a 3D model shows the eight moves of opening it.",
     "result": "We used data from 4 hives across 2 queen removal trials. After aggregating predictions over 24 hours, AUROC reached 0.81 when we held out each hive in turn for testing. It fell to 0.59 when we held out an entire trial. When the reminder rules were replayed on these hives, all four lost queens were reported, after 45 hours at the latest. In exchange, 6 of the 16 reminders were false.",
-    "limit": "At another apiary in Canada the result was only 0.56, no better than guessing. No beekeeper has tried it in the field yet. Beekeepers still need to open the hive and look.",
+    "limit": "At another apiary in Canada the result was only 0.56, no better than guessing. The 0.81 takes the first twelve healthy hours as its reference; with other healthy hours the middle result is 0.76. The lights cannot be used for the Asian honey bee yet. No beekeeper has tried it in the field, and beekeepers still need to open the hive and look.",
     "question": "Can the sound of bees tell us which hive to inspect first?",
     "domain": "Audio analysis",
     "card": {

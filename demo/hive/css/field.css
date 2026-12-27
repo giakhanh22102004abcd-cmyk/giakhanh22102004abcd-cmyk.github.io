@@ -12,8 +12,8 @@
   border-radius: 50%;
   background: var(--st);
   box-shadow:
-    0 0 0 0.22em color-mix(in oklab, var(--st) 22%, transparent),
-    0 0 1.4em color-mix(in oklab, var(--st) 55%, transparent);
+    0 0 0 0.22em rgb(var(--st-n) / 22%),
+    0 0 1.4em rgb(var(--st-n) / 55%);
   color: #111;
   font: 700 0.92em/1 var(--font-text);
 }
@@ -52,7 +52,7 @@ html[data-sun="on"] :is([data-st="alarm"] > .fd-lamp, .fd-lamp[data-st="alarm"],
   display: none;
 }
 html[data-mine="on"][data-show="keeper"] .fd-mine {
-  display: block;
+  display: flow-root;
   padding-top: var(--nav);
   border-bottom: 1px solid var(--line);
   background: var(--surface);
@@ -91,6 +91,83 @@ html[data-mine="on"] .fd-hero {
   }
   .fd-mine .btn {
     grid-column: 1 / -1;
+  }
+}
+
+/* ---- the station does not answer: the lamps on this page are old, and it says so where they stand */
+.fd-cut {
+  max-width: 82ch;
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border-left: 5px solid var(--st-watch);
+  border-radius: 0 10px 10px 0;
+  background: var(--raised);
+  font-size: 16.5px;
+  line-height: 1.45;
+}
+
+.fd-mine .fd-cut {
+  color: var(--ink);
+}
+.fd-mine .fd-cut b {
+  display: inline;
+  font-size: inherit;
+}
+
+/* ---- a new phone at the page of a yard's station: the code, once */
+.fd-lock {
+  padding-top: var(--nav);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+html[data-mine="on"] .fd-lock {
+  padding-top: 0;
+}
+.fd-lock:not([hidden]) ~ .fd-hero {
+  --nav: 0px;
+}
+.fd-lock__in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px 28px;
+  align-items: center;
+  padding-block: 20px 22px;
+}
+.fd-lock h2 {
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+.fd-lock label {
+  color: var(--soft);
+  font-size: 16.5px;
+}
+.fd-lock__do {
+  display: flex;
+  gap: 10px;
+}
+.fd-lock input {
+  width: 9.2em;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+.fd-lock__say {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-weight: 600;
+}
+.fd-lock__say:empty {
+  display: none;
+}
+@media (max-width: 767px) {
+  .fd-lock__in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fd-lock input {
+    flex: 1;
+    min-width: 0;
   }
 }
 
@@ -144,7 +221,7 @@ html[data-sun="on"] .fd-hero {
   z-index: 1;
   inset: 0;
   background:
-    linear-gradient(90deg, var(--bg) 0 40%, color-mix(in oklab, var(--bg) 80%, transparent) 48%, transparent 63%),
+    linear-gradient(90deg, var(--bg) 0 40%, rgb(var(--bg-n) / 80%) 48%, transparent 63%),
     linear-gradient(0deg, var(--bg) 0, transparent 22%), linear-gradient(180deg, var(--bg) 0, transparent 12%),
     linear-gradient(270deg, var(--bg) 0, transparent 9%);
   opacity: 0;
@@ -173,7 +250,7 @@ html[data-sun="on"] .fd-hero {
   height: 100%;
   object-fit: contain;
 }
-/* the lights of the still, in the colour of the moment; where they are: python web/scene/stills.py lights */
+/* the light of the still, in the colour of the moment; where it is: python web/scene/stills.py lights */
 .fd-hero__still i {
   position: absolute;
   top: 59.1%;
@@ -190,11 +267,6 @@ html[data-sun="on"] .fd-hero {
     transparent 100%
   );
   transform: translate(-50%, -50%);
-}
-.fd-hero__still i + i {
-  top: 30.23%;
-  left: 53.3%;
-  width: 9%;
 }
 [data-lamp] {
   --glow: 125 125 125;
@@ -404,7 +476,7 @@ html[data-sun="on"] .fd-hero {
   align-items: center;
   padding: 14px 18px;
   border-radius: 16px;
-  background: color-mix(in oklab, var(--surface) 90%, transparent);
+  background: rgb(var(--surface-n) / 90%);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }
@@ -489,10 +561,10 @@ html[data-sun="on"] .fd-play {
   top: -36px;
   background: linear-gradient(var(--u-ink) 0 13px, transparent 13px 32px, var(--u-ink) 32px);
 }
-.fd-play__line:has(> [data-names="rows"]) {
+.fd-play__line[data-rows] {
   padding-top: 36px;
 }
-.fd-play__line:has(> [data-names="rows"]) input {
+.fd-play__line[data-rows] input {
   top: 29px;
 }
 .fd-track:is([data-names="short"], [data-names="rows"]) b::before {
@@ -566,7 +638,7 @@ html[data-sun="on"] .fd-play {
   align-items: center;
 }
 .fd-views .hv-btn {
-  background: color-mix(in oklab, var(--surface) 80%, transparent);
+  background: rgb(var(--surface-n) / 80%);
 }
 /* no 3D here, or not yet on a metered line: there is one picture, so no other views to choose */
 .fd-play[data-flat] .fd-views {
@@ -948,7 +1020,14 @@ html[data-sun="on"] .fd-play {
   border-top: 1px solid var(--u-line);
 }
 .fd-row[data-st="alarm"] {
-  background: color-mix(in oklab, var(--st-alarm) 13%, transparent);
+  background: rgb(var(--st-alarm-n) / 13%);
+}
+/* opened, and left alone until its day: the lamp is told, but nothing presses */
+.fd-row[data-wait] {
+  background: none;
+}
+.fd-row[data-wait] > .fd-lamp {
+  box-shadow: none;
 }
 .fd-row > .fd-lamp {
   margin: 0 3px;
@@ -1006,6 +1085,12 @@ html[data-sun="on"] .fd-play {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* in the middle of a sentence: as easy to hit, and the lines stay as far apart as the others */
+.ui .hv-hint .fd-link {
+  min-height: 0;
+  margin-block: -6px;
+  padding-block: 6px;
+}
 .fd-row__more button:hover,
 .ui .fd-link:hover {
   color: var(--u-ink);
@@ -1050,6 +1135,27 @@ html[data-sun="on"] .fd-play {
   padding: 0 22px 18px;
   color: var(--u-text-2);
 }
+/* the code that brings the station's page to a phone */
+.fd-door {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 0 22px 20px;
+  color: var(--u-text-2);
+}
+.fd-door[hidden] {
+  display: none;
+}
+.fd-door svg {
+  flex: none;
+  width: 148px;
+  height: 148px;
+  border-radius: 8px;
+}
+.fd-door b {
+  color: var(--u-ink);
+  overflow-wrap: anywhere;
+}
 /* a memory card, a new yard: the panel stands where the list was, and the yard beside it stays in sight */
 .fd-card a {
   text-decoration: underline;
@@ -1060,7 +1166,7 @@ html[data-sun="on"] .fd-play {
   flex-wrap: wrap;
   gap: 8px;
 }
-.fd-today[data-carding] :is(.fd-rows, .fd-rest, .fd-board__foot, .fd-board__msg) {
+.fd-today[data-carding] :is(.fd-rows, .fd-rest, .fd-board__foot, .fd-board__msg, .fd-door) {
   display: none;
 }
 .fd-card {
@@ -1202,6 +1308,9 @@ html[data-sun="on"] .fd-play {
 .fd-setup li .hv-btn {
   min-height: 44px;
 }
+.fd-setup__bee .hv-in {
+  min-width: 190px;
+}
 .fd-walk__lot {
   display: grid;
   gap: 6px;
@@ -1240,6 +1349,40 @@ html[data-sun="on"] .fd-play {
   margin-top: 16px;
   font-size: 17px;
 }
+/* when else the lamp is not to be trusted: the trials of the technical part in a keeper's words (src/beehive/misleads.py) */
+.fd-doubt {
+  margin-top: 4px;
+}
+.fd-doubt summary {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 46px;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+.fd-doubt ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 var(--gap);
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.fd-doubt li {
+  display: grid;
+  gap: 2px;
+  padding: 12px 0 16px;
+  border-top: 1px solid var(--line);
+  line-height: 1.45;
+}
+.fd-doubt b {
+  font-weight: 600;
+}
+.fd-doubt span {
+  color: var(--soft);
+}
 /* the quiet hives: a line each until somebody asks, then one small button a hive */
 .fd-rest {
   display: grid;
@@ -1258,19 +1401,19 @@ html[data-sun="on"] .fd-play {
   list-style: none;
   cursor: pointer;
 }
-.fd-rest summary::-webkit-details-marker {
+:is(.fd-rest, .fd-doubt) summary::-webkit-details-marker {
   display: none;
 }
-.fd-rest summary::after {
+:is(.fd-rest, .fd-doubt) summary::after {
   content: "";
   width: 9px;
   height: 9px;
   margin: -4px 4px 0 auto;
-  border: solid var(--u-muted);
+  border: solid var(--u-muted, var(--muted));
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
-.fd-rest details[open] summary::after {
+:is(.fd-rest details, .fd-doubt)[open] summary::after {
   margin-top: 4px;
   transform: rotate(225deg);
 }
@@ -1578,6 +1721,13 @@ html[data-sun="on"] .fd-walk__n {
   top: 19px;
 }
 /* a narrow picture shows the numbers alone; the names stand beside them in the list, and under the pointer */
+@supports not (container-type: inline-size) {
+  @media (max-width: 779px) {
+    .fd-pin:not([data-pin="recorder"], .fd-pin--move, :hover, :focus-visible) span {
+      display: none;
+    }
+  }
+}
 @container (max-width: 779px) {
   .fd-pin:not([data-pin="recorder"], .fd-pin--move, :hover, :focus-visible) span {
     display: none;
@@ -1664,11 +1814,11 @@ html[data-sun="on"] .fd-walk__n {
 .fd-ask1__in .hv-hint {
   font-size: 15px;
 }
-.fd-ask1__in > .fd-visit__say {
+.fd-lead {
   font-size: 20px;
   line-height: 1.4;
 }
-.fd-visit__say b,
+.fd-lead b,
 .fd-again b,
 .fd-again dt,
 .fd-picked b {
@@ -1729,7 +1879,7 @@ html[data-sun="on"] .fd-walk__n {
   min-width: 2px;
   height: calc(var(--v) * 100%);
   border-radius: 2px;
-  background: color-mix(in oklab, var(--u-ink) 42%, transparent);
+  background: rgb(var(--ink-n) / 42%);
 }
 .fd-voice__bars i[data-hot] {
   background: #ff5a3c;
@@ -1877,18 +2027,18 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
 }
 /* right when, often wrong: the same two lines under a movement and under a step of placing the recorder */
 .fd-check {
-  display: grid;
-  gap: 1px;
   overflow: hidden;
   border-radius: 12px;
-  background: var(--line);
+  background: var(--panel-2);
   font-size: 16px;
   line-height: 1.45;
 }
 .fd-check > div {
   position: relative;
   padding: 10px 14px 11px 46px;
-  background: color-mix(in oklab, var(--ink) 8%, var(--surface));
+}
+.fd-check > div + div {
+  border-top: 1px solid var(--line);
 }
 .fd-check dt {
   font-size: 15px;
@@ -1910,6 +2060,99 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   font-weight: 700;
 }
 .fd-check > [data-is="bad"]::before {
+  content: "✕";
+  background: #dc2e12;
+  color: #fff;
+}
+/* native bees: what the page can do for them, what it cannot yet, how to say so, what to look out for */
+.fd-loud {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 18px 44px;
+  margin-top: 26px;
+  padding: 24px 26px;
+}
+.fd-loud img {
+  width: 100%;
+  height: auto;
+  margin-bottom: 18px;
+  border-radius: 12px;
+}
+.fd-loud h3 {
+  margin-bottom: 8px;
+  font-size: 24px;
+  letter-spacing: -0.015em;
+}
+.fd-loud p + p {
+  margin-top: 10px;
+}
+.fd-loud > div p {
+  color: var(--u-text-2);
+}
+.fd-loud > div b {
+  color: var(--u-ink);
+}
+.fd-loud ul {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+.fd-loud .fd-voice small {
+  display: block;
+  line-height: 1.45;
+}
+.fd-loud [aria-pressed="true"] svg:first-child,
+.fd-loud [aria-pressed="false"] svg + svg {
+  display: none;
+}
+.fd-loud > .note {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.fd-bees {
+  display: grid;
+  gap: 14px;
+  margin-top: 26px;
+  padding: 22px 24px 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel-1);
+}
+.fd-bees h3 {
+  font-size: 24px;
+  letter-spacing: -0.015em;
+}
+.fd-bees dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px 34px;
+}
+.fd-bees dt {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin-bottom: 3px;
+  font-weight: 600;
+}
+.fd-bees a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fd-bees [data-is] dt::before {
+  content: "✓";
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--st-ok);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 700;
+}
+.fd-bees [data-is="bad"] dt::before {
   content: "✕";
   background: #dc2e12;
   color: #fff;
@@ -2012,6 +2255,15 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.01em;
+}
+.fd-verdict > .fd-native {
+  padding: 11px 14px 12px;
+  border-radius: 10px;
+  background: var(--u-bg);
+}
+.fd-native small {
+  color: var(--u-text-2);
+  font-size: 15px;
 }
 /* the steps are ticked off as they are done: a number until then, a tick after */
 .fd-todo {
@@ -2248,6 +2500,17 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
 }
 
 /* ---- placing the recorder: three steps on one line each */
+.fd-steps__paper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: center;
+  margin: 22px 0 28px;
+  color: var(--muted);
+}
+.fd-steps__paper > span {
+  flex: 1 1 260px;
+}
 .fd-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2478,7 +2741,7 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
 .fd-dial {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 16px;
+  gap: 6px 16px;
   align-items: baseline;
   font-size: 16.5px;
 }
@@ -2526,6 +2789,15 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   font-weight: 600;
   white-space: nowrap;
 }
+.fd-bars small {
+  display: block;
+  color: var(--u-text-2);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.fd-pay .fd-share > :not(summary) {
+  margin-top: 14px;
+}
 .fd-bar {
   position: relative;
   height: 14px;
@@ -2540,11 +2812,8 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   background: var(--u-ink);
 }
 .fd-bar u {
-  background: repeating-linear-gradient(
-    115deg,
-    color-mix(in oklab, var(--u-accent) 90%, #fff) 0 5px,
-    color-mix(in oklab, var(--u-accent) 55%, #1c1c1c) 5px 10px
-  );
+  background:
+    repeating-linear-gradient(115deg, rgb(255 255 255 / 10%) 0 5px, rgb(28 28 28 / 45%) 5px 10px), var(--u-accent);
 }
 .fd-bar--with i {
   background: var(--u-accent);
@@ -2657,6 +2926,9 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   }
 }
 @media (max-width: 1023px) {
+  .fd-doubt ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   /* the hive itself comes right under the question, then its nine days, then the words */
   .fd-hero {
     display: flex;
@@ -2686,7 +2958,6 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
     order: 2;
     inset: auto;
     height: min(98vw, 600px);
-    container-type: size;
   }
   /* what the lamp says and the two buttons in one row, the nine days under them in full width */
   .fd-play {
@@ -2730,7 +3001,7 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   .fd-hero__still {
     top: 50%;
     right: 50%;
-    width: min(100cqw, 100cqh);
+    width: min(98vw, 600px);
     height: auto;
     max-width: none;
     -webkit-mask-image: linear-gradient(0deg, transparent 0, #000 14%);
@@ -2758,6 +3029,10 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   }
   .fd-yard {
     min-height: clamp(420px, min(56vw, 60svh), 560px);
+  }
+  .fd-loud {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px 18px 22px;
   }
   .fd-steps {
     grid-template-columns: minmax(0, 1fr);
@@ -2853,6 +3128,9 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   }
 }
 @media (max-width: 767px) {
+  .fd-doubt ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .fd-hero .btn {
     flex: 1 1 auto;
     padding: 0 10px;
@@ -2970,10 +3248,14 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
     gap: 4px;
   }
   .ui .fd-visit__comb .hv-btn {
-    flex: 1 0 auto;
-    height: 42px;
-    padding: 0 7px;
-    font-size: 13.5px;
+    flex: 1 1 0; /* five in a row, in two lines where a name needs them */
+    min-width: 0;
+    height: 44px;
+    padding: 0 3px;
+    font-size: 13px;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
   }
   .fd-visit__comb [data-visit-back] {
     position: absolute;
@@ -3024,18 +3306,6 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   }
 }
 @media (max-width: 385px) {
-  .ui .fd-visit__comb .hv-btn {
-    min-width: 0;
-    padding: 0 5px;
-    font-size: 13px;
-    line-height: 1.15;
-  }
-  .ui .fd-visit__comb [data-comb="sick"] {
-    flex: 0 0 64px;
-    padding: 0 2px;
-    text-align: center;
-    white-space: normal;
-  }
   .fd-pin.fd-pin--move span {
     padding: 6px 8px;
     font-size: 13.5px;
@@ -3181,8 +3451,8 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   background: #37d08d;
 }
 .fd-sheet__rain {
-  margin-top: 3mm;
-  padding: 2mm 3mm;
+  margin-top: 2mm;
+  padding: 1.6mm 3mm;
   border: 0.4mm solid #000;
   border-radius: 2mm;
   font-size: 10.5pt;
@@ -3194,13 +3464,13 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
 }
 .fd-sheet__moves li {
   display: grid;
-  grid-template-columns: 22.5mm minmax(0, 1fr);
+  grid-template-columns: 19mm minmax(0, 1fr);
   gap: 3mm;
   align-items: center;
 }
 .fd-sheet__moves img {
-  width: 22.5mm;
-  height: 22.5mm;
+  width: 19mm;
+  height: 19mm;
   border-radius: 1.5mm;
   object-fit: cover;
 }
@@ -3214,14 +3484,14 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   line-height: 1.22;
 }
 .fd-paper--sheet :is(th, td) {
-  padding: 1mm 2mm;
+  padding: 0.8mm 2mm;
   border-width: 0.3mm;
 }
 .fd-paper--sheet th {
-  width: 32%;
+  width: 31%;
 }
 .fd-paper--sheet th + td {
-  width: 25%;
+  width: 23%;
 }
 .fd-sheet__foot {
   margin-top: 2.5mm;
@@ -3236,6 +3506,65 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   flex: 1;
   border-bottom: 0.3mm solid #000;
   text-decoration: none;
+}
+.fd-mount__where {
+  display: grid;
+  grid-template-columns: 46mm minmax(0, 1fr) 46mm; /* the picture in the middle is wide: a hive, and an engine moved away from it */
+  gap: 5mm;
+}
+.fd-mount__where img {
+  display: block;
+  width: 100%;
+  height: 34mm;
+  margin-bottom: 1.6mm;
+  border-radius: 1.5mm;
+  object-fit: cover;
+}
+.fd-mount__where b {
+  display: block;
+  font-size: 11pt;
+}
+.fd-mount__ask {
+  display: grid;
+  gap: 1.7mm;
+  font-size: 11.5pt;
+}
+.fd-mount__ask li {
+  display: grid;
+  grid-template-columns: 5mm minmax(0, 1fr);
+  gap: 3mm;
+  align-items: center;
+}
+.fd-mount__ask i {
+  width: 5mm;
+  height: 5mm;
+  border: 0.4mm solid #000;
+  border-radius: 0.8mm;
+}
+.fd-paper--mount th,
+.fd-paper--mount th + td {
+  width: auto;
+}
+.fd-paper--mount thead th {
+  vertical-align: bottom;
+}
+.fd-paper--mount tbody td {
+  height: 7.6mm;
+}
+.fd-paper--mount tbody tr {
+  break-inside: avoid;
+}
+.fd-paper--mount :is(th, td):nth-child(1) {
+  width: 13%;
+}
+.fd-paper--mount :is(th, td):nth-child(2) {
+  width: 12%;
+}
+.fd-paper--mount :is(th, td):nth-child(3) {
+  width: 19%;
+}
+.fd-paper--mount .fd-tick {
+  width: 12%;
 }
 @page {
   size: A4;

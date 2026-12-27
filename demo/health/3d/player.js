@@ -22,23 +22,60 @@
   const span = minutes => { const h = Math.floor(minutes / 60), m = Math.round(minutes % 60 / 5) * 5; return `${h ? `${h} giờ ` : ''}${m || !h ? `${m} phút` : ''}`.trim(); };
   const clockText = minutes => minutes < 1 ? 'Vừa tắc mạch.' : `Sau ${span(minutes)}: mất khoảng ${vi(Math.round(minutes * 1.9 / 10) * 10)} triệu tế bào não${minutes > 270 ? '. Quá 4,5 giờ, thuốc tan máu đông thường không còn dùng được.' : '.'}`;
 
+  // Đọc khối .m3__data. Đoạn phim có ở nhiều câu chuyện chỉ được ghi một lần, trong `again`; chỗ khác ghi số thứ tự của nó. Nguồn ghi gọn: [tên bài, mã DOI, nội dung].
+  function read(text) {
+    const data = JSON.parse(text);
+    for (const film of [...Object.values(data.stories), data.together, data.rescue]) film.beats = film.beats.map(it => typeof it === 'number' ? data.again[it] : it);
+    const whole = ([cite, url, what]) => ({cite, what, url: url.startsWith('10.') ? 'https://doi.org/' + url : url}); data.sources = Object.fromEntries(Object.entries(data.sources).map(([key, it]) => [key, whole(it)])); data.common = data.common.map(whole);
+    return data;
+  }
+
   // Phim gộp của người có từ hai điều trở lên: đoạn đầu đi qua từng điều của họ, các đoạn sau dùng chung. mine: [{key, organ, text}, ...]
   // mạnh trước yếu sau; {n} trong câu chữ là số điều.
   function compose(mine, together, stories) {
     if (mine.length < 2) return null;
     const counted = line => line.replace('{n}', mine.length);
-    return {...together, name: counted(together.name), beats: together.beats.map((it, i) => i ? {...it, say: counted(it.say)}
+    const all = mine.map(({key}) => stories[key].asks).join(' '), asks = ['co', 'goi', ...['thuoc', 'hut'].filter(it => all.includes(it)).slice(0, 1)].join(' ');
+    return {...together, asks, name: counted(together.name), beats: together.beats.map((it, i) => i ? {...it, say: counted(it.say)}
       : {...it, scenes: mine.map(({key}) => key), says: mine.map(({key}) => stories[key].beats[0].say), names: mine.map(({text}) => text)})};
+  }
+
+  // Bản ngắn: bỏ những cảnh nhìn gần (closer). Ở đoạn cuối, cảnh còn lại vốn có lời dặn riêng ("đừng tự ngưng thuốc") thì lời dặn ấy xuống dòng ghi chú chứ không mất.
+  const shorter = (beats, closer) => beats.map((it, i) => { const scenes = it.scenes.filter(name => !closer.includes(name)); return it.says || !scenes.length ? it : {...it, scenes, note: it.note || i + 1 === beats.length && scenes.length < 2 && scenes[0] === it.scenes[it.scenes.length - 1] && it.then || ''}; });
+
+  // Một người cho tờ mang về. list: [[khoá, phần góp vào con số], ...], mạnh trước yếu sau; look: vóc người; page: trang có tên, việc cần làm của họ.
+  function cast(list, look, page, {stories, together}) {
+    const own = list.filter(([key]) => stories[key] && !/^(bleeding|lacunar|intracranial)$/.test(key)).map(([key]) => ({key, organ: stories[key].organ, text: stories[key].name})), whole = compose(own, together, stories), [lead] = own;
+    return {page, look, own, film: whole || lead && stories[lead.key], key: whole ? 'together' : lead && lead.key};
+  }
+  const kit = async base => { if (!root.StrokeTake) await Promise.all(['take.js', 'take.css'].map(name => load(base + name))); };
+  // Vẽ tờ mang về cho từng người rồi mở hộp in một lần (take.js, chỉ nạp khi cần). Bấm tiếp vào trang thì lần in sau lại là trang như thường.
+  async function papers(base, data, people, told) {
+    document.body.classList.remove('has-take', 'is-shown');                          // tờ lần trước còn hiện thì khung vẽ bị ẩn theo
+    await kit(base);
+    const count = await root.StrokeTake({data, base, anatomy, Mechanism, THREE: () => root.THREE}, people, told);
+    if (count) {
+      let open = false;
+      root.addEventListener('beforeprint', () => { open = true; }, {once: true});
+      document.body.classList.add('has-take');
+      document.addEventListener('click', () => document.body.classList.remove('has-take', 'is-shown'), {capture: true, once: true});
+      root.print();
+      await new Promise(done => setTimeout(done, 1500));
+      if (!open) { document.body.classList.add('is-shown'); root.scrollTo(0, 0); }               // trang nhúng không mở được hộp in: hiện tờ giấy ngay trên màn hình
+    }
+    return count;
   }
 
   // host: khối do mechanism.section_html (Python) dựng. Trả về {person(danh sách bệnh, tự chạy, vóc người), play(khoá bệnh), overview()}.
   function mount(host) {
     const $ = selector => host.querySelector(selector), $$ = selector => [...host.querySelectorAll(selector)];
-    const data = JSON.parse($('.m3__data').textContent), {stories} = data, base = host.dataset.assets;
-    for (const story of [...Object.values(stories), data.together]) story.sources = story.sources.map(key => data.sources[key]);          // mỗi nguồn ghi một lần, dùng ở nhiều bệnh
-    const film = $('.m3__film'), say = $('.m3__say'), tag = $('.m3__tag'), proof = $('.m3__proof'), after = $('.m3__next'), time = $('.m3__time'), slider = time.querySelector('input'), clock = $('.m3__clock'), button = $('.m3__play'), go = $('.m3__go'), source = $('.m3__source'), pair = $('.m3__pair'), todo = $('.m3__todo'), trace = $('.m3__ecg'), paper = trace.firstChild, ink = paper.getContext('2d');
+    const data = read($('.m3__data').textContent), {stories} = data, base = host.dataset.assets;
+    // Danh sách nguồn y khoa ở dưới hình: có người mở ra mới dựng, từ chính dữ liệu của phần 3D
+    for (const list of document.querySelectorAll('[data-sources]')) list.parentElement.addEventListener('toggle', () => list.prepend(...[...Object.values(data.sources), ...data.common].map(({cite, url, what}) => { const row = document.createElement('li'), link = document.createElement('a'); link.href = url; link.textContent = cite; row.append(`${what}: `, link); return row; })), {once: true});
+    for (const story of [...Object.values(stories), data.together, data.rescue]) story.sources = story.sources.map(key => data.sources[key]);          // mỗi nguồn ghi một lần, dùng ở nhiều bệnh
+    const film = $('.m3__film'), say = $('.m3__say'), tag = $('.m3__tag'), proof = $('.m3__proof'), after = $('.m3__next'), check = $('.m3__check'), box = $('.m3__ask'), time = $('.m3__time'), slider = time.querySelector('input'), clock = $('.m3__clock'), button = $('.m3__play'), go = $('.m3__go'), quick = $('.m3__quick'), source = $('.m3__source'), pair = $('.m3__pair'), todo = $('.m3__todo'), trace = $('.m3__ecg'), paper = trace.firstChild, ink = paper.getContext('2d');
     Object.assign(ink, {lineWidth: 3.2, lineJoin: 'round', strokeStyle: '#8ff0c0'}); trace.lastChild.textContent = data.trace;
-    let scene = null, disease = null, beat = 0, part = 0, running = false, done = false, free = false, own = [], look = null, timer = 0, bars = [], spoken = '', whole = null;
+    let scene = null, disease = null, beat = 0, part = 0, running = false, done = false, free = false, own = [], look = null, timer = 0, bars = [], spoken = '', whole = null, brief = false, told = [], quiz = null, tried = new Set();
 
     // Máy yếu, máy không có 3D, hoặc người xem đã tắt chuyển động: không chạy phim, mỗi lần bấm nút là sang hình (hay câu) kế tiếp.
     const stepwise = () => still.matches || host.classList.contains('is-flat') || !!(scene && scene.calm);
@@ -50,7 +87,7 @@
     function hush() { if (synth && reading) { reading = null; synth.cancel(); } }
     function speak() {
       hush();
-      if (!voice || !aloud() || (disease && !running && !stepwise())) return;
+      if (!voice || !aloud() || (disease && !running && !stepwise() && !quiz)) return;
       const words = new root.SpeechSynthesisUtterance([spoken, tag.hidden ? '' : tag.textContent, proof.hidden ? '' : proof.querySelector('p').textContent].join(' ').trim()
         .replace(/mmHg/g, 'mi li mét thủy ngân').replace(/mmol\/L/g, 'mi li mon trên lít').replace(/%/g, ' phần trăm'));
       Object.assign(words, {voice, lang: voice.lang, rate: .95});
@@ -64,7 +101,7 @@
       root.addEventListener('pagehide', hush);
     }
 
-    const tale = key => key === 'together' ? whole : stories[key], beatsOf = () => tale(disease).beats, lineOf = (it, p) => it.says ? it.says[p] : p && it.then ? it.then : it.say;
+    const tale = key => key === 'together' ? whole : key === 'rescue' ? data.rescue : stories[key], beatsOf = () => told, lineOf = (it, p) => it.says ? it.says[p] : p && p + 1 === it.scenes.length && it.then ? it.then : it.say;
     // it: {say, exact, dots}: chặn được bao nhiêu. 100 chấm cam là 100 ca đột quỵ; ca tránh được thì tắt dần, chỉ còn vòng xanh.
     // name: tên bệnh đang nói tới, chỉ có trong phim gộp.
     function text(line, note = '', it = null, name = '') {
@@ -72,7 +109,7 @@
       const [dots, words, exact] = proof.children, count = it && it.dots;
       dots.toggleAttribute('hidden', !count);
       dots.innerHTML = count ? Array.from({length: 100}, (_, i) => `<circle cx="${5 + i % 25 * 10}" cy="${5 + Math.floor(i / 25) * 10}" r="3.6"${i < count ? ` class="off" style="--i:${i}"` : ''}/>`).join('') : '';
-      words.innerHTML = it ? safe(it.say).replace(count ? new RegExp(`\\b${count}\\b%?`) : /[\d,]+ mmHg(?=\.$)/, '<b>$&</b>') : ''; exact.textContent = it ? it.exact : '';
+      words.innerHTML = it ? safe(it.say).replace(count ? new RegExp(`\\b${count}\\b%?`) : /[\d,]+ mmHg(?=\.$)|thêm \d+ trong 100 người/, '<b>$&</b>') : ''; exact.textContent = it ? it.exact : '';
     }
     // Lời kể nằm đè lên phần dưới khung hình, nên báo cho cảnh biết nó cao bao nhiêu để căn giữa phần còn lại.
     function fit() { if (scene) scene.resize(film.offsetHeight - 26); }
@@ -80,33 +117,69 @@
       const now = disease === 'together' && beatsOf()[beat].says ? beatsOf()[beat].scenes[part] : null;
       $$('[data-disease]').forEach(el => { el.setAttribute('aria-pressed', el.dataset.disease === disease); el.classList.toggle('is-now', el.dataset.disease === now); });
       bars.forEach((el, i) => { el.classList.toggle('is-on', i === beat); el.style.setProperty('--p', i < beat ? 1 : 0); el.firstChild.setAttribute('aria-current', i === beat ? 'step' : 'false'); });
-      host.classList.toggle('is-running', running);
+      host.classList.toggle('is-running', running); host.classList.toggle('is-asking', !!quiz);
       button.setAttribute('aria-label', !disease ? 'Xem' : done ? 'Xem lại' : running ? 'Dừng' : 'Xem tiếp');
-      go.hidden = !!disease || free;
+      go.hidden = !!disease || free; quick.hidden = go.hidden || !quick.textContent;
       // Phim gộp đi đường mảng xơ vữa ở cổ. Người đó còn đường khác (cục máu đông từ tim, mạch máu trong não bị vỡ) thì mời xem tiếp.
-      const at = own.findIndex(([key]) => key === disease), rest = disease === 'together' ? own.filter(([key]) => stories[key].beats[1].title !== 'Mạch cổ') : at < 0 ? [] : own.slice(at + 1), next = done && rest.length ? rest[0][0] : null;
-      todo.hidden = !done || !duty(); todo.textContent = data.choose;
-      after.hidden = !next; if (next) { after.dataset.disease = next; after.textContent = `Tiếp theo: ${stories[next].name}`; }
+      const at = own.findIndex(([key]) => key === disease), rest = disease === 'together' ? own.filter(([key]) => stories[key].beats[1].title !== 'Mạch cổ') : at < 0 ? [] : own.slice(at + 1), next = !done || disease === 'rescue' ? null : rest.length ? rest[0][0] : 'rescue';          // sau cùng: nếu đột quỵ vẫn xảy ra thì làm gì
+      const ready = done && !quiz && disease !== 'rescue' && !tried.has(disease);          // hết phim: hỏi lại trước, rồi mới mời chọn việc
+      check.hidden = !ready && (!quiz || quiz.open); if (!check.hidden) check.textContent = !quiz ? data.check[0].replace('{n}', questions().length) : quiz.at + 1 < questions().length ? 'Câu tiếp' : 'Xong';
+      todo.hidden = !done || !!quiz || !duty(); todo.textContent = data.choose;
+      after.hidden = !next || !!quiz || ready; if (next) { after.dataset.disease = next; after.textContent = `Tiếp theo: ${tale(next).name}`; }
+    }
+
+    // Phim dài bao lâu: cộng độ dài thật của từng cảnh, làm tròn tới nửa phút. Phần 3D chưa mở xong thì chưa biết.
+    function lasts(key, beats = tale(key).beats) {
+      const half = scene ? Math.max(2, Math.round(beats.flatMap(it => it.scenes).reduce((all, name) => all + scene.secondsOf(name, key), 0) / 30)) : 0;
+      return half ? `khoảng ${half >> 1} phút${half % 2 ? ' rưỡi' : ''}` : '';
     }
 
     // Cả cơ thể; cơ quan có bệnh của người đang xem thì sáng lên, ghi tên bệnh ngay cạnh.
     function overview() {
       clearTimeout(timer);
-      disease = null; beat = part = 0; running = done = free = false;
+      disease = null; beat = part = 0; running = done = free = brief = false; hide();
       $('.m3__beats').textContent = ''; bars = []; time.hidden = true; source.hidden = pair.hidden = true;
-      const lead = first(), many = each().length;
-      go.innerHTML = `${safe(whole ? `Xem ${whole.name}` : stories[lead].name)} <small>${!whole ? 'khoảng 1 phút' : many < 4 ? 'hơn 1 phút' : many < 9 ? 'khoảng 1 phút rưỡi' : 'gần 2 phút'}</small>`;
+      const lead = first(), long = lasts(lead), less = lasts(lead, shorter(tale(lead).beats, data.closer));
+      go.innerHTML = `${safe(whole ? `Xem ${whole.name}` : stories[lead].name)} <small>${long}</small>`; quick.innerHTML = less === long ? '' : `Bản ngắn <small>${less.replace('khoảng ', '')}</small>`;
       text(whole ? data.startMany : own.length ? data.startOne : data.start); mark(); fit(); speak();
       if (scene) { scene.paused = false; scene.overview(each()); }
     }
 
+    const halves = it => { pair.hidden = !it.pair; pair.firstChild.textContent = it.leave || data.leave; pair.lastChild.textContent = it.pair || ''; };          // tên hai nửa khung
+
+    // --- Hỏi lại sau phim. Không chấm điểm người bệnh: câu nào họ còn phân vân thì nơi khám biết để nói lại câu đó ---
+    // quiz: {at: câu thứ mấy, open: đang chờ trả lời, marks: {khoá câu: đúng ngay từ lần đầu}}
+    const questions = () => (tale(disease).asks || '').split(' '), hide = () => { quiz = null; box.hidden = true; }, form = () => document.querySelector('[data-recall]');
+    function question(at) {
+      const [line, picks, , , view] = data.asks[questions()[at]], names = picks || data.places;
+      quiz = {at, open: true, marks: quiz ? quiz.marks : {}};
+      text(line, !at && form() ? data.check[1] : ''); spoken = [line, ...names].join('. ').replace('?.', '?'); time.hidden = true; pair.hidden = true;
+      box.innerHTML = names.map((name, n) => `<button type="button" data-pick="${n}">${safe(name)}</button>`).join(''); box.classList.toggle('is-spots', !picks); box.hidden = false;
+      if (scene) { scene.paused = false; if (!picks) scene.ask(names, answer); else if (view) scene.go(view, disease); else scene.overview(each()); }
+      mark(); fit(); speak();
+    }
+    function answer(n) {
+      if (!quiz || !quiz.open) return;
+      const key = questions()[quiz.at], [, , right, why, , back] = data.asks[key], beats = tale(disease).beats, [end] = shorter(beats, data.closer).slice(-1), view = back || end.scenes[end.scenes.length - 1];
+      quiz.open = false; quiz.marks[key] = Number(n === right);
+      [...box.children].forEach((el, i) => { el.disabled = true; el.className = i === right ? 'is-good' : i === n ? 'is-bad' : ''; el.hidden = !el.className; });
+      text(`${n === right ? 'Đúng rồi.' : 'Chưa đúng.'} ${why}`); halves([...beats, ...data.rescue.beats].find(it => it.scenes.includes(view)));
+      if (scene) scene.go(view, disease);
+      mark(); fit(); speak(); check.focus({preventScroll: true});
+    }
+    function finish() {
+      const {marks} = quiz, left = Object.values(marks).filter(ok => !ok).length, paper = form();
+      if (paper) { paper.elements.cau.value = JSON.stringify(marks); fetch(paper.action, {method: 'POST', body: new URLSearchParams(new FormData(paper))}).catch(() => {}); }          // chỉ trang riêng của bệnh nhân mới có chỗ gửi
+      tried.add(disease); hide(); text(left ? data.check[3].replace('{n}', left) : data.check[2]); mark(); fit(); speak();
+    }
+
     function show(b, p) {
-      beat = b; part = p;
+      beat = b; part = p; hide();
       const it = beatsOf()[b];
       done = stepwise() && b + 1 === beatsOf().length && p + 1 === it.scenes.length;
       text(lineOf(it, p), it.note, it.proof, it.names && it.names[p]); time.hidden = it.scenes[p] !== 'thieu-mau'; mark();
       if (done) bars[b].style.setProperty('--p', 1);
-      pair.hidden = !it.pair; pair.firstChild.textContent = data.leave; pair.lastChild.textContent = it.pair || '';
+      halves(it);
       if (scene) { scene.paused = false; scene.go(it.scenes[p], disease); }
       centre(); fit(); if (!p || it.then || it.says) speak();
     }
@@ -120,7 +193,7 @@
     function play(key, b = 0) {
       clearTimeout(timer);
       if (!tale(key)) return;
-      disease = key; done = free = false; running = !stepwise();
+      disease = key; done = free = false; running = !stepwise(); told = brief ? shorter(tale(key).beats, data.closer) : tale(key).beats;
       $('.m3__free').open = false;
       $('.m3__beats').innerHTML = beatsOf().map((it, i) => `<li><button type="button" data-beat="${i}">${safe(it.title)}</button></li>`).join('');
       bars = $$('.m3__beats li');
@@ -155,12 +228,12 @@
 
     function tell(minutes) { clock.textContent = clockText(minutes); slider.setAttribute('aria-valuetext', span(minutes)); }
 
-    const each = () => own.filter(([key]) => key !== 'bleeding').map(([key]) => ({key, organ: stories[key].organ, text: stories[key].name}));
+    const each = () => cast(own, look, null, data).own, prepare = () => scene.ready(own.length ? own.map(([key]) => key) : Object.keys(stories));
 
     // Bệnh của người đang xem: [[khoá, phần góp vào con số], ...], mạnh trước yếu sau. who: {female, bmi} để vẽ thân người giống họ.
     function person(list, auto = false, who = null) {
-      own = list.filter(([key]) => stories[key]); look = who; whole = compose(each(), data.together, stories);
-      if (scene) { scene.wear(look); if (whole) scene.together(each()); }
+      own = list.filter(([key]) => stories[key]); look = who; tried.clear(); whole = compose(each(), data.together, stories);
+      if (scene) { scene.wear(look); if (whole) scene.together(each()); prepare(); }
       const top = Math.max(0, ...own.map(([, weight]) => weight));
       $('.m3__own').innerHTML = (whole ? `<li class="m3__whole"><button type="button" data-disease="together" aria-pressed="false"><span>Xem ${safe(whole.name)}</span></button></li>` : '') + own.map(([key, weight]) => `<li><button type="button" data-disease="${key}" aria-pressed="false"><span>${safe(stories[key].name)}</span>${weight > 0 ? `<u style="--w:${(weight / top * 100).toFixed(1)}"></u>` : ''}</button></li>`).join('');
       $('.m3__mine').hidden = !own.length;
@@ -174,12 +247,16 @@
     // Phần "Bắt đầu từ một điều" của trang bệnh nhân, nếu trang này có và đang hiện: hết phim thì mời xuống chọn.
     const duty = () => [...document.querySelectorAll('[data-then]')].find(el => el.offsetParent);
     const first = () => whole ? 'together' : own.length ? own[0][0] : 'hypertension';
+    const begin = (key, short = false) => { brief = short; play(key); reveal(); };
     host.addEventListener('click', event => {
       const pick = event.target.closest('[data-disease]'), step = event.target.closest('[data-beat]');
-      if (pick) { play(pick.dataset.disease); reveal(); }
+      if (pick) begin(pick.dataset.disease, brief && pick === after);          // "Tiếp theo" giữ nguyên bản ngắn hay bản đủ
       else if (step) { done = false; running = !stepwise(); show(Number(step.dataset.beat), 0); }
     });
-    go.addEventListener('click', () => { play(first()); reveal(); });
+    go.addEventListener('click', () => begin(first())); quick.addEventListener('click', () => begin(first(), true));
+    document.addEventListener('click', event => { if (event.target.closest('[data-rescue]')) begin('rescue'); });
+    check.addEventListener('click', () => { if (!quiz) question(0); else if (quiz.at + 1 < questions().length) question(quiz.at + 1); else finish(); });
+    host.addEventListener('click', event => { const pick = event.target.closest('[data-pick]'); if (pick) answer(Number(pick.dataset.pick)); });
     todo.addEventListener('click', () => duty().scrollIntoView({behavior: still.matches ? 'auto' : 'smooth'}));
     button.addEventListener('click', () => {
       if (!disease) play(first());
@@ -206,13 +283,14 @@
       try {
         if (!root.WebGLRenderingContext || !root.DecompressionStream) throw new Error('thiếu WebGL');
         const parts = await anatomy(base);
-        scene = new Mechanism(host, root.THREE, parts, {onFrame: frame});
+        scene = await Mechanism.open(host, root.THREE, parts, {onFrame: frame});
         host.scene = scene;
         if (look) scene.wear(look);
         if (whole) scene.together(each());
-        host.classList.add('is-ready');
         if (disease) show(beat, part); else if (free) { scene.layers = layers(); scene.go('kham-pha'); } else overview();
-        scene.run();
+        await scene.warm();
+        host.classList.add('is-ready');
+        scene.run(); prepare();
         new ResizeObserver(fit).observe(film);
       } catch (error) {
         host.classList.add('is-flat'); running = false;
@@ -226,12 +304,59 @@
     person(JSON.parse(host.dataset.own || '[]'), false, JSON.parse(host.dataset.body || 'null'));
     // review: mở phiếu duyệt trong một chỗ trống của trang; mã và kiểu dáng của phiếu chỉ nạp khi cần.
     const review = async (box, steps, more) => { if (!root.StrokeReview) await Promise.all(['review.js', 'review.css'].map(name => load(base + name))); return root.StrokeReview.mount(box, {data, base, anatomy, clock: clockText, Mechanism, THREE: () => root.THREE}, steps, more); };
-    return {person, play, overview, review, storyOf: name => data.of[name] || null, stories};
+    // Tờ mang về của người đang xem. Chưa có điều nào để vẽ, hay máy không vẽ được 3D, thì in trang như thường.
+    async function take(button) {
+      const words = button.textContent, who = cast(own, look, host.closest('.mine') || document, data);
+      button.disabled = true;
+      const done = await papers(base, data, [() => who], line => { button.textContent = line; }).catch(() => 0);
+      button.textContent = words; button.disabled = false;
+      if (!done) root.print();
+    }
+    // Cùng hình và câu ấy, thành một ảnh để gửi người nhà.
+    async function send(button) {
+      const words = button.textContent, who = cast(own, look, host.closest('.mine') || document, data), tell = line => { button.textContent = line; };
+      button.disabled = true;
+      const done = await kit(base).then(() => root.StrokeTake({data, base, anatomy, Mechanism, THREE: () => root.THREE}, [() => who], tell, true)).catch(() => 0);
+      tell(done ? words : 'Máy này chưa vẽ được ảnh. Bạn chụp màn hình giúp nhé.'); button.disabled = false;
+    }
+    document.addEventListener('click', event => { const paper = event.target.closest('[data-take]'), shot = event.target.closest('[data-send]'); if (paper) take(paper); if (shot) send(shot); });
+    return {person, play, overview, review, take, storyOf: name => data.of[name] || null, stories};
   }
 
-  Object.assign(root.StrokeMechanism, {mount, compose});
+  // Tờ mang về cho nhiều người: mỗi ô đang đánh dấu là địa chỉ trang bệnh nhân của một người; tới lượt ai thì tải ngầm trang của người đó.
+  function batch(box) {
+    const button = box.querySelector('button'), line = box.querySelector('[role="status"]'), rows = [...box.querySelectorAll('li')], base = box.dataset.papers;
+    const chosen = () => rows.filter(row => row.querySelector('input').checked), note = (row, text, kind) => { row.querySelector('i').textContent = text; row.className = kind; };
+    const count = () => { const n = chosen().length; button.textContent = `Vẽ và in ${n} tờ`; button.disabled = !n; };
+    async function open(row) {
+      const answer = await fetch(row.querySelector('input').value), page = answer.ok && new DOMParser().parseFromString(await answer.text(), 'text/html'), host = page && page.querySelector('.m3');
+      if (!host) throw new Error('không mở được trang');
+      return {row, page, host};
+    }
+    async function find(row, data) {
+      const {page, host} = await open(row), who = cast(JSON.parse(host.dataset.own), JSON.parse(host.dataset.body), page, data);
+      note(row, who.own.length ? 'đã vẽ' : 'không có điều nào để vẽ', who.own.length ? 'is-done' : 'is-none');
+      return who;
+    }
+    button.addEventListener('click', async () => {
+      const list = chosen(), began = Date.now();
+      button.disabled = true; rows.forEach(row => note(row, '', ''));
+      try {
+        const data = read((await open(list[0])).host.querySelector('.m3__data').textContent);
+        const done = await papers(base, data, list.map(row => () => find(row, data)), text => { line.textContent = text; });
+        line.textContent = `Đã vẽ ${done} tờ trong ${Math.max(1, Math.round((Date.now() - began) / 1000))} giây.`;
+      } catch (error) { line.textContent = error.message === 'thiếu WebGL' ? 'Trình duyệt này không vẽ được hình 3D. Hãy mở bằng Chrome hoặc Edge bản mới.' : 'Dừng giữa chừng: không tải được trang của người kế tiếp. Hãy tải lại trang này rồi thử lại.'; }
+      count();
+    });
+    box.addEventListener('change', count); count();
+  }
+
+  Object.assign(root.StrokeMechanism, {mount, compose, cast, read, shorter});
   // Trang của ứng dụng: thẻ script có data-auto thì tự gắn vào mọi khối 3D (trang không có mã nội tuyến).
   if (document.currentScript && document.currentScript.dataset.auto !== undefined) {
     document.querySelectorAll('.m3').forEach(host => { host.mechanism = mount(host); });
+    const box = document.querySelector('[data-papers]'), ask = document.querySelector('[data-take]');
+    if (box) batch(box);
+    if (ask && location.hash === '#in') ask.click();                                 // nhân viên bấm "In tờ mang về" ở trang hồ sơ
   }
 })(window);

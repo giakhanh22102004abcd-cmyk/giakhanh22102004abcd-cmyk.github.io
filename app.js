@@ -93,17 +93,17 @@ document.addEventListener('focusin',e=>{
 const socialURL=key=>document.querySelector('.profile-icons use[href="#'+key+'"]').closest('a').href;
 /* The rooms: results, experience, the job post, questions and the list. Outside stands only their name, the
    words wait inside until someone asks for them. */
-/* On a slow machine the parts above a section can still change their height while the page moves to it. So once the page
-   stands still it is looked at whether the section is really there. Whoever scrolls by hand is left alone. */
+/* On a slow machine a smooth way to a section can end beside it, because the parts above it still change their height.
+   Once the way has really ended, the section is brought to its place. Whoever scrolls by hand is left alone. */
 let journey=0;for(const kind of ['wheel','touchmove','keydown'])addEventListener(kind,()=>{journey++},{passive:true});
 function arrive(id){
- const goal=document.getElementById(id),mine=++journey;if(!goal||goal.closest('dialog'))return;let last=null,still=0;
- const look=()=>{
-  if(mine!==journey||document.querySelector('dialog[open]'))return;
-  const at=Math.round(goal.getBoundingClientRect().top);still=at===last?still+1:0;last=at;if(still<4){setTimeout(look,150);return}
-  if(Math.abs(at-parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop))>24)goal.scrollIntoView({behavior:'instant'});
- };
- setTimeout(look,600);
+ const goal=document.getElementById(id),mine=++journey;if(!goal||goal.closest('dialog')||!('onscrollend' in window))return;let looks=3,timer=0;
+ const moved=()=>clearTimeout(timer),stop=()=>{moved();removeEventListener('scrollend',ended);removeEventListener('scroll',moved)};
+ const ended=()=>{moved();timer=setTimeout(()=>{
+  if(mine!==journey||!looks--||document.querySelector('dialog[open]'))return stop();
+  if(Math.abs(goal.getBoundingClientRect().top-parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop))>24)goal.scrollIntoView({behavior:'instant'});else stop();
+ },250)};
+ addEventListener('scrollend',ended);addEventListener('scroll',moved,{passive:true});setTimeout(stop,8000);
 }
 function enterRoom(id){const room=document.getElementById(id)?.closest('details.room');if(room)room.open=true;return room}
 document.addEventListener('click',e=>{const link=e.target.closest('a[href^="#"]');if(link){enterRoom(link.hash.slice(1));arrive(link.hash.slice(1))}},true);
@@ -139,7 +139,24 @@ const orderedProjects=groups.flatMap(g=>g.projects.map(projectOf));
 
 // These nine run entirely in the browser, so a visitor can try them on this site.
 const projectDemos=window.projectDemos=Object.fromEntries(['leaf','hive','health','attend','intern','pdf','video','retail','yolo'].map(id=>[id,'demo/'+id+'/index.html'+(isEnglish?'?lang=en':'')]));
-const tryIt=(id,look)=>projectDemos[id]?`<a class="${look}" href="${projectDemos[id]}" target="_blank" rel="noopener">${tr('Dùng thử ngay','Try it now')}${icon('case-open')}</a>`:'';
+const tryIt=(id,look,at='')=>projectDemos[id]?`<a class="${look}" href="${projectDemos[id]+at}" target="_blank" rel="noopener">${tr('Dùng thử ngay','Try it now')}${icon('case-open')}</a>`:'';
+// What the picture of the app shows on the page of its project, and the place in the app where a press on it leads.
+// The pictures are taken by scripts/pages/apps.mjs.
+const appViews={
+ leaf:[tr('Đưa một tấm ảnh lá, AI gọi tên bệnh, chỉ chỗ nó nhìn vào và nói việc nên làm. Mô hình của dự án chạy ngay trong trình duyệt.','Give it a photo of a leaf: the AI names the disease, shows where it looked and says what to do. The project’s model runs in the browser.')],
+ hive:[tr('Trang thật của dự án. Trại ví dụ hiện trên hình 3D, vòng đỏ là tổ cần mở trước, bên cạnh nói vì sao.','The project’s real page. A sample apiary stands there in 3D, a red ring marks the hives to open first, and the reasons are beside it.'),'#hom-nay'],
+ health:[tr('Trang thật của dự án. Bấm một người trong danh sách mẫu để thấy bệnh nằm ở đâu trên cơ thể 3D và đi tới não ra sao.','The project’s real page. Pick a person from the sample list to see where the illness sits on a 3D body and how it reaches the brain.'),'#danh-sach'],
+ attend:[tr('Sửa một chữ trong tin nhắn, bộ luật Python của dự án tính lại bảng công ngay trên máy bạn.','Change a word in a message, and the project’s Python rules work out the timesheet again on your device.')],
+ intern:[tr('Ứng dụng thật với thực tập sinh mẫu: ai vào làm, ai sắp hết hạn, 12 tuần tới còn bao nhiêu người.','The real app with sample interns: who starts, who is about to finish, and how many remain over the next 12 weeks.')],
+ pdf:[tr('Gõ câu hỏi không dấu cũng được. Máy mở đúng trang và tô đoạn trả lời ngay trên trang gốc.','Type a question, even without Vietnamese accents. The app opens the right page and highlights the answer on it.')],
+ video:[tr('Bộ luật của xưởng đọc từng cảnh trước khi dựng, nói chỗ nào sẽ hỏng và cách sửa.','The studio’s rules read every scene before it is made, and say what would go wrong and how to fix it.')],
+ retail:[tr('Bảng điều khiển thật của dự án: doanh thu từ 2012 tới 2022 và dự báo cho từng tháng sau đó.','The project’s real dashboard: sales from 2012 to 2022 and the forecast for every month after that.')],
+ yolo:[tr('Đưa một tấm ảnh, AI khoanh từng người rồi vẽ lại cả cảnh nhìn từ trên cao.','Give it a photo: the AI marks every person and redraws the scene from above.')]
+};
+const appView=id=>{
+ const [text,at='']=appViews[id]||[];if(!text)return '';const file='assets/app/'+id,mark='?v=20261228d';
+ return `<section class="page-app"><div class="app-words"><h3>${tr('Bản chạy thử','Try the app')}</h3><p>${text}</p>${tryIt(id,'secondary',at)}</div><a class="app-shot" href="${projectDemos[id]+at}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><picture>${['avif','webp'].map(kind=>`<source media="(max-width:600px)" type="image/${kind}" srcset="${file}-phone.${kind}${mark}" width="780" height="1240">`).join('')}<source type="image/avif" srcset="${file}.avif${mark}"><img src="${file}.webp${mark}" width="1440" height="900" loading="lazy" decoding="async" alt=""></picture></a></section>`;
+};
 // The list keeps to one headline, one result and one picture for each project. The film, the goal and
 // the reasons wait on the page of the project.
 const names={goal:tr('Mục tiêu','Goal'),source:tr('Mã nguồn','Source code')};
@@ -264,7 +281,7 @@ function filterProjects(){
 }
 // The list of skills is only fetched by someone who is about to use it.
 let skillList;
-const loadSkills=window.loadSkills=()=>skillList??=new Promise(done=>document.head.append(Object.assign(document.createElement('script'),{src:'match.js?v=20261228c',onload(){searchIndex=null;done();drawTools();filterProjects()},onerror:()=>done()})));
+const loadSkills=window.loadSkills=()=>skillList??=new Promise(done=>document.head.append(Object.assign(document.createElement('script'),{src:'match.js?v=20261228d',onload(){searchIndex=null;done();drawTools();filterProjects()},onerror:()=>done()})));
 query.addEventListener('focus',loadSkills,{once:true});
 function showProjects({text='',source=false}={}){query.value=text;sourceOnly.checked=source;if(text)loadSkills();filterProjects()}
 showProjects({text:typeof restored.query==='string'?restored.query:'',source:restored.sourceOnly===true});
@@ -349,6 +366,7 @@ function projectPage(p){
   </div>
   <div class="page-body paper${research?' brief':''}">
    ${research?'':`<section class="page-way"><h3>${tr('Cách làm','How it works')}</h3><p class="lead">${p.approach}</p><div data-case="flow"></div></section>
+   ${appView(id)}
    <div class="page-text">
     <section class="detail"><h3>${tr('Kết quả và phạm vi','Results and scope')}</h3>${window.evidence?.render(id==='health'?'invite':id,true)||''}<p class="result">${p.result}</p><p class="scope">${p.limit}</p></section>
     ${id==='health'?`<section><h3>${tr('Vì sao một người được mời?','Why is someone invited?')}</h3>${window.evidence?.render(id,true)||''}</section>`:''}
@@ -367,7 +385,7 @@ function projectPage(p){
    projects comes near, or when a project opens before that. */
 let caseFile;
 function loadCases(){
- return caseFile??=Promise.all([['script','src','cases.js?v=20261228c'],['link','href','cases.css?v=20261228c']].map(([tag,key,file])=>new Promise((done,failed)=>
+ return caseFile??=Promise.all([['script','src','cases.js?v=20261228d'],['link','href','cases.css?v=20261228d']].map(([tag,key,file])=>new Promise((done,failed)=>
   document.head.append(Object.assign(document.createElement(tag),{[key]:file,onload:done,onerror:failed},tag==='link'?{rel:'stylesheet'}:{}))))).catch(()=>{caseFile=null});
 }
 async function fillCase(p){

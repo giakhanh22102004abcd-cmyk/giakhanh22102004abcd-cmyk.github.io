@@ -177,7 +177,7 @@ const cases={
 const trials={
  leaf:['demo/leaf/index.html','',tr('Thử với ảnh của bạn','Try a photo of yours')],
  invite:['demo/health/index.html','',tr('Kéo thử số suất khám','Change the number of slots')],
- health:['demo/health/index.html','#danh-sach',tr('Xem lý do của từng người','See the reasons for each person')],
+ health:['demo/health/index.html','#danh-sach',tr('Bấm một người, xem bệnh trên cơ thể 3D','Pick a person and see the illness on a 3D body')],
  hive:['demo/hive/index.html','#soi',tr('Xem điểm từng giờ của một tổ','See one hive hour by hour')],
  retail:['demo/retail/index.html','#forecast/chart-forecast-daily',tr('Xem dự báo từng ngày','See the daily forecast')],
  pdf:['demo/pdf/index.html','',tr('Tự hỏi một câu','Ask a question yourself')],

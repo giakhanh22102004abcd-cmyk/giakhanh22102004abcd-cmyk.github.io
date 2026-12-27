@@ -20,6 +20,8 @@ write([['latin','U+20-7E,U+A0-AC,U+AE-FF,U+131,U+152-153,U+2BC,U+2C6,U+2DA,U+2DC
 write(`.gk-try{box-sizing:border-box;position:relative;z-index:60;display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;margin:0;padding:8px max(16px,env(safe-area-inset-left));background:#06121c;color:#c9d9dd;font:500 14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-align:left}
 .gk-try a{color:#7ff0c8;text-decoration:none;min-height:24px;display:inline-flex;align-items:center}.gk-try a:hover{text-decoration:underline}.gk-try a:focus-visible{outline:2px solid #7ff0c8;outline-offset:3px;border-radius:3px}
 .gk-try span{flex:1 1 220px;min-width:0}@media(max-width:560px){.gk-try{justify-content:space-between}.gk-try span{order:3;flex-basis:100%}}@media print{.gk-try{display:none}}
+/* An iPhone zooms into a box whose letters are smaller than this. */
+@media(pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}
 `,to,'bar.css');
 write(`/* The bar above an app speaks the language of the page the visitor came from.
    --gk is the part of the bar that is still in the window, for a header that is fixed to its top. */

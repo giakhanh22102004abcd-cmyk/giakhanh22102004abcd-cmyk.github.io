@@ -190,13 +190,20 @@ for(const m of html.matchAll(/aria-controls="([^"]+)"/g))assert.ok(html.includes
 assert.match(get('body-motion.js'),/window\.buildBodyMotion\s*=/);
 // Every project page opens with its headline. The page of the research topic says no more than its status.
 {
-  const source = app.match(/function projectPage\(p\)\{[\s\S]*?\n\}/)[0], quiet = ()=>'';
-  const box = {window:{projectFilms:{markup:()=>({picture:'',steps:'',real:'',note:''})},evidence:{render:quiet}},projectGuides:guides,projectDemos:{},groups,names:{},gh:'https://github.com/x',notion:'https://app.notion.com/p/',tr:vi=>vi,icon:quiet,ext:(url,title)=>'<a href="'+url+'">'+title+'</a>',goalLine:text=>'<p class="goal-line">'+text+'</p>',resultOf:card=>card.status||card.metric,tryIt:quiet,tourOf:quiet,neighbours:quiet};
+  const source = app.match(/const appViews=\{[\s\S]*?\n\};\nconst appView=[\s\S]*?\n\};/)[0]+'\n'+app.match(/function projectPage\(p\)\{[\s\S]*?\n\}/)[0], quiet = ()=>'';
+  const box = {window:{projectFilms:{markup:()=>({picture:'',steps:'',real:'',note:''})},evidence:{render:quiet}},projectGuides:guides,projectDemos:Object.fromEntries(catalog.filter(p=>p!==m1).map(p=>[p.id,'demo/'+p.id+'/index.html'])),groups,names:{},gh:'https://github.com/x',notion:'https://app.notion.com/p/',tr:vi=>vi,icon:quiet,ext:(url,title)=>'<a href="'+url+'">'+title+'</a>',goalLine:text=>'<p class="goal-line">'+text+'</p>',resultOf:card=>card.status||card.metric,tryIt:quiet,tourOf:quiet,neighbours:quiet};
   new Script(source+';this.page=projectPage').runInNewContext(box);
   for(const project of catalog){
     const markup = box.page(project);
     assert.ok(markup.includes('<h2 id="panel-title">'+project.card.headline+'</h2>'),project.id+' page headline');
     assert.ok(project===m1?!/href=|Cách làm|goal-line/.test(markup)&&markup.includes('Đang nghiên cứu')&&markup.includes('data-contact="m1"'):markup.includes(project.card.goal)&&markup.includes(project.limit),project.id+' page');
+    // The picture of the app: its four files are there, and the press on it leads to a place that the app has.
+    const shot = markup.match(/<a class="app-shot" href="([^"#]+)(?:#([^"]+))?"/);
+    assert.equal(!shot,project===m1,project.id+' picture of the app');
+    if(shot){
+      for(const file of markup.matchAll(/assets\/app\/[\w.-]+/g))assert.ok(existsSync(file[0]),file[0]);
+      assert.ok(existsSync(shot[1])&&(!shot[2]||get(shot[1]).includes('id="'+shot[2]+'"')),shot[0]);
+    }
   }
 }
 assert.ok(!existsSync('assets/practice-result.svg'));

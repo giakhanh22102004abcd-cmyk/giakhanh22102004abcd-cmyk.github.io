@@ -8,28 +8,33 @@ export const RECENT = 48; // of a hive the last recordings keep their windows; t
 const LONGEST = 40; // letters in a name
 
 // ---------------------------------------------------------------- names
-/** Letters and digits alone, without accents or case: 'Tổ số 03', 'To 3' and 'to_3' are one hive. */
-export const keyOf = (name) =>
+/** Words without accents or case, one space between them: 'Khu_Ong nội' is 'khu ong noi'. */
+const plain = (name) =>
   String(name ?? '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/đ/gi, 'd')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
+    .trim();
+/** Does a hive or its zone say by its name that native bees (Apis cerana) live there? As ``is_native`` in src/beehive/keeper.py. */
+export const isNative = (name) => /\bong noi\b/.test(plain(name));
+/** Letters and digits alone, without accents or case: 'Tổ số 03', 'To 3' and 'to_3' are one hive. */
+export const keyOf = (name) =>
+  plain(name)
     .replace(/^to so /, 'to ')
     .replace(/(^|\D)0+(?=\d)/g, '$1')
     .replace(/ /g, '');
 const WORD = { '': 'Tổ', to: 'Tổ', hive: 'Tổ', thung: 'Thùng', dan: 'Đàn' };
 /** A folder's name as a keeper would write it: 'to_01' is 'Tổ 1', 'khu a1' is 'Khu A1'; any other name, like 'Khu Đồi', stays as it is. */
 export function nice(name) {
-  const plain = String(name ?? '')
+  const tidy = String(name ?? '')
       .replace(/[_\s]+/g, ' ')
       .trim(),
-    key = keyOf(plain),
+    key = keyOf(tidy),
     hive = /^(to|hive|thung|dan|)(\d{1,4})$/.exec(key),
     zone = /^khu([a-z]?\d{1,3}|[a-z])$/.exec(key);
-  return (hive ? `${WORD[hive[1]]} ${hive[2]}` : zone ? `Khu ${zone[1].toUpperCase()}` : plain).slice(0, LONGEST);
+  return (hive ? `${WORD[hive[1]]} ${hive[2]}` : zone ? `Khu ${zone[1].toUpperCase()}` : tidy).slice(0, LONGEST);
 }
 export const sameName = (a, b) => keyOf(nice(a)) === keyOf(nice(b));
 /** The highest number a hive of the yard carries: new hives count on from there. */
@@ -151,6 +156,7 @@ export function pack(hives, { made, model }) {
     for (let n = 2; out[key]; n++) key = `${name} (${n})`;
     out[key] = {
       id: h.id,
+      ...(h.bee ? { bee: h.bee } : {}),
       entries: h.entries.map((e) => ({
         t: e.t,
         mark: !!e.mark,
@@ -160,6 +166,7 @@ export function pack(hives, { made, model }) {
         ...((e.v?.status ?? e.st) ? { status: e.v?.status ?? e.st } : {}),
         ...(e.parts ? { parts: e.parts } : {}),
         ...(e.dur ? { dur: e.dur } : {}),
+        ...(number(e.loud) ? { loud: e.loud } : {}),
       })),
       checks: h.checks || [],
     };
@@ -168,25 +175,38 @@ export function pack(hives, { made, model }) {
 }
 
 const TIME = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/;
-const FOUND = ['queen', 'none', 'cells', 'laying', 'brood', 'mite', 'dead', 'unsure']; // as field.js names them
-const LAMPS = ['alarm', 'watch', 'ok', 'none'];
+/** Is this a day and an hour that there are? A file that was damaged, or changed by hand, may hold the thirtieth of February. */
+const real = (t) => {
+  if (typeof t !== 'string' || !TIME.test(t)) return false;
+  const s = t.slice(0, 16).replace(' ', 'T'),
+    x = new Date(`${s}Z`);
+  return !Number.isNaN(x.getTime()) && x.toISOString().slice(0, 16) === s;
+};
+const FOUND = ['queen', 'none', 'cells', 'laying', 'brood', 'mite', 'dead', 'empty', 'unsure']; // as src/beehive/keeper.py names them
+const LAMPS = ['alarm', 'watch', 'ok', 'none'],
+  ASKED = ['hush', ...LAMPS]; // what an opening answered: a hive that had fallen silent shows red too
 const number = (x) => typeof x === 'number' && Number.isFinite(x);
 /** One opening of a hive as the file tells it, or null: what was found, the lamp of that moment, the day agreed for another look. */
 function opening(c) {
-  if (!TIME.test(c?.t) || !FOUND.includes(c.found) || !LAMPS.includes(c.st)) return null;
+  if (!real(c?.t) || !FOUND.includes(c.found) || !ASKED.includes(c.st)) return null;
   return {
     t: c.t.slice(0, 16),
     found: c.found,
     st: c.st,
     score: number(c.score) ? c.score : null,
-    ...(/^\d{4}-\d{2}-\d{2}$/.test(c.again)
-      ? { way: Number(c.way) || 0, again: c.again, ask: String(c.ask || '').slice(0, 200) }
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(c.again) && real(`${c.again}T00:00`)
+      ? { way: Number(c.way) || 0, again: c.again, ask: typeof c.ask === 'string' ? c.ask.slice(0, 200) : '' }
       : {}),
     ...(c.pick ? { pick: 1 } : {}),
     ...(c.yard && LAMPS.every((k) => number(c.yard[k]))
       ? { yard: Object.fromEntries(LAMPS.map((k) => [k, c.yard[k]])) }
       : {}),
   };
+}
+/** What other phones of the yard have written of a hive joins what this one has. Null where nothing is new. */
+export function joined(mine = [], theirs = []) {
+  const fresh = theirs.map(opening).filter((c) => c && !mine.some((x) => x.t === c.t && x.found === c.found));
+  return fresh.length ? [...mine, ...fresh].sort((a, b) => (a.t < b.t ? -1 : 1)) : null;
 }
 /** The hives of such a file, or of a station's own notebook; an Error in the keeper's words when it is neither. */
 export function unpack(text) {
@@ -207,8 +227,9 @@ export function unpack(text) {
         id: /^h[a-z0-9]{4,24}$/.test(h?.id) ? h.id : null, // a hive of a station gets one of its own
         name: nice(key.slice(cut + 1)) || 'Tổ',
         zone: cut < 0 ? '' : nice(key.slice(0, cut)),
+        ...(h?.bee === 'noi' ? { bee: 'noi' } : {}),
         entries: (Array.isArray(h?.entries) ? h.entries : [])
-          .filter((e) => TIME.test(e?.t) && (e.score_raw == null || number(e.score_raw)))
+          .filter((e) => real(e?.t) && (e.score_raw == null || number(e.score_raw)))
           .map((e) => ({
             t: e.t.slice(0, 16).replace(' ', 'T'),
             mark: !!e.mark,
@@ -218,6 +239,7 @@ export function unpack(text) {
             ...(typeof e.status === 'string' ? { st: e.status } : {}),
             ...(Array.isArray(e.parts) && e.parts.length === 7 && e.parts.every(number) ? { parts: e.parts } : {}),
             ...(number(e.dur) ? { dur: e.dur } : {}),
+            ...(number(e.loud) ? { loud: e.loud } : {}),
           })),
         checks: (Array.isArray(h?.checks) ? h.checks : []).map(opening).filter(Boolean),
       };
@@ -239,7 +261,14 @@ export function join(hives, more) {
         hives.find((x) => x.id === m.id) ||
         like.find((x) => sameName(x.zone || '', m.zone)) ||
         (like.length === 1 && (!m.zone || !like[0].zone) ? like[0] : null);
-    const into = h || { id: m.id || newId('h'), name: m.name, zone: m.zone, entries: [], checks: [] };
+    const into = h || {
+      id: m.id || newId('h'),
+      name: m.name,
+      zone: m.zone,
+      ...(m.bee ? { bee: m.bee } : {}),
+      entries: [],
+      checks: [],
+    };
     if (h) told.met++;
     else {
       hives.push(into);
