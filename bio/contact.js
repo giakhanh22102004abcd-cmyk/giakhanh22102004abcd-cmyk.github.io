@@ -455,13 +455,14 @@ bubble.addEventListener('click', async () => {
   bubble.classList.add('wait');
   try {
     aloud('playback'); ears = ears || new (window.AudioContext || window.webkitAudioContext)(); ears.resume();      // only the press itself may open them
-    await import('./voice.js?v=1'); toast.setAttribute('aria-live', 'off');
+    await import('./voice.js?v=2'); toast.setAttribute('aria-live', 'off');
     const stop = await window.liveVoice.speak(lang, ears, {robot: who, number: () => raised, write: (text, time) => message(text, {time}), act: () => { briefly(get('.call'), 'act', 950); tiles?.shine(); }, over() { hush = null; voiced(); toast.classList.remove('show'); toast.removeAttribute('aria-live'); ears.suspend(); aloud('auto'); }});
     hush = stop; if (robot !== who || root.lang !== lang || document.hidden) stop();
   } catch { aloud('auto'); message(say('Chưa mở được tiếng. Bấm lại giúp mình', 'No sound yet. Please try again')); }
   bubble.classList.remove('wait'); voiced();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush?.(); });
+addEventListener('click', event => { const key = event.target.closest?.('a, button'); if (key && key !== bubble) hush?.(); }, true);      // whoever goes on to something else has heard enough
 
 /* Somebody keeps him company: a small robot that greets, looks at what one is about to press, and shows it on its face. */
 async function company() {

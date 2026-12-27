@@ -10,13 +10,13 @@ window.liveVoice = (() => {
   return {
     /* ctx: where it is heard, woken by the press that asked for it; robot, number, write, act: who takes part; over: what comes after. Gives back how to stop it. */
     async speak(lang, ctx, {robot, number, write, act, over}) {
-      const [{end, lines, does, figures}, sound] = await learn(lang, ctx), from = ctx.createBufferSource(), ear = ctx.createAnalyser(), wave = new Uint8Array(ear.fftSize = 512); from.buffer = sound; from.connect(ear); ear.connect(ctx.destination);
+      const late = new Promise((_, no) => setTimeout(no, 12e3, new Error('too slow'))), [{end, lines, does, figures}, sound] = await Promise.race([learn(lang, ctx), late]), from = ctx.createBufferSource(), ear = ctx.createAnalyser(), wave = new Uint8Array(ear.fftSize = 512); from.buffer = sound; from.connect(ear); ear.connect(ctx.destination);
       const loud = () => { ear.getByteTimeDomainData(wave); let sum = 0; for (const v of wave) sum += (v - 128) ** 2; return Math.min(1, Math.sqrt(sum / wave.length) / 30); };
       const plan = [...lines.map(([at, text], i) => [at, () => write(text, ((lines[i + 1] || [end + .8])[0] - at) * 1000 + 150)]), ...does.map(([at, what]) => [at, () => { robot.does(what); if (what === 'call') { number()?.count(-1); act(); } }]), ...figures.map((at, i) => [at, () => number()?.count(i)])].sort((a, b) => a[0] - b[0]);
-      let timer = 0; const began = ctx.currentTime + .12;
+      let timer = 0, deaf = 0; const began = ctx.currentTime + .12, start = performance.now(), passed = () => (performance.now() - start) / 1000;      // deaf: since when it is known that this device has nothing to be heard with. What is said can be read all the same
       const stop = () => { if (!timer) return; clearInterval(timer); timer = 0; try { from.stop(); } catch {} from.disconnect(); number()?.count(-1); robot.talks(null); over(); };
-      from.start(began); robot.talks(loud);
-      timer = setInterval(() => { const now = ctx.currentTime - began; while (plan.length && plan[0][0] <= now) plan.shift()[1](); if (now > end + .3) stop(); }, 30);
+      from.start(began); robot.talks(() => deaf ? .3 + .3 * Math.sin(passed() * 17) : loud());
+      timer = setInterval(() => { if (!deaf && passed() > 1.5 && ctx.currentTime < began) deaf = passed(); const now = deaf ? passed() - deaf : ctx.currentTime - began; while (plan.length && plan[0][0] <= now) plan.shift()[1](); if (now > end + .3) stop(); }, 30);
       return stop;
     }
   };
