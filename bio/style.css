@@ -187,6 +187,7 @@ h1 span{display:block;width:max-content}
 .peek{display:none}
 @supports (aspect-ratio:1){
   .rows>a{padding-right:calc(1.1*var(--row) + 24px)}
+  .rows>a+a::before{right:calc(1.21*var(--row) + 22px)}      /* the pictures stand in a column of their own, and no line runs into it */
   .peek{--slit:8%;--rest:.667;--down:7.8%;--up:2%;display:block;position:absolute;right:14px;top:0;height:100%;aspect-ratio:1.1;pointer-events:none}
   .peek::before{content:'';position:absolute;left:-5%;right:-5%;bottom:calc(var(--slit) - .12em);height:.2em;border-radius:50%/60%;background:linear-gradient(#59616b,#2f353d 45%,#8c949e 80%,#d5d9de);transform-origin:95.5% 50%;transition:transform .5s cubic-bezier(.3,1.4,.45,1)}
   .peek>span{position:absolute;top:0;right:0;bottom:0;left:0;clip-path:inset(-300% -40% var(--slit) -80%)}
@@ -338,6 +339,8 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
   .bubble{left:var(--r);translate:0 -50%;margin-left:7px;padding:0 13px 0 10px;transform-origin:0 60%}
   .bubble::after{left:0;margin-left:-4px;transform:rotate(225deg) skew(12deg,12deg)}
   .bubble span{display:block}
+  .bubble.brief{padding:0 9px}      /* no room for the word before his knee */
+  .bubble.brief span{display:none}
   #show{display:none}
   .role{position:static;grid-area:1/1;margin-top:calc(.388*var(--m));padding-right:var(--pad);font-size:1em;line-height:1.4;text-wrap:pretty}
   .role time~i,.role time:not([hidden]){display:inline}
@@ -367,6 +370,7 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
   .rows>a{padding-right:calc(1.4*var(--row))}
   .peek{right:1em}
   .rows>*+*::before{left:3.35em}
+  .rows>a+a::before{right:8.5em}
   .rows a>svg:first-child{grid-row:1;width:1.6em;height:1.6em}
   .rows small{font-size:1em}
   .rows b,.way b{grid-column:3;font-size:min(1.12em,(1.291*var(--m)*var(--z) - 11.6em)/15.9)}      /* as large as his address may be, and all of them alike */
@@ -387,7 +391,7 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
   .desk.turned .board{transform:translateZ(calc(.92*var(--m))) rotateY(180deg)}                  /* it turns, and comes a little closer */
   .notice{top:12px;bottom:auto;left:31vw;transform:translate(-50%,-24px)}
 }
-@media (min-width:760px) and (min-aspect-ratio:9/10) and (max-width:1000px){.shelf{--p:calc(.204*var(--m))}.shelf small{display:none}.shelf a{font-size:calc(.184*var(--p)*var(--z))}.rows>a,.way a{grid-template-columns:calc(1.5*var(--e)) calc(4.4*var(--e)) 1fr;column-gap:.7em;padding-left:.8em}.peek{top:auto;bottom:0;height:min(100%,4.5em)}}
+@media (min-width:760px) and (min-aspect-ratio:9/10) and (max-width:1000px){.shelf{--p:calc(.209*var(--m));--left:calc(.4105*var(--m));margin-left:calc(.2955*var(--m))}.shelf small{display:none}.shelf a{font-size:calc(.178*var(--p)*var(--z))}.rows>a,.way a{grid-template-columns:calc(1.5*var(--e)) calc(4.4*var(--e)) 1fr;column-gap:.7em;padding-left:.8em}.peek{top:auto;bottom:0;height:min(100%,4.5em)}.rows>*+*::before{left:3em}.rows>a+a::before{right:6.7em}}
 @media (min-width:760px) and (min-aspect-ratio:9/10) and (max-height:830px){.rows{margin-top:1.2em}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (forced-colors:active){.figures,.tiles{display:none}.solid .cast span{opacity:1}.call{border:2px solid}.number i{display:none}.seek{position:relative;z-index:1}}
