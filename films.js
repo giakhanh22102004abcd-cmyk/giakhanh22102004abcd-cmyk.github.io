@@ -78,8 +78,9 @@ const filmOf=id=>id==='tour'?tour:films[id],fileOf=id=>filmOf(id).file||id,start
 // A sharper copy, 1280 pixels wide, goes to large sharp screens on a good line. Everyone else gets 960.
 const line=navigator.connection;
 const wide=box=>box.clientWidth>=560&&box.clientWidth*devicePixelRatio>1080&&document.documentElement.dataset.fx!=='1'&&(navigator.hardwareConcurrency||4)>=4&&!line?.saveData&&!/[23]g/.test(line?.effectiveType||'');
-// The scene of a film can be turned where a worker can draw 3D and the machine is not a weak one.
-const canTurn=()=>typeof OffscreenCanvas==='function'&&'transferToImageBitmap' in OffscreenCanvas.prototype&&'ImageBitmapRenderingContext' in window&&typeof WebGL2RenderingContext==='function'&&document.documentElement.dataset.fx!=='1'&&(navigator.hardwareConcurrency||4)>=4&&(navigator.deviceMemory||8)>=4&&!line?.saveData&&!/[23]g/.test(line?.effectiveType||'');
+// The scene of a film can be turned where a worker can draw 3D and the machine is not a weak one. How fast the line
+// is does not matter here: the scene loads only when the visitor asks for it.
+const canTurn=()=>typeof OffscreenCanvas==='function'&&'transferToImageBitmap' in OffscreenCanvas.prototype&&'ImageBitmapRenderingContext' in window&&typeof WebGL2RenderingContext==='function'&&document.documentElement.dataset.fx!=='1'&&(navigator.hardwareConcurrency||4)>=4&&(navigator.deviceMemory||8)>=4;
 const load=(file,thing)=>async()=>window[thing]||new Promise((ok,no)=>{const s=document.createElement('script');s.src=file+revision;s.onload=()=>ok(window[thing]);s.onerror=no;document.head.append(s)}),loadLive=load('live.js','liveScene'),loadNames=load('film-names.js','filmNames');
 
 const image=(id,alt)=>`<picture><source type="image/avif" srcset="assets/film/${fileOf(id)}.avif${revision}"><img src="assets/film/${fileOf(id)}.webp${revision}" width="960" height="600" alt="${alt}"></picture>`;
@@ -127,7 +128,7 @@ function preview(row){
 }
 
 /* root holds the picture and the steps of one film. now: the visitor has just asked for this film. */
-const players=new Set();
+const players=new Set(),offers=new Set();
 let chosen=null,rested=null; // the film that the visitor started, or null while the page chooses; the one under his mouse
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const mayStart=()=>!calm.matches&&!navigator.connection?.saveData&&document.documentElement.dataset.fxChoice!=='off';
@@ -171,7 +172,7 @@ function mount(root,now=false){
  const back=()=>{const t=live.t;live.close();live=null;names?.turned(null);if(tile)grow(false);turner.innerHTML=icons.turn+`<span>${tr('Xoay 360°','Turn 360°')}</span>`;stopped=false;chosen=player;if(!video||video.readyState<1)pending=t;else video.currentTime=t;show(t);play();label()};
  async function enter(){
   const t=video?.currentTime||pending||film.still||0;stopped=true;chosen=null;pause();turner.disabled=true;box.classList.add('waiting');
-  const cannot=()=>{live=null;names?.turned(null);if(tile)grow(false);box.classList.remove('waiting');turner.hidden=true;label();const p=Object.assign(document.createElement('p'),{className:'film-hint',textContent:tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.')});p.setAttribute('role','status');box.append(p);setTimeout(()=>p.remove(),6000);stopped=false;queue()};
+  const cannot=()=>{live=null;names?.turned(null);if(tile)grow(false);box.classList.remove('waiting');broken=true;offer();label();const p=Object.assign(document.createElement('p'),{className:'film-hint',textContent:tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.')});p.setAttribute('role','status');box.append(p);setTimeout(()=>p.remove(),6000);stopped=false;queue()};
   try{await loadLive()}catch{turner.disabled=false;return cannot()}
   if(!box.isConnected)return;
   // Only one scene is alive at a time. On the wall it takes the whole row, so that there is room to look around.
@@ -179,7 +180,9 @@ function mount(root,now=false){
   live=window.liveScene.open(box,{name:fileOf(id),label:name,things:names?.things,before:names?.layer||null,onPlaces:places=>names?.turned(places),total:film.seconds.reduce((a,b)=>a+b,0),time:t,onTime:show,onFail:cannot,onReady:()=>{box.classList.remove('waiting');turner.disabled=false;turner.innerHTML=icons.film+`<span>${tr('Về phim','Back to film')}</span>`;show(t);label();live.focus()}});
  }
  const grow=on=>{root.classList.toggle('big',on);requestAnimationFrame(()=>box.scrollIntoView({block:'center',behavior:calm.matches?'instant':'smooth'}))};
- if(turner&&canTurn()){turner.hidden=false;turner.addEventListener('click',()=>live?back():enter());box.classList.add('graspable');grasp(box,()=>{if(!live&&!turner.disabled)enter()})}
+ // The button comes and goes with the effects switch.
+ let broken=false;const offer=()=>{const can=!!live||!broken&&canTurn();turner.hidden=!can;box.classList.toggle('graspable',can)};
+ if(turner){turner.addEventListener('click',()=>live?back():enter());grasp(box,()=>{if(!live&&!turner.hidden&&!turner.disabled)enter()});offer();offers.add(offer)}
  const alone=e=>{if(live&&e.detail!==box){live.close();live=null;names?.turned(null);if(tile)root.classList.remove('big');turner.innerHTML=icons.turn+`<span>${tr('Xoay 360°','Turn 360°')}</span>`;stopped=false;label();queue()}};
  addEventListener('gk-scene',alone);
  if(tile){root.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){rested=player;queue()}});root.addEventListener('pointerleave',()=>{if(rested===player)rested=null})}
@@ -187,7 +190,7 @@ function mount(root,now=false){
  if(turner&&!tile)loadNames().then(all=>{if(!gone){names=all.attach(box,id);names?.tie(live?.t??video?.currentTime??0)}}).catch(()=>{});
  players.add(player);watch.observe(box);
  if(now){chosen=player;seen=1;play()}
- return ()=>{gone=true;removeEventListener('gk-scene',alone);live?.close();live=null;names?.close();cancelAnimationFrame(frame);watch.unobserve(box);players.delete(player);if(chosen===player)chosen=null;if(video){video.pause();video.removeAttribute('src');video.load();video.remove()}};
+ return ()=>{gone=true;offers.delete(offer);removeEventListener('gk-scene',alone);live?.close();live=null;names?.close();cancelAnimationFrame(frame);watch.unobserve(box);players.delete(player);if(chosen===player)chosen=null;if(video){video.pause();video.removeAttribute('src');video.load();video.remove()}};
 }
 /* Whoever pulls at a film sideways wants to turn it: that opens the scene as the button does. */
 function grasp(box,open){
@@ -222,6 +225,6 @@ function choose(){
 addEventListener('scroll',queue,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const p of players)p.pause();else queue()});
 document.addEventListener('close',queue,true);
-new MutationObserver(queue).observe(document.documentElement,{attributeFilter:['data-fx','data-fx-choice']});
-return {films,tour,still,preview,markup,markupTile,markupTour,mount,refresh:queue,live:{can:canTurn,load:loadLive,grasp,turn:icons.turn,film:icons.film}};
+new MutationObserver(()=>{queue();for(const offer of offers)offer()}).observe(document.documentElement,{attributeFilter:['data-fx','data-fx-choice']});
+return {films,tour,still,preview,markup,markupTile,markupTour,mount,refresh:queue,live:{can:canTurn,offers,load:loadLive,grasp,turn:icons.turn,film:icons.film}};
 })();

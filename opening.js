@@ -200,10 +200,10 @@ toggle.addEventListener('click',()=>{if(live){live.play(!live.playing);state();r
 /* "Turn it": the film stops and the scene of the same moment takes its place. */
 const face=on=>{turner.innerHTML=(on?kit.film:kit.turn)+`<span>${on?tr('Về phim','Back to film'):tr('Xoay 360°','Turn 360°')}</span>`};
 // Leaves the scene. The film goes on from the moment that it showed.
-function leave(){const t=live?live.t:0;live?.close();live=places=null;resting=false;if(!kit?.can())return t;face(false);turner.disabled=false;screen.classList.remove('waiting');return t}
+function leave(){const t=live?live.t:0;live?.close();live=places=null;resting=false;face(false);turner.disabled=false;screen.classList.remove('waiting');return t}
 async function enter(){
  const resume=wanted;wanted=false;sync();turner.disabled=true;screen.classList.add('waiting');
- const cannot=()=>{live=places=null;turner.hidden=true;screen.classList.remove('waiting');caption.textContent=tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.');wanted=resume;sync()};
+ const cannot=()=>{live=places=null;broken=true;offer();screen.classList.remove('waiting');caption.textContent=tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.');wanted=resume;sync()};
  let open;try{({open}=await kit.load())}catch{cannot();return}
  // Only one scene is alive at a time.
  dispatchEvent(new CustomEvent('gk-scene',{detail:screen}));
@@ -212,9 +212,11 @@ async function enter(){
   onTime:show,onPlaces:list=>{places=list;tie(clock)},onFail:cannot,onReady:()=>{turner.disabled=false;screen.classList.remove('waiting');face(true);state();live.focus()}});
  state();
 }
-if(kit?.can()){
- turner.hidden=false;face(false);turner.addEventListener('click',()=>{if(live){const t=leave();wanted=true;jump(t)}else enter()});
- kit.grasp(screen,()=>{if(!live&&!turner.disabled)enter()});opening.classList.add('graspable');
+// The button comes and goes with the effects switch.
+let broken=false;const offer=()=>{const can=!!live||!broken&&kit.can();turner.hidden=!can;opening.classList.toggle('graspable',can)};
+if(kit){
+ face(false);turner.addEventListener('click',()=>{if(live){const t=leave();wanted=true;jump(t)}else enter()});
+ kit.grasp(screen,()=>{if(!live&&!turner.hidden&&!turner.disabled)enter()});offer();kit.offers.add(offer);
 }
 addEventListener('gk-scene',e=>{if(live&&e.detail!==screen){const t=leave();wanted=lively();clock=t;sync()}});
 // Another shape of window has another film.
