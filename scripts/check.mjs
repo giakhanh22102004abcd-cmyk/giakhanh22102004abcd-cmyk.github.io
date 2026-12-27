@@ -503,6 +503,8 @@ for(const lang of ['vi','en'])for(const p of paged){
   assert.ok(lang==='en'||html.includes('<li><a href="'+q.page+'">'),file+' in the list without scripts');
   const facts = JSON.parse(page.split('<script type="application/ld+json">')[1].split('</script>')[0]);
   assert.equal(facts['@graph'][0].url,root+q.page);
+  const reel = facts['@graph'].find(f=>f['@type']==='VideoObject');
+  for(const at of [reel.contentUrl,reel.thumbnailUrl])assert.ok(existsSync(at.slice(root.length)),file+' film '+at);
   assert.equal(page.match(/<h1\b/g).length,1);
   // <base> makes every address start at the root of the site.
   assert.ok(page.includes('<base href="'+'../'.repeat(q.page.split('/').length-1)+'">'));
