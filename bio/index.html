@@ -32,13 +32,17 @@
     set('--t', 1 / much); set('--z', small / much); set('--y', small * Math.min(1, 1.1 / much));
   }
   largePrint();
-  if (window.WebGL2RenderingContext && !(navigator.connection && navigator.connection.saveData)) document.documentElement.classList.add('arriving');
+  if (window.WebGL2RenderingContext && !(navigator.connection && navigator.connection.saveData)) {
+    document.documentElement.classList.add('arriving');
+    let weak = null; try { weak = localStorage.getItem('gk-bio-weak'); } catch (e) {}
+    if (!weak) for (const file of ['vest.webp?v=2', 'vest-sau.webp?v=1', 'anh-sang.webp?v=1', 'la.webp?v=1']) new Image().src = file;      // what the room is made of, on its way while the page is still being read
+  }
   addEventListener('load', function () { var on = document.documentElement.classList; if (on.contains('bare')) on.remove('ready', 'bare', 'arriving'); });      // a browser too old for contact.js: what is left are plain links, and they all work
 </script>
-<link rel="stylesheet" href="style.css?v=41">
+<link rel="stylesheet" href="style.css?v=42">
 <link rel="stylesheet" href="paper.css?v=2" media="print">
-<script defer src="contact.js?v=41"></script>
-<script defer src="the.js?v=22"></script>
+<script defer src="contact.js?v=42"></script>
+<script defer src="the.js?v=23"></script>
 <script defer src="robot.js?v=14"></script>
 <script defer src="blocks.js?v=8"></script>
 <script defer src="number.js?v=1"></script>

@@ -393,7 +393,8 @@ const greet = () => { shine(); briefly(get('.call'), 'act', 950); };
 desk.addEventListener('landed', () => { if (!robot) greet(); }, {once: true});      // where the robot is, it does so when it points at the number
 const drawers = new Promise(done => document.readyState === 'complete' ? done() : document.addEventListener('DOMContentLoaded', done, {once: true}));      // this script comes first, so that every key answers at once; what draws comes after it
 const sized = () => new Promise(done => { if (desk.clientWidth || !window.ResizeObserver) return done(); const seen = new ResizeObserver(() => { if (desk.clientWidth) { seen.disconnect(); done(); } }); seen.observe(desk); });      // a page made ready out of sight has no width yet
-const begin = () => drawers.then(sized).then(() => { if (Date.now() - store.get('gk-bio-weak') < 2592e5) throw new Error('no graphics chip'); return window.liveRoom({desk, things: get('.things'), name: get('#name'), craft: get('.role b'), sign: plate, near: [shelf, get('.reach'), get('.rows'), pass], still: calm.matches}); })
+const door = new Promise(done => window.liveRoom ? done() : document.addEventListener('room', done, {once: true})), shut = drawers.then(() => { if (!window.liveRoom) throw new Error('no room'); });      // the room is opened as soon as its script is there; who else is at home in it comes when all of them are
+const begin = () => Promise.race([door, shut]).then(sized).then(() => { if (Date.now() - store.get('gk-bio-weak') < 2592e5) throw new Error('no graphics chip'); return window.liveRoom({desk, things: get('.things'), name: get('#name'), craft: get('.role b'), sign: plate, near: [shelf, get('.reach'), get('.rows'), pass], still: calm.matches}); })
   .then(room => { live = room; tilt.hidden = !live.asks; company().catch(() => {}); }, error => { settle(); if (/chip/.test(error.message)) weak(); return stay(); }).catch(() => { settle(); setTimeout(greet, 600); });
 
 /* Where the room is too much for a device, its photograph stays, and those who are at home in it are drawn into that; the eye rests then.
@@ -441,7 +442,7 @@ function cast(here) {
 
 /* Somebody keeps him company: a small robot that greets, looks at what one is about to press, and shows it on its face. */
 async function company() {
-  const here = live; cast(here); const who = await window.liveRobot({desk, still: calm.matches}); if (live !== here) return who.leave();
+  const here = live; await drawers; if (live !== here) return; cast(here); const who = await window.liveRobot({desk, still: calm.matches}); if (live !== here) return who.leave();
   if (here.quiet) { here.receive(who); if (!nimble(who)) { who.leave(); throw new Error('no graphics chip'); } who.canvas.addEventListener('webglcontextlost', () => { if (live === here && robot === who) desk.dispatchEvent(new CustomEvent('lost', {detail: true})); }); }
   // Whoever comes from one of his places is greeted with its sign
   const trail = `${document.referrer} ${location.search} ${navigator.userAgent}`, place = [['tiktok', /tiktok|ttclid|musical_ly|bytedance/i], ['instagram', /instagram|igsh/i], ['facebook', /facebook\.com|fb\.com|fbclid|messenger\.com|FBA[NV]|FB_IAB/i], ['github', /\/\/github\.com/i], ['notion', /notion\.(so|site|com)/i]].find(([, known]) => known.test(trail))?.[0];
