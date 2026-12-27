@@ -161,7 +161,7 @@ self.film={
    real.rotation.y=.25+t*.55;
    // The client photographs her product.
    if(!last){waits();client.pose(takes(t));
-    if(c.soft&&t<A+.7){const k=Math.round(t*60);if(k!==shown){shown=k;buttons.redraw(t)}
+    if(c.soft&&seen&&t<A+.7){const k=Math.round(t*60);if(k!==shown){shown=k;buttons.redraw(t)}
      client.root.visible=false;own.updateWorldMatrix(true,false);const q=own.getWorldQuaternion(new T.Quaternion());own.localToWorld(through.position.set(.018,.058,-.006));through.quaternion.copy(q);{const up=v3(0,1,0).applyQuaternion(q);through.up.copy(up);through.lookAt(.006,1.135,0)}
      renderer.setRenderTarget(finder);renderer.clear();renderer.render(scene,through);renderer.setRenderTarget(null);client.root.visible=seen}}
    else{const g=S(D+.8,D+1.6,t);client.root.position.set(-.30,0,.52);client.root.rotation.y=.42;// One hand at the chin, the other under the elbow: she is looking and thinking.

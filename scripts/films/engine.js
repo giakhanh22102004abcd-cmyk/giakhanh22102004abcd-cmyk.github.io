@@ -187,18 +187,14 @@ function clear(){
  scene.background=backdrop('ink');
  if(self.floor!==undefined){const m=new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({opacity:.5}));m.rotation.x=-PI/2;m.position.y=self.floor;m.receiveShadow=true;scene.add(m)}
 }
-/* A graphics card finishes a material only when it draws with it for the first time, and that can take half a second or
-   more. The live scene gets this over with while it opens: one small picture in which every kind of material appears
-   once, wherever its thing is hidden at that moment. Later nothing halts under the hand of the visitor. */
+/* A graphics card finishes a material, and takes in the shape of a thing, only when it draws it for the first time. That
+   can take half a second or more. The live scene gets this over with while it opens: one small picture in which
+   everything appears that comes later in the film. Afterwards nothing halts under the hand of the visitor. */
 function warmUp(){
- const W=canvas.width,H=canvas.height,met=new Set(),shown=[],free=[];
- scene.traverse(o=>{
-  if(!o.material)return;let fresh=false;const parts=Object.entries(o.geometry?.attributes||{}).map(([n,a])=>n+a.itemSize+(a.array||a.data?.array)?.constructor.name).join()+(o.castShadow?'|s':'');
-  for(const m of [].concat(o.material)){const p=renderer.properties.get(m).currentProgram,k=(p?p.id:m.uuid)+'|'+parts;if(!met.has(k)){met.add(k);fresh=true}}if(!fresh)return;
-  if(o.frustumCulled){o.frustumCulled=false;free.push(o)}for(let q=o;q;q=q.parent)if(!q.visible){q.visible=true;shown.push(q)}
- });
+ const W=canvas.width,H=canvas.height,shown=[],free=[];
+ scene.traverse(o=>{if(o.isLight)return;if(o.frustumCulled){o.frustumCulled=false;free.push(o)}if(!o.visible){o.visible=true;shown.push(o)}});
  renderer.setSize(64,40,false);renderer.shadowMap.autoUpdate=true;renderer.render(scene,camera);if(self.film.corners!==0)corners(.5);
- if('filter' in ink){ink.filter='blur(3px)';ink.drawImage(canvas,0,0);ink.filter='none'} // the soft background of the close shots
+ if('filter' in ink){for(const k of [.004,.010,.016,.024]){ink.filter=`blur(${(k*H).toFixed(1)}px)`;ink.drawImage(canvas,0,0,W,H)}ink.filter='none'} // the soft background of the close shots
  if(self.inner)stage(self.inner[2]);
  ink.drawImage(canvas,0,0);
  const gl=renderer.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4)); // waits until the card is done
@@ -303,6 +299,8 @@ function turnTo(c){
   const f=mix(m.userData.f,min(m.userData.f,-2.8),away),v=veils.get(m);if(f<0){fog.color.copy(m.userData.haze||=hazeOf(m));fog.near=deep-.3*f;fog.far=deep-.97*f}
   m.position.copy(eye).addScaledVector(ahead,deep-f);m.quaternion.copy(camera.quaternion);m.scale.setScalar(2*(deep-f)*Math.tan(lens/2*PI/180)*1.14*(wide?1:tall*max(1,aspect/1.6))*more);if(v){m.scale.x*=v[0];m.scale.y*=v[1]}
  }
+ // A curtain that is quite closed hides the room. Seen from the side the wall of the room could stand before it.
+ if(self.around)self.around.visible=!curtains.some(m=>m.visible&&m.material.opacity>.99);
  faceViewer(tilt);
 }
 /* Where things meet, less light arrives: under a shoe, between fingers, behind a book. The lamps of the scene know
@@ -372,10 +370,14 @@ function shoot(k){
 let direct=false; // live only: the picture is on the canvas itself, nothing had to be laid over it. self.rich: with the shade in the corners
 function frame(t){
  direct=false;
+ // Turned by hand, a scene changes from one shot to the next at once: two pictures over each other look unreal, and cost twice.
+ if(orbit){
+  pass=0;blend=0;stage(t);if(blend>.004&&blend<.996){pass=blend<.5?1:2;stage(t);pass=0}
+  if(shot?.soft){shoot(1);return}renderer.render(scene,camera);if(self.rich&&self.film.corners!==0)corners(self.film.corners??.62);direct=true;return;
+ }
  // A cut between two shots, softened: the first one holds its last picture, the second one its first.
  const cut=cuts().find(c=>abs(t-c)<.24);if(cut){pass=0;stage(min(t,cut-.001));shoot(1);stage(max(t,cut+.001));shoot(S(cut-.24,cut+.24,t));return}
  pass=0;blend=0;stage(t);const b=blend,back=S(total-.5,total,t);
- if(orbit&&(b<=.004||b>=.996)&&back<=.004&&!shot?.soft){renderer.render(scene,camera);if(self.rich&&self.film.corners!==0)corners(self.film.corners??.62);direct=true;return}
  if(b>.004&&b<.996){pass=1;stage(t);shoot(1);pass=2;stage(t);shoot(b);pass=0}else shoot(1);
  if(back>.004){stage(0);shoot(back)}
 }

@@ -57,6 +57,7 @@ self.film={
   const NX=29,NZ=18,N=NX*NZ,P=.074,field=group(scene),book=await(await fetch('/scripts/films/ui/hive-try.json')).json(),{columns:now,louder:odd,day:hours}=book.newqueen,own=Array.from({length:N},(_,n)=>book.base[floor(n/NX)]);
   const unit=new T.BoxGeometry(P*.80,1,P*.80);unit.translate(0,.5,0);
   const bars=new T.InstancedMesh(unit,new T.MeshStandardMaterial({roughness:.42}),N),ghost=new T.InstancedMesh(unit,new T.MeshStandardMaterial({color:0x7df3c4,transparent:true,opacity:.34,roughness:.2,depthWrite:false,emissive:0x1c6b52,emissiveIntensity:.5}),N);
+  for(let n=0;n<N;n++)bars.setColorAt(n,new T.Color(0x1b0c41)); // with their colours from the start: given later, the card would have to make their material a second time
   bars.castShadow=true;bars.receiveShadow=true;ghost.renderOrder=6;bars.frustumCulled=ghost.frustumCulled=false;field.add(bars,ghost);
   const heat=['#1b0c41','#4a0c6b','#781c6d','#a52c60','#cf4446','#ed6925','#fb9b06','#f7d13d','#fcffa4'].map(c=>new T.Color(c)),warm=(v,o)=>{const q=clamp(v)*7.999,i=floor(q);return o.copy(heat[i]).lerp(heat[i+1],q-i)};
   const slabMap=sheet(NX*32,NZ*32,(x,w,hh)=>{const o=new T.Color();for(let j=0;j<NZ*4;j++)for(let i=0;i<NX*8;i++){const a=min(N-1,(j>>2)*NX+(i>>3)),v=now[a]*(.72+.55*random());warm(v*.95,o);x.fillStyle='#'+o.getHexString();x.fillRect(i*4,j*8,4,8)}});
