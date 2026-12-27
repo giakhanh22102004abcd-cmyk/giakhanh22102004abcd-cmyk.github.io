@@ -81,7 +81,11 @@ const line=navigator.connection;
 const wide=box=>box.clientWidth>=560&&box.clientWidth*devicePixelRatio>1080&&document.documentElement.dataset.fx!=='1'&&(navigator.hardwareConcurrency||4)>=4&&!line?.saveData&&!/[23]g/.test(line?.effectiveType||'');
 // The scene of a film can be turned where a worker can draw 3D and the machine is not a weak one. How fast the line
 // is does not matter here: the scene loads only when the visitor asks for it.
-const canTurn=()=>typeof OffscreenCanvas==='function'&&'transferToImageBitmap' in OffscreenCanvas.prototype&&'ImageBitmapRenderingContext' in window&&typeof WebGL2RenderingContext==='function'&&document.documentElement.dataset.fx!=='1'&&(navigator.hardwareConcurrency||4)>=4&&(navigator.deviceMemory||8)>=4;
+let flat=false;const canTurn=()=>!flat&&typeof OffscreenCanvas==='function'&&'transferToImageBitmap' in OffscreenCanvas.prototype&&'ImageBitmapRenderingContext' in window&&typeof WebGL2RenderingContext==='function'&&document.documentElement.dataset.fx!=='1'&&(navigator.hardwareConcurrency||4)>=4&&(navigator.deviceMemory||8)>=4;
+/* A browser can have the surface and still refuse to draw 3D on it, as Safari did before version 17. What one scene
+   learned holds for all of them. Safari is asked beforehand, once the page has settled. */
+const refused=reason=>{if(!flat&&/getContext|WebGL/i.test(reason||'')){flat=true;for(const offer of offers)offer()}};
+if(window.GestureEvent)setTimeout(()=>{try{if(!new OffscreenCanvas(1,1).getContext('webgl2'))refused('WebGL')}catch{refused('WebGL')}},1500);
 const load=(file,thing)=>async()=>window[thing]||new Promise((ok,no)=>{const s=document.createElement('script');s.src=file+revision;s.onload=()=>ok(window[thing]);s.onerror=no;document.head.append(s)}),loadLive=load('live.js','liveScene'),loadNames=load('film-names.js','filmNames');
 /* A scene asks for its files one after the other. Far from the server every one of them costs a third of a second, so
    they are fetched side by side: as soon as the film of the scene has been playing for a moment, or at the latest
@@ -213,7 +217,7 @@ function mount(root,now=false){
  const back=()=>{const t=live.t;narrow();live.close();live=null;unname();if(tile)grow(false);turner.innerHTML=icons.turn+`<span>${tr('Xoay 360° và tự thử','Turn it and try it')}</span>`;stopped=false;chosen=player;if(!video||video.readyState<1)pending=t;else video.currentTime=t;show(t);play();label()};
  async function enter(){
   const t=video?.currentTime||pending||film.still||0;stopped=true;chosen=null;pause();turner.disabled=true;box.classList.add('waiting');
-  const cannot=()=>{live=null;narrow();unname();if(tile)grow(false);box.classList.remove('waiting');broken=true;offer();label();const p=Object.assign(document.createElement('p'),{className:'film-hint',textContent:tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.')});p.setAttribute('role','status');box.append(p);setTimeout(()=>p.remove(),6000);stopped=false;queue()};
+  const cannot=reason=>{refused(reason);live=null;narrow();unname();if(tile)grow(false);box.classList.remove('waiting');broken=true;offer();label();const p=Object.assign(document.createElement('p'),{className:'film-hint',textContent:tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.')});p.setAttribute('role','status');box.append(p);setTimeout(()=>p.remove(),6000);stopped=false;queue()};
   ahead(fileOf(id),true);try{await Promise.all([loadLive(),nameThings()])}catch{turner.disabled=false;return cannot()}
   if(!box.isConnected)return;
   // Only one scene is alive at a time. On the wall it takes the whole row, so that there is room to look around.
@@ -267,5 +271,5 @@ addEventListener('scroll',queue,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const p of players)p.pause();else queue()});
 document.addEventListener('close',queue,true);
 new MutationObserver(()=>{queue();for(const offer of offers)offer()}).observe(document.documentElement,{attributeFilter:['data-fx','data-fx-choice']});
-return {films,tour,still,preview,markup,markupTile,markupTour,mount,refresh:queue,live:{can:canTurn,offers,ahead,load:loadLive,rests,grasp,turn:icons.turn,film:icons.film}};
+return {films,tour,still,preview,markup,markupTile,markupTour,mount,refresh:queue,live:{can:canTurn,refused,offers,ahead,load:loadLive,rests,grasp,turn:icons.turn,film:icons.film}};
 })();

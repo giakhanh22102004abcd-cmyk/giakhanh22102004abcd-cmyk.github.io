@@ -161,7 +161,8 @@ function thread(r){
  video.src=address();r.video=video;r.shape=shape();r.box.append(video);
  video.addEventListener('playing',()=>{r.box.classList.add('live');if(r===reel){state();watch(r)}setTimeout(()=>{if(front===me&&!video.paused)kit.ahead(story.film)},1500)});
  video.addEventListener('pause',()=>{if(r===reel)state()});
- video.addEventListener('seeked',()=>{if(r===reel)show(video.currentTime)});
+ // The sentence follows the pictures; on a machine that is too busy to announce each of them it follows the clock.
+ for(const type of ['seeked','timeupdate'])video.addEventListener(type,()=>{if(r===reel)show(video.currentTime)});
  video.addEventListener('error',()=>{if(r===reel&&r.video===video){wanted=false;opening.classList.add('still');state()}});
  return r;
 }
@@ -205,7 +206,7 @@ const face=on=>{turner.innerHTML=(on?kit.film:kit.turn)+`<span>${on?tr('Về phi
 function leave(){const t=live?live.t:0;live?.close();live=places=null;resting=false;face(false);turner.disabled=false;screen.classList.remove('waiting');return t}
 async function enter(){
  const resume=wanted;wanted=false;sync();turner.disabled=true;screen.classList.add('waiting');
- const cannot=()=>{live=places=null;broken=true;offer();screen.classList.remove('waiting');caption.textContent=tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.');wanted=resume;sync()};
+ const cannot=reason=>{kit.refused(reason);live=places=null;broken=true;offer();screen.classList.remove('waiting');caption.textContent=tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.');wanted=resume;sync()};
  kit.ahead(story.film,true);let open;try{({open}=await kit.load())}catch{cannot();return}
  // Only one scene is alive at a time.
  dispatchEvent(new CustomEvent('gk-scene',{detail:screen}));

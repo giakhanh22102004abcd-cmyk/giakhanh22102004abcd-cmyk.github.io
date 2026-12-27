@@ -170,7 +170,12 @@ function start(){
   worker.onerror=event=>{event.preventDefault();retreat()};
   worker.onmessage=({data})=>{
    if(data.type==='drawn')drawn(data);
-   else if(data.type==='ready'){opened=true;pace.begin();measure();aim(step<0?overview:views[step])}
+   else if(data.type==='ready'){
+    opened=true;pace.begin();measure();
+    // Somebody already looks at the still picture: the camera starts where that one was taken, without the flight.
+    if(step>=0)for(const k of keys)delete state[k];
+    aim(step<0?overview:views[step]);
+   }
    else{if(/WebGL2/.test(data.reason))window.portfolioFX.flatten();retreat()}
   };
   const surface=canvas.transferControlToOffscreen();

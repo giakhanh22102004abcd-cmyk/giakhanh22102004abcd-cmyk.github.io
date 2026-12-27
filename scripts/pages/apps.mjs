@@ -15,7 +15,7 @@ const wait=(page,ms)=>page.waitForTimeout(ms),to=(page,id,up=0)=>page.evaluate((
 const ready={
  // The first of the ten test photos, and the answer of the model that runs in the browser.
  leaf:async(page,phone)=>{await page.click('.samples button');await page.getByRole('button',{name:/Xem kết quả/}).click();await page.waitForSelector('.stage .done',{timeout:240000});await wait(page,3000);await page.evaluate(()=>scrollTo(0,0));if(phone)await to(page,'main canvas',14);await wait(page,500)},
- hive:async(page,phone)=>{await to(page,'#hom-nay',phone?-150:76);await wait(page,9000)},
+ hive:async(page,phone)=>{await to(page,'#hom-nay',phone?-242:76);await wait(page,9000)},
  health:async(page,phone)=>{await to(page,phone?'#danh-sach canvas':'#danh-sach',phone?96:-10);await wait(page,14000)},
  attend:page=>wait(page,14000),intern:page=>wait(page,2500),pdf:page=>wait(page,4000),video:page=>wait(page,14000),retail:page=>wait(page,4500),yolo:page=>wait(page,4500)
 };

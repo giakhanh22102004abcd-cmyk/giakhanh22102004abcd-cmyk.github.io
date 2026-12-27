@@ -14,7 +14,7 @@ function open(box,{name,label,total,time,shape,part,things,rests,before=null,sea
  let act=null,bar=null,t=time,playing=false,busy=false,ready=false,closed=false,seen=true,fresh=true,fine=false,scale=1,usual=30,room=[-1.4,1.4],drag=null,held=false,last=0,loop=0,times=[],sent=0,rest=0,hello=0,movedAt=0,press=null,flight=null,visiting=false,told=0;
  canvas.className='film-live';canvas.tabIndex=0;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',tr('Cảnh 3D: ','3D scene: ')+label+'. '+tr('Phím mũi tên để xoay, phím cộng và trừ để lại gần hoặc lùi ra, phím Enter để tới vật ở giữa, phím Esc để về toàn cảnh.','Arrow keys turn it, plus and minus come nearer or go back, Enter goes to the thing in the middle, Escape back to the whole scene.'));
  hint.className='film-hint building';hint.setAttribute('role','status');hint.textContent=tr('Đang dựng cảnh 3D…','Building the 3D scene…');box.insertBefore(canvas,before);box.append(hint);
- const fail=reason=>{if(closed)return;console.warn('live scene: '+reason);close();onFail()};
+ const fail=reason=>{if(closed)return;console.warn('live scene: '+reason);close();onFail(String(reason))};
  const patience=setTimeout(()=>{if(!ready)fail('took too long')},45000);
  worker.onerror=e=>fail(e.message);
  worker.onmessage=({data:d})=>{

@@ -86,7 +86,7 @@ function start(root,key){
  const pace=window.portfolioFX.pacer(()=>measure());
  let width=0,height=0,area={x:0,y:0,w:1,h:1},columns=true,time=0,arrived=false,points=null;
  let turnBy=0,tiltBy=0,spin=0,quiet=0,drag=null,fresh=false;
- const view=()=>atlas?pages[page]:moments[live&&!begun?0:moment];
+ const view=()=>atlas?pages[page]:moments[opened&&live&&!begun?0:moment]; // the still picture before that shows the last moment
 
  /* The moment or the page that is open */
  function show(){
@@ -256,14 +256,21 @@ function start(root,key){
   worker.postMessage({type:'draw',time,turn:state.turn+turnBy+sway,tilt:max(-.5,min(.9,state.tilt+tiltBy)),far:exp(state.far),at:[state.x,state.y,state.z],
    shift:(area.x+area.w/2)/w-.5,rise:.5-(area.y+area.h/2)/h,step,names:labels.map(l=>l.mark),w:width,h:height});
  }
- let before=0,frames=0;
+ /* Whoever is already looking at the still picture sees the same moment come alive: the same layers are off, and the
+    viewer stands where the picture was taken. Seen for a while, the picture stays; otherwise the story begins. */
+ const inView=()=>{const box=scene.getBoundingClientRect();return box.top<innerHeight*.9&&box.bottom>innerHeight*.1};
+ let before=0,frames=0,same=false;
+ function alike(){
+  if(!begun){begun=true;if(!root.dataset.seen){playing=true;moment=0}}
+  same=true;Object.assign(layer,view().layers);for(const k of keys)delete state[k];show();
+ }
  function drawn({names:asked,marks:at}){
   busy=false;
   const now=performance.now();
   if(!live)return;
   pace.frame(now-sent,level);
   // The still picture leaves once the scene has had time to show a few frames of its own.
-  if(!root.classList.contains('live')){canvas.hidden=false;if(++frames<4)return;root.classList.add('live');tell()}
+  if(!root.classList.contains('live')){canvas.hidden=false;if(++frames<4)return;if(!same&&inView()){alike();frames=2;return}root.classList.add('live');tell()}
   const ready=fresh&&arrived&&asked.length===labels.length&&asked.every((n,i)=>n===labels[i].mark);
   root.classList.toggle('moving',!ready);
   if(ready){const w=scene.clientWidth,h=scene.clientHeight;draw2D(at.map(([x,y])=>[w*(.5+x/2),h*(.5-y/2)]),turnBy*180/PI,points?min(.1,(now-before)/1000):0);points=at;before=now}
@@ -290,7 +297,7 @@ function start(root,key){
  /* The worker starts when the figure is about one window away, and is handed back further off. */
  function doze(){
   if(!worker)return;
-  worker.terminate();worker=null;opened=busy=false;frames=0;
+  worker.terminate();worker=null;opened=busy=same=false;frames=0;
   root.classList.remove('live');canvas=window.portfolioFX.renew(canvas);listen();show();
  }
  function retreat(){
@@ -308,9 +315,8 @@ function start(root,key){
     else if(data.type==='picked')picked(data);
     else if(data.type==='ready'){
      opened=true;marks=data.marks;pace.begin();
-     // Whoever is already looking at the still picture sees the same moment come alive.
-     if(scene.getBoundingClientRect().top<innerHeight*.7&&root.dataset.seen){begun=true;Object.assign(layer,view().layers)}
-     show();
+     for(const k of keys)delete state[k];
+     if(inView())alike();else show();
     }
     else{if(/WebGL2/.test(data.reason))window.portfolioFX.flatten();retreat()}
    };
