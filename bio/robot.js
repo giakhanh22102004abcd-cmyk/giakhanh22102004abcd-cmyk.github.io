@@ -163,7 +163,7 @@ window.liveRobot = async function ({desk, still}) {
   const spring = (value, stiff, damp) => ({x: value, v: 0, to: value, stiff, damp, step(dt) { this.v += ((this.to - this.x) * this.stiff - this.v * this.damp) * dt; this.x += this.v * dt; return abs(this.v) * .1 + abs(this.to - this.x); }});
   const yaw = spring(.23, 80, 13.5), nod = spring(.12, 90, 15), lean = spring(0, 60, 9), turn = spring(.10, 34, 10), eyeX = spring(0, 420, 38), eyeY = spring(0, 420, 38), open = spring(0, 900, 56), glad = spring(0, 300, 34), tell = spring(0, 300, 34), spark = spring(0, 60, 14), squash = spring(0, 420, 17), swing = spring(0, 74, 6.5), pullX = spring(0, 420, 30), pullY = spring(0, 420, 30);
   const arms = [spring, spring].map(s => [s(.30, 90, 13), s(-.12, 110, 12), s(.25, 90, 15)]), springs = [yaw, nod, lean, turn, open, glad, tell, spark, squash, swing, ...arms.flat()];
-  let held = null, hung = false, drift = 0, dropped = 0;      // the hand that holds it, whether it hangs by its antenna, how fast it flies to the side, when it was let go
+  let held = null, finger = false, hung = false, drift = 0, dropped = 0, tipped = 0;      // the hand that holds it, whether it is a finger, whether it hangs by its antenna, how fast it flies to the side, when it was let go; how far the phone is tipped to the side
   let up = 0, rise = 0, wave = 0, whirl = 0, aim = null;
   // where things are: the scale of the page, and where on it the eye looks straight ahead
   let m = 0, ox = 0, oy = 0, eye = [0, 0, 0], box = null; const size = 1;
@@ -176,8 +176,8 @@ window.liveRobot = async function ({desk, still}) {
   const give = (at, values) => { for (const what in values) if (at[what] !== undefined) { const v = values[what]; if (typeof v === 'number') gl.uniform1f(at[what], v); else if (what === 'joint') gl.uniformMatrix4fv(at[what], false, v); else if (what === 'arm' || what === 'lump') gl.uniform4fv(at[what], v); else gl[`uniform${v.length}fv`](at[what], v); } };
   function paint() {
     if (!box || gl.isContextLost()) return;
-    const s = squash.x, base = mul(joint([0, hung ? TOP : 0, 0], 0, 0, swing.x), joint([0, 0, 0], turn.x + 2 * PI * whirl * whirl * (3 - 2 * whirl), 0, 0, 1 + s * .35, 1 - s * .7)), body = mul(base, joint([0, .06, 0], (yaw.x - turn.x) * .22, -nod.x * .06, lean.x * .5)), head = mul(body, joint(NECK, (yaw.x - turn.x) * .78, -nod.x, lean.x)), [w, h] = [canvas.width, canvas.height];
-    const values = {view: [box.w, box.h, ox - box.x, oy - box.y], m, eye, stand: STAND, size, up, bright: 10.4, joint: [...base, ...body, ...head], arm: arms.flatMap(([a, b, c]) => [a.x, b.x, c.x, 0]), lump: [...move(body, [0, .112, 0]), .060, ...move(head, [0, .258, 0]), .080], gaze: [eyeX.x, eyeY.x, clamp(open.x, 0, 1.3), clamp(glad.x)], tell: clamp(tell.x), spark: clamp(spark.x), lifted: clamp(up / .12), mirror: 0};
+    const s = squash.x, base = mul(joint([0, hung ? TOP : 0, 0], 0, 0, swing.x), joint([0, 0, 0], turn.x + 2 * PI * whirl * whirl * (3 - 2 * whirl), 0, 0, 1 + s * .35, 1 - s * .7)), body = mul(base, joint([0, .06, 0], (yaw.x - turn.x) * .22, -nod.x * .06, lean.x * .5)), head = mul(body, joint(NECK, (yaw.x - turn.x) * .78, -nod.x, lean.x - (hung ? 0 : swing.x * .5))), [w, h] = [canvas.width, canvas.height];
+    const values = {view: [box.w, box.h, ox - box.x, oy - box.y], m, eye, stand: STAND, size, up, bright: 10.4, joint: [...base, ...body, ...head], arm: arms.flatMap(([a, b, c]) => [a.x + (hung ? 0 : abs(swing.x) * 2.2), b.x, c.x, 0]), lump: [...move(body, [0, .112, 0]), .060, ...move(head, [0, .258, 0]), .080], gaze: [eyeX.x, eyeY.x, clamp(open.x, 0, 1.3), clamp(glad.x)], tell: clamp(tell.x), spark: clamp(spark.x), lifted: clamp(up / .12), mirror: 0};
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const use = ({p, at}, more) => { gl.useProgram(p); gl.uniform1i(at.light, 0); if (at.sign_) gl.uniform1i(at.sign_, 1); give(at, {...values, ...more}); };
     gl.disable(gl.DEPTH_TEST); use(shade); gl.bindVertexArray(nothing); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -211,8 +211,9 @@ window.liveRobot = async function ({desk, still}) {
       arms.forEach(([a, b, c], i) => { a.to = 2.05 + .30 * sin(t * 12 + i * 2.4); b.to = .45 * sin(t * 9 + i); c.to = .15; });
     } else if (up > 0) {
       rise -= 7.5 * dt; up += rise * dt; STAND[0] = within(STAND[0] + drift * dt);
-      if (up <= 0) { up = 0; squash.v = min(3.2, -rise * 2.1); if (hung) { STAND[0] += TOP * sin(swing.x); hung = false; } if (rise < -1.3) { rise *= -.22; up = .0005; drift *= .4; } else rise = drift = 0; if (reach) { reach = 0; fit(); } }
+      if (up <= 0) { up = 0; squash.v = min(3.2, -rise * 2.1); if (hung) { STAND[0] += TOP * sin(swing.x); hung = false; const hard = clamp(-rise / 2.5); if (hard > .35) { desk.dispatchEvent(new CustomEvent('thud', {detail: hard})); if (finger) navigator.vibrate?.(round(4 + 12 * hard)); } } if (rise < -1.3) { rise *= -.22; up = .0005; drift *= .4; } else rise = drift = 0; if (reach) { reach = 0; fit(); } }
     }
+    if (!hung) swing.to = tipped;
     if (wave > 0) { const [a, b, c] = arms[0]; wave -= dt; if (wave > 0) { a.to = 1.86; c.to = .15; b.to = .55 + .52 * sin(wave * 15); lean.to = -.07; } else { a.to = .30; b.to = -.12; c.to = .25; lean.to = 0; } }
     whirl = max(0, whirl - dt / .44); let busy = held || up > 0 || wave > 0 || whirl > 0 ? 1 : 0; for (const s of springs) busy = max(busy, s.step(dt)); return max(busy, 20 * eyeX.step(dt), 20 * eyeY.step(dt));
   }
@@ -252,7 +253,7 @@ window.liveRobot = async function ({desk, still}) {
   const carry = () => { const [x, y] = grip(); held.x = within(x + held.dx); held.y = clamp(y + held.dy, .02, HIGHEST); };
   const lift = () => {
     rouse(); forget(); rest(); wave = whirl = 0; const [x, y] = grip(); held = {x: STAND[0], y: max(up, .03), dx: STAND[0] - x, dy: up - y}; pullX.x = STAND[0]; pullY.x = up; pullX.v = pullY.v = 0;
-    hung = true; reach = HIGHEST; fit(); touch.classList.add('held'); if (hand.finger) navigator.vibrate?.(14); wake();
+    hung = true; reach = HIGHEST; fit(); touch.classList.add('held'); touch.dataset.known = '1'; finger = hand.finger; if (finger) navigator.vibrate?.(14); wake();
   };
   const drop = () => {
     if (hand) clearTimeout(hand.wait); hand = null; if (!held) return; held = null; dropped = clock(); touch.classList.remove('held');
@@ -266,11 +267,12 @@ window.liveRobot = async function ({desk, still}) {
     if (finger) hand.wait = setTimeout(() => { if (hand) lift(); }, 230); else touch.setPointerCapture(id);
   });
   hear(touch, 'pointermove', event => {
-    if (event.pointerId !== hand?.id) return; [hand.x, hand.y] = [event.clientX, event.clientY];
+    if (event.pointerId !== hand?.id) return; if (!hand.finger && !event.buttons) return drop(); [hand.x, hand.y] = [event.clientX, event.clientY];      // no button down any more: it was let go somewhere else
     if (!held) { if (hypot(hand.x - hand.from[0], hand.y - hand.from[1]) < 6) return; if (hand.finger) return drop(); lift(); }
     wake();
   });
   for (const what of ['pointerup', 'pointercancel', 'lostpointercapture']) hear(touch, what, event => { if (event.pointerId === hand?.id) drop(); });
+  hear(window, 'blur', drop);
   for (const what of ['touchmove', 'contextmenu']) touch.addEventListener(what, event => { if (held) event.preventDefault(); }, {passive: false, signal: ears.signal});
 
   let away = 0, waved = clock();
@@ -299,6 +301,8 @@ window.liveRobot = async function ({desk, still}) {
     follow(x, y) { if (still || first || held) return; rouse(); const a = desk.getBoundingClientRect(); aim = spot(x - a.left, y - a.top); clearTimeout(away); away = setTimeout(() => { aim = null; }, 2600); wake(); },
     // On its face: one of its own signs, a word, or a picture; el: what it looks at; long: for how many seconds; points: with its arm as well
     shows(which, el, long = 0, points = which === 'phone') { if (still || first || held) return; rouse(); forget(); soon(max(3, long + 2), live); if (el) aim = middle(el); wave = min(wave, .01); say(which); point(points); if (which === 'tick') { jump(.62); } if (long) { const where = aim; soon(long, () => { say(''); point(false); }); soon(long + 1.4, () => { if (aim === where) rest(); }); } wake(); },
+    // The phone is tipped to the side, from -1 to 1: it stays upright, and holds out its arms to do so
+    tip(x) { if (still || first || asleep) return; tipped = x * .24; wake(); },
     rests() { if (still || first || held) return; rest(); wake(); },
     waves() { if (still || first || held || asleep || up > 0 || clock() - waved < 20) return; waved = clock(); rest(); wave = 1.3; glad.to = 1; soon(1.4, () => { glad.to = 0; }); wake(); },      // not at every turn
     poke(told) { if (still || first || up > 0 || clock() - dropped < .5) return; rouse(); forget(); rest(); reach = .10; fit(); paint(); jump(1.5); soon(.09, () => { whirl = 1; }); glad.to = 1; soon(1.0, () => { glad.to = 0; aim = number(); point(true); say('phone'); told(); }); soon(2.9, rest); soon(4.5, live); wake(); }

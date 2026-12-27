@@ -318,8 +318,12 @@ async function company() {
   hear('pointermove', event => { if (!over?.closest('.reach')) who.follow(event.clientX, event.clientY); });
   hear('pointerdown', event => { const key = event.target.closest('a, button'); if (event.pointerType === 'mouse' || key === who.touch) return; if (key) show(key, 1.8); else who.follow(event.clientX, event.clientY); });
   hear('pointerleave', event => { if (event.pointerType === 'mouse') who.waves(); }, root);      // goodbye
-  who.touch.addEventListener('click', () => who.poke(greet));
+  who.touch.addEventListener('click', () => {
+    who.poke(greet); if (!touch.matches || who.touch.dataset.known) return; who.touch.dataset.known = '1';      // a mouse finds out by itself, a finger is told once
+    setTimeout(() => { if (robot === who) message(say('Giữ ngón tay trên robot để nhấc nó lên', 'Hold a finger on the robot to pick it up'), {time: 3400}); }, 1300);
+  });
   hear('glance', () => blocks?.wave(), desk);
+  hear('thud', event => { blocks?.wave(event.detail); live?.thud(event.detail); }, desk);      // it was dropped: the step shakes
   while (shelf.classList.contains('placed')) await new Promise(done => setTimeout(done, 150));      // the blocks of the page have come to rest: now they can be drawn as real ones
   if (live !== here) return; const five = await window.liveBlocks({shelf, sign: signOf, still: calm.matches}); if (live !== here) return five.leave(); blocks = five; here.receive(five);
   for (const key of all('.desk a, .desk button, .reachable>*')) if (key !== who.touch) signOf(key).catch(() => {});      // ready before anybody comes near
