@@ -28,6 +28,8 @@
 }
 body,.paper{color:var(--text)}
 
+/* An iPhone held sideways makes text larger by itself unless told not to. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *,:before,:after{box-sizing:border-box}
 body,h1,h2,h3,h4,p,blockquote,figure{margin:0}
 ::selection{background:#0d5f4d;color:#fff}
