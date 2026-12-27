@@ -32,32 +32,30 @@
 <link rel="preload" href="assets/opening/leaf-wide.avif" as="image" type="image/avif" media="(min-width:761px)" fetchpriority="high">
 <link rel="preload" href="assets/opening/leaf-square.avif" as="image" type="image/avif" media="(max-width:760px)" fetchpriority="high">
 
-<link rel="stylesheet" href="base.css?v=20261227f">
-<link rel="stylesheet" href="gallery.css?v=20261227f">
-<link rel="stylesheet" href="contact.css?v=20261227f">
+<link rel="stylesheet" href="base.css?v=20261227g">
+<link rel="stylesheet" href="gallery.css?v=20261227g">
+<link rel="stylesheet" href="contact.css?v=20261227g">
 
-<link rel="stylesheet" href="footer.css?v=20261227f">
-<script defer src="performance.js?v=20261227f"></script>
-<script defer src="projects.js?v=20261227f"></script>
-<script defer src="projects.en.js?v=20261227f"></script>
-<script defer src="i18n.js?v=20261227f"></script>
-<script defer src="agri-viewer.js?v=mounted12"></script>
-<script defer src="project-tour.js?v=mounted12"></script>
-<script defer src="evidence.js?v=20261227f"></script>
-<script defer src="films.js?v=20261227f"></script>
-<script defer src="app.js?v=20261227f"></script>
-<script defer src="contact.js?v=20261227f"></script>
-<script defer src="ask.js?v=20261227f"></script>
-<script defer src="gallery.js?v=20261227f"></script>
-<link rel="stylesheet" href="showcase.css?v=20261227f">
-<link rel="stylesheet" href="opening.css?v=20261227f">
-<link rel="stylesheet" href="sections.css?v=20261227f">
-<link rel="stylesheet" href="field.css?v=20261227f">
-<link rel="stylesheet" href="atlas.css?v=20261227f">
-<link rel="stylesheet" href="films.css?v=20261227f">
-<link rel="stylesheet" href="works.css?v=20261227f">
-<script defer src="opening-marks.js?v=20261227f"></script>
-<script defer src="opening.js?v=20261227f"></script>
+<link rel="stylesheet" href="footer.css?v=20261227g">
+<script defer src="performance.js?v=20261227g"></script>
+<script defer src="projects.js?v=20261227g"></script>
+<script defer src="projects.en.js?v=20261227g"></script>
+<script defer src="i18n.js?v=20261227g"></script>
+<script defer src="evidence.js?v=20261227g"></script>
+<script defer src="films.js?v=20261227g"></script>
+<script defer src="app.js?v=20261227g"></script>
+<script defer src="contact.js?v=20261227g"></script>
+<script defer src="ask.js?v=20261227g"></script>
+<script defer src="gallery.js?v=20261227g"></script>
+<link rel="stylesheet" href="opening.css?v=20261227g">
+<link rel="stylesheet" href="outside.css?v=20261227g">
+<link rel="stylesheet" href="sections.css?v=20261227g">
+<link rel="stylesheet" href="field.css?v=20261227g">
+<link rel="stylesheet" href="atlas.css?v=20261227g">
+<link rel="stylesheet" href="films.css?v=20261227g">
+<link rel="stylesheet" href="works.css?v=20261227g">
+<script defer src="opening-marks.js?v=20261227g"></script>
+<script defer src="opening.js?v=20261227g"></script>
 <script defer src="field.js?v=mounted12"></script>
 <script defer src="atlas-names.js?v=mounted12"></script>
 <script defer src="atlas.js?v=mounted12"></script>
@@ -103,12 +101,10 @@
 <a class="brand" href="#trang-chu"><img width="50" height="50" src="assets/gk.svg" alt=""><span>Đặng Gia Khánh<small>AI Engineer</small></span></a>
 <nav id="nav" aria-label="Điều hướng chính">
 <div class="nav-item">
- <a href="#du-an">Dự án</a>
+ <a href="#phim">Dự án</a>
  <button type="button" class="disclose" aria-label="Danh sách 10 dự án" aria-controls="nav-projects" aria-expanded="false" hidden><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg></button>
  <div class="submenu" id="nav-projects" hidden></div>
 </div>
-<a href="#mo-hinh">Vườn 3D</a>
-<a href="#y-sinh">Y sinh</a>
 <a href="#thuc-hanh">Kết quả</a>
 <div class="nav-item">
  <a href="#ve-toi">Kinh nghiệm</a>
@@ -126,7 +122,7 @@
 </div>
 </header>
 <main id="noi-dung">
-<section class="opening" id="trang-chu" data-field="agri">
+<section class="opening" id="trang-chu" data-scene="leaf" data-field="agri">
 <div class="screen">
  <div class="reel on">
   <picture>
@@ -140,65 +136,46 @@
 <div class="intro">
  <div class="who"><img src="assets/avatar.webp" alt="Chân dung Đặng Gia Khánh" width="262" height="262"><p>Phụ trách AI tại B Productions, đang tìm việc AI Engineer</p></div>
  <h1><span>AI cho</span> <em>nông nghiệp</em> <span>và <i>y sinh</i></span></h1>
- <p class="goal-line"><span><strong>Mục tiêu của tôi:</strong> <span>AI chỉ ra chỗ cần xem trước và nói rõ vì sao. Con người vẫn là người quyết định.</span></span></p>
  <div class="hero-actions">
-  <a href="#du-an" class="btn primary">Xem dự án</a>
-  <a href="assets/Dang-Gia-Khanh-CV.pdf?v=11" type="application/pdf" target="_blank" rel="noopener noreferrer" class="secondary">Xem CV</a>
+  <a href="assets/Dang-Gia-Khanh-CV.pdf?v=11" type="application/pdf" target="_blank" rel="noopener noreferrer" class="btn primary">Xem CV</a>
   <a class="secondary" href="https://github.com/giakhanh22102004abcd-cmyk" target="_blank" rel="noopener noreferrer">GitHub</a>
  </div>
 </div>
+<a class="onward" href="#phim" aria-label="Xem phim tiếp theo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-7-7 7 7 7-7"/></svg></a>
 <div class="telling" role="group" aria-label="Phim 3D: dự án hoạt động thế nào">
- <p class="telling-now"><b aria-hidden="true">1</b><span>Camera trong vườn quét cây sầu riêng</span></p>
- <ol class="telling-steps"><li><button type="button">Quét cây</button></li><li><button type="button">Chụp lá</button></li><li><button type="button">Khoanh bệnh</button></li><li><button type="button">Báo tin</button></li><li><button type="button">Khoanh vùng</button></li></ol>
- <p class="telling-note">Phim 3D minh họa. Màn hình điện thoại là ứng dụng thật.</p>
+ <p class="telling-now"><span>Camera trong vườn quét cây sầu riêng</span></p>
+ <ol class="telling-steps"><li><button type="button" aria-label="Camera trong vườn quét cây sầu riêng"></button></li><li><button type="button" aria-label="Chụp chiếc lá nghi bệnh"></button></li><li><button type="button" aria-label="AI phóng to lá và khoanh vết bệnh"></button></li><li><button type="button" aria-label="Điện thoại báo tên bệnh và việc nên làm"></button></li><li><button type="button" aria-label="Người trồng tới đúng cây, kiểm tra và khoanh vùng"></button></li></ol>
  <div class="telling-tools">
   <button type="button" class="telling-play" aria-label="Phát phim"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M9 6v12M15 6v12"/><path class="off" d="M8 5l11 7-11 7z"/></svg></button>
-  <button type="button" class="telling-turn" hidden><span>Xoay cảnh 3D</span></button>
-  <button type="button" class="telling-more" data-detail="leaf" aria-haspopup="dialog">Mở dự án<svg aria-hidden="true"><use href="#case-open"/></svg></button>
+  <button type="button" class="telling-turn" hidden><span>Xoay 360°</span></button>
+  <button type="button" class="telling-more" data-detail="leaf" aria-haspopup="dialog">Bên trong<svg aria-hidden="true"><use href="#case-open"/></svg></button>
  </div>
 </div>
-<div class="chapters" role="group" aria-label="Chọn phim">
- <button type="button" data-chapter="leaf" aria-pressed="true">Lá sầu riêng</button>
- <button type="button" data-chapter="hive" aria-pressed="false">Tiếng ong</button>
- <button type="button" data-chapter="health" aria-pressed="false">Đột quỵ</button>
- <button type="button" data-chapter="m1" aria-pressed="false">Hóc dị vật</button>
+</section>
+<section class="opening scene" id="phim" data-scene="hive" data-field="agri" aria-labelledby="hive-title">
+<div class="screen">
+ <div class="reel on">
+  <picture>
+   <source media="(max-width:760px)" type="image/avif" srcset="assets/opening/hive-square.avif">
+   <source media="(max-width:760px)" srcset="assets/opening/hive-square.webp">
+   <source type="image/avif" srcset="assets/opening/hive-wide.avif">
+   <img src="assets/opening/hive-wide.webp" width="1920" height="960" alt="Trại ong 3D: một máy ghi âm gắn bên thùng ong" loading="lazy">
+  </picture>
+ </div>
+</div>
+<div class="intro">
+ <h2 id="hive-title">Nghe tiếng ong, biết nên mở tổ nào trước</h2>
+</div>
+<div class="telling" role="group" aria-label="Phim 3D: dự án hoạt động thế nào">
+ <p class="telling-now"><span>Micro ở tổ ghi lại tiếng ong</span></p>
+ <ol class="telling-steps"><li><button type="button" aria-label="Micro ở tổ ghi lại tiếng ong"></button></li><li><button type="button" aria-label="Mỗi phút âm thanh thành 522 con số"></button></li><li><button type="button" aria-label="AI so 24 giờ gần nhất với lúc tổ này còn ổn"></button></li><li><button type="button" aria-label="Sổ theo dõi trên điện thoại báo động cho người nuôi"></button></li><li><button type="button" aria-label="Người nuôi mở đúng tổ đó để tìm ong chúa"></button></li></ol>
+ <div class="telling-tools">
+  <button type="button" class="telling-play" aria-label="Phát phim"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M9 6v12M15 6v12"/><path class="off" d="M8 5l11 7-11 7z"/></svg></button>
+  <button type="button" class="telling-turn" hidden><span>Xoay 360°</span></button>
+  <button type="button" class="telling-more" data-detail="hive" aria-haspopup="dialog">Bên trong<svg aria-hidden="true"><use href="#case-open"/></svg></button>
+ </div>
 </div>
 </section>
-<section class="doors" id="giai-phap" aria-label="Bạn muốn xem gì trước?">
- <a href="#tuyen-dung" data-door="hire"><strong>Bạn đang tuyển dụng?</strong><span>Dán tin tuyển dụng để xem khớp tới đâu</span></a>
- <a href="#du-an" data-door="code"><strong>Bạn là kỹ sư?</strong><span>Xem 8 dự án có mã nguồn GitHub</span></a>
- <a href="#mo-hinh" data-door="farm"><strong>Bạn làm nông nghiệp?</strong><span>Xem vườn 3D bốn bước</span></a>
-</section>
-<section class="band paper catalog" id="du-an" aria-labelledby="catalog-title"><div class="wrap">
- <div class="section-head">
-  <h2 id="catalog-title">Dự án</h2>
-  <p class="goal-line"><span><strong>Mục tiêu:</strong> <span>tìm đúng dự án giống việc bạn đang cần. Bấm một dự án để xem phim 3D và kết quả.</span></span></p>
-  <button type="button" class="tour-open" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Xem cả 10 dự án trong một phút</button>
- </div>
- <noscript><p><a href="https://github.com/giakhanh22102004abcd-cmyk">Xem các dự án trên GitHub</a> · <a href="mailto:khanhdgqe180087@fpt.edu.vn">Liên hệ qua email</a></p></noscript>
- <div class="finder" role="search" aria-label="Tìm trong 10 dự án">
-  <label class="finder-text">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-   <input id="project-query" type="search" aria-label="Tìm dự án hoặc công nghệ" placeholder="Tìm: LLM, y sinh, Docker…" aria-controls="cases" maxlength="100" autocomplete="off">
-  </label>
-  <label class="finder-source"><input id="project-source" type="checkbox" aria-controls="cases">Có mã nguồn GitHub</label>
-  <span id="count" role="status"></span>
-  <button type="button" hidden>Xóa bộ lọc</button>
-  <a class="catalog-proof" target="_blank" rel="noopener noreferrer" href="https://github.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk.github.io/blob/main/KIEM-CHUNG.md"><svg aria-hidden="true"><use href="#book"/></svg>Nguồn số liệu</a>
- </div>
- <p class="finder-note" role="status" hidden></p>
- <div id="cases"><noscript><ul class="no-script">
-   <li><a href="du-an/benh-la-sau-rieng/">Chụp một chiếc lá, biết cây bị bệnh gì</a><p>97,4% ảnh thử nghiệm được nhận đúng</p></li>
-   <li><a href="du-an/nghe-tieng-ong/">Nghe tiếng ong, biết nên mở tổ nào trước</a><p>0,81 trên 1 khi nghe tổ mới, còn 0,59 với đợt ghi âm mới</p></li>
-   <li><a href="du-an/uu-tien-kham-dot-quy/">Suất khám có hạn, nên mời ai trước?</a><p>33/100 người từng đột quỵ được tìm ra khi chỉ mời 5%, xếp theo tuổi được 17</p></li>
-   <li><a href="du-an/cham-cong-tu-tin-nhan/">Tin nhắn tăng ca thành bảng công, không đoán bừa</a><p>0/4.800 tin giả lập bị AI đọc sai lọt vào bảng công, bản trước 63,1%</p></li>
-   <li><a href="du-an/lich-thuc-tap/">Thấy trước 12 tuần khi nào thiếu người</a><p>20.000 lịch giả lập được đếm đúng trên cả 3 phiên bản</p></li>
-   <li><a href="du-an/tra-cuu-pdf/">Gõ một câu hỏi, mở đúng trang cần đọc</a><p>45/45 câu hỏi như khi nói chuyện ra đúng đoạn trong năm kết quả đầu</p></li>
-   <li><a href="du-an/dung-video-quang-cao/">Cảnh nào sai, trả lại trước khi ghép phim</a><p>32 loại lỗi được soát trước khi tạo hình, lúc còn dễ sửa</p></li>
-   <li><a href="du-an/du-bao-doanh-thu/">Dự báo doanh thu từng ngày, sai số giảm 23%</a><p>23,0–24,4% sai số giảm so với cách lấy số năm trước</p></li>
-   <li><a href="du-an/phat-hien-nguoi/">Nhìn một bức ảnh, đoán ai gần ai xa</a><p>Thực hành bài tập môn Thị giác máy tính</p></li>
-  </ul></noscript></div>
-</div></section>
 <section class="story" id="mo-hinh" aria-labelledby="story-title">
  <div class="story-pin">
   <div class="story-scene">
@@ -211,55 +188,45 @@
    <div class="story-tags" aria-hidden="true"></div>
   </div>
   <div class="wrap story-text">
-   <div class="section-head">
-    <h2 id="story-title">Khu vườn nhìn từ mọi phía</h2>
-    <p class="goal-line"><span><strong>Mục tiêu:</strong> <span>biết cây nào, tổ ong nào cần kiểm tra trước, thay vì đi xem cả vườn. Bấm từng bước hoặc kéo để xoay. Vườn và thiết bị ở đây là mô phỏng.</span></span></p>
-   </div>
+   <div class="section-head"><h2 id="story-title">Khu vườn 360°</h2><p class="spin">Kéo để xoay</p></div>
    <ol class="story-steps">
-    <li>
-     <button type="button">Camera chụp lá</button>
-     <div><p>Ảnh lá, thân và quả sầu riêng được đưa vào mô hình nhận diện bệnh.</p></div>
-    </li>
-    <li>
-     <button type="button">AI khoanh vết bệnh</button>
-     <div>
-      <p>Mô hình chỉ ra vùng ảnh dẫn đến dự đoán để người trồng tự đối chiếu.</p>
-      <p class="story-fact"><strong>97,4%</strong><span>ảnh thử nghiệm được nhận đúng</span></p>
-      <div class="story-ways"><button type="button" class="story-more" data-detail="leaf" aria-haspopup="dialog" aria-label="Mở dự án lá sầu riêng">Mở dự án<svg aria-hidden="true"><use href="#case-open"/></svg></button><a class="story-more" href="demo/leaf/index.html" target="_blank" rel="noopener">Thử với một chiếc lá</a></div>
-     </div>
-    </li>
-    <li>
-     <button type="button">Micro nghe tổ ong</button>
-     <div>
-      <p>Mô hình tìm dấu hiệu đàn mất ong chúa trong âm thanh của từng tổ.</p>
-      <p class="story-fact"><strong>0,81</strong><span>trên 1 khi nghe tổ mới. Đổi đợt ghi âm thì còn 0,59.</span></p>
-      <div class="story-ways"><button type="button" class="story-more" data-detail="hive" aria-haspopup="dialog" aria-label="Mở dự án tiếng ong">Mở dự án<svg aria-hidden="true"><use href="#case-open"/></svg></button><a class="story-more" href="demo/hive/index.html" target="_blank" rel="noopener">Nghe thử bản ghi thật</a></div>
-     </div>
-    </li>
-    <li>
-     <button type="button">Biết chỗ cần kiểm tra trước</button>
-     <div>
-      <p>AI gợi ý thứ tự, con người kiểm tra và quyết định. Hai mô hình hiện được đánh giá riêng.</p>
-      <a class="story-more" href="#thuc-hanh">Xem AI đúng đến đâu<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-7-7 7 7 7-7"/></svg></a>
-     </div>
-    </li>
+    <li><button type="button">Camera chụp lá</button></li>
+    <li><button type="button">AI khoanh vết bệnh</button></li>
+    <li><button type="button">Micro nghe tổ ong</button></li>
+    <li><button type="button">Biết chỗ cần kiểm tra trước</button></li>
    </ol>
   </div>
  </div>
 </section>
-<section class="bio paper" id="y-sinh" aria-labelledby="bio-title">
- <div class="wrap bio-head section-head">
-  <h2 id="bio-title">Hai ca cấp cứu, hai bài toán khác nhau</h2>
-  <p>Đột quỵ là chuyện của máu và não. Hóc dị vật là chuyện của không khí và phổi. Mỗi bài toán có một mục tiêu riêng.</p>
+<section class="opening scene" id="y-sinh" data-scene="health" data-field="bio" aria-labelledby="health-title">
+<div class="screen">
+ <div class="reel on">
+  <picture>
+   <source media="(max-width:760px)" type="image/avif" srcset="assets/opening/health-square.avif">
+   <source media="(max-width:760px)" srcset="assets/opening/health-square.webp">
+   <source type="image/avif" srcset="assets/opening/health-wide.avif">
+   <img src="assets/opening/health-wide.webp" width="1920" height="960" alt="Phòng khám 3D: cán bộ y tế ngồi cùng một người đến khám" loading="lazy">
+  </picture>
  </div>
+</div>
+<div class="intro">
+ <h2 id="health-title">Suất khám có hạn, nên mời ai trước?</h2>
+</div>
+<div class="telling" role="group" aria-label="Phim 3D: dự án hoạt động thế nào">
+ <p class="telling-now"><span>Cán bộ y tế nhập 19 thông tin: tuổi, bệnh đã có, thói quen</span></p>
+ <ol class="telling-steps"><li><button type="button" aria-label="Cán bộ y tế nhập 19 thông tin: tuổi, bệnh đã có, thói quen"></button></li><li><button type="button" aria-label="300 cây quyết định cùng chấm hồ sơ này"></button></li><li><button type="button" aria-label="Ra điểm 6,3%, vượt mức cần lưu ý 3,5%"></button></li><li><button type="button" aria-label="AI nói rõ từng lý do đẩy điểm lên hoặc kéo xuống"></button></li><li><button type="button" aria-label="Cán bộ y tế đối chiếu rồi mời người này khám trước"></button></li></ol>
+ <p class="telling-note">Điểm giúp xếp thứ tự mời khám, không phải chẩn đoán.</p>
+ <div class="telling-tools">
+  <button type="button" class="telling-play" aria-label="Phát phim"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M9 6v12M15 6v12"/><path class="off" d="M8 5l11 7-11 7z"/></svg></button>
+  <button type="button" class="telling-turn" hidden><span>Xoay 360°</span></button>
+  <button type="button" class="telling-more" data-detail="health" aria-haspopup="dialog">Bên trong<svg aria-hidden="true"><use href="#case-open"/></svg></button>
+ </div>
+</div>
+</section>
+<section class="bio paper" aria-labelledby="blood-title">
  <article class="case blood" id="dot-quy" aria-labelledby="blood-title">
   <div class="wrap case-sheet">
-   <div class="case-head">
-    <p class="case-kind">Đột quỵ</p>
-    <h3 id="blood-title">Máu không tới được một phần não</h3>
-    <p>Phần lớn ca đột quỵ là do cục máu đông chặn một động mạch não. Vùng não mà mạch đó nuôi thiếu oxy và tổn thương dần.</p>
-   </div>
-   <div class="case-goal"><h4>Mục tiêu của tôi</h4><p>Khi chấm điểm một hồ sơ sức khỏe, AI phải nói rõ vì sao.</p></div>
+   <div class="case-head"><h2 id="blood-title">Đột quỵ</h2></div>
    <div class="case-figure">
     <div class="case-scene">
      <picture>
@@ -277,31 +244,41 @@
     </ol>
     <div class="case-layers" role="group" aria-label="Bóc từng lớp" hidden><button type="button">Da</button><button type="button">Cơ</button><button type="button">Não và mạch máu</button></div>
     <ol class="case-names" aria-label="Tên các cấu trúc trong hình" hidden></ol>
-    <div class="case-bar"><p class="case-note" aria-live="polite"></p><button type="button" class="case-mode"><svg aria-hidden="true"><use href="#book"/></svg><span>Xem như sách giải phẫu</span></button></div>
+    <div class="case-bar"><p class="case-note" aria-live="polite"></p><button type="button" class="case-mode"><svg aria-hidden="true"><use href="#book"/></svg><span>Sách giải phẫu</span></button></div>
     <p class="case-alert"><strong>Gọi 115 ngay</strong> <span>khi một người đột ngột méo miệng, yếu một bên tay hoặc nói khó.</span></p>
-   </div>
-   <div class="case-text">
-    <div class="case-why">
-     <p>Ví dụ: một người đàn ông 76 tuổi được chấm <strong>26,81%</strong>, mức trung bình là 4,19%. AI chỉ ra ba lý do lớn nhất:</p>
-     <ul>
-      <li style="--size:100%"><span>Từng nhồi máu cơ tim</span><b>+9,04</b></li>
-      <li style="--size:40.6%"><span>Bệnh mạch vành</span><b>+3,67</b></li>
-      <li style="--size:34.6%"><span>Bệnh thận mạn</span><b>+3,13</b></li>
-     </ul>
-     <p class="case-fact">Điểm cho biết hồ sơ giống người từng đột quỵ đến mức nào. Đã thử trên <strong>162.637</strong> hồ sơ khảo sát tại Mỹ. Không dùng để chẩn đoán hay dự báo.</p>
-    </div>
-    <div class="case-actions"><button type="button" class="case-open" data-detail="health" aria-haspopup="dialog">Mở dự án đột quỵ</button><a href="demo/health/index.html#ho-so" target="_blank" rel="noopener">Nhập thử một hồ sơ</a><a href="#thuc-hanh" data-chart="health">So sánh ba hồ sơ mẫu</a></div>
    </div>
   </div>
  </article>
+</section>
+<section class="opening scene" id="phim-hoc-di-vat" data-scene="m1" data-field="bio" aria-labelledby="m1-title">
+<div class="screen">
+ <div class="reel on">
+  <picture>
+   <source media="(max-width:760px)" type="image/avif" srcset="assets/opening/airway-square.avif">
+   <source media="(max-width:760px)" srcset="assets/opening/airway-square.webp">
+   <source type="image/avif" srcset="assets/opening/airway-wide.avif">
+   <img src="assets/opening/airway-wide.webp" width="1920" height="960" alt="Cảnh 3D: một người ngồi ăn ở bàn" loading="lazy">
+  </picture>
+ </div>
+</div>
+<div class="intro">
+ <h2 id="m1-title">Khi không khí không xuống được phổi</h2>
+</div>
+<div class="telling" role="group" aria-label="Phim 3D: dự án hoạt động thế nào">
+ <p class="telling-now"><span>Người đang ăn bỗng không nói, không ho được</span></p>
+ <ol class="telling-steps"><li><button type="button" aria-label="Người đang ăn bỗng không nói, không ho được"></button></li><li><button type="button" aria-label="Một vật nhỏ chặn ngang đường thở"></button></li><li><button type="button" aria-label="Không khí không xuống được hai lá phổi"></button></li><li><button type="button" aria-label="Mục tiêu: không khí xuống phổi trở lại"></button></li><li><button type="button" aria-label="Khi gặp thật: gọi 115 ngay"></button></li></ol>
+ <p class="telling-note">Đang nghiên cứu. Đây không phải hướng dẫn sơ cứu.</p>
+ <div class="telling-tools">
+  <button type="button" class="telling-play" aria-label="Phát phim"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M9 6v12M15 6v12"/><path class="off" d="M8 5l11 7-11 7z"/></svg></button>
+  <button type="button" class="telling-turn" hidden><span>Xoay 360°</span></button>
+  <button type="button" class="telling-more" data-detail="m1" aria-haspopup="dialog">Bên trong<svg aria-hidden="true"><use href="#case-open"/></svg></button>
+ </div>
+</div>
+</section>
+<section class="bio" aria-labelledby="air-title">
  <article class="case air" id="hoc-di-vat" aria-labelledby="air-title">
   <div class="wrap case-sheet">
-   <div class="case-head">
-    <p class="case-kind">Hóc dị vật</p>
-    <h3 id="air-title">Không khí không xuống được phổi</h3>
-    <p>Miếng thức ăn hoặc một vật nhỏ mắc ngang đường thở. Phổi không nhận được khí và người bị hóc có thể ngạt trong vài phút.</p>
-   </div>
-   <div class="case-goal"><h4>Mục tiêu của đề tài</h4><p>Hỗ trợ sơ cứu để không khí xuống phổi trở lại.</p></div>
+   <div class="case-head"><h2 id="air-title">Hóc dị vật</h2></div>
    <div class="case-figure">
     <div class="case-scene">
      <picture>
@@ -319,28 +296,50 @@
     </ol>
     <div class="case-layers" role="group" aria-label="Bóc từng lớp" hidden><button type="button">Lồng ngực</button><button type="button">Phổi và tim</button><button type="button">Cây phế quản</button></div>
     <ol class="case-names" aria-label="Tên các cấu trúc trong hình" hidden></ol>
-    <div class="case-bar"><p class="case-note" aria-live="polite"></p><button type="button" class="case-mode"><svg aria-hidden="true"><use href="#book"/></svg><span>Xem như sách giải phẫu</span></button></div>
+    <div class="case-bar"><p class="case-note" aria-live="polite"></p><button type="button" class="case-mode"><svg aria-hidden="true"><use href="#book"/></svg><span>Sách giải phẫu</span></button></div>
     <p class="case-alert"><strong>Gọi 115 ngay</strong> <span>khi người bị hóc không nói, không ho hoặc không thở được.</span></p>
-   </div>
-   <div class="case-text">
-    <p class="case-status">Đang nghiên cứu</p>
-    <div class="case-signs">
-     <p>Nhận ra người bị hóc:</p>
-     <ul>
-      <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 11h32v21H24l-8 7v-7H8z"/><path class="bar" d="M7 41 41 6"/></svg>Không nói được</li>
-      <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18h20a6 6 0 1 0-6-6M6 26h30a6 6 0 1 1-6 6M6 34h13a5 5 0 1 1-5 5"/><path class="bar" d="M7 43 41 6"/></svg>Không ho, không thở được</li>
-      <li><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="12" r="8"/><path d="M19 20v5M29 20v5M4 44c0-8 5-12 12-14M44 44c0-8-5-12-12-14"/><path class="bar" d="M8 40l9-13 6 1M40 40l-9-13-6 1"/></svg>Hai tay ôm cổ</li>
-     </ul>
-    </div>
-    <div class="case-actions"><button type="button" class="case-open" data-detail="m1" aria-haspopup="dialog">Mở đề tài hóc dị vật</button></div>
    </div>
   </div>
  </article>
  <div class="bio-foot"><p class="wrap bio-source"><span>Hình minh họa giải phẫu, không dùng để chẩn đoán.</span> <span>Xương, cơ, não, phổi và tim lấy từ</span> <a href="https://lifesciencedb.jp/bp3d/" target="_blank" rel="noopener noreferrer" lang="en">BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 JP</a><span>. Mạch máu ở đầu, các nhánh của cung động mạch chủ và phần trên của đường thở được dựng thêm theo mốc giải phẫu. Mạch nhỏ vẽ to hơn thật. Màu xám của não và phổi là quy ước để dễ nhìn.</span> <a href="https://github.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk.github.io/blob/main/KIEM-CHUNG.md#mô-hình-giải-phẫu" target="_blank" rel="noopener noreferrer">Tài liệu y khoa đã đối chiếu</a></p></div>
 </section>
-<section class="band paper proof" id="thuc-hanh" aria-labelledby="proof-title"><div class="wrap">
- <div class="section-head">
-  <h2 id="proof-title">Kết quả đo được</h2>
+<section class="wall" id="cong-cu" aria-labelledby="wall-title"><div class="wrap">
+ <div class="wall-head">
+  <h2 id="wall-title">Sáu dự án khác</h2>
+  <button type="button" class="tour-open" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Cả 10 dự án trong một phút</button>
+ </div>
+ <ul class="wall-tiles" role="list">
+  <li class="wall-tile" data-scene="attend">
+   <div class="film"><picture><source type="image/avif" srcset="assets/film/attend.avif?v=20261227g"><img src="assets/film/attend.webp?v=20261227g" width="960" height="600" alt="" loading="lazy"></picture></div>
+   <h3><a href="du-an/cham-cong-tu-tin-nhan/" data-detail="attend">Chấm công từ tin nhắn<svg aria-hidden="true"><use href="#case-open"/></svg></a></h3>
+  </li>
+  <li class="wall-tile" data-scene="intern">
+   <div class="film"><picture><source type="image/avif" srcset="assets/film/intern.avif?v=20261227g"><img src="assets/film/intern.webp?v=20261227g" width="960" height="600" alt="" loading="lazy"></picture></div>
+   <h3><a href="du-an/lich-thuc-tap/" data-detail="intern">Lịch thực tập<svg aria-hidden="true"><use href="#case-open"/></svg></a></h3>
+  </li>
+  <li class="wall-tile" data-scene="pdf">
+   <div class="film"><picture><source type="image/avif" srcset="assets/film/pdf.avif?v=20261227g"><img src="assets/film/pdf.webp?v=20261227g" width="960" height="600" alt="" loading="lazy"></picture></div>
+   <h3><a href="du-an/tra-cuu-pdf/" data-detail="pdf">Tra cứu tài liệu PDF<svg aria-hidden="true"><use href="#case-open"/></svg></a></h3>
+  </li>
+  <li class="wall-tile" data-scene="video">
+   <div class="film"><picture><source type="image/avif" srcset="assets/film/video.avif?v=20261227g"><img src="assets/film/video.webp?v=20261227g" width="960" height="600" alt="" loading="lazy"></picture></div>
+   <h3><a href="du-an/dung-video-quang-cao/" data-detail="video">Dựng video quảng cáo<svg aria-hidden="true"><use href="#case-open"/></svg></a></h3>
+  </li>
+  <li class="wall-tile" data-scene="retail">
+   <div class="film"><picture><source type="image/avif" srcset="assets/film/retail.avif?v=20261227g"><img src="assets/film/retail.webp?v=20261227g" width="960" height="600" alt="" loading="lazy"></picture></div>
+   <h3><a href="du-an/du-bao-doanh-thu/" data-detail="retail">Dự báo doanh thu<svg aria-hidden="true"><use href="#case-open"/></svg></a></h3>
+  </li>
+  <li class="wall-tile" data-scene="yolo">
+   <div class="film"><picture><source type="image/avif" srcset="assets/film/yolo.avif?v=20261227g"><img src="assets/film/yolo.webp?v=20261227g" width="960" height="600" alt="" loading="lazy"></picture></div>
+   <h3><a href="du-an/phat-hien-nguoi/" data-detail="yolo">Phát hiện người trong ảnh<svg aria-hidden="true"><use href="#case-open"/></svg></a></h3>
+  </li>
+ </ul>
+</div></section>
+<section class="band paper inside" id="ben-trong" aria-label="Xem kỹ hơn"><div class="wrap">
+<details class="room proof" id="thuc-hanh">
+<summary><h2 id="proof-title">Kết quả đo được</h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/><path class="up" d="M12 4v16"/></svg></summary>
+<div class="room-body">
+<div class="section-head">
   <p class="goal-line"><span><strong>Mục tiêu:</strong> <span>bạn tự kiểm tra được từng con số, kể cả chỗ AI còn sai. Hãy chọn một câu hỏi.</span></span></p>
  </div>
  <div class="proof-board">
@@ -356,14 +355,17 @@
   <div class="proof-panel" id="proof-panel" aria-live="polite"></div>
  </div>
  <noscript><p>Biểu đồ cần JavaScript. <a href="https://github.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk.github.io/blob/main/KIEM-CHUNG.md">Xem toàn bộ số liệu</a></p></noscript>
-</div></section>
-<section class="band paper" id="ve-toi" aria-labelledby="about-title"><div class="wrap about">
+</div>
+</details>
+<details class="room" id="ve-toi">
+<summary><h2 id="about-title">Kinh nghiệm và kỹ năng</h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/><path class="up" d="M12 4v16"/></svg></summary>
+<div class="room-body">
+<div class="about">
 <div class="profile-visual">
 <div class="portraits"><img id="portrait" src="assets/khanh.webp" alt="Đặng Gia Khánh mặc vest đen" width="800" height="1000" loading="lazy"><div class="strip" role="group" aria-label="Ảnh cá nhân"></div></div>
 </div>
 <div class="profile-main">
  <div class="section-head">
-  <h2 id="about-title">Kinh nghiệm</h2>
   <p>Sinh viên năm cuối ngành Trí tuệ nhân tạo, đang phụ trách nhóm AI tại một công ty sản xuất video.</p>
  </div>
  <ol class="timeline">
@@ -414,10 +416,13 @@
   <a class="all-certificates" href="https://app.notion.com/p/Ch-ng-ch-1f69a2d4506983ffad7b81a46f72cde3?pvs=24" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#certificate"/></svg>Xem cả 13 chương trình</a>
  </section>
 </div>
-</div></section>
-<section class="band paper match" id="tuyen-dung" aria-labelledby="match-title"><div class="wrap">
- <div class="section-head">
-  <h2 id="match-title">Đối chiếu với tin tuyển dụng</h2>
+</div>
+</div>
+</details>
+<details class="room match" id="tuyen-dung">
+<summary><h2 id="match-title">So với tin tuyển dụng của bạn</h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/><path class="up" d="M12 4v16"/></svg></summary>
+<div class="room-body">
+<div class="section-head">
   <p>Dán tin tuyển dụng. Trang đối chiếu từng yêu cầu với dự án và nói rõ cả phần còn thiếu.</p>
  </div>
  <div class="match-desk">
@@ -442,10 +447,13 @@
    </dl>
   </div>
  </div>
-</div></section>
-<section class="band paper" id="hoi-dap" aria-labelledby="ask-title"><div class="wrap ask">
+</div>
+</details>
+<details class="room" id="hoi-dap">
+<summary><h2 id="ask-title">Hỏi nhanh về hồ sơ</h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/><path class="up" d="M12 4v16"/></svg></summary>
+<div class="room-body">
+<div class="ask">
  <div class="section-head">
-  <h2 id="ask-title">Hỏi nhanh về hồ sơ</h2>
   <p>Gõ câu hỏi, trang sẽ tìm đoạn trả lời trong hồ sơ và chỉ ra nguồn.</p>
  </div>
  <form class="ask-box" role="search">
@@ -455,12 +463,45 @@
  </form>
  <div class="ask-ideas" role="group" aria-label="Câu hỏi gợi ý"></div>
  <div class="ask-answer" role="status"></div>
+</div>
+</div>
+</details>
+<details class="room catalog" id="du-an">
+<summary><h2 id="catalog-title">Tìm dự án theo công nghệ</h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/><path class="up" d="M12 4v16"/></svg></summary>
+<div class="room-body">
+<div class="section-head">
+  <p class="goal-line"><span><strong>Mục tiêu:</strong> <span>tìm đúng dự án giống việc bạn đang cần. Bấm một dự án để xem phim 3D và kết quả.</span></span></p>
+ </div>
+ <noscript><p><a href="https://github.com/giakhanh22102004abcd-cmyk">Xem các dự án trên GitHub</a> · <a href="mailto:khanhdgqe180087@fpt.edu.vn">Liên hệ qua email</a></p></noscript>
+ <div class="finder" role="search" aria-label="Tìm trong 10 dự án">
+  <label class="finder-text">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+   <input id="project-query" type="search" aria-label="Tìm dự án hoặc công nghệ" placeholder="Tìm: LLM, y sinh, Docker…" aria-controls="cases" maxlength="100" autocomplete="off">
+  </label>
+  <label class="finder-source"><input id="project-source" type="checkbox" aria-controls="cases">Có mã nguồn GitHub</label>
+  <span id="count" role="status"></span>
+  <button type="button" hidden>Xóa bộ lọc</button>
+  <a class="catalog-proof" target="_blank" rel="noopener noreferrer" href="https://github.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk.github.io/blob/main/KIEM-CHUNG.md"><svg aria-hidden="true"><use href="#book"/></svg>Nguồn số liệu</a>
+ </div>
+ <p class="finder-note" role="status" hidden></p>
+ <div id="cases"><noscript><ul class="no-script">
+   <li><a href="du-an/benh-la-sau-rieng/">Chụp một chiếc lá, biết cây bị bệnh gì</a><p>97,4% ảnh thử nghiệm được nhận đúng</p></li>
+   <li><a href="du-an/nghe-tieng-ong/">Nghe tiếng ong, biết nên mở tổ nào trước</a><p>0,81 trên 1 khi nghe tổ mới, còn 0,59 với đợt ghi âm mới</p></li>
+   <li><a href="du-an/uu-tien-kham-dot-quy/">Suất khám có hạn, nên mời ai trước?</a><p>33/100 người từng đột quỵ được tìm ra khi chỉ mời 5%, xếp theo tuổi được 17</p></li>
+   <li><a href="du-an/cham-cong-tu-tin-nhan/">Tin nhắn tăng ca thành bảng công, không đoán bừa</a><p>0/4.800 tin giả lập bị AI đọc sai lọt vào bảng công, bản trước 63,1%</p></li>
+   <li><a href="du-an/lich-thuc-tap/">Thấy trước 12 tuần khi nào thiếu người</a><p>20.000 lịch giả lập được đếm đúng trên cả 3 phiên bản</p></li>
+   <li><a href="du-an/tra-cuu-pdf/">Gõ một câu hỏi, mở đúng trang cần đọc</a><p>45/45 câu hỏi như khi nói chuyện ra đúng đoạn trong năm kết quả đầu</p></li>
+   <li><a href="du-an/dung-video-quang-cao/">Cảnh nào sai, trả lại trước khi ghép phim</a><p>32 loại lỗi được soát trước khi tạo hình, lúc còn dễ sửa</p></li>
+   <li><a href="du-an/du-bao-doanh-thu/">Dự báo doanh thu từng ngày, sai số giảm 23%</a><p>23,0–24,4% sai số giảm so với cách lấy số năm trước</p></li>
+   <li><a href="du-an/phat-hien-nguoi/">Nhìn một bức ảnh, đoán ai gần ai xa</a><p>Thực hành bài tập môn Thị giác máy tính</p></li>
+  </ul></noscript></div>
+</div>
+</details>
 </div></section>
 <section class="band" id="lien-he" aria-labelledby="contact-title">
  <div class="wrap contact-desk">
   <div class="contact-heading">
    <h2 id="contact-title"><span>Bạn đang tuyển</span> <em>AI Engineer?</em></h2>
-   <p class="contact-goal">Tôi ở Đà Nẵng và đang tìm việc trong lĩnh vực AI ứng dụng cho nông nghiệp và y sinh.</p>
   </div>
   <div class="contact-channels">
    <div class="contact-row">
@@ -475,27 +516,13 @@
   </div>
   <div class="reach">
    <button type="button" data-contact="interview" aria-haspopup="dialog">
-    <span><strong>Mời phỏng vấn</strong><span>Giới thiệu vị trí và đề xuất thời gian gặp.</span></span>
+    <strong>Mời phỏng vấn</strong>
     <svg aria-hidden="true"><use href="#case-open"/></svg>
    </button>
    <button type="button" data-contact="consult" aria-haspopup="dialog">
-    <span><strong>Trao đổi dự án</strong><span>Chia sẻ bài toán và kết quả bạn mong đợi.</span></span>
+    <strong>Trao đổi dự án</strong>
     <svg aria-hidden="true"><use href="#case-open"/></svg>
    </button>
-  </div>
-  <div class="fit">
-   <h3>Bạn đang cần việc nào?</h3>
-   <p>Chọn một việc để xem phim 3D của dự án giống nhất.</p>
-   <ul>
-    <li><button type="button" data-detail="leaf" aria-haspopup="dialog"><picture><source type="image/avif" srcset="assets/works/leaf.avif?v=20261227f"><img src="assets/works/leaf.webp?v=20261227f" alt="" width="1400" height="875" loading="lazy"></picture>Nhận ra bệnh qua ảnh</button></li>
-    <li><button type="button" data-detail="hive" aria-haspopup="dialog"><picture><source type="image/avif" srcset="assets/works/hive.avif?v=20261227f"><img src="assets/works/hive.webp?v=20261227f" alt="" width="1400" height="875" loading="lazy"></picture>Nghe âm thanh để báo sớm</button></li>
-    <li><button type="button" data-detail="health" aria-haspopup="dialog"><picture><source type="image/avif" srcset="assets/works/health.avif?v=20261227f"><img src="assets/works/health.webp?v=20261227f" alt="" width="1400" height="875" loading="lazy"></picture>Chấm điểm hồ sơ, nói rõ lý do</button></li>
-    <li><button type="button" data-detail="retail" aria-haspopup="dialog"><picture><source type="image/avif" srcset="assets/works/retail.avif?v=20261227f"><img src="assets/works/retail.webp?v=20261227f" alt="" width="760" height="475" loading="lazy"></picture>Dự báo doanh thu từng ngày</button></li>
-    <li><button type="button" data-detail="pdf" aria-haspopup="dialog"><picture><source type="image/avif" srcset="assets/works/pdf.avif?v=20261227f"><img src="assets/works/pdf.webp?v=20261227f" alt="" width="760" height="475" loading="lazy"></picture>Tìm quy định trong tài liệu dài</button></li>
-    <li><button type="button" data-detail="attend" aria-haspopup="dialog"><picture><source type="image/avif" srcset="assets/works/attend.avif?v=20261227f"><img src="assets/works/attend.webp?v=20261227f" alt="" width="760" height="475" loading="lazy"></picture>Lấy giờ công từ tin nhắn</button></li>
-    <li><button type="button" data-detail="intern" aria-haspopup="dialog"><picture><source type="image/avif" srcset="assets/works/intern.avif?v=20261227f"><img src="assets/works/intern.webp?v=20261227f" alt="" width="760" height="475" loading="lazy"></picture>Xếp lịch và báo thiếu người</button></li>
-    <li><button type="button" data-detail="video" aria-haspopup="dialog"><picture><source type="image/avif" srcset="assets/works/video.avif?v=20261227f"><img src="assets/works/video.webp?v=20261227f" alt="" width="760" height="475" loading="lazy"></picture>Dựng video có người duyệt</button></li>
-   </ul>
   </div>
  </div>
 </section>
@@ -509,16 +536,6 @@
     <a id="profile-email" href="mailto:khanhdgqe180087@fpt.edu.vn">khanhdgqe180087@fpt.edu.vn</a>
     <a id="profile-phone" href="tel:+84941761768">0941 761 768</a>
     <a href="bio/index.html">Thẻ liên hệ và mã QR</a>
-   </div>
-   <div>
-    <h3>Trên trang này</h3>
-    <a href="#du-an">Dự án</a>
-    <a href="#mo-hinh">Vườn 3D</a>
-    <a href="#y-sinh">Y sinh</a>
-    <a href="#thuc-hanh">Kết quả</a>
-    <a href="#ve-toi">Kinh nghiệm</a>
-    <a href="#tuyen-dung">Đối chiếu tin tuyển dụng</a>
-    <a href="#hoi-dap">Hỏi nhanh</a>
    </div>
    <div>
     <h3>Dùng thử</h3>

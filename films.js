@@ -1,8 +1,8 @@
 /* One short 3D film for every project: who starts, what the AI does, who gets the answer and what
    they do next. The steps stand beside the picture and light up as the film reaches them.
-   On the page of a project the film plays by itself. In the list it stays a picture until a mouse
-   rests on it, and only one film plays at a time, so the page stays calm and light. The films carry
-   no words of their own. */
+   On the wall of the main page and on the page of a project the film plays by itself. In the list it stays a
+   picture until a mouse rests on it, and only one film plays at a time, so the page stays calm and light.
+   The films carry no words of their own. */
 window.projectFilms=(()=>{
 'use strict';
 // seconds: how long each step lasts. say: what a person in the film is told, from second to second.
@@ -89,11 +89,17 @@ function markup(id,alt){
  const film=films[id];
  if(!film)return null;
  return {
-  picture:`<div class="film" data-film="${id}">${image(id,alt)}<p class="film-say" hidden></p><button type="button" class="film-turn" hidden>${icons.turn}<span>${tr('Xoay cảnh 3D','Turn it in 3D')}</span></button><button type="button" class="film-toggle" aria-label="${tr('Phát phim','Play the film')}: ${alt}">${icons.play}</button></div>`,
+  picture:`<div class="film" data-film="${id}">${image(id,alt)}<p class="film-say" hidden></p><button type="button" class="film-turn" hidden>${icons.turn}<span>${tr('Xoay 360°','Turn 360°')}</span></button><button type="button" class="film-toggle" aria-label="${tr('Phát phim','Play the film')}: ${alt}">${icons.play}</button></div>`,
   steps:`<ol class="film-steps" aria-label="${tr('Các bước trong phim','Steps in the film')}">${film.steps.map(s=>`<li><button type="button">${s}</button></li>`).join('')}</ol>`,
   real:`<p class="film-real"><b>${tr('Ngoài thực tế','In practice')}</b> ${film.real[0]} <a href="${film.real[1]}" target="_blank" rel="noopener">${film.real[2]}</a></p>`,
   note:`<p class="film-note">${film.note}</p>`
  };
+}
+
+/* A film on the wall: the film, five short bars that show how far it is, and one line that says what happens. */
+function markupTile(id,alt){
+ const film=films[id];
+ return markup(id,alt).picture+`<ol class="film-steps">${film.steps.map(s=>`<li><button type="button" aria-label="${s}" title="${s}"></button></li>`).join('')}</ol><p class="film-line">${film.steps[0]}</p>`;
 }
 
 /* titles: the names of the projects by their id. */
@@ -122,16 +128,16 @@ function preview(row){
 
 /* root holds the picture and the steps of one film. now: the visitor has just asked for this film. */
 const players=new Set();
-let chosen=null; // the film that the visitor started, or null while the page chooses
+let chosen=null,rested=null; // the film that the visitor started, or null while the page chooses; the one under his mouse
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const mayStart=()=>!calm.matches&&!navigator.connection?.saveData&&document.documentElement.dataset.fxChoice!=='off';
 function mount(root,now=false){
- const box=root.querySelector('.film'),id=box.dataset.film,film=filmOf(id),from=start(film),caption=root.querySelector('.tour-now'),before=caption?.innerHTML;
+ const box=root.querySelector('.film'),id=box.dataset.film,film=filmOf(id),from=start(film),caption=root.querySelector('.tour-now'),before=caption?.innerHTML,line=root.querySelector('.film-line'),tile=!!line;
  const items=[...root.querySelectorAll('.film-steps li')],toggle=box.querySelector('.film-toggle'),say=box.querySelector('.film-say'),name=toggle.getAttribute('aria-label').split(': ').slice(1).join(': ');
  let video=null,frame=0,step=-1,wanted=false,stopped=false,seen=0,pending=null,live=null,names=null,gone=false;const turner=box.querySelector('.film-turn');
  function show(t){
   let i=from.length-1;while(i>=(film.lead?0:1)&&t<from[i]-.02)i--;
-  if(i!==step){step=i;if(caption)tell(i);items.forEach((li,n)=>{li.classList.toggle('on',n===i);li.classList.toggle('done',n<i);if(n===i)li.firstElementChild.setAttribute('aria-current','step');else li.firstElementChild.removeAttribute('aria-current')})}
+  if(i!==step){step=i;if(caption)tell(i);if(line)line.textContent=film.steps[i];items.forEach((li,n)=>{li.classList.toggle('on',n===i);li.classList.toggle('done',n<i);if(n===i)li.firstElementChild.setAttribute('aria-current','step');else li.firstElementChild.removeAttribute('aria-current')})}
   items[i]?.style.setProperty('--go',Math.min(1,(t-from[i])/film.seconds[i]).toFixed(3));
   const now=film.say?.find(([a,b])=>t>=a&&t<b);
   if(now){if(say.hidden||say.textContent!==now[2]){say.textContent=now[2];say.hidden=false}}else say.hidden=true;
@@ -153,7 +159,7 @@ function mount(root,now=false){
  }
  const play=()=>{wanted=true;if(!video)make();video.play().catch(()=>{wanted=false;label()})};
  const pause=()=>{wanted=false;video?.pause()};
- const player={root,box,play,pause,manual:!!film.manual,get seen(){return seen},set seen(v){seen=v},get stopped(){return stopped},get on(){return wanted}};
+ const player={root,box,play,pause,tile,manual:!!film.manual,get seen(){return seen},set seen(v){seen=v},get stopped(){return stopped},get on(){return wanted}};
  toggle.addEventListener('click',()=>{if(live){live.play(!live.playing);label();return}if(video&&!video.paused){stopped=true;chosen=null;pause()}else{stopped=false;chosen=player;for(const p of players)if(p!==player)p.pause();play()}});
  items.forEach((li,i)=>li.firstElementChild.addEventListener('click',()=>{
   const t=from[i]+.04;if(live){live.seek(t);return}
@@ -162,23 +168,36 @@ function mount(root,now=false){
   show(t);
  }));
  /* "Turn the scene": the film stops, and the scene of the same second takes its place, see live.js. */
- const back=()=>{const t=live.t;live.close();live=null;names?.turned(null);turner.innerHTML=icons.turn+`<span>${tr('Xoay cảnh 3D','Turn it in 3D')}</span>`;stopped=false;chosen=player;if(!video||video.readyState<1)pending=t;else video.currentTime=t;show(t);play();label()};
+ const back=()=>{const t=live.t;live.close();live=null;names?.turned(null);if(tile)grow(false);turner.innerHTML=icons.turn+`<span>${tr('Xoay 360°','Turn 360°')}</span>`;stopped=false;chosen=player;if(!video||video.readyState<1)pending=t;else video.currentTime=t;show(t);play();label()};
  async function enter(){
   const t=video?.currentTime||pending||film.still||0;stopped=true;chosen=null;pause();turner.disabled=true;box.classList.add('waiting');
-  const cannot=()=>{live=null;names?.turned(null);box.classList.remove('waiting');turner.hidden=true;label();const p=Object.assign(document.createElement('p'),{className:'film-hint',textContent:tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.')});p.setAttribute('role','status');box.append(p);setTimeout(()=>p.remove(),6000);stopped=false;queue()};
+  const cannot=()=>{live=null;names?.turned(null);if(tile)grow(false);box.classList.remove('waiting');turner.hidden=true;label();const p=Object.assign(document.createElement('p'),{className:'film-hint',textContent:tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.')});p.setAttribute('role','status');box.append(p);setTimeout(()=>p.remove(),6000);stopped=false;queue()};
   try{await loadLive()}catch{turner.disabled=false;return cannot()}
   if(!box.isConnected)return;
+  // Only one scene is alive at a time. On the wall it takes the whole row, so that there is room to look around.
+  dispatchEvent(new CustomEvent('gk-scene',{detail:box}));if(tile)grow(true);
   live=window.liveScene.open(box,{name:fileOf(id),label:name,things:names?.things,before:names?.layer||null,onPlaces:places=>names?.turned(places),total:film.seconds.reduce((a,b)=>a+b,0),time:t,onTime:show,onFail:cannot,onReady:()=>{box.classList.remove('waiting');turner.disabled=false;turner.innerHTML=icons.film+`<span>${tr('Về phim','Back to film')}</span>`;show(t);label();live.focus()}});
  }
- if(turner&&canTurn()){turner.hidden=false;turner.addEventListener('click',()=>live?back():enter())}
+ const grow=on=>{root.classList.toggle('big',on);requestAnimationFrame(()=>box.scrollIntoView({block:'center',behavior:calm.matches?'instant':'smooth'}))};
+ if(turner&&canTurn()){turner.hidden=false;turner.addEventListener('click',()=>live?back():enter());box.classList.add('graspable');grasp(box,()=>{if(!live&&!turner.disabled)enter()})}
+ const alone=e=>{if(live&&e.detail!==box){live.close();live=null;names?.turned(null);if(tile)root.classList.remove('big');turner.innerHTML=icons.turn+`<span>${tr('Xoay 360°','Turn 360°')}</span>`;stopped=false;label();queue()}};
+ addEventListener('gk-scene',alone);
+ if(tile){root.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){rested=player;queue()}});root.addEventListener('pointerleave',()=>{if(rested===player)rested=null})}
  // The names of the things in the film, only on the page of a project.
- if(turner)loadNames().then(all=>{if(!gone){names=all.attach(box,id);names?.tie(live?.t??video?.currentTime??0)}}).catch(()=>{});
+ if(turner&&!tile)loadNames().then(all=>{if(!gone){names=all.attach(box,id);names?.tie(live?.t??video?.currentTime??0)}}).catch(()=>{});
  players.add(player);watch.observe(box);
  if(now){chosen=player;seen=1;play()}
- return ()=>{gone=true;live?.close();live=null;names?.close();cancelAnimationFrame(frame);watch.unobserve(box);players.delete(player);if(chosen===player)chosen=null;if(video){video.pause();video.removeAttribute('src');video.load();video.remove()}};
+ return ()=>{gone=true;removeEventListener('gk-scene',alone);live?.close();live=null;names?.close();cancelAnimationFrame(frame);watch.unobserve(box);players.delete(player);if(chosen===player)chosen=null;if(video){video.pause();video.removeAttribute('src');video.load();video.remove()}};
 }
-/* The film nearest to the middle of the window plays. One that the visitor started keeps playing
-   as long as it can be seen. */
+/* Whoever pulls at a film sideways wants to turn it: that opens the scene as the button does. */
+function grasp(box,open){
+ let from=null;
+ box.addEventListener('pointerdown',e=>{from=e.isPrimary&&!e.button&&!e.target.closest('button,a,.film-live')?[e.clientX,e.clientY]:null});
+ box.addEventListener('pointermove',e=>{if(!from||!e.isPrimary)return;const dx=Math.abs(e.clientX-from[0]),dy=Math.abs(e.clientY-from[1]);if(dy>14&&dy>dx)from=null;else if(dx>14){from=null;open()}});
+ for(const end of ['pointerup','pointercancel','pointerleave'])box.addEventListener(end,()=>{from=null});
+}
+/* The film nearest to the middle of the window plays, on the wall with its neighbour in the row. One that
+   the visitor started keeps playing as long as it can be seen. */
 const watch=new IntersectionObserver(entries=>{
  for(const e of entries)for(const p of players)if(p.box===e.target)p.seen=e.intersectionRatio;
  queue();
@@ -189,17 +208,20 @@ function choose(){
  queued=0;
  const dialog=document.querySelector('dialog[open]'),here=p=>!dialog||dialog.contains(p.box);
  if(chosen&&(chosen.seen<.2||!here(chosen)))chosen=null;
- let best=chosen;
+ let best=chosen||(rested&&!rested.stopped&&rested.seen>.4&&here(rested)&&mayStart()?rested:null);
  if(!best&&mayStart()){
   let near=1e9;
-  for(const p of players){if(p.stopped||p.manual||p.seen<.6||!here(p))continue;const r=p.box.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-innerHeight/2);if(d<near){near=d;best=p}}
+  for(const p of players){if(p.stopped||p.manual||p.seen<.6||!here(p))continue;const r=p.box.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-innerHeight/2);if(d<near-1){near=d;best=p}}
  }
- for(const p of players)if(p!==best&&p.on)p.pause();
- if(best&&!best.on)best.play();
+ // The two films of a row on the wall play together, unless the visitor picked one or the machine is on its lowest setting.
+ const row=best?.tile&&best!==chosen&&document.documentElement.dataset.fx!=='1'?best.box.getBoundingClientRect().top:null;
+ const plays=p=>p===best||row!==null&&p.tile&&!p.stopped&&p.seen>=.6&&Math.abs(p.box.getBoundingClientRect().top-row)<4;
+ for(const p of players)if(p.on&&!plays(p))p.pause();
+ for(const p of players)if(!p.on&&plays(p))p.play();
 }
 addEventListener('scroll',queue,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const p of players)p.pause();else queue()});
 document.addEventListener('close',queue,true);
 new MutationObserver(queue).observe(document.documentElement,{attributeFilter:['data-fx','data-fx-choice']});
-return {films,tour,still,preview,markup,markupTour,mount,refresh:queue,live:{can:canTurn,load:loadLive,turn:icons.turn,film:icons.film}};
+return {films,tour,still,preview,markup,markupTile,markupTour,mount,refresh:queue,live:{can:canTurn,load:loadLive,grasp,turn:icons.turn,film:icons.film}};
 })();

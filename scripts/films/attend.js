@@ -10,7 +10,7 @@ const rackside=path([[A-.2,-.40,1.02,.14,2.05,.10,-.26],[A+1.9,-.36,1.04,.14,1.9
  [B+1.0,.10,1.39,-.08,2.70,.07,.09],[B+3.0,.13,1.34,-.08,2.66,.07,.02],[C-.2,.13,1.28,-.08,2.80,.07,-.08],[C+1.4,.13,1.22,-.02,3.10,.08,-.36],[D-.5,.17,1.24,-.05,2.96,.08,-.29],
  [D+1.6,.10,1.17,.06,3.25,.10,.02],[E-.5,.10,1.17,.06,3.12,.10,.15],[E,.10,1.17,.06,3.12,.10,.16]]);
 self.film={
- name:'attend',tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,swing:1.2,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.15,rim:1.8,warm:0xffefd8,above:0xf6f1e6,below:0x6a5a46},
+ name:'attend',tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.15,rim:1.8,warm:0xffefd8,above:0xf6f1e6,below:0x6a5a46},
  camera(t){const there=pass===1?false:pass===2?true:t>A+.3;return (there?rackside:office)(t)},
  async build(scene){
   await useInter();
@@ -30,11 +30,12 @@ self.film={
    let a=48,y=206;for(const [text,k] of lines){if(text==='\n'){a=48;y+=112;continue}x.font='700 64px Inter,sans-serif';const q=x.measureText(text).width;if(k&&on>0){x.globalAlpha=clamp(on*4-k+.6);pill(x,a-8,y-58,q+16,78,glows[k],14);x.globalAlpha=1}write(x,text,a,y,64,k&&on>0?inks[k]:inks[0]);a+=q}});
   const bubble=card(1.02,.527,message,{r:.055});scene.add(bubble);
   const small=Array.from({length:7},(_,i)=>{const g=card(.34,.17,sheet(340,170,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle=['#2f7d6b','#b8573c','#2f6f8f','#8a6fb0'][i%4];x.beginPath();x.arc(36,40,20,0,2*PI);x.fill();icon(x,'person',36,40,27,'#fff');pill(x,68,32,110,14,'#54646c',4);pill(x,20,84,230+50*sin(i*3),14,'#9aa8ae',4);pill(x,20,116,150+60*sin(i*5),14,'#9aa8ae',4)}),{r:.026,thick:.014});scene.add(g);return g});
-  const own=handset(.078,.165,(x,w,h)=>{x.fillStyle='#e9eef0';x.fillRect(0,0,w,h);x.fillStyle='#3c4a52';x.fillRect(0,0,w,110);for(let i=0;i<5;i++){pill(x,i%2?150:36,160+i*170,400,130,i%2?'#cfe9de':'#fff',26);pill(x,i%2?184:70,200+i*170,300,16,'#8d9aa0',6);pill(x,i%2?184:70,236+i*170,190,16,'#8d9aa0',6)}},false);own.scale.setScalar(1/staff.K);staff.hand('R').add(own);own.position.set(0,-.13,.055);
+  const own=give(staff,'R',device(sheet(585,1266,(x,w,h)=>{x.fillStyle='#e9eef0';x.fillRect(0,0,w,h);x.fillStyle='#3c4a52';x.fillRect(0,0,w,110);for(let i=0;i<5;i++){pill(x,i%2?150:36,160+i*170,400,130,i%2?'#cfe9de':'#fff',26);pill(x,i%2?184:70,200+i*170,300,16,'#8d9aa0',6);pill(x,i%2?184:70,236+i*170,190,16,'#8d9aa0',6)}})),INPALM);
 
   /* The rack: a pocket for every person, a small lamp on each, and one pocket for cards that have to wait. */
   const back=group(scene),bench=desk(1.7,.60);bench.position.set(-.37,0,.12);back.add(bench);
   const rack=group(back);put(rbox(1.58,1.02,.024,.006),clay(0x33434b,{roughness:.8}),0,MID,-.420,rack);const oakF=timber();for(const s of [-1,1]){put(rbox(1.66,.045,.075,.010),oakF,0,MID+s*.525,-.405,rack);put(rbox(.045,1.095,.075,.010),oakF,s*.808,MID,-.405,rack);put(rbox(.05,1.0,.05,.008),metal(0x23292e),s*.74,.46,-.445,rack);put(rbox(.06,.03,.46,.008),metal(0x23292e),s*.74,.015,-.42,rack)}
+  backOf(rack,oakF,1.57,1.005,0,MID,-.432);
   const names=[['An','Bình','Chi','Hà'],['Lan','Nam','Minh Quân','Đức Quân'],['Linh','Phúc','Thảo',null]],pocketAt=(c,r)=>[(c-1.5)*COL,MID+(1-r)*ROW],tin=clay(0xece8de,{roughness:.55}),wait=clay(0xe08a12,{roughness:.5});
   const glow=(rgb,size)=>{const m=new T.Mesh(new T.PlaneGeometry(size,size),new T.MeshBasicMaterial({map:sheet(128,128,(x,w)=>{const g=x.createRadialGradient(w/2,w/2,2,w/2,w/2,w/2);g.addColorStop(0,`rgba(${rgb},.95)`);g.addColorStop(.25,`rgba(${rgb},.45)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,w,w)}),transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));return m};
   const pockets=names.flatMap((row,r)=>row.map((name,c)=>{const [x,y]=pocketAt(c,r),g=group(rack),hold=name===null;g.position.set(x,y,0);
@@ -76,16 +77,16 @@ self.film={
    hr.feel({smile:.3+.5*S(C+3.8,C+4.4,t),worry:.35*hump(C+.9,C+1.3,C+2.3,C+2.8,t)});staff.feel({smile:.6});
    // A colleague writes the message, HR works at the laptop.
    staff.root.position.set(.95,0,.62);staff.root.rotation.y=-.35;const tap=.008*sin(t*17);
-   staff.pose({hands:{R:{at:[-.09,1.17,.31],pole:[-.6,-1,-.3],point:[.25,.62,.6],roll:-2.0},L:{at:[.055+tap,1.21+abs(tap),.33],pole:[.7,-1,-.2],point:[-.55,.35,.25]}},nod:.36,turn:-.04,bow:.04+.01*sin(t*2)});
+   const holds=staff.read('R',1,{at:[.045,1.30,.34]});staff.pose({hands:{R:holds,L:staff.tap('L',onGlass(holds,.012+tap,-.034+.018*sin(t*5.3),.002+.9*abs(tap)),[-.55,.06,.84],[-.40,.85,-.20])},nod:.42,turn:-.04,bow:.04+.01*sin(t*2)});
    hr.root.visible=first||t>C-.7;
    const gone=v3(.945,0,-.03);
-   if(first){const w=.010*sin(t*14);hr.root.position.set(-.55,0,-.70);hr.root.rotation.y=0;hr.pose(sit({nod:.18,turn:.10*sin(t*.7),hands:{L:{at:[.10,.80+w,.50],pole:[.7,-.6,-.4]},R:{at:[-.10,.80-w,.50],pole:[-.7,-.6,-.4]}}}))}
+   if(first){const w=.010*sin(t*14);hr.root.position.set(-.55,0,-.70);hr.root.rotation.y=0;hr.pose(sit({nod:.18,turn:.10*sin(t*.7),hands:{L:hr.type('L',w),R:hr.type('R',-w)}}))}
    else{ // She walks up to the rack, reads the message, then moves the card herself.
     const g=clamp((t-(C-.7))/1.7),e=g*g*(3-2*g),far=1.15,walk=hr.walk(far*e,1-S(.80,1,g)),turn=S(.72,1,g);hr.root.position.copy(gone).add(v3(far*(1-e),0,.22*(1-e)));hr.root.rotation.y=mix(-PI/2-.18,-1.90,turn);
     const read=hump(C+.8,C+1.2,C+2.2,C+2.6,t),reach=S(C+2.3,C+2.85,t)*(1-S(C+4.15,C+4.8,t)),hand=v3();
     const p=[inside(holder,.078).add(v3(.150,.0,.004)),inside(holder,.078).add(v3(.150,.10,.12)),inside(pocket('Đức Quân')).add(v3(.150,.21,.10)),inside(pocket('Đức Quân')).add(v3(.150,.0,.004))],s=[C+2.85,C+3.25,C+3.70,C+4.05];
     if(t<s[1])hand.lerpVectors(p[0],p[1],S(s[0],s[1],t));else if(t<s[2])hand.lerpVectors(p[1],p[2],S(s[1],s[2],t));else hand.lerpVectors(p[2],p[3],S(s[2],s[3],t));hr.carry=hand;
-    if(reach>0){const at=near(hr,hand.clone().addScaledVector(rackDir,-.135)),rest=[-.25,.88,.10],low=S(D+.2,D+1,t);walk.hands={R:{at:rest.map((q,k)=>mix(q,at[k],reach)),pole:[-.75,-.65,-.25],point:aimed(hr,rackDir).map((q,k)=>mix([.05,-1,.15][k],q,reach)),roll:mix(-.35,-1.2,reach),grip:mix(.36,.62,S(C+2.7,C+2.9,t)*(1-S(C+4.1,C+4.3,t)))}}}
+    if(reach>0){const grip=S(C+2.55,C+2.85,t)*(1-S(C+4.05,C+4.3,t)),q=aimed(hr,rackDir);walk.hands={R:hr.arm('R',reach,{at:near(hr,hand),hold:PINCH,along:[q[0]*.86+.10,q[1]+.10,q[2]*.86],up:[-.15,1,.10],pole:[-.85,-.75,-.2],grip:['touch','pinch',mix(.45,1,grip)]})}}
     walk.turn=.40*read-.20*reach+.34*S(D+.9,D+1.6,t);walk.nod=.20*read+.06*reach+.02;hr.pose(walk)}
    // Messages rise from the phones and gather.
    small.forEach((g,n)=>{const s=.5+n*.42,k=first?pop(s,t,.5):0,u=Q(s+.2,s+2.6,t);tmp.position.set(.95+.02*n,1.25,.95);place(g,-.62+.30*(n%4)+.10*sin(n*3),.52-.22*floor(n/4)+.03*sin(t*1.4+n),.5);g.position.lerpVectors(tmp.position,g.position,u);show(g,k*mix(.3,1,u))});

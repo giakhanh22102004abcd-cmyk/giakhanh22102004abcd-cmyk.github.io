@@ -8,13 +8,13 @@ self.film={
  name:'leaf',cut:X,tone:'green',steps:[A,B-A,C-B,D-C,E-D],reach:5.2,exposure:1.12,light:{sun:3.4,sky:1.35,fill:1.25,rim:2.2,warm:0xffe6c0,above:0xd6ecd8,below:0x3a4a2a},
  camera(t){
   if(self.wide)self.way2??=path([
-   [X,.25,.95,-.5,9.6,.44,1.70],[D+1.7,-.1,.9,-.35,8.2,.52,2.45],[D+3.3,-.1,.95,.1,6.9,.36,3.75],[D+4.9,.02,1.02,.35,5.9,.20,4.50],[E-.7,.05,1.04,.35,5.7,.18,4.78],[E,.45,1.66,.3,7.8,.05,2*PI-1.15]]);
+   [X,.1,.95,-.3,9.6,.42,.95],[D+1.7,-.2,.95,.0,8.2,.44,.25],[D+3.3,-.25,1.0,.35,6.9,.31,-.60],[D+4.9,.02,1.04,.62,5.9,.18,-1.28],[E-.7,.05,1.06,.62,5.7,.16,-1.46],[E,.45,1.66,.3,7.8,.05,-1.15]]);
   self.way??=path([
    [0,.45,1.66,.3,7.8,.05,-1.15],[A-.4,.75,1.8,.4,6.6,.05,-.34],[A+1.5,.74,2.28,.6,3.9,.03,-.04],[B-.6,.74,2.3,.6,3.7,.03,.12],
    [B+.9,.74,2.42,.9,4.3,.0,.22],[C-.2,.74,2.42,.9,4.1,.0,.5],
    [C+1.3,-1.62,1.32,2.55,3.5,.05,.78],[X,-1.62,1.32,2.55,3.15,.06,1.14]]);
   self.way2??=path([
-   [X,.25,.95,-.5,9.6,.44,1.70],[D+1.7,-.1,.9,-.35,8.4,.58,2.45],[D+3.3,-.1,1.0,.1,7.4,.46,3.75],[E-1.2,.1,1.45,.55,4.7,.12,4.72],[E-.7,.12,1.5,.55,4.7,.10,4.86],[E,.45,1.66,.3,7.8,.05,2*PI-1.15]]);
+   [X,.1,.95,-.3,9.6,.44,.95],[D+1.7,-.2,.95,.0,8.4,.48,.25],[D+3.3,-.25,1.05,.35,7.2,.34,-.60],[E-1.2,.1,1.36,.80,4.9,.12,-1.50],[E-.7,.12,1.40,.80,4.9,.10,-1.42],[E,.45,1.66,.3,7.8,.05,-1.15]]);
   return t<X?way(t):way2(t);
  },
  async build(scene){
@@ -85,10 +85,9 @@ self.film={
     const cut=(im,y)=>x.drawImage(im,0,im.height*bar/h,im.width,im.height*body/h,dx,bar+y,w,body);cut(screens[1],-body*b);if(b>0)cut(screens[2],body*(1-b));
     const im=screens[1];x.drawImage(im,0,0,im.width,im.height*bar/h,dx,0,w,bar);x.drawImage(im,0,im.height*(1-foot/h),im.width,im.height*foot/h,dx,h-foot,w,foot);x.restore()}
   };
-  const handset=(w,h,face)=>{const map=sheet(585,1266,paint);return plate3(w,h,map,{thick:.075*h/1.24,r:.125*w/.62,edge:0x10181d,face,rim:.035*w/.62})};
-  const own=handset(.105,.225,false);own.scale.setScalar(1/grower.K);grower.hand('R').add(own);own.position.set(0,-.17,.07);
-  const screen=handset(.60,1.27,true);scene.add(screen);screen.userData.body.material.roughness=.3;screen.userData.nod=0;screen.traverse(o=>{o.castShadow=false});
-  const bell=plate3(.17,.17,sheet(256,256,(x,w)=>{x.fillStyle='#ff8a2b';x.fillRect(0,0,w,w);icon(x,'bell',w/2,w/2,168,'#fff')}),{r:.085,edge:0xffb070,thick:.02});scene.add(bell);
+  // One phone in his hand, and the same phone large beside him, straight like a page.
+  const own=give(grower,'R',device(sheet(585,1266,paint)),INPALM),screen=device(sheet(585,1266,paint),PHONE,{k:7.1});scene.add(screen);
+  const bell=plate3(.15,.15,sheet(256,256,(x,w)=>{x.fillStyle='#ff8a2b';x.fillRect(0,0,w,w);icon(x,'bell',w/2,w/2,168,'#fff')}),{r:.075,edge:0xffb070,thick:.016});scene.add(bell);bell.userData.flat=true;
 
   /* The sick tree gets a ring, a fence of stakes and tape, and the grower comes to look. */
   const R=1.25,foot=v3(-.12,0,-.05),ring=halo(.62,0xff5a1f,1.6,.022);ring.position.copy(foot).y=.05;scene.add(ring);
@@ -97,8 +96,10 @@ self.film={
   const tapes=posts.map((p,i)=>{const n=posts[(i+1)%posts.length],a=p.g.position,b=n.g.position,g=new T.PlaneGeometry(1,.05,10,1),q=g.attributes.position;for(let k=0;k<q.count;k++){const u=q.getX(k)+.5;q.setXYZ(k,mix(a.x,b.x,u),.68+q.getY(k)-.035*sin(PI*u),mix(a.z,b.z,u))}g.computeVertexNormals();const t=put(g,new T.MeshStandardMaterial({map:stripes,side:T.DoubleSide,roughness:.5}),0,0,0,scene);return t});
   const warn=plate3(.52,.52,sheet(256,256,(x,w)=>{x.fillStyle='#e8501b';x.fillRect(0,0,w,w);icon(x,'warn',w/2,w/2-6,172,'#fff')}),{r:.26,edge:0xffffff,thick:.04});warn.userData.nod=.8;scene.add(warn);
   // From the path to the tree, a few unhurried steps.
-  const from=v3(-3.7,0,-2.2),to=v3(-.02,0,1.18),stand=v3(-1.95,0,2.25),way=to.clone().sub(from),far=way.length();
+  const from=v3(-4.4,0,.4),to=v3(-.02,0,1.66),stand=v3(-1.95,0,2.25),way=to.clone().sub(from),far=way.length();
   const eyeLine=v3(),right=v3(),front=v3();
+  // Whoever turns the scene until he stands in the crown sees through it.
+  self.clearing=eye=>{tree.visible=Math.hypot(eye.x,eye.z+.2)>2.05||eye.y<.9};
   self.anchors={camera:p=>mast.body.getWorldPosition(p),leaf:p=>leaf.localToWorld(p.copy(onLeaf(leaf,.5,.6))),wound:p=>wounds[0].getWorldPosition(p),wound2:p=>wounds[1].getWorldPosition(p),phone:p=>screen.getWorldPosition(p),fence:p=>p.set(foot.x,.68,foot.z).addScaledVector(right,R),grower:p=>grower.root.getWorldPosition(p)};
   return (t,i,c)=>{
    right.set(cos(c.turn),0,-sin(c.turn));eyeLine.set(sin(c.turn),0,cos(c.turn));sway(t);
@@ -112,7 +113,7 @@ self.film={
    if(photo.visible){const rest=look.clone().addScaledVector(eyeLine,1.0).addScaledVector(right,-.42).add(v3(0,-.22,0)),upper=look.clone().addScaledVector(eyeLine,1.0);
     photo.position.copy(lens).lerp(rest,k).lerp(upper,lift);photo.scale.setScalar(mix(.05,.52,k)*mix(1,1.7,lift)*(1-S(B+.6,B+1.1,t)));photo.userData.roll=mix(1.2,-.06,k)*(1-lift);photo.userData.yaw=(1-k)*2.5}
    const h=pop(B+.45,t,.9)*(1-Q(C-.1,C+.7,t));hero.visible=mist.visible=h>.01;const gone=dissolve(S(B+.2,B+.9,t)*(1-S(C-.1,C+.5,t)));
-   near.visible=gone<.985;self.pivot=h>.01?look.clone().addScaledVector(eyeLine,1.1*min(1,h)):null;self.span=t>C-.1&&t<X?[-3.7,1.3]:null; // past that the tree hides the grower
+   near.visible=gone<.985;self.pivot=h>.01?look.clone().addScaledVector(eyeLine,1.1*min(1,h)):null;
    if(hero.visible){hero.position.copy(look).addScaledVector(eyeLine,1.1);hero.scale.setScalar(max(.01,(self.wide?.leaf||.345)*h));mist.position.copy(look).addScaledVector(eyeLine,.35);mist.quaternion.copy(camera.quaternion);mist.scale.setScalar(2*(c.far-.35)*Math.tan(13*PI/180)*1.12);mist.material.opacity=gone;
     turning.rotation.set(-.06,(1-out(B+.4,B+1.9,t))*2*PI+.40*sin((t-B)*1.05),.52+.03*sin(t));
     m.sweep.value=1.08-1.24*S(B+1.5,B+3.5,t);m.power.value=hump(B+1.4,B+1.6,B+3.4,B+3.7,t)*1.05;big.children[1].visible=t>B+1.5;wounds.forEach((w,n)=>{show(w,pop(B+[1.95,2.85,2.65][n],t,.5)*(1+.035*sin(t*5+n)))})}
@@ -121,13 +122,14 @@ self.film={
    grower.root.visible=gone<.985&&t>C-.6&&t<E-.02;
    if(grower.root.visible){
     if(t<X){const up=S(C+.1,C+.9,t);grower.root.position.copy(stand);grower.root.rotation.y=.62;own.visible=true;
-     grower.pose({hands:{R:{at:[mix(-.26,-.10,up),mix(.86,1.23,up),mix(.10,.34,up)],pole:[-.5,-1,-.3],point:[.18*up,mix(-1,.66,up),.62*up+.2],roll:mix(-.35,-2.0,up)},L:{at:[.24,.86+.02*sin(t*2),.08],pole:[.6,-1,-.4]}},turn:-.16*up,nod:.34*up,bow:.03+.01*sin(t*2),blink:abs(t-C-2.4)<.07||abs(t-C-4.1)<.07})}
-    else{const g=clamp((t-D-.6)/3.5),e=g<1?g:1,w=far*e*(1.0),done=S(D+3.7,D+4.3,t);grower.root.position.copy(from).addScaledVector(way,w/far);grower.root.rotation.y=mix(Math.atan2(way.x,way.z),2.95,done);own.visible=false;
-     const p=grower.walk(w,1-S(.93,1,g));if(done>0){p.hands={R:{at:[mix(-.25,-.12,done),mix(.85,1.62,done),mix(.1,.40,done)],pole:[-.7,-.5,-.2]}};p.nod=-.30*done}else p.nod=.02;grower.pose(p)}
+     grower.pose({hands:{R:grower.read('R',up)},turn:-.10*up,nod:.40*up,bow:.03+.01*sin(t*2),blink:abs(t-C-2.4)<.07||abs(t-C-4.1)<.07})}
+    else{const g=clamp((t-D-.6)/3.5),e=g<1?g:1,w=far*e*(1.0),done=S(D+3.7,D+4.3,t);grower.root.position.copy(from).addScaledVector(way,w/far);grower.root.rotation.y=mix(Math.atan2(way.x,way.z),3.02,done);own.visible=true;
+     const p=grower.walk(w,1-S(.93,1,g));// At the fence he takes one more photo of the leaf, from close by.
+     p.hands={R:grower.read('R',done,{at:[.02,1.50,.46],look:.16,up:.97,lean:.06,swing:.36*p.swing.R*(1-done)})};p.nod=.02-.10*done;grower.pose(p)}
    }
    const p=pop(C+.55,t,.7)*(1-S(D-.25,D+.2,t));screen.visible=bell.visible=p>.01;
-   if(screen.visible){screen.position.copy(look).addScaledVector(eyeLine,.62).addScaledVector(right,.46).add(v3(0,.0,0));screen.scale.setScalar(max(.01,.80*p));screen.userData.yaw=-.16;const q=clamp((t-C-1.1)/(D-C-1.6));screen.userData.map.redraw(q);own.userData.map.redraw(q);
-    bell.position.copy(screen.position).addScaledVector(eyeLine,.08).addScaledVector(right,.265).add(v3(0,.455,0));show(bell,pop(C+1.0,t,.5)*(1-S(D-.25,D+.2,t))*(1+.07*sin(t*22)*(1-S(C+1.5,C+2.4,t))))}
+   if(screen.visible){screen.position.copy(look).addScaledVector(eyeLine,.62).addScaledVector(right,.50);screen.scale.setScalar(max(.01,p));const q=clamp((t-C-1.1)/(D-C-1.6));screen.userData.map.redraw(q);own.userData.map.redraw(q);
+    bell.position.copy(screen.position).addScaledVector(eyeLine,.06).addScaledVector(right,.255).add(v3(0,.500,0));show(bell,pop(C+1.0,t,.5)*(1-S(D-.25,D+.2,t))*(1+.07*sin(t*22)*(1-S(C+1.5,C+2.4,t))))}
    const z=t-D;ring.visible=t>D+.4&&t<E-.02;show(ring,pop(D+.5,t,.6)*(1-S(E-.7,E-.2,t))*(1+.05*sin(t*6)));
    posts.forEach(q=>{const n=pop(D+2.0+q.i*.09,t,.4)*(1-S(E-.55,E-.15,t));q.g.visible=n>.01;q.g.scale.set(1,max(.01,n),1)});tapes.forEach((q,n)=>{q.visible=t>D+2.25+n*.09&&t<E-.5});
    warn.position.set(foot.x,4.15,foot.z);show(warn,pop(D+.4,t,.5)*(1-S(E-1.6,E-1.1,t)));

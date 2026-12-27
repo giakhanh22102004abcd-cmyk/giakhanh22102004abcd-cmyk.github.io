@@ -1,6 +1,6 @@
 # Xưởng phim 3D của trang
 
-Thư mục này chứa mã nguồn của mười phim trong [danh sách dự án](https://giakhanh22102004abcd-cmyk.github.io/#du-an) và bốn phim ở màn hình đầu. Phim được vẽ từng khung hình bằng three.js, từ chính các mô hình cây sầu riêng, thùng ong, thân người và nhân vật của trang.
+Thư mục này chứa mã nguồn của mười phim trong [danh sách dự án](https://giakhanh22102004abcd-cmyk.github.io/#du-an) và bốn phim ở các cảnh lớn của trang chủ. Phim được vẽ từng khung hình bằng three.js, từ chính các mô hình cây sầu riêng, thùng ong, thân người và nhân vật của trang.
 
 | Tệp | Nội dung |
 | --- | --- |
@@ -9,11 +9,12 @@ Thư mục này chứa mã nguồn của mười phim trong [danh sách dự án
 | `clinic.js` | Phòng khám trong phim đột quỵ: rèm, giường khám, bảng đo thị lực, hộp đèn xem phim phổi, tủ thuốc |
 | `crossing.js` | Ngã qua đường trong phim phát hiện người: mặt đường, vạch kẻ, lề, cây, đèn cho người đi bộ, dãy nhà phố nhìn quanh đủ 360 độ |
 | `street.js` | Cảnh phố dùng để đo ở `scripts/yolo`, giữ nguyên để số đo dựng lại được. Không nằm trong phim nào |
-| `man.js`, `wear.js`, `face.js` | Nhân vật của trang: tư thế, tóc, quần áo, khuôn mặt. Vải được tính lại theo từng tư thế để không rách ở khớp. Mắt chớp, lông mày và miệng đổi theo cảnh |
+| `man.js`, `wear.js`, `face.js` | Nhân vật của trang: tư thế, tóc, quần áo, giày, khuôn mặt, cùng điện thoại và máy tính bảng đúng kích thước thật. Vải được tính lại theo từng tư thế để không rách ở khớp. Mắt chớp, lông mày và miệng đổi theo cảnh |
+| `hands.js` | Bàn tay: một lớp da liền phủ lên xương, đo theo tay người lớn, có móng và nếp gấp. Mỗi tư thế cầm có tên, chẳng hạn cầm điện thoại, giữ máy tính bảng, chạm màn hình, bắt tay |
 | `leaf.js` … `yolo.js` | Kịch bản của từng phim. `airway.js` là phim của đề tài hóc dị vật |
-| `live-engine.js` | Vẽ cảnh của một phim ngay trên máy người xem để họ tự xoay, `live.js` ở thư mục gốc gọi tệp này. Phim giữ góc quay của mình, người xem chỉ cộng thêm góc xoay. `film.swing` giới hạn góc xoay của cảnh chỉ dựng mặt trước, `self.span` tránh góc bị vật khác che, `self.pivot` là điểm mà cảnh xoay quanh |
-| `opening-plan.js` | Bốn phim ở màn hình đầu: chỗ đứng của cảnh trong khổ ngang và khổ vuông, độ dài từng bước, lúc hiện từng tên |
-| `make.mjs`, `opening.mjs` | Vẽ phim của dự án, vẽ phim ở màn hình đầu |
+| `live-engine.js` | Vẽ cảnh của một phim ngay trên máy người xem để họ tự xoay, `live.js` ở thư mục gốc gọi tệp này. Phim giữ góc quay của mình, người xem chỉ cộng thêm góc xoay. Mọi cảnh xoay được trọn 360 độ. `self.clearing` cho người xem đi xuyên tán cây, `self.pivot` là điểm mà cảnh xoay quanh |
+| `opening-plan.js` | Bốn phim ở các cảnh lớn: chỗ đứng của cảnh trong khổ ngang và khổ vuông, độ dài từng bước, lúc hiện từng tên |
+| `make.mjs`, `opening.mjs` | Vẽ phim của dự án, vẽ phim ở các cảnh lớn |
 | `names.mjs` | Ghi vào `film-names.js` ở thư mục gốc đường đi của từng vật có tên trong phim. Tên, thời điểm và chỗ đặt nhãn sửa tay trong tệp đó, vật khai trong `self.anchors` của kịch bản |
 | `plates.mjs` | Vẽ ảnh của từng dự án trong danh sách: chỉ giữ vật chính của phim trên nền trơn |
 | `studio.mjs` | Phần chung của ba lệnh trên |
@@ -31,7 +32,7 @@ node make.mjs leaf film 17.3
 
 Lệnh thứ ba vẽ vài khoảnh khắc để xem trước. Lệnh cuối vẽ cả phim cùng ảnh bìa tại giây 17,3 rồi lưu vào `assets/film`, gồm bản rộng 960 điểm ảnh và bản 1.280 điểm ảnh cho màn hình lớn, sắc nét. Khi đổi độ dài một bước, sửa cả `seconds` trong `films.js` rồi chạy `node scripts/check.mjs` ở thư mục gốc.
 
-Phim ở màn hình đầu dùng lại cảnh của `leaf.js`, `hive.js`, `health.js` và `airway.js`:
+Phim ở các cảnh lớn dùng lại cảnh của `leaf.js`, `hive.js`, `health.js` và `airway.js`:
 
 ```bash
 node opening.mjs leaf wide sheet 1,8,13,18,24

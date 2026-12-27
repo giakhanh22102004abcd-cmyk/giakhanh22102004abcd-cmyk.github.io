@@ -10,7 +10,7 @@ const office=path([[0,.15,1.10,.35,4.9,.10,-.66],[2.8,.20,1.12,.50,4.3,.10,-.22]
 const planning=path([[A-.2,-.20,1.56,-.10,2.60,.05,-.40],[A+1.8,-.08,1.58,-.08,2.98,.06,-.20],[B-.4,.04,1.58,-.08,2.98,.06,.06],[B+1.9,.08,1.58,-.10,2.80,.05,.16],[C-.5,.08,1.54,-.08,2.86,.07,.10],
  [C+1.2,.0,.93,.20,2.36,.50,-.16],[D-.4,.05,.96,.20,2.42,.46,.12],[D+.7,.05,.96,.20,2.46,.45,.16]]);
 self.film={
- name:'intern',tone:'indigo',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,swing:1.2,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.15,rim:1.8,warm:0xfff0dc,above:0xf2f1ee,below:0x6a5a46},
+ name:'intern',tone:'indigo',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.15,rim:1.8,warm:0xfff0dc,above:0xf2f1ee,below:0x6a5a46},
  camera(t){const there=pass===1?false:pass===2?true:t>A+.3&&t<D+.25;return (there?planning:office)(t)},
  async build(scene){
   const picture=await officePlate(),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1.02,wood:['#9c7a55','#b8946a','#866646']}),dim=veil(scene,picture,{tone:.60,y:.2,tint:[.96,.99,1.04]});
@@ -27,6 +27,7 @@ self.film={
   /* The calendar: ten weeks side by side, five days each, every day a morning and an afternoon. */
   const back=group(scene),oakF=timber(),steel=metal(0x23292e),board=group(back),free=new Set([17,18,33]),tiles=[];board.position.set(0,BY,BZ);
   put(rbox(WK*P+.10,5*P+.155,.022,.006),clay(0x2b3658,{roughness:.8}),0,.022,-.012,board);for(const s of [-1,1]){put(rbox(WK*P+.19,.042,.066,.010),oakF,0,.022+s*(2.5*P+.095),0,board);put(rbox(.042,5*P+.232,.066,.010),oakF,s*(5*P+.072),.022,0,board);put(rbox(.05,BY-.2,.05,.008),steel,s*.70,-BY/2-.10,-.035,board);put(rbox(.06,.03,.46,.008),steel,s*.70,-BY+.015,0,board)}
+  backOf(board,oakF,WK*P+.09,5*P+.145,0,.022,-.023);
   const white=clay(0xf4f3ee,{roughness:.75}),red=clay(0xd8452f,{roughness:.55}),X=w=>(w-(WK-1)/2)*P,Y=q=>(2-q)*P-.012;
   for(let w=0;w<WK;w++){const m=put(new T.PlaneGeometry(.10,.045),new T.MeshBasicMaterial({map:sheet(200,90,(x,a,h)=>write(x,String(w+1),a/2,h/2+24,64,'#c9d4f2')),transparent:true,toneMapped:false}),X(w),2.5*P+.026,.003,board);m.castShadow=false}
   for(let d=0;d<50;d++){const w=floor(d/5),q=d%5,m=put(rbox(P-.014,P-.014,.008,.004),free.has(d)?red:white,X(w),Y(q),.003,board);tiles.push(m);if(free.has(d)){const b=put(new T.PlaneGeometry(.10,.10),new T.MeshBasicMaterial({map:sheet(160,160,(x,a)=>icon(x,'cross',a/2,a/2,130,'#fff')),transparent:true,toneMapped:false}),X(w),Y(q),.0085,board);b.castShadow=false}}
@@ -59,13 +60,14 @@ self.film={
    front.visible=hr.root.visible=real;first.root.visible=real&&!last;next.root.visible=real&&last;back.visible=!real;
    // The intern walks in. HR enters the schedule.
    if(!last){const g=clamp((t-.1)/3.2),e=1-(1-g)**1.25,from=v3(2.5,0,-.55),to=v3(.62,0,.52),way2=to.clone().sub(from),far=way2.length(),w=far*e;first.root.position.copy(from).addScaledVector(way2,e);const turn=S(3.0,3.6,t);first.root.rotation.y=mix(Math.atan2(way2.x,way2.z),-.62,turn);
-    const p=first.walk(w,1-S(.88,1,g));if(turn>0)p.hands={L:{at:[mix(.25,.20,turn),mix(.86,1.08,turn),mix(.10,.36,turn)],pole:[.6,-1,-.3],point:[-.2,.5,1]}};p.nod=.06*turn;first.pose(p);
-    const k=.010*sin(t*14);hr.root.position.set(-.75,0,-.70);hr.root.rotation.y=0;hr.pose(sit({nod:mix(.18,.02,S(2.6,3.2,t)*(1-S(4.0,4.5,t))),turn:.55*S(2.6,3.2,t)*(1-S(4.0,4.5,t)),hands:{L:{at:[.10,.80+k,.50],pole:[.7,-.6,-.4]},R:{at:[-.10,.80-k,.50],pole:[-.7,-.6,-.4]}}}))}
+    const p=first.walk(w,1-S(.88,1,g));if(turn>0)p.hands={R:first.arm('R',turn,{at:[-.27,1.29+.012*sin(t*6),.27],along:[-.10+.10*sin(t*7),1,.10],up:[.75,.05,-.6],pole:[-.6,-1,-.3],grip:'open'})};p.nod=.06*turn;first.pose(p);
+    const k=.010*sin(t*14);hr.root.position.set(-.75,0,-.70);hr.root.rotation.y=0;hr.pose(sit({nod:mix(.18,.02,S(2.6,3.2,t)*(1-S(4.0,4.5,t))),turn:.55*S(2.6,3.2,t)*(1-S(4.0,4.5,t)),hands:{L:hr.type('L',k),R:hr.type('R',-k)}}))}
    else{ // HR gets up and welcomes a new intern with a handshake.
     const g=clamp((t-D-.1)/1.9),e=1-(1-g)**1.3,shake=S(D+2.0,D+2.6,t),mv=.018*sin((t-D)*9)*S(D+2.5,D+2.9,t)*(1-S(E-1.6,E-1.1,t)),from=v3(1.3,0,-2.1),to=v3(.213,0,.567),way2=to.clone().sub(from),far=way2.length();
     hr.root.position.set(.487,0,1.233);hr.root.rotation.y=-2.52;next.root.position.copy(from).addScaledVector(way2,e);next.root.rotation.y=mix(Math.atan2(way2.x,way2.z),.10,S(.75,1,g));const p=next.walk(far*e,1-S(.85,1,g));first.root.visible=false;
-    const mid=v3().addVectors(hr.root.position,next.root.position).multiplyScalar(.5);mid.y=1.02+mv;const local2=(m,q)=>{const o=q.clone().sub(m.root.position).applyAxisAngle(v3(0,1,0),-m.root.rotation.y);return [o.x,o.y,o.z]},a1=local2(hr,mid),a2=local2(next,mid);const reach=(v,s)=>[mix(-.25,v[0]-.01,s),mix(.88,v[1],s),mix(.08,v[2]-.085,s)];
-    hr.pose({hands:{R:{at:reach(a1,shake),pole:[-.7,-.8,-.4],point:[.05,-.02,1],roll:-1.2}},nod:.05,bow:.05*shake});if(shake>0){p.hands={R:{at:reach(a2,shake),pole:[-.7,-.8,-.4],point:[.05,-.02,1],roll:-1.2}};p.nod=.05}next.pose(p)}
+    const mid=v3().addVectors(hr.root.position,next.root.position).multiplyScalar(.5);mid.y=1.02+mv;const local2=(m,q)=>{const o=q.clone().sub(m.root.position).applyAxisAngle(v3(0,1,0),-m.root.rotation.y);return [o.x,o.y,o.z]},a1=local2(hr,mid),a2=local2(next,mid);// Palm to palm, the thumbs up: both hands meet in one point, each along the line between the two.
+    const line=next.root.position.clone().sub(hr.root.position).setY(0).normalize(),clasp=(m,at,dir)=>m.arm('R',shake,{at,hold:[.086,.002,.0225],along:dir.clone().applyAxisAngle(v3(0,1,0),-m.root.rotation.y).add(v3(0,-.05,0)).toArray(),up:[0,1,0],pole:[-.65,-1,-.35],grip:'shake'});
+    hr.pose({hands:{R:clasp(hr,a1,line)},nod:.05,bow:.05*shake});if(shake>0){p.hands={R:clasp(next,a2,line.clone().negate())};p.nod=.05}next.pose(p)}
    // The count.
    if(!real){const run=t-T0,n=beat.filter(s=>run>=s).length;slots.forEach(([x,y],k)=>{const u=clamp((run-beat[k]+.30)/.30),e=1-(1-u)**3;M.compose(p0.set(x,y+.05*(1-e),.016+.42*(1-e)),q0.setFromEuler(e0.set(-.5*(1-e),0,.3*sin(k*2.3)*(1-e))),s0.setScalar(u>0?1:1e-4));half.setMatrixAt(k,M)});half.instanceMatrix.needsUpdate=true;half.instanceColor.needsUpdate=true;
     if(n!==shown){const still=shown<0;shown=n;const text=String(n).padStart(2,'0');wheels.forEach((q,k)=>{if(q.v!==text[k]){q.v=text[k];q.at=still?-9:t;q.map.redraw(text[k])}})}wheels.forEach(q=>{const u=clamp((t-q.at)/.10);q.flap.visible=u<1;q.flap.rotation.x=PI*u});

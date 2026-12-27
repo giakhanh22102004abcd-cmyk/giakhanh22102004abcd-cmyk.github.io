@@ -296,7 +296,7 @@ Mỗi dự án có một phim 3D dài 25 đến 29 giây, chia thành năm bư�
 
 Phim “Cả 10 dự án trong một phút” ghép từ mười phim trên, mỗi dự án hai cảnh. Phim không thêm hình hay số liệu mới.
 
-Bốn phim ở màn hình đầu dùng lại các cảnh lá sầu riêng, tiếng ong, tiền sử đột quỵ và hóc dị vật, dựng ở khổ ngang và khổ vuông. Tên và con số hiện trên hình là chữ của trang, lấy từ bảng trên: độ chắc 99,1%, 522 con số từ một phút tiếng ong, 300 cây quyết định, 6,3% so với mức cần lưu ý 3,5% và bốn lý do đẩy điểm lên. Mô hình chấm mỗi người từ 19 thông tin, kể cả tuổi, giới tính và số đo môi trường nơi ở ([mô tả của dự án](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/af91a063f6951b6a4db0e70b2f26ac7be3ccc573/README.md#L59)).
+Bốn phim ở các cảnh lớn dùng lại các cảnh lá sầu riêng, tiếng ong, tiền sử đột quỵ và hóc dị vật, dựng ở khổ ngang và khổ vuông. Tên và con số hiện trên hình là chữ của trang, lấy từ bảng trên: độ chắc 99,1%, 522 con số từ một phút tiếng ong, 300 cây quyết định, 6,3% so với mức cần lưu ý 3,5% và bốn lý do đẩy điểm lên. Mô hình chấm mỗi người từ 19 thông tin, kể cả tuổi, giới tính và số đo môi trường nơi ở ([mô tả của dự án](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/af91a063f6951b6a4db0e70b2f26ac7be3ccc573/README.md#L59)).
 
 | Ngoài thực tế | Nguồn |
 | --- | --- |

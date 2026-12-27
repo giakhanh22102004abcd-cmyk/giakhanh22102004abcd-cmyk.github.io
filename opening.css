@@ -1,13 +1,16 @@
-/* The first screen: a film as wide as the window, the words on its quiet left side, the steps of the
-   story at its foot and the other films in a row under it. */
+/* The four large scenes: a film as wide as the window with a name on its quiet left side and one line at its
+   foot that says what happens. Nothing else. The first one also carries the name of the site. */
 .opening{
  --h:clamp(600px,min(100vh,57vw),1320px);--gap:max(5%,calc((100% - 1392px)/2));
  container-type:inline-size;--side:max(5cqw,calc((100cqw - 1392px)/2)); /* the same edge, for children that are narrower than the window */
  position:relative;isolation:isolate;overflow:hidden;height:var(--h);background:var(--ink);
- display:grid;grid-template:"words film" minmax(0,1fr) "foot foot" auto/calc(var(--gap) + .415*(100% - 2*var(--gap))) minmax(0,1fr);
+ display:grid;grid-template:"words film" minmax(0,1fr)/calc(var(--gap) + .415*(100% - 2*var(--gap))) minmax(0,1fr);
 }
 @supports(height:100svh){.opening{--h:clamp(600px,min(100svh,57vw),1320px)}}
 .screen{position:absolute;z-index:-1;inset:0 0 0 auto;width:min(100%,calc(var(--h)*2.3));background:var(--ink)}
+/* The film can be taken and turned by hand. */
+.screen:has(.reel){touch-action:pan-y}
+.graspable .screen{cursor:grab}
 .reel{position:absolute;inset:0;opacity:0;transition:opacity .7s}
 .reel.on{opacity:1}
 .reel :is(img,video){position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:100% 44%}
@@ -40,26 +43,36 @@ html:lang(en) .screen:after{background:linear-gradient(90deg,#0b151afa 0,#0b151a
 .opening h1{margin-top:clamp(16px,2.8vh,30px);font-size:clamp(3rem,min(5.5vw,11.4vh),6.6rem);line-height:1.01;letter-spacing:-.03em}
 .opening h1>*{display:block;width:fit-content;white-space:nowrap}
 html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
-/* The title follows the film: the field that the film belongs to is lit, the other one steps back. */
-.opening h1 :is(em,i){font-style:normal;transition:color .8s}
-.opening[data-field=agri] h1 i,.opening[data-field=bio] h1 em{color:#ffffff73}
-.opening .goal-line{max-width:31rem;margin-top:clamp(16px,2.6vh,28px);color:#dfe8e8;font-size:clamp(1.06rem,1.26vw,1.28rem);line-height:1.5;text-wrap:pretty}
+.opening h1 :is(em,i){font-style:normal}
 .opening .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(18px,3vh,32px)}
 .opening .hero-actions>*{white-space:nowrap}
 .opening .hero-actions .secondary{border-color:#ffffff59;background:#0b151a66}
 .opening .hero-actions .secondary:hover{border-color:#fff}
 
+/* An arrow at the foot of the first scene: there is more below. */
+.onward{position:absolute;z-index:2;left:var(--gap);bottom:clamp(20px,3.4vh,34px);display:grid;place-items:center;width:46px;height:46px;border:1px solid #ffffff59;border-radius:50%;color:#fff;transition:border-color .2s}
+.onward:hover{border-color:#fff}
+.onward svg{width:20px;height:20px;stroke-width:1.5}
+
+/* The other scenes: the name stands at the foot, so that the whole height belongs to the film. */
+.scene{--h:clamp(540px,min(100vh - var(--bar),57vw),1320px)}
+@supports(height:100svh){.scene{--h:clamp(540px,min(100svh - var(--bar),57vw),1320px)}}
+.scene .intro{align-self:end;padding:0 24px clamp(24px,4.2vh,42px) 0}
+.scene h2{font-size:clamp(2.3rem,min(3.9vw,8.2vh),4.5rem);line-height:1.05;letter-spacing:-.026em;color:#fff}
+.scene .screen:after,html:lang(en) .scene .screen:after{background:radial-gradient(64% 84% at 0 100%,#0b151af5 0,#0b151ac9 42%,#0b151a00),
+  linear-gradient(0deg,#0b151a 0,#0b151af0 9%,#0b151ac7 20%,#0b151a80 29%,#0b151a00 43%),linear-gradient(180deg,#0b151a,#0b151a00 15%)}
+@media(min-aspect-ratio:23/10){.scene .screen:after,html:lang(en) .scene .screen:after{background:linear-gradient(90deg,#0b151a,#0b151a00 14%),radial-gradient(64% 84% at 0 100%,#0b151af5 0,#0b151ac9 42%,#0b151a00),
+  linear-gradient(0deg,#0b151a 0,#0b151af0 9%,#0b151ac7 20%,#0b151a80 29%,#0b151a00 43%),linear-gradient(180deg,#0b151a,#0b151a00 15%)}}
+
 /* What happens in the film right now */
 .telling{
- grid-area:film;align-self:end;justify-self:end;position:relative;z-index:2;width:min(100% - var(--side),744px);margin-right:var(--side);padding-bottom:20px;
+ grid-area:film;align-self:end;justify-self:end;position:relative;z-index:2;width:min(100% - var(--side),744px);margin-right:var(--side);padding-bottom:clamp(20px,3.4vh,34px);
  display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:22px;align-items:center;
 }
 .telling>:is(ol,.telling-now){grid-column:1/-1}
 /* The caption grows upwards, so that nothing under it moves when it changes. */
-.telling-now{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:end;align-items:baseline;gap:14px;font:500 clamp(1.3rem,1.72vw,1.85rem)/1.24 var(--head);letter-spacing:-.01em;color:#fff;text-shadow:0 1px 14px #0009;text-wrap:balance}
-.telling-now b{font-weight:400;font-variant-numeric:tabular-nums}
-.telling-now b:after{content:"/5";color:#ffffff80}
-.telling-tools{display:flex;align-items:center;gap:10px;margin-top:12px}
+.telling-now{font:500 clamp(1.3rem,1.72vw,1.85rem)/1.24 var(--head);letter-spacing:-.01em;color:#fff;text-shadow:0 1px 14px #0009;text-wrap:balance}
+.telling-tools{grid-column:2;display:flex;align-items:center;gap:10px;margin-top:4px}
 .telling-tools button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:44px;min-height:44px;border:1px solid #ffffff59;border-radius:8px;background:#0b151a8c;color:#fff;font:600 .95rem/1.2 var(--body);transition:border-color .2s}
 .telling-tools button:hover{border-color:#fff}
 .telling-tools svg{width:18px;height:18px}
@@ -69,23 +82,20 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
 .telling-turn:disabled{opacity:.6}
 .telling-tools .telling-turn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .telling-more svg{width:14px;height:14px}
+.telling-tools .telling-turn{border-color:var(--mint);background:var(--mint);color:#07231c}
+.telling-tools .telling-turn:hover{border-color:#fff;background:#fff}
 .telling-play .off{fill:currentColor;stroke:none}
 .telling-play[data-on=true] .off,.telling-play[data-on=false] .on{display:none}
-.telling-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0 0;padding:0;list-style:none}
-.telling-steps button{position:relative;display:block;width:100%;min-height:38px;padding:12px 0 6px;text-align:left;font:400 .94rem/1.25 var(--body);color:#aebec3;transition:color .2s}
-.telling-steps button:before,.telling-steps button:after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:#ffffff40}
-.telling-steps button:after{background:#fff;transform:scaleX(0);transform-origin:0 0}
-.telling-steps .done button:after{transform:none}
-.telling-steps .on button:after{transform:scaleX(var(--go,0))}
-.telling-steps .on button,.telling-steps button:hover{color:#fff}
-.telling-note{margin-top:12px;text-wrap:pretty;font:400 .84rem/1.4 var(--body);color:#9db0b6}
-
-/* The other films */
-.chapters{grid-area:foot;position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;margin-inline:var(--gap);border-top:1px solid #ffffff2b}
-.chapters button{position:relative;min-height:58px;padding:4px 0;text-align:left;font:400 1rem/1.3 var(--body);color:#aebec3;transition:color .2s}
-.chapters button:hover,.chapters [aria-pressed=true]{color:#fff}
-.chapters [aria-pressed=true]{font-weight:600}
-.chapters button:after{content:"";position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--mint);transform:scaleX(var(--go,0));transform-origin:0 0}
+/* Five bars: how far the film is, and a way to each moment. */
+.telling-steps,.wall-tile .film-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.telling-steps{margin-top:8px}
+:is(.telling-steps,.wall-tile .film-steps) button{--thick:2px;position:relative;display:block;width:100%;height:30px}
+:is(.telling-steps,.wall-tile .film-steps) button:hover{--thick:5px}
+:is(.telling-steps,.wall-tile .film-steps) button:before,:is(.telling-steps,.wall-tile .film-steps) button:after{content:"";position:absolute;left:0;right:0;top:calc(15px - var(--thick)/2);height:var(--thick);background:#ffffff4d}
+:is(.telling-steps,.wall-tile .film-steps) button:after{background:#fff;transform:scaleX(0);transform-origin:0 0}
+:is(.telling-steps,.wall-tile .film-steps) .done button:after{transform:none}
+:is(.telling-steps,.wall-tile .film-steps) .on button:after{transform:scaleX(var(--go,0))}
+.telling-note{text-wrap:pretty;font:400 .9rem/1.4 var(--body);color:#b9c8cc}
 
 /* Names of things in the film, tied to them by a line */
 .names{position:absolute;z-index:1;inset:0;pointer-events:none}
@@ -103,21 +113,14 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
 .names .say{padding:12px 18px 13px;border-radius:8px;background:#fff;box-shadow:0 14px 40px #0008;color:#0c1614;font:500 1.14rem/1.32 var(--read);text-align:left;max-width:none;white-space:pre-line}
 .names .row{background:none;padding:0;font:500 clamp(1.05rem,1.3vw,1.3rem)/1.3 var(--read);text-shadow:0 1px 8px #000c}
 
-/* Three ways to go on, for three kinds of visitors */
-.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;width:min(90%,1392px);margin:0 auto;padding:14px 0 38px;scroll-margin-top:var(--bar)}
-.doors a{display:block;padding:20px 0 0;border-top:1px solid var(--line)}
-.doors strong{display:block;font:500 1.24rem/1.35 var(--head);color:#fff}
-.doors span{display:block;margin-top:3px;font:400 .96rem/1.5 var(--body);color:var(--sub)}
-.doors a:is(:hover,:focus-visible){border-color:var(--mint)}
-
 @media(max-width:1240px){
- .telling-steps button{font-size:.86rem}
  .opening .hero-actions{gap:9px}
  .opening .hero-actions>*{padding-inline:16px}
 }
 /* Below this width the words no longer fit on the film. They stand above and below it. */
 @media(max-width:1099px){
- .opening{height:auto;overflow:visible;display:flex;flex-direction:column;padding:calc(var(--bar) + 10px) 0 30px}
+ .opening{height:auto;overflow:visible;display:flex;flex-direction:column;padding:calc(var(--bar) + 10px) 0 34px}
+ .scene.opening{padding:0 0 38px}
  .opening>*,.opening .intro>*{order:5}
  .opening .intro{display:contents}
  .opening .intro h1{order:1;margin:0 5% 18px;font-size:clamp(2rem,8.6vw,3.3rem);line-height:1.05}
@@ -126,25 +129,23 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
  .opening h1 :is(em,i){white-space:nowrap}
  .opening .screen{order:2;position:relative;z-index:0;inset:auto;width:100%;height:clamp(400px,calc(100svh - 280px),56.25vw)}
  .reel :is(img,video){object-position:84% 50%}
- .screen:after,html:lang(en) .screen:after{background:linear-gradient(0deg,#0b151a,#0b151a00 9%)}
- .opening .telling{order:3;align-self:stretch;justify-self:auto;display:block;width:auto;margin:0;padding:14px 5% 0}
- .telling-now{align-content:start;min-height:2.5em;font-size:clamp(1.24rem,5vw,1.65rem);text-shadow:none}
- .telling-tools{position:absolute;right:5%;top:-58px;margin:0}
+ .screen:after,html:lang(en) .screen:after,.scene .screen:after,html:lang(en) .scene .screen:after{background:linear-gradient(0deg,#0b151a,#0b151a00 9%)}
+ .scene .intro h2{order:4;margin:4px 5% 0;font-size:clamp(1.75rem,7.4vw,2.9rem)}
+ /* Film, bars, name, line: the same order as on the wall. */
+ .opening .telling{display:contents}
+ .telling>*{margin-inline:5%}
+ .opening .telling-steps{order:3;margin-top:6px}
+ .opening .telling-now{order:5;min-height:2.7em;margin-top:8px;font:400 clamp(1.08rem,4.4vw,1.4rem)/1.35 var(--read);color:#dfe8e8;text-shadow:none}
+ .opening:not(.scene) .telling-now{order:4;margin-top:4px}
+ .opening .telling-note{order:6}
+ .opening .telling-tools{order:2;align-self:flex-end;position:relative;z-index:3;margin:-58px 5% 14px}
  .screen .film-hint{right:14px;top:12px;font-size:.88rem}
- .telling-steps{margin-top:6px;gap:6px}
- .telling-steps button{min-height:44px;font-size:clamp(.74rem,3.05vw,.9rem);line-height:1.2}
- .telling-note{margin-top:2px;font-size:.82rem}
- .opening .chapters{order:4;grid-template-columns:repeat(4,auto);justify-content:space-between;margin:14px 5% 0;gap:0 12px}
- .chapters button{min-height:52px;font-size:clamp(.84rem,3.5vw,1rem);white-space:nowrap}
- .opening .intro .who{margin:22px 5% 0}
- .opening .intro .goal-line{margin:14px 5% 0;max-width:none;font-size:1.1rem}
+ .telling-note{margin-top:6px}
+ .onward{display:none}
+ .opening .intro .who{margin:8px 5% 0}
  .opening .intro .hero-actions{margin:20px 5% 0}
 }
-@media(max-width:860px){
- .doors{grid-template-columns:minmax(0,1fr);padding:0 0 30px}
- .doors a{padding:15px 0}
-}
-@media(min-width:740px) and (max-width:1099px){.telling-now{min-height:1.24em}}
+@media(min-width:740px) and (max-width:1099px){.telling-now{min-height:1.35em}}
 @media(max-width:760px){
  .opening .screen{height:auto;aspect-ratio:1}
  .reel :is(img,video){object-position:50% 50%}
@@ -157,7 +158,6 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
 @media(max-width:430px){
  .telling-tools{gap:7px}
  :is(.telling-more,.telling-turn){padding:0 12px;font-size:.9rem}
- .telling-more svg{display:none}
 }
 @media(max-width:345px){.telling-turn svg{display:none}:is(.telling-more,.telling-turn){padding:0 9px}}
-@media(prefers-reduced-motion:reduce){.reel,.reel video,.names span,.names g,.opening h1 :is(em,i){transition:none}}
+@media(prefers-reduced-motion:reduce){.reel,.reel video,.names span,.names g{transition:none}}

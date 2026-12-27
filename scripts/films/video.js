@@ -31,7 +31,7 @@ self.film={
   const real=bottle();real.scale.setScalar(1.55);real.position.set(0,.932,0);scene.add(real);
   const client=await man({shirt:0xc99a4a,trousers:0x3a3f47,skin:0xd3a581,hair:0x2b1a12,figure:'woman',style:'bob',shoes:0x8a6a52,face:{lip:1,cheek:.4}});scene.add(client.root);
   const editor=await man({shirt:0x2c3338,trousers:0x4a5560,skin:0xbd8b64,cut:'tee',beard:1,face:{jaw:.5,chin:.3},shoes:0xe4e2dc,soles:0xf2f1ec});scene.add(editor.root);
-  const own=handset(.078,.165,(x,w,h)=>{const p=shot(4,585);x.drawImage(p,0,-60,w,h*1.0)},false);own.scale.setScalar(1/client.K);client.hand('R').add(own);own.position.set(0,-.12,.055);
+  const own=give(client,'R',device(sheet(585,1266,(x,w,h)=>{const p=shot(4,585);x.drawImage(p,0,-60,w,h*1.0)})),INPALM);
   const flash=put(new T.PlaneGeometry(40,40),air(0xffffff,0,{depthTest:false}),0,0,0,scene);flash.renderOrder=99;
   /* Two soft boxes light the product. */
   const softbox=(x,z,turn,h=1.62)=>{const g=group(scene);g.position.set(x,0,z);g.rotation.y=turn;const head=group(g);head.position.y=h;head.rotation.x=.16;put(rbox(.62,.82,.10,.02),clay(0x14171a,{roughness:.8}),0,0,0,head);const l=put(new T.PlaneGeometry(.57,.77),lit(0xfff3dc,.96),0,0,.052,head);l.castShadow=false;link(v3(0,0,-.03),v3(0,h,-.03),.013,iron,g);for(let i=0;i<3;i++){const a=i/3*2*PI+.5;link(v3(0,.42,-.03),v3(.34*cos(a),.01,-.03+.34*sin(a)),.010,iron,g)}return g};
@@ -135,9 +135,10 @@ self.film={
    real.rotation.y=.25+t*.55;
    // The client photographs his product.
    const snaps=[1.6,2.3,3.0,3.7,4.3];
-   if(!last){client.root.position.set(.10,0,-.66);client.root.rotation.y=-.06;const u=S(.2,1.0,t);client.pose({hands:{R:{at:[mix(-.25,-.06,u),mix(.88,1.30,u),mix(.10,.40,u)],pole:[-.8,-1,-.2],point:[.12*u,mix(-1,.86,u),.36],roll:mix(-.35,-1.9,u)},L:{at:[mix(.25,.09,u),mix(.88,1.27,u),mix(.10,.39,u)],pole:[.8,-1,-.2],point:[-.35*u,mix(-1,.8,u),.4]}},nod:.20,bow:.10*u})}
-   else{const g=S(D+.8,D+1.6,t);client.root.position.set(-.30,0,.52);client.root.rotation.y=.42;client.pose({hands:{R:{at:[mix(-.25,-.02,g),mix(.88,1.40,g),mix(.1,.24,g)],pole:[-.8,-.8,-.3],point:[.1,.9,.1]},L:{at:[mix(.25,.10,g),mix(.88,1.06,g),mix(.1,.26,g)],pole:[.8,-.8,-.3],point:[-1,.15,.1]}},nod:.04+.09*max(0,sin((t-D-2.6)*5))*S(D+2.4,D+2.7,t)*(1-S(D+4.0,D+4.4,t)),turn:.12});
-    editor.root.position.set(.30,0,.95);editor.root.rotation.y=.10;editor.pose({hands:{L:{at:[mix(.25,.34,g),mix(.88,1.22,g),mix(.1,.34,g)],pole:[.9,-.8,-.2],point:[.55,.45,.6]},R:{at:[-.25,.86,.08],pole:[-.7,-1,-.4]}},nod:.03,turn:.30*g})}
+   if(!last){client.root.position.set(.10,0,-.66);client.root.rotation.y=-.06;const u=S(.2,1.0,t);const shoots=client.read('R',u,{at:[.0,1.43,.40],look:.10,up:1,lean:.05});client.pose({hands:{R:shoots,L:client.arm('L',u,{at:onGlass(client.read('R',1,{at:[.0,1.43,.40],look:.10,up:1,lean:.05}),.004,-.056,.004),hold:TIP,along:[-.52,.40,.74],up:[-.35,.80,-.35],pole:[.9,-1,-.1],grip:'touch'})},nod:.12,bow:.06*u})}
+   else{const g=S(D+.8,D+1.6,t);client.root.position.set(-.30,0,.52);client.root.rotation.y=.42;// One hand at the chin, the other under the elbow: she is looking and thinking.
+    client.pose({hands:{R:client.arm('R',g,{at:[-.004,1.392,.112],hold:[.090,.046,.034],along:[.46,.86,-.12],up:[-.80,.46,-.05],pole:[-.62,-1,.30],grip:'hold'}),L:client.arm('L',g,{at:[-.150,1.035,.150],hold:[.085,.0,.020],along:[-1,.02,.02],up:[0,1,.35],pole:[.85,-.9,-.1],grip:'rest'})},nod:.04+.09*max(0,sin((t-D-2.6)*5))*S(D+2.4,D+2.7,t)*(1-S(D+4.0,D+4.4,t)),turn:.12});
+    editor.root.position.set(.30,0,.95);editor.root.rotation.y=.10;editor.pose({hands:{L:editor.arm('L',g,{at:[.37,1.16+.012*sin(t*2.6),.40],along:[.34,.20,1],up:[.8,.35,-.2],pole:[.9,-1,-.2],grip:'open'})},nod:.03,turn:.30*g})}
    const f=seen?max(0,...snaps.map(s=>t<s||t>A?0:Math.exp(-(t-s)*9))):0;flash.visible=f>.02;flash.material.opacity=.42*f;flash.position.copy(eye).lerp(look,.12);flash.quaternion.copy(camera.quaternion);
    // With the client the pictures rise from the phone. On the table they fall down, and each one goes into the tray of its role.
    photos.forEach((g,n)=>{const role=kinds[n][2];
