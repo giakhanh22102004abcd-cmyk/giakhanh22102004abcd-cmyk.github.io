@@ -2,7 +2,7 @@
    made small for the web. Here a figure gets its skin, its cloth and its bones, and is put into the poses that man.js
    asks for. Metres, x to its left, y up, z to the front. Its hands are those of hands.js. */
 const crowd=new Map();
-/* The file of a figure: a few numbers about it, then its points, bones and faces, see scripts/people in the README. */
+/* The file of a figure: a few numbers about it, then its points, bones and faces, see scripts/people. */
 const figureOf=who=>{if(!crowd.has(who))crowd.set(who,(async()=>{
  const at='/assets/people/'+who,b=await(await fetch(at+'.bin')).arrayBuffer(),head=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,new DataView(b).getUint32(0,true)))),from=4+new DataView(b).getUint32(0,true),take=(K,o,n)=>new K(b.slice(from+o,from+o+n*K.BYTES_PER_ELEMENT));
  const picture=async(name,color)=>{const r=await fetch(`${/^h/.test(name)?'/assets/people/'+head.face:at}-${name}.webp`);if(!r.ok)return null;const im=await createImageBitmap(await r.blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none',imageOrientation:'flipY'}),m=new T.Texture(im);m.flipY=false;m.colorSpace=color?T.SRGBColorSpace:T.NoColorSpace;m.anisotropy=8;m.generateMipmaps=true;m.minFilter=T.LinearMipmapLinearFilter;m.needsUpdate=true;return m};

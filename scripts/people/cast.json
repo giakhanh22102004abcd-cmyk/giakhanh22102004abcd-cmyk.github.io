@@ -1,0 +1,18 @@
+{
+ "grower": {"body": "Professions/Delivery_Male_01", "head": "Adults/Male_Adult_10", "headTint": [0.92, 0.98, 1.35], "tone": [0.6386, 0.3231, 0.1721]},
+ "keeper": {"body": "Professions/Gardener_Male_01", "head": "Professions/Business_Male_02", "dye": [{"hue": [0, 60], "sat": [0.12, 0.75], "val": [0.03, 0.5], "to": [0.74, 0.7, 0.6], "contrast": 0.55}, {"hue": [60, 190], "sat": [0.04, 1], "val": [0.1, 1], "to": [0.74, 0.7, 0.6], "contrast": 0.5}], "tone": [0.5418, 0.2758, 0.1573], "slim": [0.034, 0.041], "skin": 2},
+ "doctor": {"body": "Professions/Medical_Female_02", "head": "Professions/Medical_Female_01", "woman": true, "tone": [0.548, 0.2632, 0.1304], "slim": [0.04, 0.048]},
+ "patient": {"body": "Adults/Male_Adult_14", "headTint": [0.93, 0.96, 0.92], "tone": [0.5096, 0.2486, 0.1627]},
+ "blue": {"body": "Adults/Male_Adult_08", "head": "Professions/Business_Male_02", "bare": true, "tone": [0.5418, 0.2758, 0.1573]},
+ "helper": {"body": "Adults/Female_Adult_01", "head": "Adults/Female_Adult_03", "woman": true, "bare": true, "trim": [0.058, -0.055], "tone": [0.6187, 0.3321, 0.2271]},
+ "intern": {"body": "Adults/Male_Adult_02", "head": "Adults/Male_Adult_10", "headTint": [0.92, 0.98, 1.35], "tone": [0.6386, 0.3231, 0.1721]},
+ "hr": {"body": "Professions/Business_Female_02", "head": "Professions/Medical_Female_01", "woman": true, "tone": [0.548, 0.2632, 0.1304], "slim": [0.038, 0.045]},
+ "office": {"body": "Professions/Business_Male_06", "head": "Adults/Male_Adult_09", "tone": [0.632, 0.3345, 0.212]},
+ "client": {"body": "Professions/Business_Female_03", "head": "Adults/Female_Adult_03", "woman": true, "trim": [0.055, -0.055], "tone": [0.6187, 0.3321, 0.2271], "slim": [0.038, 0.045]},
+ "producer": {"body": "Adults/Male_Adult_07", "head": "Adults/Male_Adult_09", "tone": [0.632, 0.3345, 0.212], "slim": [0.041, 0.049]},
+ "owner": {"body": "Adults/Female_Adult_13", "head": "Professions/Medical_Female_01", "woman": true, "bare": true, "tone": [0.548, 0.2632, 0.1304]},
+ "courier": {"body": "Professions/Wood_Male_01", "tone": [0.3787, 0.1669, 0.0802]},
+ "newcomer": {"body": "Adults/Female_Adult_05", "head": "Adults/Female_Adult_03", "woman": true, "trim": [0.058, -0.055], "tone": [0.6187, 0.3321, 0.2271], "slim": [0.038, 0.045]},
+ "cardigan": {"body": "Adults/Female_Adult_14", "head": "Adults/Female_Adult_03", "woman": true, "trim": [0.058, -0.055], "tone": [0.6187, 0.3321, 0.2271]},
+ "runner": {"body": "Adults/Male_Adult_10", "headTint": [0.92, 0.98, 1.35], "tone": [0.6386, 0.3231, 0.1721]}
+}
