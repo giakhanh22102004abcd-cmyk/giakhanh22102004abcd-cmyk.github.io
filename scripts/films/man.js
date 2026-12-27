@@ -1,7 +1,9 @@
-/* The person of the site's own stroke tour (body-motion.js), given new clothes and new poses for the
-   project films. A pose says where the feet stand, where the hands go and where the eyes look, in
-   metres and in the frame of the person: x to his left, y up, z to the front. */
-importScripts('/scripts/films/wear.js','/scripts/films/face.js','/scripts/films/hands.js','/scripts/films/people.js');
+/* The people of the films and what they hold. A pose says where the feet stand, where the hands go and where the eyes
+   look, in metres and in the frame of the person: x to his left, y up, z to the front. With who, the person is one of
+   people.js. Without it, it is the figure of the site's own stroke tour (body-motion.js) in new clothes: only the
+   street that was measured (street.js) still asks for that one, and only then are wear.js and face.js loaded. */
+const {exp}=Math;
+importScripts('/scripts/films/hands.js','/scripts/films/people.js');
 self.people=[];
 let tailor;
 // The hand whose palm looks along face while its thumb points along up.
@@ -41,6 +43,7 @@ function waysOf({root,tall,hang,closer=0}){
 async function man({shirt=0x85a0af,trousers=0x2f3c4a,skin=0xc08a66,hair=0x1d1715,hat=null,size=1,...look}={}){
  if(look.who)return actor({hat,size,...look});
  if(!tailor){
+  importScripts('/scripts/films/wear.js','/scripts/films/face.js');
   let text=await(await fetch('/body-motion.js')).text();
   const swap=(a,b)=>{if(!text.includes(a))throw Error('body-motion: '+a);text=text.replace(a,()=>b)};
   swap("tick(0);return {group,tick,head,focus};","tick(0);return {group,tick,limbs,bone,torso,pelvis,skull,neckForm,eyes,mark,halo,world,shadows,flexShirt,tones:{skin,hair,shirt,trousers,collar,leather,sole}};");

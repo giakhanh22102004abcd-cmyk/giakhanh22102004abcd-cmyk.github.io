@@ -2,7 +2,6 @@
    left torn edges at the knee, the elbow and the belt. Here each sleeve, each trouser leg and the shirt
    is one surface that is drawn again for every pose, with folds where cloth folds: behind the knee,
    inside the elbow, above the shoe and round the hem. Lengths are in the units of the figure (.655 m). */
-const {exp}=Math;
 const curveOf=list=>{ // smooth values through [place, a, b, ...]
  const n=list.length,m=list[0].length-1;
  return x=>{let k=0;while(k<n-2&&x>list[k+1][0])k++;const a=list[k],b=list[k+1],p=list[k-1]||a,q=list[k+2]||b,h=b[0]-a[0],u=clamp((x-a[0])/h),r=[];
