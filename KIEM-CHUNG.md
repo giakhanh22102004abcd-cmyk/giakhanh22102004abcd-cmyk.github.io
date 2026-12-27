@@ -267,7 +267,7 @@ Hai mô hình giới thiệu hai bài toán y sinh. Mô hình đầu cho thấy 
 | Động mạch hàm trên chạy phía sau rồi vào trong cổ xương hàm dưới | [Radiopaedia, động mạch hàm trên](https://radiopaedia.org/articles/4665) |
 | Động mạch não giữa hay bị tắc nhất khi đột quỵ do thiếu máu | [StatPearls, đột quỵ động mạch não giữa](https://www.ncbi.nlm.nih.gov/books/NBK556132/) · [StatPearls, động mạch não giữa](https://www.ncbi.nlm.nih.gov/books/NBK526002/) |
 | Động mạch não giữa nuôi phần lớn mặt ngoài bán cầu não, trừ dải trên cùng và phần dưới thùy thái dương. Hồi trán trên thuộc động mạch não trước, hồi trán giữa thuộc động mạch não giữa | [Radiopaedia, các vùng tưới máu não](https://radiopaedia.org/articles/1085) · [Bản đồ vùng tưới máu, JAMA Neurology](https://jamanetwork.com/journals/jamaneurology/fullarticle/2702590) |
-| Méo miệng, yếu tay, nói khó là dấu hiệu cần gọi cấp cứu | [CDC](https://www.cdc.gov/stroke/signs-symptoms/index.html) · [Bệnh viện Đa khoa Tâm Anh, gọi 115](https://tamanhhospital.vn/be-fast/) |
+| Đột ngột méo miệng, yếu tay, nói khó, mất thăng bằng hoặc đau đầu dữ dội là dấu hiệu cần gọi cấp cứu | [CDC](https://www.cdc.gov/stroke/signs-symptoms/index.html) · [Bệnh viện Đa khoa Tâm Anh, gọi 115](https://tamanhhospital.vn/be-fast/) |
 | Liệt mặt do tổn thương não thường rõ hơn ở nửa dưới mặt | [StatPearls, liệt mặt](https://www.ncbi.nlm.nih.gov/books/NBK549815/) · [Nghiên cứu năm 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC11767383/) |
 | Sụn nhẫn là vòng sụn kín duy nhất của đường thở | [Radiopaedia, sụn nhẫn](https://radiopaedia.org/articles/cricoid-cartilage) |
 | Khe giữa hai dây thanh là chỗ hẹp nhất của đường thở người lớn | [StatPearls, đường thở](https://www.ncbi.nlm.nih.gov/books/NBK564399/) |

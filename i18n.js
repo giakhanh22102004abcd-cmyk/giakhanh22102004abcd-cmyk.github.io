@@ -145,7 +145,7 @@ const tr=(vi,en)=>isEnglish?en:vi;
   "Mở dự án đột quỵ": "Open the stroke project",
   "So sánh ba hồ sơ mẫu": "Compare three sample records",
   "Gọi 115 ngay": "Call an ambulance at once",
-  "khi một người đột ngột méo miệng, yếu một bên tay hoặc nói khó.": "(115 in Vietnam) if someone’s mouth suddenly droops, one arm goes weak or speech is slurred.",
+  "khi một người đột ngột méo miệng, yếu một bên tay, nói khó, mất thăng bằng hoặc đau đầu dữ dội.": "(115 in Vietnam) if someone suddenly has a drooping mouth, a weak arm, slurred speech, no balance or a very severe headache.",
   "Không khí không xuống được phổi": "Air cannot reach the lungs",
   "Miếng thức ăn hoặc một vật nhỏ mắc ngang đường thở. Phổi không nhận được khí và người bị hóc có thể ngạt trong vài phút.": "A piece of food or a small object blocks the airway. No air reaches the lungs, and the person can suffocate within minutes.",
   "Thân người trong suốt nhìn từ phía trước. Một dị vật màu cam chặn thanh quản, hai lá phổi chuyển sang xám.": "A see-through body from the front. An orange object blocks the larynx, and both lungs turn gray.",
