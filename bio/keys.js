@@ -57,11 +57,13 @@ window.liveKeys = async function ({desk, home, keys, idle = false, after = 0, li
   if (!idle) for (const key of all) {
     hear(key.el, 'pointerenter', event => { if (event.pointerType === 'mouse') { key.up.to = 1; wake(); } }); hear(key.el, 'pointerleave', () => { key.up.to = key.press.to = 0; wake(); });
     hear(key.el, 'pointerdown', event => { if (event.button) return; key.press.to = 1; key.up.to = 0; wake(); });
+    hear(key.el, 'keydown', event => { if (event.key === 'Enter' || event.key === ' ') { key.press.to = 1; wake(); } }); for (const what of ['keyup', 'blur']) hear(key.el, what, () => { key.press.to = 0; wake(); });
   }
   for (const what of ['pointerup', 'pointercancel']) hear(window, what, () => { for (const key of all) if (key.press.to) { key.press.to = 0; wake(); } });
   hear(canvas, 'webglcontextlost', leave); hear(desk, 'lost', leave);
   const rise = () => all.forEach(({up}, i) => { up.x = up.to = -2; setTimeout(() => { if (up.to < 0) up.to = 0; wake(); }, after + 80 * i); });      // flat at first, they rise out of the front, one after the other
   const eyes = new ResizeObserver(() => { if (!gone && box && measure()) paint(); }), view = new IntersectionObserver(([{isIntersecting}]) => { sight = isIntersecting; if (sight && !gone) paint(); });      // out of sight, nothing is drawn
+  const finer = () => matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => { if (gone) return; if (box && measure()) paint(); finer(); }, {once: true}); finer();      // taken to another screen, with other dots
   return {
     canvas, leave,
     show() { if (!measure()) throw new Error('no keys'); home.prepend(canvas); paint(); const t = performance.now(); paint(); seen(); const took = performance.now() - t; if (!still) { rise(); paint(); } home.classList.add('fired'); for (const {el} of all) eyes.observe(el); eyes.observe(home); view.observe(canvas); return took; },      // tells how long one picture takes

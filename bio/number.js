@@ -112,6 +112,7 @@ window.liveNumber = async function ({desk, number, light, still}) {
   let later = 0; const again = () => { clearTimeout(later); later = setTimeout(async () => { number.classList.remove('cast'); if (await cast()) { paint(); number.classList.add('cast'); } }, 70); }, eyes = new ResizeObserver(() => { const b = word.getBoundingClientRect(); if (!gone && box && (abs(b.width + .40 * size - box.wide) > 1.5 || parseFloat(getComputedStyle(word).fontSize) !== size)) again(); });
   const rise = () => { for (const {up} of figures) up.x = up.to = -.0132 * m; setTimeout(() => { if (sweepAt < 0) sweepAt = 0; wake(); }, 330); };      // flat at first, they rise out of the front, each as the light reaches it
   await document.fonts?.ready; if (!await cast()) throw new Error('no number'); eyes.observe(number);
+  const finer = () => matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => { if (gone) return; again(); finer(); }, {once: true}); finer();      // taken to another screen, with other dots
   return {
     canvas, leave, cast: again,
     show() { number.prepend(canvas); paint(); const t = performance.now(); paint(); seen(); const took = performance.now() - t; if (!still) { rise(); paint(); } number.classList.add('cast'); return took; },      // tells how long one picture takes

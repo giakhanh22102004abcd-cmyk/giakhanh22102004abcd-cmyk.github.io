@@ -1,7 +1,7 @@
 /* On paper, or kept as a PDF: one sheet with the picture, his number and every address in full */
 @page{margin:16mm 15mm}
 html,body{background:#fff!important}
-.live,.tools,.him,.poke,.robot,.blocks,.keys,.quick,.tiles,.copy,.peek,.seek,.notice,.reachable,.shelf::before,.spot,.shelf a::before,.shelf small,.board .back,.board::before,.board::after,.number i,.role time,#today,.rows [type='application/pdf'],.rows>*+*::before,dialog{display:none!important}
+.live,.tools,.him,.poke,.robot,.blocks,.keys,.quick,.tiles,.copy,.peek,.seek,.notice,.reachable,.shelf::before,.spot,.shelf a::before,.shelf small,.board .back,.board::before,.board::after,.side::before,.number i,.role time,#today,.rows [type='application/pdf'],.rows>*+*::before,dialog{display:none!important}
 .desk{display:grid!important;grid-template-columns:1fr 46mm!important;grid-template-rows:auto!important;justify-content:stretch!important;align-items:start!important;gap:0 12mm!important;min-height:0!important;padding:0!important;overflow:visible!important;background:none!important;font-size:12pt!important}
 .things{position:static!important;visibility:visible!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:38vh!important;border-radius:3mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 @media (orientation:landscape){.things{max-height:23vh!important}}
