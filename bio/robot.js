@@ -4,6 +4,7 @@
    were worked out in the same room, ray by ray, and are kept in one tiny picture (robot.webp).
    Lengths are metres: x to the right, y up from the step, z towards the visitor. */
 'use strict';
+const robotLight = new Image(); robotLight.src = 'robot.webp?v=1';      // on its way before the room is ready
 window.liveRobot = async function ({desk, still}) {
   const {PI, sin, cos, tan, min, max, abs, sign, hypot, round, pow, atan2, random} = Math;
   const STAND = [-.62, -.955, -.28], NECK = [0, .186, 0], LONG = .068, FAR = 2.3;      // where it stands in the room, where its head turns, how long an arm is, how far away the eye is
@@ -11,7 +12,7 @@ window.liveRobot = async function ({desk, still}) {
   const canvas = document.createElement('canvas'); canvas.className = 'robot'; canvas.setAttribute('aria-hidden', 'true');
   const touch = document.createElement('button'); touch.className = 'poke'; touch.tabIndex = -1; touch.setAttribute('aria-hidden', 'true');
   const gl = canvas.getContext('webgl2', {alpha: true, antialias: true, depth: true}); if (!gl) throw new Error('no WebGL 2');
-  const light = new Image(); light.src = 'robot.webp?v=1'; await light.decode();
+  await robotLight.decode();
 
   /* Its body: solids that are round all over, |x/a|^n + |y/b|^n + |z/c|^n = 1, or turned on a lathe. Every point knows its part and what it is made of. */
   const data = [], index = [];
@@ -142,7 +143,7 @@ window.liveRobot = async function ({desk, still}) {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); [[3, 0], [3, 12], [1, 24]].forEach(([n, from], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 28, from); });
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(index), gl.STATIC_DRAW); const count = index.length;
   const texture = (unit, image, soft) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image); if (soft) gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, soft ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
-  texture(0, light);
+  texture(0, robotLight);
   // The signs its face can show, drawn from the same shapes as the keys of the page. On the other half: his mark, for its chest.
   const drawing = document.createElement('canvas'); drawing.width = 384; drawing.height = 192; const pen = drawing.getContext('2d'); texture(1, drawing, true);
   const SIGNS = {phone: 'M7 3H4.9a2 2 0 0 0-2 2.3A18.4 18.4 0 0 0 18.7 21a2 2 0 0 0 2.3-2v-2.5a2 2 0 0 0-1.6-2l-3.4-.8a1.9 1.9 0 0 0-1.8.5l-1.6 1.6a15.4 15.4 0 0 1-4.5-4.5l1.5-1.5a2 2 0 0 0 .6-1.9L9 4.4A2 2 0 0 0 7 3Z',

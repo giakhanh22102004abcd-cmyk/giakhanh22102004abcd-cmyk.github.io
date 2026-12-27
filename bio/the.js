@@ -7,7 +7,7 @@
 'use strict';
 window.liveRoom = async function ({desk, things, name, craft, sign, near = [], still}) {
   const {PI, sin, cos, min, max, abs, hypot, round, sqrt, random} = Math;
-  const FAR = 2.3, WALL = 1, STEP = .06, LOW = -.955, HIGH = -.615, BOARD = .032, NOSE = .012, DEEP = .015, THIN = .006;      // the eye, the wall behind, where the upper step begins, how high both are; how thick a board is, how far it stands out, how thick the letters of his name are, and those of his craft
+  const FAR = 2.3, WALL = 1, STEP = .06, LOW = -.955, HIGH = -.615, BOARD = .032, NOSE = .012, DEEP = .011, THIN = .006;      // the eye, the wall behind, where the upper step begins, how high both are; how thick a board is, how far it stands out, how thick the letters of his name are, and those of his craft
   const clamp = (x, a = 0, b = 1) => min(b, max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
   const breathe = () => new Promise(done => setTimeout(done));        // lets the page answer a tap between two pieces of work
   const picture = src => { const image = new Image(); image.src = src; return image.decode().then(() => image); };
