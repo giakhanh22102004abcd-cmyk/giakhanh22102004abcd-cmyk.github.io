@@ -16,7 +16,7 @@ const projects=[
     "name": "Nhận diện bệnh trên lá sầu riêng",
     "question": "Dấu hiệu nào trên lá khiến AI đưa ra dự đoán này?",
     "domain": "Thị giác máy tính",
-    "approach": "Nhóm tôi tinh chỉnh ConvNeXt-Tiny để phân loại ảnh lá sầu riêng. Ứng dụng làm nổi bật những vùng ảnh ảnh hưởng đến dự đoán. Ảnh không có cây thì ứng dụng nói rõ và không gọi tên bệnh.",
+    "approach": "Nhóm tôi tinh chỉnh ConvNeXt-Tiny để phân loại ảnh lá sầu riêng. Ứng dụng làm nổi bật những chỗ trên ảnh đã ảnh hưởng đến dự đoán. Ảnh không có cây thì ứng dụng nói rõ và không gọi tên bệnh.",
     "stack": "ConvNeXt-Tiny · PyTorch · FastAPI",
     "result": "Mô hình nhận đúng 2.569 trong 2.637 ảnh thử nghiệm (97,4%), gồm ảnh lá, thân và quả. Người trồng có thể đối chiếu vùng được đánh dấu với dấu hiệu trên lá thật.",
     "notion": "Ph-n-lo-i-b-nh-l-s-u-ri-ng-1a99a2d450698315b3a981f905a10451",

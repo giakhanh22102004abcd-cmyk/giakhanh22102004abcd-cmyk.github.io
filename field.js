@@ -179,7 +179,7 @@ function retreat(){
  story.classList.remove('live','moving');canvas.hidden=true;picture(max(0,step));
 }
 function start(){
- if(worker||failed||level<2)return;
+ if(worker||failed||level<2||!free)return;
  if(!window.Worker||!canvas.transferControlToOffscreen){retreat();return}
  try{
   worker=new Worker('field-world.js'+revision);
@@ -197,6 +197,12 @@ function start(){
   worker.postMessage({type:'open',canvas:surface,anyGPU:!!window.stageAnyGPU,level:innerWidth<760?2:level},[surface]);
  }catch{retreat()}
 }
+// On a low window the garden is near from the start, but the first seconds belong to the film at the top.
+// Whoever scrolls earlier gets the garden at once.
+let free=false;
+const release=()=>{if(!free){free=true;if(close)start()}},soon=()=>setTimeout(release,2500);
+addEventListener('scroll',release,{once:true,passive:true});
+if(document.readyState==='complete')soon();else addEventListener('load',soon,{once:true});
 let close=false;
 window.portfolioFX.nearby(story,()=>{close=true;start()},()=>{close=false;doze()},'110% 0px');
 window.portfolioFX.watch(scene,(visible,quality)=>{

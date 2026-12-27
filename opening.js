@@ -156,7 +156,8 @@ function address(){
 }
 function thread(r){
  const video=document.createElement('video');
- Object.assign(video,{muted:true,playsInline:true,loop:true,disablePictureInPicture:true,preload:'auto',tabIndex:-1});
+ // A phone only opens the film of the next scene. The rest of it comes once somebody looks at it.
+ Object.assign(video,{muted:true,playsInline:true,loop:true,disablePictureInPicture:true,preload:front===me||shape()==='wide'?'auto':'metadata',tabIndex:-1});
  video.setAttribute('muted','');video.setAttribute('playsinline','');video.setAttribute('aria-hidden','true');
  video.src=address();r.video=video;r.shape=shape();r.box.append(video);
  video.addEventListener('playing',()=>{r.box.classList.add('live');if(r===reel){state();watch(r)}setTimeout(()=>{if(front===me&&!video.paused)kit.ahead(story.film)},1500)});
@@ -191,6 +192,7 @@ function sync(){
  if(arrived&&wanted&&close&&!live&&!reel.video&&!covered)thread(reel);
  if(wanted&&!live&&seen&&!document.hidden&&!covered){
   if(!reel.video)thread(reel);
+  reel.video.preload='auto';
   if(reel.video.paused)reel.video.play().catch(error=>{if(error.name==='NotAllowedError'){wanted=false;state()}});
  }else reel.video?.pause();
  state();
