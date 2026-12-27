@@ -276,6 +276,22 @@ tilt.addEventListener('click', async () => {
   message(yes ? say('Nghiêng máy để nhìn quanh', 'Tilt your phone to look around') : say('Máy chưa cho phép. Bạn vuốt ngang trên ảnh nhé', 'Not allowed here. Swipe across the picture instead'), {time: 3600});
 });
 
+/* The robot in the visitor's own room, holding a plate with his name and number. Telephones can do that by themselves: iPhones with Quick Look,
+   where a key below it rings him, others with the viewer that comes with Google. Browsers inside other apps cannot, and are not offered it. */
+const ar = get('#ar'), road = document.createElement('a'), android = /Android/i.test(navigator.userAgent) && !/Firefox|OculusBrowser/i.test(navigator.userAgent);
+const quick = iPhone && (window.webkit?.messageHandlers ? /CriOS\/|EdgiOS\/|FxiOS\/|GSA\/|DuckDuckGo\//.test(navigator.userAgent) : road.relList.supports?.('ar'));
+if (!inApp && (android || quick)) {
+  ar.hidden = false; road.style.display = 'none'; if (quick) { road.rel = 'ar'; road.append(new Image()); } document.body.append(road);
+  road.addEventListener('message', event => { if (event.data === '_apple_ar_quicklook_button_tapped') location.href = 'tel:+84941761768'; });
+  const pairs = what => Object.entries(what).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
+  ar.addEventListener('click', () => {
+    road.href = quick ? `robot.usdz#${pairs({callToAction: say('Gọi ngay', 'Call me'), checkoutTitle: 'Đặng Gia Khánh', checkoutSubtitle: say('AI Engineer, Đà Nẵng', 'AI Engineer, Da Nang'), price: say(...NUMBER), canonicalWebPageURL: pageURL})}`
+      : `intent://arvr.google.com/scene-viewer/1.2?${pairs({file: pageURL + 'robot.glb', mode: 'ar_preferred', title: `Đặng Gia Khánh, AI Engineer, ${say(...NUMBER)}`, link: pageURL})}#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(pageURL + '#ar')};end;`;
+    road.click();
+  });
+}
+if (location.hash === '#ar') { message(say('Máy này chưa đặt được robot vào phòng', 'This phone cannot put the robot in your room'), {time: 5000}); history.replaceState(null, '', location.pathname + location.search); }
+
 /* His places are set on the shelf, one after the other. */
 root.classList.remove('bare'); briefly(shelf, 'placed', 1700);
 
@@ -327,7 +343,7 @@ async function company() {
   hear('field', event => { for (const word of all('.word')) word.classList.toggle('lit', word.classList.contains(event.detail)); }, desk);      // the word it speaks of lights up
   who.touch.addEventListener('click', () => {
     who.poke(greet); if (!touch.matches || who.touch.dataset.known) return; who.touch.dataset.known = '1';      // a mouse finds out by itself, a finger is told once
-    setTimeout(() => { if (robot === who) message(say('Giữ ngón tay trên robot để nhấc nó lên', 'Hold a finger on the robot to pick it up'), {time: 3400}); }, 1300);
+    setTimeout(() => { if (robot === who) message(say('Giữ ngón tay trên robot để nhấc nó lên', 'Hold a finger on the robot to pick it up') + (ar.hidden ? '' : say('. Bấm AR để đặt nó vào phòng bạn', '. Tap AR to put it in your room')), {time: ar.hidden ? 3400 : 5200}); }, 1300);
   });
   hear('glance', () => blocks?.wave(), desk);
   hear('thud', event => { blocks?.wave(event.detail); live?.thud(event.detail); }, desk);      // it was dropped: the step shakes

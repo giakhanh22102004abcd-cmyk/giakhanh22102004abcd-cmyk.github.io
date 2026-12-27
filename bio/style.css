@@ -53,6 +53,7 @@ h1 span{display:block;width:max-content}
 .tools{position:absolute;z-index:3;top:max(4px,env(safe-area-inset-top));left:calc(var(--edge) - 10px);display:flex;gap:2px}
 .tools button{display:flex;align-items:center;gap:7px;height:42px;padding:0 10px;border-radius:8px;font-weight:700;font-size:14px}
 .tools svg{width:20px;height:20px}
+.tools:has(#tilt:not([hidden])):has(#ar:not([hidden])) button{padding:0 7px;gap:5px}      /* four of them are to end before his hair begins */
 .tools [hidden]{display:none}                    /* iPhones only tell how they are held after a yes */
 
 /* What brings one to him */
