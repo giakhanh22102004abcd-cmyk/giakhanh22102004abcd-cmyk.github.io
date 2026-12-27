@@ -242,8 +242,8 @@ async function latest() {
   if (!(ago >= 0 && ago < 7)) return;
   const line = get('#today'), tell = (el, vi, en) => { el.dataset.vi = vi; el.dataset.en = en; el.textContent = say(vi, en); };
   tell(line.querySelector('small'), ['Hôm nay', 'Hôm qua'][ago] || 'Tuần này', ['Today', 'Yesterday'][ago] || 'This week');
-  tell(line.querySelector('b'), `Làm ${WORK[name][0]}`, `${ago === 1 ? 'Worked' : 'Working'} on ${WORK[name][1]}`); if (!translated.includes(line.querySelector('b'))) translated.push(line.querySelector('b'));
-  line.hidden = false;
+  tell(line.querySelector('b'), `Làm ${WORK[name][0]}`, `${ago === 1 ? 'Worked' : 'Working'} on ${WORK[name][1]}`);
+  line.classList.add('fresh');
 }
 addEventListener('load', () => setTimeout(() => latest().catch(() => {}), 600));
 
@@ -300,6 +300,7 @@ async function company() {
   document.addEventListener('pointermove', event => { if (event.pointerType === 'mouse' && !(over && signOf(over))) who.follow(event.clientX, event.clientY); }, {passive: true});
   document.addEventListener('pointerdown', event => { const key = event.target.closest('a, button'); if (event.pointerType !== 'mouse' && key && key !== who.touch) who.shows(signOf(key), key, 1.8); }, {passive: true});
   who.touch.addEventListener('click', () => who.poke(greet));
+  desk.addEventListener('glance', () => blocks?.wave());
   while (shelf.classList.contains('placed')) await new Promise(done => setTimeout(done, 150));      // the blocks of the page have come to rest: now they can be drawn as real ones
   if (live) live.receive(blocks = await window.liveBlocks({shelf, still: calm.matches})); if (!live) blocks?.leave();
 }

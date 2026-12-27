@@ -212,10 +212,10 @@ window.liveRobot = async function ({desk, still}) {
   const rouse = () => { seen = clock(); if (!asleep) return; asleep = false; aim = null; open.to = 1; squash.v = -.8; forget(); soon(3, live); };
   function live() {                           // left alone, it blinks, and now and then looks about
     if (clock() - seen > 75) return doze();
-    blink(); if (!(++blinks % 3) && !aim && !tell.to) { const [where, long] = [[HIM, 1.5], [number(), 1.3]][++idle % 2]; aim = where; soon(long, () => { if (aim === where) aim = null; }); if (idle % 2) soon(.4, () => { lean.to = .09; }), soon(long, () => { lean.to = 0; }); }
+    blink(); if (!(++blinks % 3) && !aim && !tell.to) { const what = ++idle % 3, [where, long] = [[HIM, 1.5], [number(), 1.3], [places(), 1.7]][what]; aim = where; if (what === 2) desk.dispatchEvent(new Event('glance')); soon(long, () => { if (aim === where) aim = null; }); if (what === 1) soon(.4, () => { lean.to = .09; }), soon(long, () => { lean.to = 0; }); }
     soon(2.4 + random() * 3.6, live);
   }
-  const number = () => middle(desk.querySelector('.number'));
+  const number = () => middle(desk.querySelector('.number')), places = () => middle(desk.querySelector('.shelf'));
 
   let frame = 0, nap = 0, last = 0, there = true, gone = false, first = true;
   const wake = () => { clearTimeout(nap); if (!frame && !gone && !still && there && !document.hidden) { last = performance.now(); frame = requestAnimationFrame(loop); } };
@@ -247,11 +247,12 @@ window.liveRobot = async function ({desk, still}) {
       [m, ox, oy, eye] = [m_, ox_, oy_, [...eye_]]; if (moved) fit();
       if (still) { look(); for (const s of [...springs, eyeX, eyeY]) s.x = s.to; open.x = 1; eyeX.x = eyeY.x = 0; paint(); } else if (first) return; else { paint(); wake(); }
     },
-    /* It drops onto the step, opens its eyes, looks up at him, waves, and shows where the number is. told: what the page does at that moment. */
+    /* It drops onto the step, opens its eyes, looks up at him, waves, shows where the number is, and then turns to the places where one finds him (glance: they answer). told: what the page does at the number. */
     enter(told) {
       if (still) return told(); first = false; seen = clock(); reach = .24; fit(); up = .24; rise = 0; aim = null; paint();
       soon(.55, () => { open.to = 1; spark.to = 1; }); soon(.80, () => { spark.to = 0; }); soon(1.05, () => { aim = HIM; }); soon(2.0, () => { aim = null; }); soon(2.15, () => { wave = 1.5; glad.to = 1; }); soon(3.75, () => { glad.to = 0; aim = number(); });
-      soon(4.0, () => { point(true); say('phone'); told(); }); soon(5.7, rest); soon(7.5, live); wake();
+      soon(4.0, () => { point(true); say('phone'); told(); }); soon(5.7, rest);
+      soon(6.2, () => { if (aim) return; const where = aim = places(); desk.dispatchEvent(new Event('glance')); soon(1.8, () => { if (aim === where) aim = null; }); }); soon(9, live); wake();
     },
     /* The pointer, or something on the page, that it follows for a while */
     follow(x, y) { if (still || first) return; rouse(); const a = desk.getBoundingClientRect(); aim = spot(x - a.left, y - a.top); clearTimeout(away); away = setTimeout(() => { aim = null; }, 2600); wake(); },
