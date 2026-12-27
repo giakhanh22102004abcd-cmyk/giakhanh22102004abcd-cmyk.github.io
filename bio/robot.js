@@ -291,6 +291,7 @@ window.liveRobot = async function ({desk, still}) {
   let away = 0, waved = clock();
   return {
     canvas, touch, leave,
+    cost() { const dot = new Uint8Array(4), t = performance.now(); paint(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot); return performance.now() - t; },      // how long one picture of it takes
     /* Held still, for a picture of it */
     pose({hands = [], sign: which = '', ...o}, ...where) {
       ink = 9;
