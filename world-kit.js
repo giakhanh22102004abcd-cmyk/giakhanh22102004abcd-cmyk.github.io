@@ -11,16 +11,26 @@ const v3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const Attribute=new T.PlaneGeometry().attributes.position.constructor;
 let seed=9182;const random=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);
 
-/* Resolves once the graphics chip has really finished what it was asked to draw. While it builds the shaders of
-   another scene, a frame that was sent off long ago may still not be on the screen. */
-const finished=gl=>new Promise(resolve=>{
- const sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),until=performance.now()+4000;
- gl.flush();
+/* When is a frame really on the screen? Not when its orders are written: the graphics chip may still build the
+   shaders of another scene. With sure, the answer waits for this very frame. Firefox passes the orders on and
+   returns at once, so a slow chip would fall behind further and further and show nothing: there every answer
+   waits for the frame before. */
+const passed=(gl,sync)=>new Promise(resolve=>{
+ const until=performance.now()+4000;
  (function look(){
-  if(sync&&performance.now()<until&&gl.getSyncParameter(sync,gl.SYNC_STATUS)!==gl.SIGNALED)setTimeout(look,8);
+  if(sync&&performance.now()<until&&gl.getSyncParameter(sync,gl.SYNC_STATUS)!==gl.SIGNALED)setTimeout(look,4);
   else{gl.deleteSync(sync);resolve()}
  })();
 });
+const fence=gl=>{const sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();return sync};
+const piles=/firefox/i.test(navigator.userAgent);
+let earlier=null;
+async function shown(gl,sure){
+ if(sure)return passed(gl,fence(gl));
+ if(!piles)return;
+ const last=earlier;earlier=fence(gl);
+ if(last)await passed(gl,last);
+}
 async function picture(file){
  const image=await createImageBitmap(await (await fetch('assets/'+file)).blob());
  const canvas=new OffscreenCanvas(image.width,image.height);

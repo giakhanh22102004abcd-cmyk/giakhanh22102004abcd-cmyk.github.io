@@ -265,7 +265,7 @@ onmessage=async({data})=>{
   if(data.type==='open'){await open(data);postMessage({type:'ready'})}
   else if(data.type==='draw'){
    const marks=draw(data),answer=()=>postMessage({type:'drawn',names:data.names,marks});
-   if(data.sure)await finished(renderer.getContext());
+   await shown(renderer.getContext(),data.sure);
    if(self.requestAnimationFrame)requestAnimationFrame(answer);else answer();
   }
  }catch(error){postMessage({type:'failed',reason:String(error?.stack||error)})}
