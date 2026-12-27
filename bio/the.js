@@ -239,7 +239,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
   /* How it moves: the eye is pulled towards its goal by a spring */
   const spring = (value, stiff, damp) => ({x: value, v: 0, to: value, stiff, damp, step(dt) { this.v += ((this.to - this.x) * this.stiff - this.v * this.damp) * dt; this.x += this.v * dt; return abs(this.v) + abs(this.to - this.x); }});
   const eyeX = spring(0, 26, 9), eyeY = spring(0, 26, 9), springs = [eyeX, eyeY];
-  let guest = null, time = 0, last = 0, frame = 0, breeze = still ? 0 : 1, entrance = 1, visible = true, slow = 0, pace = 26, known = false, posed = null, eye = [0, 0, FAR];
+  let guests = [], time = 0, last = 0, frame = 0, breeze = still ? 0 : 1, entrance = 1, visible = true, slow = 0, pace = 26, known = false, posed = null, eye = [0, 0, FAR];
   const give = (at, values) => { for (const what in values) if (at[what]) { const v = values[what]; typeof v === 'number' ? gl.uniform1f(at[what], v) : gl[`uniform${v.length}fv`](at[what], v); } };
   const use = ({p, at}, values) => { gl.useProgram(p); units.forEach((what, unit) => at[what] && gl.uniform1i(at[what], unit)); give(at, values); };
   const shape = ({vao, count}) => { gl.bindVertexArray(vao); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0); };
@@ -267,7 +267,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
     // What hangs on the wall as a part of the page goes with it.
     if (!tall && sign) { const far = WALL / (FAR + WALL) * m; sign.style.translate = `${(eye[0] * far).toFixed(2)}px ${(-eye[1] * far).toFixed(2)}px`; }
     for (const thing of near) { thing.style.setProperty('--ex', eye[0].toFixed(4)); thing.style.setProperty('--ey', eye[1].toFixed(4)); }      // the blocks and the figures of his number are seen by the same eye
-    guest?.at(m, ox, oy, eye);                                // and so is whoever else is in the room
+    for (const guest of guests) guest.at(m, ox, oy, eye);     // and so is whoever else is in the room
   }
   const flat = () => { for (const what of [gl.BLEND, gl.DEPTH_TEST, gl.CULL_FACE]) gl.disable(what); };
   const lay = (s, to, w, h, keen) => { gl.bindFramebuffer(gl.FRAMEBUFFER, to); gl.viewport(0, 0, w, h); gl.activeTexture(SCENE); gl.bindTexture(gl.TEXTURE_2D, s.t); use(lens, {dot_: [1 / min(s.w, w), 1 / min(s.h, h)], keen}); square(); };
@@ -376,7 +376,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
     canvas,
     asks: !!asks,                                                    // whether this phone wants a yes before it tells how it is held
     follow: () => DeviceOrientationEvent.requestPermission().then(answer => { if (answer === 'granted') { hear(window, 'deviceorientation', tilt); return true; } return false; }, () => false),
-    receive(who) { guest = who; who.at(m, ox, oy, eye); },
+    receive(who) { guests.push(who); who.at(m, ox, oy, eye); },
     nod() { if (still) return; eyeX.v += 1.1; wake(.5); },
     pose(o) { posed = o; eyeX.x = eyeX.to = o.ex || 0; eyeY.x = eyeY.to = o.ey || 0; entrance = 1; breeze = o.air || 0; time = o.time || 0; cancelAnimationFrame(frame); frame = 0; looks = 0; drawn = false; if (o.moving) return sketch(); for (let n = o.looks || 6; n--;) look(); }      // for pictures of it
   };
