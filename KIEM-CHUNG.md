@@ -284,7 +284,7 @@ Mỗi dự án có một phim 3D dài 25 đến 29 giây, chia thành năm bư�
 | Phim | Lấy từ dự án | Chỉ để minh họa |
 | --- | --- | --- |
 | Lá sầu riêng | Màn hình ứng dụng chạy với ảnh mẫu của dự án, trả lời “Thán thư”, độ chắc 99,1% | Camera đặt trong vườn, dải băng khoanh vùng. Vòng khoanh trên lá thể hiện vùng ảnh mà mô hình dựa vào, ứng dụng thật tô nổi vùng này ở mục “Chỗ công cụ nhìn vào”. Hiện người trồng tự chụp và gửi ảnh |
-| Tiếng ong | Trang Nghe Tổ bản ngày 25/12/2026, ở cỡ điện thoại, với tổ mẫu S4. Bảng cột có đúng 522 cột, bằng số đặc trưng của mỗi phút âm thanh. Vòng 24 đoạn là 24 giờ gần nhất | Chiều cao từng cột, máy ghi gắn phía trước tổ, cảnh mở tổ |
+| Tiếng ong | Trang Nghe Tổ bản ngày 25/12/2026, ở cỡ điện thoại, với tổ mẫu S4. Bảng cột là phổ của một đoạn ghi thật ở tổ S4 ngày 28/6/2022, lúc đàn chưa nhận chúa mới: 29 bước thời gian nhân 18 dải tần, đúng 522 cột, bằng số đặc trưng của mỗi phút âm thanh. Khuôn kính là mức của chính tổ đó lúc còn chúa. Vòng 24 đoạn là điểm trung bình của 24 giờ quanh đoạn ghi | Phổ được vẽ lại từ âm thanh để nhìn, không phải 522 đặc trưng mà mô hình tính. Máy ghi gắn phía trước tổ, cảnh mở tổ |
 | Tiền sử đột quỵ | Hồ sơ mẫu 0142: 6,3%, mức nền 3,8%, ngưỡng cần lưu ý 3,5%, ngưỡng cao 7,8%. Kéo điểm lên: tăng huyết áp +1,6, hút thuốc +1,5, tuổi +0,9, mỡ máu cao +0,7. Kéo điểm xuống: không trầm cảm −0,5, không bệnh phổi tắc nghẽn −0,4, chưa từng nhồi máu cơ tim −0,3, không đái tháo đường −0,3, 11 yếu tố còn lại −0,6. Các số đã làm tròn nên cộng lại lệch 0,1 so với 6,3%. Mô hình triển khai có 300 cây ([tham số](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/c3f0ce1b2e17768643411ddceaaf661c67fb1250/reports/tables/best_params.json)) | Mỗi bàn bi gỗ thay cho một cây quyết định. Đường bi rơi, tỉ lệ ô đỏ và ô xanh chỉ để minh họa, mỗi cây thật có tối đa 19 ô kết quả còn bàn trong phim chỉ vẽ 8. Mặt cân chia đều từ 0 đến 10%, quả cân và bóng bay to theo số phần trăm. Phòng khám và cuộc gặp ở đó là dựng, cả tấm phim phổi trên hộp đèn |
 | Hóc dị vật | Mô hình thân trên ở mục Mô hình giải phẫu | Toàn bộ tình huống, cả màn hình gọi điện. Phim không phải hướng dẫn sơ cứu |
 | Chấm công | Tin nhắn có hai người tên Quân lấy từ ca kiểm thử của dự án: Minh Quân 120 phút, Đức Quân 120 phút, Lan 30 phút, “Quân” 60 phút chờ xác nhận. Tệp Excel có 5 trang tính | Khung chat trên điện thoại, kệ thẻ chấm công, tên của những người không có trong tin. Việc chọn Đức Quân ở bước xác nhận |
@@ -297,6 +297,25 @@ Mỗi dự án có một phim 3D dài 25 đến 29 giây, chia thành năm bư�
 Giờ, sóng và pin ở mép trên màn hình điện thoại được vẽ thêm vào ảnh chụp của ứng dụng.
 
 Phim “Cả 10 dự án trong một phút” ghép từ mười phim trên, mỗi dự án hai cảnh. Phim không thêm hình hay số liệu mới.
+
+### Việc người xem tự thử trong cảnh 3D
+
+Khi xoay 360°, dưới mỗi cảnh có vài việc để thử. Cảnh 3D diễn lại đúng kết quả, câu trả lời hiện bên dưới.
+
+| Cảnh | Người xem làm gì | Kết quả lấy từ đâu |
+| --- | --- | --- |
+| Lá sầu riêng | Đưa một tấm ảnh thật cho ứng dụng | Trang trả lời chụp từ ứng dụng bản 3.1 chạy với đúng ảnh đó: đốm rong 99,4%, bọ trĩ 99,3%, lá khỏe 99,2%. Với ly cà phê, ứng dụng báo “Không nhận ra cây trong ảnh”. Ba ảnh đầu thuộc tập kiểm thử của dự án |
+| Tiếng ong | Nghe tiếng tổ S4 lúc còn chúa, sau khi mất chúa và lúc có chúa mới | Ba đoạn 8,7 giây cắt từ bản ghi CC0 của bộ Smart Bee Colony Monitor. Cột đổi màu khi vang hơn mức lúc còn chúa ít nhất 5 dB: 1, 3 và 119 trong 522 cột. Vòng 24 giờ là điểm trung bình trong sổ của tổ S4, mô hình chưa từng nghe tổ này khi học; điểm vượt vạch 4,9 giờ sau khi chúa bị bắt ra. S4 là tổ máy bắt rõ nhất: các tổ khác được nhắc sau 20 đến 45 giờ. Lệnh `python3 scripts/films/hive-sound.py` dựng lại số liệu và âm thanh |
+| Tiền sử đột quỵ | Bỏ tăng huyết áp, hút thuốc hoặc mỡ máu khỏi hồ sơ 0142 | Điểm của tám hồ sơ do mô hình trong `demo/health` tính: 6,33%, giữ nguyên trừ tăng huyết áp 2,9%, trừ hút thuốc 3,59%, trừ mỡ máu 4,26%, trừ cả ba 1,37%. Đây là so các hồ sơ khác nhau, không phải dự đoán hiệu quả điều trị. `node scripts/films/health-data.mjs` tính lại |
+| Hóc dị vật | Cho dị vật kẹt ở khí quản, phế quản phải hoặc trái | Kiến thức giải phẫu chung: phế quản chính phải rộng và dốc hơn bên trái ở người lớn, theo [StatPearls](https://www.ncbi.nlm.nih.gov/books/NBK499941/). Không phải hướng dẫn sơ cứu |
+| Chấm công | Trả lời “Quân” là ai | Số phút cộng theo tin nhắn mẫu: 120 + 60 = 180 phút cho người được chọn |
+| Lịch thực tập | Chọn một ngày nghỉ trên lịch | 88 buổi được xếp lại quanh ngày nghỉ, ngày kết thúc dời theo |
+| Tra cứu PDF | Gõ câu hỏi của mình, có dấu hoặc không dấu | Chính bộ tìm kiếm trong `demo/pdf/search.js` trả lời trên sổ tay mẫu 38 đoạn |
+| Video quảng cáo | Trả lại hoặc cho qua cảnh cái chai bị méo | Minh họa vai trò người duyệt: luật tự động đọc chữ, không nhìn ra hình sai, theo [tài liệu của dự án](https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction) |
+| Doanh thu bán lẻ | Chọn một tháng để nhập hàng | Doanh thu từng năm 2013–2022 và dự báo 2023 của tháng đó. Nhãn −50% ở tháng 8 các năm lẻ là đợt Urban Blowout trong [phương pháp dự báo](https://github.com/giakhanh22102004abcd-cmyk/Retail-Analytics-Forecasting-main/blob/1889db482ac47049f104fc2562ff744a89335149/docs/04-phuong-phap-du-bao.md), mô hình giả định năm 2023 vẫn có đợt này. Dữ liệu gốc không ghi đơn vị tiền tệ |
+| Phát hiện người | Cho một người đi lại gần hoặc ra xa | Khung, chùm sáng và thứ tự tính lại theo phép chiếu của máy ảnh trong cảnh dựng ở từng bước chân |
+
+Người trong phim là nhân vật của thư viện [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), giấy phép MIT, không phải người thật. Bàn tay theo mẫu của nhóm [W3C Immersive Web](https://github.com/immersive-web/webxr-input-profiles), giấy phép MIT.
 
 Bốn phim ở các cảnh lớn dùng lại các cảnh lá sầu riêng, tiếng ong, tiền sử đột quỵ và hóc dị vật, dựng ở khổ ngang và khổ vuông. Tên và con số hiện trên hình là chữ của trang, lấy từ bảng trên: độ chắc 99,1%, 522 con số từ một phút tiếng ong, 300 cây quyết định, 6,3% so với mức cần lưu ý 3,5% và bốn lý do đẩy điểm lên. Mô hình chấm mỗi người từ 19 thông tin, kể cả tuổi, giới tính và số đo môi trường nơi ở ([mô tả của dự án](https://github.com/giakhanh22102004abcd-cmyk/stroke-risk-explainer/blob/af91a063f6951b6a4db0e70b2f26ac7be3ccc573/README.md#L59)).
 
