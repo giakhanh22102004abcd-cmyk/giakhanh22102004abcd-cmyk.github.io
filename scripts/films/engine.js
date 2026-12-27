@@ -186,6 +186,20 @@ function clear(){
  scene.background=backdrop('ink');
  if(self.floor!==undefined){const m=new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({opacity:.5}));m.rotation.x=-PI/2;m.position.y=self.floor;m.receiveShadow=true;scene.add(m)}
 }
+/* A graphics card finishes a material only when it draws with it for the first time, and that can take half a second or
+   more. The live scene gets this over with while it opens: one small picture in which every kind of material appears
+   once, wherever its thing is hidden at that moment. Later nothing halts under the hand of the visitor. */
+function warmUp(){
+ const W=canvas.width,H=canvas.height,met=new Set(),shown=[],free=[];
+ scene.traverse(o=>{
+  if(!o.material)return;let fresh=false;const parts=Object.entries(o.geometry?.attributes||{}).map(([n,a])=>n+a.itemSize+(a.array||a.data?.array)?.constructor.name).join()+(o.castShadow?'|s':'');
+  for(const m of [].concat(o.material)){const p=renderer.properties.get(m).currentProgram,k=(p?p.id:m.uuid)+'|'+parts;if(!met.has(k)){met.add(k);fresh=true}}if(!fresh)return;
+  if(o.frustumCulled){o.frustumCulled=false;free.push(o)}for(let q=o;q;q=q.parent)if(!q.visible){q.visible=true;shown.push(q)}
+ });
+ renderer.setSize(64,40,false);renderer.shadowMap.autoUpdate=true;renderer.render(scene,camera);if(self.film.corners!==0)corners(.5);
+ const gl=renderer.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4)); // waits until the card is done
+ for(const o of shown)o.visible=false;for(const o of free)o.frustumCulled=true;renderer.setSize(W,H,false);kept=null;
+}
 async function open({name,W,H,view,plain}){
  if(view)self.wide=view;
  importScripts('/scripts/films/'+name+'.js');
@@ -207,7 +221,7 @@ async function open({name,W,H,view,plain}){
  let at=0;starts=film.steps.map(s=>{const a=at;at+=s;return a});total=at;
  // All shaders are handed to the graphics card at once: it translates them side by side, one after the other takes twice as long.
  renderer.compile(scene,camera);
- frame(0);let triangles=renderer.info.render.triangles;
+ frame(0);if(orbit)warmUp();let triangles=renderer.info.render.triangles;
  return {steps:film.steps,triangles};
 }
 /* The scene can also be drawn live, see live-engine.js. orbit then says how far the visitor has turned away from
