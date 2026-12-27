@@ -95,6 +95,11 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
     }
     float sole(vec2 p, vec4 s, float r) { vec2 a = p - s.xy, b = s.zw - s.xy; return max(length(a - b * clamp(dot(a, b) / dot(b, b), 0., 1.)) - r, 0.); }
     float under(vec2 p, vec4 s) { return (1. - .74 * exp(-sole(p, vec4(mix(s.xy, s.zw, .30), s.zw), .040) / .016)) * (1. - .60 * exp(-sole(p - vec2(.020, -.004), s, .032) / .046)); }      // a sole on the ground, from its toe, which it lifts a little, to its heel
+    // His shoes stand a hand's breadth apart, one behind the other, each a little askew: in the oil on the boards each of them is seen again, upside down, clear where it touches and lost a little further on
+    vec4 again(vec3 p, vec3 r, vec3 where) {      // where: how deep in the room the shoe stands at x = 0, how much deeper for every metre to the right, and where its toe is
+      float z = where.x + where.y * clamp(p.x, where.z, where.z + .28), t = (z - p.z) / r.z; if (t <= 0.) return vec4(0.); vec3 h = p + r * t; float up = h.y - ${LOW.toFixed(3)}, k = 1375. / (2.3 - z);
+      vec4 s = textureLod(person, vec2(193. + k * h.x, 138. - k * h.y) / vec2(440., 672.), .6 + t * 16.); return s * (smoothstep(where.z - .02, where.z + .01, h.x) * (1. - smoothstep(where.z + .27, where.z + .30, h.x)) * exp(-up / .085));
+    }
     vec3 oak(vec3 p, vec3 n) {
       vec2 at = vec2(p.x * .56 + (kind > 1.5 ? .37 : 0.), (p.z - (n.y < .5 ? p.y : 0.)) * 1.9); vec4 g = texture(grain, at), fine = texture(grain, at * vec2(1.7, 4.3) + .21);
       float t = (g.g - .5) * 1.7 + (fine.g - .5) * .7 + .54; float age = texture(grain, vec2(at.x * .23 + .4, at.y * .31)).g - .5; vec3 base = mix(vec3(.275, .152, .070), vec3(.585, .392, .214), clamp(t + age * .7, 0., 1.));
@@ -107,6 +112,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
       if (r.z < -.01) {
         float t2 = (-1. - p.z) / r.z; vec3 at2 = p + r * t2; seen_ = vec3(.80, .795, .78) * (spread(at2, 0.) + SUNLIGHT * SUN.z * through(at2, .09 + .10 * abs(t2)));
         float t3 = (-.21 - p.z) / r.z; if (t3 > 0.) { vec3 at3 = p + r * t3; vec2 u = vec2(at3.x / 2.51 * 1375. + 193., 138. - at3.y / 2.51 * 1375.) / vec2(440., 672.); if (u.x > 0. && u.x < 1. && u.y > 0. && u.y < 1.) { vec4 s = textureLod(person, u, 2.6 + min(t3 * 9., 2.5)); seen_ = seen_ * (1. - s.a) + pow(s.rgb, vec3(2.2)) * .16; } }
+        if (kind < 1.5 && n.y > .5) for (int i = 0; i < 2; i++) { vec4 s = again(p, r, i < 1 ? vec3(-.637, -.140, -.375) : vec3(-.301, -.286, -.290)); seen_ = seen_ * (1. - s.a) + pow(s.rgb, vec3(2.2)) * .92; }
       }
       return c + seen_ * F * open * mix(.35, 1., up);
     }
