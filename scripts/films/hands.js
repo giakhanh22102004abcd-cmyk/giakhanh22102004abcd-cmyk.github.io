@@ -9,8 +9,8 @@ const HAND=(()=>{
   [[.09201,.02914,-.00071],[.13377,.02761,.00253],[.15793,.02628,.00474],[.18048,.02379,.00355]],
   [[.09166,.00731,-.00548],[.13813,.00295,-.001],[.16537,-.0001,.00177],[.18987,-.00339,-.00032]],
   [[.08471,-.01188,-.00149],[.12633,-.02118,.00286],[.1519,-.02761,.00614],[.17493,-.0322,.00767]],
-  [[.07391,-.02954,.00571],[.10742,-.03678,.01009],[.12642,-.04337,.01295],[.14718,-.04874,.01437]],
-  [[.03597,.03097,.01257],[.05923,.04977,.0267],[.08314,.0725,.03569],[.09738,.09079,.04435]]];
+  [[.07391,-.02954,.00579],[.10742,-.03678,.01009],[.12642,-.04337,.01295],[.14718,-.04874,.01437]],
+  [[.03597,.03103,.01551],[.05923,.04979,.02755],[.08314,.0725,.03569],[.09738,.09079,.04435]]];
  // Where the soft side of every finger looks. The little finger closes towards the ball of the thumb.
  const SOFT=[[-.084,-.06,.995],[-.1,.021,.995],[-.085,.12,.989],[-.082,.254,.964]],THUMBSOFT=[[.441,-.851,.284],[.519,-.745,.419],[.677,-.668,.311]];
  const FINGERS=JOINTS.map((q,i)=>{const d=q.slice(1).map((p,k)=>add(p,q[k],-1)),len=d.map(p=>Math.hypot(...p)),dir=d.map(unit);if(i===4)return {at:q[0],len,dir};
@@ -70,8 +70,8 @@ const HAND=(()=>{
    const finger=FINGERS[q.i],l0=finger.len[0],l1=l0+finger.len[1],l2=l1+finger.len[2],inside=S(-.2,.7,nz),joint=exp(-(((q.s-l0)/.0055)**2))+.8*exp(-(((q.s-l1)/.0045)**2))+(q.i<4?.7*exp(-((q.s/.0075)**2)):0),tip=S(l2-.014,l2+.001,q.s),red=.35*joint*(1-inside)+.55*tip+.18*inside,fold=inside*(.55*exp(-(((q.s-l0)/.0016)**2))+.5*exp(-(((q.s-l1)/.0015)**2)));
    // How far each joint of the finger is along it, and whether this is the back or the inside: the creases are drawn from it.
    mark.push([q.i<4?q.s:.05,q.s-l0,q.s-l1,q.i===4&&q.s<.02?0:(q.i<4?1:.8)*S(.004,.016,q.s+(q.i<4?.012:0))*(q.i<4?1:S(.020,.034,q.s))]);inner.push(-nz);
-   const light=mix(1,.97,S(-.030,.020,p[0]))+.10*inside*S(-.02,.05,p[0])-.05*joint*(1-inside)-.16*fold+.025*sin(p[0]*410)*sin(p[1]*530+1)+.02*sin(p[0]*1100+p[2]*900);
-   paint.push([light*(1+.05*red),light*(1-.13*red),light*(1-.15*red)]);
+   const light=mix(1,.97,S(-.030,.020,p[0]))+.10*inside*S(-.02,.05,p[0])-.05*joint*(1-inside)-.16*fold+.025*sin(p[0]*410)*sin(p[1]*530+1)+.02*sin(p[0]*1100+p[2]*900),own2=S(-.040,-.012,p[0]); // the wrist has the colour of the arm
+   paint.push([1.05,.87,.85].map((c,i)=>mix(1,light*(1+(c-1)*red),own2)));
   }
   // Nails: a curved plate on the back of every last bone, laid on the skin that a ray from the bone meets there.
   const skin=n,g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(place,3));g.setIndex(F);const hit=raysOf(new T.Mesh(g)),index=[...F],own=[];
@@ -94,10 +94,10 @@ const HAND=(()=>{
   fist:{f:[[62,86,42],[66,88,44],[70,88,44],[72,86,44]],t:{az:26,el:42,m:38,i:42}},
   // A phone lies between the ball of the thumb and the tips of the fingers, whose pads touch its edge. The angles are
   // worked out for a phone at INPALM and a tablet at ATEDGE in man.js, so that nothing hovers and nothing goes through.
-  phone:{f:[[8,56,34,3],[9,76,46.5],[10,75,46],[9,56,34,-3]],t:{az:69.4,el:36.7,m:40.2,i:30.4,turn:-2.9,down:.59}},
-  swipe:{f:[[8,56,34,3],[9,76,46.5],[10,75,46],[9,56,34,-3]],t:{az:78,el:35.7,m:57.4,i:44.3,turn:10.9,down:.45}},
-  side:{f:[[8,56,34,3],[9,76,46.5],[10,75,46],[9,56,34,-3]],t:{az:73.7,el:14.9,m:20.9,i:23.9,turn:-5,down:.23}},
-  tablet:{f:[[8,14,8,4],[8,15,9],[8,15,9],[10,18,10,-4]],t:{az:61.2,el:52,m:36.6,i:53.2,turn:16.7,down:1.13}},
+  phone:{f:[[8,56,34,3],[9,76,46.5],[10,75,46],[9,56,34,-3]],t:{az:59.5,el:46.4,m:42.4,i:32.1,turn:-3.7,down:.91}},
+  swipe:{f:[[8,56,34,3],[9,76,46.5],[10,75,46],[9,56,34,-3]],t:{az:71.8,el:29.1,m:45.8,i:52.6,turn:16.2,down:.36}},
+  side:{f:[[8,56,34,3],[9,76,46.5],[10,75,46],[9,56,34,-3]],t:{az:77.2,el:20.6,m:25.7,i:25,turn:6.3,down:.48}},
+  tablet:{f:[[8,13.6,8,4],[8,15,9],[8,12.6,8],[12,23,14,-4]],t:{az:65.1,el:43.6,m:32.1,i:46.4,turn:16.8,down:.92}},
   type:{f:[[22,36,20,3],[24,40,22],[26,40,22],[26,38,20,-4]],t:{az:34,el:26,m:10,i:10}},
   touch:{f:[[14,14,8],[46,58,30],[56,64,34],[60,62,34]],t:{az:32,el:36,m:22,i:26}},
   wrap:{f:[[30,26,14,3],[32,28,15],[33,29,16],[34,30,16,-4]],t:{az:48,el:34,m:10,i:12}},
@@ -160,10 +160,10 @@ float seen=1.-smoothstep(.35,.95,length(fwidth(vRest))),fine=seen*((noise3(vRest
 // The back of the hand: the tendons that run to the four knuckles, a few veins between them, redder joints and finger tips.
 float back=smoothstep(.15,.65,side)*(1.-nail),run=clamp((vRest.x-6.)/84.,0.,1.),field=back*smoothstep(8.,30.,vRest.x)*(1.-smoothstep(74.,92.,vRest.x));
 float cords=0.;for(int i=0;i<4;i++){float k=float(i),end=k<.5?29.:k<1.5?8.5:k<2.5?-12.:-30.5;cords=max(cords,bell(vRest.y-mix(end*.34,end,run),2.5));}
-float vein=bell(noise3(vRest*vec3(.040,.066,.05)+vec3(3.1,1.7,.4))-.5,.050)*(.35+.65*smoothstep(.35,.6,noise3(vRest*.022+9.)))*(vRest.x<-40.?.55*smoothstep(-.2,.6,side+.4):field);
+float vein=bell(noise3(vRest*vec3(.040,.066,.05)+vec3(3.1,1.7,.4))-.5,.050)*(.35+.65*smoothstep(.35,.6,noise3(vRest*.022+9.)))*mix(field,.55*smoothstep(-.2,.6,side+.4),smoothstep(-8.,-46.,vRest.x));
 float joint=(1.-nail)*max(back*.8*bell(vMark.y+1.,6.5),max(back*.6*bell(vMark.z,4.5),back*.5*bell(vMark.x,8.)))*step(vMark.x,49.),tip=(1.-nail)*smoothstep(7.,17.,vMark.z)*step(vMark.z,40.);
 float skinHigh=(1.-nail)*(.000062*fine-(side>0.?.00019:.00008)*crease+.00026*cords*field+.00012*vein),rim=nail*smoothstep(1.82,2.,-vMark.w);
-diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.41,.36),(1.-nail)*crease*(side>0.?.62:.50))*(1.+(1.-nail)*(.11*fine+vec3(.045,-.22,-.21)*blood))*mix(vec3(1.),vec3(.70,.52,.47),rim)*mix(vec3(1.),vec3(.84,.92,.98),.55*vein)*mix(vec3(1.),vec3(.98,.80,.75),.62*joint+.42*tip);`+(arm?'':'diffuseColor.a*=smoothstep(-50.,-37.,vRest.x);'))
+diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.41,.36),(1.-nail)*crease*(side>0.?.62:.50))*(1.+(1.-nail)*(.11*fine+vec3(.045,-.22,-.21)*blood))*mix(vec3(1.),vec3(.70,.52,.47),rim)*mix(vec3(1.),vec3(.84,.92,.98),.55*vein)*mix(vec3(1.),vec3(.98,.80,.75),.62*joint+.42*tip);`+(arm?'':'diffuseColor.a*=smoothstep(-51.,-39.,vRest.x);'))
   .replace('#include <normal_fragment_maps>',`vec3 sp=-vViewPosition,sx=dFdx(sp),sy=dFdy(sp),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);normal=normalize(max(abs(dt),.7*length(cross(sx,sy)))*normal-sign(dt)*(clamp(dFdx(skinHigh),-4e-5,4e-5)*r1+clamp(dFdy(skinHigh),-4e-5,4e-5)*r2));`)
   .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor-.05+.16*fine,.24,nail);`)};m.customProgramCacheKey=()=>'skin2'+(arm||0);return m};
  return {load,hand,poses,bones,poseOf,alive};
