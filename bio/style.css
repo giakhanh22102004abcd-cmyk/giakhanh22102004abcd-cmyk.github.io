@@ -74,6 +74,9 @@ h1 span{display:block;width:max-content}
 .solid .number{perspective:calc(2.3*var(--m));perspective-origin:calc(var(--nx) + var(--ex,0)*var(--m)) calc(var(--ny) - var(--ey,0)*var(--m))}
 .solid .number span{position:relative;filter:none}
 .solid .number :is(i,span){transition:transform .14s}
+/* Cast as real figures (number.js), they take the place of these. */
+.figures{position:absolute;pointer-events:none;animation:seen .35s}
+.solid .cast :is(i,span){opacity:0;transition:opacity 0s .35s;transform:none;animation:none}
 .solid .number:active i{transform:translateZ(calc(-.0130*var(--m)))}      /* pressed, the figures go into the front */
 .solid .number:active span{transform:translateZ(calc(-.0125*var(--m)))}
 @keyframes shine{to{background-position:-60% 0,0 0}}
@@ -362,4 +365,4 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
 @media (min-width:760px) and (min-aspect-ratio:9/10) and (max-width:1000px){.shelf{--p:calc(.204*var(--m))}.shelf small{display:none}.shelf a{font-size:calc(.184*var(--p)*var(--z))}.rows>a,.way a{grid-template-columns:calc(1.5*var(--e)) calc(4.4*var(--e)) 1fr;column-gap:.7em;padding-left:.8em}.peek{top:auto;bottom:0;height:min(100%,4.5em)}}
 @media (min-width:760px) and (min-aspect-ratio:9/10) and (max-height:830px){.rows{margin-top:1.2em}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@media (forced-colors:active){.call{border:2px solid}.number i{display:none}.seek{position:relative;z-index:1}}
+@media (forced-colors:active){.figures{display:none}.solid .cast span{opacity:1}.call{border:2px solid}.number i{display:none}.seek{position:relative;z-index:1}}

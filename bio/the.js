@@ -404,7 +404,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
     asks: !!asks,                                                    // whether this phone wants a yes before it tells how it is held
     follow: () => DeviceOrientationEvent.requestPermission().then(answer => { if (answer === 'granted') { hear(window, 'deviceorientation', tilt); return true; } return false; }, () => false),
     receive(who) { guests.push(who); who.at(m, ox, oy, eye); },
-    nod() { if (still) return; eyeX.v += 1.1; wake(.5); },
+    nod(much = 1) { if (still) return; eyeX.v += 1.1 * much; wake(.5); },
     thud(hard) { if (still) return; eyeY.v -= 1.3 * hard; wake(.5); },
     pose(o) { posed = o; eyeX.x = eyeX.to = o.ex || 0; eyeY.x = eyeY.to = o.ey || 0; entrance = 1; breeze = o.air || 0; time = o.time || 0; cancelAnimationFrame(frame); frame = 0; looks = 0; drawn = false; if (o.moving) return sketch(); for (let n = o.looks || 6; n--;) look(); }      // for pictures of it
   };

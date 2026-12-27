@@ -156,5 +156,5 @@ window.liveBlocks = async function ({shelf, sign: signOf, still}) {
   hear(canvas, 'webglcontextlost', leave);
   // One after the other they give a small jump: somebody is looking at them
   const wave = hard => { if (!still) own.forEach((b, i) => setTimeout(() => { if (gone || b.hop || b.up.to) return; b.rise = hard ? .22 + .40 * hard : .66; b.hop = .0004; b.turn.v -= hard ? 5 * hard * (random() - .5) : 3.4; wake(); }, hard ? 30 + i * 28 : 320 + i * 90)); };      // hard: something heavy has fallen on the step, and they all jump
-  let was = ''; return {canvas, leave, wave, at(m_, ox, oy, eye_) { const now = [m_, ox, oy].join(), moved = now !== was; if (gone || !moved && max(abs(eye[0] - eye_[0]), abs(eye[1] - eye_[1])) < 2e-4) return; was = now; eye = [...eye_]; if (moved) fit(); paint(); }};
+  let was = ''; return {canvas, leave, wave, cost() { const dot = new Uint8Array(4), t = performance.now(); paint(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot); return performance.now() - t; }, at(m_, ox, oy, eye_) { const now = [m_, ox, oy].join(), moved = now !== was; if (gone || !moved && max(abs(eye[0] - eye_[0]), abs(eye[1] - eye_[1])) < 2e-4) return; was = now; eye = [...eye_]; if (moved) fit(); paint(); }};
 };
