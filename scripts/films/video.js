@@ -150,6 +150,7 @@ self.film={
   const waits=()=>{client.root.position.set(.03,0,-.95);client.root.rotation.y=-.03};
   waits();client.pose(takes(K));self.held=onto(own,{side:-.15,over:.52,dx:-.012,dy:.034,lens:36,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.52,cy:.48,zoom:1.02}}});self.subject=[client.root];let shown=-1;
   // When each set stands in front, and how far the turntable has turned.
+  self.inner=[finder,[client.root,editor.root,display,bench,...trays,pencil,cup,loupe,wheel,base,cine,report,done,wrong],2];
   const front=[0,1,2,3,4,5].map(n=>B+1.15+n*.98),turnOf=t=>{let a=0;for(let n=1;n<6;n++)a+=Q(front[n]-.60,front[n]-.02,t);a-=Q(C+.25,C+1.05,t);a+=1.6*S(D-.9,D+.9,t);return a};
   return (t,i,c)=>{
    aim(c);client.feel({smile:passed?.1:t>D?.9:.5},hump(D+1.6,D+1.8,D+3.0,D+3.2,t));editor.feel({smile:.6},hump(D+3.3,D+3.5,D+4.4,D+4.6,t)*.8);

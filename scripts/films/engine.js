@@ -199,6 +199,7 @@ function warmUp(){
  });
  renderer.setSize(64,40,false);renderer.shadowMap.autoUpdate=true;renderer.render(scene,camera);if(self.film.corners!==0)corners(.5);
  if('filter' in ink){ink.filter='blur(3px)';ink.drawImage(canvas,0,0);ink.filter='none'} // the soft background of the close shots
+ if(self.inner)stage(self.inner[2]);
  ink.drawImage(canvas,0,0);
  const gl=renderer.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4)); // waits until the card is done
  for(const o of shown)o.visible=false;for(const o of free)o.frustumCulled=true;renderer.setSize(W,H,false);kept=null;
@@ -218,12 +219,20 @@ async function open({name,W,H,view,plain}){
  sun.castShadow=true;sun.shadow.mapSize.setScalar(2048);const s=film.reach??3;Object.assign(sun.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:.5,far:24});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;sun.shadow.radius=5;
  // The lights turn with the viewer, so that no side of the scene falls dark while the view goes round.
  self.follow=(turn)=>{const turnLamp=(l,x,y,z)=>{l.position.set(x*cos(turn)+z*sin(turn),y,-x*sin(turn)+z*cos(turn)).add(look);l.target.position.copy(look);l.target.updateMatrixWorld()};turnLamp(sun,-3.6,5.8,4.6);turnLamp(fill,4.6,1.8,4.6);turnLamp(rim,2.8,3.8,-5.2)};
+ // While the film waits for a file, the card already hears of the materials that stand in the scene. It works on them beside everything else.
+ if(orbit){const told=self.told,met=new Set();let due=false;self.told=to=>{told?.(to);if(to!==undefined||due)return;due=true;setTimeout(()=>{due=false;for(const o of scene.children)if(!o.isLight&&!met.has(o)){met.add(o);renderer.compile(o,camera,scene)}})}}
  self.told?.(.26);play=await film.build(scene);self.told?.(.78);if(wide){renderer.setSize(W,H,false);widen()}
  bare=!!plain;if(bare){scene.updateMatrixWorld(true);clear()}
  scene.traverse(o=>{if(o.isMesh&&o.material&&'envMapIntensity' in o.material&&!o.material.userData.env)o.material.envMapIntensity=film.reflect??.55});
  let at=0;starts=film.steps.map(s=>{const a=at;at+=s;return a});total=at;
  // All shaders are handed to the graphics card at once: it translates them side by side, one after the other takes twice as long.
+ if(orbit)renderer.debug.checkShaderErrors=false;
  renderer.compile(scene,camera);
+ if(orbit){
+  if(film.corners!==0)corners(1,true);
+  // self.inner: a picture within the picture, as in a viewfinder: where it is drawn, what is not in it, a second at which it is.
+  if(self.inner){const [target,out]=self.inner;renderer.setRenderTarget(target);for(const o of scene.children)if(!o.isLight&&!out.includes(o))renderer.compile(o,camera,scene);renderer.setRenderTarget(null)}
+ }
  frame(0);if(orbit){self.told?.(.86);warmUp()}let triangles=renderer.info.render.triangles;
  return {steps:film.steps,triangles};
 }
@@ -300,7 +309,22 @@ function turnTo(c){
    nothing of that, so it is worked out from the depth of the picture: for every point, how much of the half space
    above it is taken up by things close by (scalable ambient obscurance, McGuire 2012), and then laid over the picture. */
 let corner=null;
-function corners(power=1){
+/* Only the depth of things is needed for it. So every material gets a plain twin that writes nothing else: the card has
+   far less to draw, and half as many materials to get ready while a scene opens. A material that cuts pieces out of
+   itself stays as it is, one that moves its points hands that on. */
+const twins=new WeakMap(),twinOf=m=>{
+ let t=twins.get(m);if(t){if(t!==m&&!Array.isArray(m))t.depthWrite=m.depthWrite;return t}
+ if(Array.isArray(m))t=m.map(twinOf);else{
+  const own=m.onBeforeCompile===T.Material.prototype.onBeforeCompile?'':String(m.onBeforeCompile),moves=/transformed/.test(own);
+  if(!(m.isMeshStandardMaterial||m.isMeshBasicMaterial||m.isShadowMaterial)||/discard/.test(own)&&!m.alphaTest||moves&&/fragmentShader/.test(own))t=m;
+  else{t=new T.MeshDepthMaterial({side:m.side,map:m.alphaTest?m.map:null,alphaMap:m.alphaTest?m.alphaMap:null,alphaTest:m.alphaTest,depthTest:m.depthTest,depthWrite:m.depthWrite,polygonOffset:m.polygonOffset,polygonOffsetFactor:m.polygonOffsetFactor,polygonOffsetUnits:m.polygonOffsetUnits,colorWrite:false});if(moves)t.onBeforeCompile=m.onBeforeCompile}
+ }
+ twins.set(m,t);return t};
+function asTwins(all,draw){
+ const changed=[];scene[all?'traverse':'traverseVisible'](o=>{if(!o.isMesh||!o.material)return;const t=twinOf(o.material);if(t!==o.material){changed.push(o,o.material);o.material=t}});
+ draw();for(let i=0;i<changed.length;i+=2)changed[i].material=changed[i+1];
+}
+function corners(power=1,ready=false){
  const W=canvas.width,H=canvas.height;
  if(!corner){
   const uv='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',base=`varying vec2 u;uniform sampler2D depth;uniform vec2 dot2;uniform vec4 lens;uniform vec2 ends;
@@ -320,10 +344,12 @@ float k=max(0.,1.-sum*4.6/(pow(R,6.)*24.)*R);gl_FragColor=vec4(k,-p.z/80.,0.,1.)
  }
  const c=corner,w=max(2,W>>1),h=max(2,H>>1);
  if(c.w!==w||c.h!==h){c.scene?.dispose();c.scene?.depthTexture?.dispose();c.a?.dispose();c.b?.dispose();const o={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false};c.scene=new T.WebGLRenderTarget(w,h,{depthTexture:new T.DepthTexture(w,h,T.UnsignedIntType)});c.a=new T.WebGLRenderTarget(w,h,o);c.b=new T.WebGLRenderTarget(w,h,o);c.w=w;c.h=h}
+ // ready: nothing is drawn yet, the card only hears which materials will be needed.
+ if(ready){renderer.setRenderTarget(c.scene);asTwins(true,()=>renderer.compile(scene,camera));renderer.setRenderTarget(c.a);for(const m of [c.look2,c.calm]){c.page.material=m;renderer.compile(c.stage2,c.eye2)}renderer.setRenderTarget(null);c.page.material=c.lay;renderer.compile(c.stage2,c.eye2);return}
  const auto=renderer.shadowMap.autoUpdate,clear=renderer.autoClear,back=scene.background;renderer.shadowMap.autoUpdate=false;
  // Glass and beams of light do not close a corner.
  const thin=[];scene.traverseVisible(o=>{if((o.isMesh||o.isSprite||o.isPoints||o.isLine)&&[].concat(o.material).every(m=>m.transparent&&!m.alphaTest&&m.depthWrite===false||m.blending===T.AdditiveBlending))thin.push(o)});for(const o of thin)o.layers.disable(0);
- scene.background=null;renderer.setRenderTarget(c.scene);renderer.clear();renderer.render(scene,camera);scene.background=back;for(const o of thin)o.layers.enable(0);
+ scene.background=null;renderer.setRenderTarget(c.scene);renderer.clear();asTwins(false,()=>renderer.render(scene,camera));scene.background=back;for(const o of thin)o.layers.enable(0);
  const e=camera.projectionMatrix.elements,set=(m,from,way)=>{const q=m.uniforms;q.depth.value=c.scene.depthTexture;q.dot2.value.set(1/w,1/h);q.lens.value.set(1/e[0],1/e[5],e[8]/e[0],e[9]/e[5]);q.ends.value.set(camera.near,camera.far);if(from)q.from.value=from.texture;if(way)q.way.value.set(...way);c.page.material=m};
  set(c.look2);renderer.setRenderTarget(c.a);renderer.render(c.stage2,c.eye2);set(c.calm,c.a,[1/w,0]);renderer.setRenderTarget(c.b);renderer.render(c.stage2,c.eye2);set(c.calm,c.b,[0,1/h]);renderer.setRenderTarget(c.a);renderer.render(c.stage2,c.eye2);
  set(c.lay,c.a);c.lay.uniforms.power.value=power;renderer.setRenderTarget(null);renderer.autoClear=false;renderer.render(c.stage2,c.eye2);renderer.autoClear=clear;renderer.shadowMap.autoUpdate=auto;

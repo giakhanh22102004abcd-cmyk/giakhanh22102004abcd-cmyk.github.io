@@ -30,6 +30,12 @@ function rounder(d){
  const morphs=d.morphs.map(([name,a,b,count])=>{const at2=d.take(Uint16Array,a,count),to=d.take(Int16Array,b,count*3),m=new Float32Array(made*3);at2.forEach((v,i)=>{for(let c=0;c<3;c++)m[3*v+c]=to[3*i+c]});from.forEach(([q,r],i)=>{for(let c=0;c<3;c++)m[3*(n+i)+c]=(m[3*q+c]+m[3*r+c])/2});return [name,m]});
  return d.fine={n:made,parts,p,nn,u,ji,jw,index:new Uint16Array(index),morphs};
 }
+/* Loose hair is cut out of a picture. A hard cut leaves single dots along the edge of the head. Here a point at the edge
+   covers only a part of its four samples (alpha to coverage), the cut is one point wide, and strands do not get thinner
+   further away. The picture itself stays opaque: of its own and the old alpha the greater one is kept. */
+const strands=m=>{Object.assign(m,{alphaToCoverage:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.ZeroFactor,blendEquation:T.AddEquation,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneFactor,blendEquationAlpha:T.MaxEquation});
+ m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <alphatest_fragment>',`{vec2 tx=vMapUv*vec2(textureSize(map,0)),dx=dFdx(tx),dy=dFdy(tx);diffuseColor.a*=1.+.25*max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))));
+float wide4=max(fwidth(diffuseColor.a),.0001);diffuseColor.a=clamp((diffuseColor.a-alphaTest)/wide4+.5,0.,1.);if(diffuseColor.a<.02)discard;}`)};m.customProgramCacheKey=()=>'hair';return m};
 // The colour of the hands: that of the neck, a little less yellow.
 const toneOf=d=>(d.tone.length?new T.Color(...d.tone):new T.Color(.62,.33,.18)).multiply(new T.Color(1,.99,1.07));
 async function figure({who,size=1,tint=null,shade=1}){
@@ -43,7 +49,7 @@ async function figure({who,size=1,tint=null,shade=1}){
  const bones={},list=d.bones.map(([name,m])=>{const b=new T.Bone(),r=new T.Matrix4().set(...m,0,0,0,1),p=v3().setFromMatrixPosition(r).multiplyScalar(size);b.name=name;b.matrixAutoUpdate=false;const q=new T.Quaternion().setFromRotationMatrix(r);bones[name]={b,p,q,at:p.clone(),turn:new T.Quaternion()};return b});
  const root=new T.Group();root.add(...list);const back=list.map(b=>new T.Matrix4().compose(bones[b.name].p,bones[b.name].q,v3(1,1,1)).invert()),skeleton=new T.Skeleton(list,back);
  const {maps}=d,mat=(map,normalMap,o)=>new T.MeshStandardMaterial({map,normalMap,normalScale:new T.Vector2(1,1),roughness:.82,metalness:0,side:T.DoubleSide,shadowSide:T.BackSide,...o});
- const cloth=mat(maps.body,maps.bodyN,{color:new T.Color(tint??0xffffff).multiplyScalar(shade)}),skin=mat(maps.face,maps.faceN,{roughness:.56,color:new T.Color(shade,shade,shade)}),hair=maps.hair&&mat(maps.hair,null,{roughness:.62,alphaTest:.42,shadowSide:T.DoubleSide}),things=maps.things&&mat(maps.things,null,{roughness:.3,...(d.clear?{transparent:true,depthWrite:false}:{side:T.FrontSide})});
+ const cloth=mat(maps.body,maps.bodyN,{color:new T.Color(tint??0xffffff).multiplyScalar(shade)}),skin=mat(maps.face,maps.faceN,{roughness:.56,color:new T.Color(shade,shade,shade)}),hair=maps.hair&&strands(mat(maps.hair,null,{roughness:.62,alphaTest:.42,shadowSide:T.DoubleSide})),things=maps.things&&mat(maps.things,null,{roughness:.3,...(d.clear?{transparent:true,depthWrite:false}:{side:T.FrontSide})});
  skin.emissive.set(0x3a1408).multiplyScalar(.16);
  /* Short hair is only painted on the skull. It gets strands that run down from the crown, and loses the shine of skin.
     Where it is: the dark parts of the picture above the brows and behind the ears. */

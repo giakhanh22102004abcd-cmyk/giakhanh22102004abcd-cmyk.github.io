@@ -153,11 +153,16 @@ const HAND=(()=>{
     What is finer than a point of the picture is left out. On an arm there
     are no joints, and the place comes from the way along and round it. The skin of the hand ends in that of the arm;
     under a sleeve it ends sooner, by cut millimetres. */
- const alive=(m,arm=0,cut=0)=>{if(!arm)m.transparent=true;m.onBeforeCompile=q=>{
+ /* Chance numbers for the grain of the skin, in a picture: worked out in the material itself they kept the graphics card
+    busy for most of a second before the first hand could be shown. The second channel is the layer above the first. */
+ let dice=null;const grains=()=>{if(dice)return dice;const n=256,a=new Uint8Array(n*n),d=new Uint8Array(2*n*n);let r=20261228;for(let i=0;i<n*n;i++){r=(Math.imul(r,1664525)+1013904223)>>>0;a[i]=r>>>24}
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;d[2*i]=a[i];d[2*i+1]=a[((y+239)&255)*n+((x+37)&255)]}
+  dice=new T.DataTexture(d,n,n,T.RGFormat);dice.wrapS=dice.wrapT=T.RepeatWrapping;dice.magFilter=dice.minFilter=T.LinearFilter;dice.needsUpdate=true;return dice};
+ const alive=(m,arm=0,cut=0)=>{if(!arm)m.transparent=true;m.onBeforeCompile=q=>{q.uniforms.grains={value:grains()};
   q.vertexShader=(arm?'':'attribute vec3 rest;attribute vec4 mark;attribute float inner;')+'varying vec3 vRest;varying vec4 vMark;varying float vInner;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+(arm?`vRest=vec3(-50.-uv.y*${arm.toFixed(1)},38.*cos(uv.x*6.2831853),30.*sin(uv.x*6.2831853));vMark=vec4(50.,50.,50.,0.);vInner=0.;`:'vRest=rest*1000.;vMark=vec4(mark.xyz*1000.,mark.w);vInner=inner;'));
   q.fragmentShader=`varying vec3 vRest;varying vec4 vMark;varying float vInner;
-float h3(vec3 p){p=fract(p*.3183+vec3(.71,.113,.419));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float noise3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+uniform sampler2D grains;
+float noise3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 q=textureLod(grains,(i.xy+vec2(37.,239.)*i.z+f.xy+.5)/256.,0.).rg;return mix(q.x,q.y,f.z);}
 float bell(float x,float w){x/=w;return exp(-x*x);}
 float wrinkle(float d,float side,float w){d=abs(d+w);return side>0.?.62*bell(d,.62)+.66*bell(d-2.1,.60)+.42*bell(d-4.3,.66)+.18*bell(d-6.4,.7):.95*bell(d,.70)+.34*bell(d-1.9,.55);}
 // The fine lines that divide the skin into small fields: 0 on a line.
@@ -180,6 +185,6 @@ diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.34,.29),(1.-nail)*crease*(side>0.?.66:.
   .replace('#include <normal_fragment_maps>',`vec3 sp=-vViewPosition,sx=dFdx(sp),sy=dFdy(sp),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);normal=normalize(max(abs(dt),.7*length(cross(sx,sy)))*normal-sign(dt)*(clamp(dFdx(skinHigh),-6e-5,6e-5)*r1+clamp(dFdy(skinHigh),-6e-5,6e-5)*r2));`)
   .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor-.10+.20*fine+.12*cell+.10*patchy,.20,nail);`)
   // Light goes a little way through skin: where it fades into shade the skin glows red.
-  .replace('#include <lights_physical_pars_fragment>',T.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );','reflectedLight.directDiffuse+=saturate((dot(geometryNormal,directLight.direction)+vec3(.20,.09,.06))/vec3(1.20,1.09,1.06))*directLight.color*BRDF_Lambert(material.diffuseColor);'))};m.customProgramCacheKey=()=>'skin3'+(arm||0)+'|'+cut;return m};
+  .replace('#include <lights_physical_pars_fragment>',T.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );','reflectedLight.directDiffuse+=saturate((dot(geometryNormal,directLight.direction)+vec3(.20,.09,.06))/vec3(1.20,1.09,1.06))*directLight.color*BRDF_Lambert(material.diffuseColor);'))};m.customProgramCacheKey=()=>'skin4'+(arm||0)+'|'+cut;return m};
  return {load,hand,poses,bones,poseOf,alive};
 })();
