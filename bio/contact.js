@@ -164,10 +164,11 @@ for (const el of all('.reach a, .reach button, .places a, .places button, .tools
 const keep = get('.save'), iPhone = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 const inApp = /FBA[NV]|FB_IAB|Instagram|Zalo|TikTok|musical_ly|BytedanceWebview|Line\//i.test(navigator.userAgent);
 if (iPhone) keep.removeAttribute('download');
-// Whoever keeps his number or passes him on is thanked by the robot, as soon as the page is in sight again
+// Whoever keeps his number or passes him on is thanked by the robot, as soon as the page is in sight again, and the five blocks jump along
+const cheer = () => { robot?.thanks(); setTimeout(() => blocks?.wave(), 450); };
 const thank = after => setTimeout(() => {
-  if (!document.hidden) return robot?.thanks();
-  const back = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', back); setTimeout(() => robot?.thanks(), 600); }; document.addEventListener('visibilitychange', back);
+  if (!document.hidden) return cheer();
+  const back = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', back); setTimeout(cheer, 600); }; document.addEventListener('visibilitychange', back);
 }, after);
 keep.addEventListener('click', event => {
   if (handOver('save', event)) return message(say(...SCAN.save.told), {time: 4200});
@@ -244,7 +245,7 @@ let rang = 0;
 if (touch.matches) for (const key of all('a[href^="tel:"]')) key.addEventListener('click', () => { rang = Date.now(); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !rang || Date.now() - rang < 3000) return; rang = 0;
-  if (store.get('gk-bio-kept')) return; store.set('gk-bio-kept', '1');
+  if (store.get('gk-bio-kept')) return thank(700); store.set('gk-bio-kept', '1');      // whoever has it is thanked for the call
   setTimeout(() => {
     if (pass.open) return; message(say('Lưu số Khánh để lần sau gọi nhanh hơn', 'Save my number for the next call'), {time: 5200});
     const {top, bottom} = keep.getBoundingClientRect(); if (top < 0 || bottom > innerHeight) return;
