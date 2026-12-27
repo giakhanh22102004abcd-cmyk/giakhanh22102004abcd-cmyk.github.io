@@ -56,6 +56,10 @@ const away = new Date().getTimezoneOffset() !== -420, there = get('#there');
 function tellTime() { if (away) { there.textContent = new Date().toLocaleTimeString(say('vi-VN', 'en-US'), {timeZone: 'Asia/Ho_Chi_Minh', hour: 'numeric', minute: '2-digit'}); there.hidden = false; } }
 if (away) setInterval(tellTime, 15000);
 
+/* While one is on another page, to call or to write, the number stays in sight on the tab of this one */
+const named = document.title;
+document.addEventListener('visibilitychange', () => { document.title = document.hidden ? `${say(...NUMBER)} · ${say('Gọi Khánh', 'Call Khánh')}` : named; });
+
 /* A computer hands over to the telephone in the visitor's hand ------------------
    The sign on the wall turns over and shows a code that rings him, writes to him or keeps his number. Pressed again while its
    code is up, a key does the same from the computer itself. Where there is no sign, the code comes up on a sheet. */
