@@ -298,6 +298,7 @@ if (root.classList.contains('arriving')) { setTimeout(() => root.classList.remov
 /* The sign on a key as a picture by itself, white on nothing. Ringing him has one of its own. */
 const signs = new Map();
 function signOf(key) {
+  if (key.matches('.word')) return Promise.resolve(key.matches('.farm') ? 'sprout' : 'pulse');
   if (key.matches('.call, .number, .reachable a:first-child')) return Promise.resolve('phone');
   if (!signs.has(key)) signs.set(key, (async () => {
     const own = key.querySelector('svg:not(.code)'), from = key === plate ? get('#qr') : document.querySelector(own.querySelector('use')?.getAttribute('href') || 'nothing') || own, drawing = from.cloneNode(true), image = new Image();
@@ -316,12 +317,14 @@ async function company() {
   // Whatever one is about to press, its sign comes up on its face. The keys below it, it points at; for the rest a glance will do.
   let over = null; const show = (key, long) => signOf(key).then(sign => { if (robot === who && (long || over === key)) who.shows(sign, key, long || (key.closest('.reach') ? 0 : 1.6), !!key.closest('.reach')); });
   hear('pointerover', event => {
-    if (event.pointerType !== 'mouse') return; const key = event.target.closest('a, button'), was = over; if (key === over) return; over = key === who.touch ? null : key;
+    if (event.pointerType !== 'mouse') return; const key = event.target.closest('a, button, .word'), was = over; if (key === over) return; over = key === who.touch ? null : key;
     if (over) show(over); else if (was) who.rests();
   });
   hear('pointermove', event => { if (!over?.closest('.reach')) who.follow(event.clientX, event.clientY); });
   hear('pointerdown', event => { const key = event.target.closest('a, button'); if (event.pointerType === 'mouse' || key === who.touch) return; if (key) show(key, 1.8); else who.follow(event.clientX, event.clientY); });
+  hear('focusin', event => { const key = event.target.closest('a, button'); if (key && key !== who.touch && key.matches(':focus-visible')) show(key, 1.8); });      // whoever goes from key to key without a pointer sees it too
   hear('pointerleave', event => { if (event.pointerType === 'mouse') who.waves(); }, root);      // goodbye
+  hear('field', event => { for (const word of all('.word')) word.classList.toggle('lit', word.classList.contains(event.detail)); }, desk);      // the word it speaks of lights up
   who.touch.addEventListener('click', () => {
     who.poke(greet); if (!touch.matches || who.touch.dataset.known) return; who.touch.dataset.known = '1';      // a mouse finds out by itself, a finger is told once
     setTimeout(() => { if (robot === who) message(say('Giữ ngón tay trên robot để nhấc nó lên', 'Hold a finger on the robot to pick it up'), {time: 3400}); }, 1300);
