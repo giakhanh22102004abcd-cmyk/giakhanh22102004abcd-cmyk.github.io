@@ -93,8 +93,20 @@ document.addEventListener('focusin',e=>{
 const socialURL=key=>document.querySelector('.profile-icons use[href="#'+key+'"]').closest('a').href;
 /* The rooms: results, experience, the job post, questions and the list. Outside stands only their name, the
    words wait inside until someone asks for them. */
+/* On a slow machine the parts above a section can still change their height while the page moves to it. So once the page
+   stands still it is looked at whether the section is really there. Whoever scrolls by hand is left alone. */
+let journey=0;for(const kind of ['wheel','touchmove','keydown'])addEventListener(kind,()=>{journey++},{passive:true});
+function arrive(id){
+ const goal=document.getElementById(id),mine=++journey;if(!goal||goal.closest('dialog'))return;let last=null,still=0;
+ const look=()=>{
+  if(mine!==journey||document.querySelector('dialog[open]'))return;
+  const at=Math.round(goal.getBoundingClientRect().top);still=at===last?still+1:0;last=at;if(still<4){setTimeout(look,150);return}
+  if(Math.abs(at-parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop))>24)goal.scrollIntoView({behavior:'instant'});
+ };
+ setTimeout(look,600);
+}
 function enterRoom(id){const room=document.getElementById(id)?.closest('details.room');if(room)room.open=true;return room}
-document.addEventListener('click',e=>{const link=e.target.closest('a[href^="#"]');if(link)enterRoom(link.hash.slice(1))},true);
+document.addEventListener('click',e=>{const link=e.target.closest('a[href^="#"]');if(link){enterRoom(link.hash.slice(1));arrive(link.hash.slice(1))}},true);
 addEventListener('hashchange',()=>enterRoom(location.hash.slice(1)));
 if(enterRoom(location.hash.slice(1)))document.getElementById(location.hash.slice(1)).scrollIntoView();
 const navigation=$$('#nav a[href^="#"]').map(a=>[a,$(a.hash)]);
@@ -252,7 +264,7 @@ function filterProjects(){
 }
 // The list of skills is only fetched by someone who is about to use it.
 let skillList;
-const loadSkills=window.loadSkills=()=>skillList??=new Promise(done=>document.head.append(Object.assign(document.createElement('script'),{src:'match.js?v=20261228b',onload(){searchIndex=null;done();drawTools();filterProjects()},onerror:()=>done()})));
+const loadSkills=window.loadSkills=()=>skillList??=new Promise(done=>document.head.append(Object.assign(document.createElement('script'),{src:'match.js?v=20261228c',onload(){searchIndex=null;done();drawTools();filterProjects()},onerror:()=>done()})));
 query.addEventListener('focus',loadSkills,{once:true});
 function showProjects({text='',source=false}={}){query.value=text;sourceOnly.checked=source;if(text)loadSkills();filterProjects()}
 showProjects({text:typeof restored.query==='string'?restored.query:'',source:restored.sourceOnly===true});
@@ -267,7 +279,7 @@ for(const link of $$('a[href="#du-an"]'))link.addEventListener('click',()=>showP
 function goToSection(id){
  const el=document.getElementById(id);enterRoom(id);
  if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
- el.setAttribute('tabindex','-1');el.focus({preventScroll:true});el.scrollIntoView();
+ el.setAttribute('tabindex','-1');el.focus({preventScroll:true});el.scrollIntoView();arrive(id);
 }
 // A skill opens the list of projects that used it.
 function drawTools(){
@@ -355,7 +367,7 @@ function projectPage(p){
    projects comes near, or when a project opens before that. */
 let caseFile;
 function loadCases(){
- return caseFile??=Promise.all([['script','src','cases.js?v=20261228b'],['link','href','cases.css?v=20261228b']].map(([tag,key,file])=>new Promise((done,failed)=>
+ return caseFile??=Promise.all([['script','src','cases.js?v=20261228c'],['link','href','cases.css?v=20261228c']].map(([tag,key,file])=>new Promise((done,failed)=>
   document.head.append(Object.assign(document.createElement(tag),{[key]:file,onload:done,onerror:failed},tag==='link'?{rel:'stylesheet'}:{}))))).catch(()=>{caseFile=null});
 }
 async function fillCase(p){
