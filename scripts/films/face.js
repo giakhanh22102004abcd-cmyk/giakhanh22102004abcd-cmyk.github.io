@@ -97,9 +97,9 @@ function visage(m,{skin,hair,figure='man',face={},age=0,beard=.5,smile=.5,brow,g
  const ball=new T.SphereGeometry(1,28,20),bp=ball.attributes.position,bu=ball.attributes.uv;for(let i=0;i<bp.count;i++)bp.getZ(i)>-.2?bu.setXY(i,.5+bp.getX(i)/2,.5+bp.getY(i)/2):bu.setXY(i,.02,.5);
  const wet=new T.MeshStandardMaterial({map:eyeMap(),roughness:.16,metalness:0}),eyes=[-1,1].map(s=>{const o=new T.Group();o.position.set(s*.147*(1+.05*F.wide),.9065,.3185);o.scale.set(.069,.064,.0805);anchor.add(o);const e=new T.Mesh(ball,wet);o.add(e);return e});
  // Lashes and brows lie on the mesh.
- const ray=new T.Raycaster(),bare=new T.Mesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide})),down=v3(0,0,-1),from=v3();
- const skinZ=(x,y)=>{from.set(x,y,1);ray.set(from,down);return 1-(ray.intersectObject(bare)[0]?.distance??.6)};
- pos.array.set(rest);pos.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere();bare.updateMatrixWorld();
+ const down=v3(0,0,-1),from=v3();let cast;
+ const skinZ=(x,y)=>{cast??=raysOf(new T.Mesh(geo));const hits=cast(from.set(x,y,1),down);return 1-(hits.length?min(...hits):.6)};
+ pos.array.set(rest);pos.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere();
  const thick=brow??(lady?.62:1),strands=new T.MeshStandardMaterial({map:browMap(hair),transparent:true,depthWrite:false,roughness:.8,side:T.DoubleSide}),line=[[.046,lady?.962:.960],[.095,lady?.980:.974],[.150,lady?.992:.983],[.205,lady?.984:.976],[.252,lady?.958:.954]];
  const curve=new T.CatmullRomCurve3(line.map(([x,y])=>v3(x,y,0))),brows=[-1,1].map(s=>{const g=garment(4,22,strands,anchor);g.mesh.castShadow=false;g.mesh.renderOrder=-1;const u2=g.mesh.geometry.attributes.uv;for(let i=0;i<u2.count;i++)u2.setXY(i,u2.getX(i),1-u2.getY(i));return {s,g,rest:Array.from({length:5*23},(_,k)=>{const i=floor(k/23),j=k%23,p=curve.getPoint(j/22),x=s*p.x*(1+.05*F.wide),y=p.y+(.5-i/4)*.050*thick;return [x,y,skinZ(x,y)+.0045]})}});
  const lashOf=new T.MeshStandardMaterial({color:0x120b09,roughness:.9,side:T.DoubleSide}),rim=[[.089,.9095,.397],[.108,.9140,.400],[.130,.9155,.4015],[.149,.9170,.4020],[.168,.9168,.4015],[.185,.9145,.4000],[.198,.9100,.3940],[.210,.9030,.3860]],lashes=[-1,1].map(s=>{const g=garment(1,rim.length-1,lashOf,anchor);g.mesh.castShadow=false;return {s,g,rest:rim.map(([x,y,z])=>bend(s*x,y,z))}});

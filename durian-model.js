@@ -72,6 +72,17 @@ window.buildDurianModel=function(T,leafImage,atlas){
   const ref=document.createElement('canvas'),w=image.naturalWidth,h=image.naturalHeight;
   ref.width=w;ref.height=h;const rgb=bake(ref);rgb.drawImage(image,0,0);
   const arr=rgb.getImageData(0,0,w,h).data;
+  // One row of one half, read between the pixels of two rows of the picture. Two thousand calls of drawImage would
+  // do the same, but each of them fetches the whole picture back from the graphics card, ten seconds in all.
+  // The low-frequency light comes from the scene, not the source capture.
+  const baked=ctx.createImageData(512,1024),to=baked.data;
+  const half=(from,span,y,k)=>{
+   for(let i=0;i<256;i++,k++){
+    const at=Math.max(0,from+(i+.5)*span/256-.5),a=Math.floor(at),f=at-a,p=(y*w+a)*4,q=Math.min(a+1,w-1)*4+y*w*4,n=(y+1<h?w:0)*4;
+    const mix=c=>.5*((1-f)*(arr[p+c]+arr[p+n+c])+f*(arr[q+c]+arr[q+n+c]));
+    to[k*4]=mix(0)*.86+14;to[k*4+1]=mix(1)*.87+25;to[k*4+2]=mix(2)*.77+18;to[k*4+3]=255;
+   }
+  };
   for(let j=0;j<1024;j++){
    const y=Math.round(h*(.012+.921*j/1023)),base=y*w*4;
    let l=0,r=w-1;
@@ -80,15 +91,8 @@ window.buildDurianModel=function(T,leafImage,atlas){
    const m=Math.max(l+1,Math.min(r-1,w*(.494+.005*Math.cos(j/285))));
    const inset=Math.min(6,(r-l)*.028);
    if(r-l<6)continue;
-   ctx.drawImage(image,l+inset,y,m-l-inset,2,0,j,256,1);
-   ctx.drawImage(image,m,y,r-m-inset,2,256,j,256,1);
-  }
-  const baked=ctx.getImageData(0,0,512,1024);
-  for(let i=0;i<baked.data.length;i+=4){
-   // The low-frequency light comes from the scene, not the source capture.
-   baked.data[i]=baked.data[i]*.86+14;
-   baked.data[i+1]=baked.data[i+1]*.87+25;
-   baked.data[i+2]=baked.data[i+2]*.77+18;
+   half(l+inset,m-l-inset,y,j*512);
+   half(m,r-m-inset,y,j*512+256);
   }
   ctx.putImageData(baked,0,0);
  }

@@ -26,6 +26,30 @@ const group=(parent,...kids)=>{const g=new T.Group();if(kids.length)g.add(...kid
 const link=(a,b,r,material,parent)=>{const d=b.clone().sub(a),l=d.length(),m=put(new T.CylinderGeometry(r,r,1,12),material,0,0,0,parent);m.position.copy(a).add(b).multiplyScalar(.5);m.scale.y=l;m.quaternion.setFromUnitVectors(v3(0,1,0),d.divideScalar(l||1));return m};
 const tubeOf=(points,r,material,parent,closed=false,n=0)=>put(new T.TubeGeometry(new T.CatmullRomCurve3(points,closed),n||points.length*10,r,12,closed),material,0,0,0,parent);
 const show=(o,k)=>{o.visible=k>.001;o.scale.setScalar(max(1e-4,k));return o};
+/* Rays against one mesh, thousands of them while a person gets his hair and brows. The triangles lie in flat arrays, in
+   packs with a ball round each, and a ray only looks into the packs that it meets. d has the length 1. Gives the
+   distances of all hits, on either side of the skin and in no order. */
+const raysOf=mesh=>{
+ mesh.updateMatrixWorld();const p=mesh.geometry.attributes.position,ix=mesh.geometry.index,n=(ix?ix.count:p.count)/3,V=new Float64Array(n*9),a=v3(),many=32,packs=Math.ceil(n/many),ball=new Float64Array(packs*4);
+ for(let i=0;i<n*3;i++)a.fromBufferAttribute(p,ix?ix.getX(i):i).applyMatrix4(mesh.matrixWorld).toArray(V,i*3);
+ for(let k=0;k<packs;k++){
+  const from=k*many*9,to=min(n,(k+1)*many)*9,low=[1e9,1e9,1e9],high=[-1e9,-1e9,-1e9];for(let i=from;i<to;i++){const c=i%3;low[c]=min(low[c],V[i]);high[c]=max(high[c],V[i])}
+  const m=low.map((x,c)=>(x+high[c])/2);let r=0;for(let i=from;i<to;i+=3)r=max(r,Math.hypot(V[i]-m[0],V[i+1]-m[1],V[i+2]-m[2]));ball.set([...m,r+1e-6],k*4);
+ }
+ return ({x:ox,y:oy,z:oz},{x:dx,y:dy,z:dz})=>{
+  const hits=[];
+  for(let k=0;k<packs;k++){
+   const cx=ball[k*4]-ox,cy=ball[k*4+1]-oy,cz=ball[k*4+2]-oz,r=ball[k*4+3],s=cx*dx+cy*dy+cz*dz;if(s<-r||cx*cx+cy*cy+cz*cz-s*s>r*r)continue;
+   for(let i=k*many*9,end=min(n,(k+1)*many)*9;i<end;i+=9){
+    const ax=V[i],ay=V[i+1],az=V[i+2],ex=V[i+3]-ax,ey=V[i+4]-ay,ez=V[i+5]-az,fx=V[i+6]-ax,fy=V[i+7]-ay,fz=V[i+8]-az,px=dy*fz-dz*fy,py=dz*fx-dx*fz,pz=dx*fy-dy*fx,det=ex*px+ey*py+ez*pz;if(!det)continue;
+    const tx=ox-ax,ty=oy-ay,tz=oz-az,u=(tx*px+ty*py+tz*pz)/det;if(u<0||u>1)continue;
+    const qx=ty*ez-tz*ey,qy=tz*ex-tx*ez,qz=tx*ey-ty*ex,w=(dx*qx+dy*qy+dz*qz)/det;if(w<0||u+w>1)continue;
+    const t=(fx*qx+fy*qy+fz*qz)/det;if(t>=0)hits.push(t);
+   }
+  }
+  return hits;
+ };
+};
 
 /* A picture painted on a canvas: icons and bars only, never words, so that one film serves both languages. */
 const sheet=(w,h,paint)=>{const c=new OffscreenCanvas(w,h),x=c.getContext('2d');const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;map.redraw=(...a)=>{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);paint(x,w,h,...a);map.needsUpdate=true};map.redraw(0);return map};
@@ -176,6 +200,8 @@ async function open({name,W,H,view,plain}){
  bare=!!plain;if(bare){scene.updateMatrixWorld(true);clear()}
  scene.traverse(o=>{if(o.isMesh&&o.material&&'envMapIntensity' in o.material&&!o.material.userData.env)o.material.envMapIntensity=film.reflect??.55});
  let at=0;starts=film.steps.map(s=>{const a=at;at+=s;return a});total=at;
+ // All shaders are handed to the graphics card at once: it translates them side by side, one after the other takes twice as long.
+ renderer.compile(scene,camera);
  frame(0);let triangles=renderer.info.render.triangles;
  return {steps:film.steps,triangles};
 }

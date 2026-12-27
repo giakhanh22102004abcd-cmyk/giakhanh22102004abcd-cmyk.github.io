@@ -53,8 +53,8 @@ function barber(m,color,{grey=0,style='crop'}={}){
  const old=anchor.children.findIndex(o=>o.geometry?.type==='PlaneGeometry'&&o.material===m.tones.hair);anchor.children.slice(old).forEach(o=>anchor.remove(o));
  const rings=44,sectors=120,line=curveOf(HAIRLINE),edgeAt=a=>{const x=abs(a>PI?a-2*PI:a);return line(x)[0]+.010*sin(29*a)+.012*sin(47*a+1.3)},C=v3(0,1,-.03);
  if(!scalpOf){
-  const bare=new T.Mesh(anchor.children[0].geometry,new T.MeshBasicMaterial({side:T.DoubleSide})),ray=new T.Raycaster(),d=v3();bare.updateMatrixWorld();scalpOf=new Float32Array((rings+1)*(sectors+1));
-  for(let i=0;i<=rings;i++)for(let j=0;j<=sectors;j++){const a=2*PI*(j%sectors)/sectors,e=edgeAt(a)*i/rings;if(j===sectors){scalpOf[i*(sectors+1)+j]=scalpOf[i*(sectors+1)];continue}d.set(sin(a)*sin(e),cos(e),cos(a)*sin(e));ray.set(C,d);const hits=ray.intersectObject(bare);let far=.45;for(const h of hits)if(h.distance<.62)far=max(far===.45?0:far,h.distance);scalpOf[i*(sectors+1)+j]=far}
+  const cast=raysOf(new T.Mesh(anchor.children[0].geometry)),d=v3();scalpOf=new Float32Array((rings+1)*(sectors+1));
+  for(let i=0;i<=rings;i++)for(let j=0;j<=sectors;j++){const a=2*PI*(j%sectors)/sectors,e=edgeAt(a)*i/rings;if(j===sectors){scalpOf[i*(sectors+1)+j]=scalpOf[i*(sectors+1)];continue}d.set(sin(a)*sin(e),cos(e),cos(a)*sin(e));let far=.45;for(const h of cast(C,d))if(h<.62)far=max(far===.45?0:far,h);scalpOf[i*(sectors+1)+j]=far}
   // The ear must not push the hair out: a little smoothing round the head.
   for(let n=0;n<3;n++){const was=scalpOf.slice();for(let i=1;i<=rings;i++)for(let j=0;j<=sectors;j++){const k=i*(sectors+1),q=j%sectors;scalpOf[k+j]=min(was[k+j],.25*was[k+(q+sectors-1)%sectors]+.5*was[k+q]+.25*was[k+(q+1)%sectors])}}
  }
@@ -90,8 +90,8 @@ function barber(m,color,{grey=0,style='crop'}={}){
    const tie=put(new T.TorusGeometry(.066,.020,12,28),clay(0x2b2f36,{roughness:.7}),0,1.118,-.62,anchor);tie.rotation.x=.12;
   }else{
    // Down past the ears to the chin: it hangs from the widest place above it.
-   const A0=1.20,rows=40,cols=72,ray=new T.Raycaster(),bare=new T.Mesh(anchor.children[0].geometry,new T.MeshBasicMaterial({side:T.DoubleSide})),d=v3(),from=v3(),R=[];bare.updateMatrixWorld();
-   for(let j=0;j<=cols;j++){const a=A0+(2*PI-2*A0)*j/cols;let wide=0;R[j]=[];for(let i=0;i<=rows;i++){const h=mix(1.20,.27,i/rows);d.set(sin(a),0,cos(a));from.set(0,h,-.03);ray.set(from,d);let far=0;for(const k of ray.intersectObject(bare))if(k.distance<.60)far=max(far,k.distance);const edge=S(0,.12,min(j,cols-j)/cols);wide=max(wide*.996,far+mix(.010,.060,edge)*S(-.06,.30,i/rows));R[j][i]=wide}}
+   const A0=1.20,rows=40,cols=72,cast=raysOf(new T.Mesh(anchor.children[0].geometry)),d=v3(),from=v3(),R=[];
+   for(let j=0;j<=cols;j++){const a=A0+(2*PI-2*A0)*j/cols;let wide=0;R[j]=[];for(let i=0;i<=rows;i++){const h=mix(1.20,.27,i/rows);d.set(sin(a),0,cos(a));from.set(0,h,-.03);let far=0;for(const k of cast(from,d))if(k<.60)far=max(far,k);const edge=S(0,.12,min(j,cols-j)/cols);wide=max(wide*.996,far+mix(.010,.060,edge)*S(-.06,.30,i/rows));R[j][i]=wide}}
    // The ears must not show through.
    for(let n=0;n<14;n++)for(let i=0;i<=rows;i++){const was=R.map(q=>q[i]);for(let j=1;j<cols;j++)R[j][i]=.25*was[j-1]+.5*was[j]+.25*was[j+1]}
    garment(rows,cols,q,anchor).set((v,_,o,i,j)=>{const a=A0+(2*PI-2*A0)*j/cols,back=S(.2,1,-cos(a)),low=style==='long'?mix(.24,-.34,S(.30,.86,-cos(a))):.30-.05*back,h=mix(1.20,low+.012*sin(23*a),v),k=clamp((1.20-h)/.93)*rows,k0=min(rows-1,floor(k)),r=mix(R[j][k0],R[j][k0+1],k-k0)*(1-(style==='long'?.05:.11)*S(.72,1,v))*(1+.012*sin(27*a+3*v)+.010*sin(11*a-4*v))*(style==='long'?1-.16*abs(sin(a))*S(.45,.80,v):1);o.set(sin(a)*r,h,-.03+cos(a)*r-(style==='long'?.05*S(.55,1,v)*back:0))},false);

@@ -94,6 +94,7 @@ async function plateOfRoom(build,{blur=0,soft=.20,fov=46,at=[0,1.35,0],from=[0,1
  if(blur){renderer.render(s,cam);renderer.render(s,cam);x.filter=`blur(${blur}px)`;x.drawImage(canvas,(W-H)/2,0,H,H,-2*blur,-2*blur,size+4*blur,size+4*blur);return c}
  l.castShadow=true;l.shadow.mapSize.setScalar(2048);Object.assign(l.shadow.camera,{left:-6,right:6,top:5,bottom:-5,near:.5,far:20});l.shadow.bias=-.0005;l.shadow.normalBias=.02;l.shadow.radius=4;
  // The picture is larger than the canvas, so it is drawn in parts.
+ renderer.compile(s,cam);
  for(let v=0;v<size;v+=H)for(let u=0;u<size;u+=W){cam.setViewOffset(size,size,u,v,W,H);renderer.render(s,cam);if(!u&&!v)renderer.render(s,cam);x.drawImage(canvas,u,v)}
  outOfFocus(c,soft*size/fov);c.room=true;return c;
 }
