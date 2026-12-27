@@ -449,13 +449,14 @@ function cast(here) {
 const bubble = document.createElement('button'); let hush = null, ears = null;      // hush: how to stop it; ears: where it is heard
 bubble.type = 'button'; bubble.className = 'bubble'; bubble.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path class="horn" d="M3 9.4v5.2h3.7l5.3 4.3V5.1L6.7 9.4z"/><path class="wave" d="M15.7 8.8a4.6 4.6 0 0 1 0 6.4M18.6 5.9a8.6 8.6 0 0 1 0 12.2"/><rect class="hush" x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor"/></svg><span></span>';
 const voiced = () => { bubble.lastChild.textContent = hush ? say('Dừng', 'Stop') : say('Nghe', 'Listen'); bubble.setAttribute('aria-label', hush ? say('Dừng, đừng đọc nữa', 'Stop speaking') : say('Nghe robot giới thiệu Khánh và đọc số điện thoại', 'Hear the robot introduce Khánh and read out his number')); bubble.classList.toggle('on', !!hush); };
+const voice = () => import('./voice.js?v=3'); for (const what of ['pointerenter', 'pointerdown', 'focus']) bubble.addEventListener(what, () => { voice().then(() => window.liveVoice.bring(root.lang)).catch(() => {}); });
 bubble.addEventListener('click', async () => {
   if (hush) return hush(); if (!robot || bubble.classList.contains('wait')) return; const who = robot, lang = root.lang;
   const aloud = how => { if (navigator.audioSession) navigator.audioSession.type = how; };      // an iPhone switched to silent speaks as well, once it is asked to
   bubble.classList.add('wait');
   try {
     aloud('playback'); ears = ears || new (window.AudioContext || window.webkitAudioContext)(); ears.resume();      // only the press itself may open them
-    await import('./voice.js?v=2'); toast.setAttribute('aria-live', 'off');
+    await voice(); toast.setAttribute('aria-live', 'off');
     const stop = await window.liveVoice.speak(lang, ears, {robot: who, number: () => raised, write: (text, time) => message(text, {time}), act: () => { briefly(get('.call'), 'act', 950); tiles?.shine(); }, over() { hush = null; voiced(); toast.classList.remove('show'); toast.removeAttribute('aria-live'); ears.suspend(); aloud('auto'); }});
     hush = stop; if (robot !== who || root.lang !== lang || document.hidden) stop();
   } catch { aloud('auto'); message(say('Chưa mở được tiếng. Bấm lại giúp mình', 'No sound yet. Please try again')); }
