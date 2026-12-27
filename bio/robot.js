@@ -6,8 +6,8 @@
 'use strict';
 const robotLight = new Image(); robotLight.src = 'robot.webp?v=1';      // on its way before the room is ready
 window.liveRobot = async function ({desk, still}) {
-  const {PI, sin, cos, tan, min, max, abs, sign, hypot, round, pow, atan2, random} = Math;
-  const STAND = [-.62, -.955, -.28], NECK = [0, .186, 0], LONG = .068, FAR = 2.3;      // where it stands in the room, where its head turns, how long an arm is, how far away the eye is
+  const {PI, sin, cos, tan, min, max, abs, sign, hypot, round, pow, sqrt, atan2, random} = Math;
+  const HOME = -.62, STAND = [HOME, -.955, -.28], NECK = [0, .186, 0], TOP = .366, LONG = .068, FAR = 2.3;      // where it stands in the room, where its head turns, how long an arm is, how far away the eye is
   const clamp = (x, a = 0, b = 1) => min(b, max(a, x)), breathe = () => new Promise(done => setTimeout(done));
   const canvas = document.createElement('canvas'); canvas.className = 'robot'; canvas.setAttribute('aria-hidden', 'true');
   const touch = document.createElement('button'); touch.className = 'poke'; touch.tabIndex = -1; touch.setAttribute('aria-hidden', 'true');
@@ -122,11 +122,11 @@ window.liveRobot = async function ({desk, still}) {
       c = mix(film(c * bright), shown, lit);
       o = vec4(c, 1.) * (mirror > 0. ? mirror * smoothstep(.13, .0, p.y) : 1.);
     }`], [`
-    out vec2 at; void main() { at = vec2(gl_VertexID & 1, gl_VertexID >> 1); vec3 p = vec3(mix(-.9224, -.2024, at.x), stand.y + .0004, mix(-.59, .01, at.y)); gl_Position = seen(p); }`, `
+    out vec2 at; void main() { at = vec2(gl_VertexID & 1, gl_VertexID >> 1); vec3 p = vec3(stand.x + mix(-.3024, .4176, at.x), stand.y + .0004, mix(-.59, .01, at.y)); gl_Position = seen(p); }`, `
     in vec2 at; out vec4 o; uniform float lifted;
     float foot(vec2 p, float s) { vec2 q = abs(p - vec2(stand.x + .041 * s * size, stand.z + .012 * size)) / size - vec2(.031, .043) + .022; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .022; }
     void main() {                             // the shade under it; the light that is left was measured with and without it
-      vec2 p = vec2(mix(-.9224, -.2024, at.x), mix(-.59, .01, at.y)), k = clamp(at, vec2(.008, .016), vec2(.992, .984)); float s = pow(textureLod(light, vec2(.5 + k.x * .5, 2./3. + k.y / 3.), 0.).r, 2.2), d = min(foot(p, -1.), foot(p, 1.));
+      vec2 p = vec2(stand.x + mix(-.3024, .4176, at.x), mix(-.59, .01, at.y)), k = clamp(at, vec2(.008, .016), vec2(.992, .984)); float s = pow(textureLod(light, vec2(.5 + k.x * .5, 2./3. + k.y / 3.), 0.).r, 2.2), d = min(foot(p, -1.), foot(p, 1.));
       s = mix(1., s, 1. - .75 * lifted) * (1. - .62 * exp(-max(d, 0.) / (.0050 + .05 * lifted)) * (1. - .8 * lifted));
       vec2 e = smoothstep(vec2(0.), vec2(.10, .12), min(at, 1. - at)); o = vec4(0., 0., 0., (1. - pow(s, .55)) * e.x * smoothstep(0., .1, at.y) * smoothstep(1., .985, at.y));
     }`]].map(([vertex, fragment]) => {
@@ -161,8 +161,9 @@ window.liveRobot = async function ({desk, still}) {
 
   /* How it moves: every joint is pulled towards its goal by a spring of its own */
   const spring = (value, stiff, damp) => ({x: value, v: 0, to: value, stiff, damp, step(dt) { this.v += ((this.to - this.x) * this.stiff - this.v * this.damp) * dt; this.x += this.v * dt; return abs(this.v) * .1 + abs(this.to - this.x); }});
-  const yaw = spring(.23, 80, 13.5), nod = spring(.12, 90, 15), lean = spring(0, 60, 9), turn = spring(.10, 34, 10), eyeX = spring(0, 420, 38), eyeY = spring(0, 420, 38), open = spring(0, 900, 56), glad = spring(0, 300, 34), tell = spring(0, 300, 34), spark = spring(0, 60, 14), squash = spring(0, 420, 17);
-  const arms = [spring, spring].map(s => [s(.30, 90, 13), s(-.12, 110, 12), s(.25, 90, 15)]), springs = [yaw, nod, lean, turn, open, glad, tell, spark, squash, ...arms.flat()];
+  const yaw = spring(.23, 80, 13.5), nod = spring(.12, 90, 15), lean = spring(0, 60, 9), turn = spring(.10, 34, 10), eyeX = spring(0, 420, 38), eyeY = spring(0, 420, 38), open = spring(0, 900, 56), glad = spring(0, 300, 34), tell = spring(0, 300, 34), spark = spring(0, 60, 14), squash = spring(0, 420, 17), swing = spring(0, 74, 6.5), pullX = spring(0, 420, 30), pullY = spring(0, 420, 30);
+  const arms = [spring, spring].map(s => [s(.30, 90, 13), s(-.12, 110, 12), s(.25, 90, 15)]), springs = [yaw, nod, lean, turn, open, glad, tell, spark, squash, swing, ...arms.flat()];
+  let held = null, hung = false, drift = 0, dropped = 0;      // the hand that holds it, whether it hangs by its antenna, how fast it flies to the side, when it was let go
   let up = 0, rise = 0, wave = 0, whirl = 0, aim = null;
   // where things are: the scale of the page, and where on it the eye looks straight ahead
   let m = 0, ox = 0, oy = 0, eye = [0, 0, 0], box = null; const size = 1;
@@ -175,8 +176,8 @@ window.liveRobot = async function ({desk, still}) {
   const give = (at, values) => { for (const what in values) if (at[what] !== undefined) { const v = values[what]; if (typeof v === 'number') gl.uniform1f(at[what], v); else if (what === 'joint') gl.uniformMatrix4fv(at[what], false, v); else if (what === 'arm' || what === 'lump') gl.uniform4fv(at[what], v); else gl[`uniform${v.length}fv`](at[what], v); } };
   function paint() {
     if (!box || gl.isContextLost()) return;
-    const s = squash.x, base = joint([0, 0, 0], turn.x + 2 * PI * whirl * whirl * (3 - 2 * whirl), 0, 0, 1 + s * .35, 1 - s * .7), body = mul(base, joint([0, .06, 0], (yaw.x - turn.x) * .22, -nod.x * .06, lean.x * .5)), head = mul(body, joint(NECK, (yaw.x - turn.x) * .78, -nod.x, lean.x)), [w, h] = [canvas.width, canvas.height];
-    const values = {view: [box.w, box.h, ox - box.x, oy - box.y], m, eye, stand: STAND, size, up, bright: 10.4, joint: [...base, ...body, ...head], arm: arms.flatMap(([a, b, c]) => [a.x, b.x, c.x, 0]), lump: [...move(body, [0, .112, 0]), .060, ...move(head, [0, .258, 0]), .080], gaze: [eyeX.x, eyeY.x, clamp(open.x), clamp(glad.x)], tell: clamp(tell.x), spark: clamp(spark.x), lifted: clamp(up / .12), mirror: 0};
+    const s = squash.x, base = mul(joint([0, hung ? TOP : 0, 0], 0, 0, swing.x), joint([0, 0, 0], turn.x + 2 * PI * whirl * whirl * (3 - 2 * whirl), 0, 0, 1 + s * .35, 1 - s * .7)), body = mul(base, joint([0, .06, 0], (yaw.x - turn.x) * .22, -nod.x * .06, lean.x * .5)), head = mul(body, joint(NECK, (yaw.x - turn.x) * .78, -nod.x, lean.x)), [w, h] = [canvas.width, canvas.height];
+    const values = {view: [box.w, box.h, ox - box.x, oy - box.y], m, eye, stand: STAND, size, up, bright: 10.4, joint: [...base, ...body, ...head], arm: arms.flatMap(([a, b, c]) => [a.x, b.x, c.x, 0]), lump: [...move(body, [0, .112, 0]), .060, ...move(head, [0, .258, 0]), .080], gaze: [eyeX.x, eyeY.x, clamp(open.x, 0, 1.3), clamp(glad.x)], tell: clamp(tell.x), spark: clamp(spark.x), lifted: clamp(up / .12), mirror: 0};
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const use = ({p, at}, more) => { gl.useProgram(p); gl.uniform1i(at.light, 0); if (at.sign_) gl.uniform1i(at.sign_, 1); give(at, {...values, ...more}); };
     gl.disable(gl.DEPTH_TEST); use(shade); gl.bindVertexArray(nothing); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -185,10 +186,10 @@ window.liveRobot = async function ({desk, still}) {
   }
   const project = ([x, y, z]) => { const q = (FAR - z) / FAR; return [ox + m * x / q, oy - m * y / q]; };      // seen from the usual place
   // The part of the page its canvas takes, on whole dots of the screen. For a jump from high up it reaches higher.
-  let reach = 0;
+  let reach = 0, fitted = 0;
   function fit() {
-    const dpr = devicePixelRatio || 1, k = dpr * (dpr < 2 ? 2 : 1), snap = v => round(v * dpr) / dpr, [x0] = project([STAND[0] - .36, 0, .01]), [x1, y1] = project([STAND[0] + .46, STAND[1], .02]), [xs, ys] = project([STAND[0], STAND[1] + .50 + reach, STAND[2]]), x = snap(x0), y = snap(ys - .03 * m), w = snap(x1 - x0), h = snap(y1 - ys + .06 * m);
-    box = {x, y, w, h}; Object.assign(canvas.style, {left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px'}); canvas.width = round(w * k); canvas.height = round(h * k);
+    const dpr = devicePixelRatio || 1, k = dpr * (dpr < 2 ? 2 : 1), snap = v => round(v * dpr) / dpr, [x0] = project([STAND[0] - .36, 0, .01]), [, y1] = project([STAND[0] + .46, STAND[1], .02]), [, ys] = project([STAND[0], STAND[1] + .50 + reach, STAND[2]]), x = snap(x0), y = snap(ys - .03 * m), w = snap(.84 * m), h = snap(y1 - ys + .06 * m), dots = [round(w * k), round(h * k)];
+    box = {x, y, w, h}; Object.assign(canvas.style, {left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px'}); if (canvas.width !== dots[0] || canvas.height !== dots[1]) [canvas.width, canvas.height] = dots; fitted = STAND[0];
     const [bx, by] = project([STAND[0], STAND[1] + .37, STAND[2]]), [, bottom] = project([0, STAND[1], STAND[2] + .05]), wide = .27 * m / 1.12; Object.assign(touch.style, {left: bx - wide / 2 + 'px', top: by + 'px', width: wide + 'px', height: bottom - by + 'px'});
   }
 
@@ -201,18 +202,30 @@ window.liveRobot = async function ({desk, still}) {
   }
   let blinks = 0, idle = 0, seen = 0, asleep = false, left = 0;
   const blink = () => { open.to = .02; soon(.10, () => { open.to = 1; }); }, say = which => { if (which) { if (drawn !== which && tell.x > .5) tell.x = .15; draw(which); } tell.to = which ? 1 : 0; }, rest = () => { aim = null; glad.to = 0; say(''); point(false); lean.to = 0; };
-  const point = on => { const [a, b, c] = arms[0]; [a.to, b.to, c.to] = on ? [1.18, .06, 1.05] : [.30, -.12, .25]; };
+  const stretch = (which, ...how) => which.forEach(([a, b, c]) => { [a.to, b.to, c.to] = how; }), point = on => on ? stretch([arms[0]], 1.18, .06, 1.05) : stretch(arms, .30, -.12, .25);
   const jump = v => { squash.to = .10; soon(.09, () => { squash.to = 0; squash.v = -1.6; rise = v; up = .0005; }); };
   function step(dt) {
     look();
-    if (up > 0) { rise -= 7.5 * dt; up += rise * dt; if (up <= 0) { up = 0; squash.v = min(3.2, -rise * 2.1); if (rise < -1.3) { rise *= -.22; up = .0005; } else rise = 0; if (reach) { reach = 0; fit(); } } }
+    if (held) {                               // it hangs by its antenna, and what is below stays behind when the hand moves on
+      const t = clock(); pullX.to = held.x; pullY.to = held.y; pullX.step(dt); pullY.step(dt); STAND[0] = pullX.x; up = max(.0005, pullY.x); rise = 0; swing.to = clamp(-pullX.v * .30, -.75, .75); open.to = 1.22;
+      arms.forEach(([a, b, c], i) => { a.to = 2.05 + .30 * sin(t * 12 + i * 2.4); b.to = .45 * sin(t * 9 + i); c.to = .15; });
+    } else if (up > 0) {
+      rise -= 7.5 * dt; up += rise * dt; STAND[0] = within(STAND[0] + drift * dt);
+      if (up <= 0) { up = 0; squash.v = min(3.2, -rise * 2.1); if (hung) { STAND[0] += TOP * sin(swing.x); hung = false; } if (rise < -1.3) { rise *= -.22; up = .0005; drift *= .4; } else rise = drift = 0; if (reach) { reach = 0; fit(); } }
+    }
     if (wave > 0) { const [a, b, c] = arms[0]; wave -= dt; if (wave > 0) { a.to = 1.86; c.to = .15; b.to = .55 + .52 * sin(wave * 15); lean.to = -.07; } else { a.to = .30; b.to = -.12; c.to = .25; lean.to = 0; } }
-    whirl = max(0, whirl - dt / .44); let busy = up > 0 || wave > 0 || whirl > 0 ? 1 : 0; for (const s of springs) busy = max(busy, s.step(dt)); return max(busy, 20 * eyeX.step(dt), 20 * eyeY.step(dt));
+    whirl = max(0, whirl - dt / .44); let busy = held || up > 0 || wave > 0 || whirl > 0 ? 1 : 0; for (const s of springs) busy = max(busy, s.step(dt)); return max(busy, 20 * eyeX.step(dt), 20 * eyeY.step(dt));
   }
+  const within = x => clamp(x, max(HOME - .36, -ox / m * (FAR - STAND[2]) / FAR + .13), HOME + .17);      // as far as the step is free: not over the edge of the page, not into his shoes
+  // Put down somewhere else, it goes home in small hops.
+  const trot = () => {
+    if (held) return; if (up > 0) return soon(.2, trot); const d = HOME - STAND[0]; if (abs(d) < .01) { STAND[0] = HOME; aim = null; glad.to = 1; soon(1.1, () => { glad.to = 0; }); soon(3, live); return wake(); }
+    const stride = clamp(d, -.09, .09); aim = [STAND[0] + sign(d) * .8, STAND[1] + .24, .1]; jump(.85); soon(.092, () => { drift = stride / .2267; }); soon(.44, trot); wake();
+  };
   const doze = () => { asleep = true; rest(); aim = [STAND[0] + .1, STAND[1] - .2, .5]; open.to = .02; spark.to = 0; };      // nobody there for a while: it nods off, and nothing is drawn any more
   const rouse = () => { seen = clock(); if (!asleep) return; asleep = false; aim = null; open.to = 1; squash.v = -.8; forget(); soon(3, live); };
   function live() {                           // left alone, it blinks, and now and then looks about
-    if (clock() - seen > 75) return doze();
+    if (clock() - seen > 75) return doze(); if (abs(STAND[0] - HOME) > .01 && !up) return trot();
     blink(); if (!(++blinks % 3) && !aim && !tell.to) { const what = ++idle % 3, [where, long] = [[HIM, 1.5], [number(), 1.3], [places(), 1.7]][what]; aim = where; if (what === 2) desk.dispatchEvent(new Event('glance')); soon(long, () => { if (aim === where) aim = null; }); if (what === 1) soon(.4, () => { lean.to = .09; }), soon(long, () => { lean.to = 0; }); }
     soon(2.4 + random() * 3.6, live);
   }
@@ -223,17 +236,44 @@ window.liveRobot = async function ({desk, still}) {
   function loop(now) {
     frame = 0; if (gone) return; const dt = clamp((now - last) / 1000, 0, .05); last = now; let busy = 0;
     for (const t = clock(), due = plan.filter(p => p.at <= t); due.length;) { const p = due.shift(); plan.splice(plan.indexOf(p), 1); p.act(); }
-    for (let n = 4; n--;) busy = step(dt / 4);
-    paint(); if (!there || document.hidden) return;
+    if (held) carry(); for (let n = 4; n--;) busy = step(dt / 4);
+    if (fitted !== STAND[0]) fit(); paint(); if (!there || document.hidden) return;
     if (busy > .004) frame = requestAnimationFrame(loop); else if (plan.length) nap = setTimeout(wake, max(0, (min(...plan.map(p => p.at)) - clock()) * 1000));
   }
   const ears = new AbortController(), hear = (who, what, act) => who.addEventListener(what, act, {passive: true, signal: ears.signal});
   const leave = () => { gone = true; cancelAnimationFrame(frame); clearTimeout(nap); ears.abort(); watch.disconnect(); canvas.remove(); touch.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
   const watch = new IntersectionObserver(([entry]) => { there = entry.isIntersecting; wake(); }); watch.observe(canvas);
-  hear(document, 'visibilitychange', () => { if (document.hidden) { left = clock(); return; } if (!first && !still && clock() - left > 12) { rouse(); wave = 1.2; glad.to = 1; soon(1.5, () => { glad.to = 0; }); } wake(); });      // welcome back
+  hear(document, 'visibilitychange', () => { if (document.hidden) { left = clock(); drop(); return; } if (!first && !still && clock() - left > 12) { rouse(); wave = 1.2; glad.to = 1; soon(1.5, () => { glad.to = 0; }); } wake(); });      // welcome back
   hear(canvas, 'webglcontextlost', leave); hear(desk, 'lost', leave);
 
-  let away = 0;
+  /* It can be picked up: by the mouse at once, by a finger that rests on it for a moment. A finger that moves on scrolls the page, as anywhere else. */
+  let hand = null; const HIGHEST = .42;
+  const grip = () => { const a = desk.getBoundingClientRect(), q = (FAR - STAND[2]) / FAR; return [(hand.x - a.left - ox) / m * q - eye[0] * (q - 1), (oy + a.top - hand.y) / m * q - eye[1] * (q - 1)]; };      // where in the room, as far away as it stands, the hand is
+  const carry = () => { const [x, y] = grip(); held.x = within(x + held.dx); held.y = clamp(y + held.dy, .02, HIGHEST); };
+  const lift = () => {
+    rouse(); forget(); rest(); wave = whirl = 0; const [x, y] = grip(); held = {x: STAND[0], y: max(up, .03), dx: STAND[0] - x, dy: up - y}; pullX.x = STAND[0]; pullY.x = up; pullX.v = pullY.v = 0;
+    hung = true; reach = HIGHEST; fit(); touch.classList.add('held'); if (hand.finger) navigator.vibrate?.(14); wake();
+  };
+  const drop = () => {
+    if (hand) clearTimeout(hand.wait); hand = null; if (!held) return; held = null; dropped = clock(); touch.classList.remove('held');
+    rise = clamp(pullY.v * .7, -1, sqrt(15 * max(0, HIGHEST - up))); drift = clamp(pullX.v * .5, -1, 1); swing.to = 0; open.to = 1; point(false); soon(.9, trot); wake();
+  };
+  // Under the mouse it holds up its arms: it would like to be picked up.
+  hear(touch, 'pointerenter', event => { if (event.pointerType !== 'mouse' || still || first || held || up > 0) return; rouse(); say(''); stretch(arms, 1.95, .25, .20); glad.to = 1; wake(); });
+  hear(touch, 'pointerleave', () => { if (held || !glad.to) return; point(false); glad.to = 0; wake(); });
+  hear(touch, 'pointerdown', event => {
+    event.stopPropagation(); if (still || first || event.button || hand) return; const finger = event.pointerType === 'touch', {pointerId: id, clientX: x, clientY: y} = event; hand = {id, x, y, from: [x, y], finger};
+    if (finger) hand.wait = setTimeout(() => { if (hand) lift(); }, 230); else touch.setPointerCapture(id);
+  });
+  hear(touch, 'pointermove', event => {
+    if (event.pointerId !== hand?.id) return; [hand.x, hand.y] = [event.clientX, event.clientY];
+    if (!held) { if (hypot(hand.x - hand.from[0], hand.y - hand.from[1]) < 6) return; if (hand.finger) return drop(); lift(); }
+    wake();
+  });
+  for (const what of ['pointerup', 'pointercancel', 'lostpointercapture']) hear(touch, what, event => { if (event.pointerId === hand?.id) drop(); });
+  for (const what of ['touchmove', 'contextmenu']) touch.addEventListener(what, event => { if (held) event.preventDefault(); }, {passive: false, signal: ears.signal});
+
+  let away = 0, waved = clock();
   return {
     canvas, touch, leave,
     /* Held still, for a picture of it */
@@ -256,10 +296,11 @@ window.liveRobot = async function ({desk, still}) {
       soon(6.2, () => { if (aim) return; const where = aim = places(); desk.dispatchEvent(new Event('glance')); soon(1.8, () => { if (aim === where) aim = null; }); }); soon(9, live); wake();
     },
     /* The pointer, or something on the page, that it follows for a while */
-    follow(x, y) { if (still || first) return; rouse(); const a = desk.getBoundingClientRect(); aim = spot(x - a.left, y - a.top); clearTimeout(away); away = setTimeout(() => { aim = null; }, 2600); wake(); },
+    follow(x, y) { if (still || first || held) return; rouse(); const a = desk.getBoundingClientRect(); aim = spot(x - a.left, y - a.top); clearTimeout(away); away = setTimeout(() => { aim = null; }, 2600); wake(); },
     // On its face: one of its own signs, a word, or a picture; el: what it looks at; long: for how many seconds; points: with its arm as well
-    shows(which, el, long = 0, points = which === 'phone') { if (still || first) return; rouse(); forget(); soon(max(3, long + 2), live); if (el) aim = middle(el); wave = min(wave, .01); say(which); point(points); if (which === 'tick') { jump(.62); } if (long) { const where = aim; soon(long, () => { say(''); point(false); }); soon(long + 1.4, () => { if (aim === where) rest(); }); } wake(); },
-    rests() { if (still || first) return; rest(); wake(); },
-    poke(told) { if (still || first || up > 0) return; rouse(); forget(); rest(); reach = .10; fit(); paint(); jump(1.5); soon(.09, () => { whirl = 1; }); glad.to = 1; soon(1.0, () => { glad.to = 0; aim = number(); point(true); say('phone'); told(); }); soon(2.9, rest); soon(4.5, live); wake(); }
+    shows(which, el, long = 0, points = which === 'phone') { if (still || first || held) return; rouse(); forget(); soon(max(3, long + 2), live); if (el) aim = middle(el); wave = min(wave, .01); say(which); point(points); if (which === 'tick') { jump(.62); } if (long) { const where = aim; soon(long, () => { say(''); point(false); }); soon(long + 1.4, () => { if (aim === where) rest(); }); } wake(); },
+    rests() { if (still || first || held) return; rest(); wake(); },
+    waves() { if (still || first || held || asleep || up > 0 || clock() - waved < 20) return; waved = clock(); rest(); wave = 1.3; glad.to = 1; soon(1.4, () => { glad.to = 0; }); wake(); },      // not at every turn
+    poke(told) { if (still || first || up > 0 || clock() - dropped < .5) return; rouse(); forget(); rest(); reach = .10; fit(); paint(); jump(1.5); soon(.09, () => { whirl = 1; }); glad.to = 1; soon(1.0, () => { glad.to = 0; aim = number(); point(true); say('phone'); told(); }); soon(2.9, rest); soon(4.5, live); wake(); }
   };
 };

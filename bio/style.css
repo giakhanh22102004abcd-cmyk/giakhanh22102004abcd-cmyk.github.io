@@ -37,7 +37,8 @@ html:not(.ready) .js{display:none!important}
 .live{left:0;top:0;width:100%;height:var(--live)}
 .robot,.poke{position:absolute}
 .robot{pointer-events:none}
-.poke{z-index:1;border-radius:30%;touch-action:manipulation}
+.poke{z-index:1;border-radius:30%;touch-action:manipulation;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.poke.held{cursor:grabbing}
 .alive .things{visibility:hidden}
 /* His name as it stands on the wall. The room is drawn over it, letter upon letter. */
 h1{position:absolute;left:var(--edge);top:calc(var(--oy) - .1726*var(--m));font-weight:700;font-size:calc(.2031*var(--m));line-height:calc(.2249*var(--m));letter-spacing:-.012em;white-space:nowrap}
