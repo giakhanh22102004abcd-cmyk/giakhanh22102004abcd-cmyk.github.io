@@ -304,10 +304,10 @@ window.liveRobot = async function ({desk, still}) {
       [m, ox, oy, eye] = [m_, ox_, oy_, [...eye_]]; if (moved) fit();
       if (still) { look(); for (const s of [...springs, eyeX, eyeY]) s.x = s.to; open.x = 1; eyeX.x = eyeY.x = 0; paint(); } else if (first) return; else { paint(); wake(); }
     },
-    /* It drops onto the step, opens its eyes, looks up at him, waves, shows where the number is, and then turns to the places where one finds him (glance: they answer). told: what the page does at the number. */
-    enter(told) {
+    /* It drops onto the step, opens its eyes, looks up at him, waves, shows where the number is, and then turns to the places where one finds him (glance: they answer). told: what the page does at the number; hello: the sign of the place somebody comes from, which it shows while it waves. */
+    enter(told, hello) {
       if (still) return told(); first = false; seen = clock(); reach = .24; fit(); up = .24; rise = 0; aim = null; paint();
-      soon(.55, () => { open.to = 1; spark.to = 1; }); soon(.80, () => { spark.to = 0; }); soon(1.05, () => { aim = HIM; }); soon(2.0, () => { aim = null; }); soon(2.15, () => { wave = 1.5; glad.to = 1; }); soon(3.75, () => { glad.to = 0; aim = number(); });
+      soon(.55, () => { open.to = 1; spark.to = 1; }); soon(.80, () => { spark.to = 0; }); soon(1.05, () => { aim = HIM; }); soon(2.0, () => { aim = null; }); soon(2.15, () => { wave = 1.5; if (hello) say(hello); else glad.to = 1; }); soon(3.75, () => { glad.to = 0; say(''); aim = number(); });
       soon(4.0, () => { point(true); say('phone'); told(); }); soon(5.7, rest);
       const then = [...desk.querySelectorAll('.farm')].some(word => word.offsetWidth) ? 4.8 : 0; soon(6.1, () => { if (!aim) works(); });
       soon(6.2 + then, () => { if (aim) return; const where = aim = places(); desk.dispatchEvent(new Event('glance')); soon(1.8, () => { if (aim === where) aim = null; }); }); soon(9 + then, live); wake();
