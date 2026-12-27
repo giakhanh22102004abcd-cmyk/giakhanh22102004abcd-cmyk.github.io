@@ -17,7 +17,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
   canvas.className = 'live'; canvas.setAttribute('aria-hidden', 'true');
   const gl = canvas.getContext('webgl2', {alpha: false, antialias: false, depth: false, powerPreference: 'high-performance'});
   if (!gl) throw new Error('no WebGL 2');
-  const [person, relief, glow, leaf] = await Promise.all([picture('vest.webp?v=1'), picture('vest-sau.webp?v=1'), picture('anh-sang.webp?v=1'), picture('la.webp?v=1'), document.fonts.load('700 40px Be', name.textContent)]);
+  const [person, relief, glow, leaf] = await Promise.all([picture('vest.webp?v=2'), picture('vest-sau.webp?v=1'), picture('anh-sang.webp?v=1'), picture('la.webp?v=1'), document.fonts.load('700 40px Be', name.textContent)]);
 
   const HEAD = '#version 300 es\nprecision highp float; precision highp sampler2D;\n';
   // Seen through the page: what lies in its plane stays where it is, and what lies behind it moves with the eye.
@@ -28,7 +28,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
       return vec4(s.x / view.x * 2. - q, q - s.y / view.y * 2., (1.2857 * d - 2.2857) / eye.z, q);
     }`;
   const LIGHT = `
-    const float PI = 3.14159265; const vec3 SUN = vec3(-.7993, .4495, .3995), SUNLIGHT = vec3(2.25, 2.02, 1.70);
+    const float PI = 3.14159265; const vec3 SUN = vec3(-.7993, .4495, .3995), SUNLIGHT = vec3(2.85, 1.76, .82);
     uniform sampler2D glow, grain, leaf, person, rise; uniform vec4 wind; uniform vec3 eye; uniform float shift, bright, m;
     float slot(float v, float a, float b, float w) { return smoothstep(-.5, .5, (v - a) / w) * smoothstep(-.5, .5, (b - v) / w); }
     float through(vec3 p, float soft) {       // how much of the sun comes through the window to this point: the frame, its bars, the leaves outside
@@ -90,7 +90,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
         c = vec3(.030, .031, .034) * (sky + SUNLIGHT * (max(dot(n, SUN), 0.) + .10 * through(vec3(b + n.xy * .05, -1.), .02)) * sun) + .010 * sky;
       }
       float one = deep(p + way * deep(p + way * most)), two = deep(p + way * deep(p)); vec2 face = p + way * one, back = p + way * two; float a = type(face, 0.) * step(abs(deep(face) - one), .001), a2 = type(back, 0.) * step(abs(deep(back) - two), .001); if (a2 > a) { a = a2; face = back; one = two; } float w = max(fwidth(a) * .75, .08);      // the face of a letter, or of its neighbour behind it
-      vec3 cloth = vec3(.0040, .0043, .0052) * (sky + .40 * SUNLIGHT * SUN.z * through(vec3(face, -1. + one), 0.)) + .0016 * sky;      // black enamel: the sun only warms it, so the name reads as well in the light as in the shade
+      vec3 cloth = vec3(.0040, .0043, .0052) * (sky + vec3(.90, .81, .68) * SUN.z * through(vec3(face, -1. + one), 0.)) + .0016 * sky;      // black enamel: the sun only warms it, so the name reads as well in the light as in the shade
       return mix(c, cloth, smoothstep(.5 - w, .5 + w, a));
     }
     float sole(vec2 p, vec4 s, float r) { vec2 a = p - s.xy, b = s.zw - s.xy; return max(length(a - b * clamp(dot(a, b) / dot(b, b), 0., 1.)) - r, 0.); }

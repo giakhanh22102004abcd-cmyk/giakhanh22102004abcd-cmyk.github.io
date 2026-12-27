@@ -286,7 +286,7 @@ desk.addEventListener('lost', event => {
 });
 // Once, when everything has come to rest, a light runs over the number and the telephone rings.
 const greet = () => { briefly(get('.number'), 'shine', 1400); briefly(get('.call'), 'act', 950); };
-desk.addEventListener('landed', greet, {once: true});
+desk.addEventListener('landed', () => { if (!robot) greet(); }, {once: true});      // where the robot is, it does so when it points at the number
 const begin = () => Promise.resolve().then(() => window.liveRoom({desk, things: get('.things'), name: get('#name'), craft: get('.role b'), sign: plate, near: [shelf, get('.reach'), get('.rows')], still: calm.matches}))
   .then(room => { live = room; tilt.hidden = !live.asks; company().catch(() => {}); }).catch(() => { settle(); setTimeout(greet, 600); });
 if (root.classList.contains('arriving')) { setTimeout(() => root.classList.remove('arriving'), 3500); begin(); }
@@ -315,8 +315,9 @@ async function company() {
     if (event.pointerType !== 'mouse') return; const key = event.target.closest('a, button'), was = over; if (key === over) return; over = key === who.touch ? null : key;
     if (over) show(over); else if (was) who.rests();
   });
-  hear('pointermove', event => { if (event.pointerType === 'mouse' && !over?.closest('.reach')) who.follow(event.clientX, event.clientY); });
-  hear('pointerdown', event => { const key = event.target.closest('a, button'); if (event.pointerType !== 'mouse' && key && key !== who.touch) show(key, 1.8); });
+  hear('pointermove', event => { if (!over?.closest('.reach')) who.follow(event.clientX, event.clientY); });
+  hear('pointerdown', event => { const key = event.target.closest('a, button'); if (event.pointerType === 'mouse' || key === who.touch) return; if (key) show(key, 1.8); else who.follow(event.clientX, event.clientY); });
+  hear('pointerleave', event => { if (event.pointerType === 'mouse') who.waves(); }, root);      // goodbye
   who.touch.addEventListener('click', () => who.poke(greet));
   hear('glance', () => blocks?.wave(), desk);
   while (shelf.classList.contains('placed')) await new Promise(done => setTimeout(done, 150));      // the blocks of the page have come to rest: now they can be drawn as real ones

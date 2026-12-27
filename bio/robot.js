@@ -233,7 +233,7 @@ window.liveRobot = async function ({desk, still}) {
   hear(document, 'visibilitychange', () => { if (document.hidden) { left = clock(); return; } if (!first && !still && clock() - left > 12) { rouse(); wave = 1.2; glad.to = 1; soon(1.5, () => { glad.to = 0; }); } wake(); });      // welcome back
   hear(canvas, 'webglcontextlost', leave); hear(desk, 'lost', leave);
 
-  let away = 0;
+  let away = 0, waved = clock();
   return {
     canvas, touch, leave,
     /* Held still, for a picture of it */
@@ -260,6 +260,7 @@ window.liveRobot = async function ({desk, still}) {
     // On its face: one of its own signs, a word, or a picture; el: what it looks at; long: for how many seconds; points: with its arm as well
     shows(which, el, long = 0, points = which === 'phone') { if (still || first) return; rouse(); forget(); soon(max(3, long + 2), live); if (el) aim = middle(el); wave = min(wave, .01); say(which); point(points); if (which === 'tick') { jump(.62); } if (long) { const where = aim; soon(long, () => { say(''); point(false); }); soon(long + 1.4, () => { if (aim === where) rest(); }); } wake(); },
     rests() { if (still || first) return; rest(); wake(); },
+    waves() { if (still || first || asleep || up > 0 || clock() - waved < 20) return; waved = clock(); rest(); wave = 1.3; glad.to = 1; soon(1.4, () => { glad.to = 0; }); wake(); },      // not at every turn
     poke(told) { if (still || first || up > 0) return; rouse(); forget(); rest(); reach = .10; fit(); paint(); jump(1.5); soon(.09, () => { whirl = 1; }); glad.to = 1; soon(1.0, () => { glad.to = 0; aim = number(); point(true); say('phone'); told(); }); soon(2.9, rest); soon(4.5, live); wake(); }
   };
 };
