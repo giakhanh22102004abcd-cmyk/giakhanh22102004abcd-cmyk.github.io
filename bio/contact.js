@@ -44,7 +44,7 @@ function changeLanguage(english) {
   lang.lang = english ? 'vi' : 'en';
   lang.querySelector('span').textContent = english ? 'VI' : 'EN';
   lang.setAttribute('aria-label', say('EN, switch to English', 'VI, chuyển sang tiếng Việt'));
-  const site = get('#website'), front = site.querySelector('img'), seen = `xem/trang${english ? '-en' : ''}.webp?v=1`; site.href = '../?lang=' + root.lang;
+  const site = get('#website'), front = site.querySelector('img'), seen = `xem/trang${english ? '-en' : ''}.webp?v=2`; site.href = '../?lang=' + root.lang;
   if (front.getAttribute('src') !== seen) front.src = seen;
   const mail = get('[data-mail]');
   mail.href = `${mail.href.split('?')[0]}?subject=${encodeURIComponent(say('Trao đổi công việc', 'Let’s talk about work'))}&body=${encodeURIComponent(say('Chào Khánh,\n\n', 'Hi Khánh,\n\n'))}`;
@@ -320,7 +320,7 @@ async function latest() {
   const [, , view, vi, en] = WORK[name], source = `https://github.com/giakhanh22102004abcd-cmyk/${name}`; shown = [source, source]; leadOn();
   if (vi) fetch(`../du-an/${vi}/`, {method: 'HEAD'}).then(answer => { if (!answer.ok) return; shown = [`../du-an/${vi}/`, `../en/projects/${en}/`]; line.removeAttribute('target'); leadOn(); }).catch(() => {});
   if (!view) return;
-  const print = line.querySelector('.peek img'), next = new Image(); next.src = `xem/${view}.webp?v=1`; await next.decode();      // the picture of it takes the place of the one that stands there
+  const print = line.querySelector('.peek img'), next = new Image(); next.src = `xem/${view}.webp?v=2`; await next.decode();      // the picture of it takes the place of the one that stands there
   print.classList.add('down'); setTimeout(() => { print.src = next.src; print.classList.remove('down'); }, 260);
 }
 addEventListener('load', () => setTimeout(() => latest().catch(() => {}), 600));
