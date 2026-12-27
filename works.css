@@ -69,7 +69,7 @@
 #panel:has(.page) .dismiss{position:fixed;z-index:6;top:18px;right:calc((5vw - 46px)/2 + 14px);width:46px;height:46px;border-color:#ffffff59;background:#0b151ad9}
 .page{--edge:max(5%,calc((100% - 1392px)/2));container-type:inline-size;color:var(--text)}
 /* Names on the film wait outside the picture, which must not widen a narrow window. */
-.page-top{position:relative;isolation:isolate;overflow-x:clip;display:grid;grid-template:"words film" auto "steps steps" auto/calc(var(--edge) + .45*(100% - 2*var(--edge))) minmax(0,1fr);align-items:center;padding-bottom:34px;background:var(--ink)}
+.page-top{position:relative;isolation:isolate;overflow-x:clip;display:grid;grid-template:"words film" auto ". trial" auto "steps steps" auto/calc(var(--edge) + .45*(100% - 2*var(--edge))) minmax(0,1fr);align-items:center;padding-bottom:34px;background:var(--ink)}
 .page .film-stage{display:contents}
 .page-words{grid-area:words;position:relative;z-index:2;padding:78px 0 24px;margin-left:max(5cqw,calc((100cqw - 1392px)/2))} /* as --edge, measured on the whole page */
 .page-name{color:var(--accent);font:400 clamp(1rem,1.1vw,1.1rem)/1.4 var(--body)}
@@ -89,6 +89,7 @@ html:lang(en) .page #panel-title{font-size:clamp(2.2rem,min(4.1vw,8.2vh),4.4rem)
 .page .film-turn{right:calc(max(18px,(100vw - 1392px)/2) + 56px);bottom:22px}
 .page .film-hint{left:auto;top:auto;right:max(18px,calc((100vw - 1392px)/2));bottom:80px}
 .page .film-say{left:34%;bottom:84px}
+.page .trial{grid-area:trial;position:relative;z-index:2;margin:0 var(--edge) 10px 0;padding:6px 0 14px}
 .page .film-steps{grid-area:steps;position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 var(--edge);counter-reset:none}
 .page .film-steps button{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:0;min-height:64px;padding:14px 8px 6px 0;border-radius:0;background:none;font:400 .98rem/1.4 var(--body);color:#aebec3;text-align:left;text-wrap:pretty}
 .page .film-steps button:before,.page .film-steps .on button:after{content:"";position:absolute;inset:0 0 auto;width:auto;height:2px;border-radius:0;background:#ffffff40;box-shadow:none}
@@ -142,6 +143,7 @@ html:lang(en) .page #panel-title{font-size:clamp(2.2rem,min(4.1vw,8.2vh),4.4rem)
  .page-words>.page-name{order:1;padding-right:56px}
  .page-words>#panel-title{order:1;margin:12px 5% 20px!important}
  .page .film{order:2;margin:0}
+ .page .trial{order:2;margin:0 5% 6px}
  .page .film-steps{order:3}
  .page .film :is(img,video,canvas){-webkit-mask:linear-gradient(0deg,#0000 0,#000 14%);mask:linear-gradient(0deg,#0000 0,#000 14%)}
  .page .film-say{left:4%;bottom:12%}
