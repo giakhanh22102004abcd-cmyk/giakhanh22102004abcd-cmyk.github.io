@@ -53,8 +53,9 @@ varying vec3 vHead;uniform vec3 crown;float hairy=0.,strand=0.;
 float hh(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float hn(vec2 x,float n){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);float a=mod(i.x,n),b=mod(i.x+1.,n);return mix(mix(hh(vec2(a,i.y)),hh(vec2(b,i.y)),f.x),mix(hh(vec2(a,i.y+1.)),hh(vec2(b,i.y+1.)),f.x),f.y);}`)
    .replace('#include <map_fragment>',`#include <map_fragment>
+float far4=clamp(1.6-length(fwidth(vHead))*900.,0.,1.);
 hairy=(1.-smoothstep(.030,.085,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))))*smoothstep(0.,.02,max(vHead.y-crown.y,crown.z-vHead.z));
-if(hairy>.01){vec3 o=vHead-crown;float a=atan(o.x,o.z)/6.2831853+.5,far4=clamp(1.6-length(fwidth(vHead))*900.,0.,1.);strand=.6*hn(vec2(a*170.,o.y*34.),170.)+.4*hn(vec2(a*420.+3.,o.y*60.),420.)-.5;strand*=far4;diffuseColor.rgb=mix(diffuseColor.rgb,(diffuseColor.rgb*.30+vec3(.0085,.0070,.0062))*(1.+1.5*strand),hairy);}`)
+if(hairy>.01){vec3 o=vHead-crown;float a=atan(o.x,o.z)/6.2831853+.5;strand=.6*hn(vec2(a*170.,o.y*34.),170.)+.4*hn(vec2(a*420.+3.,o.y*60.),420.)-.5;strand*=far4;diffuseColor.rgb=mix(diffuseColor.rgb,(diffuseColor.rgb*.30+vec3(.0085,.0070,.0062))*(1.+1.5*strand),hairy);}`)
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.80-.36*strand,hairy);')};skin.customProgramCacheKey=()=>'head'}
  // The place of every point round the two forearms and along them, in metres from the wrist.
  const arm=new Float32Array(n*3);for(let i=0;i<n;i++)arm[3*i+2]=-9;
