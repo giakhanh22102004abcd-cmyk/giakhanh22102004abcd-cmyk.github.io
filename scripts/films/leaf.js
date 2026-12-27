@@ -131,7 +131,7 @@ self.film={
    if(screen.visible){screen.position.copy(look).addScaledVector(eyeLine,.62).addScaledVector(right,.50);screen.scale.setScalar(max(.01,p));const q=clamp((t-C-1.1)/(D-C-1.6));screen.userData.map.redraw(q);own.userData.map.redraw(q);
     bell.position.copy(screen.position).addScaledVector(eyeLine,.06).addScaledVector(right,.255).add(v3(0,.500,0));show(bell,pop(C+1.0,t,.5)*(1-S(D-.25,D+.2,t))*(1+.07*sin(t*22)*(1-S(C+1.5,C+2.4,t))))}
    const z=t-D;ring.visible=t>D+.4&&t<E-.02;show(ring,pop(D+.5,t,.6)*(1-S(E-.7,E-.2,t))*(1+.05*sin(t*6)));
-   posts.forEach(q=>{const n=pop(D+2.0+q.i*.09,t,.4)*(1-S(E-.55,E-.15,t));q.g.visible=n>.01;q.g.scale.set(1,max(.01,n),1)});tapes.forEach((q,n)=>{q.visible=t>D+2.25+n*.09&&t<E-.5});
+   posts.forEach(q=>{const n=pop(D+2.0+q.i*.09,t,.4);q.g.visible=n>.01;q.g.scale.set(1,max(.01,n),1)});tapes.forEach((q,n)=>{q.visible=t>D+2.25+n*.09});
    warn.position.set(foot.x,4.15,foot.z);show(warn,pop(D+.4,t,.5)*(1-S(E-1.6,E-1.1,t)));
   };
  }
