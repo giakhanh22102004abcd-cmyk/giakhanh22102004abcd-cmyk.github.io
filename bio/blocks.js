@@ -66,7 +66,7 @@ window.liveBlocks = async function ({shelf, sign: signOf, still}) {
       c = pow(clamp(c / (1. + .08 * c * c), 0., 1.), vec3(1. / 2.2)); o = vec4(c, 1.) * (mirror > 0. ? mirror * smoothstep(.55, 0., height / (2. * size.y)) : 1.);
     }`], [`
     uniform vec4 span; out vec2 at; void main() { vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1); at = mix(span.xy, span.zw, c); gl_Position = seen(vec3(at.x, ground + .0003, at.y)); }`, `
-    in vec2 at; out vec4 o;
+    in vec2 at; out vec4 o; uniform float across;
     void main() {                             // the shade they lie in
       float s = 1.;
       for (int i = 0; i < 5; i++) {
@@ -75,7 +75,7 @@ window.liveBlocks = async function ({shelf, sign: signOf, still}) {
         s *= 1. - .80 * exp(-gap / .0075) * exp(-out_ / .0050); s *= 1. - .30 * exp(-gap / .030) * exp(-out_ / .018);
         vec2 w = abs(q - vec2(.014 + up * .3, -.018)) - (h - .012); float wide = length(max(w, 0.)) + min(max(w.x, w.y), 0.) - .012; s *= 1. - .30 * (.35 + .65 * thin) * exp(-max(wide, 0.) / (.040 + up * .4));      // the shade the window throws to the right
       }
-      o = vec4(0., 0., 0., (1. - pow(s, .55)) * smoothstep(front, front - .012, at.y));
+      o = vec4(0., 0., 0., (1. - pow(s, .55)) * smoothstep(front, front - .012, at.y) * smoothstep(0., .05, gl_FragCoord.x / across) * smoothstep(1., .95, gl_FragCoord.x / across));      // it ends before the canvas does
     }`]].map(([vertex, fragment]) => {
     const p = gl.createProgram(), parts = [[gl.VERTEX_SHADER, HEAD + SEEN + vertex], [gl.FRAGMENT_SHADER, HEAD + fragment]].map(([type, text]) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(p, s); return s; });
     gl.linkProgram(p); return {p, parts, at: {}};
@@ -109,7 +109,7 @@ window.liveBlocks = async function ({shelf, sign: signOf, still}) {
     if (!box || gl.isContextLost()) return;
     const block = own.flatMap((b, i) => [spots[i], b.out.x - far, max(b.up.x, 0) + b.hop, b.turn.x]), give = ({p, at}, more) => { gl.useProgram(p); gl.uniform1i(at.light, 0); gl.uniform1i(at.signs, 1); gl.uniform4f(at.view, box.w, box.h, home[0] - box.x, home[1] - box.y); gl.uniform4fv(at.block, block); gl.uniform3fv(at.eye, eye); gl.uniform3fv(at.size, half); gl.uniform1f(at.m, m); gl.uniform1f(at.ground, ground); gl.uniform1f(at.front, edge); for (const what in more) gl.uniform1f(at[what], more[what]); };
     gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.disable(gl.DEPTH_TEST); give(shade); gl.uniform4f(shade.at.span, spots[0] - half[0] * 2.4, -far - .16, spots[4] + half[0] * 2.4, edge); gl.bindVertexArray(nothing); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.disable(gl.DEPTH_TEST); give(shade); gl.uniform1f(shade.at.across, canvas.width); gl.uniform4f(shade.at.span, spots[0] - half[0] * 2.4, -far - .16, spots[4] + half[0] * 2.4, edge); gl.bindVertexArray(nothing); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.enable(gl.DEPTH_TEST); gl.bindVertexArray(vao); for (const mirror of [.17, 0]) { give(solid, {mirror}); for (let i = 0; i < 5; i++) { gl.uniform1i(solid.at.which, i); gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_SHORT, 0); } if (mirror) gl.clear(gl.DEPTH_BUFFER_BIT); }
   }
 
