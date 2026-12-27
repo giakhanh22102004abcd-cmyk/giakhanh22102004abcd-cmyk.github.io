@@ -4,7 +4,7 @@
    weights push the needle up, green balloons lift it down. The staff compare the reasons with the record and invite
    this person first. Score, marks, reasons and screens are those of sample record 0142 of the project. */
 importScripts('/scripts/films/kit.js','/scripts/films/clinic.js');
-const A=5.2,B=10.6,C=15,D=21,E=26.6,CUTS=[A,B,D];
+const A=5.2,B=10.6,C=15,D=21,E=26.6,CUTS=[A,B,D],P=D+2.55; // P: the cut from the tablet in the hand to both people
 /* Four scenes: the consulting room, the wall with three hundred boards, the scale, the consulting room again. */
 const WX=25,WY=12,BW=.170,BH=.205,PX=.188,PY=.226,WR=7,WALL2=v3(0,1.62,-2.2); // the wall: columns, rows, one board, the pitch, its bend
 const clinic=path([[0,-.12,1.02,.05,4.5,.14,-.72],[2.6,-.05,.98,.15,3.5,.20,-.20],[A-.5,-.02,1.18,.25,3.1,.16,.20],[A+1.2,.0,1.20,.25,3.0,.14,.30],
@@ -15,8 +15,11 @@ const counter=path([[B-.2,.0,1.13,.02,2.15,.10,-.34],[B+1.2,.0,1.11,.02,1.95,.08
 const near=path([[B-.2,.0,1.13,.02,2.15,.10,-.34],[B+1.2,.0,1.11,.02,1.95,.08,-.12],[C-.3,.0,1.11,.02,1.86,.08,.12],[C+.9,.02,1.19,.02,2.28,.10,.20],[C+3.0,.02,1.235,.02,2.50,.08,.02],[C+4.4,.02,1.24,.02,2.46,.07,-.12],[D+.7,.02,1.24,.02,2.40,.07,-.20]]);
 const sceneAt=t=>{for(const [i,c] of CUTS.entries()){if(t<c-.1)return [i,0];if(t<c+.6)return [i,S(c-.1,c+.6,t)]}return [3,0]};
 self.film={
- name:'health',tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.4,exposure:1.08,light:{sun:2.6,sky:1.5,fill:1.2,rim:1.9,warm:0xfff1dd,above:0xe6f4f4,below:0x5a5248},
- camera(t){const [i,x]=sceneAt(t),n=x?pass===1?i:pass===2?i+1:x>.5?i+1:i:i;return [clinic,boards,self.wide?near:counter,clinic][n](t)},
+ name:'health',cut:P,tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.4,exposure:1.08,light:{sun:2.6,sky:1.5,fill:1.2,rim:1.9,warm:0xfff1dd,above:0xe6f4f4,below:0x5a5248},
+ camera(t){const [i,x]=sceneAt(t),n=x?pass===1?i:pass===2?i+1:x>.5?i+1:i:i;
+  // After the scale comes the tablet, as the one who holds it sees it.
+  if(n===3&&t<P&&self.held){const u=(t-D+.1)/(P-D+.1);return {...held,far:mix(.56,.50,u*u*(3-2*u)),turn:held.turn+mix(-.04,.04,u)}}
+  return [clinic,boards,self.wide?near:counter,clinic][n](t)},
  async build(scene){
   await useInter();
   const room=await indoors(scene,{picture:await clinicPlate(),floorAt:ROOM.floorAt,power:.80,wood:['#8b8f8e','#a5a9a6','#777c7b']}),hide=veil(scene,room.picture,{tone:.20,y:.2,tint:[.55,1,1.05]}),beyond=veil(scene,room.picture,{tone:.47,y:.2,tint:[.84,1,1.02]});
@@ -26,7 +29,7 @@ self.film={
   const form=sheet(620,877,(x,w,h)=>{x.fillStyle='#fdfcf8';x.fillRect(0,0,w,h);x.fillStyle='#0d5f66';x.fillRect(0,0,w,74);pill(x,40,26,250,22,'#e9f6f5',4);icon(x,'heart',w-60,37,44,'#e9f6f5');for(let i=0;i<19;i++){const y=112+i*39.5,yes=[0,3,4,10].includes(i);pill(x,40,y,150+90*abs(sin(i*7.7)),12,'#7c8a8f',4);pill(x,330,y,60+70*abs(sin(i*3.1)),12,'#b9c3c6',4);x.lineWidth=3;x.strokeStyle='#8c999d';x.strokeRect(540,y-6,24,24);if(yes){x.fillStyle='#d8452f';x.fillRect(541,y-5,22,22)}icon(x,yes?'check':'cross',552,y+6,yes?22:15,yes?'#fff':'#aab4b7')}});
   const record=paper(form);scene.add(record);record.children[0].castShadow=true;
   const nurse=await man({shirt:0xf4f6f6,trousers:0x39505c,skin:0xc99a72,cut:'coat',under:0xb9d6dc,style:'side',glasses:true,beard:.1,face:{jaw:-.2,long:.4,chin:.4}});scene.add(nurse.root);
-  nurse.pose(sit());stethoscope(nurse);
+  nurse.pose(sit());const had=new Set(),scope=[];nurse.root.traverse(o=>had.add(o));stethoscope(nurse);nurse.root.traverse(o=>{if(o.isMesh&&!had.has(o))scope.push(o)});
   const guest=await man({shirt:0xa9784d,trousers:0x54595c,skin:0xb98a66,hair:0x8f8c88,grey:.6,belly:.10,age:1,beard:.3,face:{jaw:.3,cheek:-.5,long:.4,nose:.5,flare:.3}});scene.add(guest.root);
   const c1=chair(0x2f5d66),c2=chair(0x3a4348);c1.position.set(.14,0,-.68);c2.position.set(-1.12,0,.34);c2.rotation.y=1.25;scene.add(c1,c2);
 
@@ -87,13 +90,17 @@ self.film={
   const weights=parts.map(([v,name],i)=>{const h=v*HK,g=cast(.054,h,0xd23c28);g.userData.to=v3((i-1.5)*.121,0,i===0||i===3?.055:.098);const pin=put(new T.CylinderGeometry(.0026,.0026,.040,12),chrome,0,h+.020,0,g),tag=badge(name,'#d8452f',.092);tag.position.set(0,h+.080,0);tag.userData.nod=0;g.add(tag);g.userData.h=h;return g});
   const rubber=new T.MeshPhysicalMaterial({color:0x2fb27c,roughness:.16,clearcoat:1,clearcoatRoughness:.08}),SPOT=[[-.36,.66,.02],[-.17,.80,-.05],[.05,.86,.02],[.385,.64,.03],[.235,.80,-.04]],balloons=lifts.map((v,i)=>{const r=.098*Math.cbrt(v/.6),g=group(scale),pts=Array.from({length:26},(_,k)=>{const a=k/25*PI,y=-cos(a),w=sin(a)*(y<0?1-.16*y*y*(1):1);return new T.Vector2(max(0,r*w),r*(y<0?1.22*y:1.04*y))}),m=put(new T.LatheGeometry(pts,44),rubber,0,0,0,g);const knot=put(new T.ConeGeometry(r*.11,r*.16,16),rubber,0,-r*1.27,0,g);return {g,r,v,at:v3(...SPOT[i]),tie:v3(.262*cos(2.72+[0,1,2,4,3][i]*.92),TOP2+.016,.262*sin(2.72+[0,1,2,4,3][i]*.92)),string:put(new T.CylinderGeometry(.0013,.0013,1,6),clay(0xe9efe9),0,0,0,scale)}});
   self.show=[scale];self.floor=.741;
-  const chart=tablet(why,1.10,.984);scene.add(chart);const card=tablet(answer,1.0,.575);scene.add(card);const page=give(nurse,'R',device(texture(crop(shot,[112,8,1073,740],1073)),TABLET),ATEDGE);
+  const chart=tablet(why,1.10,.984);scene.add(chart);const page=give(nurse,'R',device(texture(crop(shot,[112,8,1212,836],1600)),TABLET),ATEDGE);
   const ask=badge('calendar','#0d7f86',.2),tick=badge('check','#2fa36f',.11);scene.add(ask,tick);
   const rest=v3(-.30,.742,.10);
-  self.anchors={record:p=>record.getWorldPosition(p),fork0:p=>hero.localToWorld(p.set(nodeX(0,0),nodeY(0),.02)),needle:p=>hand.localToWorld(p.set(0,.118,.004)),dial:p=>dial.getWorldPosition(p),...Object.fromEntries(weights.map((g,n)=>['r'+(n+1),p=>g.localToWorld(p.set(.030,g.userData.h+.106,0))])),base:p=>average.localToWorld(p.set(.078,3.8*HK*(.054/.078)**2*.55,0)),low:p=>balloons[3].g.getWorldPosition(p),chart:p=>chart.getWorldPosition(p),card:p=>card.getWorldPosition(p),ask:p=>ask.getWorldPosition(p),guest:p=>guest.root.getWorldPosition(p)};
+  self.anchors={record:p=>record.getWorldPosition(p),fork0:p=>hero.localToWorld(p.set(nodeX(0,0),nodeY(0),.02)),needle:p=>hand.localToWorld(p.set(0,.118,.004)),dial:p=>dial.getWorldPosition(p),...Object.fromEntries(weights.map((g,n)=>['r'+(n+1),p=>g.localToWorld(p.set(.030,g.userData.h+.106,0))])),base:p=>average.localToWorld(p.set(.078,3.8*HK*(.054/.078)**2*.55,0)),low:p=>balloons[3].g.getWorldPosition(p),chart:p=>chart.getWorldPosition(p),card:p=>page.getWorldPosition(p),ask:p=>ask.getWorldPosition(p),guest:p=>guest.root.getWorldPosition(p)};
   const M=new T.Matrix4(),M2=new T.Matrix4(),q0=new T.Quaternion(),p0=v3(),p1=v3(),s0=v3(),UP=v3(0,1,0),HUB=v3(0,1.16,0),span=(o,a,b)=>{const d=p1.copy(b).sub(a),l=d.length();o.position.copy(a).add(b).multiplyScalar(.5);o.scale.set(1,max(1e-4,l),1);o.quaternion.setFromUnitVectors(UP,d.divideScalar(l||1))};
   // What the needle shows: the results as they fall in, later the reasons one after the other.
   const reading=t=>{if(t<C-.05)return 6.3*S(B+1.15,B+3.15,t);let v=3.8*pop(START2+.34,t,.5);parts.forEach(([w],n)=>{v+=w*pop(PUT[n]+.34,t,.5)});lifts.forEach((w,n)=>{v-=w*2.2/2.1*S(TIE[n]+.25,TIE[n]+.75,t)});return max(0,mix(6.3,0,S(C-.05,C+.30,t))+v)};
+  // How the tablet is held, and the finger that goes along the reasons on it.
+  const heldAt=nurse.read('R',1,{at:[-.02,1.17,.36],hold:ATEDGE,lean:.04,look:.66,grip:'tablet'}),onReasons=t=>{const k=S(D+.5,D+1.2,t)+S(D+1.35,D+2.1,t);return nurse.tap('L',onGlass(heldAt,k<1?mix(.036,.048,k):mix(.048,.084,k-1),k<1?mix(-.012,.047,k):mix(.047,.023,k-1),.0012+.010*(1-min(1,k))+.004*sin(PI*clamp(k-1))),[-.34,.02,.90],[-.80,.54,.14])};
+  const standing=()=>{nurse.root.position.set(.14,0,1.62);nurse.root.rotation.y=-1.95};
+  standing();nurse.pose({hands:{R:heldAt,L:onReasons(D+2)},nod:.34,turn:-.05,bow:.03});self.held=onto(page,{side:-.02,over:.46,dx:.004,dy:-.010,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.50,cy:.48,zoom:1.16}}});self.subject=[nurse.root];
   return (t,i,c)=>{
    aim(c);nurse.feel({smile:.5},hump(D+1.0,D+1.3,E-1.7,E-1.4,t));guest.feel({smile:t>D?.45:.15},hump(.5,.7,1.7,1.9,t));
    const [i0,x0]=sceneAt(t),now=i0+(dissolve(x0)>.5&&x0>0?1:0),office=now===0||now===3,talk=now===3&&t<E-.02;
@@ -102,7 +109,7 @@ self.film={
    const calm=!self.wide||now?0:x0>0?1:dissolve(S(2.5,3.3,t));if(now===1)hide(1,c,-.45);else hide(calm,c,-.55);beyond(now===2?1:0,c,-2.6);
    for(const o of [table,pc,cup,pot,c1,c2])o.visible=office&&calm<.5;room.ground.visible=calm<.5&&now!==1;wall.visible=now===1;scale.visible=bench2.visible=now===2;lamp2.visible=true;for(const b of balloons)b.string.visible=now===2;
    // Close to the boards the light needs a finer shadow, and a wide one for the whole wall.
-   {const k=now===1?clamp(c.far*.66,.42,4.2):now===2?1.7:3.4,q=sun.shadow.camera;if(abs(q.right-k)>.01){Object.assign(q,{left:-k,right:k,top:k,bottom:-k});q.updateProjectionMatrix()}sun.shadow.normalBias=.02*min(1,k/3.4)}
+   if(!c.soft){const k=now===1?clamp(c.far*.66,.42,4.2):now===2?1.7:3.4,q=sun.shadow.camera;if(abs(q.right-k)>.01){Object.assign(q,{left:-k,right:k,top:k,bottom:-k});q.updateProjectionMatrix()}sun.shadow.normalBias=.02*min(1,k/3.4)}
    // The record is entered at the desk, then rises.
    const lift=Q(1.7,3.0,t),down=Q(A-.5,A+.4,t);record.visible=office&&(t<A+.8||t>E-.3);
    record.position.copy(rest);record.rotation.set(-PI/2,0,.25);if(lift>0&&t<E-.4){const o=new T.Object3D();place(o,-.44,.0,.9);record.position.lerp(o.position,lift);record.quaternion.slerp(camera.quaternion,lift);record.scale.setScalar(mix(1,2.35,lift)*(1-down)+.001)}else record.scale.setScalar(1);
@@ -111,9 +118,10 @@ self.film={
    if(!talk){nurse.root.position.set(.14,0,-.62);nurse.root.rotation.y=0;guest.root.position.set(-1.08,0,.36);guest.root.rotation.y=1.25;page.visible=false;
     const w=.012*sin(t*13);nurse.pose(sit({hands:{L:nurse.type('L',w),R:nurse.type('R',-w)},nod:.20,turn:-.35*S(.5,1.1,t)*(1-S(2,2.6,t))}));
     guest.pose(sit({hands:guest.lap(),nod:.04+.05*sin(t*2.2),bow:.02}))}
-   else{page.visible=true;    const g=S(D+.3,D+1.2,t),e=S(D+2.3,D+3.0,t);nurse.root.position.set(.14,0,1.62);nurse.root.rotation.y=-1.95;guest.root.position.set(-.38,0,.86);guest.root.rotation.y=.0;
-    const held=nurse.read('R',1,{at:[-.02,1.17,.36],hold:ATEDGE,lean:.04,look:.66,grip:'tablet'}),shows=nurse.tap('L',onGlass(held,.030+.020*sin(t*2.2),-.010+.012*sin(t*3.1),.004+.012*max(0,sin(t*4))),[-.40,.02,.90],[-.55,.75,.15]),offers=nurse.arm('L',1,{at:[.36,1.10+.02*sin(t*3),.42],along:[.18,.22,1],up:[.75,.35,-.2],pole:[.9,-1,-.2],grip:'open'});
-    nurse.pose({hands:{R:held,L:between(shows,offers,e)},nod:mix(.34,.06,e),turn:mix(-.05,.12,e),bow:.03});
+   for(const o of scope)o.visible=!c.soft; // it would hang in front of the view on the tablet
+   if(talk){page.visible=true;const e=S(P-.35,P+.35,t);standing();guest.root.position.set(-.38,0,.86);guest.root.rotation.y=.0;
+    const offers=nurse.arm('L',1,{at:[.36,1.10+.02*sin(t*3),.42],along:[.18,.22,1],up:[.75,.35,-.2],pole:[.9,-1,-.2],grip:'open'});
+    nurse.pose({hands:{R:heldAt,L:t<P?onReasons(t):between(onReasons(D+2.2),offers,e)},nod:t<P?.34:mix(.34,.06,e),turn:t<P?-.05:mix(-.05,.12,e),bow:.03});
     guest.pose({nod:.24-.10*e+.08*sin((t-D-3)*6)*e*(1-S(D+4.2,D+4.6,t)),turn:.05,bow:.03})}
    // One board first: its ball asks three questions of the record. Then all of them.
    if(now===1){
@@ -137,7 +145,7 @@ self.film={
    }
    place(chart,.525,.03,.20);show(chart,now===2&&!self.wide?pop(C+3.95,t,.7)*.82:0);chart.userData.yaw=-.16;
    // What the staff read, and the invitation.
-   const v=talk?pop(D+.8,t,.6)*(1-S(E-.9,E-.4,t)):0;place(card,.74,.22,.35);show(card,v*.80);card.userData.yaw=-.12;const b=talk?pop(D+2.6,t,.5)*(1-S(E-.9,E-.4,t)):0;place(ask,-.10,.60,.5);show(ask,b*1.1);place(tick,.01,.52,.56);show(tick,talk?pop(D+3.1,t,.4)*(1-S(E-.9,E-.4,t)):0);
+   const b=talk?pop(D+2.6,t,.5)*(1-S(E-.9,E-.4,t)):0;place(ask,-.10,.60,.5);show(ask,b*1.1);place(tick,.01,.52,.56);show(tick,talk?pop(D+3.1,t,.4)*(1-S(E-.9,E-.4,t)):0);
   };
  }
 };

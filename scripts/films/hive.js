@@ -2,16 +2,18 @@
    24 hours are compared with the time when this very hive was fine, the log tells the beekeeper which
    hive to open, and he looks for the queen in it. The screen is the project's own web page. */
 importScripts('/scripts/films/kit.js');
-const A=5.2,B=10,C=15.2,D=20,E=self.wide?28.6:27,X=D+.12; // X: the cut from the message to the walk
+const A=5.2,B=10,C=15.2,D=20,E=self.wide?28.6:27,X=D+.12,Y=C+1.55; // the cuts to the phone in his hand, Y, and to the walk, X
 self.film={
- name:'hive',cut:X,tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:4.4,exposure:1.1,light:{sun:3.3,sky:1.3,fill:1.15,rim:2.1,warm:0xffe3b8,above:0xdfe9d6,below:0x4a4128},
+ name:'hive',cut:[Y,X],tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:4.4,exposure:1.1,light:{sun:3.3,sky:1.3,fill:1.15,rim:2.1,warm:0xffe3b8,above:0xdfe9d6,below:0x4a4128},
  camera(t){
   self.way??=path([
    [0,.05,.72,.1,5.4,.12,-.62],[A-.9,.0,.52,.3,2.15,.10,-.10],[A+.2,.0,.55,.3,2.3,.14,.02],
    [A+1.6,.0,1.12,.6,4.3,.46,.22],[B,.0,1.12,.6,4.0,.50,.52],[C-.3,.0,1.12,.6,4.25,.47,.98],
-   [C+1.3,2.68,1.32,1.12,3.5,.04,1.12],[X,2.64,1.32,1.10,3.25,.05,1.38]]);
+   [C+1.1,2.56,1.33,1.40,2.75,.05,1.00],[Y,2.56,1.35,1.40,2.45,.06,1.14]]);
   self.way2??=path([
    [X,.75,.92,-.35,7.4,.30,3.00],[D+1.7,.45,.85,-.55,6.0,.30,3.40],[D+3.2,.05,.86,-.25,4.6,.18,5.15],[E-2.6,.06,1.16,-.35,3.5,.13,5.72],[E-1.0,.08,1.16,-.35,3.4,.13,5.86],[E,.05,.72,.1,5.4,.12,2*PI-.62]]);
+  // The phone in his hand, as he sees it himself.
+  if(t>=Y&&t<X&&self.held){const u=(t-Y)/(X-Y);return {...held,far:mix(.45,.37,u*u*(3-2*u)),turn:held.turn+mix(-.05,.05,u)}}
   return t<X?way(t):way2(t);
  },
  async build(scene){
@@ -66,8 +68,8 @@ self.film={
 
   /* The beekeeper, the tablet with the real page, and what he opens. */
   const keeper=await man({shirt:0xece7d9,trousers:0xe2dbc8,skin:0xc99a72,hat:netHat(),cut:'long',age:.25,face:{jaw:.2,long:.4,nose:.2},shoes:0x5a5f52,soles:0x2b2e28});scene.add(keeper.root);
-  const page=await photoOf('/scripts/films/ui/hive-2.webp'),paint=(x,w,hh)=>x.drawImage(page,0,0,w,hh),own2=give(keeper,'R',device(sheet(585,1266,paint)),INPALM);
-  const screen=device(sheet(585,1266,paint),PHONE,{k:7.1});scene.add(screen);const bell=badge('bell','#ee6b2f',.15);bell.userData.flat=true;scene.add(bell);
+  const page=await photoOf('/scripts/films/ui/hive-2.webp'),own2=give(keeper,'R',device(sheet(780,1688,(x,w,hh)=>{x.fillStyle='#101010';x.fillRect(0,0,w,hh);pageUnder(x,w,hh,page,{time:'15:46',ink:'#f2ede4',back:'#111111'})})),INPALM);
+  const bell=badge('bell','#ee6b2f',.15);bell.userData.flat=true;scene.add(bell);
   const ring=halo(.62,0xff7a1c,1.5,.02);ring.position.set(0,.03,0);scene.add(ring);const fine=[1,2].map(i=>{const g=halo(.56,0x5fe0a8,.9,.012);g.position.set(spots[i][0],.03,spots[i][1]);scene.add(g);return g});
   const waves=Array.from({length:5},()=>{const w=put(new T.TorusGeometry(1,.010,8,90),air(0xffd27a,1),0,0,0,scene);return w});
   const frame3=group(scene);{const wood=clay(0xc99b5c,{roughness:.8}),face=texture(comb(1000,470,11,240));put(rbox(.56,.024,.03,.004),wood,0,.13,0,frame3);put(rbox(.46,.016,.022,.004),wood,0,-.125,0,frame3);for(const s of [-1,1])put(rbox(.018,.25,.024,.004),wood,s*.225,0,0,frame3);for(const s of [-1,1]){const f=put(new T.PlaneGeometry(.432,.236),new T.MeshStandardMaterial({map:face,roughness:.7}),0,0,s*.010,frame3);if(s<0)f.rotation.y=PI}}
@@ -78,7 +80,10 @@ self.film={
   const from=v3(2.7,0,-2.5),to=v3(0,0,-FAR),way3=to.clone().sub(from),far=way3.length(),stand=v3(2.55,0,1.42);
   scene.updateMatrixWorld(true);const mic=v3();box.localToWorld(mic.set(-.05,-.12,.86));
   self.show=[yard[0],...waves];self.floor=.005;
-  self.anchors={mic:p=>p.copy(mic),box:p=>box.localToWorld(p.set(.36,.36,.80)),grid:p=>field.localToWorld(p.set(.72,.30,.0)),odd:p=>field.localToWorld(p.set(.55,.36,-.34)),phone:p=>screen.getWorldPosition(p),lens:p=>lens.getWorldPosition(p),crown:p=>crown.getWorldPosition(p),hive:p=>box.localToWorld(p.set(0,.9,0))};
+  // How he stands and holds the phone while he reads, and the view on it. low: his thumb has gone down again.
+  const reads=(up,low=1)=>({hands:{R:keeper.read('R',up,{grip:['swipe','phone',low]})},turn:-.10*up,nod:.38*up,bow:.03});
+  keeper.root.position.copy(stand);keeper.root.rotation.y=.95;keeper.pose(reads(1));self.held=onto(own2,{side:.02,over:.14,dx:.012,dy:-.004,hat:true,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.52,cy:.48,zoom:1.02}}});self.subject=[keeper.root];
+  self.anchors={mic:p=>p.copy(mic),box:p=>box.localToWorld(p.set(.36,.36,.80)),grid:p=>field.localToWorld(p.set(.72,.30,.0)),odd:p=>field.localToWorld(p.set(.55,.36,-.34)),phone:p=>own2.getWorldPosition(p),lens:p=>lens.getWorldPosition(p),crown:p=>crown.getWorldPosition(p),hive:p=>box.localToWorld(p.set(0,.9,0))};
   // The way of the lid: how high its middle is and how far he has turned with it. The way of the frame: from its
   // place in the hive, 0, to his eyes, 1.
   const lidUp=t=>.86+.13*S(D+3.1,D+3.55,t)-(.13+.78-TABLE)*S(D+3.85,D+4.2,t),lidTurn=t=>S(D+3.3,D+4.0,t),combUp=t=>S(D+4.85,D+5.55,t),combAt=e=>[mix(.655,1.17,e),mix(FAR,.40,e)];
@@ -87,7 +92,7 @@ self.film={
    // Rings of sound around the microphone.
    waves.forEach((w,n)=>{const u=((t*.55+n/5)%1),k=(1-S(A+.1,A+.8,t))+S(E-.4,E,t);w.visible=k>.02;w.position.copy(mic).z+=.03+u*.10;w.scale.setScalar(.05+u*.62);w.material.opacity=.85*k*(1-u)**1.4*S(0,.1,u)});
    // The minute of sound opens in front of the hive.
-   const on=pop(A+.35,t,.8)*(1-Q(C-.15,C+.5,t));field.visible=on>.01;const dusk=dissolve(S(A+.3,A+1.1,t)*(1-S(C-.1,C+.6,t)));veiled(dusk,c,-.9);if(self.wide)land.ground.visible=land.grass.visible=dusk<.985;
+   const on=pop(A+.35,t,.8)*(1-Q(C-.15,C+.5,t));field.visible=on>.01;const dusk=dissolve(S(A+.3,A+1.1,t)*(1-S(C-.1,C+.6,t)));veiled(dusk,c,-.9);land.ground.visible=land.grass.visible=dusk<.985; // the numbers stand before the picture alone, a floor would cut it off
    if(field.visible){
     spot(field,0,-.26,.0);field.scale.setScalar(max(.01,on)*.88);field.rotation.y=c.turn+.32*sin((t-A)*.42)-.18;
     const scan=Q(A+.8,A+2.4,t),rise=t-A-2.3,land3=Q(B+.3,B+1.5,t),mark=S(B+1.6,B+2.6,t);
@@ -103,8 +108,7 @@ self.film={
    keeper.feel({smile:t>E-2.2?.8:.1,worry:hump(C+1.2,C+2,D,X,t)*.7});
    keeper.root.visible=dusk<.985&&t>C-.5&&t<E-.01;yard.forEach(g=>{g.visible=dusk<.985});const g=clamp((t-D-.2)/2.6),done=S(D+2.6,D+3.0,t);
    if(keeper.root.visible){
-    if(t<X){const up=S(C+.2,C+1,t);keeper.root.position.copy(stand);keeper.root.rotation.y=.95;own2.visible=true;
-     keeper.pose({hands:{R:keeper.read('R',up)},turn:-.10*up,nod:.38*up,bow:.03})}
+    if(t<X){keeper.root.position.copy(stand);keeper.root.rotation.y=.95;own2.visible=true;keeper.pose(reads(S(C+.2,C+1,t),S(Y+.5,Y+1.1,t)))}
     else{own2.visible=false;const w=far*g;keeper.root.position.copy(from).addScaledVector(way3,w/far);keeper.root.rotation.y=mix(Math.atan2(way3.x,way3.z),0,done);const p=keeper.walk(w,1-S(.9,1,g));
      if(done>0){
       // He takes the lid by its sides, turns with it and lays it on the table, turns back, takes a frame by its two
@@ -123,8 +127,8 @@ self.film={
    const e2=combUp(t),[fy,fz]=combAt(e2);frame3.visible=t>D+3.1;frame3.scale.setScalar(.95);frame3.position.set(0,fy,fz-FAR);frame3.rotation.set(-.10*e2,0,0);
    // The lens on the queen.
    const z=pop(D+5.35,t,.5)*(1-S(E-1.0,E-.6,t));spot(lens,.46,.24,.55);show(lens,z);spot(crown,.68,.47,.62);show(crown,pop(D+5.6,t,.45)*(1-S(E-1.0,E-.6,t)));
-   // The message itself, large.
-   const p=pop(C+.75,t,.7)*(1-S(D-.25,D+.2,t));spot(screen,.42,.0,.62);show(screen,p);spot(bell,.42+.255,.500,.70);show(bell,pop(C+1.2,t,.5)*(1-S(D-.25,D+.2,t))*(1+.07*sin(t*22)*(1-S(C+1.6,C+2.5,t))));
+   // The phone rings: a bell over it.
+   const p=pop(C+.8,t,.5)*(1-S(Y-.05,Y+.02,t));bell.visible=p>.01;if(bell.visible){own2.getWorldPosition(bell.position);bell.position.addScaledVector(side,.13).add(v3(0,.15,0));show(bell,p*.62*(1+.07*sin(t*22)))}
    show(ring,pop(D+.35,t,.6)*(1-S(E-.7,E-.2,t))*(1+.05*sin(t*6)));fine.forEach((g2,n)=>show(g2,pop(D+.6+n*.2,t,.5)*(1-S(E-.7,E-.2,t))));
   };
  }

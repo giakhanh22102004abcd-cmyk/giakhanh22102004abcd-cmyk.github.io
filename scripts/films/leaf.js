@@ -3,18 +3,20 @@
    it off. The leaf shows anthracnose, the sample case of the project's own app: dead tissue that
    creeps in from the tip and the margin, with rings and a dark rim. The phone shows the real app. */
 importScripts('/scripts/films/man.js','/scripts/films/places.js');
-const A=5,B=9.8,C=15.4,D=20.8,E=self.wide?28.4:27,X=D+.12; // where each step ends, and the cut from the message to the walk
+const A=5,B=9.8,C=15.4,D=20.8,E=self.wide?28.4:27,X=D+.12,Y=C+1.55; // where each step ends, the cut from the message to the walk, and before it the cut to the phone in his hand
 self.film={
- name:'leaf',cut:X,tone:'green',steps:[A,B-A,C-B,D-C,E-D],reach:5.2,exposure:1.12,light:{sun:3.4,sky:1.35,fill:1.25,rim:2.2,warm:0xffe6c0,above:0xd6ecd8,below:0x3a4a2a},
+ name:'leaf',cut:[Y,X],tone:'green',steps:[A,B-A,C-B,D-C,E-D],reach:5.2,exposure:1.12,light:{sun:3.4,sky:1.35,fill:1.25,rim:2.2,warm:0xffe6c0,above:0xd6ecd8,below:0x3a4a2a},
  camera(t){
   if(self.wide)self.way2??=path([
    [X,.1,.95,-.3,9.6,.42,.95],[D+1.7,-.2,.95,.0,8.2,.44,.25],[D+3.3,-.25,1.0,.35,6.9,.31,-.60],[D+4.9,.02,1.04,.62,5.9,.18,-1.28],[E-.7,.05,1.06,.62,5.7,.16,-1.46],[E,.45,1.66,.3,7.8,.05,-1.15]]);
   self.way??=path([
    [0,.45,1.66,.3,7.8,.05,-1.15],[A-.4,.75,1.8,.4,6.6,.05,-.34],[A+1.5,.74,2.28,.6,3.9,.03,-.04],[B-.6,.74,2.3,.6,3.7,.03,.12],
    [B+.9,.74,2.42,.9,4.3,.0,.22],[C-.2,.74,2.42,.9,4.1,.0,.5],
-   [C+1.3,-1.62,1.32,2.55,3.5,.05,.78],[X,-1.62,1.32,2.55,3.15,.06,1.14]]);
+   [C+1.1,-1.90,1.30,2.32,2.75,.05,.66],[Y,-1.90,1.32,2.32,2.45,.06,.80]]);
   self.way2??=path([
    [X,.1,.95,-.3,9.6,.44,.95],[D+1.7,-.2,.95,.0,8.4,.48,.25],[D+3.3,-.25,1.05,.35,7.2,.34,-.60],[E-1.2,.1,1.36,.80,4.9,.12,-1.50],[E-.7,.12,1.40,.80,4.9,.10,-1.42],[E,.45,1.66,.3,7.8,.05,-1.15]]);
+  // The phone in his hand, as he sees it himself, with the garden out of focus behind it.
+  if(t>=Y&&t<X&&self.held){const u=(t-Y)/(X-Y);return {...held,far:mix(.45,.37,u*u*(3-2*u)),turn:held.turn+mix(-.05,.05,u)}}
   return t<X?way(t):way2(t);
  },
  async build(scene){
@@ -79,14 +81,15 @@ self.film={
   /* The grower, and his phone with the real screens of the app. */
   const grower=await man({shirt:0x4f7d96,trousers:0x4a4a3f,skin:0xc6966c,hat:leafHat(),print:'check',age:.45,beard:.8,face:{jaw:.6,cheek:.6,flare:.5,nose:.3},shoes:0x33402e,soles:0x20261c});scene.add(grower.root);
   const screens=await Promise.all([1,2,3].map(async i=>createImageBitmap(await(await fetch(`/scripts/films/ui/durian-${i}.webp`)).blob())));
-  const paint=(x,w,h,k=0)=>{ // the answer slides in over the start page, then moves on to what the grower should do
-   const a=S(.02,.16,k),b=S(.56,.74,k),bar=h*.0655,foot=h*.0755;x.drawImage(screens[0],-w*.3*a,0,w,h);
-   if(a>0){const dx=w*(1-a),body=h-bar-foot;x.save();x.beginPath();x.rect(dx,0,w,h);x.clip();x.fillStyle='#eff0f5';x.fillRect(dx,0,w,h);
-    const cut=(im,y)=>x.drawImage(im,0,im.height*bar/h,im.width,im.height*body/h,dx,bar+y,w,body);cut(screens[1],-body*b);if(b>0)cut(screens[2],body*(1-b));
-    const im=screens[1];x.drawImage(im,0,0,im.width,im.height*bar/h,dx,0,w,bar);x.drawImage(im,0,im.height*(1-foot/h),im.width,im.height*foot/h,dx,h-foot,w,foot);x.restore()}
+  const paint=(x,w,H,k=0)=>{ // the answer slides in over the start page, then moves on to what the grower should do
+   const a=S(.02,.16,k),b=S(.56,.74,k),page='#eff0f5',top=statusBar(x,w,H,{back:page}),h=w*1688/780,bar=h*.0655,foot=h*.0755,body=H-top-bar-foot;
+   x.save();x.beginPath();x.rect(0,top,w,H-top);x.clip();x.drawImage(screens[0],-w*.3*a,top,w,h);
+   if(a>0){const dx=w*(1-a);x.beginPath();x.rect(dx,top,w,H);x.clip();x.fillStyle=page;x.fillRect(dx,top,w,H);
+    x.save();x.beginPath();x.rect(dx,top+bar,w,body);x.clip();const part=(im,y)=>x.drawImage(im,0,im.height*bar/h,im.width,im.height*body/h,dx,top+bar+y,w,body);part(screens[1],-body*b);if(b>0)part(screens[2],body*(1-b));x.restore();
+    const im=screens[1];x.drawImage(im,0,0,im.width,im.height*bar/h,dx,top,w,bar);x.drawImage(im,0,im.height*(1-foot/h),im.width,im.height*foot/h,dx,H-foot,w,foot)}
+   x.restore();
   };
-  // One phone in his hand, and the same phone large beside him, straight like a page.
-  const own=give(grower,'R',device(sheet(585,1266,paint)),INPALM),screen=device(sheet(585,1266,paint),PHONE,{k:7.1});scene.add(screen);
+  const own=give(grower,'R',device(sheet(780,1688,paint)),INPALM);
   const bell=plate3(.15,.15,sheet(256,256,(x,w)=>{x.fillStyle='#ff8a2b';x.fillRect(0,0,w,w);icon(x,'bell',w/2,w/2,168,'#fff')}),{r:.075,edge:0xffb070,thick:.016});scene.add(bell);bell.userData.flat=true;
 
   /* The sick tree gets a ring, a fence of stakes and tape, and the grower comes to look. */
@@ -100,7 +103,10 @@ self.film={
   const eyeLine=v3(),right=v3(),front=v3();
   // Whoever turns the scene until he stands in the crown sees through it.
   self.clearing=eye=>{tree.visible=Math.hypot(eye.x,eye.z+.2)>2.05||eye.y<.9};
-  self.anchors={camera:p=>mast.body.getWorldPosition(p),leaf:p=>leaf.localToWorld(p.copy(onLeaf(leaf,.5,.6))),wound:p=>wounds[0].getWorldPosition(p),wound2:p=>wounds[1].getWorldPosition(p),phone:p=>screen.getWorldPosition(p),fence:p=>p.set(foot.x,.68,foot.z).addScaledVector(right,R),grower:p=>grower.root.getWorldPosition(p)};
+  // How he stands and holds the phone while he reads, and the view on it.
+  const reads=(up,k=0)=>({hands:{R:grower.read('R',up,{grip:k>0?['phone','swipe',k]:'phone'})},turn:-.10*up,nod:.40*up,bow:.03});
+  grower.root.position.copy(stand);grower.root.rotation.y=.62;grower.pose(reads(1));self.held=onto(own,{side:.02,over:.14,dx:.012,dy:-.004,hat:true,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.52,cy:.48,zoom:1.02}}});self.subject=[grower.root];
+  self.anchors={camera:p=>mast.body.getWorldPosition(p),leaf:p=>leaf.localToWorld(p.copy(onLeaf(leaf,.5,.6))),wound:p=>wounds[0].getWorldPosition(p),wound2:p=>wounds[1].getWorldPosition(p),phone:p=>own.getWorldPosition(p),fence:p=>p.set(foot.x,.68,foot.z).addScaledVector(right,R),grower:p=>grower.root.getWorldPosition(p)};
   return (t,i,c)=>{
    right.set(cos(c.turn),0,-sin(c.turn));eyeLine.set(sin(c.turn),0,cos(c.turn));sway(t);
    // The camera on its mast searches the crown and stops at the sick leaf.
@@ -121,15 +127,14 @@ self.film={
    grower.feel({smile:t<X?.05:.2,worry:hump(C+1.2,C+2,D,X,t)*.7});
    grower.root.visible=gone<.985&&t>C-.6&&t<E-.02;
    if(grower.root.visible){
-    if(t<X){const up=S(C+.1,C+.9,t);grower.root.position.copy(stand);grower.root.rotation.y=.62;own.visible=true;
-     grower.pose({hands:{R:grower.read('R',up)},turn:-.10*up,nod:.40*up,bow:.03+.01*sin(t*2),blink:abs(t-C-2.4)<.07||abs(t-C-4.1)<.07})}
+    if(t<X){grower.root.position.copy(stand);grower.root.rotation.y=.62;own.visible=true;grower.pose(reads(S(C+.1,C+.9,t),S(Y+2.15,Y+2.8,t)*(1-S(Y+3.1,Y+3.5,t))))}
     else{const g=clamp((t-D-.6)/3.5),e=g<1?g:1,w=far*e*(1.0),done=S(D+3.7,D+4.3,t);grower.root.position.copy(from).addScaledVector(way,w/far);grower.root.rotation.y=mix(Math.atan2(way.x,way.z),3.02,done);own.visible=true;
      const p=grower.walk(w,1-S(.93,1,g));// At the fence he takes one more photo of the leaf, from close by.
      p.hands={R:grower.read('R',done,{at:[.02,1.50,.46],look:.16,up:.97,lean:.06,swing:.36*p.swing.R*(1-done)})};p.nod=.02-.10*done;grower.pose(p)}
    }
-   const p=pop(C+.55,t,.7)*(1-S(D-.25,D+.2,t));screen.visible=bell.visible=p>.01;
-   if(screen.visible){screen.position.copy(look).addScaledVector(eyeLine,.62).addScaledVector(right,.50);screen.scale.setScalar(max(.01,p));const q=clamp((t-C-1.1)/(D-C-1.6));screen.userData.map.redraw(q);own.userData.map.redraw(q);
-    bell.position.copy(screen.position).addScaledVector(eyeLine,.06).addScaledVector(right,.255).add(v3(0,.500,0));show(bell,pop(C+1.0,t,.5)*(1-S(D-.25,D+.2,t))*(1+.07*sin(t*22)*(1-S(C+1.5,C+2.4,t))))}
+   // The phone rings: a bell over it. Then the page of the app comes in, and he scrolls to what he should do.
+   const p=pop(C+.75,t,.5)*(1-S(Y-.05,Y+.02,t));bell.visible=p>.01;if(bell.visible){own.getWorldPosition(bell.position);bell.position.addScaledVector(right,.13).add(v3(0,.15,0));show(bell,p*.62*(1+.07*sin(t*22)))}
+   if(t>C&&t<X+.3)own.userData.map.redraw(clamp((t-Y-.25)/(X-Y-.45)));
    const z=t-D;ring.visible=t>D+.4&&t<E-.02;show(ring,pop(D+.5,t,.6)*(1-S(E-.7,E-.2,t))*(1+.05*sin(t*6)));
    posts.forEach(q=>{const n=pop(D+2.0+q.i*.09,t,.4);q.g.visible=n>.01;q.g.scale.set(1,max(.01,n),1)});tapes.forEach((q,n)=>{q.visible=t>D+2.25+n*.09});
    warn.position.set(foot.x,4.15,foot.z);show(warn,pop(D+.4,t,.5)*(1-S(E-1.6,E-1.1,t)));

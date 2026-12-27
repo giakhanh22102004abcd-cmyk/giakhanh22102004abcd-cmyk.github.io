@@ -4,15 +4,15 @@ Thư mục này chứa mã nguồn của mười phim trong [danh sách dự án
 
 | Tệp | Nội dung |
 | --- | --- |
-| `engine.js` | Máy quay, ánh sáng, biểu tượng và cách vẽ một khung hình tại giây `t` |
+| `engine.js` | Máy quay, ánh sáng, biểu tượng và cách vẽ một khung hình tại giây `t`. `film.cut` là một hoặc nhiều chỗ chuyển cảnh. Cảnh cận khai `soft` trong `camera(t)`: vật trong `self.subject` giữ nét, phần còn lại mờ như qua ống kính |
 | `places.js`, `kit.js` | Vườn, trại ong, văn phòng, thư viện, phim trường, cửa hàng và đồ vật dùng chung. Mỗi căn phòng được dựng đúng kích thước thật, vẽ một lần rồi làm mờ nhẹ như ống kính máy ảnh |
 | `clinic.js` | Phòng khám trong phim đột quỵ: rèm, giường khám, bảng đo thị lực, hộp đèn xem phim phổi, tủ thuốc |
 | `crossing.js` | Ngã qua đường trong phim phát hiện người: mặt đường, vạch kẻ, lề, cây, đèn cho người đi bộ, dãy nhà phố nhìn quanh đủ 360 độ |
 | `street.js` | Cảnh phố dùng để đo ở `scripts/yolo`, giữ nguyên để số đo dựng lại được. Không nằm trong phim nào |
-| `man.js`, `wear.js`, `face.js` | Nhân vật của trang: tư thế, tóc, quần áo, giày, khuôn mặt, cùng điện thoại và máy tính bảng đúng kích thước thật. Vải được tính lại theo từng tư thế để không rách ở khớp. Mắt chớp, lông mày và miệng đổi theo cảnh |
-| `hands.js` | Bàn tay: một lớp da liền phủ lên xương, đo theo tay người lớn, có móng và nếp gấp. Mỗi tư thế cầm có tên, chẳng hạn cầm điện thoại, giữ máy tính bảng, chạm màn hình, bắt tay |
+| `man.js`, `wear.js`, `face.js` | Nhân vật của trang: tư thế, tóc, quần áo, giày, khuôn mặt, cùng điện thoại và máy tính bảng đúng kích thước thật. Vải được tính lại theo từng tư thế để không rách ở khớp. Mắt chớp, lông mày và miệng đổi theo cảnh. Da mặt được tô theo từng điểm ảnh: môi, lỗ chân lông, mí mắt, chân râu, nếp nhăn theo tuổi. Môi khép kín, da cổ liền xuống ngực và chân cổ đứng yên khi đầu quay. `onto()` đặt máy quay vào mắt người đang cầm máy, `statusBar()` vẽ giờ, sóng và pin trên màn hình điện thoại |
+| `hands.js` | Bàn tay: một lớp da liền phủ lên xương, đo theo tay người lớn, có móng và nếp gấp. Mỗi tư thế cầm có tên, chẳng hạn cầm điện thoại, giữ máy tính bảng, chạm màn hình, bắt tay. Góc của từng ngón được tính để đầu ngón chạm đúng mép máy. Da có vân, nếp ở khớp, gân và tĩnh mạch trên mu bàn tay và móng khi nhìn gần, và nối liền với cẳng tay |
 | `leaf.js` … `yolo.js` | Kịch bản của từng phim. `airway.js` là phim của đề tài hóc dị vật |
-| `live-engine.js` | Vẽ cảnh của một phim ngay trên máy người xem để họ tự xoay, `live.js` ở thư mục gốc gọi tệp này. Phim giữ góc quay của mình, người xem chỉ cộng thêm góc xoay. Mọi cảnh xoay được trọn 360 độ. `self.clearing` cho người xem đi xuyên tán cây, `self.pivot` là điểm mà cảnh xoay quanh |
+| `live-engine.js` | Vẽ cảnh của một phim ngay trên máy người xem để họ tự xoay, `live.js` ở thư mục gốc gọi tệp này. Phim giữ góc quay của mình, người xem chỉ cộng thêm góc xoay. Mọi cảnh xoay được trọn 360 độ. `self.clearing` cho người xem đi xuyên tán cây, `self.pivot` là điểm mà cảnh xoay quanh. Khi người xem bấm vào một vật, tệp này tìm vật nằm dưới chỗ bấm (bỏ qua ánh sáng, kính, phông nền và những thứ lớn bằng căn phòng) rồi đưa góc nhìn tới đó |
 | `opening-plan.js` | Bốn phim ở các cảnh lớn: chỗ đứng của cảnh trong khổ ngang và khổ vuông, độ dài từng bước, lúc hiện từng tên |
 | `make.mjs`, `opening.mjs` | Vẽ phim của dự án, vẽ phim ở các cảnh lớn |
 | `names.mjs` | Ghi vào `film-names.js` ở thư mục gốc đường đi của từng vật có tên trong phim. Tên, thời điểm và chỗ đặt nhãn sửa tay trong tệp đó, vật khai trong `self.anchors` của kịch bản |

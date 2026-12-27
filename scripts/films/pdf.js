@@ -4,14 +4,17 @@
    check it. Pages, passages, scores and screen are the project's own sample handbook (ui/pdf.json). */
 importScripts('/scripts/films/kit.js');
 const SHEET=[.150,.040,.0500]; // where the page lies in his hand
-const A=5.2,B=10.9,C=16.5,D=21.9,E=27.7,TOP=1.19,CW=.262,CH=.182;
+const A=5.2,B=10.9,C=16.5,D=21.9,E=27.7,TOP=1.19,CW=.262,CH=.182,P=D+2.7; // P: the cut from his screen to the desk
 const readerside=path([[0,0,1.05,.05,4.2,.14,-.70],[2.6,.0,1.08,.0,3.3,.16,-.30],[A+.8,.0,1.02,.05,2.9,.22,.02],[A+1.8,.0,1.02,.05,2.9,.22,.05],
- [D-.3,.04,1.12,.05,4.1,.12,4.95],[D+1.6,.06,1.12,.05,3.9,.12,5.05],[E-1.0,.08,1.12,.05,3.7,.12,5.36],[E,0,1.05,.05,4.2,.14,2*PI-.70]]);
+ [D-.3,.10,1.06,-.02,3.3,.12,5.00],[P,.10,1.06,-.02,3.3,.12,5.05],[E-1.0,.12,1.06,-.02,3.1,.12,5.36],[E,0,1.05,.05,4.2,.14,2*PI-.70]]);
 const archive=path([[A-.2,-.10,1.34,-.10,2.45,.10,-.42],[A+2.2,.0,1.23,-.05,2.76,.13,-.22],[B-.5,.0,1.20,.0,2.76,.17,.10],
  [B+1.7,.02,1.15,.05,2.74,.33,.12],[C-.8,.02,1.16,.05,2.68,.32,-.04],[C+.9,.0,1.46,-.05,2.18,.13,-.12],[D-.4,.0,1.45,-.05,2.06,.12,.08],[D+.7,.0,1.44,-.05,2.10,.12,.13]]);
 self.film={
- name:'pdf',tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.04,light:{sun:2.6,sky:1.35,fill:1.15,rim:2.0,warm:0xffe2b8,above:0xefe6d6,below:0x5a4632},
- camera(t){const there=pass===1?false:pass===2?true:t>A+.3&&t<D+.25;return (there?archive:readerside)(t)},
+ name:'pdf',cut:P,tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.04,light:{sun:2.6,sky:1.35,fill:1.15,rim:2.0,warm:0xffe2b8,above:0xefe6d6,below:0x5a4632},
+ camera(t){const there=pass===1?false:pass===2?true:t>A+.3&&t<D+.25;
+  // The page on his screen, as he sees it himself.
+  if(!there&&t>D-1&&t<P&&self.held){const u=(t-D+.1)/(P-D+.1);return {...held,far:mix(.60,.47,u*u*(3-2*u)),turn:held.turn+mix(-.05,.04,u)}}
+  return (there?archive:readerside)(t)},
  async build(scene){
   await useInter();
   const write=(x,text,l,t,size,color,align='left')=>{x.font=`700 ${size}px Inter,sans-serif`;x.textAlign=align;x.textBaseline='alphabetic';x.fillStyle=color;x.fillText(text,l,t);return x.measureText(text).width};
@@ -19,7 +22,7 @@ self.film={
   const data=await(await fetch('/scripts/films/ui/pdf.json')).json(),[PW,PH]=data.page,sides=await Promise.all([1,2,3].map(n=>photoOf(`/demo/pdf/tai-lieu/so-tay-nhan-vien-${n}.webp`))),screen=await photoOf('/scripts/films/ui/pdf-demo.webp');
   /* The reader at his desk, with the thick handbook. */
   const desk1=group(scene),table=desk(1.6,.80,.74,{legs:0x2a2522});desk1.add(table);
-  const pc=laptop(texture(crop(screen,[0,0,1770,1097],1300)));pc.position.set(.34,.74,-.04);pc.rotation.y=PI-.22;desk1.add(pc);
+  const pc=laptop(texture(crop(screen,[0,0,1770,1097],1770)));pc.position.set(.34,.74,-.04);pc.rotation.y=PI-.22;desk1.add(pc);
   const reader=await man({shirt:0x7a4a3a,trousers:0x343c46,skin:0xc6966e,hair:0x20150f,style:'side',cut:'long',glasses:true,beard:.45,face:{long:.3,jaw:.2}});scene.add(reader.root);const seat=chair(0x4a3a30);seat.position.set(0,0,-.70);desk1.add(seat);
   const brass=metal(0xc99a4e,{roughness:.28,metalness:.8,emissive:0x2c1c06});
   const lampOf=group(desk1);lampOf.position.set(-.62,.74,-.22);{put(new T.CylinderGeometry(.075,.085,.02,40),brass,0,.01,0,lampOf);put(new T.CylinderGeometry(.009,.009,.34,14),brass,0,.18,0,lampOf);put(new T.CylinderGeometry(.075,.13,.12,48,1,true),clay(0x1f6b52,{side:T.DoubleSide,roughness:.3}),0,.38,0,lampOf);put(ball3(.04,20),lit(0xffe6b8,1.5),0,.355,0,lampOf)}
@@ -73,23 +76,29 @@ self.film={
    const medal=group(back);const m=put(new T.CylinderGeometry(.040,.040,.012,48),metal([0xe2ae45,0xb9c3c8,0xc08a5a][k],{roughness:.3,metalness:.7,emissive:[0x5a3c08,0x2a3033,0x3a2208][k]}),0,0,0,medal);m.rotation.x=PI/2;const num=put(new T.PlaneGeometry(.06,.06),new T.MeshBasicMaterial({map:sheet(160,160,(x,w)=>write(x,String(k+1),w/2,w/2+44,122,['#4a3000','#20282c','#3a1f08'][k],'center')),transparent:true,toneMapped:false}),0,0,.0068,medal);num.castShadow=false;
    return {g,medal,rod,h,box,to:v3(.05,TOP+y+.010+tall/2,z+.004)}});
   self.show=[frame,...drawers.map(d=>d.g),rail,...pages,ask,...index.map(o=>o.g),...threads];self.floor=0;
-  self.anchors={page:p=>pages[1].localToWorld(p.set(.05,.05,.01)),slip:p=>{const d=drawers[drawerOf('hoàn')];p.set(d.x,d.y,.20)},card:p=>index[2].g.localToWorld(p.set(.10,.09,.01)),shared:p=>p.copy(onPage(data.hits[0].page-1,[84,523,540,551],.012)),best:p=>hits[0].g.localToWorld(p.set(.36,.02,.01)),rod:p=>hits[1].rod.getWorldPosition(p),found:p=>found.localToWorld(p.set(.30,.05,.01))};
+  self.anchors={page:p=>pages[1].localToWorld(p.set(.05,.05,.01)),slip:p=>{const d=drawers[drawerOf('hoàn')];p.set(d.x,d.y,.20)},card:p=>index[2].g.localToWorld(p.set(.10,.09,.01)),shared:p=>p.copy(onPage(data.hits[0].page-1,[84,523,540,551],.012)),best:p=>hits[0].g.localToWorld(p.set(.36,.02,.01)),rod:p=>hits[1].rod.getWorldPosition(p),found:p=>onScreen(.735,.655,0,p)};
 
-  const found=tablet(texture(crop(screen,[0,0,1770,1152],1500)),1.30,1.30*1152/1770+.02,{rim:.022});scene.add(found);const own=paper(marked(1,data.hits[0].rows),.21,.2718);give(reader,'L',own,SHEET);
+  // A place on his screen, from its left and top edge. With a finger he follows the marked line.
+  const onScreen=(u,v,lift=0,o=v3())=>{const q=pc.userData.screen;q.updateWorldMatrix(true,false);return q.localToWorld(o.set((u-.5)*.342,(.5-v)*.2124,lift))};
+  const follows=t=>{const k=S(D+.55,D+1.25,t),u=mix(.60,.86,S(D+1.3,D+2.4,t)),p=reader.here(onScreen(u+.012,mix(.86,.700,k),.004+.030*(1-k)));return {nod:.22,bow:.13,turn:.34,hands:{L:reader.tap('L',p,[-.02,.26,.95],[-.86,.46,-.10],{pole:[.85,-1,-.15]}),R:reader.lay('R',[-.21,.785,.40])}}};
+  reader.root.position.set(-.04,0,-.62);reader.pose(sit(follows(D+2)));self.held=onto(pc.userData.screen,{side:.05,over:.10,dy:-.004,lay:0,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.5,cy:.48,zoom:1.15}}});self.subject=[reader.root,desk1];
+  const own=paper(marked(1,data.hits[0].rows),.21,.2718);give(reader,'L',own,SHEET);
   const same=badge('check','#1f8f6c',.20);scene.add(same);
   const q0=new T.Quaternion(),q1=new T.Quaternion(),e0=new T.Euler(),a0=v3(),b0=v3(),c0=v3(),READ=[A+1.45,A+2.35,A+3.25],PASS=1.45;
   const leaveAt=data.words.map(w=>READ[w.page-1]+PASS*(w.box[3]/PH)),FLY=1.25,openAt=asked.map((_,k)=>B+2.15+k*.42);
   return (t,i,c)=>{
-   aim(c);reader.feel({smile:t>D?.4+.6*S(D+2.4,D+3.0,t):.1,worry:t<A+1?S(1.8,2.6,t):0});
+   aim(c);reader.feel({smile:t>D?.4+.6*S(P+.6,P+1.2,t):.1,worry:t<A+1?S(1.8,2.6,t):0});
    const away=dissolve(S(A-.1,A+.6,t)*(1-S(D-.1,D+.6,t))),first=away<.5,home=t>D-.2&&t<E-.02;dim(first?0:.62,c,-1.7);
    desk1.visible=reader.root.visible=first;back.visible=!first;
    if(first){
     const flip=((t*.9)%1),f=t<A?S(.15,.85,flip):0;leafTurn.rotation.z=f*PI*.98;leafTurn.visible=t<A+.6&&flip>.12&&flip<.88;reader.root.position.set(-.04,0,-.62);own.visible=home;
     if(!home){const scratch=S(2.6,3.2,t)*(1-S(4.4,5,t));reader.pose(sit({nod:.42-.12*scratch,bow:.16,turn:.10*sin(t*1.3),hands:{R:between(reader.arm('R',1,{at:[mix(-.13,.15,f),.795+.075*sin(PI*f),.60],hold:PINCH,along:[.18,-.34,1],up:[1,.25,0],pole:[-.85,-.6,-.35],grip:'pinch'}),reader.arm('R',1,{at:[-.088,1.275+.008*sin(t*13),.085],hold:tipOf('rest',1),along:[.30,.92,-.22],up:[0,-.22,-1],pole:[-.95,-.5,-.1],grip:'rest'}),scratch),L:reader.lay('L',[.205,.785,.44])}}))}
-    else{const u=S(D+.6,D+1.4,t),look2=S(D+2.4,D+3,t)*(1-S(D+4.0,D+4.6,t));reader.pose(sit({nod:mix(.28,.20,look2),bow:.10,turn:mix(.24,-.10,look2),hands:{L:between(reader.lay('L',[.20,.79,.42]),reader.read('L',1,{at:[.07,1.075,.40],hold:SHEET,lean:.05,look:.62,grip:'tablet'}),u),R:reader.lay('R',[-.21,.785,.40])}}))}
+    else if(t<P)reader.pose(sit(follows(t)));
+    else{const look2=S(P+.5,P+1.0,t)*(1-S(E-1.3,E-.7,t));reader.pose(sit({nod:mix(.28,.20,look2),bow:.10,turn:mix(.24,-.10,look2),hands:{L:reader.read('L',1,{at:[.07,1.075,.40],hold:SHEET,lean:.05,look:.62,grip:'tablet'}),R:reader.lay('R',[-.21,.785,.40])}}))}
+    own.visible=home&&t>=P;
    }
-   // The page itself, next to his own copy.
-   const v=first&&home?pop(D+.9,t,.6)*(1-S(E-.9,E-.4,t)):0;place(found,.60,.12,.55);show(found,v*.80);found.userData.yaw=-.12;place(same,.10,.50,.62);show(same,first&&home?pop(D+3.3,t,.45)*(1-S(E-.9,E-.4,t)):0);
+   // He compares it with his own copy.
+   place(same,.34,.46,.5);show(same,first&&home?pop(P+1.1,t,.45)*(1-S(E-.9,E-.4,t)):0);
    ask.visible=false;if(first)return;
    // The pages come in and stand on the rail. The light reads them from top to bottom.
    const open=new Float32Array(18);

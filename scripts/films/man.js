@@ -21,7 +21,7 @@ async function man({shirt=0x85a0af,trousers=0x2f3c4a,skin=0xc08a66,hair=0x1d1715
  const fit=dress(m,{shirt,trousers,skin,hair,...look});barber(m,hair,look);const head=visage(m,{skin,hair,...look});m.tones.skin.color.setHex(skin);m.tones.hair.color.setHex(hair);shoes(m,look.shoes??0x2a2523,look.soles??0x1d2027);
  const done=new Set();m.group.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=!o.material.isMeshBasicMaterial;const q=o.material;if(!q.color||done.has(q))return;done.add(q);if(q!==m.tones.skin&&q.vertexColors&&q.color.getHex()===0xbf8261)q.color.setHex(skin)});
  // The hands: a skin of their own, see hands.js. Whatever a film puts into a hand is added to the same group.
- const flesh=new T.MeshStandardMaterial({color:fleshOf(skin),vertexColors:true,roughness:.60});flesh.emissive.copy(flesh.color).multiply(new T.Color(.07,.03,.02));
+ const flesh=HAND.alive(new T.MeshStandardMaterial({color:fleshOf(skin),vertexColors:true,roughness:.60}));flesh.emissive.copy(flesh.color).multiply(new T.Color(.07,.03,.02));
  for(const l of m.limbs){l.hand.children.slice().forEach(o=>l.hand.remove(o));l.palm=HAND.hand(l.s,flesh,K);l.palm.scale.setScalar(woman?.93:1);l.hand.add(l.palm)}
  if(hat){hat.scale.multiplyScalar(1/K);m.skull.add(hat)}
  const axis=v3(0,-1,0),local=p=>v3(p[0]/K,p[1]/K+FLOOR,p[2]/K);
@@ -75,9 +75,9 @@ async function man({shirt=0x85a0af,trousers=0x2f3c4a,skin=0xc08a66,hair=0x1d1715
  function live(t){
   if(!root.visible)return;const p=id*1.37+.6,cycle=3.3+.37*(id%4),u=((t+p)%cycle)/.17,blink=u<1?1-abs(2*u-1)**2:0,look=floor((t+p*2)/1.9),r=k=>{const q=sin((look+id*7)*12.9898+k*78.233)*43758.5453;return q-floor(q)-.5};
   head.set({blink,gaze:[.13*r(1),.07*r(2)],...mood,open:max(mood.open||0,talk*(.10+.34*abs(sin(t*8.6+p))*(.55+.45*sin(t*2.9+p*3))))});
-  m.skull.rotation.set(base[0]+.012*sin(t*1.1+p)+.02*talk*sin(t*4.1+p),base[1]+.018*sin(t*.77+p*2),.010*sin(t*.9+p*1.6),'ZXY');
+  m.skull.rotation.set(base[0]+.012*sin(t*1.1+p)+.02*talk*sin(t*4.1+p),base[1]+.018*sin(t*.77+p*2),.010*sin(t*.9+p*1.6),'ZXY');head.neck();
  }
- self.people.push({live});live(0);
+ self.people.push({live,skull:m.skull});live(0);
  pose();
  /* How a hand comes to a thing: from hanging down (u 0) to the pose (u 1). swing: metres that a walk moves it. */
  const hang=[(woman?.362:.392)*K,1.303*K,.085*K],tall=K/.655;
@@ -101,8 +101,8 @@ async function man({shirt=0x85a0af,trousers=0x2f3c4a,skin=0xc08a66,hair=0x1d1715
    straight in the picture, like a page, and never at an angle. */
 const PHONE=[.072,.150,.0080],TABLET=[.252,.178,.0066];
 function device(map,[w,h,d]=PHONE,{k=1,shell=0x3a4046,glow=1}={}){
- const g=new T.Group(),q=k===1?g:group(g),small=min(w,h),r=w<h?.0118:.0125,bez=w<h?.0027:.0068,steel=new T.MeshStandardMaterial({color:shell,metalness:.72,roughness:.34}),black=new T.MeshPhysicalMaterial({color:0x06080a,roughness:.16,clearcoat:1,clearcoatRoughness:.08}),rear=new T.MeshPhysicalMaterial({color:shell,roughness:.42,metalness:.15,clearcoat:.35,clearcoatRoughness:.35});
- q.scale.setScalar(k);
+ const g=new T.Group(),q=k===1?g:group(g),small=min(w,h),r=w<h?.0118:.0125,bez=w<h?.0027:.0068,steel=new T.MeshStandardMaterial({color:shell,metalness:.72,roughness:.34}),black=new T.MeshPhysicalMaterial({color:0x06080a,roughness:.22,clearcoat:.6,clearcoatRoughness:.10,envMapIntensity:.30}),rear=new T.MeshPhysicalMaterial({color:shell,roughness:.42,metalness:.15,clearcoat:.35,clearcoatRoughness:.35});
+ q.scale.setScalar(k);black.userData.env=true;
  const body=put(slab(w,h,d,r),steel,0,0,0,q);put(pane(w-.0011,h-.0011,r-.0005),black,0,0,d/2+.00012,q);
  const screen=put(pane(w-2*bez,h-2*bez,r-bez*.9),new T.MeshBasicMaterial({map,color:new T.Color(glow,glow,glow),toneMapped:false}),0,0,d/2+.00030,q);screen.castShadow=screen.receiveShadow=false;
  const back=put(pane(w-.0014,h-.0014,r-.0006),rear,0,0,-d/2-.00012,q);back.rotation.y=PI;
@@ -114,15 +114,29 @@ function device(map,[w,h,d]=PHONE,{k=1,shell=0x3a4046,glow=1}={}){
  g.userData={body,screen,map,flat:k!==1};if(k!==1){facing.push(g);g.traverse(o=>{o.castShadow=o.receiveShadow=false})}
  return g;
 }
+/* The strip over a page on a phone: the time, the network and the battery beside the hole of the camera. Returns its height. */
+const statusBar=(x,w,h,{time='08:12',ink='#20262b',back}={})=>{
+ const H=h*.047,u=w/390,y=H*.60;x.save();if(back){x.fillStyle=back;x.fillRect(0,0,w,H)}x.fillStyle=x.strokeStyle=ink;x.font=`600 ${15.5*u}px Inter,Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(time,52*u,y+.5*u);
+ for(let i=0;i<4;i++){x.beginPath();x.roundRect(w-(97-i*4.6)*u,y+(5-2.6*(i+1))*u,3.2*u,2.6*(i+1)*u,.9*u);x.fill()}
+ x.lineWidth=2*u;x.lineCap='round';for(const r of [4,8]){x.beginPath();x.arc(w-64*u,y+4.6*u,r*u,PI*1.25,PI*1.75);x.stroke()}x.beginPath();x.arc(w-64*u,y+3.6*u,1.5*u,0,2*PI);x.fill();
+ x.globalAlpha=.45;x.lineWidth=1.1*u;x.beginPath();x.roundRect(w-47*u,y-5.6*u,22.5*u,11.2*u,3.4*u);x.stroke();x.beginPath();x.roundRect(w-23.2*u,y-1.9*u,1.7*u,3.8*u,.8*u);x.fill();x.globalAlpha=1;x.beginPath();x.roundRect(w-45.2*u,y-3.8*u,15.5*u,7.6*u,1.9*u);x.fill();x.restore();return H};
+// The page itself, under the strip: k is how far it is scrolled, in parts of what does not fit.
+const pageUnder=(x,w,h,im,{k=0,...o}={})=>{const top=statusBar(x,w,h,o),tall=im.height*w/im.width;x.save();x.beginPath();x.rect(0,top,w,h-top);x.clip();x.drawImage(im,0,top-max(0,tall-(h-top))*k,w,tall);x.restore()};
 /* Puts a thing into a hand. at: its middle, seen from the wrist: towards the fingers, towards the thumb, out of the palm.
    roll turns it from lying along the thumb to lying along the fingers. */
 function give(m,k,thing,[a,b,c],roll=0){const s=k==='L'?1:-1;thing.scale.multiplyScalar(1/m.K);thing.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(v3(0,-s,0),v3(0,0,1),v3(-s,0,0)));thing.rotateZ(-s*roll);thing.position.set(-s*c,-a,b).multiplyScalar(1/m.K);m.hand(k).add(thing);return thing}
 /* From one way of holding to another, and a point on the glass of what the other hand holds: x to the right, y up. */
 const between=(p,q,u)=>{if(u<=0)return p;if(u>=1)return q;const m=n=>p[n].map((v,i)=>mix(v,q[n][i],u));return {at:m('at'),hold:m('hold'),face:m('face'),up:m('up'),pole:m('pole'),grip:[p.grip,q.grip,u]}};
 const onGlass=(h,x,y,lift=0)=>{const n=v3(...h.face).normalize(),u=v3(...h.up);u.addScaledVector(n,-u.dot(n)).normalize();const r=v3().crossVectors(u,n);return v3(...h.at).addScaledVector(r,x).addScaledVector(u,y).addScaledVector(n,.004+lift).toArray()};
+/* The view on the glass that someone holds, from close by and nearly as he sees it himself. side and over: how far the
+   view leaves the middle of the glass to the right and to the top, as angles. lay: how much of its slant the thing keeps. */
+const onto=(thing,{far=.42,side=0,over=.12,lay=.3,dx=0,dy=0,...rest}={})=>{
+ thing.updateWorldMatrix(true,false);const q=thing.getWorldQuaternion(new T.Quaternion()),[r,u,n]=[v3(1,0,0),v3(0,1,0),v3(0,0,1)].map(p=>p.applyQuaternion(q)),at=thing.getWorldPosition(v3()).addScaledVector(r,dx).addScaledVector(u,dy);
+ const d=n.addScaledVector(r,Math.tan(side)).addScaledVector(u,Math.tan(over)).normalize(),right=v3(0,1,0).cross(d).normalize(),up=d.clone().cross(right);
+ return {at:at.toArray(),far,tilt:Math.asin(d.y),turn:Math.atan2(d.x,d.z),roll:-Math.atan2(u.dot(right),u.dot(up))*(1-lay),lens:30,soft:.013,...rest}};
 // Where things lie in a hand, seen from the wrist: the tip of the first finger, and between finger and thumb.
 const tipOf=(n,i)=>HAND.bones(HAND.poses[n])[i][2].to,TIP=tipOf('touch',0).map((q,i)=>q+[.006,0,.004][i]),PINCH=tipOf('pinch',0).map((q,i)=>(q+tipOf('pinch',4)[i])/2);
-const INPALM=[.0935,.0350,.0445],ATEDGE=[.166,.034,.0445]; // a phone in one hand, a tablet held at its side
+const INPALM=[.0935,.0350,.0445],ATEDGE=[.166,.060,.0445]; // a phone in one hand, a tablet held at its side
 /* A conical leaf hat, and a beekeeper's hat with its net. In metres, with the head joint at zero. */
 function leafHat(){
  const g=new T.Group(),c=new OffscreenCanvas(1024,256),x=c.getContext('2d');x.fillStyle='#e6d3a3';x.fillRect(0,0,1024,256);

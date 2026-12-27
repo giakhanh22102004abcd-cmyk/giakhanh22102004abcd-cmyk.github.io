@@ -12,7 +12,7 @@
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';
 const here=path.dirname(fileURLToPath(import.meta.url)),site=path.join(here,'../..'),need=createRequire(process.env.TOOLS?path.join(process.env.TOOLS,'x.js'):path.join(here,'../films/x.js'));
 const {chromium}=need('playwright'),sharp=need('sharp'),home='https://giakhanh22102004abcd-cmyk.github.io/';
-const mark='20261227k',only=process.argv.slice(2);
+const mark='20261227l',only=process.argv.slice(2);
 const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',webp:'image/webp',avif:'image/avif',woff2:'font/woff2',mp4:'video/mp4',json:'application/json'};
 const server=http.createServer((q,r)=>{if(q.url==='/blank'){r.writeHead(200,{'content-type':types.html}).end('<!doctype html><title>blank</title>');return}let f=path.join(site,decodeURIComponent(new URL(q.url,'http://x').pathname));if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!f.startsWith(site)||!fs.existsSync(f)){r.writeHead(404).end();return}r.writeHead(200,{'content-type':types[f.split('.').pop()]||'application/octet-stream'}).end(fs.readFileSync(f))});
 await new Promise(done=>server.listen(0,'127.0.0.1',done));
@@ -104,7 +104,7 @@ ${['base','films','sections','works','cases','footer','project'].map(f=>`<link r
 <body class="alone">
 <svg class="defs" aria-hidden="true">${p.html.icons}${turn}</svg>
 <a class="skip" href="${p.page}#noi-dung">${t.skip}</a>
-<div class="alone-bar"><a class="brand" href="${main}"><img width="50" height="50" src="assets/gk.svg" alt=""><span>Đặng Gia Khánh<small>AI Engineer</small></span></a><a class="to-all" href="${main}#du-an">${t.all}</a><a href="${other.page}" lang="${lang==='vi'?'en':'vi'}" hreflang="${lang==='vi'?'en':'vi'}">${t.other}</a><a class="invite" href="${main}#moi-phong-van">${t.invite}</a></div>
+<div class="alone-bar" role="banner"><a class="brand" href="${main}"><img width="50" height="50" src="assets/gk.svg" alt=""><span>Đặng Gia Khánh<small>AI Engineer</small></span></a><a class="to-all" href="${main}#du-an">${t.all}</a><a href="${other.page}" lang="${lang==='vi'?'en':'vi'}" hreflang="${lang==='vi'?'en':'vi'}">${t.other}</a><a class="invite" href="${main}#moi-phong-van">${t.invite}</a></div>
 <main id="noi-dung" tabindex="-1">
 ${p.html.body}
 </main>
