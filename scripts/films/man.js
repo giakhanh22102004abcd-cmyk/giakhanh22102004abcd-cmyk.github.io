@@ -153,7 +153,7 @@ function leafHat(){
  const rim=put(new T.TorusGeometry(.235,.0035,8,90),clay(0xa98246),0,-.0825,0,h);rim.rotation.x=PI/2;
  h.position.set(0,.345,.0);h.rotation.x=.10;
  const strap=clay(0xf3eee2,{roughness:.9});for(const s of [-1,1])tubeOf([v3(s*.125,.27,.0),v3(s*.118,.16,.02),v3(s*.07,.05,.05),v3(0,.022,.068)],.004,strap,g);
- return g;
+ g.userData.sinks=.068;return g;
 }
 function netHat(){
  const g=new T.Group(),h=new T.Group();g.add(h);h.position.y=.255;
@@ -161,5 +161,5 @@ function netHat(){
  const c=new OffscreenCanvas(256,256),x=c.getContext('2d');x.strokeStyle='#14181a';x.lineWidth=5;for(let i=0;i<=256;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,256);x.moveTo(0,i);x.lineTo(256,i);x.stroke()}
  const map=new T.CanvasTexture(c);map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(26,9);map.anisotropy=8;
  const net=put(new T.LatheGeometry([[.23,-.018],[.225,-.12],[.212,-.24],[.235,-.33]].map(p=>new T.Vector2(...p)),64),new T.MeshStandardMaterial({map,color:0x2a2f31,transparent:true,opacity:.9,side:T.DoubleSide,depthWrite:false,roughness:.9}),0,0,0,h);net.castShadow=false;net.renderOrder=5;
- return g;
+ g.userData.sinks=.040;return g;
 }

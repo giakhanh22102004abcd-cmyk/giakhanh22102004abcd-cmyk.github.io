@@ -115,7 +115,7 @@ const HAND=(()=>{
  // Half way between two turns: the mean of both, made square again.
  const half=(A,B)=>{const x=unit([0,1,2].map(r=>A[r][0]+B[r][0])),y=less([0,1,2].map(r=>A[r][1]+B[r][1]),x),z=cross(x,y);return [0,1,2].map(r=>[x[r],y[r],z[r]])};
  /* A hand for one arm: s is 1 for the left one. The group's own frame: fingers down -y, thumb to z, the palm to -s x. */
- function hand(s,material,K){
+ function hand(s,material,K,sleeve=false){
   model||=make();const {pos,index,faces,skin,own,paint,bind,mark,inner}=model,n=pos.length,g=new T.BufferGeometry(),P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),at=new Float64Array(n*3);
   paint.forEach((c,i)=>C.set(c,i*3));g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('color',new T.BufferAttribute(C,3));
   g.setAttribute('rest',new T.BufferAttribute(new Float32Array(pos.flat()),3));g.setAttribute('mark',new T.BufferAttribute(new Float32Array(mark.flat()),4));g.setAttribute('inner',new T.BufferAttribute(new Float32Array(inner),1));
@@ -133,6 +133,8 @@ const HAND=(()=>{
    for(let i=0;i<n;i++){
     const [x,y,z]=pos[i],nail=i>=skin,[u,v,w]=nail?own[i-skin]:[0,0,0];let a=0,b=0,c=0,e=0,f=0,h=0;
     for(const [k,m] of bind[i]){if(!k){a+=m*x;b+=m*y;c+=m*z;continue}const {M,o}=turn[k];a+=m*(M[0][0]*x+M[0][1]*y+M[0][2]*z+o[0]);b+=m*(M[1][0]*x+M[1][1]*y+M[1][2]*z+o[1]);c+=m*(M[2][0]*x+M[2][1]*y+M[2][2]*z+o[2]);if(nail){e+=m*(M[0][0]*u+M[0][1]*v+M[0][2]*w);f+=m*(M[1][0]*u+M[1][1]*v+M[1][2]*w);h+=m*(M[2][0]*u+M[2][1]*v+M[2][2]*w)}}
+    // Under a sleeve the wrist is drawn in a little, so that it does not come through the cloth.
+    if(sleeve&&x<.008){const q=1-.27*S(.008,-.020,x);b*=q;c*=q}
     if(x<.016&&turnBy>.004){const q=turnBy*S(.014,-.026,x),C1=cos(q),S1=sin(q),V1=1-C1,[,j,k]=axis,d=j*b+k*c;[a,b,c]=[a*C1+(j*c-k*b)*S1,b*C1+k*a*S1+j*d*V1,c*C1-j*a*S1+k*d*V1]}
     at[3*i]=a;at[3*i+1]=b;at[3*i+2]=c;if(nail){N[3*i]=-s*h;N[3*i+1]=-e;N[3*i+2]=f}
     P[3*i]=-s*c/K;P[3*i+1]=-a/K;P[3*i+2]=b/K;

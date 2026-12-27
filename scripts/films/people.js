@@ -22,30 +22,30 @@ async function figure({who,size=1,tint=null,shade=1}){
  // The bones lie side by side in the frame of the person; every pose says for each of them where it stands.
  const bones={},list=d.bones.map(([name,m])=>{const b=new T.Bone(),r=new T.Matrix4().set(...m,0,0,0,1),p=v3().setFromMatrixPosition(r).multiplyScalar(size);b.name=name;b.matrixAutoUpdate=false;const q=new T.Quaternion().setFromRotationMatrix(r);bones[name]={b,p,q,at:p.clone(),turn:new T.Quaternion()};return b});
  const root=new T.Group();root.add(...list);const back=list.map(b=>new T.Matrix4().compose(bones[b.name].p,bones[b.name].q,v3(1,1,1)).invert()),skeleton=new T.Skeleton(list,back);
- const {maps}=d,mat=(map,normalMap,o)=>new T.MeshStandardMaterial({map,normalMap,normalScale:new T.Vector2(1,1),roughness:.82,metalness:0,...o});
- const cloth=mat(maps.body,maps.bodyN,{color:new T.Color(tint??0xffffff).multiplyScalar(shade)}),skin=mat(maps.face,maps.faceN,{roughness:.56,color:new T.Color(shade,shade,shade)}),hair=maps.hair&&mat(maps.hair,null,{roughness:.62,alphaTest:.42,side:T.DoubleSide}),things=maps.things&&mat(maps.things,null,{roughness:.3,...(d.clear?{transparent:true,depthWrite:false,side:T.DoubleSide}:{})});
+ const {maps}=d,mat=(map,normalMap,o)=>new T.MeshStandardMaterial({map,normalMap,normalScale:new T.Vector2(1,1),roughness:.82,metalness:0,side:T.DoubleSide,shadowSide:T.BackSide,...o});
+ const cloth=mat(maps.body,maps.bodyN,{color:new T.Color(tint??0xffffff).multiplyScalar(shade)}),skin=mat(maps.face,maps.faceN,{roughness:.56,color:new T.Color(shade,shade,shade)}),hair=maps.hair&&mat(maps.hair,null,{roughness:.62,alphaTest:.42,shadowSide:T.DoubleSide}),things=maps.things&&mat(maps.things,null,{roughness:.3,...(d.clear?{transparent:true,depthWrite:false}:{side:T.FrontSide})});
  skin.emissive.set(0x3a1408).multiplyScalar(.16);
- const mesh=(kinds,parent)=>{const q=g.clone();q.morphAttributes=g.morphAttributes;q.morphTargetsRelative=true;q.setIndex(new T.BufferAttribute(ix,1));const mats=[];for(const [a,c,k] of d.parts)if(kinds.includes(k)&&[cloth,skin,hair,things][k]){q.addGroup(a,c,mats.length);mats.push([cloth,skin,hair,things][k])}if(!mats.length)return null;const m=new T.SkinnedMesh(q,mats);m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.bind(skeleton,new T.Matrix4());parent.add(m);return m};
- const skull=new T.Group();root.add(skull);const trunk=mesh([0,3],root),face=mesh([1,2],skull);g.computeBoundingSphere();
+ const mesh=(kinds,parent)=>{const q=g.clone();q.morphAttributes=g.morphAttributes;q.morphTargetsRelative=true;q.setIndex(new T.BufferAttribute(ix,1));const mats=[];for(const [a,c,k] of d.parts)if(kinds.includes(k)&&[cloth,skin,hair,things][k]){q.addGroup(a,c,mats.length);mats.push([cloth,skin,hair,things][k])}if(!mats.length)return null;const m=new T.SkinnedMesh(q,mats);m.frustumCulled=false;m.boundingSphere=new T.Sphere(v3(0,.9,0),2.6);m.castShadow=m.receiveShadow=true;m.bind(skeleton,new T.Matrix4());parent.add(m);return m};
+ const skull=new T.Group();root.add(skull);const trunk=mesh([0],root),things2=mesh([3],root),face=mesh([1,2],skull);
  const B=bones,put2=(name,at,turn)=>{const o=B[name];o.at.copy(at);o.turn.copy(turn);o.b.matrix.compose(at,o.q.clone().premultiply(turn),v3(1,1,1))},after=(parent,name)=>B[name].p.clone().sub(B[parent].p).applyQuaternion(B[parent].turn).add(B[parent].at);
  const dist=(a,b)=>B[a].p.distanceTo(B[b].p),I=new T.Quaternion();
  // The limbs at rest: their lengths, and the side to which each bends.
  const limb=(s,a,b,c)=>{const [p,q,r]=[a,b,c].map(x=>B[s+x].p),way=r.clone().sub(p).normalize(),pole=q.clone().sub(p);pole.addScaledVector(way,-pole.dot(way));return {l1:p.distanceTo(q),l2:q.distanceTo(r),pole,f1:frameOf(q.clone().sub(p),pole).invert(),f2:frameOf(r.clone().sub(q),pole).invert()}};
  const arms={L:limb('L_','UpperArm','Forearm','Hand'),R:limb('R_','UpperArm','Forearm','Hand')},legs={L:limb('L_','Thigh','Calf','Foot'),R:limb('R_','Thigh','Calf','Foot')};
  const bent=(a,b,{l1,l2},pole)=>{const w=b.clone().sub(a),len=min(w.length(),(l1+l2)*.999);w.normalize();b.copy(a).addScaledVector(w,len);const x=(l1*l1-l2*l2+len*len)/(2*len);pole.addScaledVector(w,-pole.dot(w)).normalize();return a.clone().addScaledVector(w,x).addScaledVector(pole,sqrt(max(0,l1*l1-x*x)))};
- return {d,root,skull,trunk,face,bones:B,put:put2,after,arms,legs,bent,dist,names,I,tone:d.tone.length?new T.Color(...d.tone):new T.Color(.62,.33,.18),height:d.height*size,skin,cloth};
+ return {d,root,skull,trunk,face,things:things2,bones:B,put:put2,after,arms,legs,bent,dist,names,I,tone:d.tone.length?new T.Color(...d.tone):new T.Color(.62,.33,.18),height:d.height*size,skin,cloth};
 }
 /* A figure that acts. It understands the same poses as man() in man.js and gives back the same tools.
    seat: how much higher it sits than its hips say. smile: how friendly it looks when nothing else is said. */
 async function actor({who,size=1,hat=null,smile=.22,seat=.02,glove=null,tint=null,shade=1}={}){
  const f=await figure({who,size,tint,shade}),{bones:B,put,after,arms,legs,bent}=f,woman=f.d.woman,root=new T.Group(),id=self.people.length;root.add(f.root);await HAND.load();
- const flesh=HAND.alive(new T.MeshStandardMaterial({color:glove??f.tone,vertexColors:true,roughness:.60}),0,f.d.bare?0:26);flesh.emissive.copy(flesh.color).multiply(new T.Color(.07,.03,.02));
- const limbs=[1,-1].map(s=>{const hand=new T.Group(),palm=HAND.hand(s,flesh,1),n=s>0?'L_':'R_',ax=i=>v3(i===0?1:0,i===1?1:0,i===2?1:0).applyQuaternion(B[n+'Hand'].q);palm.scale.setScalar((woman?.93:1)*size);hand.add(palm);f.root.add(hand);
+ const flesh=HAND.alive(new T.MeshStandardMaterial({color:glove??f.tone,vertexColors:true,roughness:.60}),0,f.d.bare?0:f.d.cut||26);flesh.emissive.copy(flesh.color).multiply(new T.Color(.07,.03,.02));
+ const limbs=[1,-1].map(s=>{const hand=new T.Group(),palm=HAND.hand(s,flesh,1,!f.d.bare),n=s>0?'L_':'R_',ax=i=>v3(i===0?1:0,i===1?1:0,i===2?1:0).applyQuaternion(B[n+'Hand'].q);palm.scale.setScalar((woman?.93:1)*size);hand.add(palm);f.root.add(hand);
   // How the hand of the figure lies at rest, in the frame that hands.js uses: fingers down -y, the thumb to z, the palm to -s x.
   const rest=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(ax(1).multiplyScalar(-s),ax(0).negate(),ax(2).multiplyScalar(-s))).invert(),thumb=ax(2).multiplyScalar(-s);
   const toe=B[n+'Toe0'].p.clone().sub(B[n+'Foot'].p);return {s,n,k:s>0?'L':'R',hand,palm,rest,thumb,yaw:Math.atan2(toe.x,toe.z),ball:Math.hypot(toe.x,toe.z),ankle:B[n+'Foot'].p.y}});
- if(hat)f.skull.add(hat);
- const base=[0,0],skullTurn=new T.Quaternion(),torso=new T.Group(),axis=v3(0,-1,0),upright=v3(0,1,0),Q=()=>new T.Quaternion();let last='',trunk=Q(),gaze=[0,0];f.root.add(torso);
+ if(hat){hat.position.y-=hat.userData.sinks||0;f.skull.add(hat)}
+ const base=[0,0],skullTurn=new T.Quaternion(),torso=new T.Group(),axis=v3(0,-1,0),upright=v3(0,1,0),Q=()=>new T.Quaternion();let last='',trunk=Q(),gaze=[0,0];torso.scale.setScalar(.655*size);f.root.add(torso); // its units are those of the figure in body-motion.js
  // The neck takes a part of what the head turns.
  function neck(){
   const h=trunk.clone().multiply(skullTurn.setFromEuler(f.skull.rotation2||(f.skull.rotation2=new T.Euler(0,0,0,'ZXY'))));

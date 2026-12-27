@@ -79,7 +79,7 @@ self.film={
   const mist=put(new T.PlaneGeometry(1.6,1),new T.MeshBasicMaterial({map:soft,color:new T.Color(.62,.66,.62),transparent:true,opacity:0,depthWrite:false,toneMapped:false,fog:false}),0,0,0,scene);mist.userData.f=.35;curtains.push(mist);
 
   /* The grower, and his phone with the real screens of the app. */
-  const grower=await man({shirt:0x4f7d96,trousers:0x4a4a3f,skin:0xc6966c,hat:leafHat(),print:'check',age:.45,beard:.8,face:{jaw:.6,cheek:.6,flare:.5,nose:.3},shoes:0x33402e,soles:0x20261c});scene.add(grower.root);
+  const grower=await man({who:'grower',hat:leafHat()});scene.add(grower.root);
   const screens=await Promise.all([1,2,3].map(async i=>createImageBitmap(await(await fetch(`/scripts/films/ui/durian-${i}.webp`)).blob())));
   const paint=(x,w,H,k=0)=>{ // the answer slides in over the start page, then moves on to what the grower should do
    const a=S(.02,.16,k),b=S(.56,.74,k),page='#eff0f5',top=statusBar(x,w,H,{back:page}),h=w*1688/780,bar=h*.0655,foot=h*.0755,body=H-top-bar-foot;

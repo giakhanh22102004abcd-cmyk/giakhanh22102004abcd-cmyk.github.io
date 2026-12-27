@@ -32,7 +32,7 @@ self.film={
   const plan=await photoOf('/scripts/films/ui/retail-plan.webp'),over=await photoOf('/scripts/films/ui/retail-overview.webp'),chartMap=texture(crop(over,[290,335,1130,430],1200));
   const pc=laptop(texture(crop(over,[0,0,1440,894],1300)));pc.position.set(-.52,.80,-.06);pc.rotation.y=PI+.25;scene.add(pc);
   const rack=rail(tones,{w:1.35,n:14});rack.position.set(1.62,0,-.75);rack.rotation.y=-.35;scene.add(rack);
-  const owner=await man({shirt:0x2f5a6a,trousers:0x3b3a42,skin:0xd3a581,hair:0x3a2116,figure:'woman',style:'long',face:{cheek:.6,jaw:-.5},shoes:0xe4e2dc,soles:0xf2f1ec});scene.add(owner.root);
+  const owner=await man({who:'owner'});scene.add(owner.root);
   const box1=parcel(.34,.20,.26);scene.add(box1);const shelf=[];for(let i=0;i<7;i++){const p=parcel(.30+.04*(i%2),.20,.26,[0xc4935a,0xb98449,0xd0a26c][i%3]);p.position.set(-1.55+.02*sin(i*3)+(i>3?.36:0),(i%4)*.202,-.75+.02*cos(i*2));p.rotation.y=.12*sin(i*2.7)+.25;scene.add(p);shelf.push(p)}
   /* Orders: small receipts that leave the table. */
   const slips=Array.from({length:46},(_,i)=>{const m=put(new T.PlaneGeometry(.075,.11),new T.MeshBasicMaterial({map:null,color:0xffffff,side:T.DoubleSide,toneMapped:false}),0,0,0,scene);m.castShadow=false;return m}),slipMap=sheet(120,176,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);pill(x,16,16,60,12,'#33424b',3);for(let i=0;i<5;i++){pill(x,16,46+i*18,50+14*sin(i*3),7,'#9aa8ae',3);pill(x,86,46+i*18,18,7,'#9aa8ae',3)}pill(x,16,146,88,14,'#e0862a',4)});slips.forEach(m=>{m.material.map=slipMap;m.material.needsUpdate=true});
@@ -70,7 +70,7 @@ self.film={
   const done=badge('check','#2f8f6c',.20);scene.add(done);
   /* The new stock comes in on a hand truck. The origin of the truck is the axle of its wheels, the parcels stand on
      its toe plate, and the man holds the cross bar at the top. */
-  const courier=await man({shirt:0x4a6b8f,trousers:0x2f343b,skin:0xc9986f,style:'side',beard:.2,cut:'tee',face:{jaw:.2,wide:.2},shoes:0x2a2c30,soles:0xe9e7e1});scene.add(courier.root);
+  const courier=await man({who:'courier'});scene.add(courier.root);
   const truck=group(scene),BAR=.93;truck.rotation.order='YXZ';{
    const steel=clay(0xb23a2c,{roughness:.42,metalness:.25}),dark=clay(0x1d2024,{roughness:.6}),zinc=clay(0xa9b0b4,{roughness:.35,metalness:.7});
    for(const x of [-1,1]){link(v3(x*.13,-.09,0),v3(x*.13,.80,0),.013,steel,truck);link(v3(x*.13,.80,0),v3(x*.17,BAR,-.055),.013,steel,truck);put(new T.SphereGeometry(.0132,14,10),steel,x*.13,.80,0,truck);put(new T.SphereGeometry(.0132,14,10),steel,x*.17,BAR,-.055,truck);

@@ -24,8 +24,8 @@ self.film={
   const dish=group(scene,bowlOf(.13,.030));dish.position.set(-.30,.74,-.04);for(let i=0;i<9;i++){const m=put(rbox(.04,.022,.032,.009),clay([0xa65b2c,0x8f4a22,0xc27a3c][i%3],{roughness:.5}),.07*cos(i*2.4)*sqrt(i/9),.034+.004*(i%2),.07*sin(i*2.4)*sqrt(i/9),dish);m.rotation.y=i}
   const greens=group(scene,bowlOf(.11,.032));greens.position.set(.33,.74,-.02);for(let i=0;i<16;i++){const m=put(new T.SphereGeometry(.03,14,8),clay([0x3f8f3a,0x5ea845,0x2f7431][i%3],{roughness:.6}),.06*cos(i*2.4)*sqrt(i/16),.04,.06*sin(i*2.4)*sqrt(i/16),greens);m.scale.set(1,.45,.6);m.rotation.set(i,i*2,0)}
   const cup=group(scene);put(new T.CylinderGeometry(.034,.028,.10,36,1,true),new T.MeshStandardMaterial({color:0xdff2f5,transparent:true,opacity:.35,roughness:.08,side:T.DoubleSide}),0,.05,0,cup);put(new T.CylinderGeometry(.030,.027,.065,30),new T.MeshStandardMaterial({color:0xbfe6ee,transparent:true,opacity:.5,roughness:.1}),0,.036,0,cup);cup.position.set(.20,.74,-.22);
-  const eater=await man({shirt:0x3f6f8f,trousers:0x3a3f46,skin:0xc4936c,style:'side',beard:.3,face:{jaw:.3,cheek:.3}});scene.add(eater.root);const seat=chair(0x6b4a33);seat.position.set(0,0,-.68);scene.add(seat);
-  const helper=await man({shirt:0xb9553f,trousers:0x3d4a59,skin:0xd0a27c,hair:0x2a1d16,figure:'woman',style:'tail',cut:'tee',shoes:0x7a5a46,face:{cheek:.6}});scene.add(helper.root);
+  const eater=await man({who:'blue'});scene.add(eater.root);const seat=chair(0x6b4a33);seat.position.set(0,0,-.68);scene.add(seat);
+  const helper=await man({who:'helper'});scene.add(helper.root);
   const spoon=group(null);put(new T.SphereGeometry(.020,24,12),metal(0xd5d9db,{roughness:.18,metalness:.9}),0,-.085,.02,spoon).scale.set(.8,.35,1.2);const stem=put(rbox(.008,.13,.004,.002),metal(0xd5d9db,{roughness:.18,metalness:.9}),0,-.03,.012,spoon);stem.rotation.x=.12;spoon.scale.setScalar(1/eater.K);eater.hand('R').add(spoon);spoon.position.set(PINCH[2],-PINCH[0]+.030,PINCH[1]-.012).multiplyScalar(1/eater.K);
   // The phone shows the number for emergencies in Viet Nam. Figures only.
   // Before the call: the number and the keys. After it: the number, and how long the call has lasted.

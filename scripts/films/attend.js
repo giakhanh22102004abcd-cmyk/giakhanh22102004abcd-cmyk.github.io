@@ -22,8 +22,8 @@ self.film={
   const pages=await Promise.all(['overview'].map(async n=>photoOf('/scripts/films/ui/attend-'+n+'.webp'))),app=texture(crop(pages[0],[0,0,1600,994],1600));
   /* The office: a colleague with his phone, HR at the laptop. */
   const front=group(scene),table=desk(1.5,.76);table.position.set(-.55,0,-.1);front.add(table);const pc=laptop(app);pc.position.set(-.55,.74,-.06);pc.rotation.y=PI;front.add(pc);{const cup=mug(0xe0a33a);cup.position.set(-.05,.74,.12);front.add(cup);const pot=potPlant(.72);pot.position.set(-1.12,.74,-.24);front.add(pot);const c1=chair(0x3d4c59);c1.position.set(-.55,0,-.78);front.add(c1)}
-  const hr=await man({shirt:0xf0e9dc,trousers:0x37424e,skin:0xd3a581,hair:0x231813,figure:'woman',style:'bob',cut:'long',shoes:0x6b4c3c,face:{long:.2,cheek:.2}});scene.add(hr.root);
-  const staff=await man({shirt:0x3f7d6a,trousers:0x4a4f57,skin:0xc08f68,beard:.4,face:{jaw:-.1,nose:-.2,wide:.2}});scene.add(staff.root);
+  const hr=await man({who:'hr'});scene.add(hr.root);
+  const staff=await man({who:'blue'});scene.add(staff.root);
 
   /* The message, line by line. mark: the line that a person has to look at. */
   const lines=[['Team Demo: ',0],['15/10',2],['\n'],['Minh Quân',1],[' + ',0],['Đức Quân',1],[' ',0],['OT 2h',3],['\n'],['Quân',1],[' ',0],['OT 1h',3],['\n'],['Lan',1],[' ',0],['OT 30p',3]];

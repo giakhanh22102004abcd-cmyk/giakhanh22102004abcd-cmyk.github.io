@@ -23,7 +23,7 @@ self.film={
   /* The reader at his desk, with the thick handbook. */
   const desk1=group(scene),table=desk(1.6,.80,.74,{legs:0x2a2522});desk1.add(table);
   const pc=laptop(texture(crop(screen,[0,0,1770,1097],1770)));pc.position.set(.34,.74,-.04);pc.rotation.y=PI-.22;desk1.add(pc);
-  const reader=await man({shirt:0x7a4a3a,trousers:0x343c46,skin:0xc6966e,hair:0x20150f,style:'side',cut:'long',glasses:true,beard:.45,face:{long:.3,jaw:.2}});scene.add(reader.root);const seat=chair(0x4a3a30);seat.position.set(0,0,-.70);desk1.add(seat);
+  const reader=await man({who:'office'});scene.add(reader.root);const seat=chair(0x4a3a30);seat.position.set(0,0,-.70);desk1.add(seat);
   const brass=metal(0xc99a4e,{roughness:.28,metalness:.8,emissive:0x2c1c06});
   const lampOf=group(desk1);lampOf.position.set(-.62,.74,-.22);{put(new T.CylinderGeometry(.075,.085,.02,40),brass,0,.01,0,lampOf);put(new T.CylinderGeometry(.009,.009,.34,14),brass,0,.18,0,lampOf);put(new T.CylinderGeometry(.075,.13,.12,48,1,true),clay(0x1f6b52,{side:T.DoubleSide,roughness:.3}),0,.38,0,lampOf);put(ball3(.04,20),lit(0xffe6b8,1.5),0,.355,0,lampOf)}
   const cup=mug(0xd9c9a8);cup.position.set(.68,.74,.18);desk1.add(cup);

@@ -21,11 +21,11 @@ self.film={
   const write=(x,text,l,t,size,color,align='center')=>{x.font=`700 ${size}px Inter,sans-serif`;x.textAlign=align;x.textBaseline='alphabetic';x.fillStyle=color;x.fillText(text,l,t)};
   const [dash,note,list]=await Promise.all(['dashboard','notifications','interns'].map(n=>photoOf('/scripts/films/ui/intern-'+n+'.webp')));
   const table=desk(1.5,.76);table.position.set(-.75,0,-.1);scene.add(table);const screenMap=texture(crop(list,[0,34,1400,841],1400)),pc=laptop(screenMap);pc.position.set(-.75,.74,-.06);pc.rotation.y=PI;scene.add(pc);const pot=potPlant(.72);pot.position.set(-1.32,.74,-.24);const cup=mug(0x2b4c9b);cup.position.set(-.24,.74,.10);scene.add(pot,cup);
-  const hr=await man({shirt:0xdfe7ee,trousers:0x2f3a55,skin:0xd3a581,hair:0x241914,figure:'woman',style:'long',cut:'long',print:'stripe',shoes:0x6b4c3c,glasses:0x5a3a28,face:{long:.2}});scene.add(hr.root);const c1=chair(0x33425c);c1.position.set(-.75,0,-.78);scene.add(c1);
+  const hr=await man({who:'hr'});scene.add(hr.root);const c1=chair(0x33425c);c1.position.set(-.75,0,-.78);scene.add(c1);
   const tag=m=>{const g=new T.Group(),c=sheet(200,280,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#22409a';x.fillRect(0,0,w,64);icon(x,'person',w/2,140,110,'#8fa3c4');pill(x,40,206,120,14,'#5a6b86',4);pill(x,60,234,80,12,'#a9b5c8',4)}),q=card(.105,.147,c,{r:.012,thick:.05,edge:0xf4f6fa,face:false});facing.splice(facing.indexOf(q),1);
    const line=drape(m,[[-.10,.94,-.07],[-.135,.88,.04],[-.115,.78],[-.07,.62],[-.012,.47]],.0065,clay(0x22409a,{roughness:.8}));drape(m,[[.10,.94,-.07],[.135,.88,.04],[.115,.78],[.07,.62],[.012,.47]],.0065,clay(0x22409a,{roughness:.8}));const e=line[line.length-1];q.position.set(0,e.y-.08,e.z+.018);q.rotation.x=-.05;m.torso.add(q)};
-  const first=await man({shirt:0x5b86b8,trousers:0x41464f,skin:0xc08f68,style:'side',beard:.15,face:{jaw:-.4,wide:-.2,eye:.7},shoes:0xe4e2dc,soles:0xf2f1ec});first.pose();tag(first);scene.add(first.root);
-  const next=await man({shirt:0xc46a4a,trousers:0x3c4450,skin:0xd3a581,hair:0x3a2418,figure:'woman',style:'tail',face:{cheek:.7,chin:-.6},shoes:0xe4e2dc,soles:0xf2f1ec});next.pose();tag(next);scene.add(next.root);
+  const first=await man({who:'intern'});first.pose();tag(first);scene.add(first.root);
+  const next=await man({who:'newcomer'});next.pose();tag(next);scene.add(next.root);
 
   /* The calendar: ten weeks side by side, five days each, every day a morning and an afternoon. */
   const back=group(scene),oakF=timber(),steel=metal(0x23292e),board=group(back),free=new Set([17,18,33]),tiles=[];board.position.set(0,BY,BZ);

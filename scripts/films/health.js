@@ -28,9 +28,9 @@ self.film={
   const pc=laptop(both);pc.position.set(.16,.74,.02);pc.rotation.y=PI-.05;scene.add(pc);const cup=mug(0x2b7f86);cup.position.set(.62,.74,.18);scene.add(cup);const pot=potPlant(.7);pot.position.set(.66,.74,-.20);scene.add(pot);
   const form=sheet(620,877,(x,w,h)=>{x.fillStyle='#fdfcf8';x.fillRect(0,0,w,h);x.fillStyle='#0d5f66';x.fillRect(0,0,w,74);pill(x,40,26,250,22,'#e9f6f5',4);icon(x,'heart',w-60,37,44,'#e9f6f5');for(let i=0;i<19;i++){const y=112+i*39.5,yes=[0,3,4,10].includes(i);pill(x,40,y,150+90*abs(sin(i*7.7)),12,'#7c8a8f',4);pill(x,330,y,60+70*abs(sin(i*3.1)),12,'#b9c3c6',4);x.lineWidth=3;x.strokeStyle='#8c999d';x.strokeRect(540,y-6,24,24);if(yes){x.fillStyle='#d8452f';x.fillRect(541,y-5,22,22)}icon(x,yes?'check':'cross',552,y+6,yes?22:15,yes?'#fff':'#aab4b7')}});
   const record=paper(form);scene.add(record);record.children[0].castShadow=true;
-  const nurse=await man({shirt:0xf4f6f6,trousers:0x39505c,skin:0xc99a72,cut:'coat',under:0xb9d6dc,style:'side',glasses:true,beard:.1,face:{jaw:-.2,long:.4,chin:.4}});scene.add(nurse.root);
-  nurse.pose(sit());const had=new Set(),scope=[];nurse.root.traverse(o=>had.add(o));stethoscope(nurse);nurse.root.traverse(o=>{if(o.isMesh&&!had.has(o))scope.push(o)});
-  const guest=await man({shirt:0xa9784d,trousers:0x54595c,skin:0xb98a66,hair:0x8f8c88,grey:.6,belly:.10,age:1,beard:.3,face:{jaw:.3,cheek:-.5,long:.4,nose:.5,flare:.3}});scene.add(guest.root);
+  const nurse=await man({who:'doctor'});scene.add(nurse.root);
+  nurse.pose(sit());const had=new Set(),scope=[];nurse.root.traverse(o=>had.add(o));if(nurse.figure)scope.push(nurse.figure.things);else stethoscope(nurse);nurse.root.traverse(o=>{if(o.isMesh&&!had.has(o))scope.push(o)});
+  const guest=await man({who:'patient'});scene.add(guest.root);
   const c1=chair(0x2f5d66),c2=chair(0x3a4348);c1.position.set(.14,0,-.68);c2.position.set(-1.12,0,.34);c2.rotation.y=1.25;scene.add(c1,c2);
 
   /* Nineteen answers leave the form. Four of them will push the score up. */

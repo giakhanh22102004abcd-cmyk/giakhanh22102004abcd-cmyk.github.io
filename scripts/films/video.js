@@ -32,8 +32,8 @@ self.film={
    return g};
   const stand=group(scene);put(new T.CylinderGeometry(.42,.42,.045,72),timber(),0,.86,0,stand);put(new T.CylinderGeometry(.04,.05,.84,28),metal(0x20262b),0,.42,0,stand);put(new T.CylinderGeometry(.24,.26,.03,48),metal(0x20262b),0,.015,0,stand);put(new T.CylinderGeometry(.15,.15,.05,64),clay(0xe9e4da,{roughness:.6}),0,.907,0,stand);
   const real=bottle();real.scale.setScalar(1.55);real.position.set(0,.932,0);scene.add(real);
-  const client=await man({shirt:0xc99a4a,trousers:0x3a3f47,skin:0xd3a581,hair:0x2b1a12,figure:'woman',style:'bob',shoes:0x8a6a52,face:{lip:1,cheek:.4}});scene.add(client.root);
-  const editor=await man({shirt:0x2c3338,trousers:0x4a5560,skin:0xbd8b64,cut:'tee',beard:1,face:{jaw:.5,chin:.3},shoes:0xe4e2dc,soles:0xf2f1ec});scene.add(editor.root);
+  const client=await man({who:'client'});scene.add(client.root);
+  const editor=await man({who:'producer'});scene.add(editor.root);
   /* The phone shows what its own lens sees: the scene is drawn once more from there. Over it lie the buttons of the
      camera, and the pictures that have been taken. */
   const finder=new T.WebGLRenderTarget(585,1266,{type:T.HalfFloatType,samples:4}),own=give(client,'R',device(finder.texture),INPALM),through=new T.PerspectiveCamera(56,585/1266,.05,60);own.userData.screen.material.toneMapped=true;

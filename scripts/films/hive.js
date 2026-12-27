@@ -67,7 +67,7 @@ self.film={
   const mx=new T.Matrix4(),q0=new T.Quaternion(),p0=v3(),s0=v3(),c0=new T.Color(),calm=new T.Color('#2f9d78'),alarm=new T.Color('#ff7a1c'),veiled=veil(scene,land.picture,{tone:.30,y:.24,tint:[1,.95,.85]});
 
   /* The beekeeper, the tablet with the real page, and what he opens. */
-  const keeper=await man({shirt:0xece7d9,trousers:0xe2dbc8,skin:0xc99a72,hat:netHat(),cut:'long',age:.25,face:{jaw:.2,long:.4,nose:.2},shoes:0x5a5f52,soles:0x2b2e28});scene.add(keeper.root);
+  const keeper=await man({who:'keeper',hat:netHat()});scene.add(keeper.root);
   const page=await photoOf('/scripts/films/ui/hive-2.webp'),own2=give(keeper,'R',device(sheet(780,1688,(x,w,hh)=>{x.fillStyle='#101010';x.fillRect(0,0,w,hh);pageUnder(x,w,hh,page,{time:'15:46',ink:'#f2ede4',back:'#111111'})})),INPALM);
   const bell=badge('bell','#ee6b2f',.15);bell.userData.flat=true;scene.add(bell);
   const ring=halo(.62,0xff7a1c,1.5,.02);ring.position.set(0,.03,0);scene.add(ring);const fine=[1,2].map(i=>{const g=halo(.56,0x5fe0a8,.9,.012);g.position.set(spots[i][0],.03,spots[i][1]);scene.add(g);return g});
