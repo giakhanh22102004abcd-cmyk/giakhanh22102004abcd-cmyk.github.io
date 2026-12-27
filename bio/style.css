@@ -73,6 +73,7 @@ h1 span{display:block;width:max-content}
 .call,.key{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;min-height:clamp(56px,13cqw,84px);padding:4px 16px;border-radius:12px;font-weight:700;font-size:16px;font-size:clamp(16px,4cqw,24px);line-height:1.2;white-space:nowrap;transition:background-color .15s,border-color .15s,transform .12s,box-shadow .15s}
 .call{flex:1;color:var(--white);background:var(--blue);font-size:18px;font-size:clamp(18px,4.6cqw,28px);box-shadow:0 1px 2px rgba(16,34,92,.35),0 7px 16px -6px rgba(16,44,140,.55)}
 .key{background:var(--white);border:1px solid var(--line);box-shadow:0 1px 2px rgba(28,34,44,.07)}
+.quick a:first-child svg,.reachable .chat svg{color:#0866ff}
 .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 .quick .key{flex-direction:column;gap:6px;min-width:0;min-height:66px;min-height:clamp(66px,17cqw,104px);padding:4px 0;font-size:12.5px;font-size:clamp(11px,3.5cqw,21px);letter-spacing:-.01em}
 .reach svg{width:clamp(24px,5.6cqw,36px);height:clamp(24px,5.6cqw,36px)}
@@ -290,11 +291,13 @@ dialog::backdrop{background:rgba(24,28,34,.55)}
   .way .copy{width:3.2em}
   .way .copy svg{width:1.35em;height:1.35em}
   .plate{display:block;position:absolute;z-index:1;left:calc(var(--ox) + .598*var(--m));top:calc(var(--oy) - .19*var(--m));width:calc(.41*var(--m));height:calc(.498*var(--m));perspective:calc(3.3*var(--m));touch-action:manipulation}
-  .board{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.45,.05,.25,1)}
-  .side{--q:1;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(8.5%*var(--q)) calc(8.5%*var(--q)) 0;border-radius:calc(.010*var(--m)*var(--q));background:linear-gradient(115deg,#fff,#f1f2f3);backface-visibility:hidden;-webkit-backface-visibility:hidden;--e:calc(.001*var(--m)*var(--q));box-shadow:0 0 0 calc(.5px*var(--q)) rgba(20,24,30,.14),calc(4*var(--e)) calc(3*var(--e)) calc(4*var(--e)) rgba(26,28,32,.34),calc(22*var(--e)) calc(14*var(--e)) calc(30*var(--e)) rgba(26,28,32,.24)}
+  .board{--th:calc(.010*var(--m));position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.45,.05,.25,1)}
+  .board::before,.board::after{content:'';position:absolute;top:calc(.005*var(--m));bottom:calc(.005*var(--m));left:0;width:var(--th);margin-left:calc(-.5*var(--th));background:linear-gradient(#dfe2e6,#c3c8ce);transform:rotateY(90deg)}      /* its edges: it is as thick as the letters */
+  .board::after{left:100%}
+  .side{--q:1;transform:translateZ(calc(.5*var(--th)));position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(8.5%*var(--q)) calc(8.5%*var(--q)) 0;border-radius:calc(.010*var(--m)*var(--q));background:linear-gradient(115deg,#fff,#f1f2f3);backface-visibility:hidden;-webkit-backface-visibility:hidden;--e:calc(.001*var(--m)*var(--q));box-shadow:0 0 0 calc(.5px*var(--q)) rgba(20,24,30,.14),calc(4*var(--e)) calc(3*var(--e)) calc(4*var(--e)) rgba(26,28,32,.34),calc(22*var(--e)) calc(14*var(--e)) calc(30*var(--e)) rgba(26,28,32,.24)}
   .side img,.side svg{display:block;width:100%;height:auto;aspect-ratio:1}
-  .side b{margin-top:5.5%;font-size:calc(.036*var(--m)*var(--q));line-height:1.2;white-space:nowrap}
-  .back{--q:2.774;inset:0 auto auto 0;width:calc(100%*var(--q));height:calc(100%*var(--q));transform-origin:0 0;transform:translateX(calc(.41*var(--m))) rotateY(180deg) scale(.36049)}      /* built as large as it comes, twice over: so it stays crisp when it turns and comes closer */
+  .side b{margin-top:7.5%;font-size:calc(.036*var(--m)*var(--q));line-height:1.2;white-space:nowrap}
+  .back{--q:2.774;inset:0 auto auto 0;width:calc(100%*var(--q));height:calc(100%*var(--q));transform-origin:0 0;transform:translateX(calc(.41*var(--m))) rotateY(180deg) translateZ(calc(.5*var(--th))) scale(.36049)}      /* built as large as it comes, twice over: so it stays crisp when it turns and comes closer */
   .plate:hover .board{transform:translateZ(calc(.1*var(--m))) rotateY(-7deg) rotateX(3deg);transition-duration:.35s}
   .desk.turned .board{transform:translateZ(calc(.92*var(--m))) rotateY(180deg)}                  /* it turns, and comes a little closer */
   .notice{top:12px;bottom:auto;left:31vw;transform:translate(-50%,-24px)}
