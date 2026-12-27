@@ -207,8 +207,8 @@ const face=on=>{turner.innerHTML=(on?kit.film:kit.turn)+`<span>${on?tr('Về phi
 // Leaves the scene. The film goes on from the moment that it showed.
 function leave(){const t=live?live.t:0;live?.close();live=places=null;resting=false;face(false);turner.disabled=false;screen.classList.remove('waiting');return t}
 async function enter(){
- const resume=wanted;wanted=false;sync();turner.disabled=true;screen.classList.add('waiting');
- const cannot=reason=>{kit.refused(reason);live=places=null;broken=true;offer();screen.classList.remove('waiting');caption.textContent=tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.');wanted=resume;sync()};
+ const resume=wanted;wanted=false;sync();turner.disabled=true;screen.classList.add('waiting');const note=kit.announce(screen);
+ const cannot=reason=>{note.remove();kit.refused(reason);live=places=null;broken=true;offer();screen.classList.remove('waiting');caption.textContent=tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.');wanted=resume;sync()};
  kit.ahead(story.film,true);let open;try{({open}=await kit.load())}catch{cannot();return}
  // Only one scene is alive at a time.
  dispatchEvent(new CustomEvent('gk-scene',{detail:screen}));

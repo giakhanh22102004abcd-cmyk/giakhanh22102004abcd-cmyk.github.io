@@ -185,3 +185,4 @@ textarea{width:100%;resize:vertical}
 [data-fx="1"]{scroll-behavior:auto}
 [data-fx="1"] *,[data-fx="1"] *:before,[data-fx="1"] *:after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
+@media print{.skip{display:none}header{position:absolute}}

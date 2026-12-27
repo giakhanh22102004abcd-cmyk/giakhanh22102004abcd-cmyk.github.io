@@ -98,6 +98,8 @@ const crew={leaf:['grower'],hive:['keeper'],health:['doctor','patient'],airway:[
  faces={blue:'bus-male-02',keeper:'bus-male-02',cardigan:'female-03',client:'female-03',helper:'female-03',newcomer:'female-03',doctor:'med-female-01',hr:'med-female-01',owner:'med-female-01',grower:'male-10',intern:'male-10',runner:'male-10',office:'male-09',producer:'male-09',courier:'wood-male-01',patient:'male-14'},bald=['courier','patient'],glasses=['doctor','hr'],
  peopleOf=name=>(crew[name]||[]).flatMap(who=>[...['.bin','-body.webp','-body-n.webp',...(glasses.includes(who)?['-things.webp']:[])].map(x=>'assets/people/'+who+x),...['head','head-n',...(bald.includes(who)?[]:['hair'])].map(x=>`assets/people/face-${faces[who]}-${x}.webp`)]);
 const fetched=new Set();
+// The answer to the press comes at once, also on a slow line. live.js goes on with the same words.
+const announce=box=>{const p=document.createElement('p');p.className='film-hint building';p.setAttribute('role','status');p.textContent=tr('Đang dựng cảnh 3D…','Building the 3D scene…');box.append(p);return p};
 const ahead=(name,now)=>{if(!now&&line?.saveData||!canTurn())return;for(const f of [...shared,'scripts/films/'+name+'.js',...(own[name]||[]),...(now||innerWidth>=1000&&!matchMedia('(pointer:coarse)').matches?peopleOf(name):[])])if(!fetched.has(f)){fetched.add(f);fetch(f+revision,now?{}:{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>{})}};
 
 /* A film may show how one thing becomes the next. A scene that stands still shows a step best while most of its
@@ -216,8 +218,8 @@ function mount(root,now=false){
  /* "Turn the scene": the film stops, and the scene of the same second takes its place, see live.js. */
  const back=()=>{const t=live.t;narrow();live.close();live=null;unname();if(tile)grow(false);turner.innerHTML=icons.turn+`<span>${tr('Xoay 360° và tự thử','Turn it and try it')}</span>`;stopped=false;chosen=player;if(!video||video.readyState<1)pending=t;else video.currentTime=t;show(t);play();label()};
  async function enter(){
-  const t=video?.currentTime||pending||film.still||0;stopped=true;chosen=null;pause();turner.disabled=true;box.classList.add('waiting');
-  const cannot=reason=>{refused(reason);live=null;narrow();unname();if(tile)grow(false);box.classList.remove('waiting');broken=true;offer();label();const p=Object.assign(document.createElement('p'),{className:'film-hint',textContent:tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.')});p.setAttribute('role','status');box.append(p);setTimeout(()=>p.remove(),6000);stopped=false;queue()};
+  const t=video?.currentTime||pending||film.still||0;stopped=true;chosen=null;pause();turner.disabled=true;box.classList.add('waiting');const note=announce(box);
+  const cannot=reason=>{note.remove();refused(reason);live=null;narrow();unname();if(tile)grow(false);box.classList.remove('waiting');broken=true;offer();label();const p=Object.assign(document.createElement('p'),{className:'film-hint',textContent:tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.')});p.setAttribute('role','status');box.append(p);setTimeout(()=>p.remove(),6000);stopped=false;queue()};
   ahead(fileOf(id),true);try{await Promise.all([loadLive(),nameThings()])}catch{turner.disabled=false;return cannot()}
   if(!box.isConnected)return;
   // Only one scene is alive at a time. On the wall it takes the whole row, so that there is room to look around.
@@ -271,5 +273,5 @@ addEventListener('scroll',queue,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const p of players)p.pause();else queue()});
 document.addEventListener('close',queue,true);
 new MutationObserver(()=>{queue();for(const offer of offers)offer()}).observe(document.documentElement,{attributeFilter:['data-fx','data-fx-choice']});
-return {films,tour,still,preview,markup,markupTile,markupTour,mount,refresh:queue,live:{can:canTurn,refused,offers,ahead,load:loadLive,rests,grasp,turn:icons.turn,film:icons.film}};
+return {films,tour,still,preview,markup,markupTile,markupTour,mount,refresh:queue,live:{can:canTurn,refused,offers,ahead,announce,load:loadLive,rests,grasp,turn:icons.turn,film:icons.film}};
 })();
