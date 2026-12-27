@@ -57,12 +57,12 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
       return pow(clamp(c, 0., 1.), vec3(1./2.2));
     }
     float dust() { vec2 s = fract(gl_FragCoord.xy * vec2(.1031, .1030)); s += dot(s, s.yx + 33.33); return (fract((s.x + s.y) * s.x) - .5) / 255.; }      // no steps in the soft shades
-  `.replaceAll('LOW', LOW.toFixed(3)).replaceAll('NOSE', NOSE.toFixed(3)).replaceAll('LEAVES', '.42');
+  `.split('LOW').join(LOW.toFixed(3)).split('NOSE').join(NOSE.toFixed(3)).split('LEAVES').join('.42');
   // The graphics driver translates these programs on the side, while the page goes on.
   const making = [], program = (vertex, fragment) => {
     const p = gl.createProgram(), parts = [[gl.VERTEX_SHADER, SPACE + vertex], [gl.FRAGMENT_SHADER, LIGHT + fragment]].map(([type, text]) => { const s = gl.createShader(type); gl.shaderSource(s, HEAD + text); gl.compileShader(s); gl.attachShader(p, s); return s; });
     gl.linkProgram(p); making.push({p, at: {}, parts});
-    return making.at(-1);
+    return making[making.length - 1];
   };
 
   /* The room: wall, boards, the fronts below them. kind: 0 the wall, 1 the lower board, 2 the upper one, 3 the riser between, 4 the fronts */
@@ -232,7 +232,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
       const {fontBoundingBoxAscent: up, fontBoundingBoxDescent: down} = g.measureText('H');
       for (let i = 0; i < node.length; i++) { range.setStart(node, i); range.setEnd(node, i + 1); const l = range.getBoundingClientRect(); const at = [node.data[i], l.left - b.left, l.top - b.top + up * l.height / (up + down)]; g.fillText(...at); letters.push({at, font: g.font, x: l.left + l.width / 2 - b.left, y: l.top + l.height / 2 - b.top, l}); }
     }
-    const q = (FAR + WALL - DEEP) / FAR / m; box = [(x0 - ox) * q, (oy - y0) * q, w * q, h * q]; below = lines.length > name.children.length ? (oy - areas.at(-1).top + b.top) * q : -9; lettering(c);
+    const q = (FAR + WALL - DEEP) / FAR / m; box = [(x0 - ox) * q, (oy - y0) * q, w * q, h * q]; below = lines.length > name.children.length ? (oy - areas[areas.length - 1].top + b.top) * q : -9; lettering(c);
     // Which letter every spot belongs to, its own ink first and then whatever is nearest to it: for each spot the middle of that letter
     const owner = new Int16Array(W * H).fill(-1), most = new Uint8Array(W * H), queue = new Int32Array(W * H), map = new Float32Array(W * H * 2), clip = (v, top) => min(top, max(0, round(v))); let n = 0;
     letters.forEach(({at, font, l}, who) => {
@@ -404,8 +404,9 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
     asks: !!asks,                                                    // whether this phone wants a yes before it tells how it is held
     follow: () => DeviceOrientationEvent.requestPermission().then(answer => { if (answer === 'granted') { hear(window, 'deviceorientation', tilt); return true; } return false; }, () => false),
     receive(who) { guests.push(who); who.at(m, ox, oy, eye); },
-    nod() { if (still) return; eyeX.v += 1.1; wake(.5); },
+    nod(much = 1) { if (still) return; eyeX.v += 1.1 * much; wake(.5); },
     thud(hard) { if (still) return; eyeY.v -= 1.3 * hard; wake(.5); },
     pose(o) { posed = o; eyeX.x = eyeX.to = o.ex || 0; eyeY.x = eyeY.to = o.ey || 0; entrance = 1; breeze = o.air || 0; time = o.time || 0; cancelAnimationFrame(frame); frame = 0; looks = 0; drawn = false; if (o.moving) return sketch(); for (let n = o.looks || 6; n--;) look(); }      // for pictures of it
   };
 };
+document.dispatchEvent(new Event('room'));      // it can be opened now

@@ -1,0 +1,9 @@
+Lời robot nói trên trang này do máy đọc, không phải giọng người thật.
+The words the robot says on this page are spoken by a machine, not by a person.
+
+robot-vi.mp3   Giọng tổng hợp Piper "vi_VN-vais1000-medium" (github.com/rhasspy/piper), học từ bộ ghi âm
+               VAIS-1000, ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus, CC BY 4.0.
+robot-en.mp3   Piper voice "en_US-ljspeech-medium", trained on the LJ Speech Dataset, keithito.com/LJ-Speech-Dataset, public domain.
+
+Cả hai được nâng cao giọng và thêm tiếng vang nhẹ cho hợp với con robot.
+Both were raised in pitch and given a slight ring, to suit the robot.
