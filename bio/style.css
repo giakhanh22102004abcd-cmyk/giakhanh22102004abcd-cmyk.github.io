@@ -369,7 +369,7 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
   .rows>a{padding-right:calc(1.4*var(--row))}
   .peek{right:1em}
   .rows>*+*::before{left:3.35em}
-  .rows>a+a::before{right:8.5em}
+  @supports (aspect-ratio:1){.rows>a+a::before{right:8.5em}}
   .rows a>svg:first-child{grid-row:1;width:1.6em;height:1.6em}
   .rows small{font-size:1em}
   .rows b,.way b{grid-column:3;font-size:min(1.12em,(1.291*var(--m)*var(--z) - 11.6em)/15.9)}      /* as large as his address may be, and all of them alike */
@@ -401,7 +401,7 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
   .rows small{font-size:.86em;line-height:1.3}
   .rows b,.way b{grid-column:2;font-size:min(1.08em,(1.291*var(--m)*var(--z) - 6.8em)/15.9)}
   .rows>*+*::before{left:3.45em}
-  .rows>a+a::before{right:6.7em}
+  @supports (aspect-ratio:1){.rows>a+a::before{right:6.7em}}
   .peek{top:auto;bottom:0;height:min(100%,4.5em)}
 }
 @media (min-width:760px) and (min-aspect-ratio:9/10) and (max-height:830px){.rows{margin-top:1.2em}}
