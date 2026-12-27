@@ -82,6 +82,13 @@ const wide=box=>box.clientWidth>=560&&box.clientWidth*devicePixelRatio>1080&&doc
 // is does not matter here: the scene loads only when the visitor asks for it.
 const canTurn=()=>typeof OffscreenCanvas==='function'&&'transferToImageBitmap' in OffscreenCanvas.prototype&&'ImageBitmapRenderingContext' in window&&typeof WebGL2RenderingContext==='function'&&document.documentElement.dataset.fx!=='1'&&(navigator.hardwareConcurrency||4)>=4&&(navigator.deviceMemory||8)>=4;
 const load=(file,thing)=>async()=>window[thing]||new Promise((ok,no)=>{const s=document.createElement('script');s.src=file+revision;s.onload=()=>ok(window[thing]);s.onerror=no;document.head.append(s)}),loadLive=load('live.js','liveScene'),loadNames=load('film-names.js','filmNames');
+/* A scene asks for its files one after the other. Far from the server every one of them costs a third of a second, so
+   they are fetched side by side beforehand, as soon as the film of the scene has been playing for a moment. */
+const ui='scripts/films/ui/',shared=['live.js','vendor/three-films.min.js','world-kit.js','body-motion.js','assets/film-scenes.webp',...['live-engine','engine','opening-plan','kit','man','wear','face','hands','places'].map(f=>'scripts/films/'+f+'.js')];
+const own={leaf:['durian-model.js','field-world.js','assets/bark.webp',ui+'durian-1.webp',ui+'durian-2.webp',ui+'durian-3.webp'],hive:['hive-model.js',ui+'hive-2.webp'],health:['scripts/films/clinic.js',ui+'health-08.webp'],airway:['anatomy-kit.js','chest-model.js'],
+ attend:[ui+'attend-overview.webp',ui+'attend-summary.webp'],intern:[ui+'intern-dashboard.webp',ui+'intern-notifications.webp',ui+'intern-interns.webp'],pdf:[ui+'pdf-demo.webp',ui+'pdf.json',...[1,2,3].map(n=>'demo/pdf/tai-lieu/so-tay-nhan-vien-'+n+'.webp')],video:[ui+'video-19.webp',ui+'video-27.webp'],retail:[ui+'retail-overview.webp',ui+'retail-plan.webp',ui+'retail.json'],yolo:['scripts/films/crossing.js']};
+const fetched=new Set();
+const ahead=name=>{if(line?.saveData||!canTurn())return;for(const f of [...shared,'scripts/films/'+name+'.js',...(own[name]||[])])if(!fetched.has(f)){fetched.add(f);fetch(f+revision,{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>{})}};
 
 const image=(id,alt)=>`<picture><source type="image/avif" srcset="assets/film/${fileOf(id)}.avif${revision}"><img src="assets/film/${fileOf(id)}.webp${revision}" width="960" height="600" alt="${alt}"></picture>`;
 // The list shows a plate of its own: the thing that the project is about, on a plain dark ground.
@@ -151,7 +158,7 @@ function mount(root,now=false){
  function make(){
   video=document.createElement('video');video.muted=true;video.loop=!film.manual;video.playsInline=true;video.disablePictureInPicture=true;video.preload='auto';video.setAttribute('aria-hidden','true');video.tabIndex=-1;
   video.src='assets/film/'+fileOf(id)+(wide(box)?'-hd':'')+'.mp4'+revision;box.querySelector('picture').after(video);
-  video.addEventListener('playing',()=>{box.classList.add('live');label();if(!frame)tick()});
+  video.addEventListener('playing',()=>{box.classList.add('live');label();if(!frame)tick();if(turner)setTimeout(()=>{if(video&&!video.paused)ahead(fileOf(id))},1500)});
   video.addEventListener('pause',label);
   video.addEventListener('loadedmetadata',()=>{if(pending!==null){video.currentTime=pending;pending=null}});
   video.addEventListener('error',()=>{box.classList.add('broken');toggle.hidden=true});
@@ -226,5 +233,5 @@ addEventListener('scroll',queue,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const p of players)p.pause();else queue()});
 document.addEventListener('close',queue,true);
 new MutationObserver(()=>{queue();for(const offer of offers)offer()}).observe(document.documentElement,{attributeFilter:['data-fx','data-fx-choice']});
-return {films,tour,still,preview,markup,markupTile,markupTour,mount,refresh:queue,live:{can:canTurn,offers,load:loadLive,grasp,turn:icons.turn,film:icons.film}};
+return {films,tour,still,preview,markup,markupTile,markupTour,mount,refresh:queue,live:{can:canTurn,offers,ahead,load:loadLive,grasp,turn:icons.turn,film:icons.film}};
 })();

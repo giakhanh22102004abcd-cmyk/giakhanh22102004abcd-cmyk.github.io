@@ -206,6 +206,11 @@ assert.equal(get('performance.js').match(/importScripts\(.*?(\?v=\d+)/)?.[1],gar
 for (const f of ['models.js','brain3d.js','performance.js'])assert.ok(get(f).includes('magnification'));
 console.log('OK: public project scope and routes, archived garden, the ten scenes and five rooms, responsive images, model and worker version.');
 
+// The files that are fetched ahead for the scenes that can be turned.
+{const films=get('films.js'),part=films.slice(films.indexOf("const ui='scripts/films/ui/'"),films.indexOf('const fetched='));
+ const {shared,own}=new Function(part+';return {shared,own}')();
+ for(const f of [...shared,...Object.values(own).flat(),...Object.keys(own).map(n=>'scripts/films/'+n+'.js')])assert.ok(existsSync(f),'fetched ahead: '+f);assert.equal(Object.keys(own).length,10)}
+
 // The live 3D scenes load the same version of the shared model files.
 const version = file => html.match(new RegExp('src="'+file+'\\.js(\\?v=[\\w-]+)"'))?.[1];
 assert.ok(version('field'));

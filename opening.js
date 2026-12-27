@@ -157,7 +157,7 @@ function thread(r){
  Object.assign(video,{muted:true,playsInline:true,loop:true,disablePictureInPicture:true,preload:'auto',tabIndex:-1});
  video.setAttribute('muted','');video.setAttribute('playsinline','');video.setAttribute('aria-hidden','true');
  video.src=address();r.video=video;r.shape=shape();r.box.append(video);
- video.addEventListener('playing',()=>{r.box.classList.add('live');if(r===reel){state();watch(r)}});
+ video.addEventListener('playing',()=>{r.box.classList.add('live');if(r===reel){state();watch(r)}setTimeout(()=>{if(front===me&&!video.paused)kit.ahead(story.film)},1500)});
  video.addEventListener('pause',()=>{if(r===reel)state()});
  video.addEventListener('seeked',()=>{if(r===reel)show(video.currentTime)});
  video.addEventListener('error',()=>{if(r===reel&&r.video===video){wanted=false;opening.classList.add('still');state()}});
