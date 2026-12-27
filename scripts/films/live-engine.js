@@ -12,15 +12,48 @@ function begin({name,shape,things:named}){
  return open({name,W,H,view:views[name][shape]}).then(info=>{at=warp(info.steps,pace[name]);return info});
 }
 const placeOf=thing=>{const find=self.anchors?.[thing];if(!find)return null;const p=v3();find(p);p.project(camera);return p.z<1?[(p.x+1)/2,(1-p.y)/2]:null};
+/* Whoever presses a thing is brought to it, and stays with it while the scene runs on, until the next step of the film.
+   A press beside it leads back to the whole scene. here and next are the two ends of the way, null is the whole
+   scene. trip counts the ways, so that a late message of the page does not belong to the wrong one. */
+const visit=(()=>{
+let here=null,next=null,trip=0;
+const ray=new T.Raycaster(),seen=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true},wrap=a=>a-2*PI*Math.round(a/(2*PI));
+// What cannot be pressed: light, glass, shadows, the blurred pictures behind a scene, and things as large as a room.
+const solid=o=>{const m=[].concat(o.material)[0];return !(m.transparent&&(m.opacity<.35||m.blending===T.AdditiveBlending)||m.type==='ShadowMaterial'||curtains.includes(o)||veils.has(o))};
+function sizeOf(o){const g=o.isInstancedMesh?(o.boundingSphere||o.computeBoundingSphere(),o):(o.geometry.boundingSphere||o.geometry.computeBoundingSphere(),o.geometry),s=o.getWorldScale(v3());return {r:g.boundingSphere.radius*max(s.x,s.y,s.z),middle:g.boundingSphere.center.clone()}}
+function find(x,y){
+ ray.camera=camera;ray.setFromCamera(new T.Vector2(2*x-1,1-2*y),camera);
+ const list=[];scene.traverseVisible(o=>{if(o.isMesh&&solid(o))list.push(o)});
+ const hit=ray.intersectObjects(list,false)[0];if(!hit)return null;
+ const o=hit.object,{r,middle}=sizeOf(o);if(r>2.3)return null;
+ // A small thing comes to the middle as a whole, of a large one the place that was pressed.
+ const p=r<.3&&!o.isInstancedMesh?middle:o.worldToLocal(hit.point.clone()),lens=(shot.lens||self.film.lens||26)/2*PI/180;
+ return {o,p,step:kept.i,far:clamp(1.35*r/Math.tan(lens),.55,max(.6,.62*hit.distance)),point:()=>o.localToWorld(p.clone())};
+}
+// A thing that has a name can be reached by its name, too.
+function named(n){const where=self.anchors?.[things?.[n]];if(!where)return null;const point=()=>{const p=v3();where(p);return p};return {step:kept.i,far:clamp(.45*camera.position.distanceTo(point()),.6,3.2),point}}
+function pick({x,y,n,back,now}){
+ if(shot?.soft&&!back)return {trip,zoom:true}; // through someone's eyes there is one thing to look at: nearer, and back
+ const thing=back?null:n!==undefined?named(n):find(x,y);if(!thing&&!next&&!now)return {trip,none:true};
+ here=now?null:next;next=thing;trip++;if(!thing)return {trip,home:true};
+ // The visitor goes on seeing the thing from the side from which he pressed it.
+ const p=thing.point(),d=camera.position.clone().sub(p),arm=kept.eye.clone().sub(p);
+ return {trip,turn:wrap(Math.atan2(d.x,d.z)-Math.atan2(arm.x,arm.z)),tilt:Math.asin(d.y/d.length())-Math.asin(arm.y/arm.length())};
+}
+return {pick,
+ aim:d=>here||next?{a:here,b:next,e:d.trip===trip?d.way:0}:null,
+ lost:d=>!!next&&d.trip===trip&&(next.step!==kept.i||!!next.o&&!seen(next.o))};
+})();
 onmessage=async({data:d})=>{
  try{
   if(d.type==='open'){orbit={turn:0,tilt:0,near:1,room:null};await begin(d);postMessage({type:'ready'});return}
+  if(d.type==='pick'){postMessage({type:'picked',...visit.pick(d)});return}
   if(canvas.width!==d.W||canvas.height!==d.H){renderer.setSize(d.W,d.H,false);sheetOf.width=d.W;sheetOf.height=d.H}
   // part: how large the whole film would be in this frame, and where its cut-out begins.
-  Object.assign(orbit,{turn:d.turn,tilt:d.tilt,near:d.near});if(d.part)orbit.part=[d.part[0]*d.W,d.part[1]*d.H,d.part[2]*d.W,d.part[3]*d.H];
+  Object.assign(orbit,{turn:d.turn,tilt:d.tilt,near:d.near,aim:visit.aim(d)});if(d.part)orbit.part=[d.part[0]*d.W,d.part[1]*d.H,d.part[2]*d.W,d.part[3]*d.H];
   frame(clamp(at(d.t),0,total-.001));
   // Seen from the side or from behind, a thing may stand behind others. Then it goes without its name.
-  const round=abs(((d.turn+PI)%(2*PI)+2*PI)%(2*PI)-PI)>1.1;
-  const picture=(direct?canvas:sheetOf).transferToImageBitmap();postMessage({type:'picture',picture,t:d.t,room:orbit.room,places:things?.map(thing=>round?null:placeOf(thing))},[picture]);
+  const round=abs(((d.turn+PI)%(2*PI)+2*PI)%(2*PI)-PI)>1.1,lost=visit.lost(d);
+  const picture=(direct?canvas:sheetOf).transferToImageBitmap();postMessage({type:'picture',picture,t:d.t,room:orbit.room,lost,places:things?.map(thing=>round?null:placeOf(thing))},[picture]);
  }catch(error){postMessage({type:'failed',reason:String(error?.stack||error)})}
 };

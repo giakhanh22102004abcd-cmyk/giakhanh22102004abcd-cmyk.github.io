@@ -3,7 +3,7 @@
    year's numbers, and stock that arrives in time. The height of every stack is a real figure of the project:
    revenue by month 2013 to 2022, the forecast for 2023, and the mean absolute errors of its three test periods. */
 importScripts('/scripts/films/kit.js');
-const A=5.2,B=11.2,C=15.8,D=21,E=26.8,CUTS=[A,C,D];
+const A=5.2,B=11.2,C=15.8,D=21,E=26.8,CUTS=[A,C,D],P=D+2.0; // P: the cut from the plan on her tablet to the shop
 /* Four scenes: the shop, the warehouse, the errors on their pallets, the shop again. */
 const shopside=path([[0,.10,1.02,.10,4.6,.12,-.66],[2.6,.05,1.02,.15,3.8,.13,-.22],[A+.8,.05,1.06,.15,3.6,.12,.06],[A+2,.05,1.06,.15,3.6,.12,.06],
  [D-.3,.14,1.12,1.32,4.8,.11,4.72],[D+1.7,.14,1.14,1.32,4.5,.10,4.90],[E-1.0,.14,1.14,1.32,4.3,.10,5.30],[E,.10,1.02,.10,4.6,.12,2*PI-.66]]);
@@ -19,14 +19,17 @@ const storePlate=()=>plateOfRoom(async s=>{
  boxes(load,s,{r:.02,rough:.9});boxes(wood,s,{r:.05,rough:.9});for(let i=0;i<5;i++)for(const z of [4,9])put(rbox(1.7,.10,.30,.03),lit(0xfff4dc,1.7),-8+i*4,8.7,z,s);
 },{fov:90,at:[0,2.2,0],from:[0,2.2,11],back:0xc4cac9,sky:1.45,sunny:2.0});
 self.film={
- name:'retail',tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:3.6,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.2,rim:1.9,warm:0xffefd8,above:0xf6f0e6,below:0x6a5a46},
- camera(t){const [i,x]=sceneAt(t),n=pass===1?i:pass===2?i+1:x>.5?i+1:i;return {...[shopside,depot,pallets,shopside][n](t),lens:n===1?35:26}},
+ name:'retail',cut:P,tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:3.6,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.2,rim:1.9,warm:0xffefd8,above:0xf6f0e6,below:0x6a5a46},
+ camera(t){const [i,x]=sceneAt(t),n=pass===1?i:pass===2?i+1:x>.5?i+1:i;
+  // The plan on her tablet, as she sees it herself.
+  if(n===3&&t<P&&self.held){const u=(t-D+.1)/(P-D+.1);return {...held,far:mix(.56,.50,u*u*(3-2*u)),turn:held.turn+mix(-.04,.04,u)}}
+  return {...[shopside,depot,pallets,shopside][n](t),lens:n===1?35:26}},
  async build(scene){
   await useInter();
   const data=await(await fetch('/scripts/films/ui/retail.json')).json(),picture=await shopPlate(),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1.02,wood:['#b28a60','#c79d72','#9d7750']});
   const tones=[0xc4543a,0x2f6f8f,0xe0a33a,0x3f5a4a,0xe8e2d6,0x2b3440,0x9c6f8c,0xd98a5a];
   const front=group(scene);front.add(room.wall,room.ground);const table=desk(1.5,.78,.80);table.position.set(-.05,0,0);scene.add(table);
-  const plan=await photoOf('/scripts/films/ui/retail-plan.webp'),over=await photoOf('/scripts/films/ui/retail-overview.webp'),chartMap=texture(crop(over,[290,335,1130,430],1200)),planMap=texture(crop(plan,[276,420,1140,370],1200));
+  const plan=await photoOf('/scripts/films/ui/retail-plan.webp'),over=await photoOf('/scripts/films/ui/retail-overview.webp'),chartMap=texture(crop(over,[290,335,1130,430],1200));
   const pc=laptop(texture(crop(over,[0,0,1440,894],1300)));pc.position.set(-.52,.80,-.06);pc.rotation.y=PI+.25;scene.add(pc);
   const rack=rail(tones,{w:1.35,n:14});rack.position.set(1.62,0,-.75);rack.rotation.y=-.35;scene.add(rack);
   const owner=await man({shirt:0x2f5a6a,trousers:0x3b3a42,skin:0xd3a581,hair:0x3a2116,figure:'woman',style:'long',face:{cheek:.6,jaw:-.5},shoes:0xe4e2dc,soles:0xf2f1ec});scene.add(owner.root);
@@ -62,9 +65,9 @@ self.film={
    const last=build(-.40,a,greyed),ours=build(.40,b,orange),top=.134+a*H2,low=.134+b*H2,gap=put(new T.BoxGeometry(SIDE,(a-b)*H2,SIDE),fade,.40,(top+low)/2,0,g);gap.castShadow=false;gap.add(new T.LineSegments(new T.EdgesGeometry(gap.geometry),new T.LineBasicMaterial({color:0xffc48a,toneMapped:false})));
    const line=put(rbox(1.46,.014,.014,.004),lit(0xffe2c2,1.1),0,top,SIDE/2+.02,g);line.castShadow=false;const arrow=group(g);arrow.position.set(.40,0,SIDE/2+.06);const stem=put(new T.CylinderGeometry(.016,.016,1,14),lit(0x36c98c,1.15),0,0,0,arrow),tip=put(new T.ConeGeometry(.052,.10,24),lit(0x36c98c,1.15),0,0,0,arrow);tip.rotation.x=PI;stem.castShadow=tip.castShadow=false;return {last,ours,gap,line,arrow,stem,tip,top,low}});
   self.show=[piles,...glass2.map(q=>q.g)];self.floor=0;
-  self.anchors={stack:p=>p.set(X(8),data.hist[8][8]*U+.02,Z(8)),season:p=>p.set(X(5),data.hist[9][5]*U+.02,Z(9)),next:p=>p.set(X(6)+.1,data.fut[6]*U*.6,Z(10)+SIDE/2),before:p=>{p.set(-.40,pairs[0].top-.10,SIDE/2);pairs[0].line.parent.localToWorld(p)},after:p=>{p.set(.40,pairs[0].low-.10,SIDE/2);pairs[0].line.parent.localToWorld(p)},plan:p=>orders.localToWorld(p.set(-.40,-.05,.01))};
-  const history=tablet(chartMap,1.34,.51,{rim:.016});scene.add(history);const orders=tablet(planMap,1.34,.435,{rim:.016});scene.add(orders);const own=give(owner,'R',device(texture(crop(plan,[276,212,1140,786],1140)),TABLET),ATEDGE);
-  const bell=badge('calendar','#d9772a',.18),done=badge('check','#2f8f6c',.20);scene.add(bell,done);
+  self.anchors={stack:p=>p.set(X(8),data.hist[8][8]*U+.02,Z(8)),season:p=>p.set(X(5),data.hist[9][5]*U+.02,Z(9)),next:p=>p.set(X(6)+.1,data.fut[6]*U*.6,Z(10)+SIDE/2),before:p=>{p.set(-.40,pairs[0].top-.10,SIDE/2);pairs[0].line.parent.localToWorld(p)},after:p=>{p.set(.40,pairs[0].low-.10,SIDE/2);pairs[0].line.parent.localToWorld(p)},plan:p=>own.localToWorld(p.set(.030,.012,.01))};
+  const history=tablet(chartMap,1.34,.51,{rim:.016});scene.add(history);const own=give(owner,'R',device(texture(crop(plan,[250,207,1190,820],1600)),TABLET),ATEDGE);
+  const done=badge('check','#2f8f6c',.20);scene.add(done);
   /* The new stock comes in on a hand truck. The origin of the truck is the axle of its wheels, the parcels stand on
      its toe plate, and the man holds the cross bar at the top. */
   const courier=await man({shirt:0x4a6b8f,trousers:0x2f343b,skin:0xc9986f,style:'side',beard:.2,cut:'tee',face:{jaw:.2,wide:.2},shoes:0x2a2c30,soles:0xe9e7e1});scene.add(courier.root);
@@ -76,17 +79,21 @@ self.film={
    for(const y of [.14,.42,.68])link(v3(-.13,y,0),v3(.13,y,0),.010,steel,truck);put(rbox(.32,.008,.25,.002),zinc,0,-.090,.125,truck);
    for(let i=0;i<4;i++){const b=parcel(.34,.205,.27,[0xc4935a,0xd0a26c][i%2]);b.position.set(.006*(i%2?1:-1),-.086+i*.206,.152);b.rotation.y=.03*sin(i*2.7);truck.add(b)}}
   const o1=new T.Object3D(),bar=v3();
+  // How the tablet is held, and the finger that goes from the month with the most sales to the money for the stock.
+  const heldAt=owner.read('R',1,{at:[-.02,1.17,.36],hold:ATEDGE,lean:.04,look:.66,grip:'tablet'}),onPlan=t=>{const k=S(D+.35,D+1.0,t)+S(D+1.15,D+1.75,t);return owner.tap('L',onGlass(heldAt,k<1?.0770:mix(.0770,.0260,k-1),k<1?mix(-.03,.006,k):.006,.0012+.010*(1-min(1,k))+.006*sin(PI*clamp(k-1))),[-.34,.02,.90],[-.80,.54,.14])};
+  const standing=()=>{owner.root.position.set(-.05,0,.86);owner.root.rotation.y=-.80};
+  standing();owner.pose({hands:{R:heldAt,L:onPlan(D+1)},nod:.32,bow:.03});self.held=onto(own,{side:-.02,over:.46,dx:.004,dy:-.010,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.50,cy:.48,zoom:1.16}}});self.subject=[owner.root];
   return (t,i,c)=>{
    aim(c);owner.feel({smile:t>D?.4+.6*S(D+2.2,D+3.0,t):.5});const [i0,x0]=sceneAt(t),stageNow=i0+(dissolve(x0)>.5?1:0),seen=stageNow===0||stageNow===3,last=stageNow===3&&t<E-.02;
    front.visible=seen;hall.visible=stageNow===1;court.visible=stageNow===2;for(const o of [table,pc,rack,...shelf])o.visible=seen;box1.visible=seen&&!last;own.visible=last||stageNow===1;
    // The big rooms need a wider light.
-   {const wide=stageNow===1?7.6:stageNow===2?4.6:3.6,k=seen?1:2.6,q=sun.shadow.camera;if(q.right!==wide){Object.assign(q,{left:-wide,right:wide,top:wide,bottom:-wide,far:seen?24:52});q.updateProjectionMatrix()}if(!seen){sun.position.sub(look).multiplyScalar(k).add(look)}}
+   if(!c.soft){const wide=stageNow===1?7.6:stageNow===2?4.6:3.6,k=seen?1:2.6,q=sun.shadow.camera;if(q.right!==wide){Object.assign(q,{left:-wide,right:wide,top:wide,bottom:-wide,far:seen?24:52});q.updateProjectionMatrix()}if(!seen){sun.position.sub(look).multiplyScalar(k).add(look)}}
    owner.root.visible=stageNow!==2;
    if(stageNow===1){ // She stands in the aisle and looks at the stacks.
     owner.root.position.set(X(11)+.92,0,Z(8.7));owner.root.rotation.y=-1.9;const slate=owner.read('R',1,{at:[-.02,1.17,.36],hold:ATEDGE,lean:.04,look:.66,grip:'tablet'});owner.pose({hands:{R:slate,L:owner.tap('L',onGlass(slate,.030,-.010+.012*sin(t*3.1),.004+.012*max(0,sin(t*4))),[-.40,.02,.90],[-.55,.75,.15])},nod:mix(.30,-.06,S(A+2.4,A+3.2,t)),turn:.30*sin(t*.8)})}
    else if(!last){ // She packs an order and closes the box.
     const k=.5+.5*sin(t*2.2),u=S(0,.5,t);owner.root.position.set(.22,0,-.62);owner.root.rotation.y=.02;box1.position.set(.22,.80,-.04);const press=(k2,s,d)=>owner.arm(k2,1,{at:[s*mix(.150,.085,k),1.045+.022*d*sin(t*4.4),.60],hold:[.105,.0,.017],along:[-s*.50,-.34,1],up:[-s,.10,.10],pole:[s*.95,-.6,-.3],grip:'flat'});owner.pose({hands:{L:press('L',1,1),R:press('R',-1,-1)},nod:.36,bow:.10,turn:.05*sin(t*1.5)})}
-   else{const u=S(D+.7,D+1.5,t),w=S(D+2.4,D+3.1,t);owner.root.position.set(-.05,0,.86);owner.root.rotation.y=-.80;const grip2={at:[-.02,1.17,.36],hold:ATEDGE,lean:.04,look:.66,grip:'tablet'},held=owner.read('R',1,grip2),taps={at:onGlass(held,.030,-.010+.012*sin(t*3.1),.004+.012*max(0,sin(t*4))),hold:TIP,along:[-.40,.02,.90],up:[-.55,.75,.15],pole:[.85,-1,-.1],grip:'touch'},shows=owner.arm('L',1,{at:[.38,1.14,.40],along:[.30,.20,1],up:[.8,.35,-.2],pole:[.9,-1,-.2],grip:'open'});owner.pose({hands:{R:owner.read('R',u,grip2),L:between(owner.arm('L',u,taps),shows,w)},nod:mix(.32,.06,w),turn:.35*w,bow:.03})}
+   else{const w=S(P-.25,P+.45,t),shows=owner.arm('L',1,{at:[.38,1.14,.40],along:[.30,.20,1],up:[.8,.35,-.2],pole:[.9,-1,-.2],grip:'open'});standing();owner.pose({hands:{R:heldAt,L:t<P?onPlan(t):between(onPlan(D+1.8),shows,w)},nod:t<P?.32:mix(.32,.06,w),turn:t<P?0:.35*w,bow:.03})}
    // Orders fly up, one after the other, and rain onto the calendar of ten years.
    slips.forEach((m,n)=>{const s=.4+n*.105,u=clamp((t-s)/2.6);m.visible=stageNow===0&&t>s&&u<1&&t<A+1.9;if(!m.visible)return;o1.position.set(.22,1.02,-.04);place(m,-.95+1.9*((n*.618)%1),-.18+.62*((n*.37)%1),.35);m.position.lerpVectors(o1.position,m.position,Q(0,.62,u));m.position.y+=.30*sin(PI*u);const drop=Q(A+.5,A+1.6,t);if(drop>0){place(o1,-.9+1.8*((n*.618)%1),-.45,0);m.position.lerp(o1.position,drop)}m.quaternion.copy(camera.quaternion);m.rotateZ(.5*sin(n*2+t));m.rotateY(.6*sin(n+t*1.6));m.scale.setScalar(max(.001,S(0,.15,u)*(1-S(A+1.2,A+1.7,t))))});
    // The years: box after box is set down, then the busy months light up.
@@ -96,16 +103,15 @@ self.film={
    // The error, before and after.
    if(stageNow===2)pairs.forEach((q,n)=>{const s=C+.35+n*.40,drop=(l,t0)=>l.forEach(({m,x,y,turn},j)=>{const u=clamp((t-t0-j*.07)/.36),e=u*u;m.visible=u>0;m.position.set(x,y+1.2*(1-e),0);m.rotation.y=turn+.4*(1-e)});drop(q.last,s);drop(q.ours,s+.55);const b2=pop(s+1.05,t,.35),d=Q(s+1.55,s+2.25,t);q.gap.visible=b2>.01&&d<.99;q.gap.scale.setScalar(max(.001,min(1,b2)));q.gap.position.y=(q.top+q.low)/2+.55*d;q.gap.scale.multiplyScalar(1-.55*d);q.line.visible=t>s+1.0;q.line.scale.x=max(.01,S(s+1.0,s+1.35,t));const len=(q.top-q.low)*d;q.arrow.visible=d>.05;q.arrow.position.y=q.top-len/2;q.stem.scale.y=max(.001,len-.08);q.tip.position.y=-len/2+.05});
    // The plan, and the parcels that come in before the busy months.
-   const v=seen&&last?pop(D+.6,t,.6)*(1-S(E-1.0,E-.5,t)):0;place(orders,.19,.535,.25);show(orders,v*.70);orders.userData.yaw=-.06;place(bell,-.275,.690,.32);show(bell,(last?1:0)*pop(D+1.0,t,.5)*(1-S(E-1.0,E-.5,t))*.9);
    // He walks in from the back door, stops, and sets the truck upright.
    courier.root.visible=truck.visible=last;
-   if(last){const go=clamp((t-D-.6)/2.5),way=1-(1-go)**1.7,far=2.5*way,stop=S(D+3.0,D+3.5,t),axle=mix(.70,.47,stop),tilt=mix(.40,.03,stop),z=4.98-far;
+   if(last){const go=clamp((t-P+.7)/2.3),way=1-(1-go)**1.7,far=2.5*way,stop=S(P+1.6,P+2.05,t),axle=mix(.70,.47,stop),tilt=mix(.40,.03,stop),z=4.98-far;
     courier.root.position.set(.62,0,z);courier.root.rotation.y=PI;truck.position.set(.62,.098,z-axle);truck.rotation.set(-tilt,PI,0);
     const step=courier.walk(far,1-S(.86,1,go)),grips=s=>[s*.105,.098+BAR*cos(tilt)+.055*sin(tilt)-.004,axle-BAR*sin(tilt)-.055*cos(tilt)];
     const holds=(k,s)=>courier.arm(k,1,{at:grips(s),hold:[.082,.030,0],along:[-s*.10,-.30,1],up:[-s,.05,0],pole:[s*.75,-.7,-.5],grip:'fist'});
-    courier.feel({smile:.35+.4*stop});courier.pose({...step,hands:{L:holds('L',1),R:holds('R',-1)},swing:undefined,bow:mix(.12,.03,stop),nod:mix(.05,.10,stop),turn:.45*S(D+3.2,D+3.8,t)})}
-   rack.userData.list.forEach((q,n)=>{q.visible=!last||n%3===0||t>D+3.6+n*.05});
-   place(done,.60,-.04,.35);show(done,(last?1:0)*pop(D+4.1,t,.45)*(1-S(E-1.0,E-.5,t)));
+    courier.feel({smile:.35+.4*stop});courier.pose({...step,hands:{L:holds('L',1),R:holds('R',-1)},swing:undefined,bow:mix(.12,.03,stop),nod:mix(.05,.10,stop),turn:.45*S(P+1.7,P+2.3,t)})}
+   rack.userData.list.forEach((q,n)=>{q.visible=!last||n%3===0||t>P+1.9+n*.05});
+   place(done,.60,-.04,.35);show(done,(last?1:0)*pop(P+1.95,t,.45)*(1-S(E-.70,E-.35,t)));
   };
  }
 };

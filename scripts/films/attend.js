@@ -3,20 +3,23 @@
    held back, HR reads the first message and puts the card where it belongs, then the sheet is exported.
    The message is the one in the project's own tests. The other names in the rack are made up. */
 importScripts('/scripts/films/kit.js');
-const A=5,B=11.2,C=16.4,D=22,E=27.4,COL=.378,ROW=.318,MID=1.42;
+const A=5,B=11.2,C=16.4,D=22,E=27.4,K=1.35,COL=.378,ROW=.318,MID=1.42; // K: the cut to the phone on which the message is written
 /* Two places: the office where the message is written, and the rack behind the desk. */
 const office=path([[0,.50,1.18,.55,4.6,.10,-.70],[2.6,.42,1.24,.62,3.9,.10,-.28],[A+.8,.30,1.24,.6,3.5,.08,.04],[A+2,.30,1.24,.6,3.5,.08,.04]]);
 const rackside=path([[A-.2,-.40,1.02,.14,2.05,.10,-.26],[A+1.9,-.36,1.04,.14,1.96,.10,-.10],[A+3.2,.0,1.27,-.04,2.95,.10,.02],[B-.4,.02,1.29,-.05,2.86,.09,.10],
  [B+1.0,.10,1.39,-.08,2.70,.07,.09],[B+3.0,.13,1.34,-.08,2.66,.07,.02],[C-.2,.13,1.28,-.08,2.80,.07,-.08],[C+1.4,.13,1.22,-.02,3.10,.08,-.36],[D-.5,.17,1.24,-.05,2.96,.08,-.29],
- [D+1.6,.10,1.17,.06,3.25,.10,.02],[E-.5,.10,1.17,.06,3.12,.10,.15],[E,.10,1.17,.06,3.12,.10,.16]]);
+ [D+1.6,.06,1.15,.08,3.05,.10,.02],[E-.5,.05,1.13,.10,2.85,.10,.13],[E,.05,1.13,.10,2.85,.10,.14]]);
 self.film={
- name:'attend',tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.15,rim:1.8,warm:0xffefd8,above:0xf6f1e6,below:0x6a5a46},
- camera(t){const there=pass===1?false:pass===2?true:t>A+.3;return (there?rackside:office)(t)},
+ name:'attend',cut:K,tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.15,rim:1.8,warm:0xffefd8,above:0xf6f1e6,below:0x6a5a46},
+ camera(t){const there=pass===1?false:pass===2?true:t>A+.3;
+  // The phone, as the one who writes the message sees it.
+  if(!there&&t>=K&&self.held){const u=(t-K)/(A+.6-K);return {...held,far:mix(.42,.335,u*u*(3-2*u)),turn:held.turn+mix(-.05,.05,u)}}
+  return (there?rackside:office)(t)},
  async build(scene){
   await useInter();
   const write=(x,text,l,t,size,color,align='left')=>{x.font=`700 ${size}px Inter,sans-serif`;x.textAlign=align;x.textBaseline='alphabetic';x.fillStyle=color;x.fillText(text,l,t);return x.measureText(text).width};
   const picture=await officePlate(),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1.02,wood:['#a98457','#c09a6b','#94724a']}),dim=veil(scene,picture,{tone:.62,y:.2,tint:[1.02,.98,.92]});
-  const pages=await Promise.all(['overview','summary'].map(async n=>photoOf('/scripts/films/ui/attend-'+n+'.webp'))),app=texture(crop(pages[0],[0,0,1600,994],1600));
+  const pages=await Promise.all(['overview'].map(async n=>photoOf('/scripts/films/ui/attend-'+n+'.webp'))),app=texture(crop(pages[0],[0,0,1600,994],1600));
   /* The office: a colleague with his phone, HR at the laptop. */
   const front=group(scene),table=desk(1.5,.76);table.position.set(-.55,0,-.1);front.add(table);const pc=laptop(app);pc.position.set(-.55,.74,-.06);pc.rotation.y=PI;front.add(pc);{const cup=mug(0xe0a33a);cup.position.set(-.05,.74,.12);front.add(cup);const pot=potPlant(.72);pot.position.set(-1.12,.74,-.24);front.add(pot);const c1=chair(0x3d4c59);c1.position.set(-.55,0,-.78);front.add(c1)}
   const hr=await man({shirt:0xf0e9dc,trousers:0x37424e,skin:0xd3a581,hair:0x231813,figure:'woman',style:'bob',cut:'long',shoes:0x6b4c3c,face:{long:.2,cheek:.2}});scene.add(hr.root);
@@ -28,9 +31,27 @@ self.film={
   const message=sheet(1200,620,(x,w,h,on=0,mark=0)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#2f7d6b';x.beginPath();x.arc(76,72,38,0,2*PI);x.fill();icon(x,'person',76,72,50,'#fff');pill(x,136,48,200,18,'#54646c',5);pill(x,136,80,110,12,'#a9b4b9',4);
    if(mark>0){x.globalAlpha=mark;pill(x,26,352,w-52,100,'#fff1cf',20);x.strokeStyle='#e08a12';x.lineWidth=7;x.beginPath();x.roundRect(26,352,w-52,100,20);x.stroke();x.globalAlpha=1}
    let a=48,y=206;for(const [text,k] of lines){if(text==='\n'){a=48;y+=112;continue}x.font='700 64px Inter,sans-serif';const q=x.measureText(text).width;if(k&&on>0){x.globalAlpha=clamp(on*4-k+.6);pill(x,a-8,y-58,q+16,78,glows[k],14);x.globalAlpha=1}write(x,text,a,y,64,k&&on>0?inks[k]:inks[0]);a+=q}});
-  const bubble=card(1.02,.527,message,{r:.055});scene.add(bubble);
-  const small=Array.from({length:7},(_,i)=>{const g=card(.34,.17,sheet(340,170,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle=['#2f7d6b','#b8573c','#2f6f8f','#8a6fb0'][i%4];x.beginPath();x.arc(36,40,20,0,2*PI);x.fill();icon(x,'person',36,40,27,'#fff');pill(x,68,32,110,14,'#54646c',4);pill(x,20,84,230+50*sin(i*3),14,'#9aa8ae',4);pill(x,20,116,150+60*sin(i*5),14,'#9aa8ae',4)}),{r:.026,thick:.014});scene.add(g);return g});
-  const own=give(staff,'R',device(sheet(585,1266,(x,w,h)=>{x.fillStyle='#e9eef0';x.fillRect(0,0,w,h);x.fillStyle='#3c4a52';x.fillRect(0,0,w,110);for(let i=0;i<5;i++){pill(x,i%2?150:36,160+i*170,400,130,i%2?'#cfe9de':'#fff',26);pill(x,i%2?184:70,200+i*170,300,16,'#8d9aa0',6);pill(x,i%2?184:70,236+i*170,190,16,'#8d9aa0',6)}})),INPALM);
+  /* The group chat on the phone. The last line is typed letter by letter, then the message is sent. k: seconds since
+     the cut. Measures as on a screen that is 390 wide and 844 high. */
+  const LINES=['Team Demo: 15/10','Minh Quân + Đức Quân OT 2h','Quân OT 1h','Lan '],LAST='OT 30p',HITS=[...LAST].map((q,n)=>.42+n*.27),SEND=2.35,KEYS=['1234567890','qwertyuiop','asdfghjkl','zxcvbnm'],keyAt=q=>{q=q.toLowerCase();if(q===' ')return [195,803];const r=KEYS.findIndex(l=>l.includes(q)),c=KEYS[r].indexOf(q);return [r<2?22+c*38.4:r===2?41+c*38.4:79+c*38.4,601+r*50.5]},SENDAT=[361,538];
+  const chat=(x,w,h,k=0)=>{
+   const u=w/390,font=(q,b=400)=>{x.font=`${b} ${q*u}px Inter,Arial,sans-serif`},box=(l,t,a,b,r,c)=>{x.fillStyle=c;x.beginPath();x.roundRect(l*u,t*u,a*u,b*u,r*u);x.fill()},say=(q,l,t,c,z=16,b=400)=>{font(z,b);x.fillStyle=c;x.textAlign='left';x.textBaseline='middle';x.fillText(q,l*u,t*u)};
+   x.fillStyle='#e8eef0';x.fillRect(0,0,w,h);const top=statusBar(x,w,h,{time:'17:42',back:'#ffffff'})/u;box(0,top-1,390,57,0,'#ffffff');box(0,top+56,390,1,0,'#d5dde0');
+   x.strokeStyle='#2f7d6b';x.lineWidth=2.6*u;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(27*u,(top+20)*u);x.lineTo(18*u,(top+28)*u);x.lineTo(27*u,(top+36)*u);x.stroke();for(const [n,c] of [[0,'#b8573c'],[1,'#2f6f8f'],[2,'#2f7d6b']]){x.fillStyle='#fff';x.beginPath();x.arc((58+n*15)*u,(top+28)*u,17*u,0,2*PI);x.fill();x.fillStyle=c;x.beginPath();x.arc((58+n*15)*u,(top+28)*u,15*u,0,2*PI);x.fill();icon(x,'person',(58+n*15)*u,(top+28)*u,20*u,'#fff')}say('Nhóm OT',116,top+28,'#1d2a30',18,700);
+   const sent=S(SEND+.08,SEND+.30,k),up=66*sent,other=(y,c,a,b)=>{x.fillStyle=c;x.beginPath();x.arc(28*u,(y+17)*u,14*u,0,2*PI);x.fill();icon(x,'person',28*u,(y+17)*u,18*u,'#fff');box(52,y,a+28,52,15,'#fff');box(66,y+15,a,7,3.5,'#a7b3b8');box(66,y+31,b,7,3.5,'#c3ccd0')};
+   x.save();x.beginPath();x.rect(0,(top+57)*u,w,(460-top)*u);x.clip();other(122-up,'#b8573c',150,92);other(190-up,'#2f6f8f',186,120);
+   {const e=k>SEND+.06?1:0;if(e){const g=sent,y=mix(400,200,g);x.globalAlpha=S(0,.5,g);box(72,y,306,144,18,'#c9ecdd');[...LINES.slice(0,3),LINES[3]+LAST].forEach((q,n)=>say(q,87,y+24+n*28.5,'#16343a',19.5,n?500:700));say('17:42',330,y+131,'#5d8276',10.5);x.strokeStyle='#2f8f6c';x.lineWidth=1.5*u;for(const d of [0,4]){x.beginPath();x.moveTo((361+d)*u,(y+131)*u);x.lineTo((363.5+d)*u,(y+133.6)*u);x.lineTo((368+d)*u,(y+127.6)*u);x.stroke()}x.globalAlpha=1}}
+   x.restore();
+   // The field in which he writes, and the keys.
+   const typed=HITS.filter(q=>k>=q).length,open=1-sent,H=mix(40,128,open),y0=562-H;box(0,y0-8,390,H+16,0,'#f7f9fa');box(12,y0,322,H,17,'#ffffff');x.strokeStyle='#cbd5d9';x.lineWidth=1.2*u;x.beginPath();x.roundRect(12*u,y0*u,322*u,H*u,17*u);x.stroke();
+   if(open>.5){const rows=[...LINES.slice(0,3),LINES[3]+LAST.slice(0,typed)];rows.forEach((q,n)=>say(q,26,y0+21+n*28.5,'#1d2a30',19.5));font(19.5);if(k%1<.55||k<SEND)box(28+x.measureText(rows[3]).width/u,y0+21+3*28.5-11,2,22,1,'#2f7d6b')}
+   {const p=k>SEND-.05&&k<SEND+.14;x.fillStyle=p?'#1f5a4c':'#2f7d6b';x.beginPath();x.arc(SENDAT[0]*u,SENDAT[1]*u,(p?17:19)*u,0,2*PI);x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo((SENDAT[0]-7)*u,(SENDAT[1]-8.5)*u);x.lineTo((SENDAT[0]+10)*u,SENDAT[1]*u);x.lineTo((SENDAT[0]-7)*u,(SENDAT[1]+8.5)*u);x.lineTo((SENDAT[0]-3.5)*u,SENDAT[1]*u);x.fill()}
+   box(0,570,390,274,0,'#d3dade');const hot=HITS.findIndex(q=>k>=q-.03&&k<q+.11),down=hot<0?'':LAST[hot].toLowerCase();
+   for(const [r,l] of KEYS.entries())for(const q of l){const [cx,cy]=keyAt(q),on=q===down;box(cx-17,cy-21,34,42,6,on?'#9fd3c0':r?'#ffffff':'#eef2f3');font(20,400);x.fillStyle='#1b2327';x.textAlign='center';x.textBaseline='middle';x.fillText(q,cx*u,(cy+.5)*u)}
+   for(const [l,a,q] of [[6,54,'⇧'],[330,54,'⌫'],[6,60,'?123'],[70,36,','],[284,36,'.'],[324,60,'↵']]){const last=['?123',',','.','↵'].includes(q),cy=last?803:752.5;box(l,cy-21,a,42,6,'#bcc6cb');font(q.length>1?14:19,500);x.fillStyle='#1b2327';x.textAlign='center';x.fillText(q,(l+a/2)*u,(cy+.5)*u)}
+   box(110,803-21,170,42,6,down===' '?'#9fd3c0':'#ffffff');box(130,836,130,4,2,'#6d787d');
+  };
+  const own=give(staff,'R',device(sheet(780,1688,chat)),INPALM);
 
   /* The rack: a pocket for every person, a small lamp on each, and one pocket for cards that have to wait. */
   const back=group(scene),bench=desk(1.7,.60);bench.position.set(-.37,0,.12);back.add(bench);
@@ -60,10 +81,9 @@ self.film={
   const pc2=laptop(app,{w:.40});pc2.position.set(.14,.74,.16);pc2.rotation.y=-.12;back.add(pc2);
   const grid=n=>sheet(900,600,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#1f7a4d';x.fillRect(0,0,w,64);for(let i=0;i<8;i++)pill(x,24+i*110,24,60+20*sin(i+n),16,'#d9f0e3',4);for(let r=0;r<9;r++){x.fillStyle=r%2?'#f2f7f4':'#fff';x.fillRect(0,64+r*54,w,54);for(let i=0;i<8;i++)pill(x,24+i*110,84+r*54,(i?34:80)+16*sin(i*3+r*5+n),14,i===7?'#c25a10':'#83939a',4)}x.fillStyle='#d6dfda';for(let i=0;i<8;i++)x.fillRect(i*112,64,1.6,486);x.fillStyle='#e4ece8';x.fillRect(0,550,w,50);for(let i=0;i<5;i++)pill(x,20+i*150,560,136,40,i===n?'#fff':'#c9d6cf',6)});
   const book=Array.from({length:5},(_,i)=>{const g=plate3(1.05,.70,grid(i),{r:.02,thick:.010,rim:.004,face:false,edge:0xf4f7f5});g.userData.screen.material.toneMapped=false;g.userData.body.castShadow=true;scene.add(g);return g});
-  const summary=tablet(texture(crop(pages[1],[0,0,1350,513],1350)),1.3,.51,{rim:.018});scene.add(summary);
   const drops=pockets.filter(p=>p.name).map((p,i)=>{const m=put(rbox(.030,.018,.003,.002),lit(0xffffff,1),0,0,0,back);m.castShadow=false;return {m,p,i}});
   self.show=[rack,...cards,...arrows,ask];
-  self.anchors={chat:p=>bubble.getWorldPosition(p),words:p=>note.localToWorld(p.set(.05,-.04,.02)),card:p=>cards[3].getWorldPosition(p),hold:p=>holder.g.localToWorld(p.set(.05,-.02,-.38)),reader:p=>p.copy(hr.root.position).setY(1.42),book:p=>book[4].localToWorld(p.set(.40,.25,.01))};
+  self.anchors={chat:p=>own.getWorldPosition(p),words:p=>note.localToWorld(p.set(.05,-.04,.02)),card:p=>cards[3].getWorldPosition(p),hold:p=>holder.g.localToWorld(p.set(.05,-.02,-.38)),reader:p=>p.copy(hr.root.position).setY(1.42),book:p=>book[4].localToWorld(p.set(.40,.25,.01))};
 
   const tone=new T.Color(),tmp=new T.Object3D(),q0=new T.Quaternion(),q1=new T.Quaternion(),p1=v3(),p2=v3(),rackDir=v3(-.55,-.10,-.80).normalize();
   // From a place in the room to the frame of a standing person.
@@ -72,12 +92,17 @@ self.film={
   const flight=(g,from,to,u,face=.55)=>{ // out of the message, past the viewer, into the pocket
    const up=v3(to.x,to.y+.175,-.33),a=Q(0,.82,u),b=S(.82,1,u),mid=v3(mix(from.x,up.x,.40),max(from.y,up.y)+.02,.50);p1.lerpVectors(from,mid,a);p2.lerpVectors(mid,up,a);g.position.lerpVectors(p1,p2,a).lerp(to,b);q0.setFromEuler(new T.Euler(-.13*(1-a),0,.10*sin(PI*a)));g.quaternion.copy(q0).slerp(q1.copy(camera.quaternion),face*sin(PI*a))};
   const START=[A+2.35,A+3.05,A+3.75,A+4.75],LONG=1.55,rowY=[-.012,-.012,-.150,-.081],rowX=[-.22,.04,-.30,-.29];
+  // He holds the phone in his right hand and types with a finger of the left: from key to key, then on the arrow.
+  const holds=staff.read('R',1,{at:[.045,1.30,.34],grip:'side'}),onKey=([a,b],lift)=>onGlass(holds,(a/390-.5)*.0666+.0095,(.5-b/844)*.1446+.0075,lift),way2=[[-.6,[300,700]],...HITS.map((q,n)=>[q,keyAt(LAST[n])]),[SEND,SENDAT],[SEND+.8,[380,1240]],[SEND+9,[380,1250]]];
+  const writes=k=>{let n=0;while(n<way2.length-2&&k>=way2[n+1][0])n++;const [t0,a]=way2[n],[t1,b]=way2[n+1],u=S(0,.86,clamp((k-t0)/(t1-t0))),idle=k>SEND+.1||k<.1,high=.0012+(idle?.030*S(SEND+.1,SEND+.6,k)+.010*(k<.1?1:0):0)+.012*sin(PI*u);
+   return {hands:{R:holds,L:staff.tap('L',onKey([mix(a[0],b[0],u),mix(a[1],b[1],u)],high),[-.34,.02,.90],[-.80,.54,.14])},nod:.42,turn:-.04,bow:.045}};
+  const stands=()=>{staff.root.position.set(.95,0,.62);staff.root.rotation.y=-.35};
+  stands();staff.pose(writes(.5));self.held=onto(own,{side:.02,over:.40,dx:.004,dy:-.010,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.52,cy:.48,zoom:1.02}}});self.subject=[staff.root];let shown=-1;
   return (t,i,c)=>{
    aim(c);const away=dissolve(S(A-.1,A+.6,t)),first=away<.5;front.visible=staff.root.visible=first;back.visible=!first;dim(first?0:.55,c,-1.6);
    hr.feel({smile:.3+.5*S(C+3.8,C+4.4,t),worry:.35*hump(C+.9,C+1.3,C+2.3,C+2.8,t)});staff.feel({smile:.6});
    // A colleague writes the message, HR works at the laptop.
-   staff.root.position.set(.95,0,.62);staff.root.rotation.y=-.35;const tap=.008*sin(t*17);
-   const holds=staff.read('R',1,{at:[.045,1.30,.34]});staff.pose({hands:{R:holds,L:staff.tap('L',onGlass(holds,.012+tap,-.034+.018*sin(t*5.3),.002+.9*abs(tap)),[-.55,.06,.84],[-.40,.85,-.20])},nod:.42,turn:-.04,bow:.04+.01*sin(t*2)});
+   stands();if(first){staff.pose(writes(t-K));const k=max(0,t-K);if(abs(k-shown)>.02){shown=k;own.userData.map.redraw(k)}}
    hr.root.visible=first||t>C-.7;
    const gone=v3(.945,0,-.03);
    if(first){const w=.010*sin(t*14);hr.root.position.set(-.55,0,-.70);hr.root.rotation.y=0;hr.pose(sit({nod:.18,turn:.10*sin(t*.7),hands:{L:hr.type('L',w),R:hr.type('R',-w)}}))}
@@ -88,11 +113,8 @@ self.film={
     if(t<s[1])hand.lerpVectors(p[0],p[1],S(s[0],s[1],t));else if(t<s[2])hand.lerpVectors(p[1],p[2],S(s[1],s[2],t));else hand.lerpVectors(p[2],p[3],S(s[2],s[3],t));hr.carry=hand;
     if(reach>0){const grip=S(C+2.55,C+2.85,t)*(1-S(C+4.05,C+4.3,t)),q=aimed(hr,rackDir);walk.hands={R:hr.arm('R',reach,{at:near(hr,hand),hold:PINCH,along:[q[0]*.86+.10,q[1]+.10,q[2]*.86],up:[-.15,1,.10],pole:[-.85,-.75,-.2],grip:['touch','pinch',mix(.45,1,grip)]})}}
     walk.turn=.40*read-.20*reach+.34*S(D+.9,D+1.6,t);walk.nod=.20*read+.06*reach+.02;hr.pose(walk)}
-   // Messages rise from the phones and gather.
-   small.forEach((g,n)=>{const s=.5+n*.42,k=first?pop(s,t,.5):0,u=Q(s+.2,s+2.6,t);tmp.position.set(.95+.02*n,1.25,.95);place(g,-.62+.30*(n%4)+.10*sin(n*3),.52-.22*floor(n/4)+.03*sin(t*1.4+n),.5);g.position.lerpVectors(tmp.position,g.position,u);show(g,k*mix(.3,1,u))});
-   tmp.position.set(.95,1.30,.98);place(bubble,-.38,-.06,.62);bubble.position.lerpVectors(tmp.position,bubble.position,Q(2.7,3.8,t));show(bubble,first?pop(2.7,t,.7)*.80:0);bubble.userData.yaw=.10*sin(t*1.1);
    const reading=hump(C+.7,C+1.0,C+3.0,C+3.4,t);message.redraw(S(A+.8,A+2.0,t),reading*(.78+.22*sin(t*7)));
-   if(first){for(const g of [ask,ok,summary,...book])g.visible=false;return}
+   if(first){for(const g of [ask,ok,...book])g.visible=false;return}
    // The message gives one card for each person. Each card goes into the pocket of its owner.
    const state=t<A+4.9?0:t<C+3.9?1:2;if(state!==cardState){cardState=state;cards[3].userData.map.redraw(state)}
    easel.updateMatrixWorld(true);const second=S(C+3.5,C+4.0,t);
@@ -113,7 +135,6 @@ self.film={
    const load=S(D-.4,D+.4,t);easel.position.y=.74;easel.scale.setScalar(max(.001,1-S(D-.1,D+.5,t)));pc2.visible=load>.01;pc2.scale.setScalar(max(.001,load));pots.visible=t<D+.3;
    drops.forEach(({m,p,i:n})=>{const s=D+.45+n*.055,u=clamp((t-s)/.85);m.visible=u>0&&u<1;if(!m.visible)return;const a=Q(0,1,u);p1.set(p.g.position.x,p.g.position.y+.03,-.35);p2.set(.14,.90,.10);m.position.lerpVectors(p1,p2,a);m.position.z+=.22*sin(PI*a);m.position.y+=.10*sin(PI*a);m.quaternion.copy(camera.quaternion);m.scale.setScalar(1.9-.9*a);m.material.color.setHex(n%2?0xffb070:0x7fe3b6)});
    book.forEach((g,n)=>{const s=D+1.35+(4-n)*.15,k=pop(s,t,.6),u=Q(s,s+.9,t);p1.set(.14,.90,.08);p2.set(-.60+n*.070,1.05+n*.050,.36-n*.095);g.position.lerpVectors(p1,p2,u);g.quaternion.setFromEuler(new T.Euler(-.10,.10,0));show(g,k*mix(.12,.60,u))});
-   place(summary,.36,-.235,.72);show(summary,pop(D+2.5,t,.6)*.58);summary.userData.yaw=-.12;
   };
  }
 };

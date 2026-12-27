@@ -2,15 +2,18 @@
    are built from a storyboard on a turntable, a scene in which the product looks wrong goes back, and only
    when all scenes pass are they joined. Product, frames and screens are the project's own sample film. */
 importScripts('/scripts/films/kit.js');
-const A=5.0,B=10.0,C=17.0,D=22.8,E=28.4,SIX=PI/3,TOP=.80;
+const A=5.0,B=10.0,C=17.0,D=22.8,E=28.4,SIX=PI/3,TOP=.80,K=1.3; // K: the cut to the phone that takes the pictures
 /* Two places in one room: the people round the product, and the table with the turntable next to it. */
 const people=path([[0,.10,1.12,.10,4.1,.10,-.70],[2.4,.0,1.12,.2,2.9,.10,-.24],[A+.8,.0,1.16,.2,2.75,.09,.06],
  [A+1.8,.0,1.16,.2,2.7,.09,.1],[D-.3,.34,1.14,.98,4.5,.09,4.92],[D+1.6,.36,1.14,1.0,4.0,.07,5.02],[E-1.0,.36,1.16,1.0,3.75,.06,5.28],[E,.10,1.12,.10,4.1,.10,2*PI-.70]]);
 const desktop=path([[A-.2,-2.42,.80,.03,2.40,.90,-.34],[A+1.6,-2.42,.80,.03,2.16,.82,-.10],[B-.5,-2.41,.82,.0,2.14,.74,.08],
  [B+.9,-.06,1.06,.0,2.62,.23,.05],[C-.6,-.08,1.06,.0,2.52,.20,-.05],[C+1.0,.22,1.07,.1,2.20,.15,-.10],[C+3.8,.22,1.07,.1,2.14,.15,.02],[D+.7,.0,1.02,.0,2.75,.24,.20]]);
 self.film={
- name:'video',tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.05,light:{sun:2.7,sky:1.35,fill:1.2,rim:2.3,warm:0xfff0da,above:0xe4eef0,below:0x4a5054},
- camera(t){const there=pass===1?false:pass===2?true:t>A+.3&&t<D+.25;return (there?desktop:people)(t)},
+ name:'video',cut:K,tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.05,light:{sun:2.7,sky:1.35,fill:1.2,rim:2.3,warm:0xfff0da,above:0xe4eef0,below:0x4a5054},
+ camera(t){const there=pass===1?false:pass===2?true:t>A+.3&&t<D+.25;
+  // The phone that takes the pictures, as she sees it, and the product behind it.
+  if(!there&&t>=K&&t<A+1&&self.held){const u=(t-K)/(A+.6-K);return {...held,far:mix(.40,.33,u*u*(3-2*u)),turn:held.turn+mix(-.06,.05,u)}}
+  return (there?desktop:people)(t)},
  async build(scene){
   const picture=await studioPlate(),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1.05,wood:['#6f7479','#7f858a','#5e6368']}),dim=veil(scene,picture,{tone:.42,y:.2,tint:[.86,1,1]});
   const reel=await photoOf('/scripts/films/ui/video-27.webp'),check=await photoOf('/scripts/films/ui/video-19.webp'),X=[18,272,525,779,1033,1286,1540],shot=(i,W=484)=>crop(reel,[X[i],18,242,430],W);
@@ -31,7 +34,18 @@ self.film={
   const real=bottle();real.scale.setScalar(1.55);real.position.set(0,.932,0);scene.add(real);
   const client=await man({shirt:0xc99a4a,trousers:0x3a3f47,skin:0xd3a581,hair:0x2b1a12,figure:'woman',style:'bob',shoes:0x8a6a52,face:{lip:1,cheek:.4}});scene.add(client.root);
   const editor=await man({shirt:0x2c3338,trousers:0x4a5560,skin:0xbd8b64,cut:'tee',beard:1,face:{jaw:.5,chin:.3},shoes:0xe4e2dc,soles:0xf2f1ec});scene.add(editor.root);
-  const own=give(client,'R',device(sheet(585,1266,(x,w,h)=>{const p=shot(4,585);x.drawImage(p,0,-60,w,h*1.0)})),INPALM);
+  /* The phone shows what its own lens sees: the scene is drawn once more from there. Over it lie the buttons of the
+     camera, and the pictures that have been taken. */
+  const finder=new T.WebGLRenderTarget(585,1266,{type:T.HalfFloatType,samples:4}),own=give(client,'R',device(finder.texture),INPALM),through=new T.PerspectiveCamera(56,585/1266,.05,60);own.userData.screen.material.toneMapped=true;
+  const SNAPS=[1.95,2.55,3.15,3.75,4.35],pictures=[0,1,2,3,4].map(i=>shot([4,3,2,0,6][i],120));
+  const buttons=sheet(780,1688,(x,w,h,k=0)=>{const u=w/390;x.clearRect(0,0,w,h);const n=SNAPS.filter(q=>k>=q).length,since=n?k-SNAPS[n-1]:9;x.fillStyle='rgba(8,12,14,.55)';x.fillRect(0,0,w,64*u);x.fillStyle='rgba(8,12,14,.72)';x.fillRect(0,h-176*u,w,176*u);statusBar(x,w,h,{time:'09:36',ink:'#f2f5f5'});
+   x.strokeStyle='#ffffff55';x.lineWidth=1*u;for(const q of [1,2]){x.beginPath();x.moveTo(w*q/3,64*u);x.lineTo(w*q/3,h-176*u);x.moveTo(0,64*u+(h-240*u)*q/3);x.lineTo(w,64*u+(h-240*u)*q/3);x.stroke()}
+   x.strokeStyle='#ffd35a';x.lineWidth=2*u;const f=96*u;x.strokeRect(w/2-f/2,h*.56-f/2,f,f);
+   x.strokeStyle='#fff';x.lineWidth=4*u;x.beginPath();x.arc(w/2,h-88*u,37*u,0,2*PI);x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(w/2,h-88*u,(since<.14?26:31)*u,0,2*PI);x.fill();
+   x.save();x.beginPath();x.roundRect(34*u,h-114*u,52*u,52*u,10*u);x.clip();x.fillStyle='#222b2e';x.fillRect(34*u,h-114*u,52*u,52*u);if(n)x.drawImage(pictures[n-1],34*u,h-134*u,52*u,92*u);x.restore();x.strokeStyle='#fff';x.lineWidth=1.6*u;x.beginPath();x.roundRect(34*u,h-114*u,52*u,52*u,10*u);x.stroke();if(n){x.fillStyle='#ffd35a';x.beginPath();x.arc(86*u,h-114*u,11*u,0,2*PI);x.fill();x.fillStyle='#1b1f20';x.font=`700 ${14*u}px Inter,Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(n),86*u,h-113.5*u)}
+   x.strokeStyle='#fff';x.lineWidth=2.4*u;x.beginPath();x.arc(w-60*u,h-88*u,15*u,.5,PI*1.6);x.stroke();
+   if(since<.16){x.fillStyle=`rgba(255,255,255,${(.85*(1-since/.16)).toFixed(3)})`;x.fillRect(0,64*u,w,h-240*u)}});
+  {const m=new T.Mesh(own.userData.screen.geometry,new T.MeshBasicMaterial({map:buttons,transparent:true,toneMapped:false}));m.position.copy(own.userData.screen.position);m.position.z+=.00012;m.renderOrder=4;own.userData.screen.parent.add(m)}
   const flash=put(new T.PlaneGeometry(40,40),air(0xffffff,0,{depthTest:false}),0,0,0,scene);flash.renderOrder=99;
   /* Two soft boxes light the product. */
   const softbox=(x,z,turn,h=1.62)=>{const g=group(scene);g.position.set(x,0,z);g.rotation.y=turn;const head=group(g);head.position.y=h;head.rotation.x=.16;put(rbox(.62,.82,.10,.02),clay(0x14171a,{roughness:.8}),0,0,0,head);const l=put(new T.PlaneGeometry(.57,.77),lit(0xfff3dc,.96),0,0,.052,head);l.castShadow=false;link(v3(0,0,-.03),v3(0,h,-.03),.013,iron,g);for(let i=0;i<3;i++){const a=i/3*2*PI+.5;link(v3(0,.42,-.03),v3(.34*cos(a),.01,-.03+.34*sin(a)),.010,iron,g)}return g};
@@ -124,6 +138,10 @@ self.film={
   const done=badge('check','#1f9b6f',.2);scene.add(done);const o1=new T.Object3D(),q1=new T.Quaternion(),flat=new T.Euler();
 
   self.anchors={product:p=>real.localToWorld(p.set(0,.12,0)),shot:p=>photos[1].getWorldPosition(p),tray0:p=>trays[0].getWorldPosition(p),tray1:p=>trays[1].getWorldPosition(p),tray2:p=>trays[2].getWorldPosition(p),monitor:p=>viewer.getWorldPosition(p),sketch:p=>sets[2].hinge.getWorldPosition(p),bad:p=>sets[4].g.localToWorld(p.set(0,.30,WALL+.22)),list:p=>slate.localToWorld(p.set(-.16,.06,.01)),reel:p=>display.localToWorld(p.set(.10,.62,.03))};
+  // She holds the phone upright and bends it down to the bottle; a finger of the left hand is over the button.
+  const aims=client.read('R',1,{at:[.0,1.25,.40],look:.215,up:1,lean:.03,grip:'side'}),takes=t=>{const p=max(0,...SNAPS.map(q=>hump(q-.16,q-.02,q+.05,q+.22,t)));return {hands:{R:aims,L:client.tap('L',onGlass(aims,.006,-.0455,.0012+.012*(1-p)),[-.34,.02,.90],[-.80,.54,.14])},nod:.30,bow:.05}};
+  const waits=()=>{client.root.position.set(.03,0,-.95);client.root.rotation.y=-.03};
+  waits();client.pose(takes(K));self.held=onto(own,{side:-.15,over:.52,dx:-.012,dy:.034,lens:36,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.52,cy:.48,zoom:1.02}}});self.subject=[client.root];let shown=-1;
   // When each set stands in front, and how far the turntable has turned.
   const front=[0,1,2,3,4,5].map(n=>B+1.15+n*.98),turnOf=t=>{let a=0;for(let n=1;n<6;n++)a+=Q(front[n]-.60,front[n]-.02,t);a-=Q(C+.25,C+1.05,t);a+=1.6*S(D-.9,D+.9,t);return a};
   return (t,i,c)=>{
@@ -133,16 +151,18 @@ self.film={
    for(const g of [stand,real])g.visible=seen&&!last||t>E-.05;for(const g of lamps)g.visible=seen;client.root.visible=seen;editor.root.visible=seen&&last;own.visible=!last;display.visible=seen&&last;
    for(const g of [bench,...trays,pencil,cup,loupe,wheel,base,cine,report])g.visible=!seen;
    real.rotation.y=.25+t*.55;
-   // The client photographs his product.
-   const snaps=[1.6,2.3,3.0,3.7,4.3];
-   if(!last){client.root.position.set(.10,0,-.66);client.root.rotation.y=-.06;const u=S(.2,1.0,t);const shoots=client.read('R',u,{at:[.0,1.43,.40],look:.10,up:1,lean:.05});client.pose({hands:{R:shoots,L:client.arm('L',u,{at:onGlass(client.read('R',1,{at:[.0,1.43,.40],look:.10,up:1,lean:.05}),.004,-.056,.004),hold:TIP,along:[-.52,.40,.74],up:[-.35,.80,-.35],pole:[.9,-1,-.1],grip:'touch'})},nod:.12,bow:.06*u})}
+   // The client photographs her product.
+   if(!last){waits();client.pose(takes(t));
+    if(c.soft&&t<A+.7){const k=Math.round(t*60);if(k!==shown){shown=k;buttons.redraw(t)}
+     client.root.visible=false;own.updateWorldMatrix(true,false);const q=own.getWorldQuaternion(new T.Quaternion());own.localToWorld(through.position.set(.018,.058,-.006));through.quaternion.copy(q);{const up=v3(0,1,0).applyQuaternion(q);through.up.copy(up);through.lookAt(.006,1.135,0)}
+     renderer.setRenderTarget(finder);renderer.clear();renderer.render(scene,through);renderer.setRenderTarget(null);client.root.visible=seen}}
    else{const g=S(D+.8,D+1.6,t);client.root.position.set(-.30,0,.52);client.root.rotation.y=.42;// One hand at the chin, the other under the elbow: she is looking and thinking.
     client.pose({hands:{R:client.arm('R',g,{at:[-.004,1.392,.112],hold:[.090,.046,.034],along:[.46,.86,-.12],up:[-.80,.46,-.05],pole:[-.62,-1,.30],grip:'hold'}),L:client.arm('L',g,{at:[-.150,1.035,.150],hold:[.085,.0,.020],along:[-1,.02,.02],up:[0,1,.35],pole:[.85,-.9,-.1],grip:'rest'})},nod:.04+.09*max(0,sin((t-D-2.6)*5))*S(D+2.4,D+2.7,t)*(1-S(D+4.0,D+4.4,t)),turn:.12});
     editor.root.position.set(.30,0,.95);editor.root.rotation.y=.10;editor.pose({hands:{L:editor.arm('L',g,{at:[.37,1.16+.012*sin(t*2.6),.40],along:[.34,.20,1],up:[.8,.35,-.2],pole:[.9,-1,-.2],grip:'open'})},nod:.03,turn:.30*g})}
-   const f=seen?max(0,...snaps.map(s=>t<s||t>A?0:Math.exp(-(t-s)*9))):0;flash.visible=f>.02;flash.material.opacity=.42*f;flash.position.copy(eye).lerp(look,.12);flash.quaternion.copy(camera.quaternion);
+   const f=c.soft?0:0;flash.visible=f>.02;flash.material.opacity=.42*f;flash.position.copy(eye).lerp(look,.12);flash.quaternion.copy(camera.quaternion);
    // With the client the pictures rise from the phone. On the table they fall down, and each one goes into the tray of its role.
    photos.forEach((g,n)=>{const role=kinds[n][2];
-    if(seen){const s=snaps[n],up=Q(s+.05,s+.9,t),k=last?0:pop(s,t,.5);o1.position.set(-.02,1.36,-.25);place(g,-.56+n*.28,.34+.02*sin(t*1.7+n),.4);g.position.lerpVectors(o1.position,g.position,up);g.quaternion.copy(camera.quaternion);g.rotateZ(.05*sin(n*2));show(g,k*mix(.2,.98,up));return}
+    if(seen){show(g,0);return}
     const fall=S(A+.05+n*.10,A+.75+n*.10,t),go=Q(A+1.25+n*.46,A+1.95+n*.46,t),leave=Q(B-.55+n*.05,B+.45+n*.05,t),lie=.784+.0045*n;
     const from=[-2.42-.62+n*.31+.02*sin(n*5),lie+.55*(1-fall),.31+.02*cos(n*7)],to=role?[-2.42+trayAt[role][0],.797,-.16]:[-2.42+trayAt[0][0]-.250+n*.250,.797+.003*n,-.16+.012*sin(n*3)];
     g.position.set(mix(from[0],to[0],go),mix(from[1],to[1],go)+.17*sin(PI*go),mix(from[2],to[2],go));flat.set(-PI/2+.5*(1-fall)-.35*sin(PI*go),0,mix(.16*sin(n*4+1),.035*sin(n*9),go)+.9*(1-fall));g.quaternion.setFromEuler(flat);

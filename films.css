@@ -24,6 +24,8 @@
 :is(.film.touched .film-hint,.film-hint.gone){opacity:0}
 /* The names of things, tied to them by a line, see film-names.js */
 .film .names{position:absolute;z-index:1;inset:0;pointer-events:none}
+.turning .names .on[data-goes]{pointer-events:auto;cursor:pointer}
+.turning .names .on[data-goes]:hover{outline:2px solid #fff;outline-offset:2px}
 .film .names svg{position:absolute;inset:0;width:100%;height:100%;stroke:#fff;stroke-width:1.5;filter:drop-shadow(0 0 1px #0b151a) drop-shadow(0 0 1px #0b151a)}
 .film .names g{opacity:0;transition:opacity .3s}
 .film .names circle{fill:#fff;stroke:#0b151a;stroke-width:1.5}

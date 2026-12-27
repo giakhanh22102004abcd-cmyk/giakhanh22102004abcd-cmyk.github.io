@@ -11,7 +11,7 @@ const films={
  leaf:{seconds:[5,4.8,5.6,5.4,6.2],
   steps:tr(['Camera trong vườn quét cây sầu riêng','Chụp chiếc lá nghi bệnh','AI phóng to lá và khoanh vết bệnh','Điện thoại báo tên bệnh và việc nên làm','Người trồng tới đúng cây, kiểm tra và khoanh vùng'],
    ['A camera in the orchard scans the tree','It photographs a suspicious leaf','The AI zooms in and marks the diseased areas','The phone names the disease and what to do','The grower goes to that tree, checks it and fences it off']),
-  say:[[16.6,20.6,tr('Bệnh thán thư, độ chắc 99,1%','Anthracnose, 99.1% sure')]],
+  say:[[17.2,20.7,tr('Bệnh thán thư, độ chắc 99,1%','Anthracnose, 99.1% sure')]],
   real:[tr('Nông dân nhiều nước đã chụp cây bệnh bằng điện thoại để biết tên bệnh, ví dụ với ứng dụng Plantix.','Farmers in many countries already photograph sick crops with a phone to learn the disease, for example with the Plantix app.'),'https://www.gsma.com/solutions-and-impact/connectivity-for-good/mobile-for-development/blog/detecting-and-managing-crop-pests-and-diseases-with-ai-insights-from-plantix/','GSMA'],
   note:tr('Camera đặt trong vườn là ý tưởng minh họa. Vòng khoanh thể hiện vùng ảnh mà AI dựa vào. Màn hình điện thoại là ứng dụng thật, chạy với ảnh mẫu của dự án.','The orchard camera illustrates an idea. The circles stand for the parts of the photo that the AI relies on. The phone shows the real app with the project’s sample photo.')},
  hive:{seconds:[5.2,4.8,5.2,4.8,7],
@@ -36,7 +36,7 @@ const films={
    ['Staff report overtime in the Chatwork group','The AI turns the message into cards: person, day, minutes','“Quân” could be two people, so it is held, not guessed','HR reads the original message and files it under the right person','The timesheet is exported as an Excel file with 5 sheets']),
   say:[[14.3,17,tr('Chờ nhân sự xác nhận','Waiting for HR to confirm')]],
   real:[tr('Chatwork có cổng chính thức để phần mềm đọc tin trong nhóm, mỗi lượt tối đa 100 tin.','Chatwork has an official interface that lets software read group messages, up to 100 per call.'),'https://developer.chatwork.com/reference/get-rooms-room_id-messages','Chatwork'],
-  note:tr('Tin nhắn và số phút lấy từ bài kiểm tra của dự án. Màn hình là ứng dụng thật với dữ liệu mẫu. Kệ thẻ và các tên còn lại được dựng để minh họa.','The message and the minutes come from the project’s own tests. The screens show the real app with sample data. The card rack and the other names were made as an illustration.')},
+  note:tr('Tin nhắn và số phút lấy từ bài kiểm tra của dự án. Màn hình máy tính là ứng dụng thật với dữ liệu mẫu. Khung chat trên điện thoại, kệ thẻ và các tên còn lại được dựng để minh họa.','The message and the minutes come from the project’s own tests. The laptop shows the real app with sample data. The chat on the phone, the card rack and the other names were made as an illustration.')},
  intern:{seconds:[5.2,5.8,4.6,5.8,5.4],
   steps:tr(['Thực tập sinh đi làm theo buổi sáng, buổi chiều','Công cụ đếm từng buổi cho đến đủ 88 buổi','Ngày nghỉ được bỏ qua nên ngày kết thúc luôn đúng','Nhìn trước 12 tuần để thấy tuần nào thiếu người','Nhân sự nhận thông báo và tuyển người kịp lúc'],
    ['Interns come in for mornings and afternoons','The tool counts every half day up to 88','Holidays are skipped, so the end date is right','Looking 12 weeks ahead shows which weeks are short of people','HR gets a notice and hires in time']),
@@ -54,7 +54,7 @@ const films={
    ['The client sends the product and photos of it','Photos are sorted by role: product, style, logo','The AI builds each scene from a sketch','A scene that distorts the product goes back','Only when every scene passes is the film joined']),
   say:[[18.3,19.9,tr('Không đạt: sản phẩm bị méo','Rejected: the product is distorted')]],
   real:[tr('Veo của Google nhận tối đa ba ảnh tham chiếu để giữ đúng hình dáng của một sản phẩm.','Google’s Veo takes up to three reference images to keep the look of a product.'),'https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/generate-videos-from-references','Google Cloud'],
-  note:tr('Sản phẩm, sáu cảnh phim và bảng kiểm lấy từ phim mẫu của dự án. Bàn xoay, sáu cảnh thu nhỏ và lần dựng bị méo được làm ra để minh họa.','The product, the six scenes and the check list come from the project’s sample film. The turntable, the small sets and the distorted take were made as an illustration.')},
+  note:tr('Sản phẩm, sáu cảnh phim và bảng kiểm lấy từ phim mẫu của dự án. Màn hình máy ảnh, bàn xoay, sáu cảnh thu nhỏ và lần dựng bị méo được làm ra để minh họa.','The product, the six scenes and the check list come from the project’s sample film. The camera screen, the turntable, the small sets and the distorted take were made as an illustration.')},
  retail:{seconds:[5.2,6,4.6,5.2,5.8],
   steps:tr(['Cửa hàng thời trang có 646.945 đơn hàng cũ','Mỗi chồng thùng là một tháng: tháng 4 đến tháng 6 luôn cao','Dự báo doanh thu từng ngày cho năm tới','Sai số giảm 23,0–24,4% so với cách lấy số năm trước','Chủ cửa hàng nhập hàng trước mùa bán chạy'],
    ['A fashion shop has 646,945 past orders','Every stack is one month: April to June are high every year','Revenue is forecast for every day of the next year','The error is 23.0–24.4% lower than with last year’s numbers','The owner restocks before the busy season']),
@@ -85,9 +85,9 @@ const load=(file,thing)=>async()=>window[thing]||new Promise((ok,no)=>{const s=d
 /* A scene asks for its files one after the other. Far from the server every one of them costs a third of a second, so
    they are fetched side by side: as soon as the film of the scene has been playing for a moment, or at the latest
    when the visitor asks for the scene. */
-const ui='scripts/films/ui/',shared=['live.js','vendor/three-films.min.js','world-kit.js','body-motion.js','assets/film-scenes.webp',...['live-engine','engine','opening-plan','kit','man','wear','face','hands','places'].map(f=>'scripts/films/'+f+'.js')];
+const ui='scripts/films/ui/',shared=['live.js','film-names.js','vendor/three-films.min.js','world-kit.js','body-motion.js','assets/film-scenes.webp',...['live-engine','engine','opening-plan','kit','man','wear','face','hands','places'].map(f=>'scripts/films/'+f+'.js')];
 const own={leaf:['durian-model.js','field-world.js','assets/bark.webp',ui+'durian-1.webp',ui+'durian-2.webp',ui+'durian-3.webp'],hive:['hive-model.js',ui+'hive-2.webp'],health:['scripts/films/clinic.js',ui+'health-08.webp'],airway:['anatomy-kit.js','chest-model.js'],
- attend:[ui+'attend-overview.webp',ui+'attend-summary.webp'],intern:[ui+'intern-dashboard.webp',ui+'intern-notifications.webp',ui+'intern-interns.webp'],pdf:[ui+'pdf-demo.webp',ui+'pdf.json',...[1,2,3].map(n=>'demo/pdf/tai-lieu/so-tay-nhan-vien-'+n+'.webp')],video:[ui+'video-19.webp',ui+'video-27.webp'],retail:[ui+'retail-overview.webp',ui+'retail-plan.webp',ui+'retail.json'],yolo:['scripts/films/crossing.js']};
+ attend:[ui+'attend-overview.webp'],intern:[ui+'intern-dashboard.webp',ui+'intern-notifications.webp',ui+'intern-interns.webp'],pdf:[ui+'pdf-demo.webp',ui+'pdf.json',...[1,2,3].map(n=>'demo/pdf/tai-lieu/so-tay-nhan-vien-'+n+'.webp')],video:[ui+'video-19.webp',ui+'video-27.webp'],retail:[ui+'retail-overview.webp',ui+'retail-plan.webp',ui+'retail.json'],yolo:['scripts/films/crossing.js']};
 const fetched=new Set();
 const ahead=(name,now)=>{if(!now&&line?.saveData||!canTurn())return;for(const f of [...shared,'scripts/films/'+name+'.js',...(own[name]||[])])if(!fetched.has(f)){fetched.add(f);fetch(f+revision,now?{}:{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>{})}};
 
@@ -176,12 +176,16 @@ function mount(root,now=false){
   if(!video||video.readyState<1){pending=t;play()}else{video.currentTime=t;play()}
   show(t);
  }));
+ /* The names of the things: on the page of a project they belong to the film. On the wall, where the films carry no
+    words, they come with the scene that the visitor turns, and go with it. */
+ const nameThings=()=>names?null:loadNames().then(all=>{if(!gone&&!names){names=all.attach(box,id);if(names)names.press=n=>live?.visit(n);names?.tie(live?.t??video?.currentTime??0)}}).catch(()=>{});
+ const unname=()=>{if(tile){names?.close();names=null}else names?.turned(null)};
  /* "Turn the scene": the film stops, and the scene of the same second takes its place, see live.js. */
- const back=()=>{const t=live.t;live.close();live=null;names?.turned(null);if(tile)grow(false);turner.innerHTML=icons.turn+`<span>${tr('Xoay 360°','Turn 360°')}</span>`;stopped=false;chosen=player;if(!video||video.readyState<1)pending=t;else video.currentTime=t;show(t);play();label()};
+ const back=()=>{const t=live.t;live.close();live=null;unname();if(tile)grow(false);turner.innerHTML=icons.turn+`<span>${tr('Xoay 360°','Turn 360°')}</span>`;stopped=false;chosen=player;if(!video||video.readyState<1)pending=t;else video.currentTime=t;show(t);play();label()};
  async function enter(){
   const t=video?.currentTime||pending||film.still||0;stopped=true;chosen=null;pause();turner.disabled=true;box.classList.add('waiting');
-  const cannot=()=>{live=null;names?.turned(null);if(tile)grow(false);box.classList.remove('waiting');broken=true;offer();label();const p=Object.assign(document.createElement('p'),{className:'film-hint',textContent:tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.')});p.setAttribute('role','status');box.append(p);setTimeout(()=>p.remove(),6000);stopped=false;queue()};
-  ahead(fileOf(id),true);try{await loadLive()}catch{turner.disabled=false;return cannot()}
+  const cannot=()=>{live=null;unname();if(tile)grow(false);box.classList.remove('waiting');broken=true;offer();label();const p=Object.assign(document.createElement('p'),{className:'film-hint',textContent:tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.')});p.setAttribute('role','status');box.append(p);setTimeout(()=>p.remove(),6000);stopped=false;queue()};
+  ahead(fileOf(id),true);try{await Promise.all([loadLive(),nameThings()])}catch{turner.disabled=false;return cannot()}
   if(!box.isConnected)return;
   // Only one scene is alive at a time. On the wall it takes the whole row, so that there is room to look around.
   dispatchEvent(new CustomEvent('gk-scene',{detail:box}));if(tile)grow(true);
@@ -191,11 +195,10 @@ function mount(root,now=false){
  // The button comes and goes with the effects switch.
  let broken=false;const offer=()=>{const can=!!live||!broken&&canTurn();turner.hidden=!can;box.classList.toggle('graspable',can)};
  if(turner){turner.addEventListener('click',()=>live?back():enter());grasp(box,()=>{if(!live&&!turner.hidden&&!turner.disabled)enter()});offer();offers.add(offer)}
- const alone=e=>{if(live&&e.detail!==box){live.close();live=null;names?.turned(null);if(tile)root.classList.remove('big');turner.innerHTML=icons.turn+`<span>${tr('Xoay 360°','Turn 360°')}</span>`;stopped=false;label();queue()}};
+ const alone=e=>{if(live&&e.detail!==box){live.close();live=null;unname();if(tile)root.classList.remove('big');turner.innerHTML=icons.turn+`<span>${tr('Xoay 360°','Turn 360°')}</span>`;stopped=false;label();queue()}};
  addEventListener('gk-scene',alone);
  if(tile){root.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){rested=player;queue()}});root.addEventListener('pointerleave',()=>{if(rested===player)rested=null})}
- // The names of the things in the film, only on the page of a project.
- if(turner&&!tile)loadNames().then(all=>{if(!gone){names=all.attach(box,id);names?.tie(live?.t??video?.currentTime??0)}}).catch(()=>{});
+ if(turner&&!tile)nameThings();
  players.add(player);watch.observe(box);
  if(now){chosen=player;seen=1;play()}
  return ()=>{gone=true;offers.delete(offer);removeEventListener('gk-scene',alone);live?.close();live=null;names?.close();cancelAnimationFrame(frame);watch.unobserve(box);players.delete(player);if(chosen===player)chosen=null;if(video){video.pause();video.removeAttribute('src');video.load();video.remove()}};

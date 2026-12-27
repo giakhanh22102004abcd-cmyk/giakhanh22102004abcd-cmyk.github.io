@@ -149,7 +149,7 @@ function backdrop(tone){
  const d=x.getImageData(0,0,480,300);for(let i=0;i<d.data.length;i+=4){const n=(random()-.5)*5;for(let k=0;k<3;k++)d.data[i+k]+=n}x.putImageData(d,0,0);
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;return map;
 }
-let renderer,canvas,scene,camera,play,sun,starts=[],total=0;
+let renderer,canvas,scene,camera,play,sun,skyLight,sideLight,starts=[],total=0;
 /* A change of scene is a real dissolve: the moment is drawn once with the people and once with what is
    shown in their place, and the second picture is laid over the first. A film says how far the change
    is through dissolve(0..1); the end of a film dissolves into its first picture. */
@@ -159,8 +159,11 @@ const eye=v3(),look=v3();
 /* wide: {cx,cy,zoom} for the first screen of the site. The middle of the scene falls on cx, cy (parts of
    the picture), zoom above 1 leaves more room around it. The flat pictures that some films hold in front
    of the background grow with it. */
-let wide=null;const veils=new Map();
-const viewAt=(t,W=canvas.width,H=canvas.height)=>{const film=self.film,v={};for(const k of ['cx','cy','zoom']){const q=wide[k];if(!Array.isArray(q)){v[k]=q;continue}let x=q[0];starts.forEach((s,i)=>{if(i)x=mix(x,q[i],film.cut&&abs(s-film.cut)<.3?+(t>=film.cut):S(s-.35,s+.9,t))});v[k]=mix(x,q[0],S(total-.9,total,t))}
+let wide=null,shot=null;const veils=new Map();
+const cuts=()=>[].concat(self.film.cut??[]);
+const viewAt=(t,W=canvas.width,H=canvas.height)=>{const v={};for(const k of ['cx','cy','zoom']){const q=wide[k];if(!Array.isArray(q)){v[k]=q;continue}let x=q[0];starts.forEach((s,i)=>{if(i)x=mix(x,q[i],cuts().some(c=>abs(s-c)<.3)?+(t>=cuts().find(c=>abs(s-c)<.3)):S(s-.35,s+.9,t))});v[k]=mix(x,q[0],S(total-.9,total,t))}
+ // A shot can bring a framing of its own.
+ Object.assign(v,shot?.frame?.[W>1.4*H?'wide':'square']);
  v.fw=2*max(v.cx,1-v.cx)*W;v.fh=2*max(v.cy,1-v.cy)*H;return v};
 function widen(){
  scene.traverse(o=>{const g=o.geometry?.parameters;if(!o.isMesh||veils.has(o)||g?.width!==1.6||g?.height!==1||!o.material.map)return;
@@ -185,14 +188,14 @@ async function open({name,W,H,view,plain}){
  if(view)self.wide=view;
  importScripts('/scripts/films/'+name+'.js');
  const film=self.film;canvas=new OffscreenCanvas(W,H);sheetOf=new OffscreenCanvas(W,H);ink=sheetOf.getContext('2d',{alpha:false});
- renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setSize(W,H,false);
+ renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setSize(W,H,false);
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=film.exposure??1.12;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  if(view){wide=view;self.wide=view;renderer.setSize(Math.round(1.6*H),H,false)}
  scene=new T.Scene();if(orbit)scene.fog=new T.Fog(0,1e3,1e4);camera=new T.PerspectiveCamera(film.lens??26,W/H,.1,80);scene.background=backdrop(film.tone);scene.environment=studio(renderer);
  const L={sun:3.2,sky:1.35,fill:1.1,rim:2.4,warm:0xffe3bd,above:0xcfe4ff,below:0x2a3b36,cool:0x9fd4ff,...film.light};
  const lamp=(color,power,x,y,z)=>{const l=new T.DirectionalLight(color,power);l.position.set(x,y,z);scene.add(l,l.target);return l};
- sun=lamp(L.warm,L.sun,-4.4,6.4,4.8);const fill=lamp(0xe2efff,L.fill,5,2.4,5.5),rim=lamp(L.cool,L.rim,3.5,4.2,-5.4);scene.add(new T.HemisphereLight(L.above,L.below,L.sky));
+ sun=lamp(L.warm,L.sun,-4.4,6.4,4.8);const fill=lamp(0xe2efff,L.fill,5,2.4,5.5),rim=lamp(L.cool,L.rim,3.5,4.2,-5.4);skyLight=new T.HemisphereLight(L.above,L.below,L.sky);scene.add(skyLight);sideLight=fill;
  sun.castShadow=true;sun.shadow.mapSize.setScalar(2048);const s=film.reach??3;Object.assign(sun.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:.5,far:24});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;sun.shadow.radius=5;
  // The lights turn with the viewer, so that no side of the scene falls dark while the view goes round.
  self.follow=(turn)=>{const turnLamp=(l,x,y,z)=>{l.position.set(x*cos(turn)+z*sin(turn),y,-x*sin(turn)+z*cos(turn)).add(look);l.target.position.copy(look);l.target.updateMatrixWorld()};turnLamp(sun,-3.6,5.8,4.6);turnLamp(fill,4.6,1.8,4.6);turnLamp(rim,2.8,3.8,-5.2)};
@@ -213,18 +216,28 @@ function stage(t){
  // The moment has not changed, only the view: nothing has to move, and the shadows stay.
  const same=!!orbit&&kept?.t===t&&kept.pass===pass&&(kept.blend<.004||kept.blend>.996);renderer.shadowMap.autoUpdate=!same;if(same){blend=kept.blend;turnTo(kept.c);return}
  let i=starts.length-1;while(i&&t<starts[i])i--;
- const c=film.camera(t,i,(t-starts[i])/film.steps[i]);
+ const c=shot=film.camera(t,i,(t-starts[i])/film.steps[i]);
  look.set(...c.at);const tilt=c.tilt;eye.set(sin(c.turn)*cos(tilt),sin(tilt),cos(c.turn)*cos(tilt)).multiplyScalar(c.far).add(look);
- camera.position.copy(eye);camera.lookAt(look);if(c.lens)camera.fov=c.lens;camera.aspect=canvas.width/canvas.height;
+ camera.position.copy(eye);camera.lookAt(look);if(c.roll)camera.rotateZ(c.roll);camera.fov=c.lens||film.lens||26;camera.aspect=canvas.width/canvas.height;
  if(wide){const {cx,cy,zoom,fw,fh}=viewAt(t),W=canvas.width,H=canvas.height;camera.fov=2*Math.atan(Math.tan((c.lens||film.lens||26)/2*PI/180)*zoom*fh/H)*180/PI;camera.aspect=fw/fh;camera.setViewOffset(fw,fh,cx>=.5?0:fw-W,cy>=.5?0:fh-H,W,H)}camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
- follow(c.turn);
+ follow(c.turn);closeLight(c);
  play(t,i,c);
  for(const [o,[a,b]] of veils){o.scale.x*=a;o.scale.y*=b}
  if(bare)for(const o of rooms)o.visible=false;
  for(const p of self.people||[])p.live(t);
- if(orbit){kept={t,pass,blend,c,eye:eye.clone()};faceViewer(c.tilt,true);turnTo(c);return}
+ clearHeads(c);
+ if(orbit){kept={t,i,pass,blend,c,eye:eye.clone()};faceViewer(c.tilt,true);turnTo(c);return}
  faceViewer(c.tilt,true);
 }
+/* Close by, the shadow has to be fine enough for fingers, and less light comes from all round. */
+let closeUp=false;
+function closeLight(c){
+ if(!!c.soft===closeUp)return;closeUp=!!c.soft;const q=sun.shadow.camera,s=closeUp?.55:self.film.reach??3;Object.assign(q,{left:-s,right:s,top:s,bottom:-s});q.updateProjectionMatrix();
+ sun.shadow.normalBias=closeUp?.0055:.02;sun.shadow.bias=closeUp?-.0007:-.0004;const k=closeUp?1:-1;skyLight.intensity*=.58**k;sideLight.intensity*=.62**k;sun.intensity*=1.04**k;
+}
+// A view from the eyes of someone in the scene: his own head does not stand in it.
+const headAt=v3();
+function clearHeads(c){for(const p of self.people||[])if(p.skull)p.skull.visible=!c.soft||p.skull.getWorldPosition(headAt).distanceTo(eye)>(c.hat?.46:.29)}
 /* Badges and screens keep turning to the viewer. A solid thing does so only in the film: a visitor who turns the
    scene sees it from the side. */
 function faceViewer(tilt,all){
@@ -232,17 +245,22 @@ function faceViewer(tilt,all){
  scene.updateMatrixWorld(true);
 }
 /* The visitor's own view: all the way round the point that the film looks at, or round self.pivot, and never below
-   the floor. self.clearing takes away what he would otherwise stand in. The blurred
+   the floor. From a close shot, through someone's eyes, the view steps back when it is turned, over
+   that person's head, or beside it where he wears a wide hat. self.clearing takes away what he would otherwise stand in. The blurred
    curtains that some films hang behind their subject go along, and further back the more the view differs. The
-   floor fades into their colour. */
+   floor fades into their colour. orbit.aim is the way to a thing that the visitor has pressed: from a to b, each a
+   thing or null for the whole scene, and how much of the way is done, see live-engine.js. */
 const hazeOf=m=>{const {map,color}=m.material,c=new OffscreenCanvas(1,1),x=c.getContext('2d'),{width:w,height:h}=map.image,v=map.offset.y,n=map.repeat.y;x.drawImage(map.image,0,h*(1-v-.55*n),w,h*.3*n,0,0,1,1);const [r,g,b]=x.getImageData(0,0,1,1).data;return new T.Color(r/255,g/255,b/255).convertSRGBToLinear().multiply(color)};
 const sight=(from,to)=>new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(from,to,camera.up)),ahead=v3();
 function turnTo(c){
- const film=self.film,middle=self.pivot||look,arm=kept.eye.clone().sub(middle),far=arm.length()*orbit.near,rise=Math.asin(arm.y/arm.length()),turn=Math.atan2(arm.x,arm.z)+orbit.turn,low=Math.asin(clamp((.12-middle.y)/far,-1,1)),tilt=clamp(rise+orbit.tilt,low,1.42);
+ const film=self.film,whole=self.pivot||look,{a=null,b=null,e=1}=!c.soft&&orbit.aim||{},home=(a?0:1-e)+(b?0:e); // home: how much of the view still belongs to the whole scene
+ const middle=home===1?whole:(a?a.point():whole.clone()).lerp(b?b.point():whole,e),arm=kept.eye.clone().sub(middle),long=kept.eye.distanceTo(whole),reach=home===1?arm.length():Math.exp(mix(Math.log(a?a.far:long),Math.log(b?b.far:long),e));
+ const leave=c.soft?S(c.hat?.04:.22,c.hat?.75:.9,Math.hypot(((orbit.turn+PI)%(2*PI)+2*PI)%(2*PI)-PI,orbit.tilt)):0,far=max(home<1?.4:0,reach*(c.soft?mix(min(orbit.near,1.1),orbit.near*2.7,leave):orbit.near));
+ const rise=Math.asin(arm.y/arm.length()),turn=Math.atan2(arm.x,arm.z)+orbit.turn,low=Math.asin(clamp((.12-middle.y)/far,-1,1)),tilt=clamp(rise+orbit.tilt+(c.hat?0:.52)*sin(PI*leave),low,1.42);
  orbit.room=[low-rise,1.42-rise];
- // What is turned stays at its place in the picture, also when the film looks a little past it.
- eye.set(sin(turn)*cos(tilt),sin(tilt),cos(turn)*cos(tilt)).multiplyScalar(far).add(middle);camera.position.copy(eye);self.clearing?.(eye);
- camera.quaternion.copy(sight(eye,middle)).multiply(sight(kept.eye,middle).invert()).multiply(sight(kept.eye,look));
+ // What is turned stays at its place in the picture, also when the film looks a little past it. A thing that was pressed comes to the middle.
+ eye.set(sin(turn)*cos(tilt),sin(tilt),cos(turn)*cos(tilt)).multiplyScalar(far).add(middle);camera.position.copy(eye);self.clearing?.(home>.5?eye:ahead.set(99,9,99));clearHeads(c);
+ camera.quaternion.copy(sight(eye,middle));if(home>0)camera.quaternion.multiply(new T.Quaternion().slerp(sight(kept.eye,whole).invert().multiply(sight(kept.eye,look)),home));if(c.roll)camera.rotateZ(c.roll*(1-leave));
  const lens=c.lens||film.lens||26,aspect=canvas.width/canvas.height,tall=wide?1:1.6/aspect;
  if(wide){ // The first screen: the scene stands beside the words, and the frame shows a part of the film.
   const [FW,FH,ox,oy]=orbit.part,{cx,cy,zoom,fw,fh}=viewAt(kept.t,FW,FH);camera.fov=2*Math.atan(Math.tan(lens/2*PI/180)*zoom*fh/FH)*180/PI;camera.aspect=fw/fh;
@@ -251,21 +269,35 @@ function turnTo(c){
   camera.fov=2*Math.atan(Math.tan(lens/2*PI/180)*tall)*180/PI;camera.aspect=aspect;camera.updateProjectionMatrix();
  }
  camera.updateMatrixWorld(true);
- const fog=scene.fog,deep=c.far*orbit.near,away=clamp(Math.hypot(orbit.turn,1.6*(tilt-rise))/.55);fog.near=1e3;fog.far=1e4;ahead.set(0,0,-1).applyQuaternion(camera.quaternion);
+ ahead.set(0,0,-1).applyQuaternion(camera.quaternion);const fog=scene.fog,deep=home===1?c.far*orbit.near:max(far,whole.clone().sub(eye).dot(ahead)),away=max(1-home,clamp(Math.hypot(orbit.turn,1.6*(tilt-rise))/.55));fog.near=1e3;fog.far=1e4;
  for(const m of curtains)if(m.visible){
   const f=mix(m.userData.f,min(m.userData.f,-2.8),away),v=veils.get(m);if(f<0){fog.color.copy(m.userData.haze||=hazeOf(m));fog.near=deep-.3*f;fog.far=deep-.97*f}
   m.position.copy(eye).addScaledVector(ahead,deep-f);m.quaternion.copy(camera.quaternion);m.scale.setScalar(2*(deep-f)*Math.tan(lens/2*PI/180)*1.14*max(1,tall));if(v){m.scale.x*=v[0];m.scale.y*=v[1]}
  }
  faceViewer(tilt);
 }
-const shoot=k=>{renderer.render(scene,camera);ink.globalAlpha=k;ink.drawImage(canvas,0,0)};
+/* A close shot has a soft background, as through a real lens: the room is drawn without the subject and blurred, then the
+   subject is drawn by itself and laid over it. A film names the subject in self.subject, and camera(t).soft says how
+   far the blur reaches, as a part of the height. */
+let haze=null;
+function shoot(k){
+ const soft=shot?.soft,W=canvas.width,H=canvas.height;ink.globalAlpha=k;
+ if(!soft||!self.subject){renderer.render(scene,camera);ink.drawImage(canvas,0,0);return}
+ const near=self.subject,seen=near.map(o=>o.visible),r=soft*H/max(1,orbit?.near||1);near.forEach(o=>{o.visible=false});renderer.render(scene,camera);near.forEach((o,i)=>{o.visible=seen[i]});
+ if('filter' in ink){ink.filter=`blur(${r.toFixed(1)}px)`;ink.drawImage(canvas,-2*r,-2*r,W+4*r,H+4*r);ink.filter='none'}
+ else{ // Without the blur of the browser: nineteen copies, a little apart, on a small sheet.
+  const q=.25,w=max(8,W*q|0),h=max(8,H*q|0);haze||=[0,1].map(()=>new OffscreenCanvas(8,8).getContext('2d'));for(const x of haze){x.canvas.width=w;x.canvas.height=h;x.imageSmoothingQuality='high'}const [a,b]=haze;a.drawImage(canvas,0,0,w,h);
+  for(let i=0;i<19;i++){const d=1.9*r*q*sqrt(i/18);b.globalAlpha=1/(i+1);b.drawImage(a.canvas,d*cos(i*2.4),d*sin(i*2.4))}ink.imageSmoothingQuality='high';ink.drawImage(b.canvas,-2,-2,W+4,H+4)}
+ const rest=scene.children.filter(o=>o.visible&&!o.isLight&&!near.includes(o)),ground=scene.background;rest.forEach(o=>{o.visible=false});scene.background=null;renderer.setClearColor(0,0);
+ renderer.shadowMap.autoUpdate=false;renderer.render(scene,camera);ink.drawImage(canvas,0,0);rest.forEach(o=>{o.visible=true});scene.background=ground;
+}
 let direct=false; // live only: the picture is on the canvas itself, nothing had to be laid over it
 function frame(t){
  direct=false;
  // A cut between two shots, softened: the first one holds its last picture, the second one its first.
- const cut=self.film.cut;if(cut&&abs(t-cut)<.24){pass=0;stage(min(t,cut-.001));shoot(1);stage(max(t,cut+.001));shoot(S(cut-.24,cut+.24,t));return}
+ const cut=cuts().find(c=>abs(t-c)<.24);if(cut){pass=0;stage(min(t,cut-.001));shoot(1);stage(max(t,cut+.001));shoot(S(cut-.24,cut+.24,t));return}
  pass=0;blend=0;stage(t);const b=blend,back=S(total-.5,total,t);
- if(orbit&&(b<=.004||b>=.996)&&back<=.004){renderer.render(scene,camera);direct=true;return}
+ if(orbit&&(b<=.004||b>=.996)&&back<=.004&&!shot?.soft){renderer.render(scene,camera);direct=true;return}
  if(b>.004&&b<.996){pass=1;stage(t);shoot(1);pass=2;stage(t);shoot(b);pass=0}else shoot(1);
  if(back>.004){stage(0);shoot(back)}
 }

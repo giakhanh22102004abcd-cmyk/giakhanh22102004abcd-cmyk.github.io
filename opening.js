@@ -21,7 +21,7 @@ const stories={
    [tr('Camera trong vườn','Orchard camera'),[.90,.40],[.79,.50]],
    [tr('Lá nghi bệnh','Suspicious leaf'),[.485,.23],[.25,.17]],
    [tr('Thán thư','Anthracnose'),[.905,.36],[.79,.73],'find',tr('bệnh do nấm','a fungal disease')],
-   [tr('Bệnh thán thư,\nđộ chắc 99,1%','Anthracnose,\n99.1% sure'),[.925,.60],[.25,.88],'say'],
+   [tr('Bệnh thán thư,\nđộ chắc 99,1%','Anthracnose,\n99.1% sure'),[.55,.22],[.20,.10],'say'],
    [tr('Khoanh vùng cây bệnh','The sick tree is fenced off'),[.89,.66],[.70,.90]]
   ]},
  hive:{film:'hive',seconds:[4.2,4.2,4.4,4.2,7.4],
@@ -29,7 +29,7 @@ const stories={
    [tr('Máy ghi tiếng ong','Hive audio recorder'),[.89,.26],[.74,.13]],
    [tr('522 con số','522 numbers'),[.90,.25],[.72,.20],'find',tr('từ một phút tiếng ong','from one minute of sound')],
    [tr('Khác lúc tổ còn khỏe','Unlike when it was healthy'),[.88,.22],[.68,.16],'find'],
-   [tr('Nghi có vấn đề\nvề ong chúa','Something may be\nwrong with the queen'),[.925,.62],[.27,.89],'say'],
+   [tr('Nghi có vấn đề\nvề ong chúa','Something may be\nwrong with the queen'),[.55,.22],[.20,.10],'say'],
    [tr('Ong chúa','The queen'),[.93,.50],[.80,.60]]
   ]},
  health:{film:'health',seconds:[4.2,4.6,3.8,5.4,4.8],
@@ -42,14 +42,14 @@ const stories={
    [tr('Tuổi +0,9','Age +0.9'),[.825,.31],[.62,.20],'row'],
    [tr('Mỡ máu cao +0,7','High cholesterol +0.7'),[.825,.385],[.62,.27],'row'],
    [tr('Không đái tháo đường −0,3','No diabetes −0.3'),[.90,.46],[.70,.075]],
-   [tr('6,3%: nên mời\nkhám chuyên sâu','6.3%: invite for\na full check-up'),[.86,.56],[.74,.56],'say']
+   [tr('6,3%: nên mời\nkhám chuyên sâu','6.3%: invite for\na full check-up'),[.93,.34],[.80,.20],'say']
   ]},
  m1:{film:'airway',seconds:[4.4,4.4,4,4.6,4.6],
   names:[
    [tr('Dị vật chặn đường thở','An object blocks the airway'),[.87,.30],[.77,.16],'find'],
    [tr('Phổi không nhận được khí','No air reaches the lungs'),[.87,.60],[.75,.87],'find'],
    [tr('Không khí xuống phổi trở lại','Air reaches the lungs again'),[.885,.42],[.74,.13]],
-   [tr('Gọi 115 ngay','Call 115 at once'),[.86,.71],[.76,.78],'find']
+   [tr('Gọi 115 ngay','Call 115 at once'),[.90,.26],[.78,.12],'find']
   ]}
 };
 for(const s of Object.values(stories)){s.starts=s.seconds.map((_,i)=>s.seconds.slice(0,i).reduce((a,b)=>a+b,0));s.total=s.seconds.reduce((a,b)=>a+b,0)}
@@ -89,6 +89,7 @@ function rename(){
   if(small)tag.append(Object.assign(document.createElement('small'),{textContent:small}));
   layer.append(tag);
   let group=null,path,dot;
+  if(mark.wide){tag.dataset.goes='';tag.addEventListener('click',()=>live?.visit(i))} // in a turned scene the name leads to its thing
   if(mark.wide&&kind!=='say'){group=draw('g',svg);path=draw('path',group);dot=draw('circle',group);dot.setAttribute('r',4)}
   return {tag,mark,wide,square,group,path,dot,on:false};
  });
