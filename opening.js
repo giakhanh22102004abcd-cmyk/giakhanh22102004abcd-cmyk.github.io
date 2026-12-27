@@ -204,7 +204,7 @@ function leave(){const t=live?live.t:0;live?.close();live=places=null;resting=fa
 async function enter(){
  const resume=wanted;wanted=false;sync();turner.disabled=true;screen.classList.add('waiting');
  const cannot=()=>{live=places=null;broken=true;offer();screen.classList.remove('waiting');caption.textContent=tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.');wanted=resume;sync()};
- let open;try{({open}=await kit.load())}catch{cannot();return}
+ kit.ahead(story.film,true);let open;try{({open}=await kit.load())}catch{cannot();return}
  // Only one scene is alive at a time.
  dispatchEvent(new CustomEvent('gk-scene',{detail:screen}));
  live=open(screen,{name:story.film,shape:shape(),label:steps[max(0,step)],total:story.total,time:reel.video?.currentTime||clock,before:layer,
