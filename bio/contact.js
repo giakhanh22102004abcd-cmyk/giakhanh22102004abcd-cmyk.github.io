@@ -449,6 +449,13 @@ function feast() {
   const within = (days, before, after) => days >= -before && days <= after; if (within(since(`${year}-01-01`), 0, 2)) return `${year}`; if (within(since(`${year + 1}-01-01`), 1, 0)) return `${year + 1}`;
   return ['2027-02-06', '2028-01-26', '2029-02-13', '2030-02-02', '2031-01-23'].some(first => within(since(first), 1, 5)) ? 'Tết' : '';
 }
+// It says hello in words too, once a visit, where there is room beside it; on those days everywhere
+function welcome(from, able) {
+  const day = feast(); if (!broad.matches && !day || toast.classList.contains('show')) return;
+  try { if (sessionStorage.getItem('gk-bio-chao')) return; sessionStorage.setItem('gk-bio-chao', '1'); } catch {}
+  const hello = day === 'Tết' ? say('Chúc mừng năm mới!', 'Happy Lunar New Year!') : day ? say(`Chúc mừng năm mới ${day}!`, `Happy New Year ${day}!`) : from ? say(`Chào bạn từ ${from} sang!`, `Hello to you from ${from}!`) : say('Chào bạn!', 'Hello!');
+  message(!able || !broad.matches ? hello : hello + (bubble.classList.contains('brief') ? say('\nBấm hình loa để mình giới thiệu Khánh', '\nPress the speaker and I will introduce Khánh') : say('\nBấm Nghe để mình giới thiệu Khánh', '\nPress Listen and I will introduce Khánh')), {time: 4600});
+}
 
 /* His number and the keys below it, cast in enamel. Whoever has colours of his own, or a device that is too slow for it, keeps those of the page. */
 function cast(here) {
@@ -487,7 +494,10 @@ async function company() {
   const trail = `${document.referrer} ${location.search} ${navigator.userAgent}`, place = [['tiktok', /tiktok|ttclid|musical_ly|bytedance/i], ['instagram', /instagram|igsh/i], ['facebook', /facebook\.com|fb\.com|fbclid|messenger\.com|FBA[NV]|FB_IAB/i], ['github', /\/\/github\.com/i], ['notion', /notion\.(so|site|com)/i]].find(([, known]) => known.test(trail))?.[0];
   const hello = feast() || place && await signOf(get(`.shelf .${place}`)).catch(() => null); if (live !== here) return who.leave();
   here.canvas.after(who.canvas, who.touch); if (!here.quiet) here.receive(who); robot = who; who.enter(greet, hello);
-  setTimeout(() => { if (robot === who && (window.AudioContext || window.webkitAudioContext)) { voiced(); who.touch.after(bubble); } }, calm.matches ? 0 : 2300);      // it says so while it waves
+  setTimeout(() => {      // it says so while it waves
+    if (robot !== who) return; const able = !!(window.AudioContext || window.webkitAudioContext); if (able) { voiced(); who.touch.after(bubble); }
+    welcome(place && get(`.shelf .${place} b`).textContent, able);
+  }, calm.matches ? 0 : 2300);
   const ears = new AbortController(), hear = (what, act, whom = document) => whom.addEventListener(what, act, {passive: true, signal: ears.signal}); desk.addEventListener('lost', () => ears.abort(), {once: true});
   // Whatever one is about to press, its sign comes up on its face. The keys below it, it points at; for the rest a glance will do.
   let over = null; const show = (key, long) => signOf(key).then(sign => { if (robot === who && (long || over === key)) who.shows(sign, key, long || (key.closest('.reach') ? 0 : 1.6), !!key.closest('.reach')); });
