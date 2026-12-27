@@ -374,7 +374,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
     if (beta === null || gamma === null) return;
     level = level ? {beta: mix(level.beta, beta, .012), gamma: mix(level.gamma, gamma, .012)} : {beta, gamma}; felt = felt ? {beta: mix(felt.beta, beta, .16), gamma: mix(felt.gamma, gamma, .16)} : {beta, gamma};      // (a hand trembles)
     const x = clamp((felt.gamma - level.gamma) / 20, -1, 1), y = clamp((felt.beta - level.beta) / 22, -1, 1), was = [eyeX.to, eyeY.to]; gaze(x, -y);
-    if (hypot(eyeX.to - was[0], eyeY.to - was[1]) > .007) wake(.3); else [eyeX.to, eyeY.to] = was;
+    if (hypot(eyeX.to - was[0], eyeY.to - was[1]) > .007) { wake(.3); for (const guest of guests) guest.tip?.(x); } else [eyeX.to, eyeY.to] = was;
   };
   const asks = !still && window.DeviceOrientationEvent && matchMedia('(hover: none)').matches && DeviceOrientationEvent.requestPermission && CSS.supports('-webkit-touch-callout', 'none');      // only iPhones and iPads do
   if (!still && !asks && window.DeviceOrientationEvent && matchMedia('(hover: none)').matches) hear(window, 'deviceorientation', tilt);
@@ -397,6 +397,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
     follow: () => DeviceOrientationEvent.requestPermission().then(answer => { if (answer === 'granted') { hear(window, 'deviceorientation', tilt); return true; } return false; }, () => false),
     receive(who) { guests.push(who); who.at(m, ox, oy, eye); },
     nod() { if (still) return; eyeX.v += 1.1; wake(.5); },
+    thud(hard) { if (still) return; eyeY.v -= 1.3 * hard; wake(.5); },
     pose(o) { posed = o; eyeX.x = eyeX.to = o.ex || 0; eyeY.x = eyeY.to = o.ey || 0; entrance = 1; breeze = o.air || 0; time = o.time || 0; cancelAnimationFrame(frame); frame = 0; looks = 0; drawn = false; if (o.moving) return sketch(); for (let n = o.looks || 6; n--;) look(); }      // for pictures of it
   };
 };
