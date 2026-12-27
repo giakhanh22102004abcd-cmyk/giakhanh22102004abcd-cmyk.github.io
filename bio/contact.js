@@ -44,11 +44,12 @@ function changeLanguage(english) {
   lang.lang = english ? 'vi' : 'en';
   lang.querySelector('span').textContent = english ? 'VI' : 'EN';
   lang.setAttribute('aria-label', say('EN, switch to English', 'VI, chuyển sang tiếng Việt'));
-  get('#website').href = '../?lang=' + root.lang;
+  const site = get('#website'), front = site.querySelector('img'), seen = `xem/trang${english ? '-en' : ''}.webp?v=1`; site.href = '../?lang=' + root.lang;
+  if (front.getAttribute('src') !== seen) front.src = seen;
   const mail = get('[data-mail]');
   mail.href = `${mail.href.split('?')[0]}?subject=${encodeURIComponent(say('Trao đổi công việc', 'Let’s talk about work'))}&body=${encodeURIComponent(say('Chào Khánh,\n\n', 'Hi Khánh,\n\n'))}`;
   get('#text').href = `sms:+84941761768?&body=${encodeURIComponent(say('Chào Khánh, mình xem trang của bạn và muốn trao đổi. Mình là ', 'Hi Khánh, I found your page and would like to talk. I am '))}`;
-  nameCodes(); tellTime();
+  nameCodes(); tellTime(); leadOn();
 }
 
 /* Whoever looks at this from another part of the world sees what time it is where he is, before ringing him in the middle of the night */
@@ -74,9 +75,9 @@ const SCAN = {
   save: {key: get('.save'), title: ['Quét để lưu số', 'Scan to save me'], again: ['Tải tệp', 'Get file'], does: ['lưu tên, số và email của Khánh', 'save my name, phone and email'], told: ['Quét mã để lưu số vào điện thoại', 'Scan the code to save my number']}
 };
 const nameCodes = () => {
-  for (const which in SCAN) { const word = SCAN[which].key.querySelector('span'); word.textContent = asked === which ? say(...SCAN[which].again) : say(word.dataset.vi, word.dataset.en); }
+  for (const which in SCAN) { const word = SCAN[which].key.querySelector('span'); word.textContent = asked === which && desk.classList.contains('turned') ? say(...SCAN[which].again) : say(word.dataset.vi, word.dataset.en); }
   const {title, does} = SCAN[asked] || {title: ['Quét để liên hệ', 'Scan to contact me'], does: ['mở trang này trên điện thoại', 'open this page on a phone']};
-  get('#scan').textContent = say(...title); get('#hint').textContent = asked ? say(...NUMBER) : say('Đưa mã này cho người bên cạnh', 'Show this to whoever is beside you');
+  get('#scan').textContent = say(...title);
   if (asked) get('.back b').textContent = say(...title);
   plate.title = say('Xem mã to hơn', 'See a larger code'); plate.setAttribute('aria-label', say(`${title[0]}. Mã QR để ${does[0]}, bấm để xem to hơn`, `${title[1]}. QR code to ${does[1]}, press to see it larger`));
 };
@@ -90,28 +91,48 @@ function drawCode(svg, which) {
   svg.setAttribute('viewBox', '0 0 53.4 53.4');
   svg.innerHTML = `<rect class="line" x=".75" y=".75" width="51.9" height="51.9" rx="3.7" stroke-width="1.1"/><g transform="translate(6.2 6.2) scale(${41 / n})"><path shape-rendering="crispEdges" d="${d}"/>${eyes}<path class="line" transform="translate(${n / 2 - 12 * k} ${n / 2 - 12 * k}) scale(${k})" stroke-width="2.5" d="${sign}"/></g>`;
 }
+const sides = all('.sides button');
 function setCode(which) {
   asked = which;
   if (which) for (const svg of all('.code')) drawCode(svg, which);
-  desk.classList.toggle('turned', !!which && broad.matches);
+  if (!pass.open) desk.classList.toggle('turned', !!which && broad.matches);
   pass.classList.toggle('asked', !!which);
+  for (const side of sides) side.setAttribute('aria-pressed', side.value === which);
   nameCodes();
 }
-const openPass = which => { if (!pass.showModal || pass.open) return; setCode(which); pass.showModal(); };
+// The robot holds the card up, or else it comes out of what was pressed, and turns over on its way; the sign itself leaves the wall. As long as it is shown to somebody, the screen of a telephone stays awake.
+let awake = null, before = '';
+const REST = 'rotateY(calc(var(--ex,0)*-1*var(--lean))) rotateX(calc(var(--ey,0)*-1*var(--lean)))', EASE = 'cubic-bezier(.2,.8,.25,1)';
+function openPass(which, from) {
+  if (!pass.showModal || pass.open) return;
+  const own = from === plate, by = robot?.touch.getBoundingClientRect(), given = from && !own && by?.top > 0 && by.bottom < innerHeight && robot.gives();
+  const {left, top, width, height} = (given ? by : from?.getBoundingClientRect()) || {}, small = Math.min(1, width * (given ? .8 : 1) / Math.min(372, innerWidth - 28));
+  before = asked; pass.classList.toggle('single', which === 'call' || which === 'text'); setCode(which); pass.showModal(); desk.classList.toggle('taken', own);
+  if (width && !calm.matches) pass.animate?.({opacity: [own || given ? 1 : 0, 1, 1], transform: [
+    `perspective(1200px) translate(${(left + width / 2 - innerWidth / 2).toFixed(1)}px,${(top + height * (given ? -.1 : .5) - innerHeight / 2).toFixed(1)}px) scale(${small.toFixed(3)}) rotateY(${own ? -40 : given ? -32 : -170}deg) rotateX(0deg)`,
+    `perspective(1200px) translate(0px,0px) scale(1) ${REST}`]}, {duration: given ? 800 : 640, delay: given ? 140 : 0, fill: 'backwards', easing: given ? 'cubic-bezier(.5,0,.15,1)' : EASE});
+  if (touch.matches) navigator.wakeLock?.request('screen').then(lock => { if (pass.open) awake = lock; else lock.release(); }).catch(() => {});
+}
+// On its other side is his number for the contacts of whoever scans it, without any page in between
+for (const side of sides) side.addEventListener('click', () => {
+  if (side.value === asked) return; if (calm.matches || !pass.animate) return setCode(side.value);
+  const way = side.value ? 1 : -1, edge = turn => `perspective(1200px) translate(0px,0px) scale(.94) rotateY(${turn}deg) rotateX(0deg)`, rest = `perspective(1200px) translate(0px,0px) scale(1) ${REST}`;
+  pass.animate({transform: [rest, edge(90 * way), edge(-90 * way), rest], offset: [0, .36, .36, 1], easing: ['ease-in', 'linear', EASE]}, {duration: 620}); setTimeout(() => { if (pass.open) setCode(side.value); }, 224);
+});
 function handOver(which, event) {
   if (!mouse.matches || !pass.showModal || asked === which && (pass.open || desk.classList.contains('turned'))) return false;
   event.preventDefault();
   if (broad.matches) { setCode(which); live?.nod(); if (plate.getBoundingClientRect().top < 0) scrollTo({top: 0, behavior: calm.matches ? 'auto' : 'smooth'}); }
-  else openPass(which);
+  else openPass(which, SCAN[which].key);
   return true;
 }
-pass.addEventListener('close', () => { if (!broad.matches) setCode(''); });
+pass.addEventListener('close', () => { setCode(broad.matches ? before : ''); desk.classList.remove('taken'); awake?.release().catch(() => {}); awake = null; });
 pass.addEventListener('click', event => { if (event.target === pass || event.target.closest('.close')) pass.close(); });      // beside it, or the cross
-plate.addEventListener('click', () => { if (pass.open || !pass.showModal) return; const which = asked; openPass(which); });
-get('#show').addEventListener('click', () => openPass(''));
+plate.addEventListener('click', () => { if (pass.open || !pass.showModal) return; const which = asked; openPass(which, plate); });
+for (const from of all('#show, .him')) from.addEventListener('click', () => openPass('', from));
 addEventListener('keydown', event => { if (event.key === 'Escape' && asked && !pass.open) setCode(''); });
 broad.addEventListener?.('change', () => setCode(''));
-const openQR = () => { if (location.hash === '#qr') openPass(''); };
+const openQR = () => { if (location.hash === '#qr' || /[?&]the\b/.test(location.search)) openPass(''); };
 addEventListener('hashchange', openQR);
 
 /* Save, copy, share --------------------------------------------------------- */
@@ -140,7 +161,7 @@ const inApp = /FBA[NV]|FB_IAB|Instagram|Zalo|TikTok|musical_ly|BytedanceWebview|
 if (iPhone) keep.removeAttribute('download');
 keep.addEventListener('click', event => {
   if (handOver('save', event)) return message(say(...SCAN.save.told), {time: 4200});
-  briefly(keep, 'did', 2600);
+  briefly(keep, 'did', 2600); store.set('gk-bio-kept', '1');
   if (inApp) message(say('Chưa lưu được? Bấm dấu ba chấm, chọn mở bằng trình duyệt', 'Not saved? Tap the three dots and open in your browser'), {time: 7000});
   else if (!iPhone) message(say('Mở tệp vừa tải để lưu số của Khánh', 'Open the downloaded file to save my number'), {done: true, time: 3600});
 });
@@ -179,16 +200,16 @@ for (const which of ['call', 'text']) SCAN[which].key.addEventListener('click', 
 get('[data-mail]').addEventListener('click', () => { if (mouse.matches) copy(EMAIL, say('Đã chép email. Dán vào Gmail là gửi được', 'Email copied. Paste it where you write'), 3600); });
 
 // The large number does what the key below it does.
-get('.number').addEventListener('click', event => { if (mouse.matches) { event.preventDefault(); if (asked === 'call') setCode(''); SCAN.call.key.click(); } });
+for (const number of all('.number, .who a')) number.addEventListener('click', event => { if (mouse.matches) { event.preventDefault(); if (pass.open) { before = 'call'; pass.close(); } if (asked === 'call') setCode(''); SCAN.call.key.click(); } });
 
 // Whoever gets it sees his name and his number at once. A telephone hands it on by itself, a computer shows what there is to pass on.
 const about = () => say(`Đặng Gia Khánh, AI Engineer. Gọi ${NUMBER[0]} hoặc xem ở đây:`, `Đặng Gia Khánh, AI Engineer. Call ${NUMBER[1]} or have a look:`);
-const send = async () => {
+const send = async event => {
   if (navigator.share && matchMedia('(hover: none)').matches) {
     try { return await navigator.share({title: 'Đặng Gia Khánh · AI Engineer', text: about(), url: pageURL}); }
     catch (error) { if (error.name === 'AbortError') return; }
   }
-  if (pass.showModal) openPass(''); else get('#words').click();
+  if (pass.showModal) openPass('', event?.currentTarget); else get('#words').click();
 };
 get('#send').addEventListener('click', send);
 get('#words').addEventListener('click', async () => {
@@ -199,6 +220,26 @@ get('#words').addEventListener('click', async () => {
    apps often can do neither: there it is shown large, to be held and saved. */
 const picture = get('.picture'), sheet = get('.sheet'), touch = matchMedia('(hover: none)');
 let photo = null;
+
+/* Browsers inside other apps do not always let one ring. There the same press copies the number, and whoever is still here a moment later is told so. */
+if (inApp) for (const key of all('a[href^="tel:"], #text')) key.addEventListener('click', () => {
+  const number = say('0941761768', '+84941761768'); navigator.clipboard?.writeText(number).catch(() => legacyCopy(number)) ?? legacyCopy(number);
+  setTimeout(() => { if (!document.hidden) message(key.id ? say('Đã chép số. Chưa mở được thì dán vào phần tin nhắn', 'Number copied. If nothing opens, paste it into your messages') : say('Đã chép số. Chưa gọi được thì dán vào phần gọi điện', 'Number copied. If no call starts, paste it into your dialler'), {done: true, time: 5600}); }, 1600);
+});
+
+/* Whoever comes back from ringing him is shown how to keep the number: once, and not whoever has it already. */
+let rang = 0;
+if (touch.matches) for (const key of all('a[href^="tel:"]')) key.addEventListener('click', () => { rang = Date.now(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !rang || Date.now() - rang < 3000) return; rang = 0;
+  if (store.get('gk-bio-kept')) return; store.set('gk-bio-kept', '1');
+  setTimeout(() => {
+    if (pass.open) return; message(say('Lưu số Khánh để lần sau gọi nhanh hơn', 'Save my number for the next call'), {time: 5200});
+    const {top, bottom} = keep.getBoundingClientRect(); if (top < 0 || bottom > innerHeight) return;
+    briefly(keep, 'called', 3300); signOf(keep).then(sign => robot?.shows(sign, keep, 2.8, true)).catch(() => {});
+  }, 700);
+});
+
 function fetchPicture() {
   if (photo || !touch.matches) return;
   photo = fetch(picture.href).then(answer => answer.ok ? answer.blob() : null).then(blob => { photo = blob && new File([blob], picture.download, {type: 'image/jpeg'}); }).catch(() => { photo = null; });
@@ -226,12 +267,26 @@ if (window.IntersectionObserver) {
   for (const el of all('.number, .call')) watch.observe(el);
 }
 
+/* The prints that stand in the list come up when it is first seen, one after the other. */
+const list = get('.rows'), prints = all('.peek img');
+if (window.IntersectionObserver) {
+  list.classList.add('shut');
+  Promise.all(prints.map(print => print.decode().catch(() => {}))).then(() => new IntersectionObserver((entries, watch) => {
+    if (!entries.some(entry => entry.isIntersecting)) return; watch.disconnect();
+    prints.forEach((print, i) => { print.style.transitionDelay = `${.12 * i}s`; }); list.classList.remove('shut'); setTimeout(() => { for (const print of prints) print.style.transitionDelay = ''; }, 900);
+  }, {threshold: .4}).observe(list));
+}
+
 /* What he worked on last, straight from GitHub. Without an answer the line stays as it is written in the page. */
-const WORK = {
-  'beehive-audio-classification': ['AI nghe tổ ong', 'beehive AI'], 'durian-leaf-disease-classification': ['AI sầu riêng', 'durian AI'], 'D-n-y-sinh': ['AI y sinh', 'health AI'], 'stroke-risk-explainer': ['AI đột quỵ', 'stroke AI'],
-  'AI-bproduction': ['AI dựng video', 'video AI'], 'AttendSift-AI': ['AI chấm công', 'attendance AI'], 'aio-main-': ['AI tra PDF', 'PDF AI'], 'D-n-HR-Hoanh-': ['app quản lý nhân sự', 'HR app'],
-  'Retail-Analytics-Forecasting-main': ['dự báo bán hàng', 'sales AI'], 'D-n-coffee': ['dự án cà phê', 'coffee app']
+const WORK = {                                              // in his language, in English, its picture, its page on his website in both
+  'beehive-audio-classification': ['AI nghe tổ ong', 'beehive AI', 'ong', 'nghe-tieng-ong', 'beehive-sounds'], 'durian-leaf-disease-classification': ['AI sầu riêng', 'durian AI', 'sau-rieng', 'benh-la-sau-rieng', 'durian-leaf-disease'],
+  'stroke-risk-explainer': ['AI đột quỵ', 'stroke AI', 'dot-quy', 'uu-tien-kham-dot-quy', 'stroke-check-up-priority'], 'D-n-y-sinh': ['AI y sinh', 'health AI', 'co-the'],
+  'AI-bproduction': ['AI dựng video', 'video AI', 'video', 'dung-video-quang-cao', 'ad-video-studio'], 'AttendSift-AI': ['AI chấm công', 'attendance AI', 'cham-cong', 'cham-cong-tu-tin-nhan', 'timesheets-from-chat'],
+  'aio-main-': ['AI tra PDF', 'PDF AI', 'pdf', 'tra-cuu-pdf', 'pdf-search'], 'D-n-HR-Hoanh-': ['app quản lý nhân sự', 'an HR app', 'nhan-su', 'lich-thuc-tap', 'intern-scheduling'],
+  'Retail-Analytics-Forecasting-main': ['dự báo bán hàng', 'sales AI', 'ban-hang', 'du-bao-doanh-thu', 'revenue-forecast'], 'D-n-coffee': ['dự án cà phê', 'a coffee app']
 };
+let shown = null;                                           // the two addresses the last line leads to, once it speaks of one project
+function leadOn() { if (shown) get('#today').href = say(...shown); }
 async function latest() {
   let repos = null;
   try { const kept = JSON.parse(store.get('gk-bio-work')); if (Date.now() - kept.at < 36e5) repos = kept.repos; } catch {}      // asked once an hour at most
@@ -248,6 +303,12 @@ async function latest() {
   tell(line.querySelector('small'), ['Hôm nay', 'Hôm qua'][ago] || 'Tuần này', ['Today', 'Yesterday'][ago] || 'This week');
   tell(line.querySelector('b'), `Làm ${WORK[name][0]}`, `${ago === 1 ? 'Worked' : 'Working'} on ${WORK[name][1]}`);
   line.classList.add('fresh');
+  // It leads to the page that tells about it, and to the source where there is none
+  const [, , view, vi, en] = WORK[name], source = `https://github.com/giakhanh22102004abcd-cmyk/${name}`; shown = [source, source]; leadOn();
+  if (vi) fetch(`../du-an/${vi}/`, {method: 'HEAD'}).then(answer => { if (!answer.ok) return; shown = [`../du-an/${vi}/`, `../en/projects/${en}/`]; line.removeAttribute('target'); leadOn(); }).catch(() => {});
+  if (!view) return;
+  const print = line.querySelector('.peek img'), next = new Image(); next.src = `xem/${view}.webp?v=1`; await next.decode();      // the picture of it takes the place of the one that stands there
+  print.classList.add('down'); setTimeout(() => { print.src = next.src; print.classList.remove('down'); }, 260);
 }
 addEventListener('load', () => setTimeout(() => latest().catch(() => {}), 600));
 
@@ -276,6 +337,29 @@ tilt.addEventListener('click', async () => {
   message(yes ? say('Nghiêng máy để nhìn quanh', 'Tilt your phone to look around') : say('Máy chưa cho phép. Bạn vuốt ngang trên ảnh nhé', 'Not allowed here. Swipe across the picture instead'), {time: 3600});
 });
 
+/* The robot in the visitor's own room, holding a plate with his name and number. Telephones can do that by themselves: iPhones with Quick Look,
+   where a key below it rings him, others with the viewer that comes with Google. Browsers inside other apps cannot, and are not offered it. */
+const ar = get('#ar'), road = Object.assign(document.createElement('a'), {href: 'robot.glb'}), android = /Android/i.test(navigator.userAgent) && !/Firefox|OculusBrowser/i.test(navigator.userAgent);
+const quick = iPhone && (window.webkit?.messageHandlers ? /CriOS\/|EdgiOS\/|FxiOS\/|GSA\/|DuckDuckGo\//.test(navigator.userAgent) : road.relList.supports?.('ar'));
+if (!inApp && (android || quick)) {
+  ar.hidden = false; road.style.display = 'none'; if (quick) { road.rel = 'ar'; road.append(new Image()); } document.body.append(road);
+  road.addEventListener('message', event => { if (event.data === '_apple_ar_quicklook_button_tapped') location.href = 'tel:+84941761768'; });
+  const pairs = what => Object.entries(what).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
+  ar.addEventListener('click', () => {
+    road.href = quick ? `robot.usdz#${pairs({callToAction: say('Gọi ngay', 'Call me'), checkoutTitle: 'Đặng Gia Khánh', checkoutSubtitle: say('AI Engineer, Đà Nẵng', 'AI Engineer, Da Nang'), price: say(...NUMBER), canonicalWebPageURL: pageURL})}`
+      : `intent://arvr.google.com/scene-viewer/1.2?${pairs({file: pageURL + 'robot.glb', mode: 'ar_preferred', title: `Đặng Gia Khánh, AI Engineer, ${say(...NUMBER)}`, link: pageURL})}#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(pageURL + '#ar')};end;`;
+    road.click();
+  });
+}
+if (location.hash === '#ar') { message(say('Máy này chưa đặt được robot vào phòng', 'This phone cannot put the robot in your room'), {time: 5000}); history.replaceState(null, '', location.pathname + location.search); }
+
+/* Kept on a home screen, the page is his card: it opens with the code, and does so without a network too (sw.js). */
+addEventListener('beforeinstallprompt', event => event.preventDefault());      // it is not offered to passers-by: whoever wants it finds it in the browser's menu
+if ((matchMedia('(display-mode: standalone)').matches || navigator.standalone) && navigator.serviceWorker) {
+  const seen = () => [location.href.split('#')[0], ...performance.getEntriesByType('resource').map(entry => entry.name)];
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(({active}) => { active.postMessage(seen()); setTimeout(() => active.postMessage(seen()), 7000); }).catch(() => {});
+}
+
 /* His places are set on the shelf, one after the other. */
 root.classList.remove('bare'); briefly(shelf, 'placed', 1700);
 
@@ -291,16 +375,18 @@ desk.addEventListener('lost', event => {
 // Once, when everything has come to rest, a light runs over the number and the telephone rings.
 const greet = () => { briefly(get('.number'), 'shine', 1400); briefly(get('.call'), 'act', 950); };
 desk.addEventListener('landed', () => { if (!robot) greet(); }, {once: true});      // where the robot is, it does so when it points at the number
-const begin = () => Promise.resolve().then(() => window.liveRoom({desk, things: get('.things'), name: get('#name'), craft: get('.role b'), sign: plate, near: [shelf, get('.reach'), get('.rows')], still: calm.matches}))
+const drawers = new Promise(done => document.readyState === 'complete' ? done() : document.addEventListener('DOMContentLoaded', done, {once: true}));      // this script comes first, so that every key answers at once; what draws comes after it
+const begin = () => drawers.then(() => window.liveRoom({desk, things: get('.things'), name: get('#name'), craft: get('.role b'), sign: plate, near: [shelf, get('.reach'), get('.rows'), pass], still: calm.matches}))
   .then(room => { live = room; tilt.hidden = !live.asks; company().catch(() => {}); }).catch(() => { settle(); setTimeout(greet, 600); });
 if (root.classList.contains('arriving')) { setTimeout(() => root.classList.remove('arriving'), 3500); begin(); }
 
 /* The sign on a key as a picture by itself, white on nothing. Ringing him has one of its own. */
 const signs = new Map();
 function signOf(key) {
-  if (key.matches('.call, .number, .reachable a:first-child')) return Promise.resolve('phone');
+  if (key.matches('.word')) return Promise.resolve(key.matches('.farm') ? 'sprout' : 'pulse');
+  if (key.matches('.call, .number, .who a, .reachable a:first-child')) return Promise.resolve('phone');
   if (!signs.has(key)) signs.set(key, (async () => {
-    const own = key.querySelector('svg:not(.code)'), from = key === plate ? get('#qr') : document.querySelector(own.querySelector('use')?.getAttribute('href') || 'nothing') || own, drawing = from.cloneNode(true), image = new Image();
+    const own = key.querySelector('svg:not(.code)') || get(key.value ? '.save svg' : '#qr'), from = key === plate ? get('#qr') : document.querySelector(own.querySelector('use')?.getAttribute('href') || 'nothing') || own, drawing = from.cloneNode(true), image = new Image();
     drawing.querySelector('.tick')?.remove();
     image.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="232" height="232" viewBox="${drawing.getAttribute('viewBox')}" color="#fff" fill="none" stroke="#fff" stroke-width="${drawing.getAttribute('stroke-width') || 2}" stroke-linecap="round" stroke-linejoin="round">${drawing.innerHTML}</svg>`);
     await image.decode(); return image;
@@ -308,25 +394,37 @@ function signOf(key) {
   return signs.get(key);
 }
 
+/* On the first days of a year, by the sun and by the moon, it wishes one well: '2027', 'Tết' */
+function feast() {
+  const day = Math.floor((Date.now() + 7 * 36e5) / 864e5), now = new Date(day * 864e5), year = now.getUTCFullYear(), since = date => day - Date.parse(date) / 864e5;
+  const within = (days, before, after) => days >= -before && days <= after; if (within(since(`${year}-01-01`), 0, 2)) return `${year}`; if (within(since(`${year + 1}-01-01`), 1, 0)) return `${year + 1}`;
+  return ['2027-02-06', '2028-01-26', '2029-02-13', '2030-02-02', '2031-01-23'].some(first => within(since(first), 1, 5)) ? 'Tết' : '';
+}
+
 /* Somebody keeps him company: a small robot that greets, looks at what one is about to press, and shows it on its face. */
 async function company() {
   const here = live, who = await window.liveRobot({desk, still: calm.matches}); if (live !== here) return who.leave();
-  here.canvas.after(who.canvas, who.touch); here.receive(who); robot = who; who.enter(greet);
+  // Whoever comes from one of his places is greeted with its sign
+  const trail = `${document.referrer} ${location.search} ${navigator.userAgent}`, place = [['tiktok', /tiktok|ttclid|musical_ly|bytedance/i], ['instagram', /instagram|igsh/i], ['facebook', /facebook\.com|fb\.com|fbclid|messenger\.com|FBA[NV]|FB_IAB/i], ['github', /\/\/github\.com/i], ['notion', /notion\.(so|site|com)/i]].find(([, known]) => known.test(trail))?.[0];
+  const hello = feast() || place && await signOf(get(`.shelf .${place}`)).catch(() => null); if (live !== here) return who.leave();
+  here.canvas.after(who.canvas, who.touch); here.receive(who); robot = who; who.enter(greet, hello);
   const ears = new AbortController(), hear = (what, act, whom = document) => whom.addEventListener(what, act, {passive: true, signal: ears.signal}); desk.addEventListener('lost', () => ears.abort(), {once: true});
   // Whatever one is about to press, its sign comes up on its face. The keys below it, it points at; for the rest a glance will do.
   let over = null; const show = (key, long) => signOf(key).then(sign => { if (robot === who && (long || over === key)) who.shows(sign, key, long || (key.closest('.reach') ? 0 : 1.6), !!key.closest('.reach')); });
   hear('pointerover', event => {
-    if (event.pointerType !== 'mouse') return; const key = event.target.closest('a, button'), was = over; if (key === over) return; over = key === who.touch ? null : key;
+    if (event.pointerType !== 'mouse') return; const key = event.target.closest('a, button, .word'), was = over; if (key === over) return; over = key === who.touch ? null : key;
     if (over) show(over); else if (was) who.rests();
   });
   hear('pointermove', event => { if (!over?.closest('.reach')) who.follow(event.clientX, event.clientY); });
   hear('pointerdown', event => { const key = event.target.closest('a, button'); if (event.pointerType === 'mouse' || key === who.touch) return; if (key) show(key, 1.8); else who.follow(event.clientX, event.clientY); });
+  hear('focusin', event => { const key = event.target.closest('a, button'); if (key && key !== who.touch && key.matches(':focus-visible')) show(key, 1.8); });      // whoever goes from key to key without a pointer sees it too
   hear('pointerleave', event => { if (event.pointerType === 'mouse') who.waves(); }, root);      // goodbye
+  hear('field', event => { for (const word of all('.word')) word.classList.toggle('lit', word.classList.contains(event.detail)); }, desk);      // the word it speaks of lights up
   who.touch.addEventListener('click', () => {
     who.poke(greet); if (!touch.matches || who.touch.dataset.known) return; who.touch.dataset.known = '1';      // a mouse finds out by itself, a finger is told once
-    setTimeout(() => { if (robot === who) message(say('Giữ ngón tay trên robot để nhấc nó lên', 'Hold a finger on the robot to pick it up'), {time: 3400}); }, 1300);
+    setTimeout(() => { if (robot === who) message(say('Giữ ngón tay trên robot để nhấc nó lên', 'Hold a finger on the robot to pick it up') + (ar.hidden ? '' : say('. Bấm AR để đặt nó vào phòng bạn', '. Tap AR to put it in your room')), {time: ar.hidden ? 3400 : 5200}); }, 1300);
   });
-  hear('glance', () => blocks?.wave(), desk);
+  hear('glance', () => blocks?.wave(), desk); hear('number', () => briefly(get('.number'), 'shine', 1400), desk);      // what it looks at answers
   hear('thud', event => { blocks?.wave(event.detail); live?.thud(event.detail); }, desk);      // it was dropped: the step shakes
   while (shelf.classList.contains('placed')) await new Promise(done => setTimeout(done, 150));      // the blocks of the page have come to rest: now they can be drawn as real ones
   if (live !== here) return; const five = await window.liveBlocks({shelf, sign: signOf, still: calm.matches}); if (live !== here) return five.leave(); blocks = five; here.receive(five);
