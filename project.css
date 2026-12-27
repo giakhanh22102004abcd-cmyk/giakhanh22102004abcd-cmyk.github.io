@@ -35,7 +35,7 @@
 }
 @media(max-width:430px){.alone-bar .to-all{display:none}}
 @media print{
- .alone-bar,.film-toggle,.film-turn,.film-hint,.actions,.share,.project-nav,.skip{display:none!important}
+ .alone-bar,.film-toggle,.film-turn,.film-hint,.actions,.watch,.share,.project-nav,.skip{display:none!important}
  .page-top{background:none}.page-top *{color:#000!important}
  .page .film{display:none}.page-top{display:block}
  /* The colours of the steps and of the charts carry meaning, so they are printed as well. */

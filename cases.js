@@ -31,7 +31,7 @@ const cases={
   next:{a:['Xin ảnh thật từ vườn của người dùng, thêm nút báo đúng hoặc sai rồi học lại. Trong 11 lần huấn luyện, chưa cách nào khác giúp được nhiều như vậy.','Collect real photos from users’ orchards, add a right-or-wrong button and train again. In 11 training runs nothing else helped as much.'],src:'reports/phan-tich-du-lieu-moi.md#4-muốn-tốt-hơn-nữa-thì-làm-gì'}
  },
  hive:{
-  at:'f94c3a6c9d46a43bdb8118d566f8dcbb5b7695f7',
+  at:'99e7364ed3e33a86026c4b4ac29c555493db1dcf',
   flow:[
    {is:'in',t:['Micro trong tổ, máy ghi ngoài vách','Microphone inside, recorder outside'],d:['mỗi giờ ghi năm phút','five minutes every hour']},
    {is:'rule',t:['Mỗi phút thành 522 con số','Each minute becomes 522 numbers'],d:['tả tiếng ong dao động ra sao','that describe how the sound fluctuates']},
@@ -55,7 +55,7 @@ const cases={
   next:{a:['Thử ở một trại thật theo luật chấm đã viết trước: mở 40 tổ đèn đỏ và 40 tổ đèn xanh để đối chứng. Nhóm chỉ xét thay mô hình khi có thêm 5 lần mất chúa độc lập, hiện có 2.','Try it at a real apiary under scoring rules written in advance: open 40 red hives and 40 green ones as a control. The team will consider a new model only after 5 more independent queen losses; it has 2 so far.'],src:'docs/thu_o_trai.md'}
  },
  health:{
-  at:'fc3595e4bcaf7c41ee4009f264c4c8a960c8a783',
+  at:'89a171734651dd23ebaee280e624e48affdde254',
   flow:[
    {is:'in',t:['Danh sách người, mỗi người 19 thông tin','A list of people, 19 facts each'],d:['tệp Excel nhân sự đang dùng, cần có tuổi và giới tính','the Excel file HR already uses; age and sex are required']},
    {is:'ai',t:['LightGBM chấm từng hồ sơ','LightGBM scores each record'],d:['học từ 647.463 hồ sơ khảo sát','learned from 647,463 survey records']},

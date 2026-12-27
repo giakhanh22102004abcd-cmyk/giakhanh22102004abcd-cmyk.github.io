@@ -6,9 +6,10 @@
 :is(.project-group,.page)[data-group="2"]{--accent:var(--work)}
 :is(.project-group,.page)[data-group="3"]{--accent:var(--data)}
 
-.tour-open{display:inline-flex;align-items:center;gap:10px;justify-self:start;min-height:44px;font:600 1rem/1.3 var(--body);color:var(--accent)}
-.tour-open svg{width:18px;height:18px;fill:currentColor;stroke:none}
-.tour-open:hover{color:var(--strong)}
+:is(.tour-open,.watch){display:inline-flex;align-items:center;gap:10px;justify-self:start;min-height:44px;font:600 1rem/1.3 var(--body);color:var(--accent)}
+:is(.tour-open,.watch) svg{width:18px;height:18px;fill:currentColor;stroke:none}
+:is(.tour-open,.watch):hover{color:var(--strong)}
+.watch{margin-top:12px;color:var(--mint)}.watch:hover{color:#fff}
 .project-group{margin-top:clamp(52px,5.4vw,84px)}
 .group-goal{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .group-goal h3{color:var(--accent)}

@@ -362,6 +362,7 @@ function projectPage(p){
     ${research?'':goalLine(goal)}
     <p class="page-result">${resultOf(p.card)}</p>
     <div class="actions">${tryIt(id,'btn')}${talk}</div>
+    ${id==='hive'?`<a class="watch" href="demo/hive/film/gioi-thieu.mp4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>${tr('Phim 95 giây, có tiếng ong thật','95-second film with real bee sound, in Vietnamese')}</a>`:''}
    </div>
    ${film?`<div class="film-stage">${film.picture}${film.steps}</div>`:''}
   </div>
