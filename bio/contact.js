@@ -451,12 +451,14 @@ bubble.type = 'button'; bubble.className = 'bubble'; bubble.innerHTML = '<svg ar
 const voiced = () => { bubble.lastChild.textContent = hush ? say('Dừng', 'Stop') : say('Nghe', 'Listen'); bubble.setAttribute('aria-label', hush ? say('Dừng, đừng đọc nữa', 'Stop speaking') : say('Nghe robot giới thiệu Khánh và đọc số điện thoại', 'Hear the robot introduce Khánh and read out his number')); bubble.classList.toggle('on', !!hush); };
 bubble.addEventListener('click', async () => {
   if (hush) return hush(); if (!robot || bubble.classList.contains('wait')) return; const who = robot, lang = root.lang;
-  bubble.classList.add('wait'); ears = ears || new (window.AudioContext || window.webkitAudioContext)(); ears.resume();      // only the press itself may open them
+  const aloud = how => { if (navigator.audioSession) navigator.audioSession.type = how; };      // an iPhone switched to silent speaks as well, once it is asked to
+  bubble.classList.add('wait');
   try {
+    aloud('playback'); ears = ears || new (window.AudioContext || window.webkitAudioContext)(); ears.resume();      // only the press itself may open them
     await import('./voice.js?v=1'); toast.setAttribute('aria-live', 'off');
-    const stop = await window.liveVoice.speak(lang, ears, {robot: who, number: () => raised, write: (text, time) => message(text, {time}), act: () => { briefly(get('.call'), 'act', 950); tiles?.shine(); }, over() { hush = null; voiced(); toast.classList.remove('show'); toast.removeAttribute('aria-live'); ears.suspend(); }});
+    const stop = await window.liveVoice.speak(lang, ears, {robot: who, number: () => raised, write: (text, time) => message(text, {time}), act: () => { briefly(get('.call'), 'act', 950); tiles?.shine(); }, over() { hush = null; voiced(); toast.classList.remove('show'); toast.removeAttribute('aria-live'); ears.suspend(); aloud('auto'); }});
     hush = stop; if (robot !== who || root.lang !== lang || document.hidden) stop();
-  } catch { message(say('Chưa mở được tiếng. Bấm lại giúp mình', 'No sound yet. Please try again')); }
+  } catch { aloud('auto'); message(say('Chưa mở được tiếng. Bấm lại giúp mình', 'No sound yet. Please try again')); }
   bubble.classList.remove('wait'); voiced();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush?.(); });

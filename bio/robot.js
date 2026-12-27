@@ -199,7 +199,7 @@ window.liveRobot = async function ({desk, still, bubble}) {
     const dpr = devicePixelRatio || 1, k = dpr * (dpr < 2 ? 2 : 1), snap = v => round(v * dpr) / dpr, [x0] = project([STAND[0] - .36, 0, .01]), [, y1] = project([STAND[0] + .46, STAND[1], .02]), [, ys] = project([STAND[0], STAND[1] + .50 + reach, STAND[2]]), x = snap(x0), y = snap(ys - .03 * m), w = snap(.84 * m), h = snap(y1 - ys + .06 * m), dots = [round(w * k), round(h * k)];
     box = {x, y, w, h}; Object.assign(canvas.style, {left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px'}); if (canvas.width !== dots[0] || canvas.height !== dots[1]) [canvas.width, canvas.height] = dots; fitted = STAND[0];
     const [bx, by] = project([STAND[0], STAND[1] + .37, STAND[2]]), [, bottom] = project([0, STAND[1], STAND[2] + .05]), wide = .27 * m / 1.12; Object.assign(touch.style, {left: bx - wide / 2 + 'px', top: by + 'px', width: wide + 'px', height: bottom - by + 'px'});
-    if (bubble) { const [l, t] = project([STAND[0] - .125, STAND[1] + .325, STAND[2]]), [r] = project([STAND[0] + .125, 0, STAND[2]]); for (const [k, v] of [['--l', l], ['--r', r], ['--t', t]]) bubble.style.setProperty(k, v.toFixed(1) + 'px'); }      // what it is asked to speak with hangs beside its head
+    if (bubble) { const [l, t] = project([STAND[0] - .125, STAND[1] + .325, STAND[2]]), [r] = project([STAND[0] + .125, 0, STAND[2]]); for (const [k, v] of [['--l', l], ['--r', r], ['--t', t]]) bubble.style.setProperty(k, v.toFixed(1) + 'px'); bubble.classList.toggle('brief', m < 308); }      // what it is asked to speak with hangs beside its head
   }
 
   /* What it does. Where it looks is a point in the room, or nothing in particular: then it is the visitor. */
