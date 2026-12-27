@@ -44,7 +44,6 @@ const tr=(vi,en)=>isEnglish?en:vi;
  document.querySelector('meta[property="og:description"]').content='AI for agriculture and biomedicine. See 10 projects, measured results and 3D models.';
  document.querySelector('link[rel=canonical]').href+='?lang=en';
  const copy={
-  "Bên trong": "Inside",
   "Nghe tiếng ong, biết nên mở tổ nào trước": "Listen to the bees and know which hive to open first",
   "Khu vườn 360°": "The garden in 360°",
   "Kéo để xoay": "Drag to turn",
