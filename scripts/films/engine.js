@@ -198,6 +198,8 @@ function warmUp(){
   if(o.frustumCulled){o.frustumCulled=false;free.push(o)}for(let q=o;q;q=q.parent)if(!q.visible){q.visible=true;shown.push(q)}
  });
  renderer.setSize(64,40,false);renderer.shadowMap.autoUpdate=true;renderer.render(scene,camera);if(self.film.corners!==0)corners(.5);
+ if('filter' in ink){ink.filter='blur(3px)';ink.drawImage(canvas,0,0);ink.filter='none'} // the soft background of the close shots
+ ink.drawImage(canvas,0,0);
  const gl=renderer.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4)); // waits until the card is done
  for(const o of shown)o.visible=false;for(const o of free)o.frustumCulled=true;renderer.setSize(W,H,false);kept=null;
 }
