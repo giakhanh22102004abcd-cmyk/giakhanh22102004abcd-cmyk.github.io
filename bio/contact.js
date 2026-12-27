@@ -237,6 +237,8 @@ if (inApp) for (const key of all('a[href^="tel:"], #text')) key.addEventListener
   setTimeout(() => { if (!document.hidden) message(key.id ? say('Đã chép số. Chưa mở được thì dán vào phần tin nhắn', 'Number copied. If nothing opens, paste it into your messages') : say('Đã chép số. Chưa gọi được thì dán vào phần gọi điện', 'Number copied. If no call starts, paste it into your dialler'), {done: true, time: 5600}); }, 1600);
 });
 
+if (inApp) get('[type="application/pdf"]').addEventListener('click', () => setTimeout(() => { if (!document.hidden) message(say('Chưa thấy CV? Bấm dấu ba chấm, chọn mở bằng trình duyệt', 'No CV yet? Tap the three dots and open in your browser'), {time: 7000}); }, 2200));
+
 /* Whoever comes back from ringing him is shown how to keep the number: once, and not whoever has it already. */
 let rang = 0;
 if (touch.matches) for (const key of all('a[href^="tel:"]')) key.addEventListener('click', () => { rang = Date.now(); });
@@ -322,6 +324,8 @@ async function latest() {
 }
 addEventListener('load', () => setTimeout(() => latest().catch(() => {}), 600));
 
+/* iPhones show that a key goes in only where somebody listens to the finger. */
+document.body.addEventListener('touchstart', () => {}, {passive: true});
 /* A tick in the hand when something is pressed, on phones that can. */
 if (navigator.vibrate) for (const el of all('.reach a, .reach button, .places a, .places button, .reachable>*')) el.addEventListener('click', event => { if (event.detail && matchMedia('(hover: none)').matches) navigator.vibrate(12); });
 
@@ -428,6 +432,7 @@ async function company() {
   });
   hear('pointermove', event => { if (!over?.closest('.reach')) who.follow(event.clientX, event.clientY); });
   hear('pointerdown', event => { const key = event.target.closest('a, button'); if (event.pointerType === 'mouse' || key === who.touch) return; if (key) show(key, 1.8); else who.follow(event.clientX, event.clientY); });
+  for (const word of all('.word')) hear('click', () => { if (touch.matches) show(word, 3); }, word);      // a finger may ask about his work as well
   hear('focusin', event => { const key = event.target.closest('a, button'); if (key && key !== who.touch && key.matches(':focus-visible')) show(key, 1.8); });      // whoever goes from key to key without a pointer sees it too
   hear('pointerleave', event => { if (event.pointerType === 'mouse') who.waves(); }, root);      // goodbye
   hear('field', event => { for (const word of all('.word')) word.classList.toggle('lit', word.classList.contains(event.detail)); }, desk);      // the word it speaks of lights up
