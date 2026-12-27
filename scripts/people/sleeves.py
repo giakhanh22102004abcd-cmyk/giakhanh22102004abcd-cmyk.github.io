@@ -8,6 +8,7 @@ shape is measured on the old sleeve, made even, and gets folds, a hem with a sea
 It reads and writes assets/people/<name>.bin. A file that already has such sleeves is left as it is."""
 import json,os,struct,sys
 import numpy as np
+from PIL import Image
 SITE=os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../assets/people'))+'/'
 # end: where the sleeve ends, in metres from the wrist towards the fingers. cuff: the width of a buttoned cuff, 0 for a
 # plain hem. fold: how deep the folds are, wave: how far apart. wide: how much wider than the old sleeve its end is.
@@ -49,7 +50,8 @@ def sleeves(who,o):
     P=take('<i2','pos',n*3).reshape(-1,3)/16e3;N=take('i1','nor',n*4).reshape(-1,4)[:,:3]/127;U=take('<u2','uv',n*2).reshape(-1,2)/65535;J=take('u1','ji',n*4).reshape(-1,4);W=take('u1','jw',n*4).reshape(-1,4)/255;I=take('<u2','ix',head['t']*3).reshape(-1,3).astype(int)
     names=[b[0] for b in head['bones']];M={b[0]:np.array(b[1]).reshape(3,4) for b in head['bones']};D=np.zeros((n,len(names)));np.add.at(D,(np.repeat(np.arange(n),4),J.ravel()),W.ravel())
     start,count,_=next(p for p in head['parts'] if p[2]==0);body=I[start//3:(start+count)//3]
-    P,N,U,D=[list(x) for x in (P,N,U,D)];made=[]
+    P,N,U,D=[list(x) for x in (P,N,U,D)];made=[];tones=[]
+    px=np.asarray(Image.open(SITE+who+'-body.webp').convert('RGB'))/255.;px=np.where(px<=.04045,px/12.92,((px+.055)/1.055)**2.4)
     for s in ('L_','R_'):
         H,F=M[s+'Hand'],M[s+'Forearm'];h=H[:,3];ax=unit(h-F[:,3]);e1=unit(H[:,1]-H[:,1]@ax*ax);e2=np.cross(ax,e1);pa=np.array(P);x=(pa-h)@ax;yz=np.stack([(pa-h)@e1,(pa-h)@e2],1);da=np.array(D);ua=np.array(U);na=np.array(N)
         arm=da[:,names.index(s+'Hand')]+da[:,names.index(s+'Forearm')]>.5;mine=arm[body].all(1);T=body[mine]
@@ -96,11 +98,12 @@ def sleeves(who,o):
         first=len(P)
         for i in range(len(lay)):
             for j in range(wide): P.append(pos[i,j]);N.append(g[i,j]);U.append(uv[i,j]);D.append(wd[i,j])
+        tones.append(px[np.clip(((1-uv[...,1])*px.shape[0]).astype(int),0,px.shape[0]-1),np.clip((uv[...,0]*px.shape[1]).astype(int),0,px.shape[1]-1)].reshape(-1,3))
         cell=np.arange(len(lay)*wide).reshape(-1,wide)+first;a,b,c,d=cell[:-1,:-1],cell[:-1,1:],cell[1:,:-1],cell[1:,1:];faces=np.concatenate([np.stack([a,b,c],-1).reshape(-1,3),np.stack([b,d,c],-1).reshape(-1,3)])
         pp=np.array(P);nm=np.cross(pp[faces[:,1]]-pp[faces[:,0]],pp[faces[:,2]]-pp[faces[:,0]])
         if ((nm*np.array(N)[faces].mean(1)).sum(1)<0).mean()>.5: faces=faces[:,[0,2,1]]
-        # The old sleeve is cut off where the new one begins.
-        keep=[];cutAt=TOP+.0005
+        # The old sleeve is cut off a little after the new one begins: they lie on each other there, so that no gap opens.
+        keep=[];cutAt=TOP+.012
         for t in T:
             d=x[t]-cutAt
             if d.max()<=0: keep.append(list(t));continue
@@ -117,6 +120,8 @@ def sleeves(who,o):
     for a,c,kind in head['parts']:
         t=body if kind==0 else I[a//3:(a+c)//3];parts.append([k,len(t)*3,kind]);ix.append(t);k+=len(t)*3
     ix=np.concatenate(ix)
+    # The colour of the cloth where the light falls on it: the pictures of the library are darker on the inside of the arm.
+    tone=np.concatenate(tones);bright=tone@np.array([.2126,.7152,.0722]);tone=tone[(bright>np.percentile(bright,45))&(bright<np.percentile(bright,95))].mean(0)
     # Points that no triangle uses any more go, and the shapes of the face keep their points.
     used=np.zeros(len(P),bool);used[ix.ravel()]=True;morphs=[(m,np.frombuffer(raw,'<u2',c,base+a),np.frombuffer(raw,'<i2',c*3,base+b).reshape(-1,3)) for m,a,b,c in head['morphs']]
     for m,a,b in morphs: used[a]=True
@@ -127,7 +132,7 @@ def sleeves(who,o):
         o=len(data);data+=a.tobytes();return o
     ji=np.argsort(-D,1,kind='stable')[:,:4];jw=np.take_along_axis(D,ji,1);jw/=jw.sum(1,keepdims=True);jq=np.round(jw*255).astype(int);jq[:,0]+=255-jq.sum(1);at2={}
     at2['pos']=put(np.round(P*16e3).astype('<i2'));at2['nor']=put(np.concatenate([np.round(unit(N)*127),np.zeros((len(P),1))],1).astype('i1'));at2['uv']=put(np.round(np.clip(U,0,1)*65535).astype('<u2'));at2['ji']=put(ji.astype('u1'));at2['jw']=put(jq.astype('u1'));at2['ix']=put(ix.ravel().astype('<u2'))
-    head.update(n=len(P),t=len(ix),parts=parts,at=at2,morphs=[[m,put(to[a].astype('<u2')),put(b.astype('<i2')),len(a)] for m,a,b in morphs],sleeves=1)
+    head.update(n=len(P),t=len(ix),parts=parts,at=at2,morphs=[[m,put(to[a].astype('<u2')),put(b.astype('<i2')),len(a)] for m,a,b in morphs],sleeves=1,cloth=[round(float(x),4) for x in tone])
     j=json.dumps(head,separators=(',',':')).encode();j+=b' '*(-(len(j)+4)%4);open(SITE+who+'.bin','wb').write(struct.pack('<I',len(j))+j+data);print(who,'points',n,'to',len(P),'triangles',len(I),'to',len(ix),'file',len(raw)//1024,'to',(4+len(j)+len(data))//1024,'KB')
 
 if __name__=='__main__':
