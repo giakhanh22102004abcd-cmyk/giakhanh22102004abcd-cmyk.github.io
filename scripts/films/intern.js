@@ -46,6 +46,22 @@ self.film={
   // When does each half day fall? The count waits a moment at a holiday.
   const beat=slots.map(([,, ,d],i)=>{const skipped=[...free].filter(f=>f<d).length;return i*.076+skipped*.30}),lastBeat=beat[87],T0=A+1.0;
 
+  /* To try: the visitor makes a day free, or a working day again. All half days after it move on by one day, and the
+     flag goes to the new last one. free holds the days of the film, off those of the visitor. */
+  let off=null,was=null,now2=null,offs=null;const crossMat=new T.MeshBasicMaterial({map:sheet(160,160,(x,a)=>icon(x,'cross',a/2,a/2,130,'#fff')),transparent:true,toneMapped:false}),DAYS=[['thứ Hai','Monday'],['thứ Ba','Tuesday'],['thứ Tư','Wednesday'],['thứ Năm','Thursday'],['thứ Sáu','Friday']];
+  const lay2=days=>{const l=[];for(let d=0;d<50&&l.length<88;d++)if(!days.has(d))for(let k=0;k<2&&l.length<88;k++)l.push([tiles[d].position.x+(k?1:-1)*.0345,tiles[d].position.y,k,d]);return l};
+  if(orbit){
+   offs=tiles.map((m,d)=>{const b=put(new T.PlaneGeometry(.10,.10),crossMat,m.position.x,m.position.y,.0092,board);b.castShadow=false;b.visible=false;return b});
+   const dayOf=hit=>hit.object===half?(now2||slots)[hit.instanceId]?.[3]:tiles.indexOf(hit.object)>=0?tiles.indexOf(hit.object):offs.includes(hit.object)?offs.indexOf(hit.object):undefined;
+   self.touch=hit=>{const d=back.visible?dayOf(hit):undefined;return d===undefined||d<0?undefined:'day:'+d};
+   self.act=key=>{
+    if(key===null){off=was=now2=null;tiles.forEach((m,d)=>{m.material=free.has(d)?red:white});offs.forEach(o=>{o.visible=false});return}
+    was=now2||slots;const days=new Set(off||free);let full=false;if(key==='clear')days.clear();else{const d=+key.slice(4);if(days.has(d))days.delete(d);else if(days.size<6)days.add(d);else full=true}
+    off=days;now2=lay2(days);tiles.forEach((m,d)=>{m.material=days.has(d)?red:white});offs.forEach((o,d)=>{o.visible=days.has(d)&&!free.has(d)});
+    const [,,k,d]=now2[87],n=days.size,[vi,en]=DAYS[d%5],w=floor(d/5)+1;
+    return {from:B+3.9,run:1.5,on:['day:7','day:24'].filter(q=>days.has(+q.slice(4))).concat(n?[]:['clear']),say:full?['Lịch mẫu chỉ có 10 tuần, hãy bấm lại một ô đỏ để bỏ bớt ngày nghỉ.','This sample calendar has 10 weeks. Press a red day again to free a place.']:[`${n?`Nghỉ ${n} ngày`:'Không nghỉ ngày nào'}: đủ 88 buổi vào ${k?'chiều':'sáng'} ${vi}, tuần ${w}.`,`${n?`${n} day${n>1?'s':''} off`:'No day off'}: half day 88 is ${en} ${k?'afternoon':'morning'}, week ${w}.`]}};
+  }
+
   /* Twelve weeks as a model on the desk: one small figure for every intern, from the back to the front. The
      line stands behind the fourth place. Where one is missing there is only a red shape. */
   const bench=desk(1.72,.74);bench.position.set(0,0,.27);back.add(bench);
@@ -77,9 +93,9 @@ self.film={
     const line=next.root.position.clone().sub(hr.root.position).setY(0).normalize(),clasp=(m,at,dir)=>m.arm('R',shake,{at,hold:[.086,.002,.0225],along:dir.clone().applyAxisAngle(v3(0,1,0),-m.root.rotation.y).add(v3(0,-.05,0)).toArray(),up:[0,1,0],pole:[-.65,-1,-.35],grip:'shake'});
     hr.pose({hands:{R:clasp(hr,a1,line)},nod:.05,bow:.05*shake});if(shake>0){p.hands={R:clasp(next,a2,line.clone().negate())};p.nod=.05}next.pose(p)}
    // The count.
-   if(!real){const run=t-T0,n=beat.filter(s=>run>=s).length;slots.forEach(([x,y],k)=>{const u=clamp((run-beat[k]+.30)/.30),e=1-(1-u)**3;M.compose(p0.set(x,y+.05*(1-e),.016+.42*(1-e)),q0.setFromEuler(e0.set(-.5*(1-e),0,.3*sin(k*2.3)*(1-e))),s0.setScalar(u>0?1:1e-4));half.setMatrixAt(k,M)});half.instanceMatrix.needsUpdate=true;half.instanceColor.needsUpdate=true;
+   if(!real){const run=t-T0,n=beat.filter(s=>run>=s).length;slots.forEach(([x,y],k)=>{const u=clamp((run-beat[k]+.30)/.30),e=1-(1-u)**3;M.compose(p0.set(x,y+.05*(1-e),.016+.42*(1-e)),q0.setFromEuler(e0.set(-.5*(1-e),0,.3*sin(k*2.3)*(1-e))),s0.setScalar(u>0?1:1e-4));half.setMatrixAt(k,M)});if(now2){const c=self.clock;for(let k=0;k<88;k++){const [x0,y0]=was[k],[x1,y1,,d]=now2[k],u=S(.10+d*.012,.62+d*.012,c),up=.10*sin(PI*u)*(abs(x0-x1)+abs(y0-y1)>.01?1:0);M.compose(p0.set(mix(x0,x1,u),mix(y0,y1,u),.016+up),q0.identity(),s0.setScalar(1));half.setMatrixAt(k,M)}}half.instanceMatrix.needsUpdate=true;half.instanceColor.needsUpdate=true;
     if(n!==shown){const still=shown<0;shown=n;const text=String(n).padStart(2,'0');wheels.forEach((q,k)=>{if(q.v!==text[k]){q.v=text[k];q.at=still?-9:t;q.map.redraw(text[k])}})}wheels.forEach(q=>{const u=clamp((t-q.at)/.10);q.flap.visible=u<1;q.flap.rotation.x=PI*u});
-    const g=pop(T0+lastBeat+.25,t,.45);goal.visible=g>.01;goal.scale.setScalar(max(.001,g));goal.position.z=.012+.10*(1-min(1,g));
+    const g=pop(T0+lastBeat+.25,t,.45);goal.visible=g>.01;goal.scale.setScalar(max(.001,g));goal.position.z=.012+.10*(1-min(1,g));if(now2){const u=S(.55,1.35,self.clock);goal.position.set(mix(was[87][0],now2[87][0],u),mix(was[87][1],now2[87][1],u),.012+.16*sin(PI*u))}else goal.position.set(flagAt[0],flagAt[1],goal.position.z);
     // The next twelve weeks.
     hall.visible=t>B+2.6;crowd.forEach(({g,w,k,gone})=>{const u=pop(gone?C+2.5+w*.10:C+.35+w*.12+k*.035,t,.4);g.visible=u>.01;g.scale.setScalar(max(.001,FIG*u));g.rotation.y=.10*sin(w*3+k*5)});ghost.opacity=.56+.16*sin(t*5);need.visible=t>C+1.9;need.scale.x=max(.01,S(C+1.9,C+2.5,t))}
    place(chart,.45,.315,.10);show(chart,real?0:pop(C+3.3,t,.7)*.56);chart.userData.yaw=-.14;

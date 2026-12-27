@@ -191,7 +191,7 @@ function mount(root,now=false){
   dispatchEvent(new CustomEvent('gk-scene',{detail:box}));if(tile)grow(true);
   live=window.liveScene.open(box,{name:fileOf(id),label:name,things:names?.things,before:names?.layer||null,onPlaces:places=>names?.turned(places),total:film.seconds.reduce((a,b)=>a+b,0),time:t,onTime:show,onFail:cannot,onReady:()=>{box.classList.remove('waiting');turner.disabled=false;turner.innerHTML=icons.film+`<span>${tr('Về phim','Back to film')}</span>`;show(t);label();live.focus()}});
  }
- const grow=on=>{root.classList.toggle('big',on);requestAnimationFrame(()=>box.scrollIntoView({block:'center',behavior:calm.matches?'instant':'smooth'}))};
+ const grow=on=>{root.classList.toggle('big',on);requestAnimationFrame(()=>{const top=document.getElementById('header')?.offsetHeight||0;scrollBy({top:on?box.getBoundingClientRect().top-top-14:box.getBoundingClientRect().top-(innerHeight-box.offsetHeight)/2,behavior:calm.matches?'instant':'smooth'})})};
  // The button comes and goes with the effects switch.
  let broken=false;const offer=()=>{const can=!!live||!broken&&canTurn();turner.hidden=!can;box.classList.toggle('graspable',can)};
  if(turner){turner.addEventListener('click',()=>live?back():enter());grasp(box,()=>{if(!live&&!turner.hidden&&!turner.disabled)enter()});offer();offers.add(offer)}

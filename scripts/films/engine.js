@@ -164,6 +164,8 @@ const cuts=()=>[].concat(self.film.cut??[]);
 const viewAt=(t,W=canvas.width,H=canvas.height)=>{const v={};for(const k of ['cx','cy','zoom']){const q=wide[k];if(!Array.isArray(q)){v[k]=q;continue}let x=q[0];starts.forEach((s,i)=>{if(i)x=mix(x,q[i],cuts().some(c=>abs(s-c)<.3)?+(t>=cuts().find(c=>abs(s-c)<.3)):S(s-.35,s+.9,t))});v[k]=mix(x,q[0],S(total-.9,total,t))}
  // A shot can bring a framing of its own.
  Object.assign(v,shot?.frame?.[W>1.4*H?'wide':'square']);
+ // On the first screen the row of things to try stands under the scene: it moves up a little.
+ if(self.trial&&W>1.4*H){v.cy-=.11;v.zoom*=1.16}
  v.fw=2*max(v.cx,1-v.cx)*W;v.fh=2*max(v.cy,1-v.cy)*H;return v};
 function widen(){
  scene.traverse(o=>{const g=o.geometry?.parameters;if(!o.isMesh||veils.has(o)||g?.width!==1.6||g?.height!==1||!o.material.map)return;
@@ -214,7 +216,7 @@ let orbit=null,kept=null;const curtains=[];
 function stage(t){
  const film=self.film;
  // The moment has not changed, only the view: nothing has to move, and the shadows stay.
- const same=!!orbit&&kept?.t===t&&kept.pass===pass&&(kept.blend<.004||kept.blend>.996);renderer.shadowMap.autoUpdate=!same;if(same){blend=kept.blend;turnTo(kept.c);return}
+ const same=!!orbit&&kept?.t===t&&kept.clock===self.clock&&kept.pass===pass&&(kept.blend<.004||kept.blend>.996);renderer.shadowMap.autoUpdate=!same;if(same){blend=kept.blend;turnTo(kept.c);return}
  let i=starts.length-1;while(i&&t<starts[i])i--;
  const c=shot=film.camera(t,i,(t-starts[i])/film.steps[i]);
  look.set(...c.at);const tilt=c.tilt;eye.set(sin(c.turn)*cos(tilt),sin(tilt),cos(c.turn)*cos(tilt)).multiplyScalar(c.far).add(look);
@@ -226,7 +228,7 @@ function stage(t){
  if(bare)for(const o of rooms)o.visible=false;
  for(const p of self.people||[])p.live(t);
  clearHeads(c);
- if(orbit){kept={t,i,pass,blend,c,eye:eye.clone()};faceViewer(c.tilt,true);turnTo(c);return}
+ if(orbit){kept={t,clock:self.clock,i,pass,blend,c,eye:eye.clone()};faceViewer(c.tilt,true);turnTo(c);return}
  faceViewer(c.tilt,true);
 }
 /* Close by, the shadow has to be fine enough for fingers, and less light comes from all round. */
@@ -261,7 +263,7 @@ function turnTo(c){
  // What is turned stays at its place in the picture, also when the film looks a little past it. A thing that was pressed comes to the middle.
  eye.set(sin(turn)*cos(tilt),sin(tilt),cos(turn)*cos(tilt)).multiplyScalar(far).add(middle);camera.position.copy(eye);self.clearing?.(home>.5?eye:ahead.set(99,9,99));clearHeads(c);
  camera.quaternion.copy(sight(eye,middle));if(home>0)camera.quaternion.multiply(new T.Quaternion().slerp(sight(kept.eye,whole).invert().multiply(sight(kept.eye,look)),home));if(c.roll)camera.rotateZ(c.roll*(1-leave));
- const lens=c.lens||film.lens||26,aspect=canvas.width/canvas.height,tall=wide?1:1.6/aspect;
+ const lens=c.lens||film.lens||26,aspect=canvas.width/canvas.height,tall=wide?1:self.trial?max(1,1.6/aspect):1.6/aspect; // what can be tried is always seen as a whole
  if(wide){ // The first screen: the scene stands beside the words, and the frame shows a part of the film.
   const [FW,FH,ox,oy]=orbit.part,{cx,cy,zoom,fw,fh}=viewAt(kept.t,FW,FH);camera.fov=2*Math.atan(Math.tan(lens/2*PI/180)*zoom*fh/FH)*180/PI;camera.aspect=fw/fh;
   camera.setViewOffset(fw,fh,(cx>=.5?0:fw-FW)+ox,(cy>=.5?0:fh-FH)+oy,canvas.width,canvas.height);

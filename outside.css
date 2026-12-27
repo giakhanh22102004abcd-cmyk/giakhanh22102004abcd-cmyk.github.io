@@ -14,10 +14,10 @@
 .film-line{order:3;min-height:2.9em;margin-top:6px;color:var(--sub);font:400 1rem/1.45 var(--body);text-wrap:pretty}
 /* While its scene is turned, a film takes the whole row. */
 .wall-tile.big{grid-column:1/-1}
-.wall-tile.big .film{aspect-ratio:auto;height:min(78svh,62.5vw)}
+.wall-tile.big .film{aspect-ratio:auto;height:min(66svh,62.5vw)}
 @media(max-width:760px){
  .wall-tiles{grid-template-columns:minmax(0,1fr)}
- .wall-tile.big .film{height:min(74svh,112vw)}
+ .wall-tile.big .film{height:min(62svh,112vw)}
  .film-line{min-height:0}
 }
 

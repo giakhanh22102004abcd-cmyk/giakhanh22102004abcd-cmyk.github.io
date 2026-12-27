@@ -67,9 +67,10 @@ self.film={
    const frame=put(rbox(.366,.172,.006,.004),lit(0xffa21f,1.15,{transparent:true}),0,-.075,-.3815,g);frame.castShadow=false;return {g,bulb,halo2,amber2,frame,name}}));
   const pocket=n=>pockets.find(p=>p.name===n),holder=pockets.at(-1);
   /* One card for each person in the message. state 1: the name is not clear. */
+  let owner='Đức Quân'; // whose card it is: in the film HR reads it in the message, in the scene the visitor decides
   const cards=[['Minh Quân','120′'],['Đức Quân','120′'],['Lan','30′'],['Quân','60′']].map(([who,min2],i)=>{const g=plate3(.312,.178,sheet(624,356,(x,w,h,state=0)=>{const amber=state===1;x.fillStyle=amber?'#fff4da':'#ffffff';x.fillRect(0,0,w,h);x.fillStyle=amber?'#e08a12':'#2f8f6c';x.fillRect(0,0,18,h);
     pill(x,44,26,236,112,'#cdeedd',20);write(x,'15/10',162,108,76,inks[2],'center');pill(x,304,26,236,112,'#ffe0c2',20);write(x,min2,422,108,76,inks[3],'center');
-    x.fillStyle=amber?'#e08a12':'#1668b8';x.beginPath();x.arc(88,256,42,0,2*PI);x.fill();icon(x,'person',88,256,56,'#fff');write(x,state===2?'Đức Quân':who,152,282,78,amber?'#8a4d00':inks[1])}),{thick:.0045,r:.012,rim:.003,face:false,edge:0xf6f2e8});g.userData.screen.material.toneMapped=false;g.userData.body.castShadow=true;back.add(g);return g});let cardState=0;
+    x.fillStyle=amber?'#e08a12':'#1668b8';x.beginPath();x.arc(88,256,42,0,2*PI);x.fill();icon(x,'person',88,256,56,'#fff');write(x,state===2?owner:who,152,282,78,amber?'#8a4d00':inks[1])}),{thick:.0045,r:.012,rim:.003,face:false,edge:0xf6f2e8});g.userData.screen.material.toneMapped=false;g.userData.body.castShadow=true;back.add(g);return g});let cardState=0;
   /* The message stands on the desk, on a small wooden easel. */
   const easel=group(back);easel.position.set(-.47,.74,.18);const note=plate3(.76,.3927,message,{thick:.012,r:.03,rim:.004,face:false,edge:0xf7f5ef});note.position.set(0,.232,.005);note.rotation.x=-.13;note.userData.body.castShadow=true;easel.add(note);put(rbox(.52,.020,.060,.005),oakF,0,.022,.030,easel);for(const s of [-1,1])link(v3(s*.17,.005,-.13),v3(s*.10,.40,-.030),.008,oakF,easel);
   // A pen pot and a stamp.
@@ -82,6 +83,11 @@ self.film={
   const grid=n=>sheet(900,600,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#1f7a4d';x.fillRect(0,0,w,64);for(let i=0;i<8;i++)pill(x,24+i*110,24,60+20*sin(i+n),16,'#d9f0e3',4);for(let r=0;r<9;r++){x.fillStyle=r%2?'#f2f7f4':'#fff';x.fillRect(0,64+r*54,w,54);for(let i=0;i<8;i++)pill(x,24+i*110,84+r*54,(i?34:80)+16*sin(i*3+r*5+n),14,i===7?'#c25a10':'#83939a',4)}x.fillStyle='#d6dfda';for(let i=0;i<8;i++)x.fillRect(i*112,64,1.6,486);x.fillStyle='#e4ece8';x.fillRect(0,550,w,50);for(let i=0;i<5;i++)pill(x,20+i*150,560,136,40,i===n?'#fff':'#c9d6cf',6)});
   const book=Array.from({length:5},(_,i)=>{const g=plate3(1.05,.70,grid(i),{r:.02,thick:.010,rim:.004,face:false,edge:0xf4f7f5});g.userData.screen.material.toneMapped=false;g.userData.body.castShadow=true;scene.add(g);return g});
   const drops=pockets.filter(p=>p.name).map((p,i)=>{const m=put(rbox(.030,.018,.003,.002),lit(0xffffff,1),0,0,0,back);m.castShadow=false;return {m,p,i}});
+  // To try: the visitor files the card that fits two people. A press on one of the two pockets does the same.
+  if(orbit){
+   self.act=key=>{owner=key==='minh'?'Minh Quân':'Đức Quân';cardState=-1;return key&&{from:C+2.15,to:C+4.9,run:3.3,bare:true,say:[`Xếp cho ${owner}: 120 + 60 = 180 phút làm thêm ngày 15/10.`,`Filed under ${owner}: 120 + 60 = 180 minutes of overtime on 15/10.`]}};
+   self.touch=hit=>{for(let o=hit.object;back.visible&&o;o=o.parent){const p=pockets.find(q=>q.g===o);if(p)return p.name==='Minh Quân'?'minh':p.name==='Đức Quân'?'duc':undefined}};
+  }
   self.show=[rack,...cards,...arrows,ask];
   self.anchors={chat:p=>own.getWorldPosition(p),words:p=>note.localToWorld(p.set(.05,-.04,.02)),card:p=>cards[3].getWorldPosition(p),hold:p=>holder.g.localToWorld(p.set(.05,-.02,-.38)),reader:p=>p.copy(hr.root.position).setY(1.42),book:p=>book[4].localToWorld(p.set(.40,.25,.01))};
 
@@ -107,9 +113,9 @@ self.film={
    const gone=v3(.945,0,-.03);
    if(first){const w=.010*sin(t*14);hr.root.position.set(-.55,0,-.70+hr.closer);hr.root.rotation.y=0;hr.pose(sit({nod:.18,turn:.10*sin(t*.7),hands:{L:hr.type('L',w),R:hr.type('R',-w)}}))}
    else{ // She walks up to the rack, reads the message, then moves the card herself.
-    const g=clamp((t-(C-.7))/1.7),e=g*g*(3-2*g),far=1.15,walk=hr.walk(far*e,1-S(.80,1,g)),turn=S(.72,1,g);hr.root.position.copy(gone).add(v3(far*(1-e),0,.22*(1-e)));hr.root.rotation.y=mix(-PI/2-.18,-1.90,turn);
+    const g=clamp((t-(C-.7))/1.7),e=g*g*(3-2*g),far=1.15,walk=hr.walk(far*e,1-S(.80,1,g)),turn=S(.72,1,g);hr.root.position.copy(gone).add(v3(far*(1-e),0,.22*(1-e)));hr.root.rotation.y=mix(-PI/2-.18,-1.90,turn);const aside=owner==='Minh Quân'?S(C+2.75,C+3.6,t):0;hr.root.position.x-=COL*.94*aside;hr.root.position.z+=.10*aside;if(aside>0&&aside<1)for(const [u,n] of [[aside*2,'R'],[aside*2-1,'L']])walk.feet[n][2]+=.05*sin(PI*clamp(u));
     const read=hump(C+.8,C+1.2,C+2.2,C+2.6,t),reach=S(C+2.3,C+2.85,t)*(1-S(C+4.15,C+4.8,t)),hand=v3();
-    const p=[inside(holder,.078).add(v3(.150,.0,.004)),inside(holder,.078).add(v3(.150,.10,.12)),inside(pocket('Đức Quân')).add(v3(.150,.21,.10)),inside(pocket('Đức Quân')).add(v3(.150,.0,.004))],s=[C+2.85,C+3.25,C+3.70,C+4.05];
+    const p=[inside(holder,.078).add(v3(.150,.0,.004)),inside(holder,.078).add(v3(.150,.10,.12)),inside(pocket(owner)).add(v3(.150,.21,.10)),inside(pocket(owner)).add(v3(.150,.0,.004))],s=[C+2.85,C+3.25,C+3.70,C+4.05];
     if(t<s[1])hand.lerpVectors(p[0],p[1],S(s[0],s[1],t));else if(t<s[2])hand.lerpVectors(p[1],p[2],S(s[1],s[2],t));else hand.lerpVectors(p[2],p[3],S(s[2],s[3],t));hr.carry=hand;
     if(reach>0){const grip=S(C+2.55,C+2.85,t)*(1-S(C+4.05,C+4.3,t)),q=aimed(hr,rackDir);walk.hands={R:hr.arm('R',reach,{at:near(hr,hand),hold:PINCH,along:[q[0]*.86+.10,q[1]+.10,q[2]*.86],up:[-.15,1,.10],pole:[-.85,-.75,-.2],grip:['touch','pinch',mix(.45,1,grip)]})}}
     walk.turn=.40*read-.20*reach+.34*S(D+.9,D+1.6,t);walk.nod=.20*read+.06*reach+.02;hr.pose(walk)}
@@ -119,18 +125,18 @@ self.film={
    const state=t<A+4.9?0:t<C+3.9?1:2;if(state!==cardState){cardState=state;cards[3].userData.map.redraw(state)}
    easel.updateMatrixWorld(true);const second=S(C+3.5,C+4.0,t);
    cards.forEach((g,n)=>{const s=START[n],u=clamp((t-s)/LONG),from=note.localToWorld(v3(rowX[n],rowY[n],.02));show(g,S(0,.16,u)*mix(.55,1,S(0,.45,u)));if(!g.visible)return;
-    if(n<3){flight(g,from,inside(pocket(['Minh Quân','Đức Quân','Lan'][n]),n===1?.074*second:0,n===1?-.392:-.386),u);return}
+    if(n<3){flight(g,from,inside(pocket(['Minh Quân','Đức Quân','Lan'][n]),n===(owner==='Đức Quân'?1:0)?.074*second:0,n<2?-.392:-.386),u);return}
     // The fourth card stops in front of the rack, because two pockets would fit.
     const a=Q(0,1,u),down=Q(B+3.0,B+4.0,t),doubt=hump(B+2.1,B+2.3,B+2.75,B+3.0,t);p1.lerpVectors(from,v3(-.05,1.55,.55),a);p2.lerpVectors(v3(-.05,1.55,.55),HOVER,a);g.position.lerpVectors(p1,p2,a);q1.copy(camera.quaternion);g.quaternion.copy(q1);g.rotateZ(.05*sin(t*1.6)+.09*doubt*sin((t-B)*15));const big=mix(1,1.22,a);
     if(down>0){const to=inside(holder,.078),over=v3(to.x,to.y+.19,-.30),d1=S(0,.72,down),d2=S(.72,1,down);p1.lerpVectors(HOVER,over,d1);p1.z+=.10*sin(PI*d1);g.position.copy(p1.lerp(to,d2));g.quaternion.slerp(q0.identity(),d1)}g.scale.setScalar(max(.001,S(0,.16,u)*mix(.55,big,S(0,.45,u))*mix(1,1/1.22,S(0,.7,down))));
-    if(t>C+2.85&&hr.carry){g.position.copy(hr.carry).add(v3(-.150,0,0));g.quaternion.identity();g.rotateX(-.10*hump(C+2.95,C+3.2,C+3.7,C+4.0,t))}if(t>C+4.05)g.position.copy(inside(pocket('Đức Quân')))});
+    if(t>C+2.85&&hr.carry){g.position.copy(hr.carry).add(v3(-.150,0,0));g.quaternion.identity();g.rotateX(-.10*hump(C+2.95,C+3.2,C+3.7,C+4.0,t))}if(t>C+4.05)g.position.copy(inside(pocket(owner)))});
    // Lamps: green when a card is in, amber where the software does not guess.
    const inAt={'Minh Quân':START[0]+LONG,'Đức Quân':START[1]+LONG,'Lan':START[2]+LONG},torn=hump(B+.5,B+.9,B+2.7,B+3.1,t),waiting=S(B+3.9,B+4.2,t)*(1-S(C+3.0,C+3.3,t)),blink=.72+.28*sin(t*6.5);
-   pockets.forEach((p,n)=>{const own2=inAt[p.name],on=p.name===null?waiting*blink:own2?S(own2-.12,own2+.12,t):0,sent=p.name?hump(D+.25+n*.05,D+.4+n*.05,D+.9+n*.05,D+1.4+n*.05,t):0,tieOf=tie.includes(p)?torn:0,flare=own2?Math.exp(-max(0,t-own2)*3)*(t>own2?1:0):0,again=p.name==='Đức Quân'&&t>C+4.05?Math.exp(-(t-C-4.05)*2.2):0,k=max(on,sent);
+   pockets.forEach((p,n)=>{const own2=inAt[p.name],on=p.name===null?waiting*blink:own2?S(own2-.12,own2+.12,t):0,sent=p.name?hump(D+.25+n*.05,D+.4+n*.05,D+.9+n*.05,D+1.4+n*.05,t):0,tieOf=tie.includes(p)?torn:0,flare=own2?Math.exp(-max(0,t-own2)*3)*(t>own2?1:0):0,again=p.name===owner&&t>C+4.05?Math.exp(-(t-C-4.05)*2.2):0,k=max(on,sent);
     p.bulb.material.color.setHex(p.name===null?0xffa21f:0x38d996).lerp(tone.setHex(0x7d8a8f),1-k);p.bulb.material.emissive.setHex(p.name===null?0xffa21f:0x2fe08f);p.bulb.material.emissiveIntensity=1.3*k;p.halo2.material.opacity=k*(.55+.45*max(flare,again));p.halo2.scale.setScalar(1+1.2*max(flare,again));p.halo2.visible=k>.01;p.amber2.visible=tieOf>.01;p.amber2.material.opacity=tieOf*blink;p.frame.visible=tieOf>.01||p.name===null&&waiting>.01;p.frame.material.opacity=max(tieOf,p.name===null?waiting*.9:0)*(.55+.45*blink)});
    arrows.forEach((g,n)=>{const k=S(B+.7+n*.25,B+1.15+n*.25,t)*(1-S(B+2.65,B+2.95,t));g.visible=k>.01;g.scale.setScalar(1);g.position.set(0,.03*(1-k),0);g.traverse(o=>{if(o.isMesh){o.material.transparent=true;o.material.opacity=k}})});
    ask.position.set(HOVER.x+.215,HOVER.y+.115,HOVER.z+.04);show(ask,pop(B+.35,t,.45)*(1-S(B+2.85,B+3.05,t))*(1+.06*sin(t*6)));
-   {const p=pocket('Đức Quân').g.position;ok.position.set(p.x+.17,p.y+.205,-.30)}show(ok,pop(C+4.15,t,.45)*(1-S(D+.1,D+.5,t)));
+   {const p=pocket(owner).g.position;ok.position.set(p.x+.17,p.y+.205,-.30)}show(ok,pop(C+4.15,t,.45)*(1-S(D+.1,D+.5,t)));
    // The export: what is in the rack goes into the laptop, and five sheets come out.
    const load=S(D-.4,D+.4,t);easel.position.y=.74;easel.scale.setScalar(max(.001,1-S(D-.1,D+.5,t)));pc2.visible=load>.01;pc2.scale.setScalar(max(.001,load));pots.visible=t<D+.3;
    drops.forEach(({m,p,i:n})=>{const s=D+.45+n*.055,u=clamp((t-s)/.85);m.visible=u>0&&u<1;if(!m.visible)return;const a=Q(0,1,u);p1.set(p.g.position.x,p.g.position.y+.03,-.35);p2.set(.14,.90,.10);m.position.lerpVectors(p1,p2,a);m.position.z+=.22*sin(PI*a);m.position.y+=.10*sin(PI*a);m.quaternion.copy(camera.quaternion);m.scale.setScalar(1.9-.9*a);m.material.color.setHex(n%2?0xffb070:0x7fe3b6)});

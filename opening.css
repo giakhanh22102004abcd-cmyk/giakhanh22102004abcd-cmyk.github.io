@@ -95,6 +95,8 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
 :is(.telling-steps,.wall-tile .film-steps) button:after{background:#fff;transform:scaleX(0);transform-origin:0 0}
 :is(.telling-steps,.wall-tile .film-steps) .done button:after{transform:none}
 :is(.telling-steps,.wall-tile .film-steps) .on button:after{transform:scaleX(var(--go,0))}
+.telling>.trial{grid-column:1/-1;padding-bottom:0}
+.telling:has(.used) .telling-now{display:none}
 .telling-note{text-wrap:pretty;font:400 .9rem/1.4 var(--body);color:#b9c8cc}
 
 /* Names of things in the film, tied to them by a line */
@@ -137,6 +139,7 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
  .opening .telling-steps{order:3;margin-top:6px}
  .opening .telling-now{order:5;min-height:2.7em;margin-top:8px;font:400 clamp(1.08rem,4.4vw,1.4rem)/1.35 var(--read);color:#dfe8e8;text-shadow:none}
  .opening:not(.scene) .telling-now{order:4;margin-top:4px}
+ .opening .telling>.trial{order:2;margin-top:2px;padding-top:0}
  .opening .telling-note{order:6}
  .opening .telling-tools{order:2;align-self:flex-end;position:relative;z-index:3;margin:-58px 5% 14px}
  .screen .film-hint{right:14px;top:12px;font-size:.88rem}

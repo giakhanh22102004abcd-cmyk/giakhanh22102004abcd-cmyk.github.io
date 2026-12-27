@@ -7,10 +7,10 @@ const english=document.documentElement.lang==='en',tr=(vi,en)=>english?en:vi,rev
 /* box: the frame of the film. onTime: the second that is shown. onReady, onFail: the scene stands, or this
    machine cannot draw it. things: what has a name on the picture, onPlaces gets their places. For the
    first screen: shape (wide or square), and part() says how large the whole film would be in this frame and where
-   the frame begins in it. */
-function open(box,{name,label,total,time,shape,part,things,before=null,onTime,onReady,onFail,onPlaces}){
+   the frame begins in it. seat(row): where the row of things to try goes, if not right under the picture. */
+function open(box,{name,label,total,time,shape,part,things,before=null,seat,onTime,onReady,onFail,onPlaces}){
  const canvas=document.createElement('canvas'),pen=canvas.getContext('bitmaprenderer'),hint=document.createElement('p'),worker=new Worker('scripts/films/live-engine.js'+revision),fingers=new Map(),view={turn:0,tilt:0,near:1,way:1,trip:0},glide={turn:0,tilt:0};
- let t=time,playing=false,busy=false,ready=false,closed=false,seen=true,fresh=true,fine=false,scale=1,usual=30,room=[-1.4,1.4],drag=null,held=false,last=0,loop=0,times=[],sent=0,rest=0,hello=0,movedAt=0,press=null,flight=null,visiting=false,told=0;
+ let act=null,bar=null,t=time,playing=false,busy=false,ready=false,closed=false,seen=true,fresh=true,fine=false,scale=1,usual=30,room=[-1.4,1.4],drag=null,held=false,last=0,loop=0,times=[],sent=0,rest=0,hello=0,movedAt=0,press=null,flight=null,visiting=false,told=0;
  canvas.className='film-live';canvas.tabIndex=0;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',tr('Cảnh 3D: ','3D scene: ')+label+'. '+tr('Phím mũi tên để xoay, phím cộng và trừ để lại gần hoặc lùi ra, phím Enter để tới vật ở giữa, phím Esc để về toàn cảnh.','Arrow keys turn it, plus and minus come nearer or go back, Enter goes to the thing in the middle, Escape back to the whole scene.'));
  hint.className='film-hint';hint.setAttribute('role','status');hint.textContent=tr('Đang dựng cảnh 3D…','Building the 3D scene…');box.insertBefore(canvas,before);box.append(hint);
  const fail=reason=>{if(closed)return;console.warn('live scene: '+reason);close();onFail()};
@@ -20,6 +20,7 @@ function open(box,{name,label,total,time,shape,part,things,before=null,onTime,on
   if(closed)return;
   if(d.type==='failed')return fail(d.reason);
   if(d.type==='ready'){ready=true;clearTimeout(patience);fresh=true;wake();return}
+  if(d.type==='acted')return acted(d);
   if(d.type==='picked')return fly(d);
   busy=false;pen.transferFromImageBitmap(d.picture);if(d.room&&!flight)room=d.room;if(d.places)onPlaces?.(d.places);
   if(d.lost&&visiting&&!flight)pick({back:true});
@@ -32,13 +33,13 @@ function open(box,{name,label,total,time,shape,part,things,before=null,onTime,on
   }
   if(!box.classList.contains('turning')){
    box.classList.add('turning');hint.textContent=matchMedia('(pointer:coarse)').matches?tr('Vuốt ngang để xoay, chạm vào vật để tới gần','Swipe to turn, tap a thing to go to it'):tr('Kéo để xoay, bấm vào vật để tới gần','Drag to turn, press a thing to go to it');
-   if(!calm.matches)hello=performance.now()+500;setTimeout(()=>hint.classList.add('gone'),7000);onReady();
+   if(!calm.matches)hello=performance.now()+500;setTimeout(()=>hint.classList.add('gone'),7000);bar=tryOut(name,box,seat,key=>{if(ready){hello=0;worker.postMessage({type:'act',key})}});onReady();
   }
   wake();
  };
  worker.postMessage({type:'open',name,shape,things});
  const size=k=>{const r=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),q=Math.min(1,1600/(r.width*d))*d*k;return [Math.max(2,Math.round(r.width*q)),Math.max(2,Math.round(r.height*q))]};
- const draw=k=>{busy=true;sent=performance.now();const [W,H]=size(k);worker.postMessage({type:'look',t,...view,W,H,part:part?.()})};
+ const draw=k=>{busy=true;sent=performance.now();const [W,H]=size(k);worker.postMessage({type:'look',t,...view,W,H,part:part?.(),clock:act?.clock||0})};
  const wake=()=>{if(!loop&&!closed)loop=requestAnimationFrame(step)};
  const moving=()=>!!hello||!!flight||!drag&&(Math.abs(outside())>.002||Math.abs(glide.turn)>.0004||Math.abs(glide.tilt)>.0004);
  // room: how far the scene can be tilted and, where it matters, turned at this moment.
@@ -47,6 +48,8 @@ function open(box,{name,label,total,time,shape,part,things,before=null,onTime,on
  function step(now){
   loop=0;const past=Math.min(.1,(now-(last||now))/1000);last=now;
   if(playing&&seen){t+=past;if(t>=total)t-=total;fresh=true;onTime(t)}
+  // Something that the visitor tried runs by a clock of its own, and the film moves from one second to another with it.
+  if(act&&!act.over&&seen){act.clock=calm.matches?act.run:Math.min(act.run,bar.sound?bar.sound.currentTime:act.clock+past);const u=act.clock/act.run;t=act.from+(act.to-act.from)*u;fresh=true;onTime(t);if(u>=1||bar.sound?.ended){act.over=true;act.clock=act.run}}
   if(!drag&&Math.abs(outside())>.002){view.turn+=outside()*(1-.9**(past*60||1));fresh=true}
   if(flight){
    const u=clamp((now-flight.at)/flight.time,0,1),e=u*u*(3-2*u);if(!flight.only)view.way=e;if(!flight.free)for(const k of ['turn','tilt','near'])view[k]=flight.from[k]+(flight.to[k]-flight.from[k])*e;
@@ -56,11 +59,17 @@ function open(box,{name,label,total,time,shape,part,things,before=null,onTime,on
   if(hello&&now>hello){const u=(now-hello)/2600;view.turn=u<1?.3*Math.sin(Math.PI*u)**2:0;if(u>=1)hello=0;fresh=true}
   else if(!hello&&!flight&&moving()){turn(glide.turn,glide.tilt);const k=.9**(past*60);glide.turn*=k;glide.tilt*=k;fresh=true}
   if(fresh&&ready&&!busy&&seen&&!document.hidden){fresh=false;draw(scale)}
-  if(playing&&seen||fresh&&!busy&&seen||moving())wake();else last=0;
+  if(playing&&seen||act&&!act.over&&seen||fresh&&!busy&&seen||moving())wake();else last=0;
  }
  /* A press without a pull: the worker looks which thing lies under it, and the view goes there. A press beside it, the
     Escape key or the next step of the film lead back to the view of the film. */
  const pick=o=>{if(ready&&!flight)worker.postMessage({type:'pick',...o})};
+ // The answer of the scene to what the visitor tried: from which second to which the film moves, how long that takes, and what to say.
+ function acted(d){
+  if(d.none)return;playing=false;act={clock:0,over:false,...d};bar?.tell(d);box.classList.toggle('bare',!!d.bare);if(visiting&&!d.stay){visiting=false;flight=null;Object.assign(view,{turn:0,tilt:0,near:1});worker.postMessage({type:'pick',back:true,now:true})}
+  hint.classList.add('gone');t=d.from;onTime(t);dispatchEvent(new CustomEvent('gk-act',{detail:d.key}));last=0;fresh=true;wake();
+ }
+ const forget=()=>{if(!act)return;act=null;box.classList.remove('bare');bar?.tell(null);worker.postMessage({type:'act',key:null})};
  function fly(d){
   if(d.none)return;
   if(d.zoom){hello=glide.turn=glide.tilt=0;const {turn,tilt,near}=view;flight={at:performance.now(),time:calm.matches?1:700,from:{turn,tilt,near},to:{turn,tilt,near:near>.8?.56:1},free:false,only:true};last=0;wake();return}
@@ -88,8 +97,28 @@ function open(box,{name,label,total,time,shape,part,things,before=null,onTime,on
  canvas.addEventListener('keydown',e=>{const k={ArrowLeft:[.14,0],ArrowRight:[-.14,0],ArrowUp:[0,-.09],ArrowDown:[0,.09]}[e.key];if(k){turn(...k);touched()}else if(e.key==='+'||e.key==='=')zoom(.88);else if(e.key==='-')zoom(1.14);else if(e.key==='Enter')pick({x:.5,y:.5});else if(e.key==='Escape'&&visiting)pick({back:true});else return;e.preventDefault();e.stopPropagation()});
  const wide=new ResizeObserver(()=>{fresh=true;wake()});wide.observe(box);const near=new IntersectionObserver(([e])=>{seen=e.isIntersecting;last=0;if(seen)wake()});near.observe(box);
  const back=()=>{if(!document.hidden){last=0;fresh=true;wake()}};document.addEventListener('visibilitychange',back);
- function close(){if(closed)return;closed=true;clearTimeout(patience);clearTimeout(rest);cancelAnimationFrame(loop);worker.terminate();wide.disconnect();near.disconnect();document.removeEventListener('visibilitychange',back);box.classList.remove('turning','touched');hint.remove();setTimeout(()=>canvas.remove(),450)}
- return {close,get t(){return t},get playing(){return playing},play(on=true){playing=on;hello=0;last=0;wake()},seek(s){if(visiting){visiting=false;flight=null;Object.assign(view,{turn:0,tilt:0,near:1});worker.postMessage({type:'pick',back:true,now:true})}t=s;hello=0;fresh=true;onTime(t);wake()},focus(){canvas.focus({preventScroll:true})},visit(n){pick({n})},view};
+ function close(){if(closed)return;closed=true;clearTimeout(patience);clearTimeout(rest);cancelAnimationFrame(loop);worker.terminate();bar?.close();wide.disconnect();near.disconnect();document.removeEventListener('visibilitychange',back);box.classList.remove('turning','touched','bare');hint.remove();setTimeout(()=>canvas.remove(),450)}
+ return {close,get t(){return t},get playing(){return playing},play(on=true){if(on)forget();playing=on;hello=0;last=0;wake()},act:key=>worker.postMessage({type:'act',key}),seek(s){forget();if(visiting){visiting=false;flight=null;Object.assign(view,{turn:0,tilt:0,near:1});worker.postMessage({type:'pick',back:true,now:true})}t=s;hello=0;fresh=true;onTime(t);wake()},focus(){canvas.focus({preventScroll:true})},visit(n){pick({n})},view};
 }
+/* The row under the picture: one sentence, and what can be tried. The scene itself says what comes of it. */
+function tryOut(name,box,seat,go){
+ const plan=trials[name];if(!plan)return null;
+ const row=document.createElement('div'),ask=document.createElement('p'),chips=document.createElement('div'),say=document.createElement('p');
+ row.className='trial';ask.className='trial-ask';ask.textContent=tr(...plan.ask);chips.className='trial-chips';chips.setAttribute('role','group');chips.setAttribute('aria-label',ask.textContent);say.className='trial-say';say.setAttribute('role','status');
+ let sound=null;const quiet=()=>{sound?.pause();sound=null};
+ const list=plan.chips.map(([key,vi,en,file])=>{const b=document.createElement('button');b.type='button';b.textContent=tr(vi,en);b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{quiet();if(file){sound=new Audio(file+revision);sound.play().catch(()=>{sound=null})}go(key)});chips.append(b);return [key,b]});
+ if(plan.type){const form=document.createElement('form'),field=document.createElement('input'),send=document.createElement('button');form.className='trial-type';field.type='text';field.maxLength=60;field.autocomplete='off';field.placeholder=tr(...plan.type);field.setAttribute('aria-label',field.placeholder);send.type='submit';send.textContent=tr('Hỏi','Ask');form.append(field,send);form.addEventListener('submit',e=>{e.preventDefault();if(field.value.trim())go('ask:'+field.value.trim())});for(const kind of ['keydown','keyup'])form.addEventListener(kind,e=>e.stopPropagation());chips.append(form)}
+ row.append(ask,chips,say);if(seat)seat(row);else box.after(row);
+ return {get sound(){return sound},tell(d){const on=d?.on||(d?[d.key]:[]);for(const [key,b] of list)b.setAttribute('aria-pressed',String(on.includes(key)));if(!d)quiet();say.textContent=d?.say?tr(...d.say):'';if(d&&plan.then)ask.textContent=tr(...plan.then);row.classList.toggle('used',!!d)},close(){quiet();row.remove()}};
+}
+/* What can be tried in every scene. ask stands there at first, then as soon as the thing itself is in the picture.
+   chips: the key for self.act in the script of the film, its words, and a sound that comes with it. */
+const trials={
+ intern:{ask:['Thử cho nghỉ thêm một ngày, xem ngày kết thúc dời đi','Add a day off and watch the end date move'],then:['Bấm thẳng vào một ô trên lịch cũng được','You can also press any day on the calendar'],chips:[['day:7','Nghỉ thứ Tư, tuần 2','Wednesday off, week 2'],['day:24','Nghỉ thứ Sáu, tuần 5','Friday off, week 5'],['clear','Bỏ hết ngày nghỉ','No holidays at all']]},
+ health:{ask:['Đổi một điều trong hồ sơ, xem kim cân chạy tới đâu','Change one thing in the record and watch the needle'],then:['So hai hồ sơ chỉ khác điều vừa bấm, không phải dự đoán hiệu quả điều trị','Two records that differ only in what you pressed, not a forecast of what treatment does'],chips:[['pressure','Không tăng huyết áp','No high blood pressure'],['smoke','Chưa từng hút thuốc','Never smoked'],['fat','Mỡ máu bình thường','Normal cholesterol']]},
+ airway:{ask:['Thả một vật vào đường thở, xem phổi nào còn nhận được khí','Drop an object into the airway and see which lung still gets air'],then:['Bên phải, bên trái là của người trong hình','Right and left are those of the person in the picture'],chips:[['windpipe','Kẹt ở khí quản','Stuck in the windpipe'],['right','Rơi vào phế quản phải','Into the right bronchus'],['left','Rơi vào phế quản trái','Into the left bronchus']]},
+ attend:{ask:['“Quân OT 1h” là của ai? Bạn quyết thay nhân sự','“Quân OT 1h”: whose hour is it? Decide for HR'],then:['Tên khớp hai người thì phần mềm giữ lại, chờ người quyết định','A name that fits two people is held until a person decides'],chips:[['minh','Là Minh Quân','It is Minh Quân'],['duc','Là Đức Quân','It is Đức Quân']]},
+ pdf:{ask:['Hỏi sổ tay mẫu này một câu, xem ngăn nào mở','Ask this sample handbook a question and see which drawers open'],then:['Gõ không dấu cũng được, máy tự thêm dấu','Vietnamese without accents works too'],chips:[['ask:mat khau dai bao nhieu','mat khau dai bao nhieu','mat khau dai bao nhieu (password)'],['ask:nghi om bao truoc may gio','nghi om bao truoc may gio','nghi om bao truoc may gio (sick leave)']],type:['Câu hỏi của bạn','Your question in Vietnamese']}
+};
 return {open};
 })();

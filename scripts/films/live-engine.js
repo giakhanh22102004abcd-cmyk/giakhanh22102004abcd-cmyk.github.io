@@ -6,7 +6,7 @@ let at=t=>t,things=null;
 /* On the first screen the scene stands beside the words and runs at its own pace, see opening-plan.js. The page
    always learns where the things are that it puts a name on. */
 function begin({name,shape,things:named}){
- if(!shape){things=named||null;return open({name,W:1280,H:800})}
+ if(!shape){things=named||null;return open({name,W:1280,H:800}).then(async info=>{await self.ready?.();return info})}
  importScripts('/scripts/films/opening-plan.js');const {views,pace,sizes,warp,names}=self.openingPlan,[W,H]=sizes[shape];
  orbit.part=[W,H,0,0];things=names[name].map(([thing])=>thing);
  return open({name,W,H,view:views[name][shape]}).then(info=>{at=warp(info.steps,pace[name]);return info});
@@ -21,10 +21,11 @@ const ray=new T.Raycaster(),seen=o=>{for(;o;o=o.parent)if(!o.visible)return fals
 // What cannot be pressed: light, glass, shadows, the blurred pictures behind a scene, and things as large as a room.
 const solid=o=>{const m=[].concat(o.material)[0];return !(m.transparent&&(m.opacity<.35||m.blending===T.AdditiveBlending)||m.type==='ShadowMaterial'||curtains.includes(o)||veils.has(o))};
 function sizeOf(o){const g=o.isInstancedMesh?(o.boundingSphere||o.computeBoundingSphere(),o):(o.geometry.boundingSphere||o.geometry.computeBoundingSphere(),o.geometry),s=o.getWorldScale(v3());return {r:g.boundingSphere.radius*max(s.x,s.y,s.z),middle:g.boundingSphere.center.clone()}}
+const under=(x,y)=>{ray.camera=camera;ray.setFromCamera(new T.Vector2(2*x-1,1-2*y),camera);const list=[];scene.traverseVisible(o=>{if(o.isMesh&&solid(o))list.push(o)});return ray.intersectObjects(list,false)[0]};
+// A thing that does something when it is pressed: self.touch(hit) of the film names it.
+const touch=({x,y})=>{if(!self.touch||shot?.soft)return;const hit=under(x,y);return hit&&self.touch(hit)};
 function find(x,y){
- ray.camera=camera;ray.setFromCamera(new T.Vector2(2*x-1,1-2*y),camera);
- const list=[];scene.traverseVisible(o=>{if(o.isMesh&&solid(o))list.push(o)});
- const hit=ray.intersectObjects(list,false)[0];if(!hit)return null;
+ const hit=under(x,y);if(!hit)return null;
  const o=hit.object,{r,middle}=sizeOf(o);if(r>2.3)return null;
  // A small thing comes to the middle as a whole, of a large one the place that was pressed.
  const p=r<.3&&!o.isInstancedMesh?middle:o.worldToLocal(hit.point.clone()),lens=(shot.lens||self.film.lens||26)/2*PI/180;
@@ -40,18 +41,24 @@ function pick({x,y,n,back,now}){
  const p=thing.point(),d=camera.position.clone().sub(p),arm=kept.eye.clone().sub(p);
  return {trip,turn:wrap(Math.atan2(d.x,d.z)-Math.atan2(arm.x,arm.z)),tilt:Math.asin(d.y/d.length())-Math.asin(arm.y/arm.length())};
 }
-return {pick,
+return {pick,touch,
  aim:d=>here||next?{a:here,b:next,e:d.trip===trip?d.way:0}:null,
  lost:d=>!!next&&d.trip===trip&&(next.step!==kept.i||!!next.o&&!seen(next.o))};
 })();
+/* What the visitor tries out: a film that offers something has self.act(key). It gives back from which second of the
+   film to which, how many seconds that takes and what to say. self.clock counts from the press. null: the film again. */
+const tried=key=>{kept=null;const r=self.act?.(key);self.trial=key===null?null:r||self.trial;if(key===null)return;postMessage(r?{type:'acted',key,...r,from:back(r.from),to:back(r.to??r.from)}:{type:'acted',none:true})};
+// On the first screen the scene runs at its own pace: the second of the page for a second of the film.
+const back=s=>{if(!self.openingPlan)return s;let a=0,b=60;for(let i=0;i<40;i++){const m=(a+b)/2;if(at(m)<s)a=m;else b=m}return a};
 onmessage=async({data:d})=>{
  try{
   if(d.type==='open'){orbit={turn:0,tilt:0,near:1,room:null};await begin(d);postMessage({type:'ready'});return}
-  if(d.type==='pick'){postMessage({type:'picked',...visit.pick(d)});return}
+  if(d.type==='act'){tried(d.key);return}
+  if(d.type==='pick'){const key=d.back||d.n!==undefined?undefined:visit.touch(d);if(key!==undefined)tried(key);else postMessage({type:'picked',...visit.pick(d)});return}
   if(canvas.width!==d.W||canvas.height!==d.H){renderer.setSize(d.W,d.H,false);sheetOf.width=d.W;sheetOf.height=d.H}
   // part: how large the whole film would be in this frame, and where its cut-out begins.
   Object.assign(orbit,{turn:d.turn,tilt:d.tilt,near:d.near,aim:visit.aim(d)});if(d.part)orbit.part=[d.part[0]*d.W,d.part[1]*d.H,d.part[2]*d.W,d.part[3]*d.H];
-  frame(clamp(at(d.t),0,total-.001));
+  self.clock=d.clock||0;frame(clamp(at(d.t),0,total-.001));
   // Seen from the side or from behind, a thing may stand behind others. Then it goes without its name.
   const round=abs(((d.turn+PI)%(2*PI)+2*PI)%(2*PI)-PI)>1.1,lost=visit.lost(d);
   const picture=(direct?canvas:sheetOf).transferToImageBitmap();postMessage({type:'picture',picture,t:d.t,room:orbit.room,lost,places:things?.map(thing=>round?null:placeOf(thing))},[picture]);

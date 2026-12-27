@@ -208,7 +208,7 @@ async function enter(){
  kit.ahead(story.film,true);let open;try{({open}=await kit.load())}catch{cannot();return}
  // Only one scene is alive at a time.
  dispatchEvent(new CustomEvent('gk-scene',{detail:screen}));
- live=open(screen,{name:story.film,shape:shape(),label:steps[max(0,step)],total:story.total,time:reel.video?.currentTime||clock,before:layer,
+ live=open(screen,{name:story.film,shape:shape(),label:steps[max(0,step)],total:story.total,time:reel.video?.currentTime||clock,before:layer,seat:row=>telling.append(row),
   part:()=>{const w=screen.clientWidth,h=screen.clientHeight;return [film.w/w,film.h/h,-film.x/w,-film.y/h]},
   onTime:show,onPlaces:list=>{places=list;tie(clock)},onFail:cannot,onReady:()=>{turner.disabled=false;screen.classList.remove('waiting');face(true);show(live.t);state();live.focus()}});
  state();

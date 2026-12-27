@@ -19,8 +19,10 @@ function load({revision='',small=false}={}){
 
 function make(T,data){
  /* open: the rib cage is taken away. glass: the lungs turn clear. air: the object falls and
-    closes the airway. starve: the lungs get nothing. calm: what does not matter now steps back. */
- const {v3,surface,join,state,tissue,shadowOf,tubes,airway,flow,painted}=kit(T,{id:'chest',values:{open:0,glass:0,air:0,starve:0,calm:0,breath:0,time:0,fade:1},glsl:`
+    closes the airway. starve: the lungs get nothing. calm: what does not matter now steps back.
+    stop: how far down the upper airway the object lies. right, left, half, deep: it lies in one main bronchus, and
+    only the lung on that side of the body gets nothing. */
+ const {v3,surface,join,state,tissue,shadowOf,tubes,airway,flow,painted}=kit(T,{id:'chest',values:{open:0,glass:0,air:0,starve:0,calm:0,breath:0,time:0,fade:1,right:1,left:1,half:0,stop:.587,deep:-1},glsl:`
 float wave(vec3 p){return .035*sin(p.x*8.+p.z*5.)+.02*sin(p.x*19.-p.z*7.);}
 // The figure fades out at the upper arms and below the lungs.
 float edge(vec3 p){return ramp(-4.36,-3.92,p.y)*(1.-ramp(1.92,2.36,abs(p.x)));}
@@ -28,10 +30,11 @@ vec3 hush(vec3 c){return mix(c,dot(c,vec3(.3,.55,.15))*vec3(.40,.60,.70)+vec3(.0
  // Two pictures side by side: the lungs with the collar bones, and what lies between them.
  const FRONT=`vec2 place(vec3 p){float v=(-.45-p.y)/3.5;return vPart<6.5?vec2((p.x+1.5)/4.5,v):vec2(2./3.+(p.x+.68)/4.5,v);}`;
  // Breathing in, the lungs widen a little and follow the diaphragm down.
- const SWELL=`
- transformed.x+=sign(position.x)*.05*gBreath*smoothstep(.2,1.2,abs(position.x));
- transformed.z+=.055*gBreath*smoothstep(-.2,.9,position.z);
- transformed.y-=.15*gBreath*(1.-smoothstep(-3.7,-2.,position.y));`;
+ const SIDE='(vP.x<-.005?gRight:gLeft)',SWELL=`
+ float lungful=mix(gBreath,.1,gHalf*(position.x<-.005?gRight:gLeft)*smoothstep(0.,.7,gAir));
+ transformed.x+=sign(position.x)*.05*lungful*smoothstep(.2,1.2,abs(position.x));
+ transformed.z+=.055*lungful*smoothstep(-.2,.9,position.z);
+ transformed.y-=.15*lungful*(1.-smoothstep(-3.7,-2.,position.y));`;
  const {parts,vessels}=data,map=painted(data.picture),root=new T.Group(),layers={};
  const ribs=Object.keys(parts).filter(n=>/^rib/.test(n)),cage=[...ribs,'manubrium','sternum','xiphoid','cartR','cartL'],spine=Object.keys(parts).filter(n=>/^[ct]\d/.test(n)).concat('disc');
  const number=Object.fromEntries([...Object.keys(parts),...Object.keys(vessels),'nasalair','pharynx','larynxair','tracheaair'].map((n,i)=>[n,i]));
@@ -53,7 +56,7 @@ vec3 hush(vec3 c){return mix(c,dot(c,vec3(.3,.55,.15))*vec3(.40,.60,.70)+vec3(.0
  layers.veil=add(LUNGS,veil,2,false);
  layers.lungs=add(LUNGS,tissue({...painting,rough:.62,glass:true,move:SWELL,look:`
  float lum=dot(diffuseColor.rgb,vec3(.3,.55,.15));
- diffuseColor.rgb=mix(diffuseColor.rgb*(1.+.10*gBreath),lum*vec3(.62,.66,.86)+vec3(.0,.004,.014),.86*gStarve);
+ diffuseColor.rgb=mix(diffuseColor.rgb*(1.+.10*gBreath),lum*vec3(.62,.66,.86)+vec3(.0,.004,.014),.86*gStarve*${SIDE});
  diffuseColor.a*=1.-.80*gGlass;`}),3);
  /* Air: light that runs down while the lungs fill and up while they empty. Below the object the
     way stays dark. far: decimetres from the nostrils. */
@@ -62,8 +65,8 @@ vec3 hush(vec3 c){return mix(c,dot(c,vec3(.3,.55,.15))*vec3(.40,.60,.70)+vec3(.0
  float rim=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),1.5);
  diffuseColor.rgb=mix(mix(vec3(.0,.27,.62),vec3(.22,.86,1.),band),vec3(.10,.15,.19),shut);
  diffuseColor.a*=mix(.42+.55*band+.30*rim,.10+.18*rim,shut)*mix(.30,1.,ramp(.75,1.35,far));`;
- layers.air=new T.Mesh(airway(number),flow({look:breeze('vWay*3.','ramp(.578,.596,vWay)*gAir'),ghost:.92}));layers.air.renderOrder=6;
- layers.breath=new T.Mesh(tree(),flow({look:breeze('3.+vWay*2.7','gAir'),ghost:.9,move:SWELL}));layers.breath.renderOrder=5;
+ layers.air=new T.Mesh(airway(number),flow({look:breeze('vWay*3.','ramp(gStop-.009,gStop+.009,vWay)*gAir'),ghost:.92}));layers.air.renderOrder=6;
+ layers.breath=new T.Mesh(tree(),flow({look:breeze('3.+vWay*2.7','gAir*'+SIDE+'*ramp(gDeep-.02,gDeep+.02,vWay)'),ghost:.9,move:SWELL}));layers.breath.renderOrder=5;
  // The object falls through the throat and stops above the vocal folds, as in the head model.
  const thing=new T.Mesh(new T.RoundedBoxGeometry(.150,.142,.150,6,.066),new T.MeshStandardMaterial({color:0xe8761e,roughness:.35,transparent:true,depthTest:false,emissive:0x7a2c00,emissiveIntensity:.5}));
  thing.renderOrder=8;layers.thing=thing;
@@ -80,10 +83,10 @@ vec3 hush(vec3 c){return mix(c,dot(c,vec3(.3,.55,.15))*vec3(.40,.60,.70)+vec3(.0
  root.traverse(q=>{if(q.isMesh){q.material.toneMapped=false;q.material.envMapIntensity=0}});
 
  const ease=t=>t*t*(3-2*t);
- function pose({time=0,open=0,glass=0,air=0,starve=0,calm=0,fade=1}){
+ function pose({time=0,open=0,glass=0,air=0,starve=0,calm=0,fade=1,right=1,left=1,stop=.587,deep=-1,spot=null}){
   // In for two fifths of the time, out for the rest. With a closed airway nothing moves.
-  const p=time/CYCLE%1,breath=p<.42?ease(p/.42):1-ease((p-.42)/.58),held=ease(min(1,air*1.4));
-  const to={time,open,glass,air,starve,calm,fade,breath:breath*(1-held)+.1*held};
+  const p=time/CYCLE%1,breath=p<.42?ease(p/.42):1-ease((p-.42)/.58),half=right*left<1?1:0,held=half?0:ease(min(1,air*1.4));
+  const to={time,open,glass,air,starve,calm,fade,right,left,half,stop,deep,breath:breath*(1-held)+.1*held};
   for(const k in to)state[k].value=to[k];
   layers.cage.visible=open<.999;layers.arch.visible=calm<.6&&glass<.5;
   layers.veil.visible=glass>.01;layers.lungs.material.depthWrite=glass<=.01;
@@ -91,6 +94,7 @@ vec3 hush(vec3 c){return mix(c,dot(c,vec3(.3,.55,.15))*vec3(.40,.60,.70)+vec3(.0
   layers.air.visible=layers.breath.visible=open>.5;layers.breath.material.opacity=.9*Math.max(0,open*2-1)*(1-.75*glass);layers.air.material.opacity=.92*Math.max(0,open*2-1)*(1-.55*glass*(1-calm));
   thing.visible=air>.02;thing.material.opacity=min(1,air*3)*fade;path.getPoint(ease(min(1,air)),thing.position);
   thing.rotation.set(2.2*(1-air),1.4*(1-air),.3);
+  if(spot){thing.visible=true;thing.material.opacity=fade;thing.position.copy(spot)}
  }
  // Whether a point of the rib cage has been taken away.
  const taken=(x,y,z)=>y+.035*sin(x*8+z*5)+.02*sin(x*19-z*7)>.2-5.1*state.open.value;
