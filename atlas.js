@@ -254,7 +254,7 @@ function start(root,key){
   const w=scene.clientWidth,h=scene.clientHeight,sway=.035*sin(time*.45),step={};
   for(const k in layer)step[k]=ease(layer[k]);
   worker.postMessage({type:'draw',time,turn:state.turn+turnBy+sway,tilt:max(-.5,min(.9,state.tilt+tiltBy)),far:exp(state.far),at:[state.x,state.y,state.z],
-   shift:(area.x+area.w/2)/w-.5,rise:.5-(area.y+area.h/2)/h,step,names:labels.map(l=>l.mark),w:width,h:height});
+   shift:(area.x+area.w/2)/w-.5,rise:.5-(area.y+area.h/2)/h,step,names:labels.map(l=>l.mark),w:width,h:height,sure:!root.classList.contains('live')});
  }
  /* Whoever is already looking at the still picture sees the same moment come alive: the same layers are off, and the
     viewer stands where the picture was taken. Seen for a while, the picture stays; otherwise the story begins. */
@@ -268,7 +268,7 @@ function start(root,key){
   busy=false;
   const now=performance.now();
   if(!live)return;
-  pace.frame(now-sent,level);
+  if(root.classList.contains('live'))pace.frame(now-sent,level);
   // The still picture leaves once the scene has had time to show a few frames of its own.
   if(!root.classList.contains('live')){canvas.hidden=false;if(++frames<4)return;if(!same&&inView()){alike();frames=2;return}root.classList.add('live');tell()}
   const ready=fresh&&arrived&&asked.length===labels.length&&asked.every((n,i)=>n===labels[i].mark);

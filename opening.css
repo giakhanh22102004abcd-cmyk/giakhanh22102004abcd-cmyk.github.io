@@ -26,16 +26,21 @@
 .screen.turning .reel{opacity:0;transition:opacity .3s .4s}
 .screen .film-hint{left:auto;right:max(5%,calc((100% - 1392px)/2));top:calc(var(--bar) + 14px)}
 .screen.touched .film-hint{opacity:0}
+/* No header lies on the later scenes, and no name in a scene stands this high. */
+.scene .screen .film-hint{top:18px}
 /* The words need a dark ground, the film needs none. */
+.screen{--foot:linear-gradient(0deg,#0b151a 0,#0b151af0 9%,#0b151ac7 20%,#0b151a80 29%,#0b151a00 43%)}
+/* While the scene is turned by hand, the things to try stand under it, so the dark ground reaches higher. */
+.screen.turning{--foot:linear-gradient(0deg,#0b151a 0,#0b151af0 60px,#0b151ad1 136px,#0b151a94 200px,#0b151a00 310px)}
 .screen:after{
  content:"";position:absolute;inset:0;pointer-events:none;
  background:linear-gradient(90deg,#0b151afa 0,#0b151aee 23%,#0b151abd 36%,#0b151a52 47%,#0b151a00 58%),
-  linear-gradient(0deg,#0b151a 0,#0b151af0 9%,#0b151ac7 20%,#0b151a80 29%,#0b151a00 43%),linear-gradient(180deg,#0b151aa6,#0b151a00 17%);
+  var(--foot),linear-gradient(180deg,#0b151aa6,#0b151a00 17%);
 }
 
 /* The English words are longer, so their dark ground reaches further. */
 html:lang(en) .screen:after{background:linear-gradient(90deg,#0b151afa 0,#0b151aee 27%,#0b151ac7 40%,#0b151a6b 51%,#0b151a00 63%),
-  linear-gradient(0deg,#0b151a 0,#0b151af0 9%,#0b151ac7 20%,#0b151a80 29%,#0b151a00 43%),linear-gradient(180deg,#0b151aa6,#0b151a00 17%)}
+  var(--foot),linear-gradient(180deg,#0b151aa6,#0b151a00 17%)}
 
 .opening .intro{grid-area:words;align-self:center;position:relative;z-index:2;margin-left:var(--side);padding:calc(var(--bar) + 4px) 24px 18px 0}
 .who{display:flex;align-items:center;gap:14px}
@@ -63,7 +68,7 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
 /* The first gradient lets the left edge of the film sink into the ground, as soon as there is ground beside it. */
 .scene .screen:after,html:lang(en) .scene .screen:after{background:linear-gradient(90deg,#0b151a,#0b151a00 min(14%,max(0px,100cqw - var(--h)*2.5)*999)),
   radial-gradient(64% 84% at 0 100%,#0b151af5 0,#0b151ac9 42%,#0b151a00),
-  linear-gradient(0deg,#0b151a 0,#0b151af0 9%,#0b151ac7 20%,#0b151a80 29%,#0b151a00 43%),linear-gradient(180deg,#0b151a,#0b151a00 15%)}
+  var(--foot),linear-gradient(180deg,#0b151a,#0b151a00 15%)}
 
 /* What happens in the film right now */
 .telling{
@@ -98,6 +103,7 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
 :is(.telling-steps,.wall-tile .film-steps) .on button:after{transform:scaleX(var(--go,0))}
 .telling>.trial{grid-column:1/-1;padding-bottom:0}
 .telling:has(.used) .telling-now{display:none}
+@media(min-width:1100px) and (max-height:760px){.opening:has(.screen.turning) .telling-now{display:none}}
 .telling-note{text-wrap:pretty;font:400 .9rem/1.4 var(--body);color:#b9c8cc}
 
 /* Names of things in the film, tied to them by a line */
@@ -143,7 +149,10 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
  .opening .telling>.trial{order:2;margin-top:2px;padding-top:0}
  .opening .telling-note{order:6}
  .opening .telling-tools{order:2;align-self:flex-end;position:relative;z-index:3;margin:-58px 5% 14px}
- .screen .film-hint{right:14px;top:12px;font-size:.88rem}
+ .screen .film-hint,.scene .screen .film-hint{right:14px;top:12px;font-size:.88rem}
+ /* The hint takes the place of the names for its few seconds. */
+ .screen .names{transition:opacity .35s}
+ .screen:not(.touched):has(.film-hint:not(.gone)) .names{opacity:0}
  .telling-note{margin-top:6px}
  .onward{display:none}
  .opening .intro .who{margin:8px 5% 0}

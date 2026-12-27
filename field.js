@@ -36,7 +36,7 @@ const places=[[[.206,.305],[-.247,.304],[.398,.496],[.423,-.193]],[[-.321,.065]]
 let step=-1,level=1,live=false,worker=null,failed=false,opened=false,busy=false,sent=0;
 const pace=window.portfolioFX.pacer(()=>measure());
 let width=0,height=0,area={x:0,y:0,w:1,h:1},time=0,settled=false,arrived=false;
-let turnBy=0,tiltBy=0,spin=0,quiet=0,drag=null,hand=[0,0],lean=[0,0],near=false,beside=true,whole=false;
+let turnBy=0,tiltBy=0,spin=0,quiet=0,drag=null,hand=[0,0],lean=[0,0],near=false,beside=true,whole=false,early=0;
 
 /* The steps */
 function show(next){
@@ -117,9 +117,9 @@ function aim(view){
 }
 // The camera starts at the whole garden, or, when somebody already sees the still picture, where
 // that one was taken: two gardens of different sizes must not fade into each other.
-const inView=()=>{const box=scene.getBoundingClientRect();return box.top<innerHeight&&box.bottom>0};
+const share=()=>{const box=scene.getBoundingClientRect();return max(0,min(box.bottom,innerHeight)-max(box.top,0))/max(1,box.height)};
 function place(){
- whole=step<0&&!inView();
+ whole=step<0&&share()<.3;
  if(!whole)for(const k of keys)delete state[k];
  aim(whole?overview:views[max(0,step)]);
 }
@@ -138,15 +138,20 @@ function send(){
  const box=scene.getBoundingClientRect();
  worker.postMessage({type:'draw',time,turn:state.turn+turnBy+.045*sin(time*.4)+.1*lean[0],tilt:max(-.02,min(.9,state.tilt+tiltBy-.05*lean[1])),
   far:exp(state.far),at:[state.x,state.y,state.z],shift:(area.x+area.w/2)/box.width-.5,rise:.5-(area.y+area.h/2)/box.height,
-  step:{see:state.see,find:state.find,hear:state.hear},face:state.face-.6*max(-.5,min(.5,turnBy)),names:shown.map(s=>s.name),w:width,h:height});
+  step:{see:state.see,find:state.find,hear:state.hear},face:state.face-.6*max(-.5,min(.5,turnBy)),names:shown.map(s=>s.name),w:width,h:height,sure:!story.classList.contains('live')});
 }
 function drawn({names,marks}){
  busy=false;
  if(!live)return;
- pace.frame(performance.now()-sent,level);
- if(!story.classList.contains('live')){
-  if(whole&&inView()){place();return}
-  canvas.hidden=false;story.classList.add('live');
+ if(story.classList.contains('live'))pace.frame(performance.now()-sent,level);
+ else{
+  // The still picture leaves once the model has drawn a few frames in front of somebody.
+  const part=share();
+  if(!part)return;
+  if(whole&&part>.3){place();return}
+  if(canvas.hidden){canvas.hidden=false;early=0}
+  if(++early<3)return;
+  story.classList.add('live');
  }
  const ready=arrived&&settled&&names.length===shown.length&&names.every((n,i)=>n===shown[i].name);
  story.classList.toggle('moving',!ready);
@@ -183,8 +188,8 @@ function start(){
    if(data.type==='drawn')drawn(data);
    else if(data.type==='ready'){
     opened=true;pace.begin();measure();place();
-    // Nobody there yet: the model takes the place of the still picture before anyone comes.
-    if(!inView())send();
+    // Nobody there yet: one frame in advance builds the shaders.
+    if(!share())send();
    }
    else{if(/WebGL2/.test(data.reason))window.portfolioFX.flatten();retreat()}
   };

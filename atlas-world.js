@@ -80,6 +80,7 @@ onmessage=async({data})=>{
   else if(data.type==='pick')postMessage({type:'picked',id:data.id,name:pick(data.x,data.y)});
   else if(data.type==='draw'){
    const marks=draw(data),answer=()=>postMessage({type:'drawn',names:data.names,marks});
+   if(data.sure)await finished(renderer.getContext());
    if(self.requestAnimationFrame)requestAnimationFrame(answer);else answer();
   }
  }catch(error){postMessage({type:'failed',reason:String(error?.stack||error)})}
