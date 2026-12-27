@@ -3,21 +3,17 @@
    and all of them go in when they are pressed. The number itself stays the words of the page, right below, to be pressed, marked and
    read aloud; where nothing can be drawn, the figures made of plain style (style.css) stay. Lengths are dots of the page, y downwards. */
 'use strict';
-window.liveNumber = async function ({desk, number, light, still}) {
-  const {min, max, abs, exp, round, ceil, sqrt, sin, PI} = Math, FAR = 2.3, MANY = 14, word = number.querySelector('span');
-  const canvas = document.createElement('canvas'); canvas.className = 'figures'; canvas.setAttribute('aria-hidden', 'true');
+/* The kiln, for his number and for the keys (keys.js): a canvas on which something cast in this enamel is drawn. What it looks like from every
+   spot is told by the words that come along (GLSL); here is what they have in common: what falls on it, and what is mirrored in it.
+   view: how wide and high the canvas is, how many dots of the screen one of the page has, how far away the eye is; eye: where it looks straight ahead. */
+window.kiln = async function (name, light, words) {
+  const canvas = document.createElement('canvas'); canvas.className = name; canvas.setAttribute('aria-hidden', 'true');
   const gl = canvas.getContext('webgl2', {alpha: true, antialias: false, depth: false}); if (!gl) throw new Error('no WebGL 2');
   if (!light.complete || !light.naturalWidth) await light.decode();
-
   const p = gl.createProgram(), parts = [[gl.VERTEX_SHADER, `#version 300 es
     void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1., 0., 1.); }`], [gl.FRAGMENT_SHADER, `#version 300 es
     precision highp float; precision highp int; precision highp sampler2D; const float PI = 3.14159265;
-    uniform sampler2D light, field; uniform vec4 view, body;      // view: how wide and high the canvas is, how many dots of the screen one of the page has, how far away the eye is; body: how thick the figures are, how round, how far they are pressed in, and where along them a light runs
-    uniform vec2 eye, line, figure[${MANY}]; uniform int many;      // eye: where it looks straight ahead; line: where the figures begin and end, from above; figure: where each of them begins, and how far it comes out
-    out vec4 o;
-    float away(vec2 q) { return texture(field, q / view.xy).r; }      // how far it is to the edge of a figure, less than nothing inside
-    vec2 slope(vec2 q) { float e = max(.5, 1.3 / view.z); vec2 g = vec2(away(q + vec2(e, 0.)) - away(q - vec2(e, 0.)), away(q + vec2(0., e)) - away(q - vec2(0., e))); return g / max(length(g), 1e-3); }
-    float out_(float x) { float up = figure[0].y; for (int i = 1; i < many; i++) if (x >= figure[i].x) up = figure[i].y; return up; }
+    uniform sampler2D light; uniform vec4 view; uniform vec2 eye; out vec4 o;
     vec3 around(vec3 d, float soft) {
       vec2 s = vec2(fract(atan(d.x, -d.z) / (2. * PI)), .5 - asin(clamp(d.y, -1., 1.)) / PI);
       s = soft > .5 ? vec2(clamp(s.x, .008, .992) * .5, 2./3. + clamp(s.y, .016, .984) / 3.) : vec2(clamp(s.x, .004, .996), clamp(s.y, .008, .992) * 2./3.);
@@ -29,12 +25,32 @@ window.liveNumber = async function ({desk, number, light, still}) {
     }
     vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
     float part(float a, vec2 of) { float w = clamp(fwidth(a), .02, 1.2); return clamp((min(of.y, a + w * .5) - max(of.x, a - w * .5)) / w, 0., 1.); }      // how much of this dot sees something that reaches from one angle to another
-    vec3 enamel(vec3 base, vec3 n, vec3 E, float nook, float run) {
+    vec3 enamel(vec3 base, vec3 n, vec3 E, float tint, float run) {      // tint: how much of the colour of the light one sees on it; run: a light that runs over it
       vec3 r = reflect(-E, n), sharp = vec3(.10), soft = sharp; float F = pow(1. - clamp(dot(E, n), 0., 1.), 5.); if (r.z > 0.) { sharp = around(r, 0.); soft = around(r, 1.); }      // what looks towards the front sees nothing but white
       float lamp = r.z > -.2 ? part(atan(r.x, max(r.z, .02)), vec2(-.62, .06)) * part(asin(clamp(r.y, -1., 1.)), vec2(.24, .74)) : 0.;      // the window behind the visitor, a little to the left: a clear line of light along every edge that faces it
-      vec3 c = (base * falls(n) / .133 + (soft * (.008 + .07 * F) + sharp * (.007 + .05 * F)) / .118 + lamp * .85) * nook + run * (.10 + 1.6 * max(dot(n, vec3(-.45, .80, .10)), 0.));
+      vec3 light_ = falls(n); light_ = mix(vec3(dot(light_, vec3(.3333))), light_, tint); vec3 c = base * light_ / .133 + (soft * (.008 + .07 * F) + sharp * (.007 + .05 * F)) / .118 + lamp * .85 + run * (.10 + 1.6 * max(dot(n, vec3(-.45, .80, .10)), 0.));
       return pow(clamp(c / (1. + .08 * c * c), 0., 1.), vec3(1. / 2.2));
     }
+    ${words}`]].map(([type, text]) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(p, s); return s; });
+  gl.linkProgram(p); const aside = gl.getExtension('KHR_parallel_shader_compile'), at = {};
+  while (aside && !gl.getProgramParameter(p, aside.COMPLETION_STATUS_KHR)) await new Promise(done => setTimeout(done, 12));
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(parts.map(s => gl.getShaderInfoLog(s)).join('') + gl.getProgramInfoLog(p));
+  gl.useProgram(p); for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const {name} = gl.getActiveUniform(p, i); at[name.replace('[0]', '')] = gl.getUniformLocation(p, name); }
+  gl.bindVertexArray(gl.createVertexArray());
+  const texture = unit => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
+  texture(0); gl.uniform1i(at.light, 0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, light);
+  return {canvas, gl, at, texture, seen() { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }};      // seen: waits until what was drawn is there
+};
+window.spring = (stiff, damp) => ({x: 0, v: 0, to: 0, stiff, damp, step(dt) { this.v += ((this.to - this.x) * this.stiff - this.v * this.damp) * dt; this.x += this.v * dt; return Math.abs(this.v) * .05 + Math.abs(this.to - this.x); }});
+
+window.liveNumber = async function ({desk, number, light, still}) {
+  const {min, max, abs, exp, round, ceil, sqrt, sin, PI} = Math, FAR = 2.3, MANY = 14, word = number.querySelector('span');
+  const {canvas, gl, at, texture, seen} = await window.kiln('figures', light, `
+    uniform sampler2D field; uniform vec4 body;      // how thick the figures are, how round, how far they are pressed in, and where along them a light runs
+    uniform vec2 line, figure[${MANY}]; uniform int many;      // line: where the figures begin and end, from above; figure: where each of them begins, and how far it comes out
+    float away(vec2 q) { return texture(field, q / view.xy).r; }      // how far it is to the edge of a figure, less than nothing inside
+    vec2 slope(vec2 q) { float e = max(.5, 1.3 / view.z); vec2 g = vec2(away(q + vec2(e, 0.)) - away(q - vec2(e, 0.)), away(q + vec2(0., e)) - away(q - vec2(0., e))); return g / max(length(g), 1e-3); }
+    float out_(float x) { float up = figure[0].y; for (int i = 1; i < many; i++) if (x >= figure[i].x) up = figure[i].y; return up; }
     void main() {
       vec2 q = vec2(gl_FragCoord.x, view.y * view.z - gl_FragCoord.y) / view.z, run = (q - eye) / view.w; vec3 E = normalize(vec3(eye.x - q.x, q.y - eye.y, view.w));      // run: how far the look goes to the side for every dot it goes deeper
       float w = 1. / view.z, thick = body.x, face = body.z - out_(q.x), side = 0., foot = thick; vec2 on = q + run * face, hit = on; float d = away(on), top = clamp(.5 - d / w, 0., 1.); bool found = d < 0.; if (found) foot = face;
@@ -49,18 +65,11 @@ window.liveNumber = async function ({desk, number, light, still}) {
       vec2 low = q + run * thick; float near = away(low), thrown = away(low - vec2(.50, .80) * thick), shade = .20 * smoothstep(thick * .75, -thick * .60, thrown) + .16 * exp(-max(near, 0.) / (thick * .14));
       vec4 c = vec4(vec3(.050, .100, .300) * shade, shade); c = mix(c, vec4(cs, 1.), side); c = mix(c, vec4(ct, 1.), top);
       vec2 rim = min(q, view.xy - q); o = c * smoothstep(0., 3., min(rim.x, rim.y));
-    }`]].map(([type, text]) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(p, s); return s; });
-  gl.linkProgram(p); const aside = gl.getExtension('KHR_parallel_shader_compile'), at = {};
-  while (aside && !gl.getProgramParameter(p, aside.COMPLETION_STATUS_KHR)) await new Promise(done => setTimeout(done, 12));
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(parts.map(s => gl.getShaderInfoLog(s)).join('') + gl.getProgramInfoLog(p));
-  gl.useProgram(p); for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const {name} = gl.getActiveUniform(p, i); at[name.replace('[0]', '')] = gl.getUniformLocation(p, name); }
-  gl.bindVertexArray(gl.createVertexArray()); gl.uniform1i(at.light, 0); gl.uniform1i(at.field, 1);
-  const texture = unit => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
-  texture(0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, light); texture(1);
+    }`);
+  texture(1); gl.uniform1i(at.field, 1);
 
   /* The mould: how far every spot is from the edge of the figures, exact, in two sweeps (Felzenszwalb and Huttenlocher) */
-  const spring = (stiff, damp) => ({x: 0, v: 0, to: 0, stiff, damp, step(dt) { this.v += ((this.to - this.x) * this.stiff - this.v * this.damp) * dt; this.x += this.v * dt; return abs(this.v) * .05 + abs(this.to - this.x); }});
-  const press = spring(900, 44), breathe = () => new Promise(done => setTimeout(done)); let figures = [], size = 0, box = null, line = [0, 1], turn = 0;
+  const spring = window.spring, press = spring(900, 44), breathe = () => new Promise(done => setTimeout(done)); let figures = [], size = 0, box = null, line = [0, 1], turn = 0;
   async function cast() {
     const now = ++turn, dpr = devicePixelRatio || 1, own = number.getBoundingClientRect(), b = word.getBoundingClientRect(), style = getComputedStyle(word), node = word.firstChild, text = node.data; if (!b.width) return false;
     const em = parseFloat(style.fontSize), pad = .20 * em, snap = v => round(v * dpr) / dpr, x = snap(b.left - own.left - pad), y = snap(b.top - own.top - pad * .5), wide = ceil(b.width + 2 * pad), high = ceil(b.height + pad), k = min(max(dpr, 2), 3, 1400 / wide), w = round(wide * k), h = round(high * k);
@@ -104,7 +113,7 @@ window.liveNumber = async function ({desk, number, light, still}) {
   await document.fonts?.ready; if (!await cast()) throw new Error('no number'); eyes.observe(number);
   return {
     canvas, leave, cast: again,
-    show() { number.prepend(canvas); paint(); const t = performance.now(), dot = new Uint8Array(4); paint(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot); number.classList.add('cast'); return performance.now() - t; },      // tells how long one picture takes
+    show() { number.prepend(canvas); paint(); const t = performance.now(); paint(); seen(); number.classList.add('cast'); return performance.now() - t; },      // tells how long one picture takes
     shine() { if (still || !box || sweepAt >= 0) return; sweepAt = 0; wake(); },
     pose({run = -1, ups = [], pressed = 0} = {}) { sweepAt = run; press.x = pressed; figures.forEach((f, i) => { f.up.x = (ups[i] || 0) * .0105 * m; }); gone = true; paint(); },      // held still, for a picture of it
     at(m_, ox_, oy_, eye_) { if (gone) return; const moved = m !== m_ || ox !== ox_ || oy !== oy_; if (!moved && max(abs(eye[0] - eye_[0]), abs(eye[1] - eye_[1])) < 2e-4) return; [m, ox, oy, eye] = [m_, ox_, oy_, [...eye_]]; if (moved) place(); paint(); }
