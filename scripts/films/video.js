@@ -127,17 +127,24 @@ self.film={
    return texture(c)};
   const lists=[list(true),list(false)],report=group(scene),slate=tablet(lists[0],.44,.44*.7925+.007,{face:false});report.add(slate);link(v3(0,-.16,-.02),v3(0,-1.10,-.02),.009,iron,report);put(new T.CylinderGeometry(.15,.16,.02,48),iron,0,-1.095,-.02,report);
 
-  /* The finished film on an upright screen: six scenes lie down on one line and play. */
+  /* The finished film on an upright screen: six scenes lie down on one line and play. passed: the visitor has let the
+     wrong take through, so that it is in the film. */
+  let passed=false;const inFilm=n=>n===4&&passed?bad:film6[n];
   const playing=(x,w,h,join=0,k=0)=>{x.fillStyle='#050a09';x.fillRect(0,0,w,h);const n=min(6,floor(k)),f=S(.80,1,k-n);
    const fill=(im,l,t,W,H,a=1,z=1)=>{x.save();x.beginPath();x.roundRect(l,t,W,H,W>500?0:10);x.clip();x.globalAlpha=a;const s=max(W/im.width,H/im.height)*z;x.drawImage(im,l+(W-im.width*s)/2,t+(H-im.height*s)/2,im.width*s,im.height*s);x.restore();x.globalAlpha=1};
-   const seen=S(.30,.80,join);if(seen>0){fill(film6[n],0,0,w,h,seen,1+.06*(k-n));if(f>0&&n<6)fill(film6[n+1],0,0,w,h,f)}
+   const seen=S(.30,.80,join);if(seen>0){fill(inFilm(n),0,0,w,h,seen,1+.06*(k-n));if(f>0&&n<6)fill(inFilm(n+1),0,0,w,h,f)}
    const g=x.createLinearGradient(0,h-300,0,h);g.addColorStop(0,'#04100c00');g.addColorStop(1,'#04100ce0');if(seen>0){x.globalAlpha=seen;x.fillStyle=g;x.fillRect(0,h-300,w,300);x.globalAlpha=1}
-   for(let i=0;i<6;i++){const u=Q(i*.07,.62+i*.07,join),c=i%2,r=floor(i/2),W0=(w-90)/2,H0=(h-120)/3,L=mix(30+c*(W0+30),34+i*110,u),Y=mix(30+r*(H0+30),h-172,u),W=mix(W0,102,u),H=mix(H0,136,u);fill(film6[i],L,Y,W,H);if(u<.6){x.globalAlpha=1-u/.6;x.fillStyle='#1f9b6f';x.beginPath();x.arc(L+W-40,Y+H-40,27,0,2*PI);x.fill();icon(x,'check',L+W-40,Y+H-40,36,'#fff');x.globalAlpha=1}}
+   for(let i=0;i<6;i++){const u=Q(i*.07,.62+i*.07,join),c=i%2,r=floor(i/2),W0=(w-90)/2,H0=(h-120)/3,L=mix(30+c*(W0+30),34+i*110,u),Y=mix(30+r*(H0+30),h-172,u),W=mix(W0,102,u),H=mix(H0,136,u);fill(inFilm(i),L,Y,W,H);if(u<.6){x.globalAlpha=1-u/.6;x.fillStyle='#1f9b6f';x.beginPath();x.arc(L+W-40,Y+H-40,27,0,2*PI);x.fill();icon(x,'check',L+W-40,Y+H-40,36,'#fff');x.globalAlpha=1}}
    if(join>=1){const p=34+min(6,k)*110-4;pill(x,34,h-24,652,6,'#ffffff44');pill(x,34,h-24,max(1,p-34),6,'#fff');pill(x,p,h-180,5,152,'#ffd98a')}};
   const display=group(scene),glassOf=plate3(.76,1.352,sheet(720,1280,playing),{thick:.034,r:.014,edge:0x0d1114,rim:.013,face:false});glassOf.position.y=1.20;display.add(glassOf);put(rbox(.09,.62,.05,.01),iron,0,.31,-.035,display);put(rbox(.66,.022,.42,.008),iron,0,.011,-.02,display);
   const done=badge('check','#1f9b6f',.2);scene.add(done);const o1=new T.Object3D(),q1=new T.Quaternion(),flat=new T.Euler();
 
   self.anchors={product:p=>real.localToWorld(p.set(0,.12,0)),shot:p=>photos[1].getWorldPosition(p),tray0:p=>trays[0].getWorldPosition(p),tray1:p=>trays[1].getWorldPosition(p),tray2:p=>trays[2].getWorldPosition(p),monitor:p=>viewer.getWorldPosition(p),sketch:p=>sets[2].hinge.getWorldPosition(p),bad:p=>sets[4].g.localToWorld(p.set(0,.30,WALL+.22)),list:p=>slate.localToWorld(p.set(-.16,.06,.01)),reel:p=>display.localToWorld(p.set(.10,.62,.03))};
+  if(orbit)self.act=key=>{
+   passed=key==='pass';if(key===null)return;
+   return passed?{from:D+2.3,to:D+3.94,run:4.6,bare:true,say:['Cho qua: chai méo lên phim và khách thấy ngay. Luật tự động không nhìn ra hình sai, phải có người duyệt từng cảnh.','Let through: the melted bottle is in the film and the client sees it. Automatic rules cannot see a wrong picture, so a person approves every take.']}
+    :{from:C+1.7,to:C+4.4,run:3.8,bare:true,say:['Trả lại: sửa chỉ dẫn rồi quay lại đúng cảnh này. Take 2 giống sản phẩm thật nên được ghép vào phim.','Sent back: the instruction is mended and only this scene is shot again. Take 2 looks like the product, so it goes into the film.']};
+  };
   // She holds the phone upright and bends it down to the bottle; a finger of the left hand is over the button.
   const aims=client.read('R',1,{at:[.0,1.25,.40],look:.215,up:1,lean:.03,grip:'side'}),takes=t=>{const p=max(0,...SNAPS.map(q=>hump(q-.16,q-.02,q+.05,q+.22,t)));return {hands:{R:aims,L:client.tap('L',onGlass(aims,.006,-.0455,.0012+.012*(1-p)),[-.34,.02,.90],[-.80,.54,.14])},nod:.30,bow:.05}};
   const waits=()=>{client.root.position.set(.03,0,-.95);client.root.rotation.y=-.03};
@@ -145,7 +152,7 @@ self.film={
   // When each set stands in front, and how far the turntable has turned.
   const front=[0,1,2,3,4,5].map(n=>B+1.15+n*.98),turnOf=t=>{let a=0;for(let n=1;n<6;n++)a+=Q(front[n]-.60,front[n]-.02,t);a-=Q(C+.25,C+1.05,t);a+=1.6*S(D-.9,D+.9,t);return a};
   return (t,i,c)=>{
-   aim(c);client.feel({smile:t>D?.9:.5},hump(D+1.6,D+1.8,D+3.0,D+3.2,t));editor.feel({smile:.6},hump(D+3.3,D+3.5,D+4.4,D+4.6,t)*.8);
+   aim(c);client.feel({smile:passed?.1:t>D?.9:.5},hump(D+1.6,D+1.8,D+3.0,D+3.2,t));editor.feel({smile:.6},hump(D+3.3,D+3.5,D+4.4,D+4.6,t)*.8);
    const away=dissolve(S(A-.1,A+.6,t)*(1-S(D-.1,D+.6,t))),seen=away<.5,last=t>D-.2&&t<E-.02;
    dim(seen?0:.86,c,-1.9);
    for(const g of [stand,real])g.visible=seen&&!last||t>E-.05;for(const g of lamps)g.visible=seen;client.root.visible=seen;editor.root.visible=seen&&last;own.visible=!last;display.visible=seen&&last;
@@ -157,7 +164,7 @@ self.film={
      client.root.visible=false;own.updateWorldMatrix(true,false);const q=own.getWorldQuaternion(new T.Quaternion());own.localToWorld(through.position.set(.018,.058,-.006));through.quaternion.copy(q);{const up=v3(0,1,0).applyQuaternion(q);through.up.copy(up);through.lookAt(.006,1.135,0)}
      renderer.setRenderTarget(finder);renderer.clear();renderer.render(scene,through);renderer.setRenderTarget(null);client.root.visible=seen}}
    else{const g=S(D+.8,D+1.6,t);client.root.position.set(-.30,0,.52);client.root.rotation.y=.42;// One hand at the chin, the other under the elbow: she is looking and thinking.
-    client.pose({hands:{R:client.arm('R',g,{at:[-.004,1.392,.112],hold:[.090,.046,.034],along:[.46,.86,-.12],up:[-.80,.46,-.05],pole:[-.62,-1,.30],grip:'hold'}),L:client.arm('L',g,{at:[-.150,1.035,.150],hold:[.085,.0,.020],along:[-1,.02,.02],up:[0,1,.35],pole:[.85,-.9,-.1],grip:'rest'})},nod:.04+.09*max(0,sin((t-D-2.6)*5))*S(D+2.4,D+2.7,t)*(1-S(D+4.0,D+4.4,t)),turn:.12});
+    client.pose({hands:{R:client.arm('R',g,{at:[-.004,1.392,.112],hold:[.090,.046,.034],along:[.46,.86,-.12],up:[-.80,.46,-.05],pole:[-.62,-1,.30],grip:'hold'}),L:client.arm('L',g,{at:[-.150,1.035,.150],hold:[.085,.0,.020],along:[-1,.02,.02],up:[0,1,.35],pole:[.85,-.9,-.1],grip:'rest'})},nod:passed?.05:.04+.09*max(0,sin((t-D-2.6)*5))*S(D+2.4,D+2.7,t)*(1-S(D+4.0,D+4.4,t)),turn:.12+(passed?.20*sin((self.clock-3.75)*11)*S(3.75,4.0,self.clock):0)});
     editor.root.position.set(.30,0,.95);editor.root.rotation.y=.10;editor.pose({hands:{L:editor.arm('L',g,{at:[.37,1.16+.012*sin(t*2.6),.40],along:[.34,.20,1],up:[.8,.35,-.2],pole:[.9,-1,-.2],grip:'open'})},nod:.03,turn:.30*g})}
    const f=c.soft?0:0;flash.visible=f>.02;flash.material.opacity=.42*f;flash.position.copy(eye).lerp(look,.12);flash.quaternion.copy(camera.quaternion);
    // With the client the pictures rise from the phone. On the table they fall down, and each one goes into the tray of its role.
@@ -180,7 +187,7 @@ self.film={
     const come=Q(C+.55,C+1.45,t);report.position.set(mix(1.7,.50,come),1.10,mix(1.4,.74,come));report.rotation.y=-.16;slate.userData.screen.material.map=t<C+3.5?lists[0]:lists[1]}
    // Joined and played.
    if(last){display.position.set(.60,0,1.80);display.rotation.y=PI+.92;glassOf.userData.map.redraw(clamp((t-D-.75)/1.05),clamp((t-D-1.8)/2.9)*6.4)}
-   o1.position.set(.40,1.64,.05);if(last){display.updateMatrixWorld(true);done.position.copy(display.localToWorld(o1.position.clone()))}show(done,last?pop(D+4.3,t,.45)*(1-S(E-.6,E-.15,t)):0);
+   o1.position.set(.40,1.64,.05);if(last){display.updateMatrixWorld(true);done.position.copy(display.localToWorld(o1.position.clone()))}show(done,last?pop(D+4.3,t,.45)*(1-S(E-.6,E-.15,t)):0);if(passed){wrong.position.copy(done.position);show(wrong,last?pop(3.75,self.clock,.4)*1.15:0)}
   };
  }
 };

@@ -22,8 +22,8 @@ const ray=new T.Raycaster(),seen=o=>{for(;o;o=o.parent)if(!o.visible)return fals
 const solid=o=>{const m=[].concat(o.material)[0];return !(m.transparent&&(m.opacity<.35||m.blending===T.AdditiveBlending)||m.type==='ShadowMaterial'||curtains.includes(o)||veils.has(o))};
 function sizeOf(o){const g=o.isInstancedMesh?(o.boundingSphere||o.computeBoundingSphere(),o):(o.geometry.boundingSphere||o.geometry.computeBoundingSphere(),o.geometry),s=o.getWorldScale(v3());return {r:g.boundingSphere.radius*max(s.x,s.y,s.z),middle:g.boundingSphere.center.clone()}}
 const under=(x,y)=>{ray.camera=camera;ray.setFromCamera(new T.Vector2(2*x-1,1-2*y),camera);const list=[];scene.traverseVisible(o=>{if(o.isMesh&&solid(o))list.push(o)});return ray.intersectObjects(list,false)[0]};
-// A thing that does something when it is pressed: self.touch(hit) of the film names it.
-const touch=({x,y})=>{if(!self.touch||shot?.soft)return;const hit=under(x,y);return hit&&self.touch(hit)};
+// A thing that does something when it is pressed: self.touch(hit) of the film names it. among(list) looks only at some things.
+const touch=({x,y})=>{if(!self.touch||shot?.soft)return;const hit=under(x,y);return hit&&self.touch(hit,list=>ray.intersectObjects(list,true)[0])};
 function find(x,y){
  const hit=under(x,y);if(!hit)return null;
  const o=hit.object,{r,middle}=sizeOf(o);if(r>2.3)return null;
