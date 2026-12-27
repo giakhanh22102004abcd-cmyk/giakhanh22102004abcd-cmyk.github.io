@@ -133,7 +133,7 @@ self.film={
      p.hands={R:grower.read('R',done,{at:[.02,1.50,.46],look:.16,up:.97,lean:.06,swing:.36*p.swing.R*(1-done)})};p.nod=.02-.10*done;grower.pose(p)}
    }
    // The phone rings: a bell over it. Then the page of the app comes in, and he scrolls to what he should do.
-   const p=pop(C+.75,t,.5)*(1-S(Y-.05,Y+.02,t));bell.visible=p>.01;if(bell.visible){own.getWorldPosition(bell.position);bell.position.addScaledVector(right,.13).add(v3(0,.15,0));show(bell,p*.62*(1+.07*sin(t*22)))}
+   const p=pop(C+.75,t,.5)*(1-S(Y-.05,Y+.02,t));bell.visible=p>.01;if(bell.visible){own.getWorldPosition(bell.position);bell.position.addScaledVector(right,-.17).add(v3(0,.10,0));show(bell,p*.62*(1+.07*sin(t*22)))}
    if(t>C&&t<X+.3)own.userData.map.redraw(clamp((t-Y-.25)/(X-Y-.45)));
    const z=t-D;ring.visible=t>D+.4&&t<E-.02;show(ring,pop(D+.5,t,.6)*(1-S(E-.7,E-.2,t))*(1+.05*sin(t*6)));
    posts.forEach(q=>{const n=pop(D+2.0+q.i*.09,t,.4);q.g.visible=n>.01;q.g.scale.set(1,max(.01,n),1)});tapes.forEach((q,n)=>{q.visible=t>D+2.25+n*.09});

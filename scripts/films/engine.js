@@ -276,20 +276,52 @@ function turnTo(c){
  }
  faceViewer(tilt);
 }
+/* Where things meet, less light arrives: under a shoe, between fingers, behind a book. The lamps of the scene know
+   nothing of that, so it is worked out from the depth of the picture: for every point, how much of the half space
+   above it is taken up by things close by (scalable ambient obscurance, McGuire 2012), and then laid over the picture. */
+let corner=null;
+function corners(power=1){
+ const W=canvas.width,H=canvas.height;
+ if(!corner){
+  const uv='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',base=`varying vec2 u;uniform sampler2D depth;uniform vec2 dot2;uniform vec4 lens;uniform vec2 ends;
+float far(vec2 p){float d=texture2D(depth,p).x*2.-1.;return 2.*ends.x*ends.y/(ends.y+ends.x-d*(ends.y-ends.x));}
+vec3 at(vec2 p){float z=far(p);return vec3((p*2.-1.)*lens.xy*z+lens.zw*z,-z);}
+`,make=(frag,uniforms,o={})=>new T.ShaderMaterial({vertexShader:uv,fragmentShader:base+frag,uniforms:{depth:{value:null},dot2:{value:new T.Vector2()},lens:{value:new T.Vector4()},ends:{value:new T.Vector2()},...uniforms},depthTest:false,depthWrite:false,toneMapped:false,...o});
+  const look2=make(`void main(){
+vec3 p=at(u);if(-p.z>ends.y*.8){gl_FragColor=vec4(1.);return;}
+vec3 l=at(u-vec2(dot2.x,0.)),r=at(u+vec2(dot2.x,0.)),d=at(u-vec2(0.,dot2.y)),t=at(u+vec2(0.,dot2.y));
+vec3 dx=abs(l.z-p.z)<abs(r.z-p.z)?p-l:r-p,dy=abs(d.z-p.z)<abs(t.z-p.z)?p-d:t-p,n=normalize(cross(dx,dy));
+float R=clamp(.036*-p.z,.010,.17),turn=6.2831853*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),sum=0.;vec2 reach=R/(-p.z*lens.xy)*.5;
+for(int i=0;i<24;i++){float a=(float(i)+.5)/24.,w=a*6.2831853*7.+turn;vec2 q=u+vec2(cos(w),sin(w))*reach*a;vec3 v=at(q)-p;float vv=dot(v,v),vn=dot(v,n),f=max(0.,R*R-vv);sum+=f*f*f*max(0.,(vn-.0016*-p.z)/(.00004*p.z*p.z+vv));}
+float k=max(0.,1.-sum*4.6/(pow(R,6.)*24.)*R);gl_FragColor=vec4(k,-p.z/80.,0.,1.);}`,{}),
+   calm=make(`uniform sampler2D from;uniform vec2 way;void main(){vec4 c=texture2D(from,u);float s=c.x*.26,w=.26;for(int i=-5;i<=5;i++){if(i==0)continue;vec4 q=texture2D(from,u+way*float(i));float k=(.26-.034*abs(float(i)))*max(0.,1.-abs(q.y-c.y)*80./(.012*c.y*80.+.004));s+=q.x*k;w+=k;}gl_FragColor=vec4(s/w,c.y,0.,1.);}`,{from:{value:null},way:{value:new T.Vector2()}}),
+   lay=make(`uniform sampler2D from;uniform float power;void main(){float k=mix(1.,texture2D(from,u).x,power);gl_FragColor=vec4(mix(vec3(.10,.075,.06),vec3(1.),k),1.);}`,{from:{value:null},power:{value:1}},{blending:T.MultiplyBlending,transparent:true});
+  const page=new T.Mesh(new T.PlaneGeometry(2,2),look2),stage2=new T.Scene();page.frustumCulled=false;stage2.add(page);corner={look2,calm,lay,page,stage2,eye2:new T.Camera()};
+ }
+ const c=corner,w=max(2,W>>1),h=max(2,H>>1);
+ if(c.w!==w||c.h!==h){c.scene?.dispose();c.scene?.depthTexture?.dispose();c.a?.dispose();c.b?.dispose();const o={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false};c.scene=new T.WebGLRenderTarget(w,h,{depthTexture:new T.DepthTexture(w,h,T.UnsignedIntType)});c.a=new T.WebGLRenderTarget(w,h,o);c.b=new T.WebGLRenderTarget(w,h,o);c.w=w;c.h=h}
+ const auto=renderer.shadowMap.autoUpdate,clear=renderer.autoClear,back=scene.background;renderer.shadowMap.autoUpdate=false;
+ // Glass and beams of light do not close a corner.
+ const thin=[];scene.traverseVisible(o=>{if((o.isMesh||o.isSprite||o.isPoints||o.isLine)&&[].concat(o.material).every(m=>m.transparent&&!m.alphaTest&&m.depthWrite===false||m.blending===T.AdditiveBlending))thin.push(o)});for(const o of thin)o.layers.disable(0);
+ scene.background=null;renderer.setRenderTarget(c.scene);renderer.clear();renderer.render(scene,camera);scene.background=back;for(const o of thin)o.layers.enable(0);
+ const e=camera.projectionMatrix.elements,set=(m,from,way)=>{const q=m.uniforms;q.depth.value=c.scene.depthTexture;q.dot2.value.set(1/w,1/h);q.lens.value.set(1/e[0],1/e[5],e[8]/e[0],e[9]/e[5]);q.ends.value.set(camera.near,camera.far);if(from)q.from.value=from.texture;if(way)q.way.value.set(...way);c.page.material=m};
+ set(c.look2);renderer.setRenderTarget(c.a);renderer.render(c.stage2,c.eye2);set(c.calm,c.a,[1/w,0]);renderer.setRenderTarget(c.b);renderer.render(c.stage2,c.eye2);set(c.calm,c.b,[0,1/h]);renderer.setRenderTarget(c.a);renderer.render(c.stage2,c.eye2);
+ set(c.lay,c.a);c.lay.uniforms.power.value=power;renderer.setRenderTarget(null);renderer.autoClear=false;renderer.render(c.stage2,c.eye2);renderer.autoClear=clear;renderer.shadowMap.autoUpdate=auto;
+}
 /* A close shot has a soft background, as through a real lens: the room is drawn without the subject and blurred, then the
    subject is drawn by itself and laid over it. A film names the subject in self.subject, and camera(t).soft says how
    far the blur reaches, as a part of the height. */
 let haze=null;
 function shoot(k){
  const soft=shot?.soft,W=canvas.width,H=canvas.height;ink.globalAlpha=k;
- if(!soft||!self.subject){renderer.render(scene,camera);ink.drawImage(canvas,0,0);return}
+ if(!soft||!self.subject){renderer.render(scene,camera);if(self.film.corners!==0)corners(self.film.corners??.62);ink.drawImage(canvas,0,0);return}
  const near=self.subject,seen=near.map(o=>o.visible),r=soft*H/max(1,orbit?.near||1);near.forEach(o=>{o.visible=false});renderer.render(scene,camera);near.forEach((o,i)=>{o.visible=seen[i]});
  if('filter' in ink){ink.filter=`blur(${r.toFixed(1)}px)`;ink.drawImage(canvas,-2*r,-2*r,W+4*r,H+4*r);ink.filter='none'}
  else{ // Without the blur of the browser: nineteen copies, a little apart, on a small sheet.
   const q=.25,w=max(8,W*q|0),h=max(8,H*q|0);haze||=[0,1].map(()=>new OffscreenCanvas(8,8).getContext('2d'));for(const x of haze){x.canvas.width=w;x.canvas.height=h;x.imageSmoothingQuality='high'}const [a,b]=haze;a.drawImage(canvas,0,0,w,h);
   for(let i=0;i<19;i++){const d=1.9*r*q*sqrt(i/18);b.globalAlpha=1/(i+1);b.drawImage(a.canvas,d*cos(i*2.4),d*sin(i*2.4))}ink.imageSmoothingQuality='high';ink.drawImage(b.canvas,-2,-2,W+4,H+4)}
  const rest=scene.children.filter(o=>o.visible&&!o.isLight&&!near.includes(o)),ground=scene.background;rest.forEach(o=>{o.visible=false});scene.background=null;renderer.setClearColor(0,0);
- renderer.shadowMap.autoUpdate=false;renderer.render(scene,camera);ink.drawImage(canvas,0,0);rest.forEach(o=>{o.visible=true});scene.background=ground;
+ renderer.shadowMap.autoUpdate=false;renderer.render(scene,camera);if(self.film.corners!==0)corners(self.film.corners??.62);ink.drawImage(canvas,0,0);rest.forEach(o=>{o.visible=true});scene.background=ground;
 }
 let direct=false; // live only: the picture is on the canvas itself, nothing had to be laid over it
 function frame(t){

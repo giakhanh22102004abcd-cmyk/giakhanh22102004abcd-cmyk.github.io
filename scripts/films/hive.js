@@ -113,7 +113,7 @@ self.film={
      if(done>0){
       // He takes the lid by its sides, turns with it and lays it on the table, turns back, takes a frame by its two
       // ends and only then lifts it. A hand is on every thing that moves.
-      const a=S(D+2.75,D+3.1,t),k=S(D+4.2,D+4.85,t),turned=lidTurn(t)-S(D+4.25,D+4.85,t),high=lidUp(t),rise=combUp(t),[fy,fz]=combAt(rise),bow=mix(.42,.72,k)*a*(1-.94*rise),out=sin(PI*k);
+      const a=S(D+2.75,D+3.1,t),k=S(D+4.2,D+4.85,t),turned=lidTurn(t)-S(D+4.25,D+4.85,t),high=lidUp(t),rise=combUp(t),[fy,fz]=combAt(rise),bow=(mix(.42,.72,k)+.26*S(D+3.75,D+4.1,t)*(1-k))*a*(1-.94*rise),out=sin(PI*k);
       keeper.root.rotation.y+=ASIDE*turned;
       const grab=s=>{const x=[s*mix(.345,.304,a),high-.045,FAR-.17],y=[s*.276,fy+.125,fz];return [mix(x[0],y[0],k)+s*.10*out,mix(x[1],y[1],k)+.09*out,mix(x[2],y[2],k)]};
       // The fingers go under the edge of the lid, later round the ends of the frame, the thumbs lie on top.
@@ -128,7 +128,7 @@ self.film={
    // The lens on the queen.
    const z=pop(D+5.35,t,.5)*(1-S(E-1.0,E-.6,t));spot(lens,.46,.24,.55);show(lens,z);spot(crown,.68,.47,.62);show(crown,pop(D+5.6,t,.45)*(1-S(E-1.0,E-.6,t)));
    // The phone rings: a bell over it.
-   const p=pop(C+.8,t,.5)*(1-S(Y-.05,Y+.02,t));bell.visible=p>.01;if(bell.visible){own2.getWorldPosition(bell.position);bell.position.addScaledVector(side,.13).add(v3(0,.15,0));show(bell,p*.62*(1+.07*sin(t*22)))}
+   const p=pop(C+.8,t,.5)*(1-S(Y-.05,Y+.02,t));bell.visible=p>.01;if(bell.visible){own2.getWorldPosition(bell.position);bell.position.addScaledVector(side,-.17).add(v3(0,.10,0));show(bell,p*.62*(1+.07*sin(t*22)))}
    show(ring,pop(D+.35,t,.6)*(1-S(E-.7,E-.2,t))*(1+.05*sin(t*6)));fine.forEach((g2,n)=>show(g2,pop(D+.6+n*.2,t,.5)*(1-S(E-.7,E-.2,t))));
   };
  }

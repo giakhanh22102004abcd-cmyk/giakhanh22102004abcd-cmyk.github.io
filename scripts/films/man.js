@@ -32,7 +32,7 @@ function waysOf({root,tall,hang,closer=0}){
  const type=(k,lift=0,{x=.105,y=.805,z=.45-closer}={})=>{const s=k==='L'?1:-1;return {at:[s*x,y+lift,z],along:[-s*.16,-.10,1],up:[-s,-.12,0],pole:[s*.75,-.6,-.4],grip:'type'}};
  const tap=(k,at,along,up,o={})=>arm(k,1,{at,hold:TIP,along,up,pole:[(k==='L'?1:-1)*.85,-1,-.10],grip:'touch',...o});
  // Hands that rest: on the thighs of someone who sits, or on a table top.
- const lap=()=>Object.fromEntries([['L',1],['R',-1]].map(([k,s])=>[k,arm(k,1,{at:[s*.150,.600+.35*closer,.350-1.9*closer],along:[-s*.24,-.14,1],up:[-s,.10,0],pole:[s*.8,-.3,-.6],grip:'flat'})]));
+ const lap=()=>Object.fromEntries([['L',1],['R',-1]].map(([k,s])=>[k,arm(k,1,{at:[s*.150,.600+.35*closer,.350-2.3*closer],along:[-s*.24,-.14,1],up:[-s,.10,0],pole:[s*.8,-.3,-.6],grip:'flat'})]));
  const lay=(k,at,o={})=>{const s=k==='L'?1:-1;return arm(k,1,{at,along:[-s*.34,-.10,1],up:[-s,.10,0],pole:[s*.8,-.6,-.35],grip:'flat',...o})};
  // A point of the room as this person sees it: x to the left, z to the front.
  const here=p=>{const a=root.rotation.y,x=p.x-root.position.x,z=p.z-root.position.z;return [cos(a)*x-sin(a)*z,p.y,sin(a)*x+cos(a)*z]};
