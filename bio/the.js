@@ -339,7 +339,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
 
   // Going back to the still picture: nothing here may listen or draw any more.
   const ears = new AbortController(), eyes = [], hear = (who, what, act, how) => who.addEventListener(what, act, {...how, signal: ears.signal});
-  const lose = () => { cancelAnimationFrame(frame); posed = {}; ears.abort(); eyes.forEach(e => e.disconnect()); canvas.remove(); if (sign) sign.style.translate = ''; for (const thing of near) { thing.style.removeProperty('--ex'); thing.style.removeProperty('--ey'); } gl.getExtension('WEBGL_lose_context')?.loseContext(); desk.dispatchEvent(new Event('lost')); };
+  const lose = event => { cancelAnimationFrame(frame); posed = {}; ears.abort(); eyes.forEach(e => e.disconnect()); canvas.remove(); if (sign) sign.style.translate = ''; for (const thing of near) { thing.style.removeProperty('--ex'); thing.style.removeProperty('--ey'); } gl.getExtension('WEBGL_lose_context')?.loseContext(); desk.dispatchEvent(new CustomEvent('lost', {detail: !!event})); };      // detail: it was taken away, and might be had again
 
   await made();
   if (!measure()) throw new Error('no page to stand on');

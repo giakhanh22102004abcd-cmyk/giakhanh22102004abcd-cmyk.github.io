@@ -275,17 +275,21 @@ tilt.addEventListener('click', async () => {
 /* His places are set on the shelf, one after the other. */
 root.classList.remove('bare'); briefly(shelf, 'placed', 1700);
 
-/* The living room. If it cannot be drawn, or takes too long, the photograph of it stays. */
+/* The living room. If it cannot be drawn, or takes too long, the photograph of it stays. Telephones take the drawing away from a page
+   that is out of sight, while one writes to him elsewhere, say: whoever comes back finds it drawn anew. */
 const settle = () => { blocks?.leave(); live = robot = blocks = null; tilt.hidden = true; root.classList.remove('arriving'); desk.classList.remove('alive'); };
-desk.addEventListener('lost', settle);
+let chances = 2;
+desk.addEventListener('lost', event => {
+  settle(); if (!event.detail || !chances) return; chances--;
+  const back = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', back); setTimeout(begin, 500); };
+  document.addEventListener('visibilitychange', back); back();
+});
 // Once, when everything has come to rest, a light runs over the number and the telephone rings.
 const greet = () => { briefly(get('.number'), 'shine', 1400); briefly(get('.call'), 'act', 950); };
 desk.addEventListener('landed', greet, {once: true});
-if (root.classList.contains('arriving')) {
-  setTimeout(() => root.classList.remove('arriving'), 3500);
-  Promise.resolve().then(() => window.liveRoom({desk, things: get('.things'), name: get('#name'), craft: get('.role b'), sign: plate, near: [shelf, get('.reach'), get('.rows')], still: calm.matches}))
-    .then(room => { live = room; tilt.hidden = !live.asks; company().catch(() => {}); }).catch(() => { settle(); setTimeout(greet, 600); });
-}
+const begin = () => Promise.resolve().then(() => window.liveRoom({desk, things: get('.things'), name: get('#name'), craft: get('.role b'), sign: plate, near: [shelf, get('.reach'), get('.rows')], still: calm.matches}))
+  .then(room => { live = room; tilt.hidden = !live.asks; company().catch(() => {}); }).catch(() => { settle(); setTimeout(greet, 600); });
+if (root.classList.contains('arriving')) { setTimeout(() => root.classList.remove('arriving'), 3500); begin(); }
 
 /* The sign on a key as a picture by itself, white on nothing. Ringing him has one of its own. */
 const signs = new Map();
@@ -302,19 +306,20 @@ function signOf(key) {
 
 /* Somebody keeps him company: a small robot that greets, looks at what one is about to press, and shows it on its face. */
 async function company() {
-  const who = await window.liveRobot({desk, still: calm.matches}); if (!live) return who.leave();
-  live.canvas.after(who.canvas, who.touch); live.receive(who); robot = who; who.enter(greet);
+  const here = live, who = await window.liveRobot({desk, still: calm.matches}); if (live !== here) return who.leave();
+  here.canvas.after(who.canvas, who.touch); here.receive(who); robot = who; who.enter(greet);
+  const ears = new AbortController(), hear = (what, act, whom = document) => whom.addEventListener(what, act, {passive: true, signal: ears.signal}); desk.addEventListener('lost', () => ears.abort(), {once: true});
   // Whatever one is about to press, its sign comes up on its face. The keys below it, it points at; for the rest a glance will do.
   let over = null; const show = (key, long) => signOf(key).then(sign => { if (robot === who && (long || over === key)) who.shows(sign, key, long || (key.closest('.reach') ? 0 : 1.6), !!key.closest('.reach')); });
-  document.addEventListener('pointerover', event => {
+  hear('pointerover', event => {
     if (event.pointerType !== 'mouse') return; const key = event.target.closest('a, button'), was = over; if (key === over) return; over = key === who.touch ? null : key;
     if (over) show(over); else if (was) who.rests();
   });
-  document.addEventListener('pointermove', event => { if (event.pointerType === 'mouse' && !over?.closest('.reach')) who.follow(event.clientX, event.clientY); }, {passive: true});
-  document.addEventListener('pointerdown', event => { const key = event.target.closest('a, button'); if (event.pointerType !== 'mouse' && key && key !== who.touch) show(key, 1.8); }, {passive: true});
+  hear('pointermove', event => { if (event.pointerType === 'mouse' && !over?.closest('.reach')) who.follow(event.clientX, event.clientY); });
+  hear('pointerdown', event => { const key = event.target.closest('a, button'); if (event.pointerType !== 'mouse' && key && key !== who.touch) show(key, 1.8); });
   who.touch.addEventListener('click', () => who.poke(greet));
-  desk.addEventListener('glance', () => blocks?.wave());
+  hear('glance', () => blocks?.wave(), desk);
   while (shelf.classList.contains('placed')) await new Promise(done => setTimeout(done, 150));      // the blocks of the page have come to rest: now they can be drawn as real ones
-  if (live) live.receive(blocks = await window.liveBlocks({shelf, sign: signOf, still: calm.matches})); if (!live) blocks?.leave();
+  if (live !== here) return; const five = await window.liveBlocks({shelf, sign: signOf, still: calm.matches}); if (live !== here) return five.leave(); blocks = five; here.receive(five);
   for (const key of all('.desk a, .desk button, .reachable>*')) if (key !== who.touch) signOf(key).catch(() => {});      // ready before anybody comes near
 }
