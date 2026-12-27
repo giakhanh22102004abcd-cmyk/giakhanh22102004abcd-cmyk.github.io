@@ -208,8 +208,14 @@ console.log('OK: public project scope and routes, archived garden, the ten scene
 
 // The files that are fetched ahead for the scenes that can be turned.
 {const films=get('films.js'),part=films.slice(films.indexOf("const ui='scripts/films/ui/'"),films.indexOf('const fetched='));
- const {shared,own}=new Function(part+';return {shared,own}')();
- for(const f of [...shared,...Object.values(own).flat(),...Object.keys(own).map(n=>'scripts/films/'+n+'.js')])assert.ok(existsSync(f),'fetched ahead: '+f);assert.equal(Object.keys(own).length,10)}
+ const {shared,own,crew,peopleOf}=new Function(part+';return {shared,own,crew,peopleOf}')();
+ for(const f of [...shared,...Object.values(own).flat(),...Object.keys(own).map(n=>'scripts/films/'+n+'.js'),...Object.keys(crew).flatMap(peopleOf)])assert.ok(existsSync(f),'fetched ahead: '+f);assert.equal(Object.keys(own).length,10);
+ // Everyone who plays in a scene is on its list, and the licences of the people and of the hands lie beside them.
+ for(const [name,list] of Object.entries(crew)){const s=get('scripts/films/'+name+'.js'),cast=new Set([...s.matchAll(/who:'([a-z]+)'/g)].map(m=>m[1]));if(name==='yolo')for(const m of s.match(/const looks=\[([^\]]+)\]/)[1].matchAll(/'([a-z]+)'/g))cast.add(m[1]);assert.deepEqual([...cast].sort(),[...list].sort(),name+': the people of the scene')}
+ // What stands behind a scene is kept as a picture (surroundings.mjs): one for every room that a film asks for, and no more.
+ const told=JSON.parse(get('assets/live/surroundings.json')),rooms=new Set(Object.keys(own).flatMap(n=>[...(get('scripts/films/'+n+'.js')+(n==='yolo'?get('scripts/films/crossing.js'):'')).matchAll(/behind\('([a-z]+)'/g)].map(m=>m[1])));
+ assert.deepEqual([...rooms].sort(),Object.keys(told).sort());for(const n of rooms)assert.ok(existsSync('assets/live/'+n+'.avif')&&Number.isInteger(told[n].seed),'surroundings: '+n);
+ assert.match(get('assets/people/LICENSE.txt'),/MIT/);assert.ok(existsSync('assets/hand-LICENSE.txt'))}
 
 // The live 3D scenes load the same version of the shared model files.
 const version = file => html.match(new RegExp('src="'+file+'\\.js(\\?v=[\\w-]+)"'))?.[1];
@@ -347,6 +353,25 @@ for(const id of ids){
 }
 assert.ok(html.indexOf('src="films.js')>0 && html.indexOf('src="films.js')<html.indexOf('src="app.js') && html.includes('href="films.css'));
 
+// What a visitor can try in every scene: a sentence and choices in both languages, a script that knows the choice, and
+// the sounds and pictures that go with it.
+{
+  const live=get('live.js'),trials=new Function(live.slice(live.indexOf('const trials={'),live.indexOf('return {open};'))+';return trials')();
+  assert.deepEqual(new Set(Object.keys(trials)),new Set([...ids].map(id=>spoken.vi[id].file||id)),'Something to try in every scene');
+  for(const [name,{ask,then,chips,type}] of Object.entries(trials)){
+    const script=get('scripts/films/'+name+'.js');assert.match(script,/self\.act=/,name+' answers');
+    for(const pair of [ask,...(then?[then]:[]),...(type?[type]:[]),...chips.map(c=>c.slice(1,3))])assert.ok(pair.length===2&&pair.every(w=>w.trim())&&pair[0]!==pair[1]||/^mat khau|^nghi om/.test(pair[0]),name+': '+pair);
+    for(const [,,,sound,picture] of chips)for(const f of [sound,picture])if(f)assert.ok(existsSync(f),name+': '+f);
+    assert.ok(chips.length>=2&&chips.length<=4,name+' choices');
+  }
+  // The hive: 29 steps by 18 bands, and the counts that the scene says aloud.
+  const hive=JSON.parse(get('scripts/films/ui/hive-try.json')),told=get('scripts/films/hive.js');
+  for(const key of ['queen','queenless','newqueen'])assert.ok(hive[key].columns.length===522&&hive[key].louder.length===522&&hive[key].day.length===24,'hive '+key);
+  for(const key of ['queenless','newqueen'])assert.ok(told.includes(hive[key].louder.reduce((a,b)=>a+b,0)+' trong 522'),'hive '+key+': the count in the sentence');
+  assert.ok(hive.queen.day.every(l=>l===0)&&hive.newqueen.day.every(l=>l===2)&&hive.queenless.day.indexOf(2)===5,'hive days');
+  // The leaf: for every photo the page of the app that names it.
+  for(const key of ['healthy','algal','thrips','coffee'])assert.ok(existsSync('scripts/films/ui/leaf-'+key+'-2.webp'),'leaf '+key);
+}
 // What the search film shows is what the search in demo/pdf answers today.
 execFileSync(process.execPath,['scripts/films/pdf-data.mjs','check'],{stdio:['ignore','ignore','inherit']});
 

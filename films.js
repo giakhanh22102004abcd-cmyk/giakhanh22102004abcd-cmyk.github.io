@@ -85,11 +85,15 @@ const load=(file,thing)=>async()=>window[thing]||new Promise((ok,no)=>{const s=d
 /* A scene asks for its files one after the other. Far from the server every one of them costs a third of a second, so
    they are fetched side by side: as soon as the film of the scene has been playing for a moment, or at the latest
    when the visitor asks for the scene. */
-const ui='scripts/films/ui/',shared=['live.js','film-names.js','vendor/three-films.min.js','world-kit.js','body-motion.js','assets/film-scenes.webp',...['live-engine','engine','opening-plan','kit','man','wear','face','hands','places'].map(f=>'scripts/films/'+f+'.js')];
-const own={leaf:['durian-model.js','field-world.js','assets/bark.webp',ui+'durian-1.webp',ui+'durian-2.webp',ui+'durian-3.webp'],hive:['hive-model.js',ui+'hive-2.webp'],health:['scripts/films/clinic.js',ui+'health-08.webp'],airway:['anatomy-kit.js','chest-model.js'],
- attend:[ui+'attend-overview.webp'],intern:[ui+'intern-dashboard.webp',ui+'intern-notifications.webp',ui+'intern-interns.webp'],pdf:[ui+'pdf-demo.webp',ui+'pdf.json',...[1,2,3].map(n=>'demo/pdf/tai-lieu/so-tay-nhan-vien-'+n+'.webp')],video:[ui+'video-19.webp',ui+'video-27.webp'],retail:[ui+'retail-overview.webp',ui+'retail-plan.webp',ui+'retail.json'],yolo:['scripts/films/crossing.js']};
+const ui='scripts/films/ui/',shared=['live.js','film-names.js','vendor/three-films.min.js','world-kit.js','assets/film-scenes.webp','assets/live/surroundings.json','assets/hand.json',...['live-engine','engine','opening-plan','kit','man','people','hands','places'].map(f=>'scripts/films/'+f+'.js')];
+const place=n=>'assets/live/'+n+'.avif',own={leaf:['durian-model.js','field-world.js','assets/bark.webp',ui+'durian-1.webp',ui+'durian-2.webp',ui+'durian-3.webp'],hive:['hive-model.js',ui+'hive-2.webp',ui+'hive-try.json'],health:['scripts/films/clinic.js',place('clinic'),ui+'health-08.webp',ui+'health-try.json'],airway:['anatomy-kit.js','chest-model.js'],
+ attend:[place('office'),ui+'attend-overview.webp'],intern:[place('office'),ui+'intern-dashboard.webp',ui+'intern-notifications.webp',ui+'intern-interns.webp'],pdf:[place('library'),ui+'pdf-demo.webp',ui+'pdf.json','demo/pdf/search.js','demo/pdf/data/tu-thuong-gap.txt','demo/pdf/data/so-tay-nhan-vien.json',...[1,2,3].map(n=>'demo/pdf/tai-lieu/so-tay-nhan-vien-'+n+'.webp')],video:[place('studio'),ui+'video-19.webp',ui+'video-27.webp'],retail:[place('shop'),place('hall'),ui+'retail-overview.webp',ui+'retail-plan.webp',ui+'retail.json'],yolo:['scripts/films/crossing.js',place('street')]};
+// The people of every scene, a quarter of a megabyte each: they are fetched when the scene is asked for, and ahead of it only on a computer.
+const crew={leaf:['grower'],hive:['keeper'],health:['doctor','patient'],airway:['blue','helper'],attend:['blue','hr'],intern:['hr','intern','newcomer'],pdf:['office'],video:['client','producer'],retail:['owner','courier'],yolo:['blue','producer','helper','runner','cardigan','courier','intern']},
+ faces={blue:'bus-male-02',keeper:'bus-male-02',cardigan:'female-03',client:'female-03',helper:'female-03',newcomer:'female-03',doctor:'med-female-01',hr:'med-female-01',owner:'med-female-01',grower:'male-10',intern:'male-10',runner:'male-10',office:'male-09',producer:'male-09',courier:'wood-male-01',patient:'male-14'},bald=['courier','patient'],glasses=['doctor','hr'],
+ peopleOf=name=>(crew[name]||[]).flatMap(who=>[...['.bin','-body.webp','-body-n.webp',...(glasses.includes(who)?['-things.webp']:[])].map(x=>'assets/people/'+who+x),...['head','head-n',...(bald.includes(who)?[]:['hair'])].map(x=>`assets/people/face-${faces[who]}-${x}.webp`)]);
 const fetched=new Set();
-const ahead=(name,now)=>{if(!now&&line?.saveData||!canTurn())return;for(const f of [...shared,'scripts/films/'+name+'.js',...(own[name]||[])])if(!fetched.has(f)){fetched.add(f);fetch(f+revision,now?{}:{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>{})}};
+const ahead=(name,now)=>{if(!now&&line?.saveData||!canTurn())return;for(const f of [...shared,'scripts/films/'+name+'.js',...(own[name]||[]),...(now||innerWidth>=1000&&!matchMedia('(pointer:coarse)').matches?peopleOf(name):[])])if(!fetched.has(f)){fetched.add(f);fetch(f+revision,now?{}:{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>{})}};
 
 const image=(id,alt)=>`<picture><source type="image/avif" srcset="assets/film/${fileOf(id)}.avif${revision}"><img src="assets/film/${fileOf(id)}.webp${revision}" width="960" height="600" alt="${alt}"></picture>`;
 // The list shows a plate of its own: the thing that the project is about, on a plain dark ground.
@@ -98,7 +102,7 @@ function markup(id,alt){
  const film=films[id];
  if(!film)return null;
  return {
-  picture:`<div class="film" data-film="${id}">${image(id,alt)}<p class="film-say" hidden></p><button type="button" class="film-turn" hidden>${icons.turn}<span>${tr('Xoay 360°','Turn 360°')}</span></button><button type="button" class="film-toggle" aria-label="${tr('Phát phim','Play the film')}: ${alt}">${icons.play}</button></div>`,
+  picture:`<div class="film" data-film="${id}">${image(id,alt)}<p class="film-say" hidden></p><button type="button" class="film-turn" hidden>${icons.turn}<span>${tr('Xoay 360° và tự thử','Turn it and try it')}</span></button><button type="button" class="film-toggle" aria-label="${tr('Phát phim','Play the film')}: ${alt}">${icons.play}</button></div>`,
   steps:`<ol class="film-steps" aria-label="${tr('Các bước trong phim','Steps in the film')}">${film.steps.map(s=>`<li><button type="button">${s}</button></li>`).join('')}</ol>`,
   real:`<p class="film-real"><b>${tr('Ngoài thực tế','In practice')}</b> ${film.real[0]} <a href="${film.real[1]}" target="_blank" rel="noopener">${film.real[2]}</a></p>`,
   note:`<p class="film-note">${film.note}</p>`
@@ -181,7 +185,7 @@ function mount(root,now=false){
  const nameThings=()=>names?null:loadNames().then(all=>{if(!gone&&!names){names=all.attach(box,id);if(names)names.press=n=>live?.visit(n);names?.tie(live?.t??video?.currentTime??0)}}).catch(()=>{});
  const unname=()=>{if(tile){names?.close();names=null}else names?.turned(null)};
  /* "Turn the scene": the film stops, and the scene of the same second takes its place, see live.js. */
- const back=()=>{const t=live.t;live.close();live=null;unname();if(tile)grow(false);turner.innerHTML=icons.turn+`<span>${tr('Xoay 360°','Turn 360°')}</span>`;stopped=false;chosen=player;if(!video||video.readyState<1)pending=t;else video.currentTime=t;show(t);play();label()};
+ const back=()=>{const t=live.t;live.close();live=null;unname();if(tile)grow(false);turner.innerHTML=icons.turn+`<span>${tr('Xoay 360° và tự thử','Turn it and try it')}</span>`;stopped=false;chosen=player;if(!video||video.readyState<1)pending=t;else video.currentTime=t;show(t);play();label()};
  async function enter(){
   const t=video?.currentTime||pending||film.still||0;stopped=true;chosen=null;pause();turner.disabled=true;box.classList.add('waiting');
   const cannot=()=>{live=null;unname();if(tile)grow(false);box.classList.remove('waiting');broken=true;offer();label();const p=Object.assign(document.createElement('p'),{className:'film-hint',textContent:tr('Máy này chưa dựng được cảnh 3D, phim vẫn xem bình thường.','This machine cannot build the 3D scene. The film still plays.')});p.setAttribute('role','status');box.append(p);setTimeout(()=>p.remove(),6000);stopped=false;queue()};
@@ -191,11 +195,11 @@ function mount(root,now=false){
   dispatchEvent(new CustomEvent('gk-scene',{detail:box}));if(tile)grow(true);
   live=window.liveScene.open(box,{name:fileOf(id),label:name,things:names?.things,before:names?.layer||null,onPlaces:places=>names?.turned(places),total:film.seconds.reduce((a,b)=>a+b,0),time:t,onTime:show,onFail:cannot,onReady:()=>{box.classList.remove('waiting');turner.disabled=false;turner.innerHTML=icons.film+`<span>${tr('Về phim','Back to film')}</span>`;show(t);label();live.focus()}});
  }
- const grow=on=>{root.classList.toggle('big',on);requestAnimationFrame(()=>box.scrollIntoView({block:'center',behavior:calm.matches?'instant':'smooth'}))};
+ const grow=on=>{root.classList.toggle('big',on);requestAnimationFrame(()=>{const top=document.getElementById('header')?.offsetHeight||0;scrollBy({top:on?box.getBoundingClientRect().top-top-14:box.getBoundingClientRect().top-(innerHeight-box.offsetHeight)/2,behavior:calm.matches?'instant':'smooth'})})};
  // The button comes and goes with the effects switch.
  let broken=false;const offer=()=>{const can=!!live||!broken&&canTurn();turner.hidden=!can;box.classList.toggle('graspable',can)};
  if(turner){turner.addEventListener('click',()=>live?back():enter());grasp(box,()=>{if(!live&&!turner.hidden&&!turner.disabled)enter()});offer();offers.add(offer)}
- const alone=e=>{if(live&&e.detail!==box){live.close();live=null;unname();if(tile)root.classList.remove('big');turner.innerHTML=icons.turn+`<span>${tr('Xoay 360°','Turn 360°')}</span>`;stopped=false;label();queue()}};
+ const alone=e=>{if(live&&e.detail!==box){live.close();live=null;unname();if(tile)root.classList.remove('big');turner.innerHTML=icons.turn+`<span>${tr('Xoay 360° và tự thử','Turn it and try it')}</span>`;stopped=false;label();queue()}};
  addEventListener('gk-scene',alone);
  if(tile){root.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){rested=player;queue()}});root.addEventListener('pointerleave',()=>{if(rested===player)rested=null})}
  if(turner&&!tile)nameThings();

@@ -66,7 +66,7 @@ const place=(o,r,u,f)=>{const c=look.y;eyeward.copy(eye).sub(look).normalize();u
 /* A tube that lies on the clothes: [x, y] on the chest, in the units of the figure. */
 function drape(m,pts,r,material,lift=.012){
  m.root.updateMatrixWorld(true);const ray=new T.Raycaster(),q=m.torso.getWorldQuaternion(new T.Quaternion()),d=v3(0,0,-1).applyQuaternion(q),list=[];
- m.root.traverse(o=>{if(o.isMesh)o.material.side===undefined||list.push(o)});
+ m.root.traverse(o=>{if(o.isMesh&&(Array.isArray(o.material)||o.material.side!==undefined))list.push(o)});
  const line=pts.map(([x,y,z])=>{if(z!==undefined)return v3(x,y,z);const from=m.torso.localToWorld(v3(x,y,1.2));ray.set(from,d);const hit=ray.intersectObjects(list,false)[0];const p=hit?m.torso.worldToLocal(hit.point.clone()):v3(x,y,.18);p.z+=lift+r;return p});
  tubeOf(line,r,material,m.torso);return line;
 }
@@ -99,6 +99,16 @@ async function plateOfRoom(build,{blur=0,soft=.20,fov=46,at=[0,1.35,0],from=[0,1
  renderer.compile(s,cam);
  for(let v=0;v<size;v+=H)for(let u=0;u<size;u+=W){cam.setViewOffset(size,size,u,v,W,H);renderer.render(s,cam);if(!u&&!v)renderer.render(s,cam);x.drawImage(canvas,u,v)}
  outOfFocus(c,soft*size/fov);c.room=true;return c;
+}
+/* The live scene takes these pictures from a file, so that no visitor has to wait while his machine builds a room that
+   only stands out of focus. surroundings.mjs writes them from the film, together with the place where the random
+   numbers stand afterwards: all that is built next comes out as in the film. Without the file it is drawn as before. */
+async function behind(name,draw){
+ if(orbit)try{
+  const told=(await(await fetch('/assets/live/surroundings.json')).json())[name],file=told&&await fetch(`/assets/live/${name}.avif`);
+  if(file?.ok){const p=await createImageBitmap(await file.blob()),c=new OffscreenCanvas(p.width,p.height);c.getContext('2d',{willReadFrequently:true}).drawImage(p,0,0);p.close();c.room=told.room;seed=told.seed;return c}
+ }catch{}
+ const c=await draw();if(!orbit)(self.surroundings||={})[name]={picture:c,room:!!c.room,seed};return c;
 }
 /* The rooms behind the people are as large as real ones: the picture shows 9.4 metres of wall, seen from 7 metres
    away. It is laid round the scene mirrored, so nothing but plain wall stands at its left and right edge. */

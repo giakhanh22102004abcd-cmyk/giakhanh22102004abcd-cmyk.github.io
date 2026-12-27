@@ -9,17 +9,22 @@ Thư mục này chứa mã nguồn của mười phim trong [danh sách dự án
 | `clinic.js` | Phòng khám trong phim đột quỵ: rèm, giường khám, bảng đo thị lực, hộp đèn xem phim phổi, tủ thuốc |
 | `crossing.js` | Ngã qua đường trong phim phát hiện người: mặt đường, vạch kẻ, lề, cây, đèn cho người đi bộ, dãy nhà phố nhìn quanh đủ 360 độ |
 | `street.js` | Cảnh phố dùng để đo ở `scripts/yolo`, giữ nguyên để số đo dựng lại được. Không nằm trong phim nào |
-| `man.js`, `wear.js`, `face.js` | Nhân vật của trang: tư thế, tóc, quần áo, giày, khuôn mặt, cùng điện thoại và máy tính bảng đúng kích thước thật. Vải được tính lại theo từng tư thế để không rách ở khớp. Mắt chớp, lông mày và miệng đổi theo cảnh. Da mặt được tô theo từng điểm ảnh: môi, lỗ chân lông, mí mắt, chân râu, nếp nhăn theo tuổi. Môi khép kín, da cổ liền xuống ngực và chân cổ đứng yên khi đầu quay. `onto()` đặt máy quay vào mắt người đang cầm máy, `statusBar()` vẽ giờ, sóng và pin trên màn hình điện thoại |
+| `man.js` | Tư thế của nhân vật và đồ cầm tay: cách đứng, đi, ngồi, đọc điện thoại, chạm màn hình, cùng điện thoại và máy tính bảng đúng kích thước thật. `onto()` đặt máy quay vào mắt người đang cầm máy, `statusBar()` vẽ giờ, sóng và pin trên màn hình điện thoại |
+| `people.js` | Nhân vật giống người thật, lấy từ thư viện Microsoft Rocketbox (giấy phép MIT) và thu nhỏ bằng [`scripts/people`](../people/README.md). Tệp này chia mịn da và vải, đặt xương theo tư thế của `man.js`, cho mắt chớp và miệng cười, nối cẳng tay trần liền với bàn tay |
+| `wear.js`, `face.js` | Quần áo và khuôn mặt của nhân vật đời trước. Chỉ còn `street.js` dùng, các cảnh khác không tải hai tệp này |
 | `hands.js` | Bàn tay: một lớp da liền phủ lên xương, đo theo tay người lớn, có móng và nếp gấp. Mỗi tư thế cầm có tên, chẳng hạn cầm điện thoại, giữ máy tính bảng, chạm màn hình, bắt tay. Góc của từng ngón được tính để đầu ngón chạm đúng mép máy. Da có vân, nếp ở khớp, gân và tĩnh mạch trên mu bàn tay và móng khi nhìn gần, và nối liền với cẳng tay |
 | `leaf.js` … `yolo.js` | Kịch bản của từng phim. `airway.js` là phim của đề tài hóc dị vật |
-| `live-engine.js` | Vẽ cảnh của một phim ngay trên máy người xem để họ tự xoay, `live.js` ở thư mục gốc gọi tệp này. Phim giữ góc quay của mình, người xem chỉ cộng thêm góc xoay. Mọi cảnh xoay được trọn 360 độ. `self.clearing` cho người xem đi xuyên tán cây, `self.pivot` là điểm mà cảnh xoay quanh. Khi người xem bấm vào một vật, tệp này tìm vật nằm dưới chỗ bấm (bỏ qua ánh sáng, kính, phông nền và những thứ lớn bằng căn phòng) rồi đưa góc nhìn tới đó |
+| `live-engine.js` | Vẽ cảnh của một phim ngay trên máy người xem để họ tự xoay, `live.js` ở thư mục gốc gọi tệp này. Phim giữ góc quay của mình, người xem chỉ cộng thêm góc xoay. Mọi cảnh xoay được trọn 360 độ. `self.clearing` cho người xem đi xuyên tán cây, `self.pivot` là điểm mà cảnh xoay quanh. Khi người xem bấm vào một vật, tệp này tìm vật nằm dưới chỗ bấm (bỏ qua ánh sáng, kính, phông nền và những thứ lớn bằng căn phòng) rồi đưa góc nhìn tới đó. Kịch bản có `self.act(key)` thì cảnh có việc để thử: hàm này trả về đoạn phim cần chạy, chạy trong bao lâu và câu trả lời bằng hai thứ tiếng, còn `self.clock` đếm số giây từ lúc bấm. `self.touch` cho người xem bấm thẳng vào vật |
 | `opening-plan.js` | Bốn phim ở các cảnh lớn: chỗ đứng của cảnh trong khổ ngang và khổ vuông, độ dài từng bước, lúc hiện từng tên |
 | `make.mjs`, `opening.mjs` | Vẽ phim của dự án, vẽ phim ở các cảnh lớn |
+| `surroundings.mjs` | Ghi khung cảnh mờ phía sau (văn phòng, thư viện, phố…) thành ảnh trong `assets/live`, để cảnh xoay 360° mở nhanh trên máy yếu. Sửa căn phòng, phòng khám hay con phố thì chạy lại |
 | `names.mjs` | Ghi vào `film-names.js` ở thư mục gốc đường đi của từng vật có tên trong phim. Tên, thời điểm và chỗ đặt nhãn sửa tay trong tệp đó, vật khai trong `self.anchors` của kịch bản |
 | `plates.mjs` | Vẽ ảnh của từng dự án trong danh sách: chỉ giữ vật chính của phim trên nền trơn |
 | `studio.mjs` | Phần chung của ba lệnh trên |
+| `reach.mjs` | Tìm những lúc bàn tay hoặc bàn chân bị kéo xa hơn chiều dài tay chân |
+| `health-data.mjs`, `hive-sound.py` | Tính số liệu cho việc tự thử: tám hồ sơ đột quỵ, và phổ cùng ba đoạn tiếng của tổ ong S4 |
 | `tour.mjs` | Ghép phim “Cả 10 dự án trong một phút” từ mười phim trên |
-| `ui` | Ảnh chụp ứng dụng thật, chạy với dữ liệu mẫu của từng dự án. `retail.json` là doanh thu theo tháng và dự báo lấy từ dự án bán lẻ. `pdf.json` là kết quả thật của câu hỏi trong phim tra cứu PDF, do `pdf-data.mjs` ghi ra |
+| `ui` | Ảnh chụp ứng dụng thật, chạy với dữ liệu mẫu của từng dự án. `retail.json` là doanh thu theo tháng và dự báo lấy từ dự án bán lẻ. `pdf.json` là kết quả thật của câu hỏi trong phim tra cứu PDF, do `pdf-data.mjs` ghi ra. `leaf-*.webp` là trang trả lời của ứng dụng sầu riêng cho bốn ảnh mẫu |
 
 three.js bản 0.160 nằm trong `vendor/three-films.min.js`. Cần có Node.js và ffmpeg. Chạy trong thư mục này:
 

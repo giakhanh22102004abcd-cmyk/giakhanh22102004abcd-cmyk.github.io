@@ -85,7 +85,7 @@ function watch(el, change, play, heavy = false) {
   const io = window.IntersectionObserver && new IntersectionObserver(entries => {
     job.visible = entries[entries.length - 1].isIntersecting;
     sync();
-  });
+  }, {rootMargin: '-2px 0px'}); // a scene that only touches the edge of the window from outside cannot be seen
   io?.observe(el);
   sync();
   return () => { io?.disconnect(); jobs.delete(job); sync(); };

@@ -19,19 +19,19 @@ self.film={
  camera(t){const [i,x]=sceneAt(t),n=x?pass===1?i:pass===2?i+1:x>.5?i+1:i:i;
   // After the scale comes the tablet, as the one who holds it sees it.
   if(n===3&&t<P&&self.held){const u=(t-D+.1)/(P-D+.1);return {...held,far:mix(.56,.50,u*u*(3-2*u)),turn:held.turn+mix(-.04,.04,u)}}
-  return [clinic,boards,self.wide?near:counter,clinic][n](t)},
+  return [clinic,boards,self.wide||self.trial?near:counter,clinic][n](t)},
  async build(scene){
   await useInter();
-  const room=await indoors(scene,{picture:await clinicPlate(),floorAt:ROOM.floorAt,power:.80,wood:['#8b8f8e','#a5a9a6','#777c7b']}),hide=veil(scene,room.picture,{tone:.20,y:.2,tint:[.55,1,1.05]}),beyond=veil(scene,room.picture,{tone:.47,y:.2,tint:[.84,1,1.02]});
+  const room=await indoors(scene,{picture:await behind('clinic',clinicPlate),floorAt:ROOM.floorAt,power:.80,wood:['#8b8f8e','#a5a9a6','#777c7b']}),hide=veil(scene,room.picture,{tone:.20,y:.2,tint:[.55,1,1.05]}),beyond=veil(scene,room.picture,{tone:.47,y:.2,tint:[.84,1,1.02]});
   const shot=await photoOf('/scripts/films/ui/health-08.webp'),why=texture(crop(shot,[634,12,684,612],1100)),answer=texture(crop(shot,[124,12,490,282],980)),both=texture(crop(shot,[112,8,1212,740],1212));
   const table=desk(1.6,.78,.74,{legs:0x3b4a50});scene.add(table);
   const pc=laptop(both);pc.position.set(.16,.74,.02);pc.rotation.y=PI-.05;scene.add(pc);const cup=mug(0x2b7f86);cup.position.set(.62,.74,.18);scene.add(cup);const pot=potPlant(.7);pot.position.set(.66,.74,-.20);scene.add(pot);
   const form=sheet(620,877,(x,w,h)=>{x.fillStyle='#fdfcf8';x.fillRect(0,0,w,h);x.fillStyle='#0d5f66';x.fillRect(0,0,w,74);pill(x,40,26,250,22,'#e9f6f5',4);icon(x,'heart',w-60,37,44,'#e9f6f5');for(let i=0;i<19;i++){const y=112+i*39.5,yes=[0,3,4,10].includes(i);pill(x,40,y,150+90*abs(sin(i*7.7)),12,'#7c8a8f',4);pill(x,330,y,60+70*abs(sin(i*3.1)),12,'#b9c3c6',4);x.lineWidth=3;x.strokeStyle='#8c999d';x.strokeRect(540,y-6,24,24);if(yes){x.fillStyle='#d8452f';x.fillRect(541,y-5,22,22)}icon(x,yes?'check':'cross',552,y+6,yes?22:15,yes?'#fff':'#aab4b7')}});
   const record=paper(form);scene.add(record);record.children[0].castShadow=true;
-  const nurse=await man({shirt:0xf4f6f6,trousers:0x39505c,skin:0xc99a72,cut:'coat',under:0xb9d6dc,style:'side',glasses:true,beard:.1,face:{jaw:-.2,long:.4,chin:.4}});scene.add(nurse.root);
-  nurse.pose(sit());const had=new Set(),scope=[];nurse.root.traverse(o=>had.add(o));stethoscope(nurse);nurse.root.traverse(o=>{if(o.isMesh&&!had.has(o))scope.push(o)});
-  const guest=await man({shirt:0xa9784d,trousers:0x54595c,skin:0xb98a66,hair:0x8f8c88,grey:.6,belly:.10,age:1,beard:.3,face:{jaw:.3,cheek:-.5,long:.4,nose:.5,flare:.3}});scene.add(guest.root);
-  const c1=chair(0x2f5d66),c2=chair(0x3a4348);c1.position.set(.14,0,-.68);c2.position.set(-1.12,0,.34);c2.rotation.y=1.25;scene.add(c1,c2);
+  const nurse=await man({who:'doctor'});scene.add(nurse.root);
+  nurse.pose(sit());const had=new Set(),scope=[];nurse.root.traverse(o=>had.add(o));if(nurse.figure)scope.push(nurse.figure.things);else stethoscope(nurse);nurse.root.traverse(o=>{if(o.isMesh&&!had.has(o))scope.push(o)});
+  const guest=await man({who:'patient'});scene.add(guest.root);
+  const c1=chair(0x2f5d66),c2=chair(0x3a4348);c1.position.set(.14,0,-.68+nurse.closer);c2.position.set(-1.12,0,.34);c2.rotation.y=1.25;scene.add(c1,c2);
 
   /* Nineteen answers leave the form. Four of them will push the score up. */
   const names=['calendar','person','heart','gauge','drop','heart','drop','cross','cross','cross','smoke'],chips=group(scene),chip=Array.from({length:19},(_,i)=>{const hot=[0,3,4,10].includes(i),r=hot?.082:i<11?.064:.036,g=plate3(2*r,2*r,sheet(160,160,(x,w)=>{x.fillStyle=hot?'#d8452f':'#1f8a80';x.fillRect(0,0,w,w);if(names[i]&&names[i]!=='cross')icon(x,names[i],w/2,w/2,104,'#fff')}),{r,edge:0xffffff,thick:.022,rim:.007});g.userData.nod=0;g.traverse(o=>{o.castShadow=false});scene.add(g);return g});
@@ -87,7 +87,7 @@ self.film={
   const parts=[[1.6,'gauge'],[1.5,'smoke'],[.9,'calendar'],[.7,'drop']],lifts=[.5,.4,.3,.3,.6],START2=C+.55,PUT=[.95,1.32,1.69,2.06].map(q=>C+q),TIE=[2.50,2.76,3.02,3.28,3.54].map(q=>C+q),HK=.075;
   const cast=(r,h,color)=>{const e=min(.010,h*.25),pts=[[0,0],[r-e,0],[r,e],[r,h-e],[r-e,h],[0,h]].map(p=>new T.Vector2(...p)),g=group(tray);put(new T.LatheGeometry(pts,64),new T.MeshPhysicalMaterial({color,roughness:.40,clearcoat:.6,clearcoatRoughness:.3}),0,0,0,g);return g};
   const average=cast(.078,3.8*HK*(.054/.078)**2,0x3d6f86);average.position.set(0,0,-.085);put(new T.CylinderGeometry(.010,.014,.022,24),chrome,0,3.8*HK*(.054/.078)**2+.010,0,average);put(ball3(.017,24),chrome,0,3.8*HK*(.054/.078)**2+.030,0,average);
-  const weights=parts.map(([v,name],i)=>{const h=v*HK,g=cast(.054,h,0xd23c28);g.userData.to=v3((i-1.5)*.121,0,i===0||i===3?.055:.098);const pin=put(new T.CylinderGeometry(.0026,.0026,.040,12),chrome,0,h+.020,0,g),tag=badge(name,'#d8452f',.092);tag.position.set(0,h+.080,0);tag.userData.nod=0;g.add(tag);g.userData.h=h;return g});
+  const weights=parts.map(([v,name],i)=>{const h=v*HK,g=cast(.054,h,0xd23c28);g.userData.to=v3((i-1.5)*.121,0,i===0||i===3?.055:.098);const pin=put(new T.CylinderGeometry(.0026,.0026,.040,12),chrome,0,h+.020,0,g),tag=badge(name,'#d8452f',.092);tag.position.set(0,h+.080,0);tag.userData.nod=0;g.add(tag);Object.assign(g.userData,{h,v,body:g.children[0],pin,tag});return g});
   const rubber=new T.MeshPhysicalMaterial({color:0x2fb27c,roughness:.16,clearcoat:1,clearcoatRoughness:.08}),SPOT=[[-.36,.66,.02],[-.17,.80,-.05],[.05,.86,.02],[.385,.64,.03],[.235,.80,-.04]],balloons=lifts.map((v,i)=>{const r=.098*Math.cbrt(v/.6),g=group(scale),pts=Array.from({length:26},(_,k)=>{const a=k/25*PI,y=-cos(a),w=sin(a)*(y<0?1-.16*y*y*(1):1);return new T.Vector2(max(0,r*w),r*(y<0?1.22*y:1.04*y))}),m=put(new T.LatheGeometry(pts,44),rubber,0,0,0,g);const knot=put(new T.ConeGeometry(r*.11,r*.16,16),rubber,0,-r*1.27,0,g);return {g,r,v,at:v3(...SPOT[i]),tie:v3(.262*cos(2.72+[0,1,2,4,3][i]*.92),TOP2+.016,.262*sin(2.72+[0,1,2,4,3][i]*.92)),string:put(new T.CylinderGeometry(.0013,.0013,1,6),clay(0xe9efe9),0,0,0,scale)}});
   self.show=[scale];self.floor=.741;
   const chart=tablet(why,1.10,.984);scene.add(chart);const page=give(nurse,'R',device(texture(crop(shot,[112,8,1212,836],1600)),TABLET),ATEDGE);
@@ -97,6 +97,20 @@ self.film={
   const M=new T.Matrix4(),M2=new T.Matrix4(),q0=new T.Quaternion(),p0=v3(),p1=v3(),s0=v3(),UP=v3(0,1,0),HUB=v3(0,1.16,0),span=(o,a,b)=>{const d=p1.copy(b).sub(a),l=d.length();o.position.copy(a).add(b).multiplyScalar(.5);o.scale.set(1,max(1e-4,l),1);o.quaternion.setFromUnitVectors(UP,d.divideScalar(l||1))};
   // What the needle shows: the results as they fall in, later the reasons one after the other.
   const reading=t=>{if(t<C-.05)return 6.3*S(B+1.15,B+3.15,t);let v=3.8*pop(START2+.34,t,.5);parts.forEach(([w],n)=>{v+=w*pop(PUT[n]+.34,t,.5)});lifts.forEach((w,n)=>{v-=w*2.2/2.1*S(TIE[n]+.25,TIE[n]+.75,t)});return max(0,mix(6.3,0,S(C-.05,C+.30,t))+v)};
+  /* To try: the same record once more, with one thing changed. The needle and the sizes of the weights are what the
+     model of the project says about such a record, see health-data.mjs. A weight can also be pressed itself. */
+  const eight=orbit&&(await(await fetch('/scripts/films/ui/health-try.json')).json()).list,KEYS=['pressure','smoke','fat'],WEIGHT=[0,1,3];let mask=0,before=0;
+  if(orbit){
+   self.act=key=>{
+    if(key===null){mask=before=0;return}before=mask;mask^=1<<KEYS.indexOf(key);const v=eight[mask].score,on=KEYS.filter((_,i)=>mask>>i&1),vi={pressure:'không tăng huyết áp',smoke:'chưa từng hút thuốc',fat:'mỡ máu bình thường'},en={pressure:'no high blood pressure',smoke:'never smoked',fat:'normal cholesterol'},over=v>=3.5;
+    return {from:C+4.5,run:1.5,on,bare:true,say:[(mask?'Cùng hồ sơ nhưng '+on.map(k=>vi[k]).join(', '):'Hồ sơ gốc')+': '+v.toFixed(1).replace('.',',')+'%, '+(over?'vượt':'dưới')+' mức cần lưu ý 3,5%.',(mask?'The same record with '+on.map(k=>en[k]).join(', '):'The original record')+': '+v.toFixed(1)+'%, '+(over?'above':'below')+' the 3.5% attention level.']}};
+   self.touch=hit=>{for(let o=hit.object;scale.visible&&o;o=o.parent){const n=WEIGHT.indexOf(weights.indexOf(o));if(n>=0)return KEYS[n]}};
+  }
+  const tryOut=()=>{ // which weights go up and away, which come down again, and how large all of them are now
+   const a=eight[before],b=eight[mask],u=S(.10,1.1,self.clock);
+   weights.forEach((g,n)=>{const p=a.adds[n],q=b.adds[n],gone=q===0?u:p===0?1-u:0,w=max(.02,p&&q?mix(p,q,u):p||q),{to,v,h,body,pin,tag}=g.userData,k=w/v;g.visible=gone<.97&&(p||q)>0;g.position.set(to.x,to.y+1.25*gone*gone,to.z);body.scale.y=k;pin.position.y=h*k+.020;tag.position.y=h*k+.080});
+   balloons.forEach(({g,v},n)=>g.scale.setScalar(Math.cbrt(mix(a.takes[n],b.takes[n],u)/v)));
+  };
   // How the tablet is held, and the finger that goes along the reasons on it.
   const heldAt=nurse.read('R',1,{at:[-.02,1.17,.36],hold:ATEDGE,lean:.04,look:.66,grip:'tablet'}),onReasons=t=>{const k=S(D+.5,D+1.2,t)+S(D+1.35,D+2.1,t);return nurse.tap('L',onGlass(heldAt,k<1?mix(.036,.048,k):mix(.048,.084,k-1),k<1?mix(-.012,.047,k):mix(.047,.023,k-1),.0012+.010*(1-min(1,k))+.004*sin(PI*clamp(k-1))),[-.34,.02,.90],[-.80,.54,.14])};
   const standing=()=>{nurse.root.position.set(.14,0,1.62);nurse.root.rotation.y=-1.95};
@@ -115,12 +129,12 @@ self.film={
    record.position.copy(rest);record.rotation.set(-PI/2,0,.25);if(lift>0&&t<E-.4){const o=new T.Object3D();place(o,-.44,.0,.9);record.position.lerp(o.position,lift);record.quaternion.slerp(camera.quaternion,lift);record.scale.setScalar(mix(1,2.35,lift)*(1-down)+.001)}else record.scale.setScalar(1);
    chip.forEach((g,n)=>{const k=office?pop(2.9+n*.07,t,.5)*(1-S(A-.45+n*.02,A+.15+n*.02,t)):0;const a=n<11?n:n-11,col=a%4,row=floor(a/4);show(g,t<E-1?k:0);if(k>.01&&t<E-1){if(n<11)place(g,-.03+col*.185+(row%2)*.05,.30-row*.20,.92);else place(g,-.06+(n-11)*.098,-.30,.92);const m=Q(A-.55+n*.02,A+.25+n*.02,t);if(m>0){const o=new T.Object3D();place(o,.0,.0,.8);g.position.lerp(o.position,m)}}});
    nurse.root.visible=guest.root.visible=office&&calm<.5;
-   if(!talk){nurse.root.position.set(.14,0,-.62);nurse.root.rotation.y=0;guest.root.position.set(-1.08,0,.36);guest.root.rotation.y=1.25;page.visible=false;
+   if(!talk){nurse.root.position.set(.14,0,-.62+nurse.closer);nurse.root.rotation.y=0;guest.root.position.set(-1.08,0,.36);guest.root.rotation.y=1.25;page.visible=false;
     const w=.012*sin(t*13);nurse.pose(sit({hands:{L:nurse.type('L',w),R:nurse.type('R',-w)},nod:.20,turn:-.35*S(.5,1.1,t)*(1-S(2,2.6,t))}));
     guest.pose(sit({hands:guest.lap(),nod:.04+.05*sin(t*2.2),bow:.02}))}
    for(const o of scope)o.visible=!c.soft; // it would hang in front of the view on the tablet
    if(talk){page.visible=true;const e=S(P-.35,P+.35,t);standing();guest.root.position.set(-.38,0,.86);guest.root.rotation.y=.0;
-    const offers=nurse.arm('L',1,{at:[.36,1.10+.02*sin(t*3),.42],along:[.18,.22,1],up:[.75,.35,-.2],pole:[.9,-1,-.2],grip:'open'});
+    const offers=nurse.arm('L',1,{at:[.33,1.10+.02*sin(t*3),.35],along:[.18,.22,1],up:[.75,.35,-.2],pole:[.9,-1,-.2],grip:'open'});
     nurse.pose({hands:{R:heldAt,L:t<P?onReasons(t):between(onReasons(D+2.2),offers,e)},nod:t<P?.34:mix(.34,.06,e),turn:t<P?-.05:mix(-.05,.12,e),bow:.03});
     guest.pose({nod:.24-.10*e+.08*sin((t-D-3)*6)*e*(1-S(D+4.2,D+4.6,t)),turn:.05,bow:.03})}
    // One board first: its ball asks three questions of the record. Then all of them.
@@ -133,7 +147,7 @@ self.film={
      fallTo(q.cup,min(4,r),p0);p0.z=.0135;M.multiplyMatrices(q.m,M2.compose(p0,q0.identity(),s0.setScalar(ballR)));balls.setMatrixAt(n,M);const k=pop(q.go+1.08,t,.3);M.multiplyMatrices(q.m,M2.compose(p0.set(nodeX(3,q.cup),nodeY(3)-.0085,.0098),q0.identity(),s0.setScalar(max(1e-5,.0165*k*(1+.12*sin(t*5+n))))));lamps2.setMatrixAt(n,M)});balls.instanceMatrix.needsUpdate=lamps2.instanceMatrix.needsUpdate=tints.instanceMatrix.needsUpdate=true}
    // The scale.
    if(now===2){
-    const v=reading(t),shake=.07*sin(t*31)*(S(B+1,B+1.4,t)*(1-S(B+3.0,B+3.7,t)));hand.rotation.z=turnOf(v+shake);const lit2=S(3.45,3.7,v)*(1-S(D,D+.4,t));lamp2.material.color.setHex(lit2>.5?0xffb23a:0x7c5a22);lamp2.material.emissive.setHex(0xffa21f);lamp2.material.emissiveIntensity=lit2*(1.2+.35*sin(t*7));
+    const v=self.trial?mix(eight[before].score,eight[mask].score,S(.25,1.2,self.clock)):reading(t),shake=.07*sin(t*31)*(S(B+1,B+1.4,t)*(1-S(B+3.0,B+3.7,t)));hand.rotation.z=turnOf(v+shake);const lit2=S(3.45,3.7,v)*(1-S(D,D+.4,t));lamp2.material.color.setHex(lit2>.5?0xffb23a:0x7c5a22);lamp2.material.emissive.setHex(0xffa21f);lamp2.material.emissiveIntensity=lit2*(1.2+.35*sin(t*7));
     tray.position.y=TOP2-.0022*v;
     const off=Q(C-.15,C+.55,t);bowl.visible=grains.visible=off<.995;bowl.position.set(0,1.05*off,-.15*off);bowl.scale.setScalar(1);gutter.visible=t<C-.2+.6;gutter.position.x=-.555-1.2*Q(B+3.0,B+4.0,t);gutter.position.y=1.326+.5*Q(B+3.0,B+4.0,t);
     if(grains.visible){const {a,b}=gutter.userData;heap.forEach((q,n)=>{const r=(t-pourAt(n)+.62);if(r<=0){M.makeScale(0,0,0);grains.setMatrixAt(n,M);return}
@@ -141,9 +155,10 @@ self.film={
       p0.y+=1.05*off;p0.z-=.15*off;M.compose(p0,q0.identity(),s0.setScalar(RS));grains.setMatrixAt(n,M)});grains.instanceMatrix.needsUpdate=true}
     const drop=(g,s,to)=>{const f=clamp((t-s)/.34),e=f*f;g.visible=t>s;g.position.set(to.x,to.y+.008+.55*(1-e)+.020*sin(PI*clamp((t-s-.34)/.16))*(t>s+.34?1:0),to.z);g.rotation.y=.25*(1-f)};
     drop(average,START2,p0.set(0,0,-.085));weights.forEach((g,n)=>{drop(g,PUT[n],g.userData.to)});
-    balloons.forEach(({g,r,at,tie,string},n)=>{const k=S(TIE[n]-.05,TIE[n]+.55,t),sway=1-.6*S(D-.5,D,t);g.visible=k>.01;string.visible=k>.01;if(!g.visible)return;const x=at.x+.012*sin(t*1.3+n*2)*sway,y=mix(TOP2+.10,at.y,Q(0,1,k))+.010*sin(t*1.7+n)*sway,z=at.z+.012*cos(t*1.1+n*3)*sway;g.position.set(x,y,z);g.scale.setScalar(max(.001,S(0,.6,k)));g.rotation.z=-.10*(x-tie.x);p0.set(x,y-r*1.33,z);span(string,tie,p0)});
+    balloons.forEach(({g,r,at,tie,string},n)=>{const k=S(TIE[n]-.05,TIE[n]+.55,t),sway=1-.6*S(D-.5,D,t);g.visible=k>.01;string.visible=k>.01;if(!g.visible)return;const x=at.x+.012*sin(t*1.3+n*2)*sway,y=mix(TOP2+.10,at.y,Q(0,1,k))+.010*sin(t*1.7+n)*sway,z=at.z+.012*cos(t*1.1+n*3)*sway;g.position.set(x,y,z);g.scale.setScalar(max(.001,S(0,.6,k)));g.rotation.z=-.10*(x-tie.x);p0.set(x,y-r*1.33*(self.trial?Math.cbrt(mix(eight[before].takes[n],eight[mask].takes[n],S(.10,1.1,self.clock))/lifts[n]):1),z);span(string,tie,p0)});
+    if(self.trial)tryOut();else if(orbit)weights.forEach(g=>{const {h,body,pin,tag}=g.userData;body.scale.y=1;pin.position.y=h+.020;tag.position.y=h+.080});
    }
-   place(chart,.525,.03,.20);show(chart,now===2&&!self.wide?pop(C+3.95,t,.7)*.82:0);chart.userData.yaw=-.16;
+   place(chart,.525,.03,.20);show(chart,now===2&&!self.wide&&!self.trial?pop(C+3.95,t,.7)*.82:0);chart.userData.yaw=-.16;
    // What the staff read, and the invitation.
    const b=talk?pop(D+2.6,t,.5)*(1-S(E-.9,E-.4,t)):0;place(ask,-.10,.60,.5);show(ask,b*1.1);place(tick,.01,.52,.56);show(tick,talk?pop(D+3.1,t,.4)*(1-S(E-.9,E-.4,t)):0);
   };

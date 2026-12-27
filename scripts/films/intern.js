@@ -16,16 +16,16 @@ self.film={
   if(!there&&t>D-1&&t<K&&self.held){const u=(t-D+.1)/(K-D+.1);return {...held,far:mix(.60,.48,u*u*(3-2*u)),turn:held.turn+mix(-.05,.04,u)}}
   return (there?planning:office)(t)},
  async build(scene){
-  const picture=await officePlate(),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1.02,wood:['#9c7a55','#b8946a','#866646']}),dim=veil(scene,picture,{tone:.60,y:.2,tint:[.96,.99,1.04]});
+  const picture=await behind('office',officePlate),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1.02,wood:['#9c7a55','#b8946a','#866646']}),dim=veil(scene,picture,{tone:.60,y:.2,tint:[.96,.99,1.04]});
   await useInter();
   const write=(x,text,l,t,size,color,align='center')=>{x.font=`700 ${size}px Inter,sans-serif`;x.textAlign=align;x.textBaseline='alphabetic';x.fillStyle=color;x.fillText(text,l,t)};
   const [dash,note,list]=await Promise.all(['dashboard','notifications','interns'].map(n=>photoOf('/scripts/films/ui/intern-'+n+'.webp')));
-  const table=desk(1.5,.76);table.position.set(-.75,0,-.1);scene.add(table);const screenMap=texture(crop(list,[0,34,1400,841],1400)),pc=laptop(screenMap);pc.position.set(-.75,.74,-.06);pc.rotation.y=PI;scene.add(pc);const pot=potPlant(.72);pot.position.set(-1.32,.74,-.24);const cup=mug(0x2b4c9b);cup.position.set(-.24,.74,.10);scene.add(pot,cup);
-  const hr=await man({shirt:0xdfe7ee,trousers:0x2f3a55,skin:0xd3a581,hair:0x241914,figure:'woman',style:'long',cut:'long',print:'stripe',shoes:0x6b4c3c,glasses:0x5a3a28,face:{long:.2}});scene.add(hr.root);const c1=chair(0x33425c);c1.position.set(-.75,0,-.78);scene.add(c1);
+  const table=desk(1.5,.76);table.position.set(-.75,0,-.1);scene.add(table);const screenMap=texture(crop(list,[0,34,1400,841],1400)),pc=laptop(screenMap);pc.position.set(-.75,.74,-.12);pc.rotation.y=PI;scene.add(pc);const pot=potPlant(.72);pot.position.set(-1.32,.74,-.24);const cup=mug(0x2b4c9b);cup.position.set(-.24,.74,.10);scene.add(pot,cup);
+  const hr=await man({who:'hr'});scene.add(hr.root);const c1=chair(0x33425c);c1.position.set(-.75,0,-.78+hr.closer);scene.add(c1);
   const tag=m=>{const g=new T.Group(),c=sheet(200,280,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#22409a';x.fillRect(0,0,w,64);icon(x,'person',w/2,140,110,'#8fa3c4');pill(x,40,206,120,14,'#5a6b86',4);pill(x,60,234,80,12,'#a9b5c8',4)}),q=card(.105,.147,c,{r:.012,thick:.05,edge:0xf4f6fa,face:false});facing.splice(facing.indexOf(q),1);
    const line=drape(m,[[-.10,.94,-.07],[-.135,.88,.04],[-.115,.78],[-.07,.62],[-.012,.47]],.0065,clay(0x22409a,{roughness:.8}));drape(m,[[.10,.94,-.07],[.135,.88,.04],[.115,.78],[.07,.62],[.012,.47]],.0065,clay(0x22409a,{roughness:.8}));const e=line[line.length-1];q.position.set(0,e.y-.08,e.z+.018);q.rotation.x=-.05;m.torso.add(q)};
-  const first=await man({shirt:0x5b86b8,trousers:0x41464f,skin:0xc08f68,style:'side',beard:.15,face:{jaw:-.4,wide:-.2,eye:.7},shoes:0xe4e2dc,soles:0xf2f1ec});first.pose();tag(first);scene.add(first.root);
-  const next=await man({shirt:0xc46a4a,trousers:0x3c4450,skin:0xd3a581,hair:0x3a2418,figure:'woman',style:'tail',face:{cheek:.7,chin:-.6},shoes:0xe4e2dc,soles:0xf2f1ec});next.pose();tag(next);scene.add(next.root);
+  const first=await man({who:'intern'});first.pose();tag(first);scene.add(first.root);
+  const next=await man({who:'newcomer'});next.pose();tag(next);scene.add(next.root);
 
   /* The calendar: ten weeks side by side, five days each, every day a morning and an afternoon. */
   const back=group(scene),oakF=timber(),steel=metal(0x23292e),board=group(back),free=new Set([17,18,33]),tiles=[];board.position.set(0,BY,BZ);
@@ -46,6 +46,22 @@ self.film={
   // When does each half day fall? The count waits a moment at a holiday.
   const beat=slots.map(([,, ,d],i)=>{const skipped=[...free].filter(f=>f<d).length;return i*.076+skipped*.30}),lastBeat=beat[87],T0=A+1.0;
 
+  /* To try: the visitor makes a day free, or a working day again. All half days after it move on by one day, and the
+     flag goes to the new last one. free holds the days of the film, off those of the visitor. */
+  let off=null,was=null,now2=null,offs=null;const crossMat=new T.MeshBasicMaterial({map:sheet(160,160,(x,a)=>icon(x,'cross',a/2,a/2,130,'#fff')),transparent:true,toneMapped:false}),DAYS=[['thứ Hai','Monday'],['thứ Ba','Tuesday'],['thứ Tư','Wednesday'],['thứ Năm','Thursday'],['thứ Sáu','Friday']];
+  const lay2=days=>{const l=[];for(let d=0;d<50&&l.length<88;d++)if(!days.has(d))for(let k=0;k<2&&l.length<88;k++)l.push([tiles[d].position.x+(k?1:-1)*.0345,tiles[d].position.y,k,d]);return l};
+  if(orbit){
+   offs=tiles.map((m,d)=>{const b=put(new T.PlaneGeometry(.10,.10),crossMat,m.position.x,m.position.y,.0092,board);b.castShadow=false;b.visible=false;return b});
+   const dayOf=hit=>hit.object===half?(now2||slots)[hit.instanceId]?.[3]:tiles.indexOf(hit.object)>=0?tiles.indexOf(hit.object):offs.includes(hit.object)?offs.indexOf(hit.object):undefined;
+   self.touch=hit=>{const d=back.visible?dayOf(hit):undefined;return d===undefined||d<0?undefined:'day:'+d};
+   self.act=key=>{
+    if(key===null){off=was=now2=null;tiles.forEach((m,d)=>{m.material=free.has(d)?red:white});offs.forEach(o=>{o.visible=false});return}
+    was=now2||slots;const days=new Set(off||free);let full=false;if(key==='clear')days.clear();else{const d=+key.slice(4);if(days.has(d))days.delete(d);else if(days.size<6)days.add(d);else full=true}
+    off=days;now2=lay2(days);tiles.forEach((m,d)=>{m.material=days.has(d)?red:white});offs.forEach((o,d)=>{o.visible=days.has(d)&&!free.has(d)});
+    const [,,k,d]=now2[87],n=days.size,[vi,en]=DAYS[d%5],w=floor(d/5)+1;
+    return {from:B+3.9,run:1.5,on:['day:7','day:24'].filter(q=>days.has(+q.slice(4))).concat(n?[]:['clear']),say:full?['Lịch mẫu chỉ có 10 tuần, hãy bấm lại một ô đỏ để bỏ bớt ngày nghỉ.','This sample calendar has 10 weeks. Press a red day again to free a place.']:[`${n?`Nghỉ ${n} ngày`:'Không nghỉ ngày nào'}: đủ 88 buổi vào ${k?'chiều':'sáng'} ${vi}, tuần ${w}.`,`${n?`${n} day${n>1?'s':''} off`:'No day off'}: half day 88 is ${en} ${k?'afternoon':'morning'}, week ${w}.`]}};
+  }
+
   /* Twelve weeks as a model on the desk: one small figure for every intern, from the back to the front. The
      line stands behind the fourth place. Where one is missing there is only a red shape. */
   const bench=desk(1.72,.74);bench.position.set(0,0,.27);back.add(bench);
@@ -60,16 +76,16 @@ self.film={
   const done=badge('check','#2f8f6c',.20);scene.add(done);const front=group(scene);front.add(table,pc,pot,cup,c1);
   // Her finger goes to the first message: someone new starts tomorrow.
   const news=texture(crop(note,[0,34,1400,841],1400)),onScreen=(u,v,lift=0,o=v3())=>{const q=pc.userData.screen;q.updateWorldMatrix(true,false);return q.localToWorld(o.set((u-.5)*.342,(.5-v)*.2124,lift))};
-  const reads=t=>{const k=S(D+.5,D+1.15,t),p=hr.here(onScreen(mix(.62,.55,k),mix(.86,.290,k),.004+.030*(1-k)));return {nod:.20,bow:.12,turn:.02,hands:{R:hr.tap('R',p,[.05,.26,.95],[.86,.46,-.10],{pole:[-.85,-1,-.15]}),L:hr.type('L',0)}}};
-  hr.root.position.set(-.75,0,-.70);hr.root.rotation.y=0;hr.pose(sit(reads(D+2)));self.held=onto(pc.userData.screen,{side:-.05,over:.10,dy:-.004,lay:0,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.5,cy:.48,zoom:1.15}}});self.subject=[hr.root,front];
+  const reads=t=>{const k=S(D+.5,D+1.15,t),p=hr.here(onScreen(mix(.62,.55,k),mix(.86,.290,k),.004+.030*(1-k)));return {nod:.26,bow:.28,fore:.035,turn:.02,hands:{R:hr.tap('R',p,[.05,.26,.95],[.86,.46,-.10],{pole:[-.85,-1,-.15]}),L:hr.type('L',0)}}};
+  hr.root.position.set(-.75,0,-.70+hr.closer);hr.root.rotation.y=0;hr.pose(sit(reads(D+2)));self.held=onto(pc.userData.screen,{side:-.05,over:.10,dy:-.004,lay:0,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.5,cy:.48,zoom:1.15}}});self.subject=[hr.root,front];
   return (t,i,c)=>{
    aim(c);first.feel({smile:.8});next.feel({smile:t>D+1.6?1:.5},hump(D+3.7,D+3.9,E-1.0,E-.8,t)*.8);hr.feel({smile:t>D+1.6?.9:.3},hump(K+.5,K+.7,K+1.5,K+1.7,t));const away=dissolve(S(A-.1,A+.6,t)*(1-S(D-.1,D+.6,t))),real=away<.5,last=t>D-.2&&t<E-.02;dim(real?0:.55,c,-1.6);
    front.visible=hr.root.visible=real;first.root.visible=real&&!last;next.root.visible=real&&last&&t>=K;pc.userData.screen.material.map=last?news:screenMap;back.visible=!real;
    // The intern walks in. HR enters the schedule.
    if(!last){const g=clamp((t-.1)/3.2),e=1-(1-g)**1.25,from=v3(2.5,0,-.55),to=v3(.62,0,.52),way2=to.clone().sub(from),far=way2.length(),w=far*e;first.root.position.copy(from).addScaledVector(way2,e);const turn=S(3.0,3.6,t);first.root.rotation.y=mix(Math.atan2(way2.x,way2.z),-.62,turn);
     const p=first.walk(w,1-S(.88,1,g));if(turn>0)p.hands={R:first.arm('R',turn,{at:[-.27,1.29+.012*sin(t*6),.27],along:[-.10+.10*sin(t*7),1,.10],up:[.75,.05,-.6],pole:[-.6,-1,-.3],grip:'open'})};p.nod=.06*turn;first.pose(p);
-    const k=.010*sin(t*14);hr.root.position.set(-.75,0,-.70);hr.root.rotation.y=0;hr.pose(sit({nod:mix(.18,.02,S(2.6,3.2,t)*(1-S(4.0,4.5,t))),turn:.55*S(2.6,3.2,t)*(1-S(4.0,4.5,t)),hands:{L:hr.type('L',k),R:hr.type('R',-k)}}))}
-   else if(t<K){hr.root.position.set(-.75,0,-.70);hr.root.rotation.y=0;hr.pose(sit(reads(t)))}
+    const k=.010*sin(t*14);hr.root.position.set(-.75,0,-.70+hr.closer);hr.root.rotation.y=0;hr.pose(sit({nod:mix(.18,.02,S(2.6,3.2,t)*(1-S(4.0,4.5,t))),turn:.55*S(2.6,3.2,t)*(1-S(4.0,4.5,t)),hands:{L:hr.type('L',k),R:hr.type('R',-k)}}))}
+   else if(t<K){hr.root.position.set(-.75,0,-.70+hr.closer);hr.root.rotation.y=0;hr.pose(sit(reads(t)))}
    else{ // HR gets up and welcomes a new intern with a handshake.
     const g=clamp((t-K+1.0)/1.9),e=1-(1-g)**1.3,shake=S(K+.8,K+1.35,t),mv=.018*sin((t-D)*9)*S(K+1.3,K+1.6,t)*(1-S(E-1.3,E-.9,t)),from=v3(1.3,0,-2.1),to=v3(.213,0,.567),way2=to.clone().sub(from),far=way2.length();
     hr.root.position.set(.487,0,1.233);hr.root.rotation.y=-2.52;next.root.position.copy(from).addScaledVector(way2,e);next.root.rotation.y=mix(Math.atan2(way2.x,way2.z),.10,S(.75,1,g));const p=next.walk(far*e,1-S(.85,1,g));first.root.visible=false;
@@ -77,9 +93,9 @@ self.film={
     const line=next.root.position.clone().sub(hr.root.position).setY(0).normalize(),clasp=(m,at,dir)=>m.arm('R',shake,{at,hold:[.086,.002,.0225],along:dir.clone().applyAxisAngle(v3(0,1,0),-m.root.rotation.y).add(v3(0,-.05,0)).toArray(),up:[0,1,0],pole:[-.65,-1,-.35],grip:'shake'});
     hr.pose({hands:{R:clasp(hr,a1,line)},nod:.05,bow:.05*shake});if(shake>0){p.hands={R:clasp(next,a2,line.clone().negate())};p.nod=.05}next.pose(p)}
    // The count.
-   if(!real){const run=t-T0,n=beat.filter(s=>run>=s).length;slots.forEach(([x,y],k)=>{const u=clamp((run-beat[k]+.30)/.30),e=1-(1-u)**3;M.compose(p0.set(x,y+.05*(1-e),.016+.42*(1-e)),q0.setFromEuler(e0.set(-.5*(1-e),0,.3*sin(k*2.3)*(1-e))),s0.setScalar(u>0?1:1e-4));half.setMatrixAt(k,M)});half.instanceMatrix.needsUpdate=true;half.instanceColor.needsUpdate=true;
+   if(!real){const run=t-T0,n=beat.filter(s=>run>=s).length;slots.forEach(([x,y],k)=>{const u=clamp((run-beat[k]+.30)/.30),e=1-(1-u)**3;M.compose(p0.set(x,y+.05*(1-e),.016+.42*(1-e)),q0.setFromEuler(e0.set(-.5*(1-e),0,.3*sin(k*2.3)*(1-e))),s0.setScalar(u>0?1:1e-4));half.setMatrixAt(k,M)});if(now2){const c=self.clock;for(let k=0;k<88;k++){const [x0,y0]=was[k],[x1,y1,,d]=now2[k],u=S(.10+d*.012,.62+d*.012,c),up=.10*sin(PI*u)*(abs(x0-x1)+abs(y0-y1)>.01?1:0);M.compose(p0.set(mix(x0,x1,u),mix(y0,y1,u),.016+up),q0.identity(),s0.setScalar(1));half.setMatrixAt(k,M)}}half.instanceMatrix.needsUpdate=true;half.instanceColor.needsUpdate=true;
     if(n!==shown){const still=shown<0;shown=n;const text=String(n).padStart(2,'0');wheels.forEach((q,k)=>{if(q.v!==text[k]){q.v=text[k];q.at=still?-9:t;q.map.redraw(text[k])}})}wheels.forEach(q=>{const u=clamp((t-q.at)/.10);q.flap.visible=u<1;q.flap.rotation.x=PI*u});
-    const g=pop(T0+lastBeat+.25,t,.45);goal.visible=g>.01;goal.scale.setScalar(max(.001,g));goal.position.z=.012+.10*(1-min(1,g));
+    const g=pop(T0+lastBeat+.25,t,.45);goal.visible=g>.01;goal.scale.setScalar(max(.001,g));goal.position.z=.012+.10*(1-min(1,g));if(now2){const u=S(.55,1.35,self.clock);goal.position.set(mix(was[87][0],now2[87][0],u),mix(was[87][1],now2[87][1],u),.012+.16*sin(PI*u))}else goal.position.set(flagAt[0],flagAt[1],goal.position.z);
     // The next twelve weeks.
     hall.visible=t>B+2.6;crowd.forEach(({g,w,k,gone})=>{const u=pop(gone?C+2.5+w*.10:C+.35+w*.12+k*.035,t,.4);g.visible=u>.01;g.scale.setScalar(max(.001,FIG*u));g.rotation.y=.10*sin(w*3+k*5)});ghost.opacity=.56+.16*sin(t*5);need.visible=t>C+1.9;need.scale.x=max(.01,S(C+1.9,C+2.5,t))}
    place(chart,.45,.315,.10);show(chart,real?0:pop(C+3.3,t,.7)*.56);chart.userData.yaw=-.14;

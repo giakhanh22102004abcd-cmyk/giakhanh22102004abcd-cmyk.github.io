@@ -51,10 +51,10 @@ self.film={
   const shot=new OffscreenCanvas(640,640),k=canvas.height/640;shot.getContext('2d').drawImage(canvas,(canvas.width-canvas.height)/2,0,canvas.height,canvas.height,0,0,640,640);
   const lens=glass(.30,texture(shot)),crown=badge('crown','#e79a1f',.15);scene.add(lens,crown);
 
-  /* A minute of sound: 29 by 18 columns, which are 522 numbers. */
-  const NX=29,NZ=18,N=NX*NZ,P=.074,field=group(scene),noise=(i,j)=>.5+.5*sin(i*1.7+j*2.9+sin(i*.6)*3);
-  const own=[],now=[],odd=[];for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const base=.16+.62*Math.exp(-(((j-13)/2.4)**2))*(.75+.25*noise(i,j))+.34*Math.exp(-(((j-7)/1.8)**2))*(.6+.4*noise(j,i))+.10*noise(i*2,j);own.push(base);
-   const more=.62*Math.exp(-(((j-9.8)/1.35)**2))*(.7+.3*noise(i,j+3))+.42*Math.exp(-(((j-3.4)/1.2)**2))*(.6+.4*noise(j+1,i));now.push(base+more-.12*Math.exp(-(((j-13)/2)**2)));odd.push(clamp((more-.14)*4))}
+  /* A minute of sound: 29 by 18 columns, which are 522 numbers. They are those of a real hive, S4 of the Smart Bee Colony
+     Monitor (hive-sound.py): the spectrum of a day on which it did not accept its new queen, what is louder than on the
+     days with its queen, and the average of every hour of that day. */
+  const NX=29,NZ=18,N=NX*NZ,P=.074,field=group(scene),book=await(await fetch('/scripts/films/ui/hive-try.json')).json(),{columns:now,louder:odd,day:hours}=book.newqueen,own=Array.from({length:N},(_,n)=>book.base[floor(n/NX)]);
   const unit=new T.BoxGeometry(P*.80,1,P*.80);unit.translate(0,.5,0);
   const bars=new T.InstancedMesh(unit,new T.MeshStandardMaterial({roughness:.42}),N),ghost=new T.InstancedMesh(unit,new T.MeshStandardMaterial({color:0x7df3c4,transparent:true,opacity:.34,roughness:.2,depthWrite:false,emissive:0x1c6b52,emissiveIntensity:.5}),N);
   bars.castShadow=true;bars.receiveShadow=true;ghost.renderOrder=6;bars.frustumCulled=ghost.frustumCulled=false;field.add(bars,ghost);
@@ -64,10 +64,19 @@ self.film={
   put(rbox(NX*P+.12,.05,NZ*P+.12,.02),clay(0x1a1510,{roughness:.5}),0,-.028,0,field);
   const wave=new T.InstancedMesh(rbox(.016,1,.016,.007),lit(0xffd884,1.15),72);wave.frustumCulled=false;field.add(wave);
   const day=Array.from({length:24},(_,i)=>{const g=new T.RingGeometry(1.36,1.47,10,1,PI/2-(i+1)*2*PI/24+.028,2*PI/24-.056),m=put(g,lit(0x6be3b0,1,{transparent:true}),0,.0,0,field);m.rotation.x=-PI/2;return m});
+  /* To try: real sound of one hive (hive-sound.py). While it plays, the columns of its spectrum rise from left to right in
+     the glass columns of the same hive with its queen. What is louder than that turns orange, and the ring takes the
+     real average of every hour of that day. */
+  let heard=null;const needle=orbit&&put(rbox(.010,.016,NZ*P+.08,.004),lit(0xffe9b0,1.5),0,.010,0,field);if(orbit){
+   const SAY={queen:['Tổ S4 lúc còn chúa: cả 24 giờ điểm trung bình đều dưới vạch, máy không báo gì.','Hive S4 with its queen: the average stays under the line for all 24 hours and there is no alert.'],
+    queenless:['Sau khi bắt chúa ra: phút này chỉ 3 trong 522 cột khác trước, tai khó nhận ra. Cộng cả ngày thì từ giờ thứ năm điểm vượt vạch.','After the queen was taken out: in this minute only 3 of 522 columns differ, too few for the ear. Over the day the average crosses the line from the fifth hour on.'],
+    newqueen:['Thả chúa mới, đàn chưa nhận: 119 trong 522 cột vang hơn hẳn và cả ngày đều vượt vạch.','A new queen the bees do not accept yet: 119 of 522 columns are much louder, and the whole day is over the line.']};
+   self.act=async key=>{if(key===null){heard=null;return}heard={...book[key],base:book.base};return {from:B+1.9,to:C-1.2,run:9.4,bare:true,say:SAY[key]}};
+  }
   const mx=new T.Matrix4(),q0=new T.Quaternion(),p0=v3(),s0=v3(),c0=new T.Color(),calm=new T.Color('#2f9d78'),alarm=new T.Color('#ff7a1c'),veiled=veil(scene,land.picture,{tone:.30,y:.24,tint:[1,.95,.85]});
 
   /* The beekeeper, the tablet with the real page, and what he opens. */
-  const keeper=await man({shirt:0xece7d9,trousers:0xe2dbc8,skin:0xc99a72,hat:netHat(),cut:'long',age:.25,face:{jaw:.2,long:.4,nose:.2},shoes:0x5a5f52,soles:0x2b2e28});scene.add(keeper.root);
+  const keeper=await man({who:'keeper',hat:netHat()});scene.add(keeper.root);
   const page=await photoOf('/scripts/films/ui/hive-2.webp'),own2=give(keeper,'R',device(sheet(780,1688,(x,w,hh)=>{x.fillStyle='#101010';x.fillRect(0,0,w,hh);pageUnder(x,w,hh,page,{time:'15:46',ink:'#f2ede4',back:'#111111'})})),INPALM);
   const bell=badge('bell','#ee6b2f',.15);bell.userData.flat=true;scene.add(bell);
   const ring=halo(.62,0xff7a1c,1.5,.02);ring.position.set(0,.03,0);scene.add(ring);const fine=[1,2].map(i=>{const g=halo(.56,0x5fe0a8,.9,.012);g.position.set(spots[i][0],.03,spots[i][1]);scene.add(g);return g});
@@ -98,11 +107,11 @@ self.film={
     const scan=Q(A+.8,A+2.4,t),rise=t-A-2.3,land3=Q(B+.3,B+1.5,t),mark=S(B+1.6,B+2.6,t);
     slab0.material.opacity=1-S(A+3.4,A+4.4,t);slab0.visible=slab0.material.opacity>.01;slab0.scale.x=max(.001,scan);slab0.position.x=-(1-scan)*NX*P/2;slabMap.repeat.x=scan;
     wave.visible=scan<1&&t>A+.4;if(wave.visible)for(let n=0;n<72;n++){const u=n/71,x=-NX*P/2+scan*NX*P+(u-.0)*1.5,a=(.05+.34*abs(sin(n*.9+t*13)*sin(n*.37-t*7)))*(1-u*.35);mx.compose(p0.set(x,.24,0),q0,s0.set(1,a*S(A+.4,A+.9,t),1));wave.setMatrixAt(n,mx)}wave.instanceMatrix.needsUpdate=true;
-    for(let n=0;n<N;n++){const x=n%NX,z=floor(n/NX),px=(x-(NX-1)/2)*P,pz=(z-(NZ-1)/2)*P,up=Q(.0,1.2,rise-x*.035),v=now[n]*.62*(1+.05*sin(t*6+n));
-     mx.compose(p0.set(px,0,pz),q0,s0.set(1,max(.002,v*up),1));bars.setMatrixAt(n,mx);warm(now[n]*.95,c0);if(mark>0)c0.lerp(odd[n]>.35?alarm:calm,mark);bars.setColorAt(n,c0);
-     mx.compose(p0.set(px,(1-land3)*1.0,pz),q0,s0.set(1.12,max(.002,own[n]*.62+.012),1.12));ghost.setMatrixAt(n,mx)}
-    bars.instanceMatrix.needsUpdate=ghost.instanceMatrix.needsUpdate=true;bars.instanceColor.needsUpdate=true;ghost.visible=t>B+.2;ghost.material.opacity=.36*S(B+.2,B+.8,t)*(1-.55*mark);
-    day.forEach((m,n)=>{const k=S(0,.25,t-B-1.7-n*.105);m.material.opacity=S(B+1.1,B+1.6,t)*(.16+.84*k);m.material.color.set(n<9?0x62e0ab:n<15?0xffc24a:0xff7a1c)});
+    for(let n=0;n<N;n++){const x=n%NX,z=floor(n/NX),px=(x-(NX-1)/2)*P,pz=(z-(NZ-1)/2)*P,at3=heard?self.clock-x*.3:0,up=heard?Q(0,.26,at3):Q(.0,1.2,rise-x*.035),loud=heard?heard.columns[n]:now[n],v=loud*.62*(1+(heard?at3>0?.10*Math.exp(-at3*1.6)*sin(at3*34+z):0:.05*sin(t*6+n)));
+     mx.compose(p0.set(px,0,pz),q0,s0.set(1,max(.002,v*up),1));bars.setMatrixAt(n,mx);warm(loud*.95,c0);if(heard)c0.lerp(heard.louder[n]?alarm:calm,S(.2,.7,at3));else if(mark>0)c0.lerp(odd[n]?alarm:calm,mark);bars.setColorAt(n,c0);
+     mx.compose(p0.set(px,(1-land3)*1.0,pz),q0,s0.set(1.12,max(.002,(heard?heard.base[z]:own[n])*.62+.012),1.12));ghost.setMatrixAt(n,mx)}
+    bars.instanceMatrix.needsUpdate=ghost.instanceMatrix.needsUpdate=true;bars.instanceColor.needsUpdate=true;ghost.visible=t>B+.2;ghost.material.opacity=heard?.17:.36*S(B+.2,B+.8,t)*(1-.55*mark);if(needle){needle.visible=!!heard&&self.clock<8.7;needle.position.x=(min(self.clock,8.7)/.3-NX/2)*P}
+    day.forEach((m,n)=>{const k=heard?S(0,.2,self.clock-4.9-n*.15):S(0,.25,t-B-1.7-n*.105);m.material.opacity=heard?.16+.84*k:S(B+1.1,B+1.6,t)*(.16+.84*k);m.material.color.set([0x62e0ab,0xffc24a,0xff7a1c][(heard?.day||hours)[n]])});
    }
    // The beekeeper reads the message.
    keeper.feel({smile:t>E-2.2?.8:.1,worry:hump(C+1.2,C+2,D,X,t)*.7});
@@ -113,14 +122,14 @@ self.film={
      if(done>0){
       // He takes the lid by its sides, turns with it and lays it on the table, turns back, takes a frame by its two
       // ends and only then lifts it. A hand is on every thing that moves.
-      const a=S(D+2.75,D+3.1,t),k=S(D+4.2,D+4.85,t),turned=lidTurn(t)-S(D+4.25,D+4.85,t),high=lidUp(t),rise=combUp(t),[fy,fz]=combAt(rise),bow=mix(.34,.52,k)*a*(1-.92*rise),out=sin(PI*k);
+      const a=S(D+2.75,D+3.1,t),k=S(D+4.2,D+4.85,t),turned=lidTurn(t)-S(D+4.25,D+4.85,t),high=lidUp(t),rise=combUp(t),[fy,fz]=combAt(rise),bow=(mix(.42,.72,k)+.26*S(D+3.75,D+4.1,t)*(1-k))*a*(1-.94*rise),out=sin(PI*k);
       keeper.root.rotation.y+=ASIDE*turned;
       const grab=s=>{const x=[s*mix(.345,.304,a),high-.045,FAR-.17],y=[s*.276,fy+.125,fz];return [mix(x[0],y[0],k)+s*.10*out,mix(x[1],y[1],k)+.09*out,mix(x[2],y[2],k)]};
       // The fingers go under the edge of the lid, later round the ends of the frame, the thumbs lie on top.
       p.hands=Object.fromEntries([['L',1],['R',-1]].map(([n,s])=>[n,keeper.arm(n,a,{at:grab(s),hold:[.085,.022,.020],along:[-s*.22,-.18,1],up:[-s*.10,1,.20],pole:[s*.85,-.8,-.3],grip:'hold'})]));
       // Small steps on the spot while he turns.
       if(p.feet)for(const [u,n] of [[turned*2,'L'],[turned*2-1,'R']])p.feet[n][2]+=.045*sin(PI*clamp(u));
-      p.nod=.34-.12*rise;p.bow=bow+.03;p.turn=0}
+      p.nod=.34-.12*rise;p.bow=bow+.03;p.turn=0;p.down=(p.down||0)+(.05*a+.07*k)*(1-rise)}
      keeper.pose(p)}
    }
    {const th=ASIDE*lidTurn(t),up=t>D+3.1;lid.position.set(up?sin(th)*FAR/.40:0,up?(lidUp(t)-.86)/.40:0,up?(cos(th)-1)*FAR/.40:0);lid.rotation.y=up?th:0;hollow.visible=up;table.visible=t>=X}
@@ -128,7 +137,7 @@ self.film={
    // The lens on the queen.
    const z=pop(D+5.35,t,.5)*(1-S(E-1.0,E-.6,t));spot(lens,.46,.24,.55);show(lens,z);spot(crown,.68,.47,.62);show(crown,pop(D+5.6,t,.45)*(1-S(E-1.0,E-.6,t)));
    // The phone rings: a bell over it.
-   const p=pop(C+.8,t,.5)*(1-S(Y-.05,Y+.02,t));bell.visible=p>.01;if(bell.visible){own2.getWorldPosition(bell.position);bell.position.addScaledVector(side,.13).add(v3(0,.15,0));show(bell,p*.62*(1+.07*sin(t*22)))}
+   const p=pop(C+.8,t,.5)*(1-S(Y-.05,Y+.02,t));bell.visible=p>.01;if(bell.visible){own2.getWorldPosition(bell.position);bell.position.addScaledVector(side,-.17).add(v3(0,.10,0));show(bell,p*.62*(1+.07*sin(t*22)))}
    show(ring,pop(D+.35,t,.6)*(1-S(E-.7,E-.2,t))*(1+.05*sin(t*6)));fine.forEach((g2,n)=>show(g2,pop(D+.6+n*.2,t,.5)*(1-S(E-.7,E-.2,t))));
   };
  }

@@ -16,7 +16,7 @@ self.film={
   self.way2??=path([
    [X,.1,.95,-.3,9.6,.44,.95],[D+1.7,-.2,.95,.0,8.4,.48,.25],[D+3.3,-.25,1.05,.35,7.2,.34,-.60],[E-1.2,.1,1.36,.80,4.9,.12,-1.50],[E-.7,.12,1.40,.80,4.9,.10,-1.42],[E,.45,1.66,.3,7.8,.05,-1.15]]);
   // The phone in his hand, as he sees it himself, with the garden out of focus behind it.
-  if(t>=Y&&t<X&&self.held){const u=(t-Y)/(X-Y);return {...held,far:mix(.45,.37,u*u*(3-2*u)),turn:held.turn+mix(-.05,.05,u)}}
+  if(t>=Y&&t<X&&self.held){const u=(t-Y)/(X-Y);return {...held,far:self.trial?mix(.40,.335,u*u*(3-2*u)):mix(.45,.37,u*u*(3-2*u)),turn:held.turn+mix(-.05,.05,u)}}
   return t<X?way(t):way2(t);
  },
  async build(scene){
@@ -79,14 +79,15 @@ self.film={
   const mist=put(new T.PlaneGeometry(1.6,1),new T.MeshBasicMaterial({map:soft,color:new T.Color(.62,.66,.62),transparent:true,opacity:0,depthWrite:false,toneMapped:false,fog:false}),0,0,0,scene);mist.userData.f=.35;curtains.push(mist);
 
   /* The grower, and his phone with the real screens of the app. */
-  const grower=await man({shirt:0x4f7d96,trousers:0x4a4a3f,skin:0xc6966c,hat:leafHat(),print:'check',age:.45,beard:.8,face:{jaw:.6,cheek:.6,flare:.5,nose:.3},shoes:0x33402e,soles:0x20261c});scene.add(grower.root);
+  const grower=await man({who:'grower',hat:leafHat()});scene.add(grower.root);
   const screens=await Promise.all([1,2,3].map(async i=>createImageBitmap(await(await fetch(`/scripts/films/ui/durian-${i}.webp`)).blob())));
+  let sample=null; // the photo that the visitor has chosen, with the pages that the app shows for it
   const paint=(x,w,H,k=0)=>{ // the answer slides in over the start page, then moves on to what the grower should do
-   const a=S(.02,.16,k),b=S(.56,.74,k),page='#eff0f5',top=statusBar(x,w,H,{back:page}),h=w*1688/780,bar=h*.0655,foot=h*.0755,body=H-top-bar-foot;
+   const pages=sample?.pages||screens,a=S(.02,.16,k),b=pages[2]?S(.56,.74,k):0,page='#eff0f5',top=statusBar(x,w,H,{back:page}),h=w*1688/780,bar=h*.0655,foot=h*.0755,body=H-top-bar-foot;
    x.save();x.beginPath();x.rect(0,top,w,H-top);x.clip();x.drawImage(screens[0],-w*.3*a,top,w,h);
    if(a>0){const dx=w*(1-a);x.beginPath();x.rect(dx,top,w,H);x.clip();x.fillStyle=page;x.fillRect(dx,top,w,H);
-    x.save();x.beginPath();x.rect(dx,top+bar,w,body);x.clip();const part=(im,y)=>x.drawImage(im,0,im.height*bar/h,im.width,im.height*body/h,dx,top+bar+y,w,body);part(screens[1],-body*b);if(b>0)part(screens[2],body*(1-b));x.restore();
-    const im=screens[1];x.drawImage(im,0,0,im.width,im.height*bar/h,dx,top,w,bar);x.drawImage(im,0,im.height*(1-foot/h),im.width,im.height*foot/h,dx,H-foot,w,foot)}
+    x.save();x.beginPath();x.rect(dx,top+bar,w,body);x.clip();const part=(im,y)=>x.drawImage(im,0,im.height*bar/h,im.width,im.height*body/h,dx,top+bar+y,w,body);part(pages[1],-body*b);if(b>0)part(pages[2],body*(1-b));x.restore();
+    const im=pages[1];x.drawImage(im,0,0,im.width,im.height*bar/h,dx,top,w,bar);x.drawImage(im,0,im.height*(1-foot/h),im.width,im.height*foot/h,dx,H-foot,w,foot)}
    x.restore();
   };
   const own=give(grower,'R',device(sheet(780,1688,paint)),INPALM);
@@ -104,8 +105,27 @@ self.film={
   // Whoever turns the scene until he stands in the crown sees through it.
   self.clearing=eye=>{tree.visible=Math.hypot(eye.x,eye.z+.2)>2.05||eye.y<.9};
   // How he stands and holds the phone while he reads, and the view on it.
-  const reads=(up,k=0)=>({hands:{R:grower.read('R',up,{grip:k>0?['phone','swipe',k]:'phone'})},turn:-.10*up,nod:.40*up,bow:.03});
+  const reads=(up,k=0,aside=0)=>({hands:{R:grower.read('R',up,{grip:aside>0?['phone','side',aside]:k>0?['phone','swipe',k]:'phone'})},turn:-.10*up,nod:.40*up,bow:.03});
   grower.root.position.copy(stand);grower.root.rotation.y=.62;grower.pose(reads(1));self.held=onto(own,{side:.02,over:.14,dx:.012,dy:-.004,hat:true,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.52,cy:.48,zoom:1.02}}});self.subject=[grower.root];
+  /* To try: a real photo. It comes up to the viewer, the AI goes over it, and the phone shows what the app has answered.
+     The pages were photographed in the app itself (scripts/films/ui/leaf-*.webp). */
+  const print=orbit&&(()=>{
+   const map=sheet(640,640,(x,w,h,im)=>{x.fillStyle='#dfe5df';x.fillRect(0,0,w,h);if(im?.width){const k=max(w/im.width,h/im.height);x.imageSmoothingQuality='high';x.drawImage(im,(w-im.width*k)/2,(h-im.height*k)/2,im.width*k,im.height*k)}}),g=plate3(1.06,1.06,map,{thick:.03,r:.04,edge:0xffffff,rim:.045});scene.add(g);g.traverse(o=>{o.castShadow=false});g.visible=false;
+   const line=put(new T.PlaneGeometry(1.04,.010),lit(0x5ff0b4,1.5,{transparent:true}),0,0,.024,g),glow=put(new T.PlaneGeometry(1.04,.16),new T.MeshBasicMaterial({map:sheet(16,128,(x,w,h)=>{const q=x.createLinearGradient(0,0,0,h);q.addColorStop(0,'#5ff0b400');q.addColorStop(1,'#5ff0b4');x.fillStyle=q;x.fillRect(0,0,w,h)}),transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,opacity:.42}),0,0,.022,g);line.castShadow=glow.castShadow=false;return {g,map,line,glow}})();
+  if(orbit){
+   const SAMPLES={healthy:['healthy',1,'Lá khỏe, độ chắc 99,2%. Chưa cần làm gì, cứ thăm vườn đều.','Healthy leaf, 99.2% sure. Nothing to do but to keep visiting the garden.'],
+    algal:['algal_spot',1,'Đốm rong, độ chắc 99,4%. Ứng dụng nói luôn việc nên làm trước.','Algal spot, 99.4% sure. The app also says what to do first.'],
+    thrips:['field_thrips',1,'Bọ trĩ, độ chắc 99,3%. Ứng dụng nhận ra cả sâu hại, không chỉ vết bệnh trên lá.','Thrips, 99.3% sure. The app knows pests as well, not only the marks of a disease.'],
+    coffee:['coffee',0,'Không nhận ra cây trong ảnh nên ứng dụng không gọi tên bệnh nào.','It finds no plant in the photo, so the app names no disease.']};
+   const CUT=2.5,load=async f=>createImageBitmap(await(await fetch(f)).blob());
+   let wanted=null;self.act=async key=>{
+    wanted=key;if(key===null){sample=null;return}
+    const [file,more,vi,en]=SAMPLES[key],[photo2,...pages]=await Promise.all([load(`/demo/leaf/samples/${file}.jpg`),load(`/scripts/films/ui/leaf-${key}-2.webp`),...(more?[load(`/scripts/films/ui/leaf-${key}-3.webp`)]:[])]);
+    if(wanted!==key)return; // another photo was chosen meanwhile
+    print.map.redraw(photo2);sample={pages:[screens[0],...pages]};own.userData.map.redraw(0);
+    return {from:B-.55,to:X-.6,run:CUT+(X-.6)-(Y+.05),bare:true,say:[vi,en],second:c=>c<CUT?B-.55+.16*c:Y+.05+(c-CUT)};
+   };
+  }
   self.anchors={camera:p=>mast.body.getWorldPosition(p),leaf:p=>leaf.localToWorld(p.copy(onLeaf(leaf,.5,.6))),wound:p=>wounds[0].getWorldPosition(p),wound2:p=>wounds[1].getWorldPosition(p),phone:p=>own.getWorldPosition(p),fence:p=>p.set(foot.x,.68,foot.z).addScaledVector(right,R),grower:p=>grower.root.getWorldPosition(p)};
   return (t,i,c)=>{
    right.set(cos(c.turn),0,-sin(c.turn));eyeLine.set(sin(c.turn),0,cos(c.turn));sway(t);
@@ -118,6 +138,9 @@ self.film={
    const k=Q(s+.15,s+1.35,t),lift=Q(B-.7,B+.6,t);photo.visible=t>s+.12&&t<B+1.15;
    if(photo.visible){const rest=look.clone().addScaledVector(eyeLine,1.0).addScaledVector(right,-.42).add(v3(0,-.22,0)),upper=look.clone().addScaledVector(eyeLine,1.0);
     photo.position.copy(lens).lerp(rest,k).lerp(upper,lift);photo.scale.setScalar(mix(.05,.52,k)*mix(1,1.7,lift)*(1-S(B+.6,B+1.1,t)));photo.userData.roll=mix(1.2,-.06,k)*(1-lift);photo.userData.yaw=(1-k)*2.5}
+   if(print){const c=self.clock,{g,line,glow}=print;g.visible=!!sample&&t<Y;if(g.visible){
+    photo.visible=false;const come=Q(0,.95,c),q=(c-1.05)/1.25;g.position.copy(look).addScaledVector(eyeLine,1.0).add(v3(0,-1.25*(1-come),0));g.scale.setScalar((self.wide?.74:.82)*mix(.7,1,come));g.userData.yaw=1.9*(1-come)+.06*sin(c*1.6);g.userData.roll=.22*(1-come);
+    line.visible=glow.visible=q>0&&q<1;line.position.y=mix(.52,-.52,clamp(q));glow.position.y=line.position.y+.08}}
    const h=pop(B+.45,t,.9)*(1-Q(C-.1,C+.7,t));hero.visible=mist.visible=h>.01;const gone=dissolve(S(B+.2,B+.9,t)*(1-S(C-.1,C+.5,t)));
    near.visible=gone<.985;self.pivot=h>.01?look.clone().addScaledVector(eyeLine,1.1*min(1,h)):null;
    if(hero.visible){hero.position.copy(look).addScaledVector(eyeLine,1.1);hero.scale.setScalar(max(.01,(self.wide?.leaf||.345)*h));mist.position.copy(look).addScaledVector(eyeLine,.35);mist.quaternion.copy(camera.quaternion);mist.scale.setScalar(2*(c.far-.35)*Math.tan(13*PI/180)*1.12);mist.material.opacity=gone;
@@ -127,13 +150,13 @@ self.film={
    grower.feel({smile:t<X?.05:.2,worry:hump(C+1.2,C+2,D,X,t)*.7});
    grower.root.visible=gone<.985&&t>C-.6&&t<E-.02;
    if(grower.root.visible){
-    if(t<X){grower.root.position.copy(stand);grower.root.rotation.y=.62;own.visible=true;grower.pose(reads(S(C+.1,C+.9,t),S(Y+2.15,Y+2.8,t)*(1-S(Y+3.1,Y+3.5,t))))}
+    if(t<X){grower.root.position.copy(stand);grower.root.rotation.y=.62;own.visible=true;const long=!sample||!!sample.pages[2];grower.pose(reads(S(C+.1,C+.9,t),long?S(Y+2.15,Y+2.8,t)*(1-S(Y+3.1,Y+3.5,t)):0,!sample?0:long?1-S(Y+1.75,Y+2.15,t)+S(Y+2.95,Y+3.3,t):1))}
     else{const g=clamp((t-D-.6)/3.5),e=g<1?g:1,w=far*e*(1.0),done=S(D+3.7,D+4.3,t);grower.root.position.copy(from).addScaledVector(way,w/far);grower.root.rotation.y=mix(Math.atan2(way.x,way.z),3.02,done);own.visible=true;
      const p=grower.walk(w,1-S(.93,1,g));// At the fence he takes one more photo of the leaf, from close by.
      p.hands={R:grower.read('R',done,{at:[.02,1.50,.46],look:.16,up:.97,lean:.06,swing:.36*p.swing.R*(1-done)})};p.nod=.02-.10*done;grower.pose(p)}
    }
    // The phone rings: a bell over it. Then the page of the app comes in, and he scrolls to what he should do.
-   const p=pop(C+.75,t,.5)*(1-S(Y-.05,Y+.02,t));bell.visible=p>.01;if(bell.visible){own.getWorldPosition(bell.position);bell.position.addScaledVector(right,.13).add(v3(0,.15,0));show(bell,p*.62*(1+.07*sin(t*22)))}
+   const p=pop(C+.75,t,.5)*(1-S(Y-.05,Y+.02,t));bell.visible=p>.01;if(bell.visible){own.getWorldPosition(bell.position);bell.position.addScaledVector(right,-.17).add(v3(0,.10,0));show(bell,p*.62*(1+.07*sin(t*22)))}
    if(t>C&&t<X+.3)own.userData.map.redraw(clamp((t-Y-.25)/(X-Y-.45)));
    const z=t-D;ring.visible=t>D+.4&&t<E-.02;show(ring,pop(D+.5,t,.6)*(1-S(E-.7,E-.2,t))*(1+.05*sin(t*6)));
    posts.forEach(q=>{const n=pop(D+2.0+q.i*.09,t,.4);q.g.visible=n>.01;q.g.scale.set(1,max(.01,n),1)});tapes.forEach((q,n)=>{q.visible=t>D+2.25+n*.09});

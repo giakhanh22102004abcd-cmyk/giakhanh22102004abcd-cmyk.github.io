@@ -42,7 +42,7 @@ const stories={
    [tr('Tuổi +0,9','Age +0.9'),[.825,.31],[.62,.20],'row'],
    [tr('Mỡ máu cao +0,7','High cholesterol +0.7'),[.825,.385],[.62,.27],'row'],
    [tr('Không đái tháo đường −0,3','No diabetes −0.3'),[.90,.46],[.70,.075]],
-   [tr('6,3%: nên mời\nkhám chuyên sâu','6.3%: invite for\na full check-up'),[.93,.34],[.80,.20],'say']
+   [tr('6,3%: nên mời\nkhám chuyên sâu','6.3%: invite for\na full check-up'),[.93,.34],[.80,.09],'say']
   ]},
  m1:{film:'airway',seconds:[4.4,4.4,4,4.6,4.6],
   names:[
@@ -199,7 +199,7 @@ function state(){
 }
 toggle.addEventListener('click',()=>{if(live){live.play(!live.playing);state();return}wanted=!wanted;sync()});
 /* "Turn it": the film stops and the scene of the same moment takes its place. */
-const face=on=>{turner.innerHTML=(on?kit.film:kit.turn)+`<span>${on?tr('Về phim','Back to film'):tr('Xoay 360°','Turn 360°')}</span>`};
+const face=on=>{turner.innerHTML=(on?kit.film:kit.turn)+`<span>${on?tr('Về phim','Back to film'):tr('Xoay 360° và tự thử','Turn it and try it')}</span>`};
 // Leaves the scene. The film goes on from the moment that it showed.
 function leave(){const t=live?live.t:0;live?.close();live=places=null;resting=false;face(false);turner.disabled=false;screen.classList.remove('waiting');return t}
 async function enter(){
@@ -208,7 +208,7 @@ async function enter(){
  kit.ahead(story.film,true);let open;try{({open}=await kit.load())}catch{cannot();return}
  // Only one scene is alive at a time.
  dispatchEvent(new CustomEvent('gk-scene',{detail:screen}));
- live=open(screen,{name:story.film,shape:shape(),label:steps[max(0,step)],total:story.total,time:reel.video?.currentTime||clock,before:layer,
+ live=open(screen,{name:story.film,shape:shape(),label:steps[max(0,step)],total:story.total,time:reel.video?.currentTime||clock,before:layer,seat:row=>telling.append(row),
   part:()=>{const w=screen.clientWidth,h=screen.clientHeight;return [film.w/w,film.h/h,-film.x/w,-film.y/h]},
   onTime:show,onPlaces:list=>{places=list;tie(clock)},onFail:cannot,onReady:()=>{turner.disabled=false;screen.classList.remove('waiting');face(true);show(live.t);state();live.focus()}});
  state();

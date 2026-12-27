@@ -61,7 +61,8 @@ const cases={
    {is:'ai',t:['LightGBM chấm từng hồ sơ','LightGBM scores each record'],d:['học từ 647.463 hồ sơ khảo sát','learned from 647,463 survey records']},
    {is:'ai',t:['TreeSHAP nói rõ vì sao','TreeSHAP says why'],d:['các lý do cộng lại đúng bằng điểm','the reasons add up to the score'],side:{t:['Lý do trái y khoa','Reasons against medical advice'],d:['không được đưa ra làm lý do mời','are never given as a reason']}},
    {is:'rule',t:['Mời từ trên xuống cho đủ suất','Invites from the top until slots are full'],d:['ai từng đột quỵ hoặc có rung nhĩ được mời trước','a past stroke or atrial fibrillation goes first']},
-   {is:'man',t:['Bác sĩ khám và quyết định','The doctor examines and decides'],d:['có lý do của từng người bên cạnh','with each person’s reasons at hand']}
+   {is:'man',t:['Bác sĩ khám và quyết định','The doctor examines and decides'],d:['có lý do của từng người bên cạnh','with each person’s reasons at hand']},
+   {is:'out',t:['Người bệnh xem bệnh của mình trên hình 3D','Patients see their own illness in 3D'],d:['qua một đường dẫn riêng, rồi chọn một việc làm trong tuần','through a private link, then choose one thing to do this week']}
   ],
   picks:[
    {q:['Giữ một mô hình cây, không ghép nhiều mô hình','Keep one tree model, do not blend'],
