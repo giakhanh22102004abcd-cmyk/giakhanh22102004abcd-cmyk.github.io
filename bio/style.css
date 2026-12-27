@@ -15,7 +15,7 @@
 html{background:var(--front);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;font:400 16px/1.45 Be,system-ui,sans-serif;color:var(--ink);background:var(--front);-webkit-font-smoothing:antialiased}
 h1,h2,p{margin:0}
-a{color:inherit;text-decoration:none}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}      /* whatever one presses answers by itself */
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .symbols{position:absolute}
@@ -73,6 +73,9 @@ h1 span{display:block;width:max-content}
 .number i:first-child{text-shadow:.012em .05em .05em rgba(13,24,66,.42)}
 .solid .number{perspective:calc(2.3*var(--m));perspective-origin:calc(var(--nx) + var(--ex,0)*var(--m)) calc(var(--ny) - var(--ey,0)*var(--m))}
 .solid .number span{position:relative;filter:none}
+.solid .number :is(i,span){transition:transform .14s}
+.solid .number:active i{transform:translateZ(calc(-.0130*var(--m)))}      /* pressed, the figures go into the front */
+.solid .number:active span{transform:translateZ(calc(-.0125*var(--m)))}
 @keyframes shine{to{background-position:-60% 0,0 0}}
 :lang(en) .number{font-size:calc((100vw - 36px)/8.15*var(--t));font-size:calc(100cqw/8.15*var(--t));line-height:1.38}
 .keys{display:flex;gap:10px;margin-top:10px}
@@ -147,6 +150,7 @@ h1 span{display:block;width:max-content}
 .way a{flex:1;min-width:0;border-top-left-radius:inherit}
 .rows>a,.way a{display:grid;grid-template-columns:24px 1fr;column-gap:14px;align-content:center;align-items:center;min-height:var(--row);padding:6px 14px}
 .rows [hidden]{display:none}
+.rows>a:active,.way a:active,.way .copy:active{background:var(--press)}
 .rows a>svg:first-child{grid-row:1/3}
 .rows small{font-size:calc(clamp(12.5px,.032*var(--page),17px)*var(--y));line-height:1.3;color:var(--soft)}
 .rows b{grid-column:2;font-size:calc(clamp(15px,.0385*var(--page),21px)*var(--y));line-height:1.35;overflow-wrap:anywhere}
@@ -288,6 +292,7 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
 .reachable .chat,.reachable button{width:56px}
 .reachable>:active{translate:0 2px}
 @media (min-width:760px) and (min-aspect-ratio:9/10) and (min-height:501px),(min-width:760px) and (min-aspect-ratio:9/10) and (hover:hover){.reachable{display:none}}      /* a telephone lying on its side has no room for the number: there it comes as well */
+@media (min-width:760px) and (min-aspect-ratio:9/10) and (max-height:500px) and (hover:none){.reachable{max-width:352px;margin:0 auto 0 calc(50vw - 380px)}}      /* and keeps to the column on the left, off the list */
 .reachable:not(.away)~.notice{bottom:calc(80px + env(safe-area-inset-bottom))}
 .notice{display:flex;align-items:center;gap:10px;position:fixed;z-index:5;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translate(-50%,24px);width:max-content;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;text-align:center;text-wrap:balance;opacity:0;visibility:hidden;transition:.22s;pointer-events:none}
 .notice.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
