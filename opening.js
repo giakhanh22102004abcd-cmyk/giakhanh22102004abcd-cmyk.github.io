@@ -21,7 +21,7 @@ const stories={
    [tr('Camera trong vườn','Orchard camera'),[.90,.40],[.79,.50]],
    [tr('Lá nghi bệnh','Suspicious leaf'),[.485,.23],[.25,.17]],
    [tr('Thán thư','Anthracnose'),[.905,.36],[.79,.73],'find',tr('bệnh do nấm','a fungal disease')],
-   [tr('Bệnh thán thư,\nđộ chắc 99,1%','Anthracnose,\n99.1% sure'),[.55,.22],[.20,.10],'say'],
+   [tr('Bệnh thán thư,\nđộ chắc 99,1%','Anthracnose,\n99.1% sure'),[.55,.22],[.84,.12],'say'],
    [tr('Khoanh vùng cây bệnh','The sick tree is fenced off'),[.89,.66],[.70,.90]]
   ]},
  hive:{film:'hive',seconds:[4.2,4.2,4.4,4.2,7.4],
@@ -29,7 +29,7 @@ const stories={
    [tr('Máy ghi tiếng ong','Hive audio recorder'),[.89,.26],[.74,.13]],
    [tr('522 con số','522 numbers'),[.90,.25],[.72,.20],'find',tr('từ một phút tiếng ong','from one minute of sound')],
    [tr('Khác lúc tổ còn khỏe','Unlike when it was healthy'),[.88,.22],[.68,.16],'find'],
-   [tr('Nghi có vấn đề\nvề ong chúa','Something may be\nwrong with the queen'),[.55,.22],[.20,.10],'say'],
+   [tr('Nghi có vấn đề\nvề ong chúa','Something may be\nwrong with the queen'),[.55,.22],[.84,.12],'say'],
    [tr('Ong chúa','The queen'),[.93,.50],[.80,.60]]
   ]},
  health:{film:'health',seconds:[4.2,4.6,3.8,5.4,4.8],
@@ -210,7 +210,7 @@ async function enter(){
  dispatchEvent(new CustomEvent('gk-scene',{detail:screen}));
  live=open(screen,{name:story.film,shape:shape(),label:steps[max(0,step)],total:story.total,time:reel.video?.currentTime||clock,before:layer,
   part:()=>{const w=screen.clientWidth,h=screen.clientHeight;return [film.w/w,film.h/h,-film.x/w,-film.y/h]},
-  onTime:show,onPlaces:list=>{places=list;tie(clock)},onFail:cannot,onReady:()=>{turner.disabled=false;screen.classList.remove('waiting');face(true);state();live.focus()}});
+  onTime:show,onPlaces:list=>{places=list;tie(clock)},onFail:cannot,onReady:()=>{turner.disabled=false;screen.classList.remove('waiting');face(true);show(live.t);state();live.focus()}});
  state();
 }
 // The button comes and goes with the effects switch.
