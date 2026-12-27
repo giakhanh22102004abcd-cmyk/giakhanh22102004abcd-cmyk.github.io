@@ -27,7 +27,7 @@ html:not(.ready) .quick{grid-template-columns:repeat(3,1fr)}
 .desk{--vh:1vh}
 @supports (height:1svh){.desk{--vh:1svh}}
 .desk{
-  --page:100vw; --m:min(.7069*var(--page),max(285px,48*var(--vh))); --span:1.4146; --him:.9612; --tall:1; --sun:0;
+  --page:100vw; --m:min(.7069*var(--page),max(285px,48*var(--vh))); --span:1.4146; --him:.9612; --tall:1; --sun:0; --word:400;
   --side:calc((var(--page) - var(--span)*var(--m))/2); --ox:calc(var(--side) + var(--him)*var(--m)); --oy:calc(.334*var(--m));
   --high:calc(var(--oy) + .647*var(--m)); --low:calc(var(--oy) + .987*var(--m)); --edge:calc(var(--side) + .0653*var(--m)); --live:calc(var(--low) + .26*var(--m));
   --tx:-.35; --ty:.334; --tw:2.1146; --th:1.8;              /* the still picture: how far to the left it begins, how far above the eye, how wide and how high it is */
@@ -42,11 +42,12 @@ html:not(.ready) .quick{grid-template-columns:repeat(3,1fr)}
 .poke{z-index:1;border-radius:30%;touch-action:manipulation;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .poke.held{cursor:grabbing}
 /* What the robot is asked to speak with: it hangs beside its head, on a telephone over the wall, else over the step */
-.bubble{position:absolute;z-index:2;left:var(--l);top:var(--t);translate:-100% -50%;display:grid;place-items:center;grid-auto-flow:column;gap:6px;min-width:36px;height:36px;margin-left:-5px;padding:0 9px;border-radius:12px;font-weight:700;font-size:14px;line-height:1;white-space:nowrap;color:var(--blue);background:linear-gradient(#fff 40%,#f0f2f5);box-shadow:inset 0 -2px 2px -1px rgba(60,70,86,.24),0 1px 2px rgba(28,34,44,.22),0 7px 14px -6px rgba(28,34,44,.42);transform-origin:100% 60%;animation:pops .34s cubic-bezier(.3,1.5,.5,1);transition:opacity .2s}
+.bubble{position:absolute;z-index:2;left:var(--l);top:var(--t);translate:-100% -50%;display:grid;place-items:center;grid-auto-flow:column;gap:6px;min-width:36px;height:36px;margin-left:-5px;padding:0 13px 0 11px;border-radius:12px;font-weight:700;font-size:14px;line-height:1;white-space:nowrap;color:var(--blue);background:linear-gradient(#fff 40%,#f0f2f5);box-shadow:inset 0 -2px 2px -1px rgba(60,70,86,.24),0 1px 2px rgba(28,34,44,.22),0 7px 14px -6px rgba(28,34,44,.42);transform-origin:100% 60%;animation:pops .34s cubic-bezier(.3,1.5,.5,1);transition:opacity .2s}
 .bubble::after{content:'';position:absolute;left:100%;top:50%;margin:-4px 0 0 -5px;width:9px;height:9px;border-radius:0 2px 0 0;background:#f8f9fa;transform:rotate(45deg) skew(12deg,12deg);box-shadow:1px -1px 1px -.5px rgba(28,34,44,.18)}
 .bubble::before{content:'';position:absolute;top:-6px;right:-3px;bottom:-6px;left:-6px}      /* a finger is wider than it */
 .bubble svg{width:19px;height:19px}
-.bubble span{display:none}
+.bubble.brief{padding:0 9px}      /* no room for the word: on a telephone, or before his knee. --word: how large the room has to be for it */
+.bubble.brief span{display:none}
 .bubble:active{transform:scale(.94)}
 .bubble .hush,.bubble.on .wave,.bubble.on .horn{display:none}
 .bubble.on .hush{display:inline}
@@ -331,16 +332,13 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
 /* A wide page shows it all at once: number and keys on the lower step, the places on the upper one, the code on the wall. */
 @media (min-width:760px) and (min-aspect-ratio:9/10){
   .desk{
-    --m:max(281px,min((100vw - 72px)/2.62,(100*var(--vh) - 266px)/1.319,100*var(--vh)/2.07)); --span:2.62; --him:1.214; --free:max(0px,100*var(--vh) - 1.319*var(--m) - max(270px,.55*var(--m))); --oy:calc(.331*var(--m) + .36*var(--free)); --tall:0; --craft:1; --sun:-.4543; --edge:var(--side); --pad:calc(.055*var(--m));
+    --m:max(281px,min((100vw - 72px)/2.62,(100*var(--vh) - 266px)/1.319,100*var(--vh)/2.07)); --span:2.62; --him:1.214; --free:max(0px,100*var(--vh) - 1.319*var(--m) - max(270px,.55*var(--m))); --oy:calc(.331*var(--m) + .36*var(--free)); --tall:0; --craft:1; --sun:-.4543; --word:308; --edge:var(--side); --pad:calc(.055*var(--m));
     --tx:-.9; --ty:.731; --tw:4.25; --th:2.14;
     display:grid;grid-template-columns:calc(1.274*var(--m)) calc(1.346*var(--m));grid-template-rows:auto auto 1fr;justify-content:center;align-items:start;padding:var(--high) 0 0;--e:clamp(15px,.0345*var(--m),30px);font-size:calc(var(--e)*var(--z))
   }
   .tools{top:10px;left:auto;right:14px}
-  .bubble{left:var(--r);translate:0 -50%;margin-left:7px;padding:0 13px 0 10px;transform-origin:0 60%}
+  .bubble{left:var(--r);translate:0 -50%;margin-left:7px;transform-origin:0 60%}
   .bubble::after{left:0;margin-left:-4px;transform:rotate(225deg) skew(12deg,12deg)}
-  .bubble span{display:block}
-  .bubble.brief{padding:0 9px}      /* no room for the word before his knee */
-  .bubble.brief span{display:none}
   #show{display:none}
   .role{position:static;grid-area:1/1;margin-top:calc(.388*var(--m));padding-right:var(--pad);font-size:1em;line-height:1.4;text-wrap:pretty}
   .role time~i,.role time:not([hidden]){display:inline}
@@ -391,7 +389,38 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
   .desk.turned .board{transform:translateZ(calc(.92*var(--m))) rotateY(180deg)}                  /* it turns, and comes a little closer */
   .notice{top:12px;bottom:auto;left:31vw;transform:translate(-50%,-24px)}
 }
-@media (min-width:760px) and (min-aspect-ratio:9/10) and (max-width:1000px){.shelf{--p:calc(.209*var(--m));--left:calc(.4105*var(--m));margin-left:calc(.2955*var(--m))}.shelf small{display:none}.shelf a{font-size:calc(.178*var(--p)*var(--z))}.rows>a,.way a{grid-template-columns:calc(1.5*var(--e)) calc(4.4*var(--e)) 1fr;column-gap:.7em;padding-left:.8em}.peek{top:auto;bottom:0;height:min(100%,4.5em)}.rows>*+*::before{left:3em}.rows>a+a::before{right:6.7em}}
+/* Little room, on half a screen or on a low one: the names of his places are all that is said of them, and in the list what a line is about stands
+   above it, as on a telephone. So his address has the size of a line to be read. */
+@media (min-width:760px) and (min-aspect-ratio:9/10) and (max-width:1000px),(min-width:760px) and (min-aspect-ratio:9/10) and (max-height:724px){
+  .shelf{--p:calc(.209*var(--m));--left:calc(.4105*var(--m));margin-left:calc(.2955*var(--m))}
+  .shelf small{display:none}
+  .shelf a{font-size:calc(.178*var(--p)*var(--z))}
+  .rows>a,.way a{grid-template-columns:calc(1.6*var(--e)) 1fr}
+  .rows a>svg:first-child{grid-row:1/3}
+  .rows small{font-size:.86em;line-height:1.3}
+  .rows b,.way b{grid-column:2;font-size:min(1.08em,(1.291*var(--m)*var(--z) - 6.8em)/15.9)}
+  .rows>*+*::before{left:3.45em}
+  .rows>a+a::before{right:6.7em}
+  .peek{top:auto;bottom:0;height:min(100%,4.5em)}
+}
 @media (min-width:760px) and (min-aspect-ratio:9/10) and (max-height:830px){.rows{margin-top:1.2em}}
+/* A low window, as most laptops have one: the stage moves up, what he is looking for takes one line, and all of it is there without scrolling */
+@media (min-width:760px) and (min-aspect-ratio:9/10) and (max-height:724px){
+  .desk{--m:max(272px,min(352px,(100vw - 72px)/2.62,(100*var(--vh) - 144px)/1.498)); --free:max(0px,100*var(--vh) - 1.498*var(--m) - 144px); --oy:calc(.25*var(--m) + .36*var(--free))}
+  .role{--line:calc(1.219*var(--m)*var(--z)/26.7);font-size:min(1em,max(var(--line),var(--line) + (var(--free) - 118px)*99))}      /* two lines, if there is height for them */
+  :lang(en) .role{--line:calc(1.219*var(--m)*var(--z)/28.1)}
+  .call{min-height:calc(2.9em + .13*var(--free))}
+  .quick{margin-top:calc(.5em + .035*var(--free))}
+  .quick .key{min-height:calc(3.6em + .2*var(--free));font-size:min(.86em,.0452*var(--m)*var(--z))}
+  .desk.turned .board{transform:translateY(calc(.02*var(--m))) translateZ(calc(.55*var(--m))) rotateY(180deg)}
+}
+/* Wider than the still picture of the room: its outermost dots are drawn out to the edges of the window. The grain of the oak runs that way anyhow */
+@media (min-width:760px) and (min-aspect-ratio:19/10){
+  .desk::before,.desk::after{content:'';position:absolute;z-index:-1;top:calc(var(--oy) - var(--ty)*var(--m));height:calc(var(--th)*var(--m));background:url(bac-ngang.webp?v=6) 0 0/6000% 100%}
+  .desk::before{left:0;right:calc(100% - var(--side) - var(--tx)*var(--m) - 1px)}
+  .desk::after{left:calc(var(--side) + (var(--tx) + var(--tw))*var(--m) - 1px);right:0;background-position:100% 0}
+  .alive::before,.alive::after{display:none}
+}
+@media (min-width:760px) and (min-aspect-ratio:19/10) and (min-height:857px),(min-width:760px) and (min-aspect-ratio:19/10) and (min-height:641px) and (min-resolution:1.2dppx),(min-width:760px) and (min-aspect-ratio:19/10) and (min-height:559px) and (min-resolution:1.45dppx){.desk::before,.desk::after{background-image:url(bac-ngang-lon.webp?v=1)}}      /* the same of the two that the picture takes, so that nothing is fetched twice over */
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (forced-colors:active){.figures,.tiles{display:none}.solid .cast span{opacity:1}.call{border:2px solid}.number i{display:none}.seek{position:relative;z-index:1}}
