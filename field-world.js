@@ -242,7 +242,10 @@ async function open({canvas,anyGPU,level}){
  sun.shadow.bias=-.0005;sun.shadow.normalBias=.018;sun.shadow.radius=2.5;
  renderer.shadowMap.autoUpdate=false;
  garden=await build(level);scene.add(garden.root);
+ scene.fog=air(10);await prepare(renderer,scene,camera);
 }
+// The far trees sink into the evening air.
+const air=far=>({isFog:true,color:new T.Color(0x0d2a3c),near:far*1.02,far:far*1.02+9});
 const spot=v3(),aim=v3();
 /* One frame. turn and tilt: the direction from the aim to the camera. shift: how far to the
    right of the middle the aim sits, as a share of the width. */
@@ -252,8 +255,7 @@ function draw({time,turn,tilt,far,at,shift,rise,step,face,names,w,h}){
  camera.position.set(sin(turn)*cos(tilt),sin(tilt),cos(turn)*cos(tilt)).multiplyScalar(far).add(aim);
  camera.lookAt(aim);camera.aspect=w/h;camera.near=max(.1,far*.12);camera.far=far+14;
  camera.setViewOffset(w,h,-shift*w,rise*h,w,h);camera.updateProjectionMatrix();
- // The far trees sink into the evening air.
- scene.fog={isFog:true,color:new T.Color(0x0d2a3c),near:far*1.02,far:far*1.02+9};
+ scene.fog=air(far);
  garden.play(time,step,face);
  if(shaded<2){shaded++;renderer.shadowMap.needsUpdate=true}
  scene.updateMatrixWorld(true);

@@ -166,7 +166,7 @@ async function book(button){
 
 // ---- hands
 /* Someone about to change something waits less if Python is already on its way. */
-const warm=()=>{if(worker||!start||navigator.connection?.saveData)return;call({}).then(()=>{if(engine.querySelector('progress')||!asked)engine.textContent=tr('Python đã sẵn sàng trên máy bạn.','Python is ready on your device.')}).catch(()=>{})};
+const warm=()=>{if(worker||!start||navigator.connection?.saveData)return;const before=asked;call({}).then(()=>{if(asked===before)engine.textContent=tr('Python đã sẵn sàng trên máy bạn.','Python is ready on your device.')}).catch(()=>{})};
 for(const s of ['.messages','.groups','.staff','.export .run'])for(const e of ['pointerenter','focusin'])$(s).addEventListener(e,warm,{once:true});
 const settle=()=>{if(!editing)return false;const m=messages.find(x=>x.message_id===editing),text=list.querySelector('textarea')?.value.trim()??'';editing=null;if(!text){messages=messages.filter(x=>x!==m);return true}const changed=text!==m.body;m.body=text;return changed||m.fresh};
 let typing=0;

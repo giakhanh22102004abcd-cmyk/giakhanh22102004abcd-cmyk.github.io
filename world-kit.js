@@ -154,6 +154,14 @@ function makeRenderer(canvas,anyGPU,exposure){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  return renderer;
 }
+/* All shaders side by side and before the first frame. One after the other, as they turn up in the frame, they
+   hold up everything for two seconds and more on a Windows laptop. */
+const prepare=(renderer,scene,camera)=>{
+ scene.updateMatrixWorld(true);
+ // Without this extension nobody can ask whether they are ready, and three.js would warn about it.
+ if(!renderer.getContext().getExtension('KHR_parallel_shader_compile'))return renderer.compile(scene,camera);
+ return Promise.race([renderer.compileAsync(scene,camera),new Promise(done=>setTimeout(done,8000))]);
+};
 function studio(renderer){
  // Large soft boxes for reflections, seen only by the materials.
  const room=new T.Scene();room.background=new T.Color(0x0d2230);

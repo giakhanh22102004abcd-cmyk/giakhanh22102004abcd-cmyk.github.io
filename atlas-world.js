@@ -19,6 +19,7 @@ async function open({canvas,anyGPU,level,body}){
  sun.castShadow=true;sun.shadow.mapSize.setScalar(level>2?2048:1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.012;sun.shadow.radius=4;
  Object.assign(sun.shadow.camera,{left:-wide,right:wide,top:wide,bottom:-wide,near:.5,far:14});
  Object.assign(model,{sun,fill});
+ await prepare(renderer,scene,camera);
 }
 const spot=v3(),aim=v3(),out=v3(),right=v3(),up=v3();
 /* The name of what lies under a point of the picture: the first surface that a ray meets. */
