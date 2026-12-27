@@ -64,6 +64,15 @@ self.film={
   put(rbox(NX*P+.12,.05,NZ*P+.12,.02),clay(0x1a1510,{roughness:.5}),0,-.028,0,field);
   const wave=new T.InstancedMesh(rbox(.016,1,.016,.007),lit(0xffd884,1.15),72);wave.frustumCulled=false;field.add(wave);
   const day=Array.from({length:24},(_,i)=>{const g=new T.RingGeometry(1.36,1.47,10,1,PI/2-(i+1)*2*PI/24+.028,2*PI/24-.056),m=put(g,lit(0x6be3b0,1,{transparent:true}),0,.0,0,field);m.rotation.x=-PI/2;return m});
+  /* To try: real sound of one hive (hive-sound.py). While it plays, the columns of its spectrum rise from left to right in
+     the glass columns of the same hive with its queen. What is louder than that turns orange, and the ring takes the
+     real average of every hour of that day. */
+  let heard=null;const needle=orbit&&put(rbox(.010,.016,NZ*P+.08,.004),lit(0xffe9b0,1.5),0,.010,0,field);if(orbit){
+   let book=null;const SAY={queen:['Tổ S4 lúc còn chúa: cả 24 giờ điểm trung bình đều dưới vạch, máy không báo gì.','Hive S4 with its queen: the average stays under the line for all 24 hours and there is no alert.'],
+    queenless:['Sau khi bắt chúa ra: phút này chỉ 3 trong 522 cột khác trước, tai khó nhận ra. Cộng cả ngày thì từ giờ thứ năm điểm vượt vạch.','After the queen was taken out: in this minute only 3 of 522 columns differ, too few for the ear. Over the day the average crosses the line from the fifth hour on.'],
+    newqueen:['Thả chúa mới, đàn chưa nhận: 119 trong 522 cột vang hơn hẳn và cả ngày đều vượt vạch.','A new queen the bees do not accept yet: 119 of 522 columns are much louder, and the whole day is over the line.']};
+   self.act=async key=>{if(key===null){heard=null;return}book??=await(await fetch('/scripts/films/ui/hive-try.json')).json();heard={...book[key],base:book.base};return {from:B+1.9,to:C-1.2,run:9.4,bare:true,say:SAY[key]}};
+  }
   const mx=new T.Matrix4(),q0=new T.Quaternion(),p0=v3(),s0=v3(),c0=new T.Color(),calm=new T.Color('#2f9d78'),alarm=new T.Color('#ff7a1c'),veiled=veil(scene,land.picture,{tone:.30,y:.24,tint:[1,.95,.85]});
 
   /* The beekeeper, the tablet with the real page, and what he opens. */
@@ -98,11 +107,11 @@ self.film={
     const scan=Q(A+.8,A+2.4,t),rise=t-A-2.3,land3=Q(B+.3,B+1.5,t),mark=S(B+1.6,B+2.6,t);
     slab0.material.opacity=1-S(A+3.4,A+4.4,t);slab0.visible=slab0.material.opacity>.01;slab0.scale.x=max(.001,scan);slab0.position.x=-(1-scan)*NX*P/2;slabMap.repeat.x=scan;
     wave.visible=scan<1&&t>A+.4;if(wave.visible)for(let n=0;n<72;n++){const u=n/71,x=-NX*P/2+scan*NX*P+(u-.0)*1.5,a=(.05+.34*abs(sin(n*.9+t*13)*sin(n*.37-t*7)))*(1-u*.35);mx.compose(p0.set(x,.24,0),q0,s0.set(1,a*S(A+.4,A+.9,t),1));wave.setMatrixAt(n,mx)}wave.instanceMatrix.needsUpdate=true;
-    for(let n=0;n<N;n++){const x=n%NX,z=floor(n/NX),px=(x-(NX-1)/2)*P,pz=(z-(NZ-1)/2)*P,up=Q(.0,1.2,rise-x*.035),v=now[n]*.62*(1+.05*sin(t*6+n));
-     mx.compose(p0.set(px,0,pz),q0,s0.set(1,max(.002,v*up),1));bars.setMatrixAt(n,mx);warm(now[n]*.95,c0);if(mark>0)c0.lerp(odd[n]>.35?alarm:calm,mark);bars.setColorAt(n,c0);
-     mx.compose(p0.set(px,(1-land3)*1.0,pz),q0,s0.set(1.12,max(.002,own[n]*.62+.012),1.12));ghost.setMatrixAt(n,mx)}
-    bars.instanceMatrix.needsUpdate=ghost.instanceMatrix.needsUpdate=true;bars.instanceColor.needsUpdate=true;ghost.visible=t>B+.2;ghost.material.opacity=.36*S(B+.2,B+.8,t)*(1-.55*mark);
-    day.forEach((m,n)=>{const k=S(0,.25,t-B-1.7-n*.105);m.material.opacity=S(B+1.1,B+1.6,t)*(.16+.84*k);m.material.color.set(n<9?0x62e0ab:n<15?0xffc24a:0xff7a1c)});
+    for(let n=0;n<N;n++){const x=n%NX,z=floor(n/NX),px=(x-(NX-1)/2)*P,pz=(z-(NZ-1)/2)*P,at3=heard?self.clock-x*.3:0,up=heard?Q(0,.26,at3):Q(.0,1.2,rise-x*.035),loud=heard?heard.columns[n]:now[n],v=loud*.62*(1+(heard?at3>0?.10*Math.exp(-at3*1.6)*sin(at3*34+z):0:.05*sin(t*6+n)));
+     mx.compose(p0.set(px,0,pz),q0,s0.set(1,max(.002,v*up),1));bars.setMatrixAt(n,mx);warm(loud*.95,c0);if(heard)c0.lerp(heard.louder[n]?alarm:calm,S(.2,.7,at3));else if(mark>0)c0.lerp(odd[n]>.35?alarm:calm,mark);bars.setColorAt(n,c0);
+     mx.compose(p0.set(px,(1-land3)*1.0,pz),q0,s0.set(1.12,max(.002,(heard?heard.base[z]:own[n])*.62+.012),1.12));ghost.setMatrixAt(n,mx)}
+    bars.instanceMatrix.needsUpdate=ghost.instanceMatrix.needsUpdate=true;bars.instanceColor.needsUpdate=true;ghost.visible=t>B+.2;ghost.material.opacity=heard?.17:.36*S(B+.2,B+.8,t)*(1-.55*mark);if(needle){needle.visible=!!heard&&self.clock<8.7;needle.position.x=(min(self.clock,8.7)/.3-NX/2)*P}
+    day.forEach((m,n)=>{const k=heard?S(0,.2,self.clock-4.9-n*.15):S(0,.25,t-B-1.7-n*.105);m.material.opacity=heard?.16+.84*k:S(B+1.1,B+1.6,t)*(.16+.84*k);m.material.color.set(heard?[0x62e0ab,0xffc24a,0xff7a1c][heard.day[n]]:n<9?0x62e0ab:n<15?0xffc24a:0xff7a1c)});
    }
    // The beekeeper reads the message.
    keeper.feel({smile:t>E-2.2?.8:.1,worry:hump(C+1.2,C+2,D,X,t)*.7});
