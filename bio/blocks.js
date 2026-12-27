@@ -9,8 +9,17 @@ window.liveBlocks = async function ({shelf, sign: signOf, still}) {
   const gl = canvas.getContext('webgl2', {alpha: true, antialias: true, depth: true}); if (!gl) throw new Error('no WebGL 2');
   const load = async source => { const image = new Image(); image.src = source; await image.decode(); return image; }, light = await load('data:image/webp;base64,UklGRtYCAABXRUJQVlA4IMoCAADQGQCdASqAAGAAPj0aikMiIaEXqs2YIAPEtIBogHaH/5Y3/qWMCpWSZ0JhgwURDTM6nRKtSu/Y6SBUQpI1duudM3BbA2eVlTk1aeYWhuhcpMa0X0J6VjfuM5lpWO48ymVtYpbv5ODxTWr9Q15TDjBdPWCcdFyonyVVAc/TU4Ww2h58sdlBXJoy0MnrrYSnX2PtamjAU/kgVTOVKfFnITVhP/6SWIQPfZLJAWHBKIba+YuQuLL1c27FDCSYibbdD9TgxJGnZepghSGLOmCdIURJdz7np+4mwAD+/m21zjAi/Jr7PpbnAjJ+O7BVVnfdQ6H+DwygUCPKirrHZYtMB6IY/ufDzjONi6B8dIKEi0/myKy493T/l1cYwl1WvVl3uuoTV4YBqK9dK6sJu5hay2ERn4g/6Zj80Bgz23O2/kplRU5mW8cGkZ/QDzB8y12c0sz/pzcRfxhlq9brEVFxu8WLk5djiwpceXySoWfqLZKdP/ov/ndbozvIo8p3crorngHRb/alHwYYEuhsfor26ZWrdFslO+zNsuT+R/asRX0O80W83wR+wLBZt3NMXrqmEqj2G0QjSAfNLVi0/fXoAlwvYSV84k7g/lIlqpNtexNnJrsrXiUh7tKpMh8xkbIXh9GAWKujPGoeYVlKs09f7ICYGdaLbE4SxZwhNbBhIPDyviBjKfNbWNbE04snMl5w6DYrmBm4kbL7Iw8jzFC3i46q3yOxWjpP5M+7zHrxpqkupVUucfhB4xH2SEyLJuqnudA7u/J4COm4di3w8wldx32udBDJ+C7KchNy24rmXjXCV3L5Ra37P+T83OQCbJh/rZUcyYvlUc/XgKGfQ+REYyiH57qASFc4nkGPufWmotEczS044/2PvWEDzk3/TpW/sjOc/JiW0XvGTlL83TBm+sfzzPymy7qFXFhXt5KpaE/5rH3amRf3wBREAAA=');
   // Their signs, side by side in one picture
-  const CELL = 256, sheet = document.createElement('canvas'); sheet.width = CELL * links.length; sheet.height = CELL; const pen = sheet.getContext('2d');
-  (await Promise.all(links.map(signOf))).forEach((sign, i) => pen.drawImage(sign, i * CELL + 12, 12, CELL - 24, CELL - 24));
+  const CELL = 128, sheet = document.createElement('canvas'), w = sheet.width = CELL * links.length, h = sheet.height = CELL, pen = sheet.getContext('2d', {willReadFrequently: true});
+  (await Promise.all(links.map(signOf))).forEach((sign, i) => pen.drawImage(sign, i * CELL + 6, 6, CELL - 12, CELL - 12));
+  // How far every spot is from the edge of its sign, inside less than nothing: from that the signs get a body with rounded edges (exact distances in two sweeps, Felzenszwalb and Huttenlocher)
+  const relief = await (async () => {
+    const dots = pen.getImageData(0, 0, w, h).data, none = 1e12, f = new Float64Array(w), z = new Float64Array(w + 1), v = new Uint16Array(w), sweep = (field, from, step, n) => {
+      for (let i = 0; i < n; i++) f[i] = field[from + i * step]; let k = 0; v[0] = 0; z[0] = -none; z[1] = none;
+      for (let i = 1; i < n; i++) { let t; do { const j = v[k]; t = (f[i] - f[j] + i * i - j * j) / (i - j) / 2; } while (t <= z[k] && --k > -1); v[++k] = i; z[k] = t; z[k + 1] = none; }
+      for (let i = 0, j = 0; i < n; i++) { while (z[j + 1] < i) j++; field[from + i * step] = f[v[j]] + (i - v[j]) ** 2; }
+    }, reach = start => { const field = Float64Array.from({length: w * h}, (_, i) => start(dots[i * 4 + 3] / 255)); for (let x = 0; x < w; x++) sweep(field, x, w, h); for (let y = 0; y < h; y++) sweep(field, y * w, 1, w); return field; };
+    const out = reach(a => a >= 1 ? 0 : a <= 0 ? none : max(0, .5 - a) ** 2); await new Promise(done => setTimeout(done)); const into = reach(a => a <= 0 ? 0 : a >= 1 ? none : max(0, a - .5) ** 2); return Float32Array.from(out, (d, i) => (Math.sqrt(d) - Math.sqrt(into[i])) / CELL);
+  })();
 
   // One block: a slab with the outline |x|^5 + |y|^5 = 1 and rounded edges, drawn five times. Each point of it: which corner of the slab it belongs to, and which way it faces
   const data = [], index = [], N = 5, round_ = 112, edges = [];
@@ -24,7 +33,7 @@ window.liveBlocks = async function ({shelf, sign: signOf, still}) {
   const HEAD = `#version 300 es
     precision highp float; precision highp int; precision highp sampler2D; const float PI = 3.14159265, EDGE = .0065;
     uniform vec4 view, block[5]; uniform vec3 eye, size; uniform float m, ground, front;      // a block: where it is, x and z; how high it is lifted, how far it is turned
-    uniform sampler2D light, signs;
+    uniform sampler2D light, relief;
   `, SEEN = `
     vec4 seen(vec3 p) { float d = eye.z - p.z, q = d / eye.z; vec2 s = view.zw * q + m * vec2(1., -1.) * (eye.xy * (q - 1.) + p.xy); return vec4(s.x / view.x * 2. - q, q - s.y / view.y * 2., (1.2857 * d - 2.2857) / eye.z, q); }`;
   const making = [[`
@@ -43,7 +52,9 @@ window.liveBlocks = async function ({shelf, sign: signOf, still}) {
       return max(vec3(.0851, .0813, .0762) + vec3(.0385, .0433, .0466) * n.y + vec3(.0340, .0362, .0379) * n.z - vec3(.0229, .0242, .0254) * n.x - vec3(.0162, .0170, .0177) * n.x * n.y
         + vec3(.0168, .0178, .0186) * n.y * n.z + vec3(.0077, .0079, .0080) * (3. * n.z * n.z - 1.) - vec3(.0342, .0359, .0373) * n.x * n.z + vec3(.0056, .0052, .0048) * (n.x * n.x - n.y * n.y), 0.);
     }
-    float mark(vec2 q) { vec2 c = clamp(q, 0., 1.); return texture(signs, vec2((float(which) + c.x) / 5., 1. - c.y)).a; }
+    const float BEND = .0042, THICK[5] = float[5](.0085, .0080, .0085, .0070, .0050);      // how far in from the edge the tops of the signs are round, and how thick the signs are
+    float away(vec2 q) { vec2 c = clamp(q, .004, .996); return texture(relief, vec2((float(which) + c.x) / 5., 1. - c.y)).r; }      // how far it is to the edge of the sign, in widths of its field
+    vec2 slope(vec2 q) { vec2 e = vec2(.009, 0.), g = vec2(away(q + e) - away(q - e), away(q + e.yx) - away(q - e.yx)); return g / max(length(g), 1e-4); }
     vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
     void main() {
       vec3 n = normalize(N), E = normalize(eye - here); if (mirror > 0.) { vec3 g = eye + (here - eye) * (ground - eye.y) / (here.y - eye.y); if (g.z > front || here.y > ground) discard; }
@@ -54,15 +65,27 @@ window.liveBlocks = async function ({shelf, sign: signOf, still}) {
       else if (which == 2) base = vec3(.040, .043, .056);
       else if (which == 3) base = vec3(.135, .155, .182);
       else { base = vec3(.965, .965, .955); ink = vec3(.055); }
-      base = lin(base); float a = mark(q) * face;
-      if (which == 2) { base = mix(base, lin(vec3(.145, .957, .933)), mark(q + vec2(.022, -.014)) * face); base = mix(base, lin(vec3(.996, .173, .333)), mark(q - vec2(.022, -.014)) * face); }
-      vec2 e = vec2(.012, 0.); vec2 rise = vec2(mark(q + e) - mark(q - e), mark(q + e.yx) - mark(q - e.yx)) * face;      // the signs stand out a little
-      n = normalize(n - (dFdx(here) * 0. + vec3(rise.x, rise.y, 0.)) * .30);
-      base = mix(base, lin(ink), a);
+      base = lin(base); ink = lin(ink); float body = 1.;      // body: 0 deep in the shade of a sign
+      if (face > .5) {                        // The sign is a solid thing on the block, HIGH metres thick: the eye runs down along its side
+        vec4 b = block[which]; float c = cos(b.w), k = sin(b.w), unit = 1.56 * size.x, HIGH = THICK[which], wide = max(fwidth(q.x), fwidth(q.y)), top = 0., side = 0.; vec3 L = vec3(c * E.x - k * E.z, mirror > 0. ? -E.y : E.y, k * E.x + c * E.z);
+        vec2 slide = L.xy / max(L.z, .25) * HIGH / unit, hit = q; bool found = false;
+        for (int i = 0; i <= 8; i++) {
+          float h = 1. - float(i) / 8.; vec2 p = q + slide * h; float d = away(p), on_ = clamp(.5 - d / wide, 0., 1.); if (i == 0) top = on_; if (on_ > side) side = on_;
+          if (!found && d < 0.) { hit = p; found = true; }
+        }
+        vec2 up_ = q + slide; float inside = -away(up_) * unit; vec2 lean = slope(up_) * smoothstep(BEND, 0., inside) * .95; vec3 nt = normalize(vec3(lean, 1.)), ns = normalize(vec3(slope(hit), .22));      // its top, rounded towards the edge, and its side
+        vec2 thrown = q + vec2(-.62, .72) * HIGH / unit; float foot = away(q) * unit; body = (1. - .42 * smoothstep(.0065, -.003, away(thrown) * unit)) * (1. - .30 * exp(-max(foot, 0.) / .0032));
+        vec3 nl = mix(mix(vec3(0., 0., 1.), ns, side), nt, top); nl = normalize(nl); vec3 nw = vec3(c * nl.x + k * nl.z, mirror > 0. ? -nl.y : nl.y, -k * nl.x + c * nl.z); n = normalize(mix(n, nw, max(side, top)));
+        base = mix(base, which == 4 ? vec3(.030) : ink, side); body = mix(body, .80, side);
+        if (which == 2) {                     // the two colours beside the note lie right below its top
+          const vec2 TWO = vec2(.027, -.018); vec2 p = q + slide * .8; float one = clamp(.5 - away(p + TWO) / wide, 0., 1.), two = clamp(.5 - away(p - TWO) / wide, 0., 1.); base = mix(mix(base, lin(vec3(.145, .957, .933)), one), lin(vec3(.996, .173, .333)), two); body = mix(body, 1., max(one, two)); n = normalize(mix(n, normalize(N), max(one, two) * (1. - top)));
+        }
+        base = mix(base, ink, top); body = mix(body, 1., top);
+      }
       float nook = mix(.42, 1., smoothstep(0., .55, height / (2. * size.y) + .30 * max(n.y, 0.))); nook = mix(1., nook, clamp(.75 - .5 * n.y, 0., 1.));
       vec3 r = reflect(-E, n); float F = pow(1. - clamp(dot(E, n), 0., 1.), 5.), dull = which == 4 ? .6 : 1., deep = which == 2 ? .16 : which == 3 ? .30 : .62;
       vec3 gloss = around(r, 1.) * (.030 * deep + .45 * F) + around(r, 0.) * (.040 + .30 * F); if (deep < .5) gloss = mix(vec3(dot(gloss, vec3(1./3.))), gloss, .25);      // black is to look black, not like the floor it mirrors
-      vec3 c = base * falls(n) * nook / .118 + (gloss * dull + max(-rise.x + rise.y, 0.) * .010) * nook / .118;
+      vec3 c = base * falls(n) * nook * body / .118 + gloss * dull * nook * body / .118;
       c = pow(clamp(c / (1. + .08 * c * c), 0., 1.), vec3(1. / 2.2)); o = vec4(c, 1.) * (mirror > 0. ? mirror * smoothstep(.55, 0., height / (2. * size.y)) : 1.);
     }`], [`
     uniform vec4 span; out vec2 at; void main() { vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1); at = mix(span.xy, span.zw, c); gl_Position = seen(vec3(at.x, ground + .0003, at.y)); }`, `
@@ -89,9 +112,9 @@ window.liveBlocks = async function ({shelf, sign: signOf, still}) {
   const [solid, shade] = making, vao = gl.createVertexArray(), nothing = gl.createVertexArray(); gl.bindVertexArray(vao);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); for (const slot of [0, 1]) { gl.enableVertexAttribArray(slot); gl.vertexAttribPointer(slot, 3, gl.FLOAT, false, 24, slot * 12); }
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(index), gl.STATIC_DRAW);
-  const crisp = gl.getExtension('EXT_texture_filter_anisotropic'); [light, sheet].forEach((image, unit) => {
-    gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image); if (unit) { gl.generateMipmap(gl.TEXTURE_2D); if (crisp) gl.texParameteri(gl.TEXTURE_2D, crisp.TEXTURE_MAX_ANISOTROPY_EXT, 4); }
-    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, unit ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  [light, relief].forEach((image, unit) => {
+    gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); if (unit) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.FLOAT, image); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   });
 
   /* Where they stand: the page has laid out the links, and says for which eye */
@@ -107,7 +130,7 @@ window.liveBlocks = async function ({shelf, sign: signOf, still}) {
   }
   function paint() {
     if (!box || gl.isContextLost()) return;
-    const block = own.flatMap((b, i) => [spots[i], b.out.x - far, max(b.up.x, 0) + b.hop, b.turn.x]), give = ({p, at}, more) => { gl.useProgram(p); gl.uniform1i(at.light, 0); gl.uniform1i(at.signs, 1); gl.uniform4f(at.view, box.w, box.h, home[0] - box.x, home[1] - box.y); gl.uniform4fv(at.block, block); gl.uniform3fv(at.eye, eye); gl.uniform3fv(at.size, half); gl.uniform1f(at.m, m); gl.uniform1f(at.ground, ground); gl.uniform1f(at.front, edge); for (const what in more) gl.uniform1f(at[what], more[what]); };
+    const block = own.flatMap((b, i) => [spots[i], b.out.x - far, max(b.up.x, 0) + b.hop, b.turn.x]), give = ({p, at}, more) => { gl.useProgram(p); gl.uniform1i(at.light, 0); gl.uniform1i(at.relief, 1); gl.uniform4f(at.view, box.w, box.h, home[0] - box.x, home[1] - box.y); gl.uniform4fv(at.block, block); gl.uniform3fv(at.eye, eye); gl.uniform3fv(at.size, half); gl.uniform1f(at.m, m); gl.uniform1f(at.ground, ground); gl.uniform1f(at.front, edge); for (const what in more) gl.uniform1f(at[what], more[what]); };
     gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.disable(gl.DEPTH_TEST); give(shade); gl.uniform1f(shade.at.across, canvas.width); gl.uniform4f(shade.at.span, spots[0] - half[0] * 2.4, -far - .16, spots[4] + half[0] * 2.4, edge); gl.bindVertexArray(nothing); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.enable(gl.DEPTH_TEST); gl.bindVertexArray(vao); for (const mirror of [.17, 0]) { give(solid, {mirror}); for (let i = 0; i < 5; i++) { gl.uniform1i(solid.at.which, i); gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_SHORT, 0); } if (mirror) gl.clear(gl.DEPTH_BUFFER_BIT); }
