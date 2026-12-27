@@ -21,7 +21,7 @@ function stand() {
   slabs.forEach((slab, i) => { slab.style.setProperty('--bx', `${(eye.x - areas[i].left - areas[i].width / 2).toFixed(1)}px`); slab.style.setProperty('--by', `${(eye.y - areas[i].top - areas[i].height / 2).toFixed(1)}px`); });
   desk.classList.add('solid');
 }
-stand(); if (window.ResizeObserver) { const seen = new ResizeObserver(stand); seen.observe(desk); seen.observe(figures); } else addEventListener('resize', stand);
+stand(); if (window.ResizeObserver) { const seen = new ResizeObserver(() => { largePrint(); stand(); }); seen.observe(desk); seen.observe(figures); } else addEventListener('resize', () => { largePrint(); stand(); });
 
 /* Language ---------------------------------------------------------------- */
 const lang = get('#lang');
