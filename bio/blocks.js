@@ -51,8 +51,8 @@ window.liveBlocks = async function ({shelf, sign: signOf, still}) {
       vec3 base, ink = vec3(1.); vec2 on = own.xy * vec2(.5, -.5) + .5;
       if (which == 0) base = mix(vec3(.110, .500, .980), vec3(.070, .410, .890), on.y);
       else if (which == 1) { float t = length(on - vec2(.24, .98)) / 1.24; base = mix(mix(vec3(1., .745, .302), vec3(.918, .290, .173), smoothstep(0., .30, t)), mix(vec3(.804, .149, .451), vec3(.392, .255, .769), smoothstep(.60, .90, t)), smoothstep(.30, .60, t)); }
-      else if (which == 2) base = vec3(.066, .070, .086);
-      else if (which == 3) base = vec3(.150, .172, .200);
+      else if (which == 2) base = vec3(.040, .043, .056);
+      else if (which == 3) base = vec3(.135, .155, .182);
       else { base = vec3(.965, .965, .955); ink = vec3(.055); }
       base = lin(base); float a = mark(q) * face;
       if (which == 2) { base = mix(base, lin(vec3(.145, .957, .933)), mark(q + vec2(.022, -.014)) * face); base = mix(base, lin(vec3(.996, .173, .333)), mark(q - vec2(.022, -.014)) * face); }
@@ -60,8 +60,9 @@ window.liveBlocks = async function ({shelf, sign: signOf, still}) {
       n = normalize(n - (dFdx(here) * 0. + vec3(rise.x, rise.y, 0.)) * .30);
       base = mix(base, lin(ink), a);
       float nook = mix(.42, 1., smoothstep(0., .55, height / (2. * size.y) + .30 * max(n.y, 0.))); nook = mix(1., nook, clamp(.75 - .5 * n.y, 0., 1.));
-      vec3 r = reflect(-E, n); float F = pow(1. - clamp(dot(E, n), 0., 1.), 5.), dull = which == 4 ? .6 : 1., deep = which == 2 ? .30 : which == 3 ? .45 : 1.;
-      vec3 c = base * falls(n) * nook / .118 + ((around(r, 1.) * (.030 * deep + .45 * F) + around(r, 0.) * (.034 + .30 * F)) * dull + max(-rise.x + rise.y, 0.) * .010) * nook / .118;
+      vec3 r = reflect(-E, n); float F = pow(1. - clamp(dot(E, n), 0., 1.), 5.), dull = which == 4 ? .6 : 1., deep = which == 2 ? .16 : which == 3 ? .30 : .62;
+      vec3 gloss = around(r, 1.) * (.030 * deep + .45 * F) + around(r, 0.) * (.040 + .30 * F); if (deep < .5) gloss = mix(vec3(dot(gloss, vec3(1./3.))), gloss, .25);      // black is to look black, not like the floor it mirrors
+      vec3 c = base * falls(n) * nook / .118 + (gloss * dull + max(-rise.x + rise.y, 0.) * .010) * nook / .118;
       c = pow(clamp(c / (1. + .08 * c * c), 0., 1.), vec3(1. / 2.2)); o = vec4(c, 1.) * (mirror > 0. ? mirror * smoothstep(.55, 0., height / (2. * size.y)) : 1.);
     }`], [`
     uniform vec4 span; out vec2 at; void main() { vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1); at = mix(span.xy, span.zw, c); gl_Position = seen(vec3(at.x, ground + .0003, at.y)); }`, `
