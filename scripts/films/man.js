@@ -1,10 +1,44 @@
 /* The person of the site's own stroke tour (body-motion.js), given new clothes and new poses for the
    project films. A pose says where the feet stand, where the hands go and where the eyes look, in
    metres and in the frame of the person: x to his left, y up, z to the front. */
-importScripts('/scripts/films/wear.js','/scripts/films/face.js','/scripts/films/hands.js');
+importScripts('/scripts/films/wear.js','/scripts/films/face.js','/scripts/films/hands.js','/scripts/films/people.js');
 self.people=[];
 let tailor;
+// The hand whose palm looks along face while its thumb points along up.
+const basis=(s,face,up,along)=>{const u=v3(...up),n=v3();if(along){const a=v3(...along).normalize();u.addScaledVector(a,-u.dot(a)).normalize();n.crossVectors(a,u).multiplyScalar(s)}else{n.set(...face).normalize();u.addScaledVector(n,-u.dot(n)).normalize()}const x=n.multiplyScalar(-s);return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,v3().crossVectors(u,x),u))};
+const STEP=.60;
+// The planted foot stays where it is while the body moves on. way: metres walked.
+function walk(way,k=1){
+ const cycle=way/(2*STEP),feet={},swing={};
+ for(const [n,s,o] of [['L',1,0],['R',-1,.5]]){
+  const p=((cycle+o)%1+1)%1;
+  if(p<.5){const u=p/.5;feet[n]=[s*.095,mix(STEP/2,-STEP/2,u)*k,0,(-.18*(1-S(0,.2,u))+.42*S(.72,1,u))*k]}
+  else{const u=(p-.5)/.5;feet[n]=[s*.095,mix(-STEP/2,STEP/2,u*u*(3-2*u))*k,.085*sin(PI*u)*k,(.42*(1-S(0,.45,u))-.18*S(.6,1,u))*k]}
+  swing[n]=-.40*cos(2*PI*p)*k;
+ }
+ // The hips are lowest when both feet are on the ground and highest over a straight leg.
+ return {feet,swing,down:(.025+.017*cos(4*PI*cycle))*k,twist:.10*cos(2*PI*cycle)*k,bow:.05*k};
+}
+/* The ways of a hand, for one person: tall is how tall he is compared with 1.72 m, hang where his hand hangs. */
+function waysOf({root,tall,hang}){
+ /* How a hand comes to a thing: from hanging down (u 0) to the pose (u 1). swing: metres that a walk moves it. */
+ const arm=(k,u,{at,hold=[0,0,0],face,along,up,pole,grip='rest',swing=0,keep=false})=>{
+  const s=k==='L'?1:-1,m=(a,b)=>mix(a,b,u),arc=sin(PI*u),from=[s*(hang[0]-hold[2]),hang[1]-hold[0],hang[2]+hold[1]],P=pole||[s*.9,-1,-.15];
+  if(along){const a=v3(...along).normalize(),q=v3(...up);q.addScaledVector(a,-q.dot(a)).normalize();face=v3().crossVectors(a,q).multiplyScalar(s).toArray();up=q.toArray()}
+  return {at:[m(from[0],at[0])+s*.035*arc,m(from[1],at[1])+.25*abs(swing)*swing,m(from[2],at[2])+.05*arc+swing],hold:hold[3]?[hold[0],hold[1],hold[2],hold[3]*clamp(u)]:hold,face:[m(-s,face[0]),m(0,face[1]),m(0,face[2])],up:[m(0,up[0]),m(0,up[1]),m(1,up[2])],pole:[m(s*.5,P[0]),m(-1,P[1]),m(-.4,P[2])],grip:keep||u>=1?grip:u<=0?'rest':['rest',grip,u]}};
+ // Ready ways: a phone that is read, a tablet that is held at its side, fingers on keys, a finger on glass.
+ const read=(k,u,{at=[.055,1.335,.365],lean=.24,up=.80,look=.60,...o}={})=>{const s=k==='L'?1:-1;return arm(k,u,{at:[s*at[0],at[1]*tall,at[2]*tall],hold:INPALM,face:[-s*.10,look,-.80],up:[s*lean,up,.60],pole:[s*.95,-1,-.10],grip:'phone',keep:true,...o})};
+ const type=(k,lift=0,{x=.105,y=.805,z=.45}={})=>{const s=k==='L'?1:-1;return {at:[s*x,y+lift,z],along:[-s*.16,-.10,1],up:[-s,-.12,0],pole:[s*.75,-.6,-.4],grip:'type'}};
+ const tap=(k,at,along,up,o={})=>arm(k,1,{at,hold:TIP,along,up,pole:[(k==='L'?1:-1)*.85,-1,-.10],grip:'touch',...o});
+ // Hands that rest: on the thighs of someone who sits, or on a table top.
+ const lap=()=>Object.fromEntries([['L',1],['R',-1]].map(([k,s])=>[k,arm(k,1,{at:[s*.150,.600,.350],along:[-s*.24,-.14,1],up:[-s,.10,0],pole:[s*.8,-.3,-.6],grip:'flat'})]));
+ const lay=(k,at,o={})=>{const s=k==='L'?1:-1;return arm(k,1,{at,along:[-s*.34,-.10,1],up:[-s,.10,0],pole:[s*.8,-.6,-.35],grip:'flat',...o})};
+ // A point of the room as this person sees it: x to the left, z to the front.
+ const here=p=>{const a=root.rotation.y,x=p.x-root.position.x,z=p.z-root.position.z;return [cos(a)*x-sin(a)*z,p.y,sin(a)*x+cos(a)*z]};
+ return {arm,read,type,tap,lap,lay,here};
+}
 async function man({shirt=0x85a0af,trousers=0x2f3c4a,skin=0xc08a66,hair=0x1d1715,hat=null,size=1,...look}={}){
+ if(look.who)return actor({hat,size,...look});
  if(!tailor){
   let text=await(await fetch('/body-motion.js')).text();
   const swap=(a,b)=>{if(!text.includes(a))throw Error('body-motion: '+a);text=text.replace(a,()=>b)};
@@ -27,8 +61,6 @@ async function man({shirt=0x85a0af,trousers=0x2f3c4a,skin=0xc08a66,hair=0x1d1715
  const axis=v3(0,-1,0),local=p=>v3(p[0]/K,p[1]/K+FLOOR,p[2]/K);
  const joint=(a,b,l1,l2,pole)=>{const d=b.clone().sub(a),len=min(d.length(),(l1+l2)*.998);d.normalize();b.copy(a).addScaledVector(d,len);const along=(l1*l1-l2*l2+len*len)/(2*len);pole.addScaledVector(d,-pole.dot(d)).normalize();return a.clone().addScaledVector(d,along).addScaledVector(pole,sqrt(max(0,l1*l1-along*along)))};
  const under=(o,p)=>p.applyQuaternion(o.quaternion).add(o.position);
- // The hand whose palm looks along face while its thumb points along up.
- const basis=(s,face,up,along)=>{const u=v3(...up),n=v3();if(along){const a=v3(...along).normalize();u.addScaledVector(a,-u.dot(a)).normalize();n.crossVectors(a,u).multiplyScalar(s)}else{n.set(...face).normalize();u.addScaledVector(n,-u.dot(n)).normalize()}const x=n.multiplyScalar(-s);return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,v3().crossVectors(u,x),u))};
  /* say: {down, side, fore: how the hips move; bow, twist: the back; turn, nod: the head;
     feet:{L:[x,z,lift,pitch],R}, swing:{L,R}, grip: how far the fingers are bent, or the name of a pose in hands.js;
     hands:{L:{at:[x,y,z],pole,point,roll,grip},R}. at is the wrist and point the way of the fingers. Instead of point
@@ -57,19 +89,6 @@ async function man({shirt=0x85a0af,trousers=0x2f3c4a,skin=0xc08a66,hair=0x1d1715
   }
   const lean=joints[0].knee.clone().sub(joints[0].hip).normalize();fit(joints,{seated:S(.30,.78,1+lean.y),bow});
  }
- const STEP=.60;
- // The planted foot stays where it is while the body moves on. way: metres walked.
- function walk(way,k=1){
-  const cycle=way/(2*STEP),feet={},swing={};
-  for(const [n,s,o] of [['L',1,0],['R',-1,.5]]){
-   const p=((cycle+o)%1+1)%1;
-   if(p<.5){const u=p/.5;feet[n]=[s*.095,mix(STEP/2,-STEP/2,u)*k,0,(-.18*(1-S(0,.2,u))+.42*S(.72,1,u))*k]}
-   else{const u=(p-.5)/.5;feet[n]=[s*.095,mix(-STEP/2,STEP/2,u*u*(3-2*u))*k,.085*sin(PI*u)*k,(.42*(1-S(0,.45,u))-.18*S(.6,1,u))*k]}
-   swing[n]=-.40*cos(2*PI*p)*k;
-  }
-  // The hips are lowest when both feet are on the ground and highest over a straight leg.
-  return {feet,swing,down:(.025+.017*cos(4*PI*cycle))*k,twist:.10*cos(2*PI*cycle)*k,bow:.05*k};
- }
  /* What a living face does by itself: it blinks, looks about a little and never stands quite still.
     mood: smile, worry, open; talk: 0..1. */
  let mood={},talk=0;const feel=(o={},t=0)=>{mood=o;talk=t};
@@ -80,21 +99,7 @@ async function man({shirt=0x85a0af,trousers=0x2f3c4a,skin=0xc08a66,hair=0x1d1715
  }
  self.people.push({live,skull:m.skull});live(0);
  pose();
- /* How a hand comes to a thing: from hanging down (u 0) to the pose (u 1). swing: metres that a walk moves it. */
- const hang=[(woman?.362:.392)*K,1.303*K,.085*K],tall=K/.655;
- const arm=(k,u,{at,hold=[0,0,0],face,along,up,pole,grip='rest',swing=0,keep=false})=>{
-  const s=k==='L'?1:-1,m=(a,b)=>mix(a,b,u),arc=sin(PI*u),from=[s*(hang[0]-hold[2]),hang[1]-hold[0],hang[2]+hold[1]],P=pole||[s*.9,-1,-.15];
-  if(along){const a=v3(...along).normalize(),q=v3(...up);q.addScaledVector(a,-q.dot(a)).normalize();face=v3().crossVectors(a,q).multiplyScalar(s).toArray();up=q.toArray()}
-  return {at:[m(from[0],at[0])+s*.035*arc,m(from[1],at[1])+.25*abs(swing)*swing,m(from[2],at[2])+.05*arc+swing],hold:hold[3]?[hold[0],hold[1],hold[2],hold[3]*clamp(u)]:hold,face:[m(-s,face[0]),m(0,face[1]),m(0,face[2])],up:[m(0,up[0]),m(0,up[1]),m(1,up[2])],pole:[m(s*.5,P[0]),m(-1,P[1]),m(-.4,P[2])],grip:keep||u>=1?grip:u<=0?'rest':['rest',grip,u]}};
- // Ready ways: a phone that is read, a tablet that is held at its side, fingers on keys, a finger on glass.
- const read=(k,u,{at=[.055,1.335,.365],lean=.24,up=.80,look=.60,...o}={})=>{const s=k==='L'?1:-1;return arm(k,u,{at:[s*at[0],at[1]*tall,at[2]*tall],hold:INPALM,face:[-s*.10,look,-.80],up:[s*lean,up,.60],pole:[s*.95,-1,-.10],grip:'phone',keep:true,...o})};
- const type=(k,lift=0,{x=.105,y=.805,z=.45}={})=>{const s=k==='L'?1:-1;return {at:[s*x,y+lift,z],along:[-s*.16,-.10,1],up:[-s,-.12,0],pole:[s*.75,-.6,-.4],grip:'type'}};
- const tap=(k,at,along,up,o={})=>arm(k,1,{at,hold:TIP,along,up,pole:[(k==='L'?1:-1)*.85,-1,-.10],grip:'touch',...o});
- // Hands that rest: on the thighs of someone who sits, or on a table top.
- const lap=()=>Object.fromEntries([['L',1],['R',-1]].map(([k,s])=>[k,arm(k,1,{at:[s*.150,.600,.350],along:[-s*.24,-.14,1],up:[-s,.10,0],pole:[s*.8,-.3,-.6],grip:'flat'})]));
- const lay=(k,at,o={})=>{const s=k==='L'?1:-1;return arm(k,1,{at,along:[-s*.34,-.10,1],up:[-s,.10,0],pole:[s*.8,-.6,-.35],grip:'flat',...o})};
- // A point of the room as this person sees it: x to the left, z to the front.
- const here=p=>{const a=root.rotation.y,x=p.x-root.position.x,z=p.z-root.position.z;return [cos(a)*x-sin(a)*z,p.y,sin(a)*x+cos(a)*z]};
+ const {arm,read,type,tap,lap,lay,here}=waysOf({root,tall:K/.655,hang:[(woman?.362:.392)*K,1.303*K,.085*K]});
  return {arm,read,type,tap,lap,lay,here,feel,root,pose,walk,skull:m.skull,torso:m.torso,limbs:m.limbs,K,hand:k=>m.limbs.find(q=>(q.s>0?'L':'R')===k).hand,height:1.72*size};
 }
 /* Phones and tablets with the measures of real ones: glass in front, a metal frame, lenses on the back. x runs to the

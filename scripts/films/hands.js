@@ -145,8 +145,9 @@ const HAND=(()=>{
  /* Skin from close by: fine lines, creases over the joints and inside them, blotches of blood under it, nails that
     shine. It is drawn from the place on the resting hand, so that it moves along with the fingers.
     What is finer than a point of the picture is left out. On an arm there
-    are no joints, and the place comes from the way along and round it. The skin of the hand ends in that of the arm. */
- const alive=(m,arm)=>{if(!arm)m.transparent=true;m.onBeforeCompile=q=>{
+    are no joints, and the place comes from the way along and round it. The skin of the hand ends in that of the arm;
+    under a sleeve it ends sooner, by cut millimetres. */
+ const alive=(m,arm=0,cut=0)=>{if(!arm)m.transparent=true;m.onBeforeCompile=q=>{
   q.vertexShader=(arm?'':'attribute vec3 rest;attribute vec4 mark;attribute float inner;')+'varying vec3 vRest;varying vec4 vMark;varying float vInner;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+(arm?`vRest=vec3(-50.-uv.y*${arm.toFixed(1)},38.*cos(uv.x*6.2831853),30.*sin(uv.x*6.2831853));vMark=vec4(50.,50.,50.,0.);vInner=0.;`:'vRest=rest*1000.;vMark=vec4(mark.xyz*1000.,mark.w);vInner=inner;'));
   q.fragmentShader=`varying vec3 vRest;varying vec4 vMark;varying float vInner;
 float h3(vec3 p){p=fract(p*.3183+vec3(.71,.113,.419));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -163,8 +164,8 @@ float cords=0.;for(int i=0;i<4;i++){float k=float(i),end=k<.5?29.:k<1.5?8.5:k<2.
 float vein=bell(noise3(vRest*vec3(.040,.066,.05)+vec3(3.1,1.7,.4))-.5,.050)*(.35+.65*smoothstep(.35,.6,noise3(vRest*.022+9.)))*mix(field,.55*smoothstep(-.2,.6,side+.4),smoothstep(-8.,-46.,vRest.x));
 float joint=(1.-nail)*max(back*.8*bell(vMark.y+1.,6.5),max(back*.6*bell(vMark.z,4.5),back*.5*bell(vMark.x,8.)))*step(vMark.x,49.),tip=(1.-nail)*smoothstep(7.,17.,vMark.z)*step(vMark.z,40.);
 float skinHigh=(1.-nail)*(.000062*fine-(side>0.?.00019:.00008)*crease+.00026*cords*field+.00012*vein),rim=nail*smoothstep(1.82,2.,-vMark.w);
-diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.41,.36),(1.-nail)*crease*(side>0.?.62:.50))*(1.+(1.-nail)*(.11*fine+vec3(.045,-.22,-.21)*blood))*mix(vec3(1.),vec3(.70,.52,.47),rim)*mix(vec3(1.),vec3(.84,.92,.98),.55*vein)*mix(vec3(1.),vec3(.98,.80,.75),.62*joint+.42*tip);`+(arm?'':'diffuseColor.a*=smoothstep(-51.,-39.,vRest.x);'))
+diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.41,.36),(1.-nail)*crease*(side>0.?.62:.50))*(1.+(1.-nail)*(.11*fine+vec3(.045,-.22,-.21)*blood))*mix(vec3(1.),vec3(.70,.52,.47),rim)*mix(vec3(1.),vec3(.84,.92,.98),.55*vein)*mix(vec3(1.),vec3(.98,.80,.75),.62*joint+.42*tip);`+(arm?'':'diffuseColor.a*=smoothstep('+(cut-51).toFixed(1)+','+(cut-39).toFixed(1)+',vRest.x);'))
   .replace('#include <normal_fragment_maps>',`vec3 sp=-vViewPosition,sx=dFdx(sp),sy=dFdy(sp),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);normal=normalize(max(abs(dt),.7*length(cross(sx,sy)))*normal-sign(dt)*(clamp(dFdx(skinHigh),-4e-5,4e-5)*r1+clamp(dFdy(skinHigh),-4e-5,4e-5)*r2));`)
-  .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor-.05+.16*fine,.24,nail);`)};m.customProgramCacheKey=()=>'skin2'+(arm||0);return m};
+  .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor-.05+.16*fine,.24,nail);`)};m.customProgramCacheKey=()=>'skin2'+(arm||0)+'|'+cut;return m};
  return {load,hand,poses,bones,poseOf,alive};
 })();
