@@ -4,7 +4,7 @@
    Lengths are metres, seen from the eye: x to the right, y up, z towards the visitor. */
 'use strict';
 window.liveBlocks = async function ({shelf, sign: signOf, still}) {
-  const {PI, tan, sin, cos, min, max, abs, sign, round, pow} = Math, FAR = 2.3, links = [...shelf.querySelectorAll('a')], TILT = parseFloat(getComputedStyle(shelf).getPropertyValue('--turn')) * PI / 180;
+  const {PI, tan, sin, cos, min, max, abs, sign, round, pow, random} = Math, FAR = 2.3, links = [...shelf.querySelectorAll('a')], TILT = parseFloat(getComputedStyle(shelf).getPropertyValue('--turn')) * PI / 180;
   const canvas = document.createElement('canvas'); canvas.className = 'blocks'; canvas.setAttribute('aria-hidden', 'true');
   const gl = canvas.getContext('webgl2', {alpha: true, antialias: true, depth: true}); if (!gl) throw new Error('no WebGL 2');
   const load = async source => { const image = new Image(); image.src = source; await image.decode(); return image; }, light = await load('data:image/webp;base64,UklGRtYCAABXRUJQVlA4IMoCAADQGQCdASqAAGAAPj0aikMiIaEXqs2YIAPEtIBogHaH/5Y3/qWMCpWSZ0JhgwURDTM6nRKtSu/Y6SBUQpI1duudM3BbA2eVlTk1aeYWhuhcpMa0X0J6VjfuM5lpWO48ymVtYpbv5ODxTWr9Q15TDjBdPWCcdFyonyVVAc/TU4Ww2h58sdlBXJoy0MnrrYSnX2PtamjAU/kgVTOVKfFnITVhP/6SWIQPfZLJAWHBKIba+YuQuLL1c27FDCSYibbdD9TgxJGnZepghSGLOmCdIURJdz7np+4mwAD+/m21zjAi/Jr7PpbnAjJ+O7BVVnfdQ6H+DwygUCPKirrHZYtMB6IY/ufDzjONi6B8dIKEi0/myKy493T/l1cYwl1WvVl3uuoTV4YBqK9dK6sJu5hay2ERn4g/6Zj80Bgz23O2/kplRU5mW8cGkZ/QDzB8y12c0sz/pzcRfxhlq9brEVFxu8WLk5djiwpceXySoWfqLZKdP/ov/ndbozvIo8p3crorngHRb/alHwYYEuhsfor26ZWrdFslO+zNsuT+R/asRX0O80W83wR+wLBZt3NMXrqmEqj2G0QjSAfNLVi0/fXoAlwvYSV84k7g/lIlqpNtexNnJrsrXiUh7tKpMh8xkbIXh9GAWKujPGoeYVlKs09f7ICYGdaLbE4SxZwhNbBhIPDyviBjKfNbWNbE04snMl5w6DYrmBm4kbL7Iw8jzFC3i46q3yOxWjpP5M+7zHrxpqkupVUucfhB4xH2SEyLJuqnudA7u/J4COm4di3w8wldx32udBDJ+C7KchNy24rmXjXCV3L5Ra37P+T83OQCbJh/rZUcyYvlUc/XgKGfQ+REYyiH57qASFc4nkGPufWmotEczS044/2PvWEDzk3/TpW/sjOc/JiW0XvGTlL83TBm+sfzzPymy7qFXFhXt5KpaE/5rH3amRf3wBREAAA=');
@@ -132,6 +132,6 @@ window.liveBlocks = async function ({shelf, sign: signOf, still}) {
   const eyes = new ResizeObserver(() => { if (!gone && fit()) paint(); }); if (!fit()) throw new Error('no shelf'); shelf.prepend(canvas); paint(); shelf.classList.add('drawn'); eyes.observe(shelf);
   hear(canvas, 'webglcontextlost', leave);
   // One after the other they give a small jump: somebody is looking at them
-  const wave = () => { if (!still) own.forEach((b, i) => setTimeout(() => { if (gone || b.hop || b.up.to) return; b.rise = .66; b.hop = .0004; b.turn.v -= 3.4; wake(); }, 320 + i * 90)); };
+  const wave = hard => { if (!still) own.forEach((b, i) => setTimeout(() => { if (gone || b.hop || b.up.to) return; b.rise = hard ? .22 + .40 * hard : .66; b.hop = .0004; b.turn.v -= hard ? 5 * hard * (random() - .5) : 3.4; wake(); }, hard ? 30 + i * 28 : 320 + i * 90)); };      // hard: something heavy has fallen on the step, and they all jump
   let was = ''; return {canvas, leave, wave, at(m_, ox, oy, eye_) { const now = [m_, ox, oy].join(), moved = now !== was; if (gone || !moved && max(abs(eye[0] - eye_[0]), abs(eye[1] - eye_[1])) < 2e-4) return; was = now; eye = [...eye_]; if (moved) fit(); paint(); }};
 };
