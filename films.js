@@ -9,8 +9,8 @@ window.projectFilms=(()=>{
 // real: the same thing outside this page, with its source. note: what in the film is an illustration.
 const films={
  leaf:{seconds:[5,4.8,5.6,5.4,6.2],
-  steps:tr(['Camera trong vườn quét cây sầu riêng','Chụp chiếc lá nghi bệnh','AI phóng to lá và khoanh vết bệnh','Điện thoại báo tên bệnh cho người trồng','Người trồng tới đúng cây, kiểm tra và khoanh vùng'],
-   ['A camera in the orchard scans the tree','It photographs a suspicious leaf','The AI zooms in and marks the diseased areas','The phone tells the grower which disease it is','The grower goes to that tree, checks it and fences it off']),
+  steps:tr(['Camera trong vườn quét cây sầu riêng','Chụp chiếc lá nghi bệnh','AI phóng to lá và khoanh vết bệnh','Điện thoại báo tên bệnh và việc nên làm','Người trồng tới đúng cây, kiểm tra và khoanh vùng'],
+   ['A camera in the orchard scans the tree','It photographs a suspicious leaf','The AI zooms in and marks the diseased areas','The phone names the disease and what to do','The grower goes to that tree, checks it and fences it off']),
   say:[[16.6,20.6,tr('Bệnh thán thư, độ chắc 99,1%','Anthracnose, 99.1% sure')]],
   real:[tr('Nông dân nhiều nước đã chụp cây bệnh bằng điện thoại để biết tên bệnh, ví dụ với ứng dụng Plantix.','Farmers in many countries already photograph sick crops with a phone to learn the disease, for example with the Plantix app.'),'https://www.gsma.com/solutions-and-impact/connectivity-for-good/mobile-for-development/blog/detecting-and-managing-crop-pests-and-diseases-with-ai-insights-from-plantix/','GSMA'],
   note:tr('Camera đặt trong vườn là ý tưởng minh họa. Vòng khoanh thể hiện vùng ảnh mà AI dựa vào. Màn hình điện thoại là ứng dụng thật, chạy với ảnh mẫu của dự án.','The orchard camera illustrates an idea. The circles stand for the parts of the photo that the AI relies on. The phone shows the real app with the project’s sample photo.')},

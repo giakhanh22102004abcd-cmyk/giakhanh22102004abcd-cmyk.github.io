@@ -79,7 +79,7 @@ self.film={
   /* The grower, and his phone with the real screens of the app. */
   const grower=await man({shirt:0x4f7d96,trousers:0x4a4a3f,skin:0xc6966c,hat:leafHat(),print:'check',age:.45,beard:.8,face:{jaw:.6,cheek:.6,flare:.5,nose:.3},shoes:0x33402e,soles:0x20261c});scene.add(grower.root);
   const screens=await Promise.all([1,2,3].map(async i=>createImageBitmap(await(await fetch(`/scripts/films/ui/durian-${i}.webp`)).blob())));
-  const paint=(x,w,h,k=0)=>{ // the answer slides in over the start page, then scrolls to the place the model looked at
+  const paint=(x,w,h,k=0)=>{ // the answer slides in over the start page, then moves on to what the grower should do
    const a=S(.02,.16,k),b=S(.56,.74,k),bar=h*.0655,foot=h*.0755;x.drawImage(screens[0],-w*.3*a,0,w,h);
    if(a>0){const dx=w*(1-a),body=h-bar-foot;x.save();x.beginPath();x.rect(dx,0,w,h);x.clip();x.fillStyle='#eff0f5';x.fillRect(dx,0,w,h);
     const cut=(im,y)=>x.drawImage(im,0,im.height*bar/h,im.width,im.height*body/h,dx,bar+y,w,body);cut(screens[1],-body*b);if(b>0)cut(screens[2],body*(1-b));

@@ -9,8 +9,8 @@ const owner='https://github.com/giakhanh22102004abcd-cmyk/';
 // The version of each repository that the links below were checked against.
 const code={
  leaf:['durian-leaf-disease-classification','7307cf60ddf733933a7f1fce3c446bfb19c769a4'],
- hive:['beehive-audio-classification','daa39a1abd2d6dcd78afca17e01b10d43ec47a53'],
- health:['stroke-risk-explainer','fabde39886967432ecbc7f39bc59b0adc49af91e'],
+ hive:['beehive-audio-classification','993e7c64c1ca4b79203fb94a26205cf184344b8f'],
+ health:['stroke-risk-explainer','24fe080ddb8a44ff72358abe45e8911b5e351918'],
  retail:['Retail-Analytics-Forecasting-main','1889db482ac47049f104fc2562ff744a89335149'],
  pdf:['aio-main-','401adef7ff9995b2e4f856fb7f98c19b08f1dc00'],
  attend:['AttendSift-AI','27587b8fc4242ad25b40fc161a5eb0d85dd20639'],
@@ -130,7 +130,7 @@ const list=[
  ['Azure',/\bazure\b/,no,['Khánh đã dùng Vertex AI của Google Cloud.','Khánh has used Vertex AI on Google Cloud.']],
  ['Linux, Bash',/\blinux\b|\bubuntu\b|\bbash\b|\bshell scripts?\b|\bunix\b/,no,['Bộ kiểm thử tự động của Khánh AI Notebook chạy trên Linux và Windows.','The automated tests of Khánh AI Notebook run on Linux and Windows.']],
  ['Git, GitHub',/\bgit\b(?! ?lab)|\bgit\s?hub\b(?! (?:actions|copilot))|\bgit\s?lab\b(?![ -]ci)|\bversion control\b|\bquan ly phien ban\b/,yes,[['','8 dự án công khai mã nguồn trên GitHub.','8 projects with public code on GitHub.',owner]]],
- [['Kiểm thử phần mềm','Software testing'],/\bunit[ -]?tests?(?:ing)?\b|\bpytest\b|\bautomated test(?:s|ing)\b|\bkiem thu\b|\btest cases?\b|\bviet test\b/,yes,[['attend','Ngày 21/10/2026, 542 ca kiểm thử đạt và 1 ca được bỏ qua.','On 21 October 2026, 542 tests passed and 1 was skipped.','tests']]],
+ [['Kiểm thử phần mềm','Software testing'],/\bunit[ -]?tests?(?:ing)?\b|\bpytest\b|\bfuzz(?:ing| tests?| testing)?\b|\bautomated test(?:s|ing)\b|\bkiem thu\b|\btest cases?\b|\bviet test\b/,yes,[['attend','Ngày 21/10/2026, 542 ca kiểm thử đạt và 1 ca được bỏ qua.','On 21 October 2026, 542 tests passed and 1 was skipped.','tests'],['health','Bài thử đập phá: 900 lượt gõ giá trị oái oăm vào mọi trang, 1.500 tệp hỏng ngẫu nhiên. Không lượt nào được làm máy chủ báo lỗi.','A stress test types 900 odd values into every page and reads 1,500 randomly damaged files. None of them may cause a server error.','tests/test_odd_input.py#L36']]],
  ['Playwright, Selenium',/\bplaywright\b|\bselenium\b|\be2e\b|\bend-to-end test(?:s|ing)\b/,yes,[['attend','Kiểm tra giao diện trên nhiều cỡ màn hình bằng Playwright.','Playwright checks the interface at several screen sizes.','tools/verify_responsive_workflows.py#L12']]],
  [['Lập trình hướng đối tượng','Object-oriented programming'],/\boop\b|\bobject[ -]oriented(?: programming)?\b|\bhuong doi tuong\b/,yes,[['attend','Một lớp nền chung cho ba nhà cung cấp AI: OpenAI, Anthropic và Gemini.','One base class serves three AI providers: OpenAI, Anthropic and Gemini.','src/adapters/ai_adapters.py#L136']]],
  [['Cấu trúc dữ liệu, giải thuật','Data structures and algorithms'],/\bdata structures?(?: (?:and|&) algorithms?)?\b|\bcau truc du lieu(?:,? (?:va |& )?(?:giai thuat|thuat toan))?\b|\bdsa\b|\bleetcode\b/,no],

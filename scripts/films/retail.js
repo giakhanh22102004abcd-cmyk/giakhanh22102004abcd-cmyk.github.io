@@ -10,20 +10,20 @@ const shopside=path([[0,.10,1.02,.10,4.6,.12,-.66],[2.6,.05,1.02,.15,3.8,.13,-.2
 const depot=path([[A-.2,-.9,1.0,1.8,6.6,.17,-.66],[A+1.5,-.5,.95,1.0,9.2,.36,-.46],[A+3.4,.36,.75,.30,12.2,.54,-.14],[B-.3,.36,.75,.40,12.2,.52,.10],[B+1.7,.42,.75,1.0,11.9,.44,.18],[C-.6,.42,.80,1.1,11.6,.38,.03],[C+.8,.42,.80,1.1,11.5,.38,.0]]);
 const pallets=path([[C-.2,.0,1.02,.0,8.2,.20,-.40],[C+2.2,.0,1.04,.0,7.5,.15,-.12],[D-.4,.0,1.04,.0,7.2,.13,.18],[D+.8,.0,1.04,.0,7.2,.13,.26]]);
 const sceneAt=t=>{for(const [i,c] of CUTS.entries()){if(t<c-.1)return [i,0];if(t<c+.6)return [i,S(c-.1,c+.6,t)]}return [3,0]};
-/* The far view of the warehouse: racks full of boxes, lamps under the roof. */
+/* The far view of the warehouse, 22 metres of it: racks full of boxes on pallets, lamps under the roof. */
 const storePlate=()=>plateOfRoom(async s=>{
- wallOf(s,0xc4cac9,34,9);const f=put(new T.PlaneGeometry(34,16),clay(0x8f9392,{roughness:.7}),0,0,8,s);f.rotation.x=-PI/2;const up=put(new T.PlaneGeometry(34,16),clay(0xdfe3e2),0,7.4,8,s);up.rotation.x=PI/2;
- const blue=clay(0x2b4f7a),beam=clay(0xe07a2c),tones=[0xc4935a,0xb98449,0xd0a26c,0xa8763f,0xdcb483];
- for(const x of [-8.6,-3.6,1.4,6.4])for(let r=0;r<4;r++){put(rbox(4.5,.12,1.1,.02),beam,x+1.1,.12+r*1.45,.9,s);for(let i=0;i<6;i++){const h=.55+.5*random();put(rbox(.62,h,.8,.02),clay(tones[(i*3+r+round(x))%5<0?0:(i*3+r+abs(round(x)))%5],{roughness:.9}),x-.75+i*.74,.18+r*1.45+h/2,.9,s)}}
- for(const x of [-8.6,-3.6,1.4,6.4,11.4])for(const z of [.4,1.4])put(rbox(.12,6.2,.12,.02),blue,x-1.2,3.1,z,s);
- for(const x of [-7,-2.4,2.4,7])put(rbox(1.7,.10,.30,.03),lit(0xfff4dc,1.7),x,6.4,4,s);
-},{blur:9,fov:50,at:[0,3.0,0],from:[0,2.6,11],back:0xc4cac9,sky:1.45,sunny:1.9});
+ shell(s,0xc4cac9,0x8f9392,0xdfe3e2,{high:9,skirt:0x9aa1a0,wide:46,deep:20});const blue=clay(0x2b4f7a,{roughness:.6}),beam=clay(0xd9722a,{roughness:.6}),tones=[0xc4935a,0xb98449,0xd0a26c,0xa8763f,0xdcb483],load=[],wood=[];
+ for(let i=0;i<8;i++)for(const z of [.45,1.45])put(rbox(.10,7.1,.10,.015),blue,-9.8+i*2.8,3.55,z,s);
+ for(let i=0;i<7;i++)for(let r=0;r<4;r++){const x=-8.4+i*2.8,y=.10+r*1.75;for(const z of [.45,1.45])if(r)put(rbox(2.7,.12,.06,.01),beam,x,y-.06,z,s);
+  for(const q of [-.66,.66]){if(random()<.12)continue;for(let k=0;k<3;k++)wood.push([x+q,y+.02+k*.05,.95,1.15,.028,1.0,0xb08a58]);const high=2+floor(3*random()),t=tones[floor(5*random())];for(let k=0;k<high;k++)for(const u of [-.28,.28])for(const z of [-.24,.24])load.push([x+q+u,y+.15+(k+.5)*.32,.95+z,.545,.312,.46,random()<.8?t:tones[floor(5*random())]])}}
+ boxes(load,s,{r:.02,rough:.9});boxes(wood,s,{r:.05,rough:.9});for(let i=0;i<5;i++)for(const z of [4,9])put(rbox(1.7,.10,.30,.03),lit(0xfff4dc,1.7),-8+i*4,8.7,z,s);
+},{fov:90,at:[0,2.2,0],from:[0,2.2,11],back:0xc4cac9,sky:1.45,sunny:2.0});
 self.film={
  name:'retail',tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:3.6,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.2,rim:1.9,warm:0xffefd8,above:0xf6f0e6,below:0x6a5a46},
  camera(t){const [i,x]=sceneAt(t),n=pass===1?i:pass===2?i+1:x>.5?i+1:i;return {...[shopside,depot,pallets,shopside][n](t),lens:n===1?35:26}},
  async build(scene){
   await useInter();
-  const data=await(await fetch('/scripts/films/ui/retail.json')).json(),picture=await shopPlate(),room=await indoors(scene,{picture,floorAt:.727,power:1.02,wood:['#b28a60','#c79d72','#9d7750']});
+  const data=await(await fetch('/scripts/films/ui/retail.json')).json(),picture=await shopPlate(),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1.02,wood:['#b28a60','#c79d72','#9d7750']});
   const tones=[0xc4543a,0x2f6f8f,0xe0a33a,0x3f5a4a,0xe8e2d6,0x2b3440,0x9c6f8c,0xd98a5a];
   const front=group(scene);front.add(room.wall,room.ground);const table=desk(1.5,.78,.80);table.position.set(-.05,0,0);scene.add(table);
   const plan=await photoOf('/scripts/films/ui/retail-plan.webp'),over=await photoOf('/scripts/films/ui/retail-overview.webp'),chartMap=texture(crop(over,[290,335,1130,430],1200)),planMap=texture(crop(plan,[276,420,1140,370],1200));
@@ -36,7 +36,7 @@ self.film={
 
   /* The warehouse. Ten years stand one behind the other, twelve months side by side, every stack as high as the
      revenue of its month. */
-  const hall=group(scene),far2=texture(await storePlate());far2.wrapS=T.MirroredRepeatWrapping;const RADIUS=21,WIDE=2*PI*RADIUS/6;far2.repeat.set(6,1);const round5=new T.Mesh(new T.CylinderGeometry(RADIUS,RADIUS,WIDE,120,1,true),new T.MeshBasicMaterial({map:far2,side:T.BackSide,toneMapped:false,color:new T.Color(.86,.86,.88)}));round5.position.y=WIDE*(.735-.5);hall.add(round5);
+  const hall=group(scene),far2=texture(await storePlate());far2.wrapS=T.MirroredRepeatWrapping;const RADIUS=21,WIDE=2*PI*RADIUS/6;far2.repeat.set(6,1);const round5=new T.Mesh(new T.CylinderGeometry(RADIUS,RADIUS,WIDE,120,1,true),new T.MeshBasicMaterial({map:far2,side:T.BackSide,toneMapped:false,color:new T.Color(.86,.86,.88)}));round5.position.y=WIDE*(.6-.5);hall.add(round5);
   {const c=new OffscreenCanvas(1024,1024),x=c.getContext('2d');x.fillStyle='#74777a';x.fillRect(0,0,1024,1024);for(let i=0;i<20000;i++){const v=85+75*random()|0;x.fillStyle=`rgba(${v},${v+2},${v},${.06+.14*random()})`;x.fillRect(1024*random(),1024*random(),1+3*random(),1+3*random())}for(let i=0;i<26;i++){x.globalAlpha=.03+.03*random();x.fillStyle=random()<.5?'#5e6362':'#b9bdbb';x.beginPath();x.ellipse(1024*random(),1024*random(),60+180*random(),30+90*random(),PI*random(),0,2*PI);x.fill()}x.globalAlpha=1;x.strokeStyle='rgba(60,64,64,.45)';x.lineWidth=3;x.strokeRect(0,0,1024,1024);const map=texture(c);map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(9,9);const g=new T.Mesh(new T.CircleGeometry(RADIUS*.99,96),new T.MeshStandardMaterial({map,roughness:.72}));g.material.userData.env=true;g.material.envMapIntensity=.22;g.rotation.x=-PI/2;g.receiveShadow=true;hall.add(g)}
   const PX=.70,PZ=.72,U=.0088,X=k=>(k-5.5)*PX,Z=y=>(y-5)*PZ,SIDE=.50;
   // Cardboard: tape down the middle, a label on the side.

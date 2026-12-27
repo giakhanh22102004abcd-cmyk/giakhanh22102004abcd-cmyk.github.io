@@ -3,7 +3,7 @@
    passes the mark from which someone should be looked at. Then every reason lies on the scale by itself: red
    weights push the needle up, green balloons lift it down. The staff compare the reasons with the record and invite
    this person first. Score, marks, reasons and screens are those of sample record 0142 of the project. */
-importScripts('/scripts/films/kit.js');
+importScripts('/scripts/films/kit.js','/scripts/films/clinic.js');
 const A=5.2,B=10.6,C=15,D=21,E=26.6,CUTS=[A,B,D];
 /* Four scenes: the consulting room, the wall with three hundred boards, the scale, the consulting room again. */
 const WX=25,WY=12,BW=.170,BH=.205,PX=.188,PY=.226,WR=7,WALL2=v3(0,1.62,-2.2); // the wall: columns, rows, one board, the pitch, its bend
@@ -19,7 +19,7 @@ self.film={
  camera(t){const [i,x]=sceneAt(t),n=x?pass===1?i:pass===2?i+1:x>.5?i+1:i:i;return [clinic,boards,self.wide?near:counter,clinic][n](t)},
  async build(scene){
   await useInter();
-  const room=await indoors(scene,{plate:1,power:1.02,wood:['#8b8f8e','#a5a9a6','#777c7b']}),hide=veil(scene,room.picture,{tone:.20,y:.2,tint:[.55,1,1.05]}),beyond=veil(scene,room.picture,{tone:.47,y:.2,tint:[.84,1,1.02]});
+  const room=await indoors(scene,{picture:await clinicPlate(),floorAt:ROOM.floorAt,power:.80,wood:['#8b8f8e','#a5a9a6','#777c7b']}),hide=veil(scene,room.picture,{tone:.20,y:.2,tint:[.55,1,1.05]}),beyond=veil(scene,room.picture,{tone:.47,y:.2,tint:[.84,1,1.02]});
   const shot=await photoOf('/scripts/films/ui/health-08.webp'),why=texture(crop(shot,[634,12,684,612],1100)),answer=texture(crop(shot,[124,12,490,282],980)),both=texture(crop(shot,[112,8,1212,740],1212));
   const table=desk(1.6,.78,.74,{legs:0x3b4a50});scene.add(table);
   const pc=laptop(both);pc.position.set(.16,.74,.02);pc.rotation.y=PI-.05;scene.add(pc);const cup=mug(0x2b7f86);cup.position.set(.62,.74,.18);scene.add(cup);const pot=potPlant(.7);pot.position.set(.66,.74,-.20);scene.add(pot);

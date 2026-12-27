@@ -12,7 +12,7 @@ self.film={
  name:'video',tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.05,light:{sun:2.7,sky:1.35,fill:1.2,rim:2.3,warm:0xfff0da,above:0xe4eef0,below:0x4a5054},
  camera(t){const there=pass===1?false:pass===2?true:t>A+.3&&t<D+.25;return (there?desktop:people)(t)},
  async build(scene){
-  const picture=await studioPlate(),room=await indoors(scene,{picture,floorAt:.727,power:1.05,wood:['#6f7479','#7f858a','#5e6368']}),dim=veil(scene,picture,{tone:.42,y:.2,tint:[.86,1,1]});
+  const picture=await studioPlate(),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1.05,wood:['#6f7479','#7f858a','#5e6368']}),dim=veil(scene,picture,{tone:.42,y:.2,tint:[.86,1,1]});
   const reel=await photoOf('/scripts/films/ui/video-27.webp'),check=await photoOf('/scripts/films/ui/video-19.webp'),X=[18,272,525,779,1033,1286,1540],shot=(i,W=484)=>crop(reel,[X[i],18,242,430],W);
   const gold=metal(0xe6bb62,{roughness:.27,metalness:.78,emissive:0x4a3108}),black=clay(0x111416,{roughness:.25}),iron=metal(0x171b1f,{roughness:.42});
 

@@ -11,6 +11,7 @@ const photoOf=async url=>createImageBitmap(await(await fetch(url)).blob());
 const texture=image=>{const m=new T.CanvasTexture(image);m.colorSpace=T.SRGBColorSpace;m.anisotropy=8;return m};
 /* The place itself, thrown further out of focus, comes between the scene and what is shown in front of it. */
 function veil(scene,picture,{tone=.55,y=.30,tint=[1,1,1]}={}){
+ if(picture.room){const c=new OffscreenCanvas(480,480),x=c.getContext('2d');x.filter='blur(13px)';x.drawImage(picture,-34,-34,548,548);picture=c}
  const map=texture(picture);map.repeat.set(1,.625);map.offset.set(0,y);
  const m=put(new T.PlaneGeometry(1.6,1),new T.MeshBasicMaterial({map,color:new T.Color(tone*tint[0],tone*tint[1],tone*tint[2]),transparent:true,opacity:0,depthWrite:false,toneMapped:false,fog:false}),0,0,0,scene);
  curtains.push(m);
@@ -74,52 +75,98 @@ function stethoscope(m){
  const low=drape(m,[[0,.49],[.012,.42],[.035,.35],[.05,.29]],.0125,dark),end=low[low.length-1];const bell=put(new T.CylinderGeometry(.040,.044,.024,32),steelOf,end.x,end.y-.03,end.z+.004,m.torso);bell.rotation.x=PI/2;
 }
 
-/* Rooms that no photograph of the site shows are modelled, drawn once and thrown out of focus. */
-async function plateOfRoom(build,{blur=8,fov=46,at=[0,1.35,0],from=[0,1.35,7],size=900,back=0xe9e4da,sky=1.5,sunny=2.2}={}){
- const s=new T.Scene();s.background=new T.Color(back);s.environment=scene.environment;const l=new T.DirectionalLight(0xfff0d8,sunny);l.position.set(-4,5,6);s.add(l,new T.HemisphereLight(0xffffff,0x8a7a68,sky));
- await build(s);const cam=new T.PerspectiveCamera(fov,canvas.width/canvas.height,.1,60);cam.position.set(...from);cam.lookAt(...at);renderer.render(s,cam);renderer.render(s,cam);
- const c=new OffscreenCanvas(size,size),x=c.getContext('2d'),h=canvas.height;x.filter=`blur(${blur}px)`;x.drawImage(canvas,(canvas.width-h)/2,0,h,h,-2*blur,-2*blur,size+4*blur,size+4*blur);return c;
+/* What a lens does to a place that is out of focus: every point becomes a small disc, and lights stay bright.
+   ring: the picture closes to a ring, so the left edge goes on at the right one. */
+function outOfFocus(c,r,ring=false){
+ const x=c.getContext('2d'),w=c.width,h=c.height,img=x.getImageData(0,0,w,h),d=img.data,R=Math.ceil(r),W=w+2*R+1,sum=new Float32Array(W*h*4),line=new Float32Array(256),back=new Uint8ClampedArray(4097);
+ for(let i=0;i<256;i++)line[i]=(i/255)**2.2;for(let i=0;i<=4096;i++)back[i]=255*(i/4096)**(1/2.2);
+ for(let y=0;y<h;y++){let a=0,b=0,e=0,n=0,o=y*W*4;for(let i=0;i<W;i++,o+=4){sum[o]=a;sum[o+1]=b;sum[o+2]=e;sum[o+3]=n;if(i===W-1)break;const p=(y*w+(ring?(i-R+w)%w:max(0,min(w-1,i-R))))*4,u=line[d[p]],v=line[d[p+1]],s=line[d[p+2]],k=.3*u+.6*v+.1*s,g=1+7*S(.62,.98,k);a+=u*g;b+=v*g;e+=s*g;n+=g}}
+ const half=[];for(let q=-R;q<=R;q++)half.push(q*q<=r*r?floor(sqrt(r*r-q*q)+.5):-1);
+ for(let y=0;y<h;y++)for(let i=0;i<w;i++){let a=0,b=0,e=0,n=0;for(let q=-R;q<=R;q++){const k=half[q+R];if(k<0)continue;const row=max(0,min(h-1,y+q))*W,t=(row+i+R+k+1)*4,f=(row+i+R-k)*4;a+=sum[t]-sum[f];b+=sum[t+1]-sum[f+1];e+=sum[t+2]-sum[f+2];n+=sum[t+3]-sum[f+3]}const p=(y*w+i)*4;d[p]=back[a/n*4096|0];d[p+1]=back[b/n*4096|0];d[p+2]=back[e/n*4096|0]}
+ x.putImageData(img,0,0);return c;
 }
+/* Rooms that no photograph of the site shows are modelled, drawn once and put out of focus: one still sees what
+   stands there, but it stays behind the people. soft: the radius of a disc in degrees. blur: the older, plain
+   way, kept for street.js, so that its measured pictures can be drawn again exactly. */
+async function plateOfRoom(build,{blur=0,soft=.20,fov=46,at=[0,1.35,0],from=[0,1.35,7],size=blur?900:orbit?1000:1800,back=0xe9e4da,sky=1.5,sunny=2.2}={}){
+ const s=new T.Scene();s.background=new T.Color(back);s.environment=scene.environment;const l=new T.DirectionalLight(0xfff0d8,sunny);l.position.set(-4,5,6);s.add(l,new T.HemisphereLight(0xffffff,0x8a7a68,sky));
+ await build(s);const c=new OffscreenCanvas(size,size),x=c.getContext('2d',{willReadFrequently:!blur}),W=canvas.width,H=canvas.height,cam=new T.PerspectiveCamera(fov,blur?W/H:1,.1,60);cam.position.set(...from);cam.lookAt(...at);
+ if(blur){renderer.render(s,cam);renderer.render(s,cam);x.filter=`blur(${blur}px)`;x.drawImage(canvas,(W-H)/2,0,H,H,-2*blur,-2*blur,size+4*blur,size+4*blur);return c}
+ l.castShadow=true;l.shadow.mapSize.setScalar(2048);Object.assign(l.shadow.camera,{left:-6,right:6,top:5,bottom:-5,near:.5,far:20});l.shadow.bias=-.0005;l.shadow.normalBias=.02;l.shadow.radius=4;
+ // The picture is larger than the canvas, so it is drawn in parts.
+ for(let v=0;v<size;v+=H)for(let u=0;u<size;u+=W){cam.setViewOffset(size,size,u,v,W,H);renderer.render(s,cam);if(!u&&!v)renderer.render(s,cam);x.drawImage(canvas,u,v)}
+ outOfFocus(c,soft*size/fov);c.room=true;return c;
+}
+/* The rooms behind the people are as large as real ones: the picture shows 9.4 metres of wall, seen from 7 metres
+   away. It is laid round the scene mirrored, so nothing but plain wall stands at its left and right edge. */
+const ROOM={fov:2*Math.atan(4.7/7)*180/PI,floorAt:.5+1.35/9.4};
 const wallOf=(s,color,w=16,h=3.4)=>put(new T.PlaneGeometry(w,h),clay(color,{roughness:.95}),0,h/2,0,s);
+const shell=(s,wall,floorOf,ceiling,{high=3.3,skirt=0xf4f1ea,wide=20,deep=8}={})=>{wallOf(s,wall,wide,high);const f=put(new T.PlaneGeometry(wide,deep),clay(floorOf,{roughness:.6}),0,0,deep/2,s),up=put(new T.PlaneGeometry(wide,deep),clay(ceiling,{emissive:ceiling,emissiveIntensity:.5}),0,high,deep/2,s);f.rotation.x=-PI/2;up.rotation.x=PI/2;up.castShadow=false;put(rbox(wide,.11,.02,.005),clay(skirt,{roughness:.6}),0,.055,.012,s)};
+const pendant=(s,x,z,y,shade,power=1.7)=>{const g=group(s);g.position.set(x,y,z);const c=put(new T.ConeGeometry(.17,.17,36,1,true),clay(shade,{roughness:.5,side:T.DoubleSide}),0,.05,0,g);c.castShadow=false;put(ball3(.055,16),lit(0xffe6b8,power),0,-.02,0,g);put(new T.CylinderGeometry(.005,.005,3.3-y-.13,8),clay(0x2a2a2a),0,.13+(3.3-y-.13)/2,0,g)};
+/* Many equal boxes in one go: [x, y, z, width, height, depth, colour, lean]. */
+const boxes=(list,parent,{r=.05,rough=.7}={})=>{const m=new T.InstancedMesh(rbox(1,1,1,r,2),clay(0xffffff,{roughness:rough}),list.length),M=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),tone=new T.Color();list.forEach(([x,y,z,w,h,d,c,lean=0],i)=>{m.setMatrixAt(i,M.compose(v3(x,y,z),q.setFromEuler(e.set(0,0,lean)),v3(w,h,d)));m.setColorAt(i,tone.set(c))});m.castShadow=m.receiveShadow=true;m.frustumCulled=false;parent.add(m);return m};
 async function pictureOf(n){const m=texture(await plateOf(n));return new T.MeshBasicMaterial({map:m,toneMapped:false,color:new T.Color(1.25,1.25,1.2)})}
-function bookcase(s,x,{w=1.7,h=2.3,rows=5,colours=[0x2f6f8f,0xc4543a,0xe0a33a,0x4c8a5a,0x6a5a8c,0xd9d4c8,0x2e3a48],fill=.86,wood=0x9c7a55}={}){
- const g=group(s),m=clay(wood,{roughness:.7});g.position.set(x,0,.2);for(const q of [-1,1])put(rbox(.04,h,.34,.006),m,q*w/2,h/2,0,g);for(let r=0;r<=rows;r++)put(rbox(w,.035,.34,.006),m,0,.04+r*(h-.06)/rows,0,g);
- for(let r=0;r<rows;r++){let a=-w/2+.06;const y=.06+r*(h-.06)/rows,room=(h-.06)/rows;while(a<w/2-.12){const t=.035+.045*random(),k=room*(.60+.26*random());if(random()<fill)put(rbox(t,k,.22,.005),clay(colours[floor(random()*colours.length)],{roughness:.6}),a+t/2,y+k/2,.02,g);a+=t+.004}}return g}
+/* A case of books: single ones, rows of one series, gaps, file boxes. */
+function bookcase(s,x,{w=1.7,h=2.1,rows=6,colours=[0x5f7d8f,0x96564a,0xbd9d5c,0x6f8a6b,0x746d8a,0xd9d4c8,0x3b4650,0xb7b0a2,0x86755f,0xe6e1d6],fill=.93,files=.05,wood=0x9c7a55}={}){
+ const g=group(s),m=clay(wood,{roughness:.7}),list=[],room=(h-.06)/rows;g.position.set(x,0,.2);put(rbox(w,h,.015,.004),clay(new T.Color(wood).multiplyScalar(.55),{roughness:.9}),0,h/2,-.165,g);
+ for(const q of [-1,1])put(rbox(.035,h,.34,.006),m,q*w/2,h/2,0,g);for(let r=0;r<=rows;r++)put(rbox(w,.028,.34,.006),m,0,.04+r*room,0,g);
+ for(let r=0;r<rows;r++){let a=-w/2+.03;const y=.055+r*room;while(a<w/2-.07){const k=random();if(k>fill){a+=.04+.14*random();continue}
+  if(k<files&&a<w/2-.34){const c=random()<.5?0x3f5566:0xcfc8b8;for(let q=0;q<3;q++){list.push([a+.05,y+.135,.03,.096,.27,.25,c]);a+=.1}continue}
+  const many=random()<.24?3+floor(3*random()):1,c=colours[floor(random()*colours.length)],t=.017+.030*random()**1.4,k2=min(room-.05,.185+.085*random()),d=.15+.06*random();for(let q=0;q<many&&a<w/2-.05;q++){list.push([a+t/2,y+k2/2,.13-d/2-.012*random(),t-.003,k2*(many>1?1:.98+.04*random()),d,new T.Color(c).multiplyScalar(.86+.26*random())]);a+=t}}}
+ boxes(list,g);return g}
 async function officePlate(){
  return plateOfRoom(async s=>{
-  wallOf(s,0xf1ebdf);const floorOf=put(new T.PlaneGeometry(16,8),clay(0xb79469,{roughness:.6}),0,0,4,s);floorOf.rotation.x=-PI/2;const up=put(new T.PlaneGeometry(16,8),clay(0xf6f2ea),0,3.4,4,s);up.rotation.x=PI/2;
-  const view=await pictureOf(2);for(const x of [-1.75,-.1]){const w=put(new T.PlaneGeometry(1.46,1.9),view,x,1.75,.03,s);const f=clay(0xffffff,{roughness:.5});for(const q of [-1,0,1])put(rbox(.05,1.98,.06,.008),f,x+q*.745,1.75,.05,s);for(const q of [-1,1])put(rbox(1.54,.05,.06,.008),f,x,1.75+q*.965,.05,s)}
-  bookcase(s,1.95);const p=potPlant(2.6);p.position.set(-3.0,0,.5);s.add(p);const p2=potPlant(1.0);p2.position.set(-.9,.78,.2);s.add(p2);put(rbox(3.4,.06,.36,.01),clay(0xffffff),-.95,.75,.2,s);
-  for(const x of [-2.2,-.4,1.4]){put(ball3(.11),lit(0xffe2b0,1.7),x,2.72,1.2,s);put(new T.CylinderGeometry(.006,.006,.7,8),clay(0x333333),x,3.1,1.2,s)}
- });
+  shell(s,0xefe9dd,0xb79469,0xf6f2ea);const view=await pictureOf(2),white=clay(0xffffff,{roughness:.5});
+  for(const x of [-3.30,-1.60,.10]){put(new T.PlaneGeometry(1.38,1.72),view,x,1.80,.03,s);for(const q of [-1,0,1])put(rbox(.05,1.80,.06,.008),white,x+q*.70,1.80,.05,s);for(const q of [-1,1])put(rbox(1.45,.05,.06,.008),white,x,1.80+q*.875,.05,s);put(rbox(1.55,.035,.15,.008),white,x,.90,.085,s)}
+  put(rbox(5.1,.60,.40,.012),clay(0xe4dfd3,{roughness:.6}),-1.60,.32,.24,s);put(rbox(5.16,.03,.44,.008),timber(),-1.60,.635,.24,s);for(let i=1;i<8;i++)put(rbox(.006,.52,.01,.002),clay(0xa9a294),-4.15+.6375*i,.32,.443,s);
+  for(const [x,k] of [[-3.75,1.05],[-2.45,.8],[-.75,1.0],[.55,.75]]){const p=potPlant(k);p.position.set(x,.65,.24);s.add(p)}
+  boxes([...Array(9)].map((_,i)=>[-1.75+i*.034,.65+.115,.22,.031,.21+.03*sin(i*2),.17,[0x5f7d8f,0xd9d4c8,0x96564a,0x3b4650][i%4]]),s);put(rbox(.34,.20,.26,.01),clay(0xc9a878),-3.05,.75,.24,s);
+  bookcase(s,2.10,{w:1.25});bookcase(s,3.42,{w:1.25});const tall=potPlant(2.9);tall.position.set(1.18,0,.5);s.add(tall);
+  for(const x of [-3.3,-1.1,1.1,3.3])pendant(s,x,1.5,2.35,0x2f4a4a);
+ },{fov:ROOM.fov,sky:1.35,sunny:2.6});
 }
 /* A calendar sheet, a speech card and other small things for the films in the office. */
 const words=(x,text,l,t,size,color,weight=600)=>{x.font=`${weight} ${size}px "DejaVu Sans","Liberation Sans",sans-serif`;x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle=color;x.fillText(text,l,t);return x.measureText(text).width};
 const card=(w,h,map,{edge=0xffffff,thick=.022,r=.04,rim=.004}={})=>{const g=plate3(w,h,map,{thick,r,edge,rim});g.userData.nod=0;g.traverse(o=>{o.castShadow=false});return g};
-/* A reading room: book cases from wall to wall, warm lamps. */
+/* A reading room: book cases from wall to wall, a ladder, warm lamps. */
 const libraryPlate=()=>plateOfRoom(async s=>{
- wallOf(s,0x2c4a4c);const f=put(new T.PlaneGeometry(16,8),clay(0x8a5f3c,{roughness:.55}),0,0,4,s);f.rotation.x=-PI/2;const up=put(new T.PlaneGeometry(16,8),clay(0xe9dfcc),0,3.4,4,s);up.rotation.x=PI/2;
- for(const x of [-2.9,-1.1,.7,2.5])bookcase(s,x,{h:2.75,rows:6,fill:.95,wood:0x6b472c,colours:[0x7a2f2a,0x2f5a4a,0x274a6b,0xb98a3a,0x5a4630,0xd8c8a4,0x3a2c4a]});
- for(const x of [-2,-.2,1.6]){put(ball3(.12),lit(0xffd59a,1.9),x,2.85,1.5,s);put(new T.CylinderGeometry(.006,.006,.6,8),clay(0x222222),x,3.18,1.5,s)}
-},{blur:8,back:0x2c4a4c,sky:1.25,sunny:1.9});
-/* A small film studio: a paper backdrop, soft boxes, stands. */
+ shell(s,0x2c4a4c,0x8a5f3c,0xe9dfcc,{skirt:0x5a3c26});const wood=clay(0x6b472c,{roughness:.7});
+ for(const x of [-3.18,-1.06,1.06,3.18])bookcase(s,x,{w:2.08,h:2.72,rows:8,fill:.96,files:.02,wood:0x6b472c,colours:[0x6d2f2a,0x2f5344,0x28455f,0xa9803a,0x57432f,0xcfc1a0,0x38304a,0x7d5a3a,0x8a8371,0x9a4a34]});put(rbox(8.62,.09,.44,.02),wood,0,2.78,.21,s);
+ for(const q of [-.21,.21])link(v3(1.95+q,0,1.02),v3(1.95+q,2.62,.46),.022,wood,s);for(let i=1;i<9;i++){const k=i/9.2;link(v3(1.74,2.62*k,mix(1.02,.46,k)),v3(2.16,2.62*k,mix(1.02,.46,k)),.016,wood,s)}
+ for(const x of [-3.2,-1.05,1.05,3.2])pendant(s,x,1.6,2.40,0x1f5a48,1.9);
+},{fov:ROOM.fov,back:0x2c4a4c,sky:1.25,sunny:2.4});
+/* A small film studio: a paper backdrop on its stands, soft boxes, rolls of paper, a rack with cameras and cases. */
 const studioPlate=()=>plateOfRoom(async s=>{
- wallOf(s,0x3a434d);const f=put(new T.PlaneGeometry(16,8),clay(0x6d7278,{roughness:.6}),0,0,4,s);f.rotation.x=-PI/2;const up=put(new T.PlaneGeometry(16,8),clay(0x23282e),0,3.4,4,s);up.rotation.x=PI/2;
- put(new T.PlaneGeometry(2.7,2.7),clay(0x2f7f74,{roughness:.9}),-.4,1.35,.25,s);put(new T.CylinderGeometry(.07,.07,2.9,24),clay(0xd8d8d4),-.4,2.74,.25,s).rotation.z=PI/2;
- for(const [x,y,w,h] of [[-2.5,2.0,.9,1.1],[1.7,2.2,.8,1.0]]){put(rbox(w,h,.05,.03),lit(0xfff3dc,1.6),x,y,1.1,s);put(new T.CylinderGeometry(.018,.018,y,10),clay(0x15181b),x,y/2,1.05,s)}
- bookcase(s,3.0,{w:1.5,h:2.1,rows:4,fill:.6,wood:0x2a2f35,colours:[0x8a8f95,0x3f7d86,0xc2824a,0x22272c]});for(let i=0;i<7;i++)put(ball3(.045),lit(0xffcf8f,1.8),-3.6+i*1.05,2.95+.08*sin(i*2),1.4,s);
-},{blur:9,back:0x3a434d,sky:1.2,sunny:1.6});
+ shell(s,0x56616b,0x7b8086,0x2d3339,{skirt:0x2b3238});const dark=clay(0x15181b,{roughness:.5}),steel=metal(0x8f979d,{roughness:.35});
+ put(new T.PlaneGeometry(2.7,2.70),clay(0x2f7f74,{roughness:.9}),-1.25,1.36,.42,s);const sweep=put(new T.PlaneGeometry(2.7,1.5),clay(0x2f7f74,{roughness:.9}),-1.25,.008,1.17,s);sweep.rotation.x=-PI/2;put(new T.CylinderGeometry(.07,.07,2.9,24),clay(0xd8d8d4),-1.25,2.74,.42,s).rotation.z=PI/2;for(const q of [-1,1])put(new T.CylinderGeometry(.018,.018,2.85,12),steel,-1.25+q*1.5,1.42,.42,s);
+ for(const [x,y,w,h] of [[-3.45,1.95,.85,1.10],[.62,2.10,.70,.95]]){put(rbox(w+.07,h+.07,.16,.03),dark,x,y,1.0,s);put(rbox(w,h,.02,.02),lit(0xffeed2,.96),x,y,1.09,s);put(new T.CylinderGeometry(.016,.016,y,10),dark,x,y/2,.95,s);for(let i=0;i<3;i++){const a=i*2.1+.4;link(v3(x,.42,.95),v3(x+.34*cos(a),.01,.95+.30*sin(a)),.012,dark,s)}}
+ [0xc2543f,0xd9a53f,0x3d6f94,0xe5e0d4,0x51446b].forEach((c,i)=>{const r=put(new T.CylinderGeometry(.045,.045,2.3+.09*(i%3),20),clay(c,{roughness:.85}),1.32+i*.125,1.15,.16+.02*(i%2),s);r.rotation.z=.025*(i-2);r.rotation.x=-.05});
+ const rack=group(s);rack.position.set(3.15,0,.35);for(const q of [-1,1])for(const z of [-.18,.18])put(new T.CylinderGeometry(.014,.014,2.2,10),steel,q*.88,1.1,z,rack);const cases=[];for(let r=0;r<5;r++){put(rbox(1.80,.022,.42,.005),steel,0,.16+r*.47,0,rack);let a=-.80;while(a<.62){const k=random(),y=.172+r*.47;if(k<.42){const w=.26+.14*random(),h=.16+.14*random();cases.push([a+w/2,y+h/2,0,w,h,.30,[0x23282d,0x2f363c,0x6b7278,0xa9793f][floor(4*random())]]);a+=w+.04}
+   else if(k<.72){put(rbox(.15,.105,.08,.015),dark,a+.09,y+.053,.05,rack);const l=put(new T.CylinderGeometry(.038,.044,.09,24),dark,a+.09,y+.053,.135,rack);l.rotation.x=PI/2;a+=.22}
+   else if(k<.92){const h=.09+.08*random();put(new T.CylinderGeometry(.042,.042,h,24),dark,a+.05,y+h/2,.04,rack);put(new T.CylinderGeometry(.0425,.0425,.012,24),clay(0xb23a2e),a+.05,y+h*.7,.04,rack);a+=.13}else a+=.12}}boxes(cases,rack,{r:.03,rough:.5});
+ put(rbox(8,.03,.05,.008),dark,0,3.1,1.5,s);for(let i=0;i<6;i++){const x=-3.6+i*1.45,l=put(new T.CylinderGeometry(.05,.06,.16,20),dark,x,2.98,1.5,s);l.rotation.x=-.6;put(ball3(.04,14),lit(0xffe2b4,1.7),x,2.91,1.55,s)}
+},{fov:ROOM.fov,back:0x3a434d,sky:1.35,sunny:2.4});
 /* Clothes: a shirt on a hanger, a rail full of them, folded piles, parcels. */
-const shirtShape=()=>{const s=new T.Shape();s.moveTo(-.05,.0);s.quadraticCurveTo(0,-.045,.05,0);s.lineTo(.15,-.035);s.lineTo(.255,-.20);s.lineTo(.185,-.245);s.lineTo(.145,-.18);s.lineTo(.15,-.62);s.lineTo(-.15,-.62);s.lineTo(-.145,-.18);s.lineTo(-.185,-.245);s.lineTo(-.255,-.20);s.lineTo(-.15,-.035);s.closePath();return s};
-let cut;const shirt=(colour)=>{cut||=(()=>{const g=new T.ExtrudeGeometry(shirtShape(),{depth:.022,bevelEnabled:true,bevelSize:.008,bevelThickness:.010,bevelSegments:3,curveSegments:10});g.translate(0,0,-.011);return g})();const g=new T.Group(),m=put(cut,clay(colour,{roughness:.88}),0,0,0,g);const wire=metal(0xb9bfc4,{roughness:.25,metalness:.9});const h=put(new T.TorusGeometry(.022,.0035,8,24,PI*1.3),wire,0,.062,0,g);h.rotation.z=-.5;put(new T.CylinderGeometry(.0035,.0035,.05,8),wire,0,.02,0,g);return g};
+/* A T-shirt on a hanger: the cloth falls in folds from the shoulders, the short sleeves hang down at the sides.
+   Front and back are two sheets that meet at the seams. */
+const cloth=(list,index,n,m,at)=>{const o=list.length/3;for(let j=0;j<=m;j++)for(let i=0;i<=n;i++)list.push(...at(i/n*2-1,j/m));for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=o+j*(n+1)+i,b=a+n+1;index.push(a,b,a+1,a+1,b,b+1)}};
+let sewn;const shirt=(colour)=>{sewn||=(()=>{const p=[],q=[],rim=u=>max(0,1-u*u)**.55;
+  for(const f of [1,-1]){
+   cloth(p,q,34,22,(u,v)=>{const x=f*u*(.205-.018*S(0,.35,v)+.022*v),neck=(f>0?.055:.022)*(1-S(.22,.36,abs(u)))*(1-S(0,.25,v)),y=-.62*v-.34*abs(x)*(1-v)**2-neck*(1-v),fold=.013*v**1.2*sin(7.5*u+(f>0?.4:2.1))+.007*v*sin(16*u+f);return[x,y,f*(.012+.026*S(0,.5,v))*rim(u)+fold*rim(u)*f]});
+   for(const s of [-1,1])cloth(p,q,12,9,(u,v)=>{const w=.082-.006*v,a=[s*.176,-.088],d=[s*.42,-.907],n=[s*.907,.42],l=.20*v,x=a[0]+d[0]*l+n[0]*w*u*f*s,y=a[1]+d[1]*l+n[1]*w*u*f*s;return[x,y,f*(.017+.006*sin(5*u+s+f))*rim(u)*(1-.15*v)]})}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(q);g.computeVertexNormals();return g})();
+ const g=new T.Group(),m=put(sewn,clay(colour,{roughness:.92,side:T.DoubleSide}),0,0,0,g),wire=metal(0xb9bfc4,{roughness:.25,metalness:.9}),h=put(new T.TorusGeometry(.022,.0035,8,24,PI*1.3),wire,0,.062,0,g);h.rotation.z=-.5;put(new T.CylinderGeometry(.0035,.0035,.07,8),wire,0,.01,0,g);
+ const rib=[];for(let i=0;i<=20;i++){const a=i/20*2*PI,c=cos(a);rib.push(v3(.066*sin(a),-.024-(c>0?.040:.010)*abs(c)**.8,.018*c))}tubeOf(rib.slice(0,20),.0045,clay(colour,{roughness:.95}),g,true,60);return g};
 function rail(colours,{w=1.5,h=1.62,n=15}={}){const g=new T.Group(),k=metal(0x23292e);link(v3(-w/2,h,0),v3(w/2,h,0),.014,k,g);for(const s of [-1,1]){link(v3(s*w/2,0,0),v3(s*w/2,h,0),.014,k,g);link(v3(s*w/2,.03,-.24),v3(s*w/2,.03,.24),.014,k,g)}const list=[];for(let i=0;i<n;i++){const q=shirt(colours[i%colours.length]);q.position.set(-w/2+.10+i*(w-.2)/(n-1),h-.085,0);q.rotation.y=PI/2-.30+.10*sin(i*2.3);g.add(q);list.push(q)}g.userData.list=list;return g}
 const parcel=(w=.30,h=.20,d=.24,tone=0xc4935a)=>{const g=new T.Group();put(rbox(w,h,d,.006),clay(tone,{roughness:.85}),0,h/2,0,g);put(new T.BoxGeometry(w+.002,.002,.05),clay(0xe6c998,{roughness:.4}),0,h+.001,0,g);put(new T.BoxGeometry(.05,h*.35,.002),clay(0xe6c998,{roughness:.4}),0,h*.82,d/2+.001,g);const l=put(new T.PlaneGeometry(.10,.07),clay(0xffffff),w*.22,h*.5,d/2+.002,g);l.castShadow=false;return g};
+/* A clothes shop: rails, shelves with folded clothes, a mirror, a plant. */
 const shopPlate=()=>plateOfRoom(async s=>{
- wallOf(s,0xf0e8dc);const f=put(new T.PlaneGeometry(16,8),clay(0xc6a078,{roughness:.6}),0,0,4,s);f.rotation.x=-PI/2;const up=put(new T.PlaneGeometry(16,8),clay(0xfaf6ee),0,3.4,4,s);up.rotation.x=PI/2;
- const tones=[0xc4543a,0x2f6f8f,0xe0a33a,0x3f5a4a,0xe8e2d6,0x2b3440,0x9c6f8c,0xd98a5a];const a=rail(tones,{w:2.2,n:20,h:1.75});a.position.set(-2.1,0,.7);s.add(a);const b=rail([...tones].reverse(),{w:1.7,n:16,h:1.75});b.position.set(2.5,0,.8);s.add(b);
- for(let r=0;r<4;r++){put(rbox(1.5,.04,.34,.008),timber(),.35,.55+r*.52,.2,s);for(let i=0;i<5;i++)for(let k=0;k<3;k++)put(rbox(.22,.055,.24,.02),clay(tones[(i*3+k+r)%8],{roughness:.9}),-.25+i*.29,.60+r*.52+k*.058,.2,s)}
- for(const x of [-2.4,-.6,1.2,2.8]){put(ball3(.10),lit(0xffe4b8,1.6),x,2.85,1.6,s);put(new T.CylinderGeometry(.006,.006,.6,8),clay(0x333333),x,3.16,1.6,s)}
-},{blur:8,back:0xf0e8dc,sky:1.45,sunny:2.1});
+ shell(s,0xefe7da,0xc6a078,0xfaf6ee);const tones=[0xb5523c,0x3a6f8c,0xcf9b42,0x47604f,0xe6e0d4,0x2f3944,0x91697f,0xc98660],oakOf=timber();
+ const a=rail(tones,{w:1.9,n:22,h:1.6});a.position.set(-3.2,0,.6);s.add(a);const b=rail([...tones].reverse(),{w:1.7,n:20,h:1.6});b.position.set(3.35,0,.62);s.add(b);
+ for(const x of [-1.05,.72]){const pile=[];for(const q of [-1,1])put(rbox(.03,2.12,.36,.006),oakOf,x+q*.80,1.06,.2,s);for(let r=0;r<6;r++){put(rbox(1.60,.03,.36,.006),oakOf,x,.10+r*.40,.2,s);if(r===5)break;let u=-.72;while(u<.62){const c=tones[floor(random()*8)],n=3+floor(4*random());if(random()<.12){put(rbox(.24,.13,.30,.01),clay(0xd8b98a),x+u+.13,.18+r*.40,.2,s);u+=.29;continue}for(let k=0;k<n;k++)pile.push([x+u+.13+.008*(random()-.5),.139+r*.40+k*.046,.21,.245,.043,.27,random()<.55?c:tones[floor(random()*8)]]);u+=.285}}boxes(pile,s,{r:.10,rough:.95})}
+ const glass2=put(new T.CircleGeometry(.36,56),clay(0xbfd0d6,{roughness:.08,metalness:.7}),2.02,1.72,.04,s);put(new T.TorusGeometry(.36,.022,14,64),metal(0xb08a4a,{roughness:.3}),2.02,1.72,.04,s);glass2.castShadow=false;const p=potPlant(2.7);p.position.set(2.02,0,.42);s.add(p);
+ for(const x of [-3.2,-1.05,.72,3.3])pendant(s,x,1.5,2.42,0xe9dcc2);
+},{fov:ROOM.fov,back:0xf0e8dc,sky:1.3,sunny:2.6});
 /* A street in the late afternoon: fronts of houses, trees, warm windows. */
 const streetPlate=()=>plateOfRoom(async s=>{
  const sky=sheet(16,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#8fb6d6');g.addColorStop(.6,'#e6dcc6');g.addColorStop(1,'#f3cf9a');x.fillStyle=g;x.fillRect(0,0,w,h)});put(new T.PlaneGeometry(40,16),new T.MeshBasicMaterial({map:sky,toneMapped:false}),0,6,-6,s);

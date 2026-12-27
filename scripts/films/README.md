@@ -5,7 +5,10 @@ Thư mục này chứa mã nguồn của mười phim trong [danh sách dự án
 | Tệp | Nội dung |
 | --- | --- |
 | `engine.js` | Máy quay, ánh sáng, biểu tượng và cách vẽ một khung hình tại giây `t` |
-| `places.js`, `kit.js` | Vườn, trại ong, văn phòng, thư viện, phim trường, cửa hàng, đường phố và đồ vật dùng chung |
+| `places.js`, `kit.js` | Vườn, trại ong, văn phòng, thư viện, phim trường, cửa hàng và đồ vật dùng chung. Mỗi căn phòng được dựng đúng kích thước thật, vẽ một lần rồi làm mờ nhẹ như ống kính máy ảnh |
+| `clinic.js` | Phòng khám trong phim đột quỵ: rèm, giường khám, bảng đo thị lực, hộp đèn xem phim phổi, tủ thuốc |
+| `crossing.js` | Ngã qua đường trong phim phát hiện người: mặt đường, vạch kẻ, lề, cây, đèn cho người đi bộ, dãy nhà phố nhìn quanh đủ 360 độ |
+| `street.js` | Cảnh phố dùng để đo ở `scripts/yolo`, giữ nguyên để số đo dựng lại được. Không nằm trong phim nào |
 | `man.js`, `wear.js`, `face.js` | Nhân vật của trang: tư thế, tóc, quần áo, khuôn mặt. Vải được tính lại theo từng tư thế để không rách ở khớp. Mắt chớp, lông mày và miệng đổi theo cảnh |
 | `leaf.js` … `yolo.js` | Kịch bản của từng phim. `airway.js` là phim của đề tài hóc dị vật |
 | `live-engine.js` | Vẽ cảnh của một phim ngay trên máy người xem để họ tự xoay, `live.js` ở thư mục gốc gọi tệp này. Phim giữ góc quay của mình, người xem chỉ cộng thêm góc xoay. `film.swing` giới hạn góc xoay của cảnh chỉ dựng mặt trước, `self.span` tránh góc bị vật khác che, `self.pivot` là điểm mà cảnh xoay quanh |
