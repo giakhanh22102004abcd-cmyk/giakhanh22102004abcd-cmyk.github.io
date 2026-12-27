@@ -152,6 +152,7 @@ window.liveRobot = async function ({desk, still}) {
   function draw(which) {
     if (drawn === which) return; drawn = which; pen.setTransform(1, 0, 0, 1, 0, 0); pen.fillStyle = '#000'; pen.fillRect(0, 0, 384, 192); pen.strokeStyle = pen.fillStyle = '#fff'; pen.lineCap = pen.lineJoin = 'round';
     pen.setTransform(2.9, 0, 0, 2.9, 201, 9); pen.fill(new Path2D(SIGNS.mark)); pen.setTransform(6.6, 0, 0, 6.6, 16.8, 16.8); const path = SIGNS[which] && new Path2D(SIGNS[which]);
+    if (which instanceof Image) { pen.setTransform(1, 0, 0, 1, 0, 0); pen.drawImage(which, 15, 15, 162, 162); } else
     if (!path) { pen.setTransform(1, 0, 0, 1, 0, 0); pen.font = '700 72px Be, sans-serif'; pen.textAlign = 'center'; pen.fillText(which, 96, 121, 184); } else
     if (which === 'tick') { pen.lineWidth = 3.6; pen.stroke(path); } else { pen.lineWidth = 1.4; pen.fill(path); if (which === 'phone') pen.stroke(path); else { pen.strokeStyle = '#000'; pen.lineWidth = 2.6; pen.stroke(new Path2D('M8 10.5v.01M12 10.5v.01M16 10.5v.01')); } }
     gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, drawing); gl.generateMipmap(gl.TEXTURE_2D);
@@ -199,7 +200,7 @@ window.liveRobot = async function ({desk, still}) {
     yaw.to = clamp(a, -1, 1.1); nod.to = clamp(b * .8, tell.to ? -.26 : -.44, .34); turn.to = clamp(a * .4, -.3, .42); eyeX.to = clamp((a - yaw.x) * .034, -.021, .021); eyeY.to = clamp((b - nod.x) * .030, -.014, .012);
   }
   let blinks = 0, idle = 0, seen = 0, asleep = false, left = 0;
-  const blink = () => { open.to = .02; soon(.10, () => { open.to = 1; }); }, say = which => { if (which) draw(which); tell.to = which ? 1 : 0; }, rest = () => { aim = null; glad.to = 0; say(''); point(false); lean.to = 0; };
+  const blink = () => { open.to = .02; soon(.10, () => { open.to = 1; }); }, say = which => { if (which) { if (drawn !== which && tell.x > .5) tell.x = .15; draw(which); } tell.to = which ? 1 : 0; }, rest = () => { aim = null; glad.to = 0; say(''); point(false); lean.to = 0; };
   const point = on => { const [a, b, c] = arms[0]; [a.to, b.to, c.to] = on ? [1.18, .06, 1.05] : [.30, -.12, .25]; };
   const jump = v => { squash.to = .10; soon(.09, () => { squash.to = 0; squash.v = -1.6; rise = v; up = .0005; }); };
   function step(dt) {
@@ -256,7 +257,8 @@ window.liveRobot = async function ({desk, still}) {
     },
     /* The pointer, or something on the page, that it follows for a while */
     follow(x, y) { if (still || first) return; rouse(); const a = desk.getBoundingClientRect(); aim = spot(x - a.left, y - a.top); clearTimeout(away); away = setTimeout(() => { aim = null; }, 2600); wake(); },
-    shows(which, el, long = 0) { if (still || first) return; rouse(); forget(); soon(3, live); if (el) aim = middle(el); wave = min(wave, .01); say(which); point(which === 'phone' || which === 'chat'); if (which === 'tick') { jump(.62); } if (long) soon(long, rest); wake(); },
+    // On its face: one of its own signs, a word, or a picture; el: what it looks at; long: for how many seconds; points: with its arm as well
+    shows(which, el, long = 0, points = which === 'phone') { if (still || first) return; rouse(); forget(); soon(max(3, long + 2), live); if (el) aim = middle(el); wave = min(wave, .01); say(which); point(points); if (which === 'tick') { jump(.62); } if (long) { const where = aim; soon(long, () => { say(''); point(false); }); soon(long + 1.4, () => { if (aim === where) rest(); }); } wake(); },
     rests() { if (still || first) return; rest(); wake(); },
     poke(told) { if (still || first || up > 0) return; rouse(); forget(); rest(); reach = .10; fit(); paint(); jump(1.5); soon(.09, () => { whirl = 1; }); glad.to = 1; soon(1.0, () => { glad.to = 0; aim = number(); point(true); say('phone'); told(); }); soon(2.9, rest); soon(4.5, live); wake(); }
   };

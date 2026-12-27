@@ -7,7 +7,7 @@
 'use strict';
 window.liveRoom = async function ({desk, things, name, craft, sign, near = [], still}) {
   const {PI, sin, cos, min, max, abs, hypot, round, sqrt, random} = Math;
-  const FAR = 2.3, WALL = 1, STEP = .06, LOW = -.955, HIGH = -.615, BOARD = .032, NOSE = .012, DEEP = .011, THIN = .006;      // the eye, the wall behind, where the upper step begins, how high both are; how thick a board is, how far it stands out, how thick the letters of his name are, and those of his craft
+  const FAR = 2.3, WALL = 1, STEP = .06, LOW = -.955, HIGH = -.615, BOARD = .032, NOSE = .012, DEEP = .011, THIN = .006, RISE = .050;      // the eye, the wall behind, where the upper step begins, how high both are; how thick a board is, how far it stands out, how thick the letters of his name are, and those of his craft; how far they come out to meet a pointer
   const clamp = (x, a = 0, b = 1) => min(b, max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
   const breathe = () => new Promise(done => setTimeout(done));        // lets the page answer a tap between two pieces of work
   const picture = src => { const image = new Image(); image.src = src; return image.decode().then(() => image); };
@@ -69,25 +69,28 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
   const room = program(`
     layout(location=0) in vec3 at; layout(location=1) in vec3 nor; layout(location=2) in float made; out vec3 here, N; flat out float kind;
     void main() { here = at; N = nor; kind = made; gl_Position = seen(at); }`, `
-    in vec3 here, N; flat in float kind; out vec4 o; uniform vec4 box; uniform vec3 front; uniform float below;
+    in vec3 here, N; flat in float kind; out vec4 o; uniform sampler2D whose; uniform vec4 box, touch; uniform vec3 front; uniform float below;      // touch: where on the wall somebody is, how far the letters there come out, and 0 when it is a wave through all the lines
     float type(vec2 p, float lod) { vec2 q = vec2(p.x - box.x, box.y - p.y) / box.zw; return q.x < 0. || q.y < 0. || q.x > 1. || q.y > 1. ? 0. : textureLod(rise, q, lod).r; }
+    float deep(vec2 p) {                      // how far the letter this spot belongs to stands off the wall: it comes out as one piece
+      vec2 off = (textureLod(whose, vec2(p.x - box.x, box.y - p.y) / box.zw, 0.).xy - touch.xy) * vec2(1., touch.w); return p.y < below ? ${THIN.toFixed(3)} + .5 * touch.z * exp(-dot(off, off) / .014) : ${DEEP.toFixed(3)} + touch.z * exp(-dot(off, off) / .014);
+    }
     vec3 wall(vec2 p) {                       // the wall with his name on it, as cut letters that stand off it
       vec4 g = texture(grain, p * .62), far = texture(grain, p.yx * .17 + .3); float sun = through(vec3(p, -1.), 0.), dots = m * float(textureSize(rise, 0).x) / (box.z * m), rake = 1. + ((g.b - .5) * 1.1 + (far.b - .5) * .9);
-      vec3 sky = spread(vec3(p, -1.), 0.), base = vec3(.80, .795, .78) * (1. + (far.r - .5) * .05 + (g.r - .5) * .025), here; float DEEP = p.y < below ? ${THIN.toFixed(3)} : ${DEEP.toFixed(3)};
+      vec3 sky = spread(vec3(p, -1.), 0.), base = vec3(.80, .795, .78) * (1. + (far.r - .5) * .05 + (g.r - .5) * .025);
       vec2 q = vec2(p.x - box.x, box.y - p.y) / box.zw;
       if (q.x < -.05 || q.y < -.05 || q.x > 1.08 || q.y > 1.08) return base * (sky + SUNLIGHT * SUN.z * sun * rake);
-      vec2 way = (eye.xy - p) / (eye.z + 1.), to = SUN.xy / SUN.z; float px = float(textureSize(rise, 0).x) / box.z;      // dots of the lettering in a metre
-      float shut = 0.; for (float i = 1.; i < 10.; i++) { float k = DEEP * i / 9.; shut = max(shut, smoothstep(.35, .65, type(p + to * k, log2(1. + k * .022 * px)))); }
+      vec2 way = (eye.xy - p) / (eye.z + 1.), to = SUN.xy / SUN.z; float px = float(textureSize(rise, 0).x) / box.z, most = max(max(deep(p), deep(p + way * .04)), max(deep(p + to * .02), deep(p + to * .045))), fine = clamp(ceil(most * 850.), 9., 40.);      // dots of the lettering in a metre; how far out one has to look, and in how many steps
+      float shut = 0.; for (float i = 1.; i <= fine; i++) { float k = most * i / fine; vec2 s = p + to * k; shut = max(shut, smoothstep(.35, .65, type(s, log2(1. + k * .022 * px))) * step(k, deep(s) + .0005)); }
       float nook = 1. - .34 * smoothstep(0., 1., type(p, log2(.035 * px)));
       vec3 c = base * (sky * nook + SUNLIGHT * SUN.z * sun * rake * (1. - shut));
       vec2 b = p; float h = 0.; bool side = false;
-      for (float i = 1.; i < 9.; i++) { h = DEEP * (1. - i / 9.); if (type(p + way * h, 0.) > .5) { side = true; break; } }
+      for (float i = 1.; i < fine; i++) { h = most * (1. - i / fine); vec2 s = p + way * h; if (type(s, 0.) > .5 && h <= deep(s)) { side = true; break; } }
       if (side) {                             // its edge: what looks towards the window is lit
         b = p + way * h; float e = 2. / px; vec2 g2 = vec2(type(b + vec2(e, 0.), 1.) - type(b - vec2(e, 0.), 1.), type(b + vec2(0., e), 1.) - type(b - vec2(0., e), 1.)); vec3 n = normalize(vec3(-g2, .02));
         c = vec3(.030, .031, .034) * (sky + SUNLIGHT * (max(dot(n, SUN), 0.) + .10 * through(vec3(b + n.xy * .05, -1.), .02)) * sun) + .010 * sky;
       }
-      vec2 face = p + way * DEEP; float a = type(face, 0.), w = max(fwidth(a) * .75, .08);
-      vec3 cloth = vec3(.0040, .0043, .0052) * (sky + .40 * SUNLIGHT * SUN.z * through(vec3(face, -1. + DEEP), 0.)) + .0016 * sky;      // black enamel: the sun only warms it, so the name reads as well in the light as in the shade
+      float one = deep(p + way * deep(p + way * most)), two = deep(p + way * deep(p)); vec2 face = p + way * one, back = p + way * two; float a = type(face, 0.) * step(abs(deep(face) - one), .001), a2 = type(back, 0.) * step(abs(deep(back) - two), .001); if (a2 > a) { a = a2; face = back; one = two; } float w = max(fwidth(a) * .75, .08);      // the face of a letter, or of its neighbour behind it
+      vec3 cloth = vec3(.0040, .0043, .0052) * (sky + .40 * SUNLIGHT * SUN.z * through(vec3(face, -1. + one), 0.)) + .0016 * sky;      // black enamel: the sun only warms it, so the name reads as well in the light as in the shade
       return mix(c, cloth, smoothstep(.5 - w, .5 + w, a));
     }
     float sole(vec2 p, vec4 s, float r) { vec2 a = p - s.xy, b = s.zw - s.xy; return max(length(a - b * clamp(dot(a, b) / dot(b, b), 0., 1.)) - r, 0.); }
@@ -175,11 +178,11 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
   const skin = (() => { const nx = 55, ny = 84, data = [], index = []; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) data.push(i / nx, j / ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; index.push(a, a + nx + 1, a + 1, a + 1, a + nx + 1, a + nx + 2); } return mesh(data, [2], index); })();
 
   /* Textures: one unit each, for good */
-  const units = ['grain', 'glow', 'leaf', 'person', 'relief', 'rise', 'scene'], crisp = gl.getExtension('EXT_texture_filter_anisotropic');
+  const units = ['grain', 'glow', 'leaf', 'person', 'relief', 'rise', 'whose', 'scene'], crisp = gl.getExtension('EXT_texture_filter_anisotropic');
   const texture = (what, image, repeat) => {
     const unit = units.indexOf(what), t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
-    const fill = image => {
-      gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, what === 'person');
+    const fill = (image, w, h) => {
+      gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); if (w) { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, w, h, 0, gl.RG, gl.FLOAT, image); for (const how of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, how, gl.NEAREST); return; } gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, what === 'person');
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image); gl.generateMipmap(gl.TEXTURE_2D);
     };
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
@@ -204,7 +207,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
     for (let y = 0, i = 0; y < n; y++) for (let x = 0; x < n; x++, i += 4) { d[i] = wall[i]; d[i + 1] = oak[i]; d[i + 2] = 128 + (at(x - 2, y + 1) - at(x + 2, y - 1)) * 1.6; d[i + 3] = 255; }      // blue: how steeply it looks towards the window
     return image;
   }
-  texture('grain', await grain(), true); await breathe(); texture('glow', glow); texture('leaf', leaf); texture('relief', relief); const lettering = texture('rise'); await breathe();
+  texture('grain', await grain(), true); await breathe(); texture('glow', glow); texture('leaf', leaf); texture('relief', relief); const lettering = texture('rise'), belonging = texture('whose'); await breathe();
   texture('person', person); await breathe();
 
   /* Where things are on the page: the still picture gives the scale */
@@ -216,12 +219,22 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
     const lines = [...name.children], b = desk.getBoundingClientRect(); if (craft && said('--craft')) lines.push(craft);
     const areas = lines.map(line => line.getBoundingClientRect()), pad = 10, x0 = min(...areas.map(a => a.left)) - b.left - pad, y0 = min(...areas.map(a => a.top)) - b.top - pad, w = max(...areas.map(a => a.right)) - b.left + pad - x0, h = max(...areas.map(a => a.bottom)) - b.top + pad - y0;
     const k = min(clamp(devicePixelRatio || 1, 2, 3), 2000 / w), c = document.createElement('canvas'); c.width = round(w * k); c.height = round(h * k);
-    const g = c.getContext('2d'), range = document.createRange(); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.setTransform(k, 0, 0, k, -x0 * k, -y0 * k); g.fillStyle = '#fff';
+    const g = c.getContext('2d'), range = document.createRange(), letters = [], W = 512, H = 256, small = document.createElement('canvas'), s = small.getContext('2d', {willReadFrequently: true}); small.width = W; small.height = H; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.setTransform(k, 0, 0, k, -x0 * k, -y0 * k); g.fillStyle = '#fff';
     for (const line of lines) {
       const node = line.firstChild, style = getComputedStyle(line); g.font = `700 ${style.fontSize} ${style.fontFamily}`; const {fontBoundingBoxAscent: up, fontBoundingBoxDescent: down} = g.measureText('H');
-      for (let i = 0; i < node.length; i++) { range.setStart(node, i); range.setEnd(node, i + 1); const l = range.getBoundingClientRect(); g.fillText(node.data[i], l.left - b.left, l.top - b.top + up * l.height / (up + down)); }
+      for (let i = 0; i < node.length; i++) { range.setStart(node, i); range.setEnd(node, i + 1); const l = range.getBoundingClientRect(); const at = [node.data[i], l.left - b.left, l.top - b.top + up * l.height / (up + down)]; g.fillText(...at); letters.push({at, font: g.font, x: l.left + l.width / 2 - b.left, y: l.top + l.height / 2 - b.top, l}); }
     }
     const q = (FAR + WALL - DEEP) / FAR / m; box = [(x0 - ox) * q, (oy - y0) * q, w * q, h * q]; below = lines.length > name.children.length ? (oy - areas.at(-1).top + b.top) * q : -9; lettering(c);
+    // Which letter every spot belongs to, its own ink first and then whatever is nearest to it: for each spot the middle of that letter
+    const owner = new Int16Array(W * H).fill(-1), most = new Uint8Array(W * H), queue = new Int32Array(W * H), map = new Float32Array(W * H * 2), clip = (v, top) => min(top, max(0, round(v))); let n = 0;
+    letters.forEach(({at, font, l}, who) => {
+      const left = clip((l.left - b.left - x0 - l.width * .15) * W / w, W - 1), top = clip((l.top - b.top - y0) * H / h, H - 1), across = clip((l.right - b.left - x0 + l.width * .15) * W / w, W) - left, down = clip((l.bottom - b.top - y0) * H / h, H) - top; if (across < 1 || down < 1) return;
+      s.setTransform(1, 0, 0, 1, 0, 0); s.clearRect(left, top, across, down); s.setTransform(W / w, 0, 0, H / h, -x0 * W / w, -y0 * H / h); s.font = font; s.fillText(...at); const ink = s.getImageData(left, top, across, down).data;
+      for (let j = 0, k = 3; j < down; j++) for (let i = 0, to = (top + j) * W + left; i < across; i++, to++, k += 4) if (ink[k] > max(most[to], 12)) { most[to] = ink[k]; if (owner[to] < 0) queue[n++] = to; owner[to] = who; }
+      s.setTransform(1, 0, 0, 1, 0, 0); s.clearRect(0, 0, W, H);
+    });
+    for (let i = 0; i < n; i++) { const p = queue[i], x = p % W; for (const [ok, to] of [[x > 0, p - 1], [x < W - 1, p + 1], [p >= W, p - W], [p < W * H - W, p + W]]) if (ok && owner[to] < 0) { owner[to] = owner[p]; queue[n++] = to; } }
+    for (let i = 0; i < W * H; i++) { const l = letters[owner[i]]; if (l) { map[i * 2] = (l.x - ox) * q; map[i * 2 + 1] = (oy - l.y) * q; } } belonging(map, W, H);
   }
   // The canvas has exactly the dots of the screen. What moves is drawn as finely as this device can (flow); what rests always has every dot.
   function size() {
@@ -238,8 +251,8 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
 
   /* How it moves: the eye is pulled towards its goal by a spring */
   const spring = (value, stiff, damp) => ({x: value, v: 0, to: value, stiff, damp, step(dt) { this.v += ((this.to - this.x) * this.stiff - this.v * this.damp) * dt; this.x += this.v * dt; return abs(this.v) + abs(this.to - this.x); }});
-  const eyeX = spring(0, 26, 9), eyeY = spring(0, 26, 9), springs = [eyeX, eyeY];
-  let guests = [], time = 0, last = 0, frame = 0, breeze = still ? 0 : 1, entrance = 1, visible = true, slow = 0, pace = 26, known = false, posed = null, eye = [0, 0, FAR];
+  const eyeX = spring(0, 26, 9), eyeY = spring(0, 26, 9), feelX = spring(0, 190, 22), feelY = spring(0, 190, 22), lift = spring(0, 120, 11), springs = [eyeX, eyeY, feelX, feelY, lift];      // feelX, feelY, lift: the letters that feel somebody near them
+  let guests = [], time = 0, last = 0, frame = 0, breeze = still ? 0 : 1, entrance = 1, visible = true, slow = 0, pace = 26, known = false, posed = null, ripple = 0, eye = [0, 0, FAR];      // ripple: what is left of a wave that runs along his name
   const give = (at, values) => { for (const what in values) if (at[what]) { const v = values[what]; typeof v === 'number' ? gl.uniform1f(at[what], v) : gl[`uniform${v.length}fv`](at[what], v); } };
   const use = ({p, at}, values) => { gl.useProgram(p); units.forEach((what, unit) => at[what] && gl.uniform1i(at[what], unit)); give(at, values); };
   const shape = ({vao, count}) => { gl.bindVertexArray(vao); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0); };
@@ -260,7 +273,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
   }
   function paint(to, w, h, aside = [0, 0]) {                   // the whole room, drawn into one of those canvases; aside: by how much of a dot it is shifted
     eye = [eyeX.x, eyeY.x, FAR];
-    const values = {view: [wide, high, ox + aside[0], oy + aside[1]], m, eye, box, front, shift, below, bright: 10.4, wind: [breeze * (.030 * sin(time * .9) + .014 * sin(time * 2.3)), breeze * .016 * sin(time * .7), breeze * .010 * sin(time * 1.3), 0]};
+    const values = {view: [wide, high, ox + aside[0], oy + aside[1]], m, eye, box, front, shift, below, touch: posed ? posed.touch || [0, 0, 0, 1] : ripple ? [box[0] - .15 + (box[2] + .30) * ease(1 - ripple), 0, RISE * .74 * sin(PI * ripple) ** .7, 0] : [feelX.x, feelY.x, max(lift.x, -.006), 1], bright: 10.4, wind: [breeze * (.030 * sin(time * .9) + .014 * sin(time * 2.3)), breeze * .016 * sin(time * .7), breeze * .010 * sin(time * 1.3), 0]};
     gl.bindFramebuffer(gl.FRAMEBUFFER, to); gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
     use(room, values); shape(place); gl.disable(gl.DEPTH_TEST);
     if (!(posed && posed.alone)) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); use(man, values); shape(skin); gl.disable(gl.BLEND); }
@@ -303,13 +316,14 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
       slow = 0;
       if (!forced) { const cost = min(once(), once()); if (cost > 170) return lose(); if (cost > 14 && able > .5) { able *= .72; size(); } else if (cost > 33) return lose(); else pace = clamp(gap * 1.3, 26, 60); }
     }
-    if (entrance < 1 && (entrance = min(1, entrance + dt / 1.5)) === 1) desk.dispatchEvent(new Event('landed'));
+    if (entrance < 1 && (entrance = min(1, entrance + dt / 1.5)) === 1) { desk.dispatchEvent(new Event('landed')); ripple = 1; }
+    ripple = max(0, ripple - dt / 1.25);
     breeze = max(0, breeze - dt / (swift ? 9 : 4));
     let busy = 0; for (let n = 4; n--;) for (const s of springs) busy = max(busy, s.step(dt / 4));
     frame = 0;                                                 // only now may a new one be asked for
     if (!visible || document.hidden) return;
     // Only the shade of the leaves still changes: then the picture may already come into focus. Otherwise it is a movement.
-    if (busy > .0012 || entrance < 1 || breeze > 0 && !swift) { sketch(); again(); }
+    if (busy > .0012 || entrance < 1 || ripple || breeze > 0 && !swift) { sketch(); again(); }
     else if (breeze > 0 || looks < (swift ? 24 : 12)) { look(breeze > 0 ? 7 : 99); again(); }
     else if (!known && !forced) {                              // at rest there is time to find out how fast this device really is
       known = true; const cost = min(once(look), once(look)), move = min(once(), once()); swift = cost < 11.5; if (move > 10.5) able *= max(.6, sqrt(10 / move));
@@ -318,7 +332,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
   }
   const wake = air => {
     if (posed) return;
-    if (still) { for (const s of springs) { s.x = s.to = s.v = 0; } entrance = 1; breeze = looks = 0; drawn = false; }
+    if (still) { for (const s of springs) { s.x = s.to = s.v = 0; } entrance = 1; ripple = 0; breeze = looks = 0; drawn = false; }
     else breeze = max(breeze, air || 0);
     if (!frame && visible && !document.hidden) { last = performance.now(); again(); }
   };
@@ -341,13 +355,18 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
 
   /* The visitor's eye follows the pointer, a finger drawn across, the way a phone is held. */
   const gaze = (x, y) => { x = clamp(x, -1, 1); eyeX.to = x * free[+(x > 0)]; eyeY.to = clamp(y, -1, 1) * (tall ? y > 0 ? .08 : .13 : .17); };
+  // The letters of his name come out to meet whoever is near them. A spot of the page lies on the wall where one sees it from here.
+  const feel = event => {
+    const b = desk.getBoundingClientRect(), q = (FAR + WALL) / FAR, x = eyeX.x + ((event.clientX - b.left - ox) / m - eyeX.x) * q, y = eyeY.x + ((oy - event.clientY + b.top) / m - eyeY.x) * q, near = x > box[0] - .05 && x < box[0] + box[2] + .05 && y < box[1] + .05 && y > box[1] - box[3] - .05;
+    lift.to = near ? RISE : 0; if (!near) return; if (lift.x < .003) { feelX.x = x; feelY.x = y; } feelX.to = x; feelY.to = y;
+  };
   if (!still) {
-    hear(window, 'pointermove', event => { if (event.pointerType === 'touch') return; gaze(event.clientX / innerWidth * 2 - 1, 1 - event.clientY / innerHeight * 2); wake(.4); }, {passive: true});
-    hear(document.documentElement, 'pointerleave', () => { gaze(0, 0); wake(); });
+    hear(window, 'pointermove', event => { if (event.pointerType === 'touch') return; gaze(event.clientX / innerWidth * 2 - 1, 1 - event.clientY / innerHeight * 2); feel(event); wake(.4); }, {passive: true});
+    hear(document.documentElement, 'pointerleave', () => { gaze(0, 0); lift.to = 0; wake(); });
     let finger = null;
-    hear(desk, 'pointerdown', event => { if (event.pointerType === 'touch') finger = {id: event.pointerId, x: event.clientX, y: event.clientY}; wake(.6); }, {passive: true});
-    hear(desk, 'pointermove', event => { if (finger && finger.id === event.pointerId) { gaze((finger.x - event.clientX) / 130, (event.clientY - finger.y) / 160); wake(.4); } }, {passive: true});      // the room is pushed along with the finger
-    for (const end of ['pointerup', 'pointercancel']) hear(window, end, event => { if (finger && finger.id === event.pointerId) { finger = null; if (!level) gaze(0, 0); wake(.4); } });
+    hear(desk, 'pointerdown', event => { if (event.pointerType === 'touch') { finger = {id: event.pointerId, x: event.clientX, y: event.clientY}; feel(event); } wake(.6); }, {passive: true});
+    hear(desk, 'pointermove', event => { if (finger && finger.id === event.pointerId) { gaze((finger.x - event.clientX) / 130, (event.clientY - finger.y) / 160); feel(event); wake(.4); } }, {passive: true});      // the room is pushed along with the finger
+    for (const end of ['pointerup', 'pointercancel']) hear(window, end, event => { if (finger && finger.id === event.pointerId) { finger = null; lift.to = 0; if (!level) gaze(0, 0); wake(.4); } });
     hear(window, 'scroll', () => { if (!level) eyeY.to = -clamp(scrollY / 300, 0, 1) * .15; wake(.4); }, {passive: true});
   }
   let level = null, felt = null;
@@ -369,7 +388,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
     count.observe(canvas, {box: 'device-pixel-content-box'}); eyes.push(count);
   } catch {}
   hear(things, 'load', refit);
-  hear(document, 'visibilitychange', () => { if (document.hidden) return; if (!still) eyeX.v += 1.6; wake(.8); });          // welcome back
+  hear(document, 'visibilitychange', () => { if (document.hidden) return; if (!still) { eyeX.v += 1.6; ripple = 1; } wake(.8); });          // welcome back
   hear(canvas, 'webglcontextlost', lose);
   wake();
   return {

@@ -3,17 +3,14 @@
    drawn, the blocks made of plain style (style.css) stay. The light that reaches them was worked out in the same room (see robot.js).
    Lengths are metres, seen from the eye: x to the right, y up, z towards the visitor. */
 'use strict';
-window.liveBlocks = async function ({shelf, still}) {
+window.liveBlocks = async function ({shelf, sign: signOf, still}) {
   const {PI, tan, sin, cos, min, max, abs, sign, round, pow} = Math, FAR = 2.3, links = [...shelf.querySelectorAll('a')], TILT = parseFloat(getComputedStyle(shelf).getPropertyValue('--turn')) * PI / 180;
   const canvas = document.createElement('canvas'); canvas.className = 'blocks'; canvas.setAttribute('aria-hidden', 'true');
   const gl = canvas.getContext('webgl2', {alpha: true, antialias: true, depth: true}); if (!gl) throw new Error('no WebGL 2');
   const load = async source => { const image = new Image(); image.src = source; await image.decode(); return image; }, light = await load('data:image/webp;base64,UklGRtYCAABXRUJQVlA4IMoCAADQGQCdASqAAGAAPj0aikMiIaEXqs2YIAPEtIBogHaH/5Y3/qWMCpWSZ0JhgwURDTM6nRKtSu/Y6SBUQpI1duudM3BbA2eVlTk1aeYWhuhcpMa0X0J6VjfuM5lpWO48ymVtYpbv5ODxTWr9Q15TDjBdPWCcdFyonyVVAc/TU4Ww2h58sdlBXJoy0MnrrYSnX2PtamjAU/kgVTOVKfFnITVhP/6SWIQPfZLJAWHBKIba+YuQuLL1c27FDCSYibbdD9TgxJGnZepghSGLOmCdIURJdz7np+4mwAD+/m21zjAi/Jr7PpbnAjJ+O7BVVnfdQ6H+DwygUCPKirrHZYtMB6IY/ufDzjONi6B8dIKEi0/myKy493T/l1cYwl1WvVl3uuoTV4YBqK9dK6sJu5hay2ERn4g/6Zj80Bgz23O2/kplRU5mW8cGkZ/QDzB8y12c0sz/pzcRfxhlq9brEVFxu8WLk5djiwpceXySoWfqLZKdP/ov/ndbozvIo8p3crorngHRb/alHwYYEuhsfor26ZWrdFslO+zNsuT+R/asRX0O80W83wR+wLBZt3NMXrqmEqj2G0QjSAfNLVi0/fXoAlwvYSV84k7g/lIlqpNtexNnJrsrXiUh7tKpMh8xkbIXh9GAWKujPGoeYVlKs09f7ICYGdaLbE4SxZwhNbBhIPDyviBjKfNbWNbE04snMl5w6DYrmBm4kbL7Iw8jzFC3i46q3yOxWjpP5M+7zHrxpqkupVUucfhB4xH2SEyLJuqnudA7u/J4COm4di3w8wldx32udBDJ+C7KchNy24rmXjXCV3L5Ra37P+T83OQCbJh/rZUcyYvlUc/XgKGfQ+REYyiH57qASFc4nkGPufWmotEczS044/2PvWEDzk3/TpW/sjOc/JiW0XvGTlL83TBm+sfzzPymy7qFXFhXt5KpaE/5rH3amRf3wBREAAA=');
-  // The signs, taken from the page itself, side by side in one picture
+  // Their signs, side by side in one picture
   const CELL = 256, sheet = document.createElement('canvas'); sheet.width = CELL * links.length; sheet.height = CELL; const pen = sheet.getContext('2d');
-  await Promise.all(links.map(async (link, i) => {
-    const symbol = document.querySelector(link.querySelector('use').getAttribute('href')), svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${CELL}" height="${CELL}" viewBox="${symbol.getAttribute('viewBox')}" color="#fff" fill="none" stroke="#fff" stroke-width="${symbol.getAttribute('stroke-width') || 1.9}" stroke-linecap="round" stroke-linejoin="round">${symbol.innerHTML}</svg>`;
-    pen.drawImage(await load('data:image/svg+xml,' + encodeURIComponent(svg)), i * CELL + 12, 12, CELL - 24, CELL - 24);
-  }));
+  (await Promise.all(links.map(signOf))).forEach((sign, i) => pen.drawImage(sign, i * CELL + 12, 12, CELL - 24, CELL - 24));
 
   // One block: a slab with the outline |x|^5 + |y|^5 = 1 and rounded edges, drawn five times. Each point of it: which corner of the slab it belongs to, and which way it faces
   const data = [], index = [], N = 5, round_ = 112, edges = [];
@@ -54,8 +51,8 @@ window.liveBlocks = async function ({shelf, still}) {
       vec3 base, ink = vec3(1.); vec2 on = own.xy * vec2(.5, -.5) + .5;
       if (which == 0) base = mix(vec3(.110, .500, .980), vec3(.070, .410, .890), on.y);
       else if (which == 1) { float t = length(on - vec2(.24, .98)) / 1.24; base = mix(mix(vec3(1., .745, .302), vec3(.918, .290, .173), smoothstep(0., .30, t)), mix(vec3(.804, .149, .451), vec3(.392, .255, .769), smoothstep(.60, .90, t)), smoothstep(.30, .60, t)); }
-      else if (which == 2) base = vec3(.066, .070, .086);
-      else if (which == 3) base = vec3(.150, .172, .200);
+      else if (which == 2) base = vec3(.040, .043, .056);
+      else if (which == 3) base = vec3(.135, .155, .182);
       else { base = vec3(.965, .965, .955); ink = vec3(.055); }
       base = lin(base); float a = mark(q) * face;
       if (which == 2) { base = mix(base, lin(vec3(.145, .957, .933)), mark(q + vec2(.022, -.014)) * face); base = mix(base, lin(vec3(.996, .173, .333)), mark(q - vec2(.022, -.014)) * face); }
@@ -63,8 +60,9 @@ window.liveBlocks = async function ({shelf, still}) {
       n = normalize(n - (dFdx(here) * 0. + vec3(rise.x, rise.y, 0.)) * .30);
       base = mix(base, lin(ink), a);
       float nook = mix(.42, 1., smoothstep(0., .55, height / (2. * size.y) + .30 * max(n.y, 0.))); nook = mix(1., nook, clamp(.75 - .5 * n.y, 0., 1.));
-      vec3 r = reflect(-E, n); float F = pow(1. - clamp(dot(E, n), 0., 1.), 5.), dull = which == 4 ? .6 : 1., deep = which == 2 || which == 3 ? .6 : 1.;
-      vec3 c = base * falls(n) * nook / .118 + ((around(r, 1.) * (.030 * deep + .45 * F) + around(r, 0.) * (.034 + .30 * F)) * dull + max(-rise.x + rise.y, 0.) * .010) * nook / .118;
+      vec3 r = reflect(-E, n); float F = pow(1. - clamp(dot(E, n), 0., 1.), 5.), dull = which == 4 ? .6 : 1., deep = which == 2 ? .16 : which == 3 ? .30 : .62;
+      vec3 gloss = around(r, 1.) * (.030 * deep + .45 * F) + around(r, 0.) * (.040 + .30 * F); if (deep < .5) gloss = mix(vec3(dot(gloss, vec3(1./3.))), gloss, .25);      // black is to look black, not like the floor it mirrors
+      vec3 c = base * falls(n) * nook / .118 + (gloss * dull + max(-rise.x + rise.y, 0.) * .010) * nook / .118;
       c = pow(clamp(c / (1. + .08 * c * c), 0., 1.), vec3(1. / 2.2)); o = vec4(c, 1.) * (mirror > 0. ? mirror * smoothstep(.55, 0., height / (2. * size.y)) : 1.);
     }`], [`
     uniform vec4 span; out vec2 at; void main() { vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1); at = mix(span.xy, span.zw, c); gl_Position = seen(vec3(at.x, ground + .0003, at.y)); }`, `
