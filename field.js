@@ -75,7 +75,10 @@ function picture(i){
  if(!still.getAttribute('src').startsWith(file+'.')){still.previousElementSibling.srcset=file+'.avif';still.src=file+'.webp'}
  const w=parseFloat(still.style.width),x=parseFloat(still.style.left),y=parseFloat(still.style.top);
  draw2D((places[i]||[]).map(([a,b])=>[x+w*(.5+a/2),y+w/1.25*(.5-b/2)]),w/1.25);
+ // The names wait for the picture that they point into.
+ story.classList.toggle('moving',!still.complete);
 }
+for(const type of ['load','error'])still.addEventListener(type,()=>{if(!story.classList.contains('live'))story.classList.remove('moving')});
 
 /* Labels */
 let shown=[];

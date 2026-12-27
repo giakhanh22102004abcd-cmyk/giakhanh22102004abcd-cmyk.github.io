@@ -218,8 +218,10 @@ function start(root,key){
   Object.assign(still.style,{width:wide+'px',left:x+'px',top:y+'px'});
   const at=spots[number]||{};
   draw2D(labels.map(l=>{const [a,b]=at[l.mark]||[.5,.5];return [x+a*wide,y+b*tall]}),0,0);
-  root.classList.remove('moving');
+  // The names wait for the picture that they point into.
+  root.classList.toggle('moving',!still.complete);
  }
+ for(const type of ['load','error'])still.addEventListener(type,()=>{if(!root.classList.contains('live'))root.classList.remove('moving')});
 
  /* The flight: the viewer follows like a damped spring. The layers come off one after another,
     and go back on in the opposite order. */

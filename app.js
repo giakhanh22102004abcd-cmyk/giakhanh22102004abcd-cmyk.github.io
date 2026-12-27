@@ -240,7 +240,7 @@ function filterProjects(){
 }
 // The list of skills is only fetched by someone who is about to use it.
 let skillList;
-const loadSkills=window.loadSkills=()=>skillList??=new Promise(done=>document.head.append(Object.assign(document.createElement('script'),{src:'match.js?v=20261227e',onload(){searchIndex=null;done();drawTools();filterProjects()},onerror:()=>done()})));
+const loadSkills=window.loadSkills=()=>skillList??=new Promise(done=>document.head.append(Object.assign(document.createElement('script'),{src:'match.js?v=20261227f',onload(){searchIndex=null;done();drawTools();filterProjects()},onerror:()=>done()})));
 query.addEventListener('focus',loadSkills,{once:true});
 function showProjects({text='',source=false}={}){query.value=text;sourceOnly.checked=source;if(text)loadSkills();filterProjects()}
 showProjects({text:typeof restored.query==='string'?restored.query:'',source:restored.sourceOnly===true});
@@ -357,7 +357,7 @@ function projectPage(p){
    projects comes near, or when a project opens before that. */
 let caseFile;
 function loadCases(){
- return caseFile??=Promise.all([['script','src','cases.js?v=20261227e'],['link','href','cases.css?v=20261227e']].map(([tag,key,file])=>new Promise((done,failed)=>
+ return caseFile??=Promise.all([['script','src','cases.js?v=20261227f'],['link','href','cases.css?v=20261227f']].map(([tag,key,file])=>new Promise((done,failed)=>
   document.head.append(Object.assign(document.createElement(tag),{[key]:file,onload:done,onerror:failed},tag==='link'?{rel:'stylesheet'}:{}))))).catch(()=>{caseFile=null});
 }
 async function fillCase(p){
