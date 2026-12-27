@@ -75,7 +75,7 @@ const SCAN = {
   save: {key: get('.save'), title: ['Quét để lưu số', 'Scan to save me'], again: ['Tải tệp', 'Get file'], does: ['lưu tên, số và email của Khánh', 'save my name, phone and email'], told: ['Quét mã để lưu số vào điện thoại', 'Scan the code to save my number']}
 };
 const nameCodes = () => {
-  for (const which in SCAN) { const word = SCAN[which].key.querySelector('span'); word.textContent = asked === which ? say(...SCAN[which].again) : say(word.dataset.vi, word.dataset.en); }
+  for (const which in SCAN) { const word = SCAN[which].key.querySelector('span'); word.textContent = asked === which && desk.classList.contains('turned') ? say(...SCAN[which].again) : say(word.dataset.vi, word.dataset.en); }
   const {title, does} = SCAN[asked] || {title: ['Quét để liên hệ', 'Scan to contact me'], does: ['mở trang này trên điện thoại', 'open this page on a phone']};
   get('#scan').textContent = say(...title);
   if (asked) get('.back b').textContent = say(...title);
@@ -95,7 +95,7 @@ const sides = all('.sides button');
 function setCode(which) {
   asked = which;
   if (which) for (const svg of all('.code')) drawCode(svg, which);
-  desk.classList.toggle('turned', !!which && broad.matches);
+  if (!pass.open) desk.classList.toggle('turned', !!which && broad.matches);
   pass.classList.toggle('asked', !!which);
   for (const side of sides) side.setAttribute('aria-pressed', side.value === which);
   nameCodes();
@@ -220,6 +220,12 @@ get('#words').addEventListener('click', async () => {
    apps often can do neither: there it is shown large, to be held and saved. */
 const picture = get('.picture'), sheet = get('.sheet'), touch = matchMedia('(hover: none)');
 let photo = null;
+
+/* Browsers inside other apps do not always let one ring. There the same press copies the number, and whoever is still here a moment later is told so. */
+if (inApp) for (const key of all('a[href^="tel:"], #text')) key.addEventListener('click', () => {
+  const number = say('0941761768', '+84941761768'); navigator.clipboard?.writeText(number).catch(() => legacyCopy(number)) ?? legacyCopy(number);
+  setTimeout(() => { if (!document.hidden) message(key.id ? say('Đã chép số. Chưa mở được thì dán vào phần tin nhắn', 'Number copied. If nothing opens, paste it into your messages') : say('Đã chép số. Chưa gọi được thì dán vào phần gọi điện', 'Number copied. If no call starts, paste it into your dialler'), {done: true, time: 5600}); }, 1600);
+});
 
 /* Whoever comes back from ringing him is shown how to keep the number: once, and not whoever has it already. */
 let rang = 0;
@@ -348,6 +354,7 @@ if (!inApp && (android || quick)) {
 if (location.hash === '#ar') { message(say('Máy này chưa đặt được robot vào phòng', 'This phone cannot put the robot in your room'), {time: 5000}); history.replaceState(null, '', location.pathname + location.search); }
 
 /* Kept on a home screen, the page is his card: it opens with the code, and does so without a network too (sw.js). */
+addEventListener('beforeinstallprompt', event => event.preventDefault());      // it is not offered to passers-by: whoever wants it finds it in the browser's menu
 if ((matchMedia('(display-mode: standalone)').matches || navigator.standalone) && navigator.serviceWorker) {
   const seen = () => [location.href.split('#')[0], ...performance.getEntriesByType('resource').map(entry => entry.name)];
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(({active}) => { active.postMessage(seen()); setTimeout(() => active.postMessage(seen()), 7000); }).catch(() => {});
@@ -368,7 +375,8 @@ desk.addEventListener('lost', event => {
 // Once, when everything has come to rest, a light runs over the number and the telephone rings.
 const greet = () => { briefly(get('.number'), 'shine', 1400); briefly(get('.call'), 'act', 950); };
 desk.addEventListener('landed', () => { if (!robot) greet(); }, {once: true});      // where the robot is, it does so when it points at the number
-const begin = () => Promise.resolve().then(() => window.liveRoom({desk, things: get('.things'), name: get('#name'), craft: get('.role b'), sign: plate, near: [shelf, get('.reach'), get('.rows'), pass], still: calm.matches}))
+const drawers = new Promise(done => document.readyState === 'complete' ? done() : document.addEventListener('DOMContentLoaded', done, {once: true}));      // this script comes first, so that every key answers at once; what draws comes after it
+const begin = () => drawers.then(() => window.liveRoom({desk, things: get('.things'), name: get('#name'), craft: get('.role b'), sign: plate, near: [shelf, get('.reach'), get('.rows'), pass], still: calm.matches}))
   .then(room => { live = room; tilt.hidden = !live.asks; company().catch(() => {}); }).catch(() => { settle(); setTimeout(greet, 600); });
 if (root.classList.contains('arriving')) { setTimeout(() => root.classList.remove('arriving'), 3500); begin(); }
 
@@ -386,12 +394,19 @@ function signOf(key) {
   return signs.get(key);
 }
 
+/* On the first days of a year, by the sun and by the moon, it wishes one well: '2027', 'Tết' */
+function feast() {
+  const day = Math.floor((Date.now() + 7 * 36e5) / 864e5), now = new Date(day * 864e5), year = now.getUTCFullYear(), since = date => day - Date.parse(date) / 864e5;
+  const within = (days, before, after) => days >= -before && days <= after; if (within(since(`${year}-01-01`), 0, 2)) return `${year}`; if (within(since(`${year + 1}-01-01`), 1, 0)) return `${year + 1}`;
+  return ['2027-02-06', '2028-01-26', '2029-02-13', '2030-02-02', '2031-01-23'].some(first => within(since(first), 1, 5)) ? 'Tết' : '';
+}
+
 /* Somebody keeps him company: a small robot that greets, looks at what one is about to press, and shows it on its face. */
 async function company() {
   const here = live, who = await window.liveRobot({desk, still: calm.matches}); if (live !== here) return who.leave();
   // Whoever comes from one of his places is greeted with its sign
   const trail = `${document.referrer} ${location.search} ${navigator.userAgent}`, place = [['tiktok', /tiktok|ttclid|musical_ly|bytedance/i], ['instagram', /instagram|igsh/i], ['facebook', /facebook\.com|fb\.com|fbclid|messenger\.com|FBA[NV]|FB_IAB/i], ['github', /\/\/github\.com/i], ['notion', /notion\.(so|site|com)/i]].find(([, known]) => known.test(trail))?.[0];
-  const hello = place && await signOf(get(`.shelf .${place}`)).catch(() => null); if (live !== here) return who.leave();
+  const hello = feast() || place && await signOf(get(`.shelf .${place}`)).catch(() => null); if (live !== here) return who.leave();
   here.canvas.after(who.canvas, who.touch); here.receive(who); robot = who; who.enter(greet, hello);
   const ears = new AbortController(), hear = (what, act, whom = document) => whom.addEventListener(what, act, {passive: true, signal: ears.signal}); desk.addEventListener('lost', () => ears.abort(), {once: true});
   // Whatever one is about to press, its sign comes up on its face. The keys below it, it points at; for the rest a glance will do.
@@ -409,7 +424,7 @@ async function company() {
     who.poke(greet); if (!touch.matches || who.touch.dataset.known) return; who.touch.dataset.known = '1';      // a mouse finds out by itself, a finger is told once
     setTimeout(() => { if (robot === who) message(say('Giữ ngón tay trên robot để nhấc nó lên', 'Hold a finger on the robot to pick it up') + (ar.hidden ? '' : say('. Bấm AR để đặt nó vào phòng bạn', '. Tap AR to put it in your room')), {time: ar.hidden ? 3400 : 5200}); }, 1300);
   });
-  hear('glance', () => blocks?.wave(), desk);
+  hear('glance', () => blocks?.wave(), desk); hear('number', () => briefly(get('.number'), 'shine', 1400), desk);      // what it looks at answers
   hear('thud', event => { blocks?.wave(event.detail); live?.thud(event.detail); }, desk);      // it was dropped: the step shakes
   while (shelf.classList.contains('placed')) await new Promise(done => setTimeout(done, 150));      // the blocks of the page have come to rest: now they can be drawn as real ones
   if (live !== here) return; const five = await window.liveBlocks({shelf, sign: signOf, still: calm.matches}); if (live !== here) return five.leave(); blocks = five; here.receive(five);

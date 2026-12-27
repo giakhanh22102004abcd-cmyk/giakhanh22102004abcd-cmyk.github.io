@@ -234,7 +234,7 @@ window.liveRobot = async function ({desk, still}) {
   const rouse = () => { seen = clock(); if (!asleep) return; asleep = false; aim = null; open.to = 1; squash.v = -.8; forget(); soon(3, live); };
   function live() {                           // left alone, it blinks, and now and then looks about
     if (clock() - seen > 75) return doze(); if (abs(STAND[0] - HOME) > .01 && !up) return trot();
-    blink(); if (!(++blinks % 3) && !aim && !tell.to) { const what = ++idle % 4; if (what === 3 && works()) return soon(8, live); const [where, long] = [[HIM, 1.5], [number(), 1.3], [places(), 1.7], [HIM, 1.5]][what]; aim = where; if (what === 2) desk.dispatchEvent(new Event('glance')); soon(long, () => { if (aim === where) aim = null; }); if (what === 1) soon(.4, () => { lean.to = .09; }), soon(long, () => { lean.to = 0; }); }
+    blink(); if (!(++blinks % 3) && !aim && !tell.to) { const what = ++idle % 4; if (what === 3 && works()) return soon(8, live); const [where, long] = [[HIM, 1.5], [number(), 1.3], [places(), 1.7], [HIM, 1.5]][what]; aim = where; if (what === 2) desk.dispatchEvent(new Event('glance')); if (what === 1) desk.dispatchEvent(new Event('number')); soon(long, () => { if (aim === where) aim = null; }); if (what === 1) soon(.4, () => { lean.to = .09; }), soon(long, () => { lean.to = 0; }); }
     soon(2.4 + random() * 3.6, live);
   }
   const number = () => middle(desk.querySelector('.number')), places = () => middle(desk.querySelector('.shelf'));
