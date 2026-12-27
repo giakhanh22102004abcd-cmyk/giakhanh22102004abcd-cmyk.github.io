@@ -50,7 +50,7 @@ jobs:
               .things{left:0!important;top:0!important;width:${w}px!important;height:${m * th}px!important}.live{height:${h}px!important}.reach,.places,.tools,.plate,.role,.reachable,.notice,.robot,.blocks{visibility:hidden!important}*{animation:none!important}`}); });
             await p.goto(url); await p.waitForSelector('.desk.alive', {timeout: 90000}); await p.waitForTimeout(1500);
             await p.evaluate(() => { eval('live').pose({looks: 32, ex: 0, ey: 0}); }); await p.waitForTimeout(500);
-            await p.screenshot({path: `${out}/${ten}.png`, clip: {x: 0, y: 0, width: w, height: h}}); console.log(ten, w * dpr, h * dpr); await c.close();
+            await p.screenshot({path: `${out}/${ten}.png`, clip: {x: 0, y: 0, width: w, height: h}, timeout: 170000}); console.log(ten, w * dpr, h * dpr); await c.close();
           }
           await b.close(); s.close();
           HET
@@ -80,7 +80,7 @@ jobs:
             await p.waitForSelector('canvas.robot', {state: 'attached', timeout: 60000}); await p.waitForTimeout(400);
             if (ten === 'og') { await p.waitForSelector('.shelf.drawn', {timeout: 60000}); await p.waitForTimeout(900); }
             await p.evaluate(ten => { eval('live').pose({looks: 24, ex: 0, ey: 0}); eval('robot').pose({hands: [[1.9, .72, .15]], glad: 1, lean: -.07, yaw: .16}); }, ten); await p.waitForTimeout(500);
-            await p.screenshot({path: `${out}/${ten}.png`, clip: {x: 0, y: 0, width: w, height: h}}); console.log(ten, w * 2, h * 2); await c.close();
+            await p.screenshot({path: `${out}/${ten}.png`, clip: {x: 0, y: 0, width: w, height: h}, timeout: 170000}); console.log(ten, w * 2, h * 2); await c.close();
           }
           await b.close(); s.close();
           HET
