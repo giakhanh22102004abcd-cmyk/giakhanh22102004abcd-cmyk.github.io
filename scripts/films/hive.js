@@ -113,14 +113,14 @@ self.film={
      if(done>0){
       // He takes the lid by its sides, turns with it and lays it on the table, turns back, takes a frame by its two
       // ends and only then lifts it. A hand is on every thing that moves.
-      const a=S(D+2.75,D+3.1,t),k=S(D+4.2,D+4.85,t),turned=lidTurn(t)-S(D+4.25,D+4.85,t),high=lidUp(t),rise=combUp(t),[fy,fz]=combAt(rise),bow=mix(.34,.52,k)*a*(1-.92*rise),out=sin(PI*k);
+      const a=S(D+2.75,D+3.1,t),k=S(D+4.2,D+4.85,t),turned=lidTurn(t)-S(D+4.25,D+4.85,t),high=lidUp(t),rise=combUp(t),[fy,fz]=combAt(rise),bow=mix(.42,.72,k)*a*(1-.94*rise),out=sin(PI*k);
       keeper.root.rotation.y+=ASIDE*turned;
       const grab=s=>{const x=[s*mix(.345,.304,a),high-.045,FAR-.17],y=[s*.276,fy+.125,fz];return [mix(x[0],y[0],k)+s*.10*out,mix(x[1],y[1],k)+.09*out,mix(x[2],y[2],k)]};
       // The fingers go under the edge of the lid, later round the ends of the frame, the thumbs lie on top.
       p.hands=Object.fromEntries([['L',1],['R',-1]].map(([n,s])=>[n,keeper.arm(n,a,{at:grab(s),hold:[.085,.022,.020],along:[-s*.22,-.18,1],up:[-s*.10,1,.20],pole:[s*.85,-.8,-.3],grip:'hold'})]));
       // Small steps on the spot while he turns.
       if(p.feet)for(const [u,n] of [[turned*2,'L'],[turned*2-1,'R']])p.feet[n][2]+=.045*sin(PI*clamp(u));
-      p.nod=.34-.12*rise;p.bow=bow+.03;p.turn=0}
+      p.nod=.34-.12*rise;p.bow=bow+.03;p.turn=0;p.down=(p.down||0)+(.05*a+.07*k)*(1-rise)}
      keeper.pose(p)}
    }
    {const th=ASIDE*lidTurn(t),up=t>D+3.1;lid.position.set(up?sin(th)*FAR/.40:0,up?(lidUp(t)-.86)/.40:0,up?(cos(th)-1)*FAR/.40:0);lid.rotation.y=up?th:0;hollow.visible=up;table.visible=t>=X}

@@ -23,7 +23,7 @@ self.film={
   /* The reader at his desk, with the thick handbook. */
   const desk1=group(scene),table=desk(1.6,.80,.74,{legs:0x2a2522});desk1.add(table);
   const pc=laptop(texture(crop(screen,[0,0,1770,1097],1770)));pc.position.set(.34,.74,-.04);pc.rotation.y=PI-.22;desk1.add(pc);
-  const reader=await man({who:'office'});scene.add(reader.root);const seat=chair(0x4a3a30);seat.position.set(0,0,-.70);desk1.add(seat);
+  const reader=await man({who:'office'});scene.add(reader.root);const seat=chair(0x4a3a30);seat.position.set(0,0,-.70+reader.closer);desk1.add(seat);
   const brass=metal(0xc99a4e,{roughness:.28,metalness:.8,emissive:0x2c1c06});
   const lampOf=group(desk1);lampOf.position.set(-.62,.74,-.22);{put(new T.CylinderGeometry(.075,.085,.02,40),brass,0,.01,0,lampOf);put(new T.CylinderGeometry(.009,.009,.34,14),brass,0,.18,0,lampOf);put(new T.CylinderGeometry(.075,.13,.12,48,1,true),clay(0x1f6b52,{side:T.DoubleSide,roughness:.3}),0,.38,0,lampOf);put(ball3(.04,20),lit(0xffe6b8,1.5),0,.355,0,lampOf)}
   const cup=mug(0xd9c9a8);cup.position.set(.68,.74,.18);desk1.add(cup);
@@ -80,8 +80,8 @@ self.film={
 
   // A place on his screen, from its left and top edge. With a finger he follows the marked line.
   const onScreen=(u,v,lift=0,o=v3())=>{const q=pc.userData.screen;q.updateWorldMatrix(true,false);return q.localToWorld(o.set((u-.5)*.342,(.5-v)*.2124,lift))};
-  const follows=t=>{const k=S(D+.55,D+1.25,t),u=mix(.60,.86,S(D+1.3,D+2.4,t)),p=reader.here(onScreen(u+.012,mix(.86,.700,k),.004+.030*(1-k)));return {nod:.22,bow:.13,turn:.34,hands:{L:reader.tap('L',p,[-.02,.26,.95],[-.86,.46,-.10],{pole:[.85,-1,-.15]}),R:reader.lay('R',[-.21,.785,.40])}}};
-  reader.root.position.set(-.04,0,-.62);reader.pose(sit(follows(D+2)));self.held=onto(pc.userData.screen,{side:.05,over:.10,dy:-.004,lay:0,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.5,cy:.48,zoom:1.15}}});self.subject=[reader.root,desk1];
+  const follows=t=>{const k=S(D+.55,D+1.25,t),u=mix(.60,.86,S(D+1.3,D+2.4,t)),p=reader.here(onScreen(u+.012,mix(.86,.700,k),.004+.030*(1-k)));return {nod:.26,bow:.24,fore:.02,turn:.34,hands:{L:reader.tap('L',p,[-.02,.26,.95],[-.86,.46,-.10],{pole:[.85,-1,-.15]}),R:reader.lay('R',[-.21,.785,.40])}}};
+  reader.root.position.set(-.04,0,-.62+reader.closer);reader.pose(sit(follows(D+2)));self.held=onto(pc.userData.screen,{side:.05,over:.10,dy:-.004,lay:0,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.5,cy:.48,zoom:1.15}}});self.subject=[reader.root,desk1];
   const own=paper(marked(1,data.hits[0].rows),.21,.2718);give(reader,'L',own,SHEET);
   const same=badge('check','#1f8f6c',.20);scene.add(same);
   const q0=new T.Quaternion(),q1=new T.Quaternion(),e0=new T.Euler(),a0=v3(),b0=v3(),c0=v3(),READ=[A+1.45,A+2.35,A+3.25],PASS=1.45;
@@ -91,8 +91,8 @@ self.film={
    const away=dissolve(S(A-.1,A+.6,t)*(1-S(D-.1,D+.6,t))),first=away<.5,home=t>D-.2&&t<E-.02;dim(first?0:.62,c,-1.7);
    desk1.visible=reader.root.visible=first;back.visible=!first;
    if(first){
-    const flip=((t*.9)%1),f=t<A?S(.15,.85,flip):0;leafTurn.rotation.z=f*PI*.98;leafTurn.visible=t<A+.6&&flip>.12&&flip<.88;reader.root.position.set(-.04,0,-.62);own.visible=home;
-    if(!home){const scratch=S(2.6,3.2,t)*(1-S(4.4,5,t));reader.pose(sit({nod:.42-.12*scratch,bow:.16,turn:.10*sin(t*1.3),hands:{R:between(reader.arm('R',1,{at:[mix(-.13,.15,f),.795+.075*sin(PI*f),.60],hold:PINCH,along:[.18,-.34,1],up:[1,.25,0],pole:[-.85,-.6,-.35],grip:'pinch'}),reader.arm('R',1,{at:[-.088,1.275+.008*sin(t*13),.085],hold:tipOf('rest',1),along:[.30,.92,-.22],up:[0,-.22,-1],pole:[-.95,-.5,-.1],grip:'rest'}),scratch),L:reader.lay('L',[.205,.785,.44])}}))}
+    const flip=((t*.9)%1),f=t<A?S(.15,.85,flip):0;leafTurn.rotation.z=f*PI*.98;leafTurn.visible=t<A+.6&&flip>.12&&flip<.88;reader.root.position.set(-.04,0,-.62+reader.closer);own.visible=home;
+    if(!home){const scratch=S(2.6,3.2,t)*(1-S(4.4,5,t));reader.pose(sit({nod:.44-.14*scratch,bow:.24-.08*scratch,turn:.10*sin(t*1.3),hands:{R:between(reader.arm('R',1,{at:[mix(-.13,.15,f),.795+.075*sin(PI*f),.57-reader.closer],hold:PINCH,along:[.18,-.34,1],up:[1,.25,0],pole:[-.85,-.6,-.35],grip:'pinch'}),reader.arm('R',1,{at:[-.088,1.275+.008*sin(t*13),.085],hold:tipOf('rest',1),along:[.30,.92,-.22],up:[0,-.22,-1],pole:[-.95,-.5,-.1],grip:'rest'}),scratch),L:reader.lay('L',[.205,.785,.44])}}))}
     else if(t<P)reader.pose(sit(follows(t)));
     else{const look2=S(P+.5,P+1.0,t)*(1-S(E-1.3,E-.7,t));reader.pose(sit({nod:mix(.28,.20,look2),bow:.10,turn:mix(.24,-.10,look2),hands:{L:reader.read('L',1,{at:[.07,1.075,.40],hold:SHEET,lean:.05,look:.62,grip:'tablet'}),R:reader.lay('R',[-.21,.785,.40])}}))}
     own.visible=home&&t>=P;

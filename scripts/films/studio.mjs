@@ -13,7 +13,7 @@ export async function open(name,W,H,view,plain){
  page.on('console',m=>{if(m.type()==='error')console.error(m.text())});page.on('pageerror',e=>console.error(e.message));
  await page.goto(`http://127.0.0.1:${server.address().port}/scripts/films/page.html`);
  const info=await page.evaluate(([n,w,h,v,p])=>window.begin(n,w,h,v,p),[name,W,H,view,plain]);if(!info||info.failed){console.error(info?.failed||'The film could not be opened');process.exit(1)}
- return {info,total:info.steps.reduce((x,y)=>x+y,0),frame:async t=>Buffer.from(await page.evaluate(t=>window.still(t),t),'base64'),places:async times=>(await page.evaluate(t=>window.places(t),times)).list,close:async()=>{await browser.close();server.close()}};
+ return {info,total:info.steps.reduce((x,y)=>x+y,0),frame:async t=>Buffer.from(await page.evaluate(t=>window.still(t),t),'base64'),places:async times=>(await page.evaluate(t=>window.places(t),times)).list,strains:async times=>(await page.evaluate(t=>window.strains(t),times)).list,close:async()=>{await browser.close();server.close()}};
 }
 
 /* Single moments next to each other. */

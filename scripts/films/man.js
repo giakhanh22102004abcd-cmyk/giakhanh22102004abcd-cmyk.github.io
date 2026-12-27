@@ -19,8 +19,9 @@ function walk(way,k=1){
  // The hips are lowest when both feet are on the ground and highest over a straight leg.
  return {feet,swing,down:(.025+.017*cos(4*PI*cycle))*k,twist:.10*cos(2*PI*cycle)*k,bow:.05*k};
 }
-/* The ways of a hand, for one person: tall is how tall he is compared with 1.72 m, hang where his hand hangs. */
-function waysOf({root,tall,hang}){
+/* The ways of a hand, for one person: tall is how tall he is compared with 1.72 m, hang where his hand hangs, closer
+   by how much he moves nearer to a desk than a man with an arm of 58 cm to the wrist. */
+function waysOf({root,tall,hang,closer=0}){
  /* How a hand comes to a thing: from hanging down (u 0) to the pose (u 1). swing: metres that a walk moves it. */
  const arm=(k,u,{at,hold=[0,0,0],face,along,up,pole,grip='rest',swing=0,keep=false})=>{
   const s=k==='L'?1:-1,m=(a,b)=>mix(a,b,u),arc=sin(PI*u),from=[s*(hang[0]-hold[2]),hang[1]-hold[0],hang[2]+hold[1]],P=pole||[s*.9,-1,-.15];
@@ -28,14 +29,14 @@ function waysOf({root,tall,hang}){
   return {at:[m(from[0],at[0])+s*.035*arc,m(from[1],at[1])+.25*abs(swing)*swing,m(from[2],at[2])+.05*arc+swing],hold:hold[3]?[hold[0],hold[1],hold[2],hold[3]*clamp(u)]:hold,face:[m(-s,face[0]),m(0,face[1]),m(0,face[2])],up:[m(0,up[0]),m(0,up[1]),m(1,up[2])],pole:[m(s*.5,P[0]),m(-1,P[1]),m(-.4,P[2])],grip:keep||u>=1?grip:u<=0?'rest':['rest',grip,u]}};
  // Ready ways: a phone that is read, a tablet that is held at its side, fingers on keys, a finger on glass.
  const read=(k,u,{at=[.055,1.335,.365],lean=.24,up=.80,look=.60,...o}={})=>{const s=k==='L'?1:-1;return arm(k,u,{at:[s*at[0],at[1]*tall,at[2]*tall],hold:INPALM,face:[-s*.10,look,-.80],up:[s*lean,up,.60],pole:[s*.95,-1,-.10],grip:'phone',keep:true,...o})};
- const type=(k,lift=0,{x=.105,y=.805,z=.45}={})=>{const s=k==='L'?1:-1;return {at:[s*x,y+lift,z],along:[-s*.16,-.10,1],up:[-s,-.12,0],pole:[s*.75,-.6,-.4],grip:'type'}};
+ const type=(k,lift=0,{x=.105,y=.805,z=.45-closer}={})=>{const s=k==='L'?1:-1;return {at:[s*x,y+lift,z],along:[-s*.16,-.10,1],up:[-s,-.12,0],pole:[s*.75,-.6,-.4],grip:'type'}};
  const tap=(k,at,along,up,o={})=>arm(k,1,{at,hold:TIP,along,up,pole:[(k==='L'?1:-1)*.85,-1,-.10],grip:'touch',...o});
  // Hands that rest: on the thighs of someone who sits, or on a table top.
- const lap=()=>Object.fromEntries([['L',1],['R',-1]].map(([k,s])=>[k,arm(k,1,{at:[s*.150,.600,.350],along:[-s*.24,-.14,1],up:[-s,.10,0],pole:[s*.8,-.3,-.6],grip:'flat'})]));
+ const lap=()=>Object.fromEntries([['L',1],['R',-1]].map(([k,s])=>[k,arm(k,1,{at:[s*.150,.600+.35*closer,.350-1.9*closer],along:[-s*.24,-.14,1],up:[-s,.10,0],pole:[s*.8,-.3,-.6],grip:'flat'})]));
  const lay=(k,at,o={})=>{const s=k==='L'?1:-1;return arm(k,1,{at,along:[-s*.34,-.10,1],up:[-s,.10,0],pole:[s*.8,-.6,-.35],grip:'flat',...o})};
  // A point of the room as this person sees it: x to the left, z to the front.
  const here=p=>{const a=root.rotation.y,x=p.x-root.position.x,z=p.z-root.position.z;return [cos(a)*x-sin(a)*z,p.y,sin(a)*x+cos(a)*z]};
- return {arm,read,type,tap,lap,lay,here};
+ return {arm,read,type,tap,lap,lay,here,closer};
 }
 async function man({shirt=0x85a0af,trousers=0x2f3c4a,skin=0xc08a66,hair=0x1d1715,hat=null,size=1,...look}={}){
  if(look.who)return actor({hat,size,...look});

@@ -12,25 +12,44 @@ const figureOf=who=>{if(!crowd.has(who))crowd.set(who,(async()=>{
 const turnOf=(x,y,z,order='YXZ')=>new T.Quaternion().setFromEuler(new T.Euler(x,y,z,order));
 /* A turn that brings one limb into another place: along is its way, pole the side to which it bends. */
 const frameOf=(()=>{const x=v3(),z=v3(),m=new T.Matrix4();return (along,pole)=>{const y=along.clone().normalize();z.copy(pole).addScaledVector(y,-pole.dot(y)).normalize();x.crossVectors(y,z);return new T.Quaternion().setFromRotationMatrix(m.makeBasis(x,y,z.clone()))}})();
+/* The figures are drawn with few triangles. Here every triangle of cloth and skin becomes four, and the new points in
+   the middle of its edges are pushed out to where a round body would have them, half way between the planes that touch
+   it at both ends. Both neighbours of an edge get the same point, so nothing opens. */
+function rounder(d){
+ if(d.fine)return d.fine;const n=d.n,P=d.take(Int16Array,d.at.pos,n*3),N=d.take(Int8Array,d.at.nor,n*4),U=d.take(Uint16Array,d.at.uv,n*2),J=d.take(Uint8Array,d.at.ji,n*4),W=d.take(Uint8Array,d.at.jw,n*4),I=d.take(Uint16Array,d.at.ix,d.t*3);
+ const same=new Map(),weld=new Uint16Array(n);for(let i=0;i<n;i++){const k=P[3*i]+','+P[3*i+1]+','+P[3*i+2];if(!same.has(k))same.set(k,i);weld[i]=same.get(k)}
+ const round=(a,b)=>{const m=[0,1,2].map(c=>(P[3*a+c]+P[3*b+c])/2),o=[0,0,0];for(const e of [a,b]){const x=N[4*e]/127,y=N[4*e+1]/127,z=N[4*e+2]/127,h=(m[0]-P[3*e])*x+(m[1]-P[3*e+1])*y+(m[2]-P[3*e+2])*z;o[0]-=.5*h*x;o[1]-=.5*h*y;o[2]-=.5*h*z}return o};
+ const edges=new Map(),mid=new Map(),at=(a,b)=>a<b?a*65536+b:b*65536+a,from=[],parts=[];let made=n;const index=[];
+ for(const [o,c,k] of d.parts)if(k<2)for(let i=o;i<o+c;i+=3)for(let j=0;j<3;j++){const a=I[i+j],b=I[i+(j+1)%3],key=at(weld[a],weld[b]),q=round(a,b),e=edges.get(key)||[0,0,0,0];for(let x=0;x<3;x++)e[x]+=q[x];e[3]++;edges.set(key,e)}
+ for(const [o,c,k] of d.parts){const start=index.length;
+  if(k>1)for(let i=o;i<o+c;i++)index.push(I[i]);
+  else for(let i=o;i<o+c;i+=3){const v=[I[i],I[i+1],I[i+2]],m=v.map((a,j)=>{const b=v[(j+1)%3],key=at(a,b);if(!mid.has(key)){mid.set(key,made++);from.push([a,b,edges.get(at(weld[a],weld[b]))])}return mid.get(key)});index.push(v[0],m[0],m[2],m[0],v[1],m[1],m[2],m[1],v[2],m[0],m[1],m[2])}
+  parts.push([start,index.length-start,k])}
+ const grow=(A,w,K)=>{const o=new K(made*w);o.set(A);return o},p=grow(P,3,Float32Array),nn=grow(N,4,Float32Array),u=grow(U,2,Uint16Array),ji=grow(J,4,Uint8Array),jw=grow(W,4,Uint8Array),mix2=(a,b)=>{const all=new Map();for(const e of [a,b])for(let x=0;x<4;x++)if(W[4*e+x])all.set(J[4*e+x],(all.get(J[4*e+x])||0)+W[4*e+x]);const l=[...all].sort((x,y)=>y[1]-x[1]).slice(0,4),t=l.reduce((x,y)=>x+y[1],0);return l.map(([j,w])=>[j,Math.round(w*255/t)])};
+ from.forEach(([a,b,e],i)=>{const v=n+i;for(let x=0;x<3;x++){p[3*v+x]=(P[3*a+x]+P[3*b+x])/2+.75*e[x]/e[3];nn[4*v+x]=N[4*a+x]+N[4*b+x]}const l=Math.hypot(nn[4*v],nn[4*v+1],nn[4*v+2])||1;for(let x=0;x<3;x++)nn[4*v+x]*=127/l;for(let x=0;x<2;x++)u[2*v+x]=(U[2*a+x]+U[2*b+x])/2;const l2=mix2(a,b);l2.forEach(([j,w],x)=>{ji[4*v+x]=j;jw[4*v+x]=w});jw[4*v]+=255-l2.reduce((x,y)=>x+y[1],0)});
+ const morphs=d.morphs.map(([name,a,b,count])=>{const at2=d.take(Uint16Array,a,count),to=d.take(Int16Array,b,count*3),m=new Float32Array(made*3);at2.forEach((v,i)=>{for(let c=0;c<3;c++)m[3*v+c]=to[3*i+c]});from.forEach(([q,r],i)=>{for(let c=0;c<3;c++)m[3*(n+i)+c]=(m[3*q+c]+m[3*r+c])/2});return [name,m]});
+ return d.fine={n:made,parts,p,nn,u,ji,jw,index:new Uint16Array(index),morphs};
+}
 async function figure({who,size=1,tint=null,shade=1}){
- const d=await figureOf(who),n=d.n,g=new T.BufferGeometry(),P=d.take(Int16Array,d.at.pos,n*3),pos=new Float32Array(n*3);for(let i=0;i<pos.length;i++)pos[i]=P[i]/16e3*size;
- const nor=d.take(Int8Array,d.at.nor,n*4),N=new Float32Array(n*3);for(let i=0;i<n;i++)for(let c=0;c<3;c++)N[3*i+c]=nor[4*i+c]/127;
- g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('uv',new T.BufferAttribute(d.take(Uint16Array,d.at.uv,n*2),2,true));
- g.setAttribute('skinIndex',new T.BufferAttribute(d.take(Uint8Array,d.at.ji,n*4),4));g.setAttribute('skinWeight',new T.BufferAttribute(d.take(Uint8Array,d.at.jw,n*4),4,true));
- const ix=d.take(Uint16Array,d.at.ix,d.t*3),names=[];
- g.morphTargetsRelative=true;g.morphAttributes.position=d.morphs.map(([name,a,b,count])=>{const at=d.take(Uint16Array,a,count),to=d.take(Int16Array,b,count*3),m=new Float32Array(n*3);at.forEach((v,i)=>{for(let c=0;c<3;c++)m[3*v+c]=to[3*i+c]/16e3*size});names.push(name);return new T.BufferAttribute(m,3)});
+ const d=await figureOf(who),fine=rounder(d),n=fine.n,g=new T.BufferGeometry(),pos=fine.p.map(x=>x/16e3*size);
+ const N=new Float32Array(n*3);for(let i=0;i<n;i++)for(let c=0;c<3;c++)N[3*i+c]=fine.nn[4*i+c]/127;
+ g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('uv',new T.BufferAttribute(fine.u,2,true));
+ g.setAttribute('skinIndex',new T.BufferAttribute(fine.ji,4));g.setAttribute('skinWeight',new T.BufferAttribute(fine.jw,4,true));
+ const ix=fine.index,names=[];
+ g.morphTargetsRelative=true;g.morphAttributes.position=fine.morphs.map(([name,m])=>{names.push(name);return new T.BufferAttribute(m.map(x=>x/16e3*size),3)});
  // The bones lie side by side in the frame of the person; every pose says for each of them where it stands.
  const bones={},list=d.bones.map(([name,m])=>{const b=new T.Bone(),r=new T.Matrix4().set(...m,0,0,0,1),p=v3().setFromMatrixPosition(r).multiplyScalar(size);b.name=name;b.matrixAutoUpdate=false;const q=new T.Quaternion().setFromRotationMatrix(r);bones[name]={b,p,q,at:p.clone(),turn:new T.Quaternion()};return b});
  const root=new T.Group();root.add(...list);const back=list.map(b=>new T.Matrix4().compose(bones[b.name].p,bones[b.name].q,v3(1,1,1)).invert()),skeleton=new T.Skeleton(list,back);
  const {maps}=d,mat=(map,normalMap,o)=>new T.MeshStandardMaterial({map,normalMap,normalScale:new T.Vector2(1,1),roughness:.82,metalness:0,side:T.DoubleSide,shadowSide:T.BackSide,...o});
  const cloth=mat(maps.body,maps.bodyN,{color:new T.Color(tint??0xffffff).multiplyScalar(shade)}),skin=mat(maps.face,maps.faceN,{roughness:.56,color:new T.Color(shade,shade,shade)}),hair=maps.hair&&mat(maps.hair,null,{roughness:.62,alphaTest:.42,shadowSide:T.DoubleSide}),things=maps.things&&mat(maps.things,null,{roughness:.3,...(d.clear?{transparent:true,depthWrite:false}:{side:T.FrontSide})});
  skin.emissive.set(0x3a1408).multiplyScalar(.16);
- const mesh=(kinds,parent)=>{const q=g.clone();q.morphAttributes=g.morphAttributes;q.morphTargetsRelative=true;q.setIndex(new T.BufferAttribute(ix,1));const mats=[];for(const [a,c,k] of d.parts)if(kinds.includes(k)&&[cloth,skin,hair,things][k]){q.addGroup(a,c,mats.length);mats.push([cloth,skin,hair,things][k])}if(!mats.length)return null;const m=new T.SkinnedMesh(q,mats);m.frustumCulled=false;m.boundingSphere=new T.Sphere(v3(0,.9,0),2.6);m.castShadow=m.receiveShadow=true;m.bind(skeleton,new T.Matrix4());parent.add(m);return m};
+ const mesh=(kinds,parent)=>{const q=g.clone();q.morphAttributes=g.morphAttributes;q.morphTargetsRelative=true;q.setIndex(new T.BufferAttribute(ix,1));const mats=[];for(const [a,c,k] of fine.parts)if(kinds.includes(k)&&[cloth,skin,hair,things][k]){q.addGroup(a,c,mats.length);mats.push([cloth,skin,hair,things][k])}if(!mats.length)return null;const m=new T.SkinnedMesh(q,mats);m.frustumCulled=false;m.boundingSphere=new T.Sphere(v3(0,.9,0),2.6);m.castShadow=m.receiveShadow=true;m.bind(skeleton,new T.Matrix4());parent.add(m);return m};
  const skull=new T.Group();root.add(skull);const trunk=mesh([0],root),things2=mesh([3],root),face=mesh([1,2],skull);
- const B=bones,put2=(name,at,turn)=>{const o=B[name];o.at.copy(at);o.turn.copy(turn);o.b.matrix.compose(at,o.q.clone().premultiply(turn),v3(1,1,1))},after=(parent,name)=>B[name].p.clone().sub(B[parent].p).applyQuaternion(B[parent].turn).add(B[parent].at);
+ // The library gives its women short arms: with these factors the wrist hangs where it does on a person of that height.
+ const long=d.woman?1.09:1.03,B=bones,put2=(name,at,turn)=>{const o=B[name];o.at.copy(at);o.turn.copy(turn);o.b.matrix.compose(at,o.q.clone().premultiply(turn),v3(/arm/i.test(name)?long:1,1,1))},after=(parent,name)=>B[name].p.clone().sub(B[parent].p).applyQuaternion(B[parent].turn).add(B[parent].at);
  const dist=(a,b)=>B[a].p.distanceTo(B[b].p),I=new T.Quaternion();
  // The limbs at rest: their lengths, and the side to which each bends.
- const limb=(s,a,b,c)=>{const [p,q,r]=[a,b,c].map(x=>B[s+x].p),way=r.clone().sub(p).normalize(),pole=q.clone().sub(p);pole.addScaledVector(way,-pole.dot(way));return {l1:p.distanceTo(q),l2:q.distanceTo(r),pole,f1:frameOf(q.clone().sub(p),pole).invert(),f2:frameOf(r.clone().sub(q),pole).invert()}};
+ const limb=(s,a,b,c)=>{const [p,q,r]=[a,b,c].map(x=>B[s+x].p),way=r.clone().sub(p).normalize(),pole=q.clone().sub(p);pole.addScaledVector(way,-pole.dot(way));const f=b==='Forearm'?long:1;return {l1:p.distanceTo(q)*f,l2:q.distanceTo(r)*f,pole,f1:frameOf(q.clone().sub(p),pole).invert(),f2:frameOf(r.clone().sub(q),pole).invert()}};
  const arms={L:limb('L_','UpperArm','Forearm','Hand'),R:limb('R_','UpperArm','Forearm','Hand')},legs={L:limb('L_','Thigh','Calf','Foot'),R:limb('R_','Thigh','Calf','Foot')};
  const bent=(a,b,{l1,l2},pole)=>{const w=b.clone().sub(a),len=min(w.length(),(l1+l2)*.999);w.normalize();b.copy(a).addScaledVector(w,len);const x=(l1*l1-l2*l2+len*len)/(2*len);pole.addScaledVector(w,-pole.dot(w)).normalize();return a.clone().addScaledVector(w,x).addScaledVector(pole,sqrt(max(0,l1*l1-x*x)))};
  return {d,root,skull,trunk,face,things:things2,bones:B,put:put2,after,arms,legs,bent,dist,names,I,tone:d.tone.length?new T.Color(...d.tone):new T.Color(.62,.33,.18),height:d.height*size,skin,cloth};
@@ -39,13 +58,13 @@ async function figure({who,size=1,tint=null,shade=1}){
    seat: how much higher it sits than its hips say. smile: how friendly it looks when nothing else is said. */
 async function actor({who,size=1,hat=null,smile=.22,seat=.02,glove=null,tint=null,shade=1}={}){
  const f=await figure({who,size,tint,shade}),{bones:B,put,after,arms,legs,bent}=f,woman=f.d.woman,root=new T.Group(),id=self.people.length;root.add(f.root);await HAND.load();
- const flesh=HAND.alive(new T.MeshStandardMaterial({color:glove??f.tone,vertexColors:true,roughness:.60}),0,f.d.bare?0:f.d.cut||26);flesh.emissive.copy(flesh.color).multiply(new T.Color(.07,.03,.02));
+ const flesh=HAND.alive(new T.MeshStandardMaterial({color:glove??f.tone,vertexColors:true,roughness:.60}),0,f.d.bare?0:f.d.cut??26);flesh.emissive.copy(flesh.color).multiply(new T.Color(.07,.03,.02));
  const limbs=[1,-1].map(s=>{const hand=new T.Group(),palm=HAND.hand(s,flesh,1,!f.d.bare),n=s>0?'L_':'R_',ax=i=>v3(i===0?1:0,i===1?1:0,i===2?1:0).applyQuaternion(B[n+'Hand'].q);palm.scale.setScalar((woman?.93:1)*size);hand.add(palm);f.root.add(hand);
   // How the hand of the figure lies at rest, in the frame that hands.js uses: fingers down -y, the thumb to z, the palm to -s x.
   const rest=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(ax(1).multiplyScalar(-s),ax(0).negate(),ax(2).multiplyScalar(-s))).invert(),thumb=ax(2).multiplyScalar(-s);
   const toe=B[n+'Toe0'].p.clone().sub(B[n+'Foot'].p);return {s,n,k:s>0?'L':'R',hand,palm,rest,thumb,yaw:Math.atan2(toe.x,toe.z),ball:Math.hypot(toe.x,toe.z),ankle:B[n+'Foot'].p.y}});
  if(hat){hat.position.y-=hat.userData.sinks||0;f.skull.add(hat)}
- const base=[0,0],skullTurn=new T.Quaternion(),torso=new T.Group(),axis=v3(0,-1,0),upright=v3(0,1,0),Q=()=>new T.Quaternion();let last='',trunk=Q(),gaze=[0,0];torso.scale.setScalar(.655*size);f.root.add(torso); // its units are those of the figure in body-motion.js
+ const base=[0,0],skullTurn=new T.Quaternion(),torso=new T.Group(),axis=v3(0,-1,0),upright=v3(0,1,0),Q=()=>new T.Quaternion();let last='',trunk=Q(),gaze=[0,0];torso.scale.setScalar((B.L_UpperArm.p.y-B.Pelvis.p.y)/.735);f.root.add(torso); // its units are those of the figure in body-motion.js
  // The neck takes a part of what the head turns.
  function neck(){
   const h=trunk.clone().multiply(skullTurn.setFromEuler(f.skull.rotation2||(f.skull.rotation2=new T.Euler(0,0,0,'ZXY'))));
@@ -53,16 +72,20 @@ async function actor({who,size=1,hat=null,smile=.22,seat=.02,glove=null,tint=nul
   for(const e of ['LEye','REye'])put(e,after('Head',e),h.clone().multiply(turnOf(gaze[1],gaze[0]+(e[0]==='L'?-.02:.02),0)));
   f.skull.position.copy(B.Head.at);f.skull.quaternion.copy(h);
  }
- function pose(say={}){
-  const same=JSON.stringify(say);if(same===last)return;last=same;
-  const {side=say.feet||(say.down||0)>.2?0:-.014,fore=0,bow=0,twist=0,turn=0,nod=0,grip=.36}=say,sits=(say.down||0)>.2,high=sits?.940-say.down+seat:B.Pelvis.p.y-(say.down||0);
+ // For reach.mjs: a hand or a foot that is sent farther than the limb is long.
+ const tooFar=(what,goal,got)=>{const d=goal.distanceTo(got);if(self.strain&&root.visible&&d>.004)self.strain.push([who+' '+what,d])};
+ function pose(say={},sink=0){
+  const same=JSON.stringify(say);if(!sink&&same===last&&!self.strain)return;last=same;let deep=0;
+  const {side=say.feet||(say.down||0)>.2?0:-.014,fore=0,bow=0,twist=0,turn=0,nod=0,grip=.36}=say,sits=(say.down||0)>.2,high=sits?.940-say.down+seat:B.Pelvis.p.y-(say.down||0)-sink;
   const hips=turnOf(sits?-.10:.02,twist*.35,0,'ZYX');trunk=turnOf(bow,twist,0,'ZYX');const part=k=>hips.clone().slerp(trunk,k);
   put('Pelvis',v3(side,high,fore).add(v3(B.Pelvis.p.x,0,B.Pelvis.p.z)),hips);put('Spine',after('Pelvis','Spine'),part(.34));put('Spine1',after('Spine','Spine1'),part(.70));put('Spine2',after('Spine1','Spine2'),trunk);
   torso.position.copy(B.Pelvis.at);torso.quaternion.copy(trunk);base[0]=nod-bow*.6;base[1]=turn-twist*.5;(f.skull.rotation2||=new T.Euler(0,0,0,'ZXY')).set(...base,0,'ZXY');neck();
   for(const L of limbs){
    const {s,k,n}=L,q=say.feet?.[k]||(s>0?[.112,.050,0,0,.10]:[-.100,-.006,0,0,-.04]),toe=q[3]||0,hip=after('Pelvis',n+'Thigh'),up=max(0,toe),heel=max(0,-toe);
    // The foot rolls over its ball when the heel comes up, and over the heel when it is put down.
-   const ankle=v3(q[0],L.ankle*cos(toe)+(q[2]||0)+L.ball*sin(up)+.045*sin(heel),q[1]+(up?L.ankle*sin(up)+L.ball*(1-cos(up)):0)),pole=v3(s*.1,0,1),knee=bent(hip,ankle,legs[k],pole);
+   const ankle=v3(q[0],L.ankle*cos(toe)+(q[2]||0)+L.ball*sin(up)+.045*sin(heel),q[1]+(up?L.ankle*sin(up)+L.ball*(1-cos(up)):0)),pole=v3(s*.1,0,1),step=ankle.clone(),knee=bent(hip,ankle,legs[k],pole);if(sink||sits)tooFar(k+' foot',step,ankle);
+   // A long step takes the hips down as far as the leg needs it.
+   {const far=(legs[k].l1+legs[k].l2)*.996,flat=Math.hypot(step.x-hip.x,step.z-hip.z);if(!sits&&flat<far)deep=max(deep,hip.y-step.y-sqrt(far*far-flat*flat))}
    put(n+'Thigh',hip,frameOf(knee.clone().sub(hip),pole).multiply(legs[k].f1));put(n+'Calf',knee,frameOf(ankle.clone().sub(knee),pole).multiply(legs[k].f2));
    const yaw=turnOf(0,s*.1+(q[4]||0)-L.yaw,0),wide=v3(cos(L.yaw),0,-sin(L.yaw));put(n+'Foot',ankle,yaw.clone().multiply(Q().setFromAxisAngle(wide,toe)));put(n+'Toe0',after(n+'Foot',n+'Toe0'),yaw.clone().multiply(Q().setFromAxisAngle(wide,toe>0?toe*.12:toe)));
    const h=say.hands?.[k],{l1,l2}=arms[k];let wrist,fingers,turned=null,elbowPole;
@@ -70,8 +93,9 @@ async function actor({who,size=1,hat=null,smile=.22,seat=.02,glove=null,tint=nul
    if(h){wrist=v3(...h.at);if(h.hold)wrist.sub(v3(-s*h.hold[2],-h.hold[0],h.hold[1]).applyQuaternion(turned));elbowPole=v3(...(h.pole||[s*.45,-1,-.4]))}
    // The shoulder goes along when the arm is lifted or reaches far forward.
    const at0=after('Spine2',n+'Clavicle'),rest0=after('Spine2',n+'UpperArm'),lift=wrist?clamp((wrist.y-rest0.y+.30)/.55):0,reach=wrist?clamp((wrist.clone().sub(rest0).applyQuaternion(trunk.clone().invert()).z-.18)/.40):0;
+   if(!sink&&deep>5e-4&&L===limbs[1])return pose(say,deep);
    put(n+'Clavicle',at0,trunk.clone().multiply(turnOf(0,-s*.20*reach,s*.24*lift)));const shoulder=after(n+'Clavicle',n+'UpperArm');let elbow;
-   if(h){elbow=bent(shoulder,wrist,arms[k],elbowPole);fingers=h.point?v3(...h.point).normalize():wrist.clone().sub(elbow).normalize()}
+   if(h){const goal=wrist.clone();elbow=bent(shoulder,wrist,arms[k],elbowPole);tooFar(k+' hand',goal,wrist);fingers=h.point?v3(...h.point).normalize():wrist.clone().sub(elbow).normalize()}
    else{const w=say.swing?.[k]||0,flex=.20+.42*S(-.10,.42,w);elbow=shoulder.clone().addScaledVector(v3(s*.13,-cos(w-.07),sin(w-.07)).normalize(),l1);wrist=elbow.clone().addScaledVector(v3(s*mix(.01,-.13,S(0,.4,w)),-cos(w+flex),sin(w+flex)).normalize(),l2);fingers=wrist.clone().sub(elbow).normalize();
     elbowPole=elbow.clone().sub(shoulder.clone().add(wrist).multiplyScalar(.5));if(elbowPole.lengthSq()<1e-6)elbowPole.set(0,0,-1)}
    const way=wrist.clone().sub(elbow).normalize();L.hand.position.copy(wrist);L.hand.quaternion.setFromUnitVectors(axis,fingers);L.hand.rotateY(h?.roll??-s*.28);if(turned)L.hand.quaternion.copy(turned);
@@ -93,5 +117,5 @@ async function actor({who,size=1,hat=null,smile=.22,seat=.02,glove=null,tint=nul
  }
  const hang=(()=>{const a=B.L_UpperArm.p,{l1,l2}=arms.L;return [a.x+.05*l1,a.y-(l1+l2)*.985,a.z+.05]})();
  pose();self.people.push({live,skull:f.skull});live(0);
- return {...waysOf({root,tall:f.height/1.72,hang}),feel,root,pose,walk,skull:f.skull,torso,limbs,K:1,hand:k=>limbs.find(q=>q.k===k).hand,height:f.height,figure:f};
+ return {...waysOf({root,tall:f.height/1.72,hang,closer:max(0,.584-arms.L.l1-arms.L.l2)}),feel,root,pose,walk,skull:f.skull,torso,limbs,K:1,hand:k=>limbs.find(q=>q.k===k).hand,height:f.height,figure:f};
 }

@@ -21,7 +21,7 @@ self.film={
   const picture=await officePlate(),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1.02,wood:['#a98457','#c09a6b','#94724a']}),dim=veil(scene,picture,{tone:.62,y:.2,tint:[1.02,.98,.92]});
   const pages=await Promise.all(['overview'].map(async n=>photoOf('/scripts/films/ui/attend-'+n+'.webp'))),app=texture(crop(pages[0],[0,0,1600,994],1600));
   /* The office: a colleague with his phone, HR at the laptop. */
-  const front=group(scene),table=desk(1.5,.76);table.position.set(-.55,0,-.1);front.add(table);const pc=laptop(app);pc.position.set(-.55,.74,-.06);pc.rotation.y=PI;front.add(pc);{const cup=mug(0xe0a33a);cup.position.set(-.05,.74,.12);front.add(cup);const pot=potPlant(.72);pot.position.set(-1.12,.74,-.24);front.add(pot);const c1=chair(0x3d4c59);c1.position.set(-.55,0,-.78);front.add(c1)}
+  const front=group(scene),table=desk(1.5,.76);table.position.set(-.55,0,-.1);front.add(table);const pc=laptop(app);pc.position.set(-.55,.74,-.06);pc.rotation.y=PI;front.add(pc);{const cup=mug(0xe0a33a);cup.position.set(-.05,.74,.12);front.add(cup);const pot=potPlant(.72);pot.position.set(-1.12,.74,-.24);front.add(pot);const c1=chair(0x3d4c59);c1.position.set(-.55,0,-.70);front.add(c1)}
   const hr=await man({who:'hr'});scene.add(hr.root);
   const staff=await man({who:'blue'});scene.add(staff.root);
 
@@ -105,7 +105,7 @@ self.film={
    stands();if(first){staff.pose(writes(t-K));const k=max(0,t-K);if(abs(k-shown)>.02){shown=k;own.userData.map.redraw(k)}}
    hr.root.visible=first||t>C-.7;
    const gone=v3(.945,0,-.03);
-   if(first){const w=.010*sin(t*14);hr.root.position.set(-.55,0,-.70);hr.root.rotation.y=0;hr.pose(sit({nod:.18,turn:.10*sin(t*.7),hands:{L:hr.type('L',w),R:hr.type('R',-w)}}))}
+   if(first){const w=.010*sin(t*14);hr.root.position.set(-.55,0,-.70+hr.closer);hr.root.rotation.y=0;hr.pose(sit({nod:.18,turn:.10*sin(t*.7),hands:{L:hr.type('L',w),R:hr.type('R',-w)}}))}
    else{ // She walks up to the rack, reads the message, then moves the card herself.
     const g=clamp((t-(C-.7))/1.7),e=g*g*(3-2*g),far=1.15,walk=hr.walk(far*e,1-S(.80,1,g)),turn=S(.72,1,g);hr.root.position.copy(gone).add(v3(far*(1-e),0,.22*(1-e)));hr.root.rotation.y=mix(-PI/2-.18,-1.90,turn);
     const read=hump(C+.8,C+1.2,C+2.2,C+2.6,t),reach=S(C+2.3,C+2.85,t)*(1-S(C+4.15,C+4.8,t)),hand=v3();

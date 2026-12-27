@@ -47,7 +47,7 @@ self.film={
   self.anchors={thing:p=>p.copy(spotOf),lung:p=>holder.localToWorld(p.set(.36,-.42,.18)),goal:p=>goal.getWorldPosition(p),phone:p=>own.getWorldPosition(p),hands:p=>p.set(0,1.12,-.40)};
   // How she stands behind him. First she dials with both hands, then she talks into the phone before her and has a hand on his shoulder.
   const held1=helper.read('L',1,{grip:'side'}),dials=(press,off=0)=>({hands:{L:held1,R:between(helper.tap('R',onGlass(held1,-.008,-.0320,.0012+.020*(1-press)),[.36,.02,.90],[.78,.56,.12]),helper.arm('R',0,{at:[-.3,.9,.1],face:[1,0,0],up:[0,0,1]}),off)},turn:.06,nod:.40,bow:.05});
-  const behind=()=>{helper.root.position.set(.70,0,-.44);helper.root.rotation.y=-1.85};
+  const behind=()=>{helper.root.position.set(.62,0,-.46);helper.root.rotation.y=-1.85};
   behind();helper.pose(dials(1));self.held=onto(own,{side:.0,over:.12,dx:-.010,dy:-.002,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.52,cy:.48,zoom:1.02}}});self.subject=[helper.root];
   return (t,i,c)=>{
    aim(c);const inside=dissolve(S(A-.15,A+.9,t)*(1-S(D-.2,D+.6,t))),after=t>D-.1&&t<E-.02;hide(inside,c,-.65);const real=inside<.985;if(self.wide)room.ground.visible=real;

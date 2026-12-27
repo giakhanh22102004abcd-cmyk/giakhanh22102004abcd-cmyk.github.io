@@ -307,6 +307,8 @@ function places(t){
  for(const [k,f] of Object.entries(self.anchors)){const p=v3();f(p);p.project(camera);all[k]=[(p.x+1)/2,(1-p.y)/2]}
  return all;
 }
+/* For reach.mjs: which hands and feet are sent farther than the limb is long. */
+function strains(t){self.strain=[];pass=0;blend=0;stage(t);const list=self.strain;self.strain=null;return list}
 /* A camera path: [second, x, y, z, distance, tilt, turn] and smooth ways between them. */
 function path(keys){
  return t=>{
@@ -319,6 +321,7 @@ onmessage=async({data})=>{
  try{
   if(data.type==='open'){const info=await open(data);postMessage({type:'ready',...info})}
   else if(data.type==='places')postMessage({type:'places',list:data.times.map(places)});
+  else if(data.type==='strains')postMessage({type:'strains',list:data.times.map(strains)});
   else if(data.type==='frame'){
    if(!self.warm){self.warm=true;frame(data.t)}
    frame(data.t);const blob=await sheetOf.convertToBlob({type:'image/jpeg',quality:.95}),bytes=await blob.arrayBuffer();postMessage({type:'frame',bytes},[bytes]);

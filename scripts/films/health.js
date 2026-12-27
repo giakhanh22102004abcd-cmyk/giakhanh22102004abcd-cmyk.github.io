@@ -31,7 +31,7 @@ self.film={
   const nurse=await man({who:'doctor'});scene.add(nurse.root);
   nurse.pose(sit());const had=new Set(),scope=[];nurse.root.traverse(o=>had.add(o));if(nurse.figure)scope.push(nurse.figure.things);else stethoscope(nurse);nurse.root.traverse(o=>{if(o.isMesh&&!had.has(o))scope.push(o)});
   const guest=await man({who:'patient'});scene.add(guest.root);
-  const c1=chair(0x2f5d66),c2=chair(0x3a4348);c1.position.set(.14,0,-.68);c2.position.set(-1.12,0,.34);c2.rotation.y=1.25;scene.add(c1,c2);
+  const c1=chair(0x2f5d66),c2=chair(0x3a4348);c1.position.set(.14,0,-.68+nurse.closer);c2.position.set(-1.12,0,.34);c2.rotation.y=1.25;scene.add(c1,c2);
 
   /* Nineteen answers leave the form. Four of them will push the score up. */
   const names=['calendar','person','heart','gauge','drop','heart','drop','cross','cross','cross','smoke'],chips=group(scene),chip=Array.from({length:19},(_,i)=>{const hot=[0,3,4,10].includes(i),r=hot?.082:i<11?.064:.036,g=plate3(2*r,2*r,sheet(160,160,(x,w)=>{x.fillStyle=hot?'#d8452f':'#1f8a80';x.fillRect(0,0,w,w);if(names[i]&&names[i]!=='cross')icon(x,names[i],w/2,w/2,104,'#fff')}),{r,edge:0xffffff,thick:.022,rim:.007});g.userData.nod=0;g.traverse(o=>{o.castShadow=false});scene.add(g);return g});
@@ -115,12 +115,12 @@ self.film={
    record.position.copy(rest);record.rotation.set(-PI/2,0,.25);if(lift>0&&t<E-.4){const o=new T.Object3D();place(o,-.44,.0,.9);record.position.lerp(o.position,lift);record.quaternion.slerp(camera.quaternion,lift);record.scale.setScalar(mix(1,2.35,lift)*(1-down)+.001)}else record.scale.setScalar(1);
    chip.forEach((g,n)=>{const k=office?pop(2.9+n*.07,t,.5)*(1-S(A-.45+n*.02,A+.15+n*.02,t)):0;const a=n<11?n:n-11,col=a%4,row=floor(a/4);show(g,t<E-1?k:0);if(k>.01&&t<E-1){if(n<11)place(g,-.03+col*.185+(row%2)*.05,.30-row*.20,.92);else place(g,-.06+(n-11)*.098,-.30,.92);const m=Q(A-.55+n*.02,A+.25+n*.02,t);if(m>0){const o=new T.Object3D();place(o,.0,.0,.8);g.position.lerp(o.position,m)}}});
    nurse.root.visible=guest.root.visible=office&&calm<.5;
-   if(!talk){nurse.root.position.set(.14,0,-.62);nurse.root.rotation.y=0;guest.root.position.set(-1.08,0,.36);guest.root.rotation.y=1.25;page.visible=false;
+   if(!talk){nurse.root.position.set(.14,0,-.62+nurse.closer);nurse.root.rotation.y=0;guest.root.position.set(-1.08,0,.36);guest.root.rotation.y=1.25;page.visible=false;
     const w=.012*sin(t*13);nurse.pose(sit({hands:{L:nurse.type('L',w),R:nurse.type('R',-w)},nod:.20,turn:-.35*S(.5,1.1,t)*(1-S(2,2.6,t))}));
     guest.pose(sit({hands:guest.lap(),nod:.04+.05*sin(t*2.2),bow:.02}))}
    for(const o of scope)o.visible=!c.soft; // it would hang in front of the view on the tablet
    if(talk){page.visible=true;const e=S(P-.35,P+.35,t);standing();guest.root.position.set(-.38,0,.86);guest.root.rotation.y=.0;
-    const offers=nurse.arm('L',1,{at:[.36,1.10+.02*sin(t*3),.42],along:[.18,.22,1],up:[.75,.35,-.2],pole:[.9,-1,-.2],grip:'open'});
+    const offers=nurse.arm('L',1,{at:[.33,1.10+.02*sin(t*3),.35],along:[.18,.22,1],up:[.75,.35,-.2],pole:[.9,-1,-.2],grip:'open'});
     nurse.pose({hands:{R:heldAt,L:t<P?onReasons(t):between(onReasons(D+2.2),offers,e)},nod:t<P?.34:mix(.34,.06,e),turn:t<P?-.05:mix(-.05,.12,e),bow:.03});
     guest.pose({nod:.24-.10*e+.08*sin((t-D-3)*6)*e*(1-S(D+4.2,D+4.6,t)),turn:.05,bow:.03})}
    // One board first: its ball asks three questions of the record. Then all of them.

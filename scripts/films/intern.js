@@ -20,8 +20,8 @@ self.film={
   await useInter();
   const write=(x,text,l,t,size,color,align='center')=>{x.font=`700 ${size}px Inter,sans-serif`;x.textAlign=align;x.textBaseline='alphabetic';x.fillStyle=color;x.fillText(text,l,t)};
   const [dash,note,list]=await Promise.all(['dashboard','notifications','interns'].map(n=>photoOf('/scripts/films/ui/intern-'+n+'.webp')));
-  const table=desk(1.5,.76);table.position.set(-.75,0,-.1);scene.add(table);const screenMap=texture(crop(list,[0,34,1400,841],1400)),pc=laptop(screenMap);pc.position.set(-.75,.74,-.06);pc.rotation.y=PI;scene.add(pc);const pot=potPlant(.72);pot.position.set(-1.32,.74,-.24);const cup=mug(0x2b4c9b);cup.position.set(-.24,.74,.10);scene.add(pot,cup);
-  const hr=await man({who:'hr'});scene.add(hr.root);const c1=chair(0x33425c);c1.position.set(-.75,0,-.78);scene.add(c1);
+  const table=desk(1.5,.76);table.position.set(-.75,0,-.1);scene.add(table);const screenMap=texture(crop(list,[0,34,1400,841],1400)),pc=laptop(screenMap);pc.position.set(-.75,.74,-.12);pc.rotation.y=PI;scene.add(pc);const pot=potPlant(.72);pot.position.set(-1.32,.74,-.24);const cup=mug(0x2b4c9b);cup.position.set(-.24,.74,.10);scene.add(pot,cup);
+  const hr=await man({who:'hr'});scene.add(hr.root);const c1=chair(0x33425c);c1.position.set(-.75,0,-.78+hr.closer);scene.add(c1);
   const tag=m=>{const g=new T.Group(),c=sheet(200,280,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#22409a';x.fillRect(0,0,w,64);icon(x,'person',w/2,140,110,'#8fa3c4');pill(x,40,206,120,14,'#5a6b86',4);pill(x,60,234,80,12,'#a9b5c8',4)}),q=card(.105,.147,c,{r:.012,thick:.05,edge:0xf4f6fa,face:false});facing.splice(facing.indexOf(q),1);
    const line=drape(m,[[-.10,.94,-.07],[-.135,.88,.04],[-.115,.78],[-.07,.62],[-.012,.47]],.0065,clay(0x22409a,{roughness:.8}));drape(m,[[.10,.94,-.07],[.135,.88,.04],[.115,.78],[.07,.62],[.012,.47]],.0065,clay(0x22409a,{roughness:.8}));const e=line[line.length-1];q.position.set(0,e.y-.08,e.z+.018);q.rotation.x=-.05;m.torso.add(q)};
   const first=await man({who:'intern'});first.pose();tag(first);scene.add(first.root);
@@ -60,16 +60,16 @@ self.film={
   const done=badge('check','#2f8f6c',.20);scene.add(done);const front=group(scene);front.add(table,pc,pot,cup,c1);
   // Her finger goes to the first message: someone new starts tomorrow.
   const news=texture(crop(note,[0,34,1400,841],1400)),onScreen=(u,v,lift=0,o=v3())=>{const q=pc.userData.screen;q.updateWorldMatrix(true,false);return q.localToWorld(o.set((u-.5)*.342,(.5-v)*.2124,lift))};
-  const reads=t=>{const k=S(D+.5,D+1.15,t),p=hr.here(onScreen(mix(.62,.55,k),mix(.86,.290,k),.004+.030*(1-k)));return {nod:.20,bow:.12,turn:.02,hands:{R:hr.tap('R',p,[.05,.26,.95],[.86,.46,-.10],{pole:[-.85,-1,-.15]}),L:hr.type('L',0)}}};
-  hr.root.position.set(-.75,0,-.70);hr.root.rotation.y=0;hr.pose(sit(reads(D+2)));self.held=onto(pc.userData.screen,{side:-.05,over:.10,dy:-.004,lay:0,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.5,cy:.48,zoom:1.15}}});self.subject=[hr.root,front];
+  const reads=t=>{const k=S(D+.5,D+1.15,t),p=hr.here(onScreen(mix(.62,.55,k),mix(.86,.290,k),.004+.030*(1-k)));return {nod:.26,bow:.28,fore:.035,turn:.02,hands:{R:hr.tap('R',p,[.05,.26,.95],[.86,.46,-.10],{pole:[-.85,-1,-.15]}),L:hr.type('L',0)}}};
+  hr.root.position.set(-.75,0,-.70+hr.closer);hr.root.rotation.y=0;hr.pose(sit(reads(D+2)));self.held=onto(pc.userData.screen,{side:-.05,over:.10,dy:-.004,lay:0,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.5,cy:.48,zoom:1.15}}});self.subject=[hr.root,front];
   return (t,i,c)=>{
    aim(c);first.feel({smile:.8});next.feel({smile:t>D+1.6?1:.5},hump(D+3.7,D+3.9,E-1.0,E-.8,t)*.8);hr.feel({smile:t>D+1.6?.9:.3},hump(K+.5,K+.7,K+1.5,K+1.7,t));const away=dissolve(S(A-.1,A+.6,t)*(1-S(D-.1,D+.6,t))),real=away<.5,last=t>D-.2&&t<E-.02;dim(real?0:.55,c,-1.6);
    front.visible=hr.root.visible=real;first.root.visible=real&&!last;next.root.visible=real&&last&&t>=K;pc.userData.screen.material.map=last?news:screenMap;back.visible=!real;
    // The intern walks in. HR enters the schedule.
    if(!last){const g=clamp((t-.1)/3.2),e=1-(1-g)**1.25,from=v3(2.5,0,-.55),to=v3(.62,0,.52),way2=to.clone().sub(from),far=way2.length(),w=far*e;first.root.position.copy(from).addScaledVector(way2,e);const turn=S(3.0,3.6,t);first.root.rotation.y=mix(Math.atan2(way2.x,way2.z),-.62,turn);
     const p=first.walk(w,1-S(.88,1,g));if(turn>0)p.hands={R:first.arm('R',turn,{at:[-.27,1.29+.012*sin(t*6),.27],along:[-.10+.10*sin(t*7),1,.10],up:[.75,.05,-.6],pole:[-.6,-1,-.3],grip:'open'})};p.nod=.06*turn;first.pose(p);
-    const k=.010*sin(t*14);hr.root.position.set(-.75,0,-.70);hr.root.rotation.y=0;hr.pose(sit({nod:mix(.18,.02,S(2.6,3.2,t)*(1-S(4.0,4.5,t))),turn:.55*S(2.6,3.2,t)*(1-S(4.0,4.5,t)),hands:{L:hr.type('L',k),R:hr.type('R',-k)}}))}
-   else if(t<K){hr.root.position.set(-.75,0,-.70);hr.root.rotation.y=0;hr.pose(sit(reads(t)))}
+    const k=.010*sin(t*14);hr.root.position.set(-.75,0,-.70+hr.closer);hr.root.rotation.y=0;hr.pose(sit({nod:mix(.18,.02,S(2.6,3.2,t)*(1-S(4.0,4.5,t))),turn:.55*S(2.6,3.2,t)*(1-S(4.0,4.5,t)),hands:{L:hr.type('L',k),R:hr.type('R',-k)}}))}
+   else if(t<K){hr.root.position.set(-.75,0,-.70+hr.closer);hr.root.rotation.y=0;hr.pose(sit(reads(t)))}
    else{ // HR gets up and welcomes a new intern with a handshake.
     const g=clamp((t-K+1.0)/1.9),e=1-(1-g)**1.3,shake=S(K+.8,K+1.35,t),mv=.018*sin((t-D)*9)*S(K+1.3,K+1.6,t)*(1-S(E-1.3,E-.9,t)),from=v3(1.3,0,-2.1),to=v3(.213,0,.567),way2=to.clone().sub(from),far=way2.length();
     hr.root.position.set(.487,0,1.233);hr.root.rotation.y=-2.52;next.root.position.copy(from).addScaledVector(way2,e);next.root.rotation.y=mix(Math.atan2(way2.x,way2.z),.10,S(.75,1,g));const p=next.walk(far*e,1-S(.85,1,g));first.root.visible=false;
