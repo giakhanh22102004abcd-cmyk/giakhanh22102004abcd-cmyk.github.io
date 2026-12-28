@@ -1,5 +1,6 @@
 /* A small robot keeps him company on the step. It greets whoever comes in, follows them with its eyes and shows where the number is.
    Left alone it is never quite still: it walks about, sits down on the edge and dangles its legs, dances, wonders at something.
+   And now and then it leaves the room: it leaps down onto the figures of his number, and dials it with its feet.
    It has a small canvas of its own, laid over the room and drawn for the same eye (see the.js), so the room can rest while it moves.
    The light that reaches the place where it stands, what its glass and plastic mirror, and the soft shade it throws on the oak
    were worked out in the same room, ray by ray, and are kept in one tiny picture (robot.webp).
@@ -105,7 +106,7 @@ window.liveRobot = async function ({desk, still, bubble}) {
     float smile(vec2 p) { p -= vec2(gaze.x * .7, gaze.y * .5 - .0150); vec2 q = vec2(abs(p.x), -p.y); return (.40 * q.x > .9165 * q.y ? length(q - .0118 * vec2(.9165, .40)) : abs(length(q) - .0118)) - .0033; }      // when it is glad
     void main() {
       vec3 n = normalize(N), E = normalize(eye - here), p = (here - stand) / size; if (mirror > 0.) { p.y = -p.y; vec3 g = eye + (here - eye) * (stand.y - eye.y) / (here.y - eye.y); if (g.z > .006 || here.y > stand.y) discard; }
-      float nook = 1.; for (int i = 0; i < 2; i++) { vec3 d = lump[i].xyz - p; float l = length(d), h = max(l / lump[i].w, 1.); nook *= 1. - .85 * clamp(dot(n, d / l), 0., 1.) / (h * h); }
+      float nook = 1.; for (int i = 0; i < 2; i++) { vec3 d = lump[i].xyz + vec3(0., up, 0.) - p; float l = length(d), h = max(l / lump[i].w, 1.); nook *= 1. - .85 * clamp(dot(n, d / l), 0., 1.) / (h * h); }
       nook *= mix(1., .30 + .70 * smoothstep(0., .15, p.y), clamp(.45 - .65 * n.y, 0., 1.));
       vec3 r = reflect(-E, n), sky = falls(n) * nook, c; float F = pow(1. - clamp(dot(E, n), 0., 1.), 5.);
       if (stuff < .5) c = vec3(.80, .795, .785) * sky + (around(r, 1.) * (.020 + .40 * F) + around(r, 0.) * .022) * nook;
@@ -135,6 +136,13 @@ window.liveRobot = async function ({desk, still, bubble}) {
       for (int i = 0; i < 2; i++) { float l = sole[i].w; dark = max(dark, exp(-max(foot(p, sole[i]), 0.) / (.0050 + .05 * l)) * (1. - .8 * l)); }
       dark = max(dark, sits * exp(-max(length(max(abs(p - stand.xz) - vec2(.030, .020), 0.)) - .020, 0.) / .010)); s = mix(1., s, 1. - .75 * lifted) * (1. - .62 * dark);
       vec2 e = smoothstep(vec2(0.), vec2(.10, .12), min(at, 1. - at)); o = vec4(0., 0., 0., (1. - pow(s, .55)) * e.x * smoothstep(0., .1, at.y) * smoothstep(1., .985, at.y));
+    }`], [`
+    out vec2 at; void main() { at = vec2(gl_VertexID & 1, gl_VertexID >> 1) * vec2(.72, .64) - vec2(.32, .09); at.y += up; gl_Position = seen(vec3(stand.xy + at, .001)); }`, `
+    in vec2 at; out vec4 o; uniform float front;
+    float soft(vec2 p, vec2 r) { return 1. - smoothstep(.45, 1.55, length(p / r)); }
+    void main() {                             // out of the room, it throws a soft shade on the front of the step, away from the window
+      vec2 p = at - vec2(.034, up - .028); float s = 1. - (1. - soft(p - vec2(0., .258), vec2(.116, .092))) * (1. - soft(p - vec2(0., .112), vec2(.086, .090))) * (1. - .8 * soft(p - vec2(0., .024), vec2(.070, .040)));
+      o = vec4(0., 0., 0., .26 * front * s * smoothstep(-.09, -.05, at.y));
     }`]].map(([vertex, fragment]) => {
     const p = gl.createProgram(), parts = [[gl.VERTEX_SHADER, HEAD + SEEN + vertex], [gl.FRAGMENT_SHADER, HEAD + fragment]].map(([type, text]) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(p, s); return s; });
     gl.linkProgram(p); return {p, parts, at: {}};
@@ -145,7 +153,7 @@ window.liveRobot = async function ({desk, still, bubble}) {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(parts.map(s => gl.getShaderInfoLog(s)).join('') + gl.getProgramInfoLog(p));
     for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const {name} = gl.getActiveUniform(p, i); at[name.replace('[0]', '')] = gl.getUniformLocation(p, name); }
   }
-  const [itself, shade] = making, vao = gl.createVertexArray(), nothing = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const [itself, shade, thrown] = making, vao = gl.createVertexArray(), nothing = gl.createVertexArray(); gl.bindVertexArray(vao);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); [[3, 0], [3, 12], [1, 24]].forEach(([n, from], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 28, from); });
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(index), gl.STATIC_DRAW); const count = index.length;
   const texture = (unit, image, soft) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image); if (soft) gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, soft ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
@@ -180,7 +188,8 @@ window.liveRobot = async function ({desk, still, bubble}) {
   let up = 0, rise = 0, wave = 0, whirl = 0, flip = 0, aim = null;
   /* It goes about on its own two feet. Each of them stays where it is for as long as it can, and is then lifted and put where it belongs:
      so the feet walk, turn and shuffle about by themselves, wherever the body goes. */
-  const BACK = STAND[2], EDGE = -.112, LIFT = .016;            // how deep in the room it is at home, and when it stands on the edge of the step; how high it lifts a foot
+  const BACK = STAND[2], OAK = STAND[1], EDGE = -.112, LIFT = .016;            // how deep in the room it is at home, how high the step is, how deep in the room it is when it stands on the edge of it; how high it lifts a foot
+  let leap = null, dialing = 0; const dip = spring(0, 380, 17), low = () => STAND[1] < OAK - .01, out = () => !!leap || low();      // leap: on its way from one place to stand on to another; dialing: 1 on its way down to his number and along it, 2 on its way back; dip: how far what it stands on gives way; low: it stands on his number, out: it has left the room
   const feet = [-1, 1].map(s => ({s, x: 0, z: 0, h: 0, up: 0, tip: 0, t: 1, long: .18, from: [0, 0, 0]}));
   let goal = null, vx = 0, vz = 0, life = 0, dancing = false, party = 0, tapping = false, shiver = 0, dart = [0, 0], darts = 0, was = [0, 0];      // life: how much it stirs while it does nothing; party: how much it dances; shiver: what is left of a shake; dart: where its eyes stray to; was: how fast its head went
   const below = ({s}, ahead = 0) => [STAND[0] + .041 * s * cos(turn.x) + vx * ahead, STAND[2] - .041 * s * sin(turn.x) + vz * ahead, turn.x], plant = () => { for (const f of feet) { [f.x, f.z, f.h] = below(f); f.t = 1; f.up = f.tip = 0; } };
@@ -188,13 +197,24 @@ window.liveRobot = async function ({desk, still, bubble}) {
     const fast = hypot(vx, vz), t = clock();
     for (const f of feet) if (f.t < 1) {
       f.t = min(1, f.t + dt / f.long); const e = f.t * f.t * (3 - 2 * f.t); [f.x, f.z, f.h] = below(f, .075).map((v, i) => f.from[i] + (v - f.from[i]) * e); f.up = LIFT * (dancing ? 1.5 : 1) * sin(PI * f.t); f.tip = .42 * sin(2 * PI * f.t) * min(1, fast * 9);
-      if (f.t === 1) { f.up = f.tip = 0; squash.v += .22 + fast * .8; if (STAND[2] > EDGE - .05) desk.dispatchEvent(new CustomEvent('tread', {detail: project([f.x, STAND[1], f.z])[0]})); }
+      if (f.t === 1) { f.up = f.tip = 0; squash.v += .22 + fast * .8; if (low()) { dip.v -= .10; press(f.x, .4); } else if (STAND[2] > EDGE - .05) desk.dispatchEvent(new CustomEvent('tread', {detail: project([f.x, STAND[1], f.z])[0]})); }
     }
     const off = feet.map(f => { if (f.t < 1) return -1; const [x, z, h] = below(f); return hypot(x - f.x, z - f.z) / .016 + abs(h - f.h) / .15; }), who = off[0] > off[1] ? 0 : 1, next = feet[who], other = feet[1 - who], beat = dancing && other.t >= 1 && next.t >= 1 ? feet[floor(t * 7.1 / PI) % 2] : null;
     const go = off[who] > 1 && (other.t >= 1 || other.t > .72 && fast > .12) ? next : beat && beat !== stepped ? beat : null; if (go) { stepped = go; go.from = [go.x, go.z, go.h]; go.t = 0; go.long = fast > .05 ? .155 : .20; }
     const lifted = feet.find(f => f.t < 1); hip.to = lifted ? -lifted.s * (fast > .05 ? .055 : .035) : 0; if (!lifted) feet[1].tip = tapping ? -.44 * max(0, sin(t * 12.5)) : 0;
   }
   let stepped = null;
+  const press = (x, hard) => desk.dispatchEvent(new CustomEvent('press', {detail: [ox + m * x, hard]}));      // it stands on one of his figures; hard: from 0, none any more, to 1, with both feet
+  // From one place to stand on to another, no matter how high: from the step down onto his number, from figure to figure, and up again. top: how far above the higher of the two it goes.
+  const over = (x, y, z, top, then) => {
+    squash.to = .10; soon(.07, () => {
+      const from = STAND[1], rises = max(from, y) + top - from, v = sqrt(15 * rises), long = v / 7.5 + sqrt(2 * (from + rises - y) / 7.5), clear = y > from ? [(v - sqrt(v * v - 15 * (y - from))) / 7.5, long] : [0, y < from ? 2 * v / 7.5 : long];
+      leap = {from: [STAND[0], STAND[2]], to: [x, y, z], t: 0, long, clear, then}; squash.to = 0; squash.v = -min(1.6, 9 * sqrt(top) - .6); rise = v; up = .0005; if (y < from) { up += from - y; STAND[1] = y; } if (abs(from - y) + top > reach) { reach = abs(from - y) + top; fit(); }
+    });
+  };
+  function fly(dt) {                          // it goes forward or back only while it is above the step, so it never cuts through its edge
+    const {from, to, long, clear: [a, b]} = leap, high = STAND[1] + up; leap.t += dt; STAND[0] = from[0] + (to[0] - from[0]) * min(1, leap.t / long); STAND[2] = from[1] + (to[2] - from[1]) * clamp((leap.t - a) / (b - a)); if (to[1] > STAND[1] && high > to[1]) { up = high - to[1]; STAND[1] = to[1]; }
+  }
   function go(dt) {                           // the body, on its way
     let x = 0, z = 0; if (goal) { const dx = goal.x - STAND[0], dz = goal.z - STAND[2], d = hypot(dx, dz), v = min(goal.pace, goal.on ? 9 : d * 6 + .01); if (d < (goal.on ? .03 : .004)) { const {then} = goal; goal = null; then?.(); } else { x = dx / d * v; z = dz / d * v; } }
     const k = min(1, dt * 10); vx += (x - vx) * k; vz += (z - vz) * k; if (!goal && hypot(vx, vz) < .003) vx = vz = 0; STAND[0] += vx * dt; STAND[2] += vz * dt;
@@ -211,7 +231,7 @@ window.liveRobot = async function ({desk, still, bubble}) {
   function paint() {
     if (!box || gl.isContextLost()) return;
     // What it does without a reason: it breathes, shifts its weight, looks about a little; and all of that much larger when it dances
-    const t = clock(), k = life, g = party * party * (3 - 2 * party), w = sin(t * 7.1), sit = clamp(seat.x), air = hung || up > 0, fast = min(1, hypot(vx, vz) / .16), swept = x => x * x * (3 - 2 * x), shift = [STAND[0], STAND[2]];
+    const t = clock(), above = STAND[1] + up - OAK, oak = [STAND[0], OAK, STAND[2]], k = life, g = party * party * (3 - 2 * party), w = sin(t * 7.1), sit = clamp(seat.x), air = hung || up > 0, fast = min(1, hypot(vx, vz) / .16), swept = x => x * x * (3 - 2 * x), shift = [STAND[0], STAND[2]];
     const sway = k * (.020 * sin(t * .83) + .013 * sin(t * 1.37 + 1)) + g * .19 * w + sit * k * .045 * sin(t * 1.55), breath = k * sin(t * 2.3), way = yaw.x + k * (.040 * sin(t * .61 + 2) + .020 * sin(t * 1.73)) + g * .34 * sin(t * 3.55) + shiver * .30 * sin(t * 27) - turn.x, roll = tilt.x + k * (.030 * sin(t * .53 + 1) + .016 * sin(t * 1.21)) - g * .24 * w;
     const s = squash.x - .012 * breath + g * .065 * cos(t * 14.2), base = mul(joint([0, hung ? TOP : 0, 0], 0, 0, swing.x), mul(joint([0, 0, 0], turn.x + 2 * PI * swept(whirl), 0, 0, 1 + s * .35, 1 - s * .7), joint([0, .19, 0], 0, -2 * PI * swept(flip), 0))); base[13] += .005 * max(feet[0].up, feet[1].up) / LIFT + g * .007 * abs(w) - .046 * sit;
     const body = mul(base, joint([0, .06, 0], way * .22, bow.x * .42 - nod.x * .06 + .09 * fast - .05 * sit, lean.x * .5 + sway * .6 + hip.x)), head = mul(body, joint(NECK, way * .78, bow.x * .30 - nod.x - .014 * k * sin(t * 2.3 - .9) - .07 * fast, lean.x + sway * .4 + roll - hip.x * .8 - (hung ? 0 : swing.x * .5))), [cw, ch] = [canvas.width, canvas.height];
@@ -221,17 +241,17 @@ window.liveRobot = async function ({desk, still, bubble}) {
       if (air && sit < .01) return mul(base, joint([.041 * f.s, .035, 0], 0, f.tip, 0)); const [gx, gz, gh] = air ? below(f) : [f.x, f.z, f.h], q = .16 + .50 * k * sin(t * 3.1 + (f.s > 0 ? 2.6 : 0)), z1 = .058 + .046 * sin(q), y1 = .004 - .046 * cos(q), n = .041 * f.s, mix = (a, b) => a + (b - a) * sit;
       const at = joint([0, 0, 0], mix(gh, turn.x), mix(f.tip, -q), 0), x = mix(gx - shift[0], n * cos(turn.x) + z1 * sin(turn.x)), y = mix(f.up + (f.tip < 0 ? .031 : .055) * abs(sin(f.tip)), y1), z = mix(gz - shift[1], z1 * cos(turn.x) - n * sin(turn.x)); at[12] = x - at[0] * n; at[13] = y - at[1] * n; at[14] = z - at[2] * n; return at;
     };
-    const values = {view: [box.w, box.h, ox - box.x, oy - box.y], m, eye, stand: STAND, size, up, bright: 10.4, joint: [...place(feet[0]), ...body, ...head, ...place(feet[1])], arm: reach_.flat(), whip: hung ? [0, 0] : [whipX.x, whipZ.x].map(v => clamp(v, -.022, .022)), lump: [...move(body, [0, .112, 0]), .060, ...move(head, [0, .258, 0]), .080], gaze: [eyeX.x, eyeY.x, clamp(open.x, 0, 1.3), clamp(glad.x)], tell: clamp(tell.x), mouth: [clamp(talk.x), voice], spark: clamp(spark.x), wink: clamp(wink.x), lifted: clamp(up / .12), sits: sit, sole: feet.flatMap(f => air ? [...below(f), clamp(up / .12)] : [f.x, f.z, f.h, max(clamp(f.up / .12), sit)]), mirror: 0};
+    const values = {view: [box.w, box.h, ox - box.x, oy - box.y], m, eye, stand: [STAND[0], STAND[1] + dip.x, STAND[2]], size, up, bright: 10.4, joint: [...place(feet[0]), ...body, ...head, ...place(feet[1])], arm: reach_.flat(), whip: hung ? [0, 0] : [whipX.x, whipZ.x].map(v => clamp(v, -.022, .022)), lump: [...move(body, [0, .112, 0]), .060, ...move(head, [0, .258, 0]), .080], gaze: [eyeX.x, eyeY.x, clamp(open.x, 0, 1.3), clamp(glad.x)], tell: clamp(tell.x), mouth: [clamp(talk.x), voice], spark: clamp(spark.x), wink: clamp(wink.x), lifted: clamp(above / .12), front: out() ? clamp((STAND[2] + .05) / .05) : 0, sits: sit, sole: feet.flatMap(f => air ? [...below(f), clamp(above / .12)] : [f.x, f.z, f.h, max(clamp(f.up / .12), sit)]), mirror: 0};
     gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const use = ({p, at}, more) => { gl.useProgram(p); gl.uniform1i(at.light, 0); if (at.sign_) gl.uniform1i(at.sign_, 1); give(at, {...values, ...more}); };
-    gl.disable(gl.DEPTH_TEST); use(shade); gl.bindVertexArray(nothing); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    gl.enable(gl.DEPTH_TEST); gl.bindVertexArray(vao); use(itself, {mirror: .16}); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0); gl.clear(gl.DEPTH_BUFFER_BIT);
+    const wood = above > -.004 && STAND[2] < 0; gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(nothing); if (values.front) { use(thrown); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } if (wood) { use(shade, {stand: oak}); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+    gl.enable(gl.DEPTH_TEST); gl.bindVertexArray(vao); if (wood) { use(itself, {mirror: .16, stand: oak, up: above}); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0); gl.clear(gl.DEPTH_BUFFER_BIT); }
     use(itself); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
   }
   const project = ([x, y, z]) => { const q = (FAR - z) / FAR; return [ox + m * x / q, oy - m * y / q]; };      // seen from the usual place
   // The part of the page its canvas takes, on whole dots of the screen. For a jump from high up it reaches higher.
   let reach = 0, fitted = 0, coarse = 1; try { coarse = min(1, +localStorage.getItem('gk-bio-3d') || 1); } catch {}      // coarse: drawn with fewer dots, for testing
-  const where = () => STAND[0] + STAND[2] * 7;
+  const where = () => STAND[0] + STAND[2] * 7 + STAND[1] * 13;
   function fit() {
     const dpr = devicePixelRatio || 1, k = dpr * (dpr < 2 ? 2 : 1) * coarse, snap = v => round(v * dpr) / dpr, [x0] = project([STAND[0] - .36, 0, .01]), [, y1] = project([STAND[0] + .46, STAND[1], .02]), [, ys] = project([STAND[0], STAND[1] + .50 + reach, STAND[2]]), x = snap(x0), y = snap(ys - .03 * m), w = snap(.84 * m), h = snap(y1 - ys + .10 * m), dots = [round(w * k), round(h * k)];
     box = {x, y, w, h}; Object.assign(canvas.style, {left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px'}); if (canvas.width !== dots[0] || canvas.height !== dots[1]) [canvas.width, canvas.height] = dots; fitted = where();
@@ -240,13 +260,14 @@ window.liveRobot = async function ({desk, still, bubble}) {
   // Where one can take hold of it, and what it is asked to speak with, beside its head: both go with it, from wherever it is looked at
   function hang() {
     const dpr = devicePixelRatio || 1, snap = v => (round(v * dpr) / dpr).toFixed(2) + 'px', at = ([x, y, z]) => { const q = (FAR - z) / FAR; return [ox + m * (eye[0] * (q - 1) + x) / q, oy - m * (eye[1] * (q - 1) + y) / q]; };
-    const [bx, by] = at([STAND[0], STAND[1] + .37, STAND[2]]), [, bottom] = at([0, STAND[1], STAND[2] + .05]), wide = .27 * m / 1.12; Object.assign(touch.style, {left: snap(bx - wide / 2), top: snap(by), width: snap(wide), height: snap(bottom - by)});
-    if (!bubble) return; const [l, t] = at([STAND[0] - .125, STAND[1] + .325, STAND[2]]), [r] = at([STAND[0] + .125, 0, STAND[2]]); for (const [k, v] of [['--l', l], ['--r', r], ['--t', t]]) bubble.style.setProperty(k, snap(v));
+    const [bx, by] = at([STAND[0], STAND[1] + .37, STAND[2]]), [, bottom] = at([0, STAND[1], STAND[2] + .05]), wide = .27 * m / 1.12; Object.assign(touch.style, {left: snap(bx - wide / 2), top: snap(by), width: snap(wide), height: snap(bottom - by), pointerEvents: out() ? 'none' : ''}); canvas.classList.toggle('out', out());      // out there it is in nobody's way
+    if (!bubble) return; if (dialing || out()) { bubble.classList.toggle('off', tall && dialing === 1 && !out() && !meter); return; }      // while it is out there, what it is asked with waits where it was
+    const [l, t] = at([STAND[0] - .125, STAND[1] + .325, STAND[2]]), [r] = at([STAND[0] + .125, 0, STAND[2]]); for (const [k, v] of [['--l', l], ['--r', r], ['--t', t]]) bubble.style.setProperty(k, snap(v));
     bubble.classList.toggle('off', !tall && STAND[0] < HOME - .10);
   }
 
   /* What it does. Where it looks is a point in the room, or nothing in particular: then it is the visitor. */
-  const clock = () => performance.now() / 1000, HIM = [.12, .02, -.2], plan = [], soon = (after, act) => plan.push({at: clock() + after, act}), forget = () => { plan.length = 0; goal = null; dancing = tapping = false; seat.to = tilt.to = wink.to = 0; };
+  const clock = () => performance.now() / 1000, HIM = [.12, .02, -.2], plan = [], soon = (after, act) => plan.push({at: clock() + after, act}), forget = () => { plan.length = 0; goal = null; dancing = tapping = false; seat.to = tilt.to = wink.to = squash.to = 0; if (leap) leap.then = null; if (dialing) { dialing = 0; press(0, 0); } };
   const spot = (x, y) => [(x - ox) / m, (oy - y) / m, .5], middle = el => { const a = desk.getBoundingClientRect(), b = el.getBoundingClientRect(); return b.width ? spot(b.left + b.width / 2 - a.left, b.top + b.height / 2 - a.top) : null; };
   function look() {
     const [x, y, z] = aim || [eye[0], eye[1], FAR], a = atan2(x - STAND[0], z - STAND[2]), b = atan2(y - STAND[1] - .26 - up, hypot(x - STAND[0], z - STAND[2]));
@@ -255,15 +276,15 @@ window.liveRobot = async function ({desk, still, bubble}) {
   let tricks = 0, tall = false, seen = 0, asleep = false, left = 0, lit = '', meter = null, voice = 0;      // lit: which word of the line about his work it is speaking of; meter: tells how loud it is while it speaks, voice: how wide its mouth is open
   const blink = () => { open.to = .02; soon(.10, () => { open.to = 1; }); }, field = which => { if (which !== lit) desk.dispatchEvent(new CustomEvent('field', {detail: lit = which})); }, say = which => { field(which === 'sprout' ? 'farm' : which === 'pulse' ? 'health' : ''); if (which) { if (drawn !== which && tell.x > .5) tell.x = .15; if (drawn !== which || !tell.to) { began = clock(); ink = 0; } draw(which); } tell.to = which ? 1 : 0; }, rest = () => { aim = null; glad.to = 0; say(''); point(false); lean.to = bow.to = 0; };
   const stretch = (which, ...how) => which.forEach(([a, b, c]) => { [a.to, b.to, c.to] = how; }), point = on => on ? stretch([arms[0]], 1.18, .06, 1.05) : stretch(arms, .30, -.12, .25);
-  const jump = v => { squash.to = .10; soon(.09, () => { squash.to = 0; squash.v = -1.6; rise = v; up = .0005; }); };
+  const jump = v => { squash.to = .10; soon(.09, () => { squash.to = 0; if (leap) return; squash.v = -1.6; rise = v; up = .0005; }); };
   function step(dt) {
     look();
     if (held) {                               // it hangs by its antenna, and what is below stays behind when the hand moves on
       const t = clock(); pullX.to = held.x; pullY.to = held.y; pullX.step(dt); pullY.step(dt); STAND[0] = pullX.x; up = max(.0005, pullY.x); rise = 0; swing.to = clamp(-pullX.v * .30, -.75, .75); open.to = 1.22;
       arms.forEach(([a, b, c], i) => { a.to = 2.05 + .30 * sin(t * 12 + i * 2.4); b.to = .45 * sin(t * 9 + i); c.to = .15; }); feet.forEach((f, i) => { f.tip = .60 * sin(t * 13 + i * PI); }); vx = vz = 0;
     } else if (up > 0) {
-      rise -= 7.5 * dt; up += rise * dt; STAND[0] = within(STAND[0] + drift * dt); vx = vz = 0; for (const f of feet) f.tip += ((rise > 0 ? .50 : -.22) - f.tip) * min(1, dt * 13);
-      if (up <= 0) { up = 0; plant(); squash.v = min(3.2, -rise * 2.1); whipX.v += (random() - .5) * .5; whipZ.v += .22 * min(2, -rise); if (hung) { STAND[0] += TOP * sin(swing.x); hung = false; const hard = clamp(-rise / 2.5); if (hard > .35) { desk.dispatchEvent(new CustomEvent('thud', {detail: hard})); if (finger) navigator.vibrate?.(round(4 + 12 * hard)); } } if (rise < -1.3) { rise *= -.22; up = .0005; drift *= .4; } else rise = drift = 0; if (reach) { reach = 0; fit(); } }
+      rise -= 7.5 * dt; up += rise * dt; if (leap) fly(dt); else if (!low()) STAND[0] = within(STAND[0] + drift * dt); vx = vz = 0; for (const f of feet) f.tip += ((rise > 0 ? .50 : -.22) - f.tip) * min(1, dt * 13);
+      if (up <= 0) { const {to, then} = leap || {}; leap = null; up = 0; if (to) { [STAND[0], STAND[1], STAND[2]] = to; } plant(); squash.v = min(3.2, -rise * 2.1); whipX.v += (random() - .5) * .5; whipZ.v += .22 * min(2, -rise); if (hung) { STAND[0] += TOP * sin(swing.x); hung = false; const hard = clamp(-rise / 2.5); if (hard > .35) { desk.dispatchEvent(new CustomEvent('thud', {detail: hard})); if (finger) navigator.vibrate?.(round(4 + 12 * hard)); } } if (rise < -1.3 && !to) { rise *= -.22; up = .0005; drift *= .4; } else rise = drift = 0; if (reach && !low()) { reach = 0; fit(); } then?.(); }
     }
     if (!held && !(up > 0)) { go(dt); tread(dt); }
     if (!hung) swing.to = tipped;
@@ -271,7 +292,7 @@ window.liveRobot = async function ({desk, still, bubble}) {
     if (clock() > darts) { darts = clock() + .5 + random() * 1.7; dart = [(random() - .5) * .016, (random() - .5) * .009]; }
     party = clamp(party + (dancing ? dt : -dt) * 3); shiver = max(0, shiver - dt / .7); flip = max(0, flip - dt / .46);
     if (wave > 0) { const [a, b, c] = arms[0]; wave -= dt; if (wave > 0) { a.to = 1.86; c.to = .15; b.to = .55 + .52 * sin(wave * 15); lean.to = -.07; } else { a.to = .30; b.to = -.12; c.to = .25; lean.to = 0; } }
-    whirl = max(0, whirl - dt / .44); let busy = held || up > 0 || wave > 0 || whirl > 0 || flip > 0 || goal || party > 0 || tapping || shiver > 0 || feet.some(f => f.t < 1) ? 1 : 0; for (const s of springs) busy = max(busy, s.step(dt)); return max(busy, 20 * eyeX.step(dt), 20 * eyeY.step(dt));
+    whirl = max(0, whirl - dt / .44); dip.step(dt); let busy = held || up > 0 || wave > 0 || whirl > 0 || flip > 0 || goal || party > 0 || tapping || shiver > 0 || abs(dip.v) > .004 || feet.some(f => f.t < 1) ? 1 : 0; for (const s of springs) busy = max(busy, s.step(dt)); return max(busy, 20 * eyeX.step(dt), 20 * eyeY.step(dt));
   }
   const within = x => clamp(x, max(HOME - .62, -ox / m * (FAR - STAND[2]) / FAR + .13), HOME + .17);      // as far as the step is free: not over the edge of the page, not into his shoes
   // How far it may go to either side: it does not stand before what is written on the wall next to it, nor before his knee with what it is asked to speak with.
@@ -280,7 +301,12 @@ window.liveRobot = async function ({desk, still, bubble}) {
     if (tall) return [max(HOME - .36, room(6 + own) + .125), HOME + .15]; const free = project([0, STAND[1] + .330, z])[1] > word.bottom - a.top; return [max(HOME - .62, room(free ? 0 : word.right - a.left) + .14), HOME + .03];
   };
   const walk = (x, z, then, pace = .20, on = false) => { const [a, b] = roam(z); goal = {x: clamp(x, min(a, HOME), b), z, then, pace, on}; wake(); };      // on: only a corner of its way, there it does not slow down
-  const away = () => hypot(STAND[0] - HOME, STAND[2] - BACK) > .02, home = (then, pace = .24) => STAND[0] < HOME - .10 && STAND[2] > EDGE - .05 ? walk(HOME - .02, STAND[2], () => walk(HOME, BACK, then, pace), pace, true) : walk(HOME, BACK, then, pace), told = () => desk.classList.contains('telling');
+  const away = () => low() || hypot(STAND[0] - HOME, STAND[2] - BACK) > .02, home = (then, pace = .24) => low() ? climb(then, pace) : STAND[0] < HOME - .10 && STAND[2] > EDGE - .05 ? walk(HOME - .02, STAND[2], () => walk(HOME, BACK, then, pace), pace, true) : walk(HOME, BACK, then, pace), told = () => desk.classList.contains('telling');
+  // From his number back up to the step: along the figures, to where the step is free, and with one leap onto it
+  const climb = (then, pace) => {
+    if (up > 0) return soon(.1, () => home(then, pace)); const [a, b] = roam(EDGE), x = clamp(STAND[0], max(a, HOME - .16), tall ? min(b, HOME + .08) : HOME - .01); dialing = 2;
+    goal = {x, z: STAND[2], pace: max(.62, pace), on: true, then: () => over(x, OAK, EDGE - .012, .060, () => home(() => { dialing = 0; hang(); then?.(); }, pace))}; wake();
+  };
   // Put down somewhere else, it walks home.
   const trot = () => { if (held) return; if (up > 0) return soon(.2, trot); aim = null; home(() => { glad.to = 1; jump(.55); soon(1.0, () => { glad.to = 0; }); next(1.2); }, .30); };
   const doze = () => { asleep = true; rest(); aim = [STAND[0] + .1, STAND[1] - .2, .5]; bow.to = .30; open.to = .02; spark.to = 0; };      // nobody there for a while: it nods off, and nothing is drawn any more
@@ -323,13 +349,33 @@ window.liveRobot = async function ({desk, still, bubble}) {
     hop() { glad.to = 1; stretch(arms, 1.90, .30, .20); jump(.85); soon(.42, () => jump(1.05)); soon(1.05, () => { point(false); glad.to = 0; }); next(1.2); },
     wait() {                                  // hands on its hips, a foot that taps: is nobody going to ring him?
       stretch(arms, 1.02, -1.85, .28); tapping = true; tilt.to = .12; soon(1.9, () => { tapping = false; tilt.to = 0; point(false); aim = middle(desk.querySelector('.call')); point(true); say('phone'); }); soon(3.4, rest); next(3.6);
+    },
+    dials(shine) {                            // out of the room and down onto his number, from figure to figure, as one dials it; and then it shows what to press
+      if (!steps(() => {
+        let i = 0; const on = () => { if (++i < way.xs.length) return soon(.02, () => onto(i, on)); aim = null; say('phone'); soon(.10, () => { whirl = 1; onto(i - 1, shown, .080); }); }, shown = () => {
+          soon(.32, () => { press(0, 0); point(true); aim = middle(desk.querySelector('.call')); shine ? shine() : desk.dispatchEvent(new Event('number')); }); soon(1.9, () => { rest(); home(() => next()); });
+        }; on();
+      })) return shine ? false : live(); return true;
     }
   };
-  const ORDER = ['works', 'stroll', 'wink', 'places', 'sit', 'wonder', 'knock', 'dance', 'number', 'pace', 'him', 'wait', 'hop', 'stretch'], HERE = ['him', 'wonder', 'hop', 'stretch', 'wink'], BLIND = ['stroll', 'pace', 'dance', 'hop', 'stretch', 'sit', 'knock'], turns = [...ORDER];      // HERE: what it can do while words of its own stand beside it, BLIND: while it watches the pointer
+  // His figures, for it to stand on. way: where they are, seen from the step; there is none where there is no room to come down to them, or where nobody would see it.
+  let way = null; const flap = v => stretch(arms, v, .20, .35), line = () => {
+    const where = {}; desk.dispatchEvent(new CustomEvent('figures', {detail: where})); const {xs, top, foot} = where, from = desk.getBoundingClientRect().top; if (!xs?.length || from + top < .42 * m || from + foot > innerHeight) return null;
+    const y = (oy - top) / m * (FAR - .008) / FAR; return OAK - y > .05 && OAK - y < .42 ? {xs: xs.map(x => (x - ox) / m), y} : null;
+  };
+  const onto = (i, then, top) => {            // onto one of them, which sinks a little under it and lights up
+    const {xs, y} = way, x = xs[i]; flap(top ? 1.9 : 1.45); aim = top ? null : [(xs[i + 1] ?? x) + .06, y, .30]; over(x, y, .002, top || .026 + min(.03, 1.3 * (x - STAND[0]) ** 2), () => { press(x, 1); dip.v = -.30; flap(.75); then?.(); });
+  };
+  const steps = (then, pace = .42) => {       // along the edge to where the first of them is, and down
+    if (!(way = line())) return false; const {xs: [x], y} = way; dialing = 1; hang(); aim = [x, y, .3];
+    const near = {x: max(x + .05, tall ? HOME - .20 : roam(EDGE)[0]), z: EDGE, pace, then: () => { bow.to = .30; soon(.28 - .20 * (pace > .5), () => { bow.to = 0; onto(0, then, .050); }); }};
+    goal = tall ? near : {x: HOME - .08, z: EDGE, pace, on: true, then: () => { goal = near; }}; wake(); return true;      // on a wide page first forward, so that its head stays below what stands on the wall
+  };
+  const ORDER = ['dials', 'works', 'stroll', 'wink', 'places', 'sit', 'wonder', 'knock', 'dance', 'number', 'pace', 'him', 'wait', 'hop', 'stretch'], HERE = ['him', 'wonder', 'hop', 'stretch', 'wink'], BLIND = ['stroll', 'pace', 'dance', 'hop', 'stretch', 'sit', 'knock'], turns = [...ORDER];      // HERE: what it can do while words of its own stand beside it, BLIND: while it watches the pointer
   function live() {
     if (clock() - seen > 100) return doze(); if (held || meter) return; if (up > 0) return soon(.2, live); if (away()) return home(() => next()); if (document.querySelector('dialog[open]')) return next(1);      // his card is up: all eyes on that
     blink(); if (turns.length < 5) turns.push(...ORDER.filter(what => !turns.includes(what)).sort(() => random() - .5));
-    const at = turns.findIndex(what => (!told() || HERE.includes(what)) && (!aim || BLIND.includes(what))); if (at < 0) return next(.5); acts[turns.splice(at, 1)[0]]();
+    const at = turns.findIndex(what => (what !== 'dials' || !lazy) && (!told() || HERE.includes(what)) && (!aim || BLIND.includes(what))); if (at < 0) return next(.5); acts[turns.splice(at, 1)[0]]();
   }
 
   let frame = 0, nap = 0, last = 0, there = true, gone = false, first = true, eased = false, late = 0, lazy = false;      // eased: nothing moves but its breath, so every other picture will do; late: how often a picture came late, lazy: this device had better not draw all the time
@@ -356,7 +402,7 @@ window.liveRobot = async function ({desk, still, bubble}) {
   const grip = () => { const a = desk.getBoundingClientRect(), q = (FAR - STAND[2]) / FAR; return [(hand.x - a.left - ox) / m * q - eye[0] * (q - 1), (oy + a.top - hand.y) / m * q - eye[1] * (q - 1)]; };      // where in the room, as far away as it stands, the hand is
   const carry = () => { const [x, y] = grip(); held.x = within(x + held.dx); held.y = clamp(y + held.dy, .02, HIGHEST); };
   const lift = () => {
-    rouse(); forget(); rest(); wave = whirl = flip = 0; const [x, y] = grip(); held = {x: STAND[0], y: max(up, .03), dx: STAND[0] - x, dy: up - y}; pullX.x = STAND[0]; pullY.x = up; pullX.v = pullY.v = 0;
+    if (out()) return hand = null; rouse(); forget(); rest(); wave = whirl = flip = 0; const [x, y] = grip(); held = {x: STAND[0], y: max(up, .03), dx: STAND[0] - x, dy: up - y}; pullX.x = STAND[0]; pullY.x = up; pullX.v = pullY.v = 0;
     hung = true; reach = HIGHEST; fit(); touch.classList.add('held'); touch.dataset.known = '1'; finger = hand.finger; if (finger) navigator.vibrate?.(14); wake();
   };
   const drop = () => {
@@ -383,7 +429,7 @@ window.liveRobot = async function ({desk, still, bubble}) {
   hear(window, 'scroll', () => { const by = clamp((scrollY - scrolled) / 60, -1, 1); scrolled = scrollY; if (still || first || asleep || held) return; whipZ.v += by * .12; squash.v += by * .5; hip.v += by * .25 * (random() - .5); wake(); });      // it feels the page move under it
   // Whoever points at the step beside it, or taps on it, has it come there
   const come = (x, y) => {
-    const q = -m * STAND[1] / (y - oy), z = FAR * (1 - q); if (!(q > 0) || z < -.92 || z > .03 || (x - ox) / m * q > .05 || seat.to || told() || up > 0 || dancing) return; const deep = clamp(z, -.34, EDGE), [a, b] = roam(deep), to = clamp((x - ox) / m * q, a, b);
+    const q = -m * STAND[1] / (y - oy), z = FAR * (1 - q); if (!(q > 0) || out() || z < -.92 || z > .03 || (x - ox) / m * q > .05 || seat.to || told() || up > 0 || dancing) return; const deep = clamp(z, -.34, EDGE), [a, b] = roam(deep), to = clamp((x - ox) / m * q, a, b);
     if (hypot(to - STAND[0], deep - STAND[2]) < .06 || goal && hypot(to - goal.x, deep - goal.z) < .03) return; forget(); walk(to, deep, () => { glad.to = 1; jump(.62); soon(1.0, () => { glad.to = 0; }); soon(1.8, live); }, .32);
   };
   return {
@@ -392,7 +438,7 @@ window.liveRobot = async function ({desk, still, bubble}) {
     /* Held still, for a picture of it */
     pose({hands = [], sign: which = '', ...o}, ...where) {
       ink = 9;
-      forget(); clearTimeout(nap); cancelAnimationFrame(frame); if (where.length) { [m, ox, oy] = where; eye = [0, 0, FAR]; } up = o.up || 0; reach = max(0, up - .02); aim = null; STAND[0] = HOME; STAND[2] = BACK; fit(); look(); if (which) draw(which);
+      forget(); clearTimeout(nap); cancelAnimationFrame(frame); if (where.length) { [m, ox, oy] = where; eye = [0, 0, FAR]; } up = o.up || 0; reach = max(0, up - .02); aim = leap = null; dialing = 0; dip.x = dip.v = 0; STAND[0] = HOME; STAND[1] = OAK; STAND[2] = BACK; fit(); look(); if (which) draw(which);
       STAND[0] = HOME; STAND[2] = BACK; vx = vz = life = party = shiver = whirl = flip = 0; for (const s of [tilt, wink, hip, seat, whipX, whipZ]) s.x = s.v = 0;
       const all = {yaw, nod, lean, turn, open, glad, tell, spark, bow, eyeX, eyeY}, rest_ = {yaw: yaw.to, nod: nod.to, turn: turn.to, open: 1, tell: +!!which}; for (const what in all) all[what].x = o[what] ?? rest_[what] ?? 0;
       arms.forEach((arm, i) => arm.forEach((s, k) => { s.x = hands[i]?.[k] ?? [.30, -.12, .25][k]; })); squash.x = 0; gone = true; plant(); paint();
@@ -400,19 +446,20 @@ window.liveRobot = async function ({desk, still, bubble}) {
     /* The room tells for which eye it was drawn, and where everything is. */
     at(m_, ox_, oy_, eye_) {
       if (gone) return; const moved = m !== m_ || ox !== ox_ || oy !== oy_, turned = eye[0] !== eye_[0] || eye[1] !== eye_[1]; if (!moved && !turned) return;
-      [m, ox, oy, eye] = [m_, ox_, oy_, [...eye_]]; if (moved) { tall = !!parseFloat(getComputedStyle(desk).getPropertyValue('--tall')); fit(); } else hang();
+      [m, ox, oy, eye] = [m_, ox_, oy_, [...eye_]]; if (moved && (out() || dialing)) { forget(); rest(); leap = null; [STAND[0], STAND[1], STAND[2]] = [HOME, OAK, BACK]; up = rise = reach = 0; plant(); soon(1, live); }      // the page was turned while it was out there
+      if (moved) { tall = !!parseFloat(getComputedStyle(desk).getPropertyValue('--tall')); fit(); } else hang();
       if (still) { look(); for (const s of [...springs, eyeX, eyeY]) s.x = s.to; open.x = 1; eyeX.x = eyeY.x = 0; plant(); paint(); } else if (first) return; else { paint(); wake(); }
     },
     /* It drops onto the step, opens its eyes, looks up at him, waves, shows where the number is, and then turns to the places where one finds him (glance: they answer). shine: what the page does at the number; hello: the sign of the place somebody comes from, which it shows while it waves. */
     enter(shine, hello) {
       if (still) return shine(); first = false; seen = clock(); reach = .24; fit(); up = .24; rise = 0; aim = null; paint();
-      soon(.55, () => { open.to = 1; spark.to = 1; }); soon(.80, () => { spark.to = 0; }); soon(1.05, () => { aim = HIM; }); soon(2.0, () => { aim = null; }); soon(2.15, () => { wave = 1.5; if (hello) say(hello); else glad.to = 1; }); soon(3.75, () => { glad.to = 0; say(''); aim = number(); if (!told()) walk(HOME, EDGE, null, .26); });
-      soon(4.2, () => { point(true); say('phone'); shine(); }); soon(5.9, () => { rest(); home(() => next(-.2)); }); wake();
+      soon(.55, () => { open.to = 1; spark.to = 1; }); soon(.80, () => { spark.to = 0; }); soon(1.05, () => { aim = HIM; }); soon(2.0, () => { aim = null; }); soon(2.15, () => { wave = 1.5; if (hello) say(hello); else glad.to = 1; }); soon(3.75, () => { glad.to = 0; say(''); if (!told() && !lazy && acts.dials(shine)) { turns.splice(turns.indexOf('dials'), 1); return; }
+        aim = number(); if (!told()) walk(HOME, EDGE, null, .26); soon(.45, () => { point(true); say('phone'); shine(); }); soon(2.15, () => { rest(); home(() => next(-.2)); }); }); wake();
     },
     /* The pointer, or something on the page, that it follows for a while */
     follow(x, y) { if (still || first || held || meter) return; rouse(); const a = desk.getBoundingClientRect(); aim = spot(x - a.left, y - a.top); clearTimeout(watching); watching = setTimeout(() => { aim = null; }, 2600); come(x - a.left, y - a.top); wake(); },
     // On its face: one of its own signs, a word, or a picture; el: what it looks at; long: for how many seconds; points: with its arm as well; what lies to its right it always points at
-    shows(which, el, long = 0, points = which === 'phone') { if (still || first || held || meter) return; rouse(); forget(); soon(max(3, long + 2), live); if (el) aim = middle(el); wave = min(wave, .01); say(which); point(points); if (el && aim && !points && aim[0] > STAND[0] + .45) stretch([arms[1]], 1.25, .10, .85); if (which === 'tick') { jump(.62); } if (long) { const where = aim; soon(long, () => { say(''); point(false); }); soon(long + 1.4, () => { if (aim === where) rest(); }); } wake(); },
+    shows(which, el, long = 0, points = which === 'phone') { if (still || first || held || meter) return; rouse(); forget(); soon(max(3, long + 2), live); if (!el && out()) home(null, .5); if (el) aim = middle(el); wave = min(wave, .01); say(which); point(points); if (el && aim && !points && aim[0] > STAND[0] + .45) stretch([arms[1]], 1.25, .10, .85); if (which === 'tick') { jump(.62); } if (long) { const where = aim; soon(long, () => { say(''); point(false); }); soon(long + 1.4, () => { if (aim === where) rest(); }); } wake(); },
     // The phone is tipped to the side, from -1 to 1: it stays upright, and holds out its arms to do so
     tip(x) { if (still || first || asleep) return; tipped = x * .24; wake(); },
     rests() { if (still || first || held || meter) return; rest(); wake(); },
@@ -421,14 +468,16 @@ window.liveRobot = async function ({desk, still, bubble}) {
     gives() { if (still || first || held || meter || up > 0) return false; rouse(); forget(); rest(); aim = null; reach = .10; fit(); paint(); jump(1.15); stretch(arms, 2.05, .18, .30); glad.to = 1; soon(.75, () => { point(false); }); soon(1.6, () => { glad.to = 0; }); soon(3.4, live); wake(); return true; },
     // It speaks, for as long as there is somebody who tells how loud it is: from 0 to 1. What it does meanwhile it is told as well.
     talks(how) {
-      if (still || first) return; meter = how; rouse(); forget(); rest(); talk.to = how ? 1 : 0; if (how) { if (!held && !up) jump(.62); } else { squash.to = 0; field(''); glad.to = 1; soon(1.2, () => { glad.to = 0; }); soon(4, live); } wake();
+      if (still || first) return; meter = how; rouse(); forget(); rest(); talk.to = how ? 1 : 0; if (how) { if (away()) home(null, .5); else if (!held && !up) jump(.62); } else { squash.to = 0; field(''); glad.to = 1; soon(1.2, () => { glad.to = 0; if (out()) home(null, .5); }); soon(4, live); } wake();
     },
     does(what) {
       if (still || first || held || !meter) return; point(false); wave = min(wave, .01); field(what === 'farm' || what === 'health' ? what : ''); glad.to = 0;
-      if (what === 'hello') { aim = null; wave = 1.3; } else if (what === 'him') { aim = HIM; stretch([arms[1]], .95, .30, .70); } else if (what === 'number') { aim = number(); point(true); } else if (what === 'call') { aim = middle(desk.querySelector('.call')); point(true); }
+      if (what === 'hello') { aim = null; wave = 1.3; } else if (what === 'him') { aim = HIM; stretch([arms[1]], .95, .30, .70); } else if (what === 'number') { if (!lazy && steps(null, .85)) { wake(); return tall; } aim = number(); point(true); } else if (what === 'call') { aim = middle(desk.querySelector('.call')); point(true); }
       else if (what === 'you') aim = null; else aim = [...desk.querySelectorAll('.' + what)].map(middle).find(Boolean) || null;
       wake();
     },
+    // The figure that is about to be named: it leaps onto it, to be there in time
+    names(i) { if (!i || !meter || !way || !out() || way.xs[i] === undefined) return; if (up > 0) return soon(.03, () => this.names(i)); onto(i); wake(); },
     // Somebody keeps his number or passes him on: two hops, a heart on its face, and then it bows
     thanks() { if (still || first || held || meter || up > 0) return; rouse(); forget(); rest(); aim = null; wave = 0; reach = .10; fit(); paint(); say('heart'); stretch(arms, 1.95, .25, .20); jump(1.15); soon(.50, () => jump(.95)); soon(1.05, () => { point(false); }); soon(1.35, () => { bow.to = 1; }); soon(2.15, () => { bow.to = 0; }); soon(3.0, () => { say(''); glad.to = 1; }); soon(3.9, () => { glad.to = 0; }); soon(5.6, live); wake(); },
     // Pressed: a pirouette, a somersault, a heart, a dance, one after the other. In the end it always shows where the number is.
@@ -440,6 +489,6 @@ window.liveRobot = async function ({desk, still, bubble}) {
     },
     act(what) { if (still || first || held) return; seen = clock(); forget(); rest(); acts[what](); wake(); },      // one of the things it does by itself, asked for
     /* What it says stands on paper next to the place where it is at home. On a wide page it hurries back there, elsewhere it stays where the paper points to. */
-    stays() { if (still || first || held || !away() && !goal && !seat.to) return; if (goal?.then) soon(2.5, live); goal = null; seat.to = 0; if (!tall) home(null, .55); }
+    stays() { if (still || first || held || !away() && !goal && !seat.to) return; if (out() || dialing) { if (meter) return; forget(); rest(); soon(3.5, live); return home(null, .55); } if (goal?.then) soon(2.5, live); goal = null; seat.to = 0; if (!tall) home(null, .55); }
   };
 };

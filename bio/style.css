@@ -39,6 +39,7 @@ html:not(.ready) .quick{grid-template-columns:repeat(3,1fr)}
 .live{left:0;top:0;width:100%;height:var(--live)}
 .robot,.poke{position:absolute}
 .robot{pointer-events:none}
+.robot.out{z-index:3}      /* it has left the room, and stands on his number */
 .poke{z-index:1;border-radius:30%;touch-action:manipulation;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .poke.held{cursor:grabbing}
 .ring{position:absolute;z-index:3;width:calc(.26*var(--m));height:calc(.26*var(--m));margin:calc(-.13*var(--m));border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px rgba(40,60,90,.16),inset 0 0 0 1px rgba(40,60,90,.12);pointer-events:none;animation:rings .62s cubic-bezier(.1,.7,.3,1) both}      /* where it knocks on the glass */
@@ -329,11 +330,13 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
 .notice.did svg{display:block}
 .notice span{white-space:pre-line}
 /* What the robot says stands beside it, on paper: under it on a telephone, on the step next to it on a wide window */
-.reachable~.notice.aside{position:absolute;top:var(--y);bottom:auto;left:var(--x);max-width:calc(100vw - 2*var(--x));padding:9px 14px;border-radius:14px;font-size:clamp(15px,2.6vw,20px);line-height:1.36;color:var(--ink);background:linear-gradient(#fff 40%,#f0f2f5);box-shadow:inset 0 -2px 2px -1px rgba(60,70,86,.24),0 1px 2px rgba(28,34,44,.22),0 8px 16px -6px rgba(28,34,44,.42);transform:translateY(-100%) scale(.7);transform-origin:var(--t) -20%;transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .16s,visibility .16s}
+.reachable~.notice.aside{position:absolute;top:var(--y);bottom:auto;left:var(--x);max-width:min(100vw - 2*var(--x),var(--room,100vw));padding:9px 14px;border-radius:14px;font-size:clamp(15px,2.6vw,20px);line-height:1.36;color:var(--ink);background:linear-gradient(#fff 40%,#f0f2f5);box-shadow:inset 0 -2px 2px -1px rgba(60,70,86,.24),0 1px 2px rgba(28,34,44,.22),0 8px 16px -6px rgba(28,34,44,.42);transform:translateY(-100%) scale(.7);transform-origin:var(--t) -20%;transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .16s,visibility .16s}
 .reachable~.notice.aside.show{transform:translateY(-100%)}
 .seek{transition:opacity .2s}
 .telling .seek{opacity:0}      /* on a telephone it stands over that line for as long */
 .aside svg{position:absolute;top:-8px;left:-8px;width:22px;height:22px;padding:4px;border-radius:50%;color:#fff;background:var(--blue);box-shadow:0 1px 3px rgba(28,34,44,.35)}
+.aside.before{transform-origin:104% -50%!important}
+.said.aside.before::after{left:100%;top:50%;margin:-4px 0 0 -5px;transform:rotate(45deg) skew(12deg,12deg)}
 .said.aside::after{content:'';position:absolute;left:var(--t);top:-4px;margin-left:-5px;width:9px;height:9px;border-radius:0 2px 0 0;background:#fff;transform:rotate(-45deg) skew(12deg,12deg);box-shadow:1px -1px 1px -.5px rgba(28,34,44,.18)}
 
 @media (max-width:759px) and (hover:hover) and (pointer:fine){.desk{--page:calc(100vw - 17px)}}       /* the scroll bar of a computer takes its share */
@@ -400,6 +403,8 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
   .desk.turned .board{transform:translateZ(calc(.92*var(--m))) rotateY(180deg)}                  /* it turns, and comes a little closer */
   .reachable~.notice.aside{max-width:calc(.53*var(--u));font-size:clamp(13px,.041*var(--u),16px);text-align:left;transform:translate(-100%) scale(.7);transform-origin:-2% 24px}
   .reachable~.notice.aside.show{transform:translate(-100%)}
+  .reachable~.notice.aside.before{max-width:calc(.8*var(--u));transform:translate(-100%,-100%) scale(.7);transform-origin:4% -50%!important}
+  .reachable~.notice.aside.before.show{transform:translate(-100%,-100%)}
   .said.aside::after{left:100%;top:17px;margin:-4px 0 0 -5px;transform:rotate(45deg) skew(12deg,12deg)}
 }
 /* Little room, on half a screen or on a low one: the names of his places are all that is said of them, and in the list what a line is about stands

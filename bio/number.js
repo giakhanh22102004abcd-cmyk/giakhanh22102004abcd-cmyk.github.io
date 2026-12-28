@@ -47,22 +47,22 @@ window.liveNumber = async function ({desk, number, light, still}) {
   const {min, max, abs, exp, round, ceil, sqrt, sin, PI} = Math, FAR = 2.3, MANY = 14, word = number.querySelector('span');
   const {canvas, gl, at, texture, seen} = await window.kiln('figures', light, `
     uniform sampler2D field; uniform vec4 body;      // how thick the figures are, how round, how far they are pressed in, and where along them a light runs
-    uniform vec2 line, figure[${MANY}]; uniform int many, told;      // line: where the figures begin and end, from above; figure: where each of them begins, and how far it comes out; told: which one is being read out
+    uniform vec2 line; uniform vec3 figure[${MANY}]; uniform int many, told;      // line: where the figures begin and end, from above; figure: where each of them begins, how far it comes out, and how far it sinks under somebody's feet; told: which one is being read out
     float away(vec2 q) { return texture(field, q / view.xy).r; }      // how far it is to the edge of a figure, less than nothing inside
     vec2 slope(vec2 q) { float e = max(.5, 1.3 / view.z); vec2 g = vec2(away(q + vec2(e, 0.)) - away(q - vec2(e, 0.)), away(q + vec2(0., e)) - away(q - vec2(0., e))); return g / max(length(g), 1e-3); }
     int which(float x) { int it = 0; for (int i = 1; i < many; i++) if (x >= figure[i].x) it = i; return it; }
     void main() {
       vec2 q = vec2(gl_FragCoord.x, view.y * view.z - gl_FragCoord.y) / view.z, run = (q - eye) / view.w; vec3 E = normalize(vec3(eye.x - q.x, q.y - eye.y, view.w));      // run: how far the look goes to the side for every dot it goes deeper
-      int it = which(q.x); float w = 1. / view.z, thick = body.x, face = body.z - figure[it].y, side = 0., foot = thick; vec2 on = q + run * face, hit = on; float d = away(on), top = clamp(.5 - d / w, 0., 1.); bool found = d < 0.; if (found) foot = face;
+      int it = which(q.x); float w = 1. / view.z, thick = body.x, face = body.z - figure[it].y, side = 0., foot = thick; vec2 f = q - vec2(0., figure[it].z), on = f + run * face, hit = on; float d = away(on), top = clamp(.5 - d / w, 0., 1.); bool found = d < 0.; if (found) foot = face;
       side = top;
-      for (int i = 1; i <= 12; i++) { float z = mix(face, thick, float(i) / 12.); vec2 a = q + run * z; float e = away(a), c = clamp(.5 - e / w, 0., 1.); side = max(side, c); if (!found && e < 0.) { found = true; hit = a; foot = z; } }
+      for (int i = 1; i <= 12; i++) { float z = mix(face, thick, float(i) / 12.); vec2 a = f + run * z; float e = away(a), c = clamp(.5 - e / w, 0., 1.); side = max(side, c); if (!found && e < 0.) { found = true; hit = a; foot = z; } }
       float t = clamp((on.y - line.x) / line.y, 0., 1.); vec3 base = mix(mix(vec3(.140, .380, .945), vec3(.050, .268, .800), smoothstep(.05, .58, t)), vec3(.030, .240, .735), smoothstep(.5, 1., t));
       float s = (q.x + (q.y - line.x) * .32 - body.w) / (line.y * .19), band = exp(-s * s) * .6; if (it == told) base = mix(base, vec3(.16, .54, 1.), .72);
       // its face, round towards the edge; and its side, darker the deeper it goes
       float in_ = clamp(1. + d / body.y, 0., 1.); vec2 g = slope(on); vec3 nt = vec3(g.x * in_, -g.y * in_, sqrt(max(1. - in_ * in_, 0.)) + .02); vec3 ct = enamel(lin(base), normalize(nt), E, 1., band);
       vec2 gs = slope(hit); float deep = clamp((foot - face) / max(thick - face, .01), 0., 1.); vec3 ns = normalize(vec3(gs.x, -gs.y, .10)), cs = pow(lin(vec3(.050, .185, .600)) * (.55 + .45 * falls(ns).b / .115) * mix(1.05, .62, deep) + band * .10, vec3(1. / 2.2));
       // the shade it throws on the front, away from the window, and the dark right beside it
-      vec2 low = q + run * thick; float near = away(low), thrown = away(low - vec2(.50, .80) * thick), shade = .20 * smoothstep(thick * .75, -thick * .60, thrown) + .16 * exp(-max(near, 0.) / (thick * .14));
+      vec2 low = f + run * thick; float near = away(low), thrown = away(low - vec2(.50, .80) * thick), shade = .20 * smoothstep(thick * .75, -thick * .60, thrown) + .16 * exp(-max(near, 0.) / (thick * .14));
       vec4 c = vec4(vec3(.050, .100, .300) * shade, shade); c = mix(c, vec4(cs, 1.), side); c = mix(c, vec4(ct, 1.), top);
       vec2 rim = min(q, view.xy - q); o = c * smoothstep(0., 3., min(rim.x, rim.y));
     }`);
@@ -85,7 +85,7 @@ window.liveNumber = async function ({desk, number, light, still}) {
     const out = await reach(a => a >= 1 ? 0 : a <= 0 ? none : max(0, .5 - a) ** 2), into = await reach(a => a <= 0 ? 0 : a >= 1 ? none : max(0, a - .5) ** 2); if (now !== turn || gone) return false;      // it was asked for again meanwhile
     for (let i = 0; i < out.length; i++) out[i] = (sqrt(out[i]) - sqrt(into[i])) / k;
     gl.activeTexture(gl.TEXTURE1); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.FLOAT, out);
-    figures = starts.map(([x, wide, from], i) => ({x: i ? (starts[i - 1][3] + from) / 2 : 0, middle: x + wide / 2, up: spring(260, 15)})); size = em; line = [foot - tall, tall]; const fine = dpr * (dpr < 2 ? 2 : 1); box = {x, y, wide, high, fine};
+    figures = starts.map(([x, wide, from], i) => ({x: i ? (starts[i - 1][3] + from) / 2 : 0, middle: x + wide / 2, up: spring(260, 15), dip: spring(380, 17)})); size = em; line = [foot - tall, tall]; const fine = dpr * (dpr < 2 ? 2 : 1); box = {x, y, wide, high, fine};
     Object.assign(canvas.style, {left: x + 'px', top: y + 'px', width: wide + 'px', height: high + 'px'}); canvas.width = round(wide * fine); canvas.height = round(high * fine); place(); return true;
   }
 
@@ -94,13 +94,13 @@ window.liveNumber = async function ({desk, number, light, still}) {
   function paint() {
     if (!box || !m || gl.isContextLost()) return; const thick = .0165 * m, run = sweepAt < 0 ? -1e4 : -.25 * box.wide + sweepAt * 1.6 * box.wide;
     gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform4f(at.view, canvas.width / box.fine, canvas.height / box.fine, box.fine, FAR * m); gl.uniform4f(at.body, thick, .040 * size, press.x * thick * .82, run); gl.uniform2f(at.eye, home[0] + ox + eye[0] * m, home[1] + oy - eye[1] * m); gl.uniform2f(at.line, ...line); gl.uniform1i(at.told, told);
-    gl.uniform1i(at.many, figures.length); gl.uniform2fv(at.figure, figures.flatMap(({x, up}) => [x, up.x])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform1i(at.many, figures.length); gl.uniform3fv(at.figure, figures.flatMap(({x, up, dip}) => [x, up.x, dip.x])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   const wake = () => { if (still) { press.x = press.to; for (const {up} of figures) up.x = up.to; return paint(); } if (!frame && !gone) { last = performance.now(); frame = requestAnimationFrame(loop); } };
   function loop(now) {
     frame = 0; if (gone) return; const dt = min(.05, max(0, (now - last) / 1000)); last = now; let busy = 0;
     if (sweepAt >= 0) { const was = sweepAt; sweepAt += dt / 1.15; for (const f of figures) { const at = (f.middle / box.wide + .25) / 1.6; if (was < at && sweepAt >= at) { f.up.to = max(0, f.up.to); f.up.v += .115 * m; } } busy = 1; if (sweepAt >= 1) sweepAt = -1; }      // a light runs over them, and each gives a small jump as it passes
-    for (let n = 4; n--;) { busy = max(busy && 1, press.step(dt / 4)); for (const {up} of figures) busy = max(busy, up.step(dt / 4) / m * 40); }
+    for (let n = 4; n--;) { busy = max(busy && 1, press.step(dt / 4)); for (const {up, dip} of figures) busy = max(busy, up.step(dt / 4) / m * 40, dip.step(dt / 4) / m * 40); }
     paint(); if (busy > .004) frame = requestAnimationFrame(loop);
   }
   const ears = new AbortController(), hear = (who, what, act) => who.addEventListener(what, act, {passive: true, signal: ears.signal});
@@ -118,6 +118,8 @@ window.liveNumber = async function ({desk, number, light, still}) {
     show() { number.prepend(canvas); paint(); const t = performance.now(); paint(); seen(); const took = performance.now() - t; if (!still) { rise(); paint(); } number.classList.add('cast'); return took; },      // tells how long one picture takes
     shine() { if (still || !box || sweepAt >= 0) return; sweepAt = 0; wake(); },
     tap(x) { if (still || !box || gone) return; const at = x + home[0]; let it = null; for (const f of figures) if (!it || abs(f.middle - at) < abs(it.middle - at)) it = f; if (!it || abs(it.middle - at) > .8 * size) return; it.up.v += .085 * m; wake(); },      // somebody steps on the ledge above it, x from the left of the page: the figure below gives a small jump
+    spots() { if (!box || gone) return {}; place(); return {xs: figures.map(f => f.middle - home[0]), top: line[0] - home[1], foot: line[0] + line[1] - home[1]}; },      // where they stand, seen from where the page begins
+    press(x, hard) { if (still || !box || gone) return; told = -1; if (hard) { const at = x + home[0], which = figures.reduce((it, f, i) => abs(f.middle - at) < abs(figures[it].middle - at) ? i : it, 0), f = figures[which]; f.dip.v += .30 * hard * m; if (hard === 1) { told = which; f.up.v += .05 * m; } } wake(); },      // somebody stands on them, x from the left of the page: the figure below him sinks a little and lights up. hard: from 0, nobody any more, to 1
     count(which) { if (!box) return; told = which < figures.length ? which : -1; figures.forEach((f, i) => { f.up.to = i === told ? .0165 * m : 0; if (i === told && !still) f.up.v += .10 * m; }); wake(); },      // read out figure by figure: this one comes out into the light, -1: none
     pose({run = -1, ups = [], pressed = 0} = {}) { sweepAt = run; press.x = pressed; figures.forEach((f, i) => { f.up.x = f.up.to = (ups[i] || 0) * .0105 * m; }); gone = true; paint(); },      // held still, for a picture of it
     at(m_, ox_, oy_, eye_) { if (gone) return; const moved = m !== m_ || ox !== ox_ || oy !== oy_; if (!moved && max(abs(eye[0] - eye_[0]), abs(eye[1] - eye_[1])) < 2e-4) return; [m, ox, oy, eye] = [m_, ox_, oy_, [...eye_]]; if (moved) place(); paint(); }

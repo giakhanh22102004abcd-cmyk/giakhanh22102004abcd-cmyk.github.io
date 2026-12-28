@@ -14,7 +14,7 @@ Trang viết bằng HTML, CSS và JavaScript, không dùng thư viện. Căn ph�
 | `style.css`, `paper.css` | Bố cục trên màn hình và khi in ra giấy |
 | `contact.js` | Các nút, thẻ mã QR, chép số, bản tiếng Anh, dòng "Hôm nay" lấy từ GitHub, và gọi các phần 3D vào |
 | `the.js` | Căn phòng: tường, nắng cửa sổ, bậc gỗ, người ngồi, tên trên tường. Nắng theo giờ thật ở Đà Nẵng, tối thì đèn bật (`daylight`) |
-| `robot.js`, `voice.js` | Con robot. Những việc nó tự làm lúc rảnh (đi dọc mép bậc, ngồi đung đưa chân, nhảy…) nằm trong `acts`, thứ tự ở `ORDER`. Lời nó nói chỉ tải về khi có người bấm "Nghe" |
+| `robot.js`, `voice.js` | Con robot. Những việc nó tự làm lúc rảnh (đi dọc mép bậc, ngồi đung đưa chân, nhảy, bước ra khỏi phòng xuống bấm từng con số…) nằm trong `acts`, thứ tự ở `ORDER`. Lời nó nói chỉ tải về khi có người bấm "Nghe" |
 | `number.js`, `keys.js` | Con số và các nút bằng men |
 | `blocks.js` | Năm khối Facebook, Instagram, TikTok, GitHub, Notion |
 | `bac-*.webp`, `vest*.webp` | Ảnh tĩnh của căn phòng và ảnh người ngồi |
