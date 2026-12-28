@@ -39,6 +39,8 @@ html:not(.ready) .quick{grid-template-columns:repeat(3,1fr)}
 .live{left:0;top:0;width:100%;height:var(--live)}
 .robot,.poke{position:absolute}
 .robot{pointer-events:none}
+.still{left:calc(var(--ox) - .9612*var(--m));top:calc(var(--oy) + .6038*var(--m));width:calc(.7394*var(--m));animation:beam .6s both}      /* a photograph of it, where nothing can be drawn */
+.still img{display:block;width:100%}
 .robot.out{z-index:3}      /* it has left the room, and stands on his number */
 .poke{z-index:1;border-radius:30%;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .poke.held{cursor:grabbing}
@@ -369,6 +371,7 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
     display:grid;grid-template-columns:calc(1.274*var(--m)) calc(1.346*var(--m));grid-template-rows:auto auto 1fr;justify-content:center;align-items:start;padding:var(--high) 0 0;--e:clamp(15px,.0345*var(--m),30px);font-size:calc(var(--e)*var(--z))
   }
   .tools{top:10px;left:auto;right:14px}
+  .still{left:calc(var(--ox) - 1.1668*var(--m));top:calc(var(--oy) + .6034*var(--m));width:calc(.9399*var(--m))}
   .bubble{left:var(--r);translate:0 -50%;margin-left:7px;transform-origin:0 60%}
   .bubble::after{left:0;margin-left:-4px;transform:rotate(225deg) skew(12deg,12deg)}
   #show{display:none}
@@ -419,7 +422,8 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
   .side b{margin-top:7.5%;font-size:calc(.036*var(--m)*var(--q)*var(--z));line-height:1.2;white-space:nowrap}
   .back{--q:2.774;top:0;right:auto;bottom:auto;left:0;width:calc(100%*var(--q));height:calc(100%*var(--q));transform-origin:0 0;transform:translateX(calc(.41*var(--m))) rotateY(180deg) translateZ(calc(.5*var(--th))) scale(.36049)}      /* built as large as it comes, twice over: so it stays crisp when it turns and comes closer */
   .taken .plate{visibility:hidden}
-  .plate:hover .board{transform:translateZ(calc(.1*var(--m))) rotateY(-7deg) rotateX(3deg);transition-duration:.35s}
+  .plate .tap{left:60%;top:54%;width:46px;height:46px}
+  .plate:hover .board,.plate.act .board{transform:translateZ(calc(.1*var(--m))) rotateY(-7deg) rotateX(3deg);transition-duration:.35s}
   .desk.turned .board{transform:translateZ(calc(.92*var(--m))) rotateY(180deg)}                  /* it turns, and comes a little closer */
   .reachable~.notice.aside{max-width:calc(.53*var(--u));font-size:clamp(13px,.041*var(--u),16px);text-align:left;transform:translate(-100%) scale(.7);transform-origin:-2% 24px}
   .reachable~.notice.aside.show{transform:translate(-100%)}
@@ -467,8 +471,9 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
 .about{display:flex;align-items:center;gap:.32em;width:max-content;margin-top:.22em;font-weight:700;color:#14713a}
 .about[hidden]{display:none}
 .about svg{width:.92em;height:.92em;fill:#1fa855;overflow:visible}
-.about circle{stroke:#1fa855;stroke-width:0;animation:about 2.2s infinite ease-out}
-@keyframes about{0%{stroke-width:0;stroke-opacity:.45}70%,100%{stroke-width:15;stroke-opacity:0}}
+.about.on{position:relative}
+.about.on::before{content:'';position:absolute;left:.192em;top:50%;width:.537em;height:.537em;margin-top:-.2685em;border-radius:50%;background:#1fa855;opacity:0;animation:about 2.2s 14 ease-out}
+@keyframes about{0%{opacity:.45;transform:none}70%,100%{opacity:0;transform:scale(2.07)}}
 .about em{display:none;font-style:normal}
 .about.gone{color:#4a5160}
 .about.gone svg{fill:#5b6b9e}
@@ -480,7 +485,7 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
 @keyframes flicker{to{opacity:.62}}
 .screen{position:absolute;translate:-50% -50%;pointer-events:none;perspective:calc(.9*var(--m));font-style:normal;container-type:inline-size;animation:float 2.9s infinite alternate ease-in-out}
 .screen.left{animation-delay:-1.3s}
-@keyframes float{from{margin-top:calc(-.004*var(--m))}to{margin-top:calc(.004*var(--m))}}
+@keyframes float{from{transform:translateY(calc(-.004*var(--m)))}to{transform:translateY(calc(.004*var(--m)))}}
 .screen>span{position:absolute;inset:calc((1 - var(--k))*50%);display:flex;flex-direction:column;padding:calc(6cqw*var(--k)) calc(7cqw*var(--k));border-radius:calc(.016*var(--m)*var(--k));overflow:hidden;color:#eaf4ff;background:repeating-linear-gradient(rgba(255,255,255,.055) 0 calc(1px*var(--k)),transparent calc(1px*var(--k)) calc(3px*var(--k))),linear-gradient(150deg,rgba(38,98,240,.80),rgba(12,38,140,.86));box-shadow:0 0 0 calc(1px*var(--k)) rgba(150,205,255,.95),0 0 calc(.05*var(--m)*var(--k)) rgba(54,122,255,.55),inset 0 0 calc(.05*var(--m)*var(--k)) rgba(120,190,255,.42);--s:calc(1/var(--k));transform:scale3d(var(--s),var(--s),var(--s)) rotateY(-24deg) rotateX(5deg);animation:unfold .44s cubic-bezier(.2,.8,.25,1) backwards}
 .screen.left>span{transform:scale3d(var(--s),var(--s),var(--s)) rotateY(24deg) rotateX(5deg)}      /* --k: drawn larger, and made smaller again: a browser draws what is turned in space only as fine as a dot of the page */
 @keyframes unfold{0%{clip-path:inset(49% 46%);filter:brightness(3)}45%{clip-path:inset(47% 0);filter:brightness(2.4)}100%{clip-path:inset(0);filter:none}}
@@ -489,10 +494,12 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
 .screen .lines{flex:1;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 1.3em);mask:linear-gradient(transparent,#000 1.3em);font:600 calc(.024*var(--m)*var(--k))/1.44 ui-monospace,Consolas,Menlo,"DejaVu Sans Mono",monospace;font-size:calc(7.4cqw*var(--k));white-space:pre}
 .screen .row{flex:none;width:calc(var(--n)*1ch);overflow:hidden;font-style:normal;animation:typed calc(var(--n)*26ms) steps(var(--n)) both}
 @keyframes typed{from{width:0}}
+.screen.fast .row{animation-duration:calc(var(--n)*15ms)}
 .screen .row s{text-decoration:none;color:var(--c,#eaf4ff)}
 .screen .s{--c:#9dffcb}.screen .n{--c:#ffd98a}.screen .k{--c:#ffb3e4}.screen .f{--c:#8fe3ff}.screen .c{--c:#a8bfe8}
 .screen .bad s{--c:#ff9d9d}
 .screen .good s{--c:#7dffb0}
+.screen .plain s{--c:#eaf4ff}
 .screen.net svg{flex:1;min-height:0;width:100%;overflow:visible}
 .screen.net path{stroke:rgba(165,212,255,.42);stroke-width:.7;fill:none}
 .screen.net circle{fill:#e4f2ff}
@@ -555,7 +562,12 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
 .talk .a{align-self:flex-start;background:#e6eaf1;border-bottom-left-radius:4px}
 .talk .ways{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0 3px}
 .talk .ways button{min-height:40px;padding:0 14px;border-radius:10px;font-weight:700;font-size:15px;color:var(--blue);background:#fff;box-shadow:0 1px 2px rgba(28,34,44,.2),0 4px 9px -5px rgba(28,34,44,.4)}
-.talk .ways button:first-child{color:#fff;background:var(--blue)}
+.talk .ways:not(.even) button:first-child{color:#fff;background:var(--blue)}
+.talk .letter{max-width:100%;padding:11px 12px 12px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px #d3dae5,0 7px 14px -9px rgba(28,34,44,.4)}      /* a message to him that the robot has written, word by word */
+.talk .letter .ways{gap:5px;margin:10px 0 0}
+.talk .letter .ways button{flex:1 1 auto;min-height:42px;padding:0 7px;font-size:14.5px}
+.talk.writes:not(.card) .hints{display:none}      /* on a telephone there is room for the message and its keys, and for nothing else */
+.talk .letter s{text-decoration:none;animation:beam .16s calc(var(--i)*85ms) backwards}
 .talk .wait{display:flex;gap:5px;padding:14px}
 .talk .wait i{width:7px;height:7px;border-radius:50%;background:#66707e;animation:dots .9s infinite}
 .talk .wait i:nth-child(2){animation-delay:.15s}

@@ -98,10 +98,11 @@ window.liveNumber = async function ({desk, number, light, still}) {
   }
   const wake = () => { if (still) { press.x = press.to; for (const {up} of figures) up.x = up.to; return paint(); } if (!frame && !gone) { last = performance.now(); frame = requestAnimationFrame(loop); } };
   function loop(now) {
-    frame = 0; if (gone) return; const dt = min(.05, max(0, (now - last) / 1000)); last = now; let busy = 0;
-    if (sweepAt >= 0) { const was = sweepAt; sweepAt += dt / 1.15; for (const f of figures) { const at = (f.middle / box.wide + .25) / 1.6; if (was < at && sweepAt >= at) { f.up.to = max(0, f.up.to); f.up.v += .115 * m; } } busy = 1; if (sweepAt >= 1) sweepAt = -1; }      // a light runs over them, and each gives a small jump as it passes
-    for (let n = 4; n--;) { busy = max(busy && 1, press.step(dt / 4)); for (const {up, dip} of figures) busy = max(busy, up.step(dt / 4) / m * 40, dip.step(dt / 4) / m * 40); }
-    paint(); if (busy > .004) frame = requestAnimationFrame(loop);
+    frame = 0; if (gone) return; const dt = min(.05, max(0, (now - last) / 1000)); last = now; let busy = 0; const runs = sweepAt >= 0;
+    if (runs) { const was = sweepAt; sweepAt += dt / 1.15; for (const f of figures) { const at = (f.middle / box.wide + .25) / 1.6; if (was < at && sweepAt >= at) { f.up.to = max(0, f.up.to); f.up.v += .115 * m; } } if (sweepAt >= 1) sweepAt = -1; }      // a light runs over them, and each gives a small jump as it passes
+    for (let n = 4; n--;) { busy = press.step(dt / 4); for (const {up, dip} of figures) busy = max(busy, up.step(dt / 4) / m * 40, dip.step(dt / 4) / m * 40); }
+    if (busy <= .004) for (const s of [press, ...figures.flatMap(({up, dip}) => [up, dip])]) { s.x = s.to; s.v = 0; }
+    paint(); if (runs || busy > .004) frame = requestAnimationFrame(loop);
   }
   const ears = new AbortController(), hear = (who, what, act) => who.addEventListener(what, act, {passive: true, signal: ears.signal});
   const leave = () => { gone = true; cancelAnimationFrame(frame); ears.abort(); eyes.disconnect(); canvas.remove(); number.classList.remove('cast'); gl.getExtension('WEBGL_lose_context')?.loseContext(); };

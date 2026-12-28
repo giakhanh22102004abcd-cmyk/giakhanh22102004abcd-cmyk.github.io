@@ -16,21 +16,22 @@ Trang viết bằng HTML, CSS và JavaScript, không dùng thư viện. Căn ph�
 | `contact.js`, phần `isAbout` | Chấm "Online" / "Off": theo giờ Đà Nẵng, online từ 6 tới 23 giờ (`HOURS`). Muốn tự bật tắt thì đóng hay mở lại [issue #57](https://github.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk.github.io/issues/57) (`SWITCH`): đóng là off tới 6 giờ sáng hôm sau, mở lại là online ngay. Lúc off thì robot đội mũ ngủ, ngồi ngủ và nhắc khách nhắn tin. Dòng nhỏ trên nút "Gọi ngay" cũng đổi theo |
 | `the.js` | Căn phòng: tường, nắng cửa sổ, bậc gỗ, người ngồi, tên trên tường. Nắng theo giờ thật ở Đà Nẵng, tối thì đèn bật (`daylight`) |
 | `robot.js`, `lab.js`, `voice.js` | Con robot. Những việc nó tự làm lúc rảnh (đi dọc mép bậc, ngồi đung đưa chân, nhảy, gõ máy tính, chụp ảnh chung với Khánh, thổi bong bóng, thả máy bay giấy tới nút Messenger, bước ra khỏi phòng xuống bấm từng con số, trượt ván trên dãy số…) nằm trong `acts`, thứ tự ở `ORDER`; nét mặt ở `MOODS`; cách nó đáp lại khi được xoa đầu, chọc, vuốt, lắc, đập tay ở `poke`, `stroked`, `drop`; quả bóng để khách cầm ném cho nó ở `ball`. Đầu năm dương lịch và Tết nó đội mũ (`feast` trong `contact.js`). Bộ vest nó mặc nằm ở `SUIT`, `skin`, lông mày ở `brows`; cách nó dùng tay khi đang nói ở `GESTURES`. Lúc mở trang nó gõ `khanh.py`, chiếu số điện thoại lên rồi ném từng con số xuống đúng chỗ (`throws`), sau đó một bàn tay bằng ánh sáng gõ vào nút "Gọi ngay" (`invites` trong `contact.js`). `lab.js` là đồ nghề của nó: các màn hình ánh sáng máy tính nó chiếu lên (`codes`), và robot con nó lắp, viết chương trình rồi cho chạy (`builds`). Được bảo "mở Facebook", "chép số"… thì nó nhảy từng chỗ tới đúng nút ấy và bấm (`presses`, đường đi ở `ways`) |
-| `ask.js`, `says/` | Nói chuyện với robot: bấm "Hỏi", rồi chọn câu gợi ý, gõ hoặc nói. `KNOWS` là những cách khách hay hỏi, `ANSWERS` là nút đi kèm mỗi câu trả lời, `TRICKS` là những việc nó làm khi được bảo. Robot chỉ trả lời bằng những câu đã soạn sẵn, lấy từ nội dung trang này; câu nào không biết thì nó nói là không biết và mời gọi cho Khánh. Tiếng nói nằm trong `says/`, chỉ tải câu nào khách nghe câu ấy |
+| `ask.js`, `says/` | Nói chuyện với robot: bấm "Hỏi", rồi chọn câu gợi ý, gõ hoặc nói. `KNOWS` là những cách khách hay hỏi, `ANSWERS` là nút đi kèm mỗi câu trả lời, `TRICKS` là những việc nó làm khi được bảo. Nhờ "viết lời nhắn giúp mình" thì nó ngồi viết một lời nhắn cho Khánh theo việc khách chọn hay vài chữ khách gõ (`LETTERS`, `letterOf`), rồi khách chọn gửi bằng Messenger, tin nhắn, email hay chép (`post` trong `contact.js`). Robot chỉ trả lời bằng những câu đã soạn sẵn, lấy từ nội dung trang này; câu nào không biết thì nó nói là không biết và mời gọi cho Khánh. Tiếng nói nằm trong `says/`, chỉ tải câu nào khách nghe câu ấy |
 | `number.js`, `keys.js` | Con số và các nút bằng men |
 | `blocks.js` | Năm khối Facebook, Instagram, TikTok, GitHub, Notion |
 | `bac-*.webp`, `vest*.webp` | Ảnh tĩnh của căn phòng và ảnh người ngồi |
+| `robot-doc.webp`, `robot-ngang.webp` | Ảnh chụp robot đang ngồi làm việc, cho máy không vẽ được 3D (`plain` trong `contact.js`) |
 | `xem/` | Ảnh nhỏ đứng trong danh sách |
 | `robot.glb`, `robot.usdz` | Robot để đặt vào phòng bằng AR trên Android và iPhone |
 | `sw.js`, `the.webmanifest` | Danh thiếp mở từ màn hình chính, cả khi mất mạng |
-| `nguon/` | Chỗ làm ra giọng robot (`noi.py` lời giới thiệu, `dap.py` những câu trả lời), hai ảnh để chia sẻ (`chia-se.mjs`), biểu tượng (`bieu-tuong.mjs`) và robot AR (`ar-anh.mjs` vẽ mặt, áo, biển; `ar.py` dựng hai tệp 3D) |
+| `nguon/` | Chỗ làm ra giọng robot (`noi.py` lời giới thiệu, `dap.py` những câu trả lời), hai ảnh để chia sẻ (`chia-se.mjs`), ảnh robot đứng yên (`robot-tinh.mjs`), biểu tượng (`bieu-tuong.mjs`) và robot AR (`ar-anh.mjs` vẽ mặt, áo, biển; `ar.py` dựng hai tệp 3D) |
 
 ## Đổi số điện thoại
 
 Số có mặt ở nhiều nơi, đổi thì đổi cho đủ:
 
 1. `index.html`, `contact.js`, `Dang-Gia-Khanh.vcf` và `the.webmanifest`: tìm `0941 761 768` và `941761768`.
-2. Ảnh `og.jpg` và `danh-thiep.jpg`: cài Playwright (`npm i playwright`), chạy `node nguon/chia-se.mjs .. <thư mục ra>`, rồi nén ảnh PNG nhận được thành JPG.
+2. Ảnh `og.jpg` và `danh-thiep.jpg`: cài Playwright (`npm i playwright`), chạy `node nguon/chia-se.mjs .. <thư mục ra>`, rồi nén ảnh PNG nhận được thành JPG. Ảnh `robot-ngang.webp` cũng có số: sửa số trong `nguon/robot-tinh.mjs` rồi chạy `node nguon/robot-tinh.mjs .. .`
 3. Giọng đọc: sửa phần `LOI` trong `nguon/noi.py`, chạy lại, chép bốn tệp `robot-vi` và `robot-en` vào đây. Nó tự nghe lại bằng máy và chỉ nhận khi đọc đúng từng chữ số. Câu `number` trong `nguon/dap.py` cũng đọc số, làm lại cùng cách rồi chép vào `says/`.
 4. Tấm biển robot ôm trong AR: sửa số trong `nguon/ar-anh.mjs`, chạy nó rồi chạy `nguon/ar.py`, chép `robot.glb` và `robot.usdz` vào đây.
 

@@ -6,7 +6,7 @@
    at this hour; when it is dark there, two lamps are lit.
    Plain WebGL 2, no library. Lengths are metres: x to the right, y up, z towards the visitor, whose eye is 2.3 m away. */
 'use strict';
-window.liveRoom = async function ({desk, things, name, craft, sign, near = [], still}) {
+window.liveRoom = async function ({desk, things, name, craft, sign, near = [], chip, still}) {
   const {PI, sin, cos, min, max, abs, hypot, round, sqrt, random} = Math;
   const FAR = 2.3, WALL = 1, STEP = .06, LOW = -.955, HIGH = -.615, BOARD = .032, NOSE = .012, DEEP = .011, THIN = .006, RISE = .050;      // the eye, the wall behind, where the upper step begins, how high both are; how thick a board is, how far it stands out, how thick the letters of his name are, and those of his craft; how far they come out to meet a pointer
   const clamp = (x, a = 0, b = 1) => min(b, max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -16,8 +16,9 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
 
   const canvas = document.createElement('canvas');
   canvas.className = 'live'; canvas.setAttribute('aria-hidden', 'true');
-  const gl = canvas.getContext('webgl2', {alpha: false, antialias: false, depth: false, powerPreference: 'high-performance'});
-  if (!gl) throw new Error('no WebGL 2');
+  const gl = canvas.getContext('webgl2', {alpha: false, antialias: false, depth: false, powerPreference: 'high-performance', ...chip});
+  const maker = () => { const name = gl.getParameter(gl.RENDERER), own = /webkit/i.test(name) && gl.getExtension('WEBGL_debug_renderer_info'); return own ? gl.getParameter(own.UNMASKED_RENDERER_WEBGL) : name; };      // who draws: a graphics chip, or a program that reckons every dot
+  if (!gl || chip?.failIfMajorPerformanceCaveat && /swiftshader|llvmpipe|softpipe|basic render|software/i.test(maker())) throw new Error('no WebGL 2');
   const [person, relief, glow, leaf] = await Promise.all([picture('vest.webp?v=2'), picture('vest-sau.webp?v=1'), picture('anh-sang.webp?v=1'), picture('la.webp?v=1'), document.fonts.load('700 40px Be', name.textContent)]);
 
   const HEAD = '#version 300 es\nprecision highp float; precision highp sampler2D;\n';
