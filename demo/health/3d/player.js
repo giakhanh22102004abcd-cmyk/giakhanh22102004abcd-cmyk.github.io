@@ -31,12 +31,16 @@
   }
 
   // Phim gộp của người có từ hai điều trở lên: đoạn đầu đi qua từng điều của họ, các đoạn sau dùng chung. mine: [{key, organ, text}, ...]
-  // mạnh trước yếu sau; {n} trong câu chữ là số điều.
+  // mạnh trước yếu sau; {n} trong câu chữ là số điều. Ai đã từng đột quỵ thì đoạn chung không hợp ("chưa thấy khó chịu gì", con số đo trên người chưa
+  // bị): lời ở mạch cổ, đoạn não, cách chặn và nguồn lấy từ câu chuyện của chính điều đó.
+  const AGAIN = 'prior_stroke';
   function compose(mine, together, stories) {
     if (mine.length < 2) return null;
+    const again = mine.some(({key}) => key === AGAIN) && stories[AGAIN], [, still, brain, stop] = again ? again.beats : [], [body, neck, clot, ...end] = together.beats;
+    const beats = again ? [body, {...neck, say: still.say, note: still.note, then: ''}, clot, brain, stop] : [body, neck, clot, ...end], sources = again ? [...new Set([...together.sources, ...again.sources])] : together.sources;
     const counted = line => line.replace('{n}', mine.length);
     const all = mine.map(({key}) => stories[key].asks).join(' '), asks = ['co', 'goi', ...['thuoc', 'hut'].filter(it => all.includes(it)).slice(0, 1)].join(' ');
-    return {...together, asks, name: counted(together.name), beats: together.beats.map((it, i) => i ? {...it, say: counted(it.say)}
+    return {...together, asks, sources, name: counted(together.name), beats: beats.map((it, i) => i ? {...it, say: counted(it.say)}
       : {...it, scenes: mine.map(({key}) => key), says: mine.map(({key}) => stories[key].beats[0].say), names: mine.map(({text}) => text)})};
   }
 
@@ -49,6 +53,8 @@
     return {page, look, own, film: whole || lead && stories[lead.key], key: whole ? 'together' : lead && lead.key};
   }
   const kit = async base => { if (!root.StrokeTake) await Promise.all(['take.js', 'take.css'].map(name => load(base + name))); };
+  // Vài hình 3D thành ảnh, cho trang gửi công ty (company.js). list: [{scene, disease}, ...]
+  const shots = async (base, list, told) => { await kit(base); return root.StrokeTake.draw({base, anatomy, Mechanism, THREE: () => root.THREE}, list, told); };
   // Vẽ tờ mang về cho từng người rồi mở hộp in một lần (take.js, chỉ nạp khi cần). Bấm tiếp vào trang thì lần in sau lại là trang như thường.
   async function papers(base, data, people, told) {
     document.body.classList.remove('has-take', 'is-shown');                          // tờ lần trước còn hiện thì khung vẽ bị ẩn theo
@@ -121,7 +127,7 @@
       button.setAttribute('aria-label', !disease ? 'Xem' : done ? 'Xem lại' : running ? 'Dừng' : 'Xem tiếp');
       go.hidden = !!disease || free || !!quiz; quick.hidden = go.hidden || !quick.textContent;
       // Phim gộp đi đường mảng xơ vữa ở cổ. Người đó còn đường khác (cục máu đông từ tim, mạch máu trong não bị vỡ) thì mời xem tiếp.
-      const at = own.findIndex(([key]) => key === disease), rest = disease === 'together' ? own.filter(([key]) => stories[key].beats[1].title !== 'Mạch cổ') : at < 0 ? [] : own.slice(at + 1), more = Object.keys(data.extra), next = !done ? null : rest.length ? rest[0][0] : more[more.indexOf(disease) + 1];          // sau cùng, cho mọi người: đột quỵ vẫn xảy ra thì làm gì, tự hết rồi thì sao
+      const at = own.findIndex(([key]) => key === disease), rest = disease === 'together' ? own.filter(([key]) => key !== AGAIN && stories[key].beats[1].title !== 'Mạch cổ') : at < 0 ? [] : own.slice(at + 1), more = Object.keys(data.extra), next = !done ? null : rest.length ? rest[0][0] : more[more.indexOf(disease) + 1];          // sau cùng, cho mọi người: đột quỵ vẫn xảy ra thì làm gì, tự hết rồi thì sao
       const ready = done && !quiz && !data.extra[disease] && !tried.has(disease);          // hết phim: hỏi lại trước, rồi mới mời chọn việc
       check.hidden = !ready && (!quiz || quiz.open && !quiz.ahead); if (!check.hidden) check.textContent = quiz && quiz.ahead ? 'Bỏ qua, xem phim' : !quiz ? data.check[0].replace('{n}', questions().length) : quiz.at + 1 < questions().length ? 'Câu tiếp' : 'Xong';
       todo.hidden = !done || !!quiz || !duty(); todo.textContent = data.choose;
@@ -192,7 +198,7 @@
       beat = b; part = p; hide();
       const it = beatsOf()[b];
       done = stepwise() && b + 1 === beatsOf().length && p + 1 === it.scenes.length;
-      text(lineOf(it, p), it.note, it.proof, it.names && it.names[p]); time.hidden = it.scenes[p] !== 'thieu-mau'; mark();
+      text(lineOf(it, p), it.first && p && p + 1 === it.scenes.length ? '' : it.note, it.proof, it.names && it.names[p]); time.hidden = it.scenes[p] !== 'thieu-mau'; mark();
       if (done) bars[b].style.setProperty('--p', 1);
       halves(it);
       if (scene) { scene.paused = false; scene.go(it.scenes[p], disease); }
@@ -379,7 +385,7 @@
     box.addEventListener('change', count); count();
   }
 
-  Object.assign(root.StrokeMechanism, {mount, compose, cast, read, shorter});
+  Object.assign(root.StrokeMechanism, {mount, compose, cast, read, shorter, shots});
   // Trang của ứng dụng: thẻ script có data-auto thì tự gắn vào mọi khối 3D (trang không có mã nội tuyến).
   if (document.currentScript && document.currentScript.dataset.auto !== undefined) {
     document.querySelectorAll('.m3').forEach(host => { host.mechanism = mount(host); });

@@ -8,6 +8,7 @@
 
 const BARS = 48; // the strip of a voice message: one bar for every 1.25 s of a minute
 const LOOP = 13; // seconds played round and round, with the marked place inside
+const QUEENLESS = ['lost', 'laying', 'empty']; // the combs with no queen to point at
 
 /** What to look at, in the order a keeper does it. Each text belongs to one look of the comb. */
 export const PLACES = {
@@ -92,7 +93,7 @@ export function strip(y, rate, bars = BARS) {
 
 export function start(app) {
   const { D, $, $$, esc, stamp, at, lazy3d, Ear, decode, rowsNow, farWord, sinceWord, reader } = app,
-    { MOVES, FINDINGS, OTHER_TROUBLE, mitesPer100, MITE_LINE } = app.acts;
+    { MOVES, STUNG, FINDINGS, OTHER_TROUBLE, mitesPer100, MITE_LINE } = app.acts;
   const box = $('[data-visit]');
   if (!box) return { open() {}, refresh() {} };
   const host = $('[data-visit3d]', box),
@@ -151,7 +152,7 @@ export function start(app) {
       near: true,
       view: 'recorder',
       comb,
-      queen: comb !== 'lost',
+      queen: !QUEENLESS.includes(comb),
       state: row?.state || 'none',
       name: row?.name || '',
       marks: pins,
@@ -168,6 +169,7 @@ export function start(app) {
     live = s;
     s.on('lost', () => {
       live = null;
+      putAway();
       show();
     });
     show();
@@ -178,7 +180,6 @@ export function start(app) {
       act = step === 2 ? MOVES[move] : null,
       view = step === 1 ? 'recorder' : act ? act.id : near ? place : 'comb';
     for (const b of $$('[data-comb]', box)) b.setAttribute('aria-pressed', String(b.dataset.comb === comb));
-    const none = comb === 'lost' || comb === 'empty'; // no queen to point at
     $('[data-visit-combs]', box).hidden = step < 3;
     back.hidden = !live || step < 3 || !near; // without 3D the picture is always the whole comb
     for (const [k, el] of Object.entries(pins)) {
@@ -191,7 +192,7 @@ export function start(app) {
       el.hidden =
         k === 'recorder'
           ? step !== 1
-          : step < 3 || near || (k === 'cells' && comb !== 'lost') || (k === 'queen' && none);
+          : step < 3 || near || (k === 'cells' && comb !== 'lost') || (k === 'queen' && QUEENLESS.includes(comb));
       if (k !== 'recorder') el.lastElementChild.textContent = pinWord(k);
       el.dataset.bad = String(bad(k));
     }
@@ -201,6 +202,7 @@ export function start(app) {
       live.comb(comb);
       if (live.view !== view) live.go(view, act?.id === 'ready' && !MOVES.some((m) => m.id === live.view)); // the first movement begins with a closed hive: cut to it
     }
+    for (const b of $$('[data-do]', foundBox)) b.disabled = !live; // without 3D the picture is all there is
     const src = at(`hive/${act ? `move-${act.id}` : `comb-${comb}`}.webp${app.kit.tag}`);
     if (!live && still.getAttribute('src') !== src && !still.src.endsWith(src)) still.src = src;
     for (const b of $$('[data-place]', lookBox)) {
@@ -212,22 +214,31 @@ export function start(app) {
   }
   const bad = (k) =>
     (comb === 'lost' && k !== 'caps') ||
+    (comb === 'laying' && k !== 'cells') ||
     (comb === 'sick' && k === 'caps') ||
     (comb === 'mite' && k === 'queen') ||
     (comb === 'empty' && k !== 'cells');
   const pinWord = (k) =>
     ({
-      eggs: { ok: 'Có trứng mới', lost: 'Hết trứng mới', sick: 'Trứng', mite: 'Trứng', empty: 'Lỗ trống trơn' },
+      eggs: {
+        ok: 'Có trứng mới',
+        lost: 'Hết trứng mới',
+        laying: 'Một lỗ mấy trứng',
+        sick: 'Trứng',
+        mite: 'Trứng',
+        empty: 'Lỗ trống trơn',
+      },
       queen: { ok: 'Ong chúa', lost: '', sick: 'Ong chúa', mite: 'Ve bám mình ong' },
       cells: { lost: 'Mũ chúa' },
       caps: {
         ok: 'Nắp đều, đẹp',
         lost: 'Nắp nhộng',
+        laying: 'Nắp nhô như đầu đạn',
         sick: 'Nắp lõm, thủng',
         mite: 'Nắp nhộng',
         empty: 'Tơ của sâu ăn sáp',
       },
-    })[k]?.[comb] || '';
+    })[k]?.[comb === 'dead' ? 'ok' : comb] || ''; // poisoned bees leave a healthy comb behind
 
   // ================================================================ two sounds, side by side
   let playing = null; // 'well' or 'now'
@@ -427,7 +438,8 @@ export function start(app) {
           );
     });
   }
-  /** One movement: what to do, what helps, how to know it went well, what goes wrong. */
+  let stung = false; // is the part on stings open
+  /** One movement: what to do, what helps, how to know it went well, what goes wrong; and beside each one what to do when stung. */
   function hands() {
     const m = MOVES[move],
       last = move === MOVES.length - 1;
@@ -444,7 +456,13 @@ export function start(app) {
           : `<button type="button" class="hv-btn hv-btn--go" data-move="${move + 1}">Tiếp: ${MOVES[move + 1].name}</button>`
       }</div>
       <div class="fd-act__more"><button type="button" class="hv-btn hv-btn--sm" data-move-again${move ? '' : ' hidden'}>Xem lại động tác</button></div>
-      <p class="hv-hint">Theo ${links(m.from)}.</p>`;
+      <p class="hv-hint">Theo ${links(m.from)}.</p>
+      <details class="fd-stung"${stung ? ' open' : ''}><summary><b>Bị ong đốt?</b> ${STUNG.signs}</summary><p>${STUNG.call}</p><a class="hv-btn" href="tel:115">Gọi 115</a>
+      <dl>${STUNG.steps.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+      <p class="hv-hint">Lời dặn chung, không thay thầy thuốc. Theo ${links(STUNG.from)}.</p></details>`;
+    $('.fd-stung', handBox).addEventListener('toggle', (ev) => {
+      stung = ev.target.open; // stays as it was left, from one movement to the next
+    });
   }
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const links = (list) => list.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(', ');
@@ -505,7 +523,7 @@ export function start(app) {
       done = (ticks[`${chosen}:${way}`] ??= new Set()),
       a = w.again;
     return `<div class="fd-verdict" data-kind="${chosen === 'queen' ? 'ok' : OTHER_TROUBLE.includes(chosen) ? 'sick' : 'lost'}">
-      <p class="fd-verdict__t">${f.means}</p><p><b>Cho chắc</b>${f.sure}</p>${row.bee && f.native ? `<p class="fd-native"><b>Ong nội</b>${f.native[0]} <small>Theo ${links(f.native[1])}.</small></p>` : ''}
+      <p class="fd-verdict__t">${f.means}</p><p><b>Cho chắc</b>${f.sure}</p>${shown(f.pic)}${row.bee && f.native ? `<p class="fd-native"><b>Ong nội</b>${f.native[0]} <small>Theo ${links(f.native[1])}.</small></p>` : ''}
       ${
         f.ways.length > 1
           ? `<div class="fd-choice" role="group" aria-label="Chọn cách làm">${f.ways
@@ -516,7 +534,7 @@ export function start(app) {
               .join('')}</div>`
           : ''
       }${w.when ? `<p>${w.when}</p>` : ''}${w.need ? `<p><b>Cần có</b>${cap(w.need.join('; '))}.</p>` : ''}
-      <ol class="fd-todo">${w.steps
+      ${shown(w.pic)}<ol class="fd-todo">${w.steps
         .map(
           (t, i) =>
             `<li><label><input type="checkbox" data-tick="${i}"${done.has(i) ? ' checked' : ''}><i>${i + 1}</i><span>${t}</span></label></li>`,
@@ -536,6 +554,49 @@ export function start(app) {
           : '<p class="hv-hint">Ở tổ của bạn, chỗ này có nút lưu vào sổ và hẹn ngày xem lại trên lịch điện thoại.</p>'
       }</div>`;
   }
+  /** Hands at the work, where words alone leave a doubt: a picture, and the same in motion for who presses it. */
+  const shown = (pic) =>
+    pic
+      ? `<button type="button" class="fd-do" data-do="${pic[0].slice(3)}" data-name="${pic[2]}"><img src="${at(`hive/${pic[0]}.webp${app.kit.tag}`)}" width="640" height="400" alt="${pic[1]}" loading="lazy" decoding="async"><span>${PLAY}Xem tay làm</span></button>`
+      : '';
+  let work = null; // the scene of one step, over the comb for as long as it is wanted
+  function putAway() {
+    if (!work) return;
+    work.stage?.close();
+    work.el.remove();
+    work = null;
+    live?.pause(false);
+  }
+  /** Closed by who watched it: whoever goes by the keyboard stands at the picture again, not at the top of the page. */
+  function leaveWork() {
+    if (!work) return;
+    const { what } = work;
+    putAway();
+    $(`[data-do="${what}"]`, foundBox)?.focus({ preventScroll: true });
+  }
+  async function showWork(what, name) {
+    putAway();
+    const el = document.createElement('div'),
+      mine = (work = { el, what, stage: null });
+    el.className = 'fd-visit__work';
+    el.innerHTML = `<p role="status">${name}</p><div class="fd-visit__comb"><button type="button" class="hv-btn" data-work-again>Xem lại</button><button type="button" class="hv-btn" data-work-shut>Về cầu ong</button></div>`;
+    el.addEventListener('pointerdown', (ev) => ev.stopPropagation()); // the finger turns this scene, not the comb behind it
+    host.append(el);
+    live.pause(true); // one scene moves at a time
+    if (host.getBoundingClientRect().bottom < 200) toTop(); // on most screens the picture stays in sight while the sheet is read
+    const S = await import(at(app.D.files.scenes)),
+      stage = await S.mountDoing(el, {
+        ...app.kit,
+        what,
+        safe: () => [0, el.clientHeight < 500 ? 64 : 0, el.clientWidth, el.clientHeight - 62],
+      });
+    if (work !== mine) return stage.close(); // put away while it was being fetched
+    mine.stage = stage;
+    el.dataset.live = '';
+  }
+  /** A sign as it looks in the hand: the eye knows it before the words are read. */
+  const seenAs = (k) =>
+    `<img src="${at(`hive/find-${k}.webp${app.kit.tag}`)}" width="400" height="250" alt="" loading="lazy" decoding="async">`;
   function found() {
     const f = chosen && FINDINGS[chosen],
       p = promised();
@@ -545,10 +606,13 @@ export function start(app) {
         : ''
     }${
       f
-        ? `<div class="fd-picked"><p><span>Bạn thấy</span><b>${f.say}</b></p><button type="button" class="hv-btn hv-btn--sm" data-find="${chosen}">Đổi</button></div>`
+        ? `<div class="fd-picked">${seenAs(chosen)}<p><span>Bạn thấy</span><b>${f.say}</b></p><button type="button" class="hv-btn hv-btn--sm" data-find="${chosen}">Đổi</button></div>`
         : `<div class="fd-finds" role="group" aria-label="Bạn thấy gì">${Object.entries(FINDINGS)
-            .map(([k, x]) => `<button type="button" class="hv-btn" data-find="${k}">${x.say}</button>`)
-            .join('')}</div>`
+            .map(
+              ([k, x]) =>
+                `<button type="button" class="hv-btn" data-find="${k}">${seenAs(k)}<span>${x.say}</span></button>`,
+            )
+            .join('')}</div><p class="hv-hint">Hình vẽ để nhận ra, không phải ảnh chụp.</p>`
     }${kept ? `<div class="fd-kept" role="status">${kept}</div>` : f ? sheet() : ''}${
       row.own
         ? ''
@@ -577,12 +641,18 @@ export function start(app) {
       })
       .join('');
   }
+  /** Two combs are only shown with what was found; they have no button of their own under the picture. */
+  const ordinary = () => {
+    comb = { dead: 'ok', laying: 'lost' }[comb] || comb;
+  };
   function go(n, quiet = false) {
     step = n;
     if (n !== 1 && playing) ear.stop();
     reader.stop();
+    putAway();
     place = 'comb';
     if (n === 4 && chosen) ({ look: comb, at: place } = FINDINGS[chosen]);
+    else ordinary();
     if (n === 2) hands();
     keepLight();
     box.dataset.step = n;
@@ -631,7 +701,7 @@ export function start(app) {
       ].join(' ');
     if (step === 2) {
       const m = MOVES[move];
-      return `Động tác ${move + 1}. ${m.name}. ${m.act} ${m.how.join(' ')} Đúng khi: ${m.good} Hay sai: ${m.bad}`;
+      return `${move ? '' : `${STUNG.call} `}Động tác ${move + 1}. ${m.name}. ${m.act} ${m.how.join(' ')} Đúng khi: ${m.good} Hay sai: ${m.bad}`;
     }
     if (step === 3) {
       const p = PLACES[place],
@@ -690,13 +760,17 @@ export function start(app) {
 
   /** A finding is chosen: the comb shows what it looks like, and its sheet opens. */
   function choose(what) {
+    putAway();
     kept = null;
     way = 0;
     chosen = what;
     if (chosen) {
       comb = FINDINGS[chosen].look;
       place = FINDINGS[chosen].at;
-    } else place = 'comb';
+    } else {
+      place = 'comb';
+      ordinary();
+    }
     found();
     show();
     toTop();
@@ -704,6 +778,9 @@ export function start(app) {
   }
 
   // ================================================================ what the keeper presses
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') leaveWork(); // from anywhere: Safari does not take a pressed button for the one in use
+  });
   box.addEventListener('change', (ev) => {
     const t = ev.target.closest('[data-tick]');
     if (!t) return;
@@ -751,9 +828,17 @@ export function start(app) {
       show();
     } else if (d.find) {
       choose(chosen === d.find ? null : d.find);
+    } else if (d.do) {
+      showWork(d.do, d.name).catch(putAway);
+    } else if ('workAgain' in d) {
+      work?.stage?.again();
+    } else if ('workShut' in d) {
+      leaveWork();
     } else if (d.way) {
       way = Number(d.way);
+      putAway();
       found();
+      show();
       aloud();
     } else if (d.answer) {
       const [, text, to] = promised().then[Number(d.answer)];

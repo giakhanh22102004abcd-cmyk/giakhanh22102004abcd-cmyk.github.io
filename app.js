@@ -155,7 +155,7 @@ const appViews={
  yolo:[tr('Đưa một tấm ảnh, AI khoanh từng người rồi vẽ lại cả cảnh nhìn từ trên cao.','Give it a photo: the AI marks every person and redraws the scene from above.')]
 };
 const appView=id=>{
- const [text,at='']=appViews[id]||[];if(!text)return '';const file='assets/app/'+id,mark='?v=20261228o';
+ const [text,at='']=appViews[id]||[];if(!text)return '';const file='assets/app/'+id,mark='?v=20261228p';
  return `<section class="page-app"><div class="app-words"><h3>${tr('Bản chạy thử','Try the app')}</h3><p>${text}</p>${tryIt(id,'secondary',at)}</div><a class="app-shot" href="${projectDemos[id]+at}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><picture>${['avif','webp'].map(kind=>`<source media="(max-width:600px)" type="image/${kind}" srcset="${file}-phone.${kind}${mark}" width="780" height="1240">`).join('')}<source type="image/avif" srcset="${file}.avif${mark}"><img src="${file}.webp${mark}" width="1440" height="900" loading="lazy" decoding="async" alt=""></picture></a></section>`;
 };
 // The list keeps to one headline, one result and one picture for each project. The film, the goal and
@@ -282,7 +282,7 @@ function filterProjects(){
 }
 // The list of skills is only fetched by someone who is about to use it.
 let skillList;
-const loadSkills=window.loadSkills=()=>skillList??=new Promise(done=>document.head.append(Object.assign(document.createElement('script'),{src:'match.js?v=20261228o',onload(){searchIndex=null;done();drawTools();filterProjects()},onerror:()=>done()})));
+const loadSkills=window.loadSkills=()=>skillList??=new Promise(done=>document.head.append(Object.assign(document.createElement('script'),{src:'match.js?v=20261228p',onload(){searchIndex=null;done();drawTools();filterProjects()},onerror:()=>done()})));
 query.addEventListener('focus',loadSkills,{once:true});
 function showProjects({text='',source=false}={}){query.value=text;sourceOnly.checked=source;if(text)loadSkills();filterProjects()}
 showProjects({text:typeof restored.query==='string'?restored.query:'',source:restored.sourceOnly===true});
@@ -387,7 +387,7 @@ function projectPage(p){
    projects comes near, or when a project opens before that. */
 let caseFile;
 function loadCases(){
- return caseFile??=Promise.all([['script','src','cases.js?v=20261228o'],['link','href','cases.css?v=20261228o']].map(([tag,key,file])=>new Promise((done,failed)=>
+ return caseFile??=Promise.all([['script','src','cases.js?v=20261228p'],['link','href','cases.css?v=20261228p']].map(([tag,key,file])=>new Promise((done,failed)=>
   document.head.append(Object.assign(document.createElement(tag),{[key]:file,onload:done,onerror:failed},tag==='link'?{rel:'stylesheet'}:{}))))).catch(()=>{caseFile=null});
 }
 async function fillCase(p){

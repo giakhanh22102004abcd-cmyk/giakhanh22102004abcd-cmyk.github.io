@@ -116,7 +116,7 @@ function lay(){
 }
 function tie(t){
  for(const [n,l] of labels.entries()){
-  const p=places?.[n],lost=!!places&&!!l.group&&!(p&&p[0]>0&&p[0]<1&&p[1]>0&&p[1]<1),on=t>=l.mark.from&&t<=l.mark.to&&!lost;
+  const p=places?.[n],lost=p===false||!!places&&!!l.group&&!(p&&p[0]>0&&p[0]<1&&p[1]>0&&p[1]<1),on=t>=l.mark.from&&t<=l.mark.to&&!lost;
   if(on!==l.on){l.on=on;l.tag.classList.toggle('on',on);l.group?.classList.toggle('on',on)}
   if(!l.group||t<l.mark.start||t>l.mark.to+.4)continue;
   if(places){if(!lost)point(l,p[0]*screen.clientWidth,p[1]*screen.clientHeight);continue}

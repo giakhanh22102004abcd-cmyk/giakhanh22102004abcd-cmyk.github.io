@@ -69,6 +69,11 @@ node paint.mjs                 # cả sáu phòng
 
 Cần một trình biên dịch C (`cc`). Bóng của người và đồ vật phía trước do `softShadows` trong `engine.js` vẽ: sắc nét ở chỗ chạm sàn, mềm dần khi vật ở xa sàn. `film.soft` là độ mềm: 0,05 trong phòng, 0,022 ngoài nắng.
 
+## Góc nhìn khi người xem xoay
+
+- Cảnh nhìn qua mắt nhân vật (`soft`): xoay nhẹ thì vẫn thấy điện thoại trong tay; xoay thêm thì máy quay lùi ra, thấy cả người từ mũ tới hông, ngang tầm ngực (`turnTo` trong `engine.js`). Tên và thẻ chữ khi đó ẩn đi để không che mặt.
+- `giveWay()` trong `kit.js`: vật nào đứng chắn giữa người xem và vật chính thì tạm ẩn, như hai tổ ong bên cạnh ở `hive.js`.
+
 ## Cảnh xoay 360° mở nhanh
 
 Khi người xem bấm xoay, phần lâu nhất là lúc card đồ họa dựng vật liệu. Ba điều giữ cho lúc này ngắn, khoảng 1,5 đến 2,5 giây trên máy tính xách tay có đồ họa tích hợp (trước đó 4 đến 8 giây):

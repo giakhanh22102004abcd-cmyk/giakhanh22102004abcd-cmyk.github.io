@@ -125,7 +125,7 @@ function attach(box,id){
   clock=t;
   for(const [i,l] of list.entries()){
    // In a turned scene a thing can be outside the picture. Then its name goes as well.
-   const p=places?.[i],out=!!places&&!!l.group&&!(p&&p[0]>.01&&p[0]<.99&&p[1]>.01&&p[1]<.99),on=t>=l.from&&t<=l.to&&!out&&l.a>0;if(on!==l.on){l.on=on;l.tag.classList.toggle('on',on);l.group?.classList.toggle('on',on)}
+   const p=places?.[i],out=p===false||!!places&&!!l.group&&!(p&&p[0]>.01&&p[0]<.99&&p[1]>.01&&p[1]<.99),on=t>=l.from&&t<=l.to&&!out&&l.a>0;if(on!==l.on){l.on=on;l.tag.classList.toggle('on',on);l.group?.classList.toggle('on',on)}
    if(!l.group||t<l.from-.4||t>l.to+.4)continue;
    if(places){if(!out)point(l,p[0]*box.clientWidth,p[1]*box.clientHeight);continue}
    const at=max(0,min(l.track.length/2-1.001,(t-l.from+.4)*5)),n=at|0,k=at-n,read=q=>(l.track[2*n+q]+(l.track[2*n+2+q]-l.track[2*n+q])*k)/1000;point(l,film.x+read(0)*film.w,film.y+read(1)*film.h);

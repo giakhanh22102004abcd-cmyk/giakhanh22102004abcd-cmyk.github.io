@@ -63,8 +63,9 @@ onmessage=async({data:d})=>{
   Object.assign(orbit,{turn:d.turn,tilt:d.tilt,near:d.near,aim:visit.aim(d)});if(d.part)orbit.part=[d.part[0]*d.W,d.part[1]*d.H,d.part[2]*d.W,d.part[3]*d.H];
   self.clock=d.clock||0;self.rich=!!d.rich;let now=clamp(self.trial?.second?self.trial.second(self.clock):at(d.t),0,total-.001),rest;
   if(d.still&&!self.trial){const u=clearOf(now);if(u!==now){now=u;rest=back(u)}}frame(now);
-  // Seen from the side or from behind, a thing may stand behind others. Then it goes without its name.
-  const round=abs(((d.turn+PI)%(2*PI)+2*PI)%(2*PI)-PI)>1.1,lost=visit.lost(d);
-  const picture=(direct?canvas:sheetOf).transferToImageBitmap();postMessage({type:'picture',picture,t:d.t,rest,room:orbit.room,lost,places:things?.map(thing=>round?null:placeOf(thing))},[picture]);
+  // Seen from the side or from behind, a thing may stand behind others. Then it goes without its name. false: whoever steps out
+  // of somebody's view sees that person, and no name or card stands before the face.
+  const far=abs(((d.turn+PI)%(2*PI)+2*PI)%(2*PI)-PI),round=far>1.1,aside=!!shot?.soft&&far>.34,lost=visit.lost(d);
+  const picture=(direct?canvas:sheetOf).transferToImageBitmap();postMessage({type:'picture',picture,t:d.t,rest,room:orbit.room,lost,places:things?.map(thing=>aside?false:round?null:placeOf(thing))},[picture]);
  }catch(error){postMessage({type:'failed',reason:String(error?.stack||error)})}
 };

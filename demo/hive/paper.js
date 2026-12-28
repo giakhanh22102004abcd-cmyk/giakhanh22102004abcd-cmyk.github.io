@@ -25,7 +25,7 @@ async function put(kind, inside) {
   print();
 }
 
-export function start({ esc, keyOf, LAMP, RANK, DO, least, day, whole, drawn, acts, picture, scene, door }) {
+export function start({ esc, keyOf, LAMP, RANK, DO, day, whole, drawn, acts, picture, scene, door }) {
   /** The list of the day: first the hives to open, numbered in the order of the round, with boxes to tick beside each. */
   const list = (rows, round) => {
     const turn = (r) => (round.includes(r) ? round.indexOf(r) : 1e3 + RANK[r.state] * 100),
@@ -82,18 +82,15 @@ export function start({ esc, keyOf, LAMP, RANK, DO, least, day, whole, drawn, ac
     }`;
   }
 
+  /** On every sheet that goes along to a hive that is opened. */
+  const stung = `<p class="fd-sheet__stung"><b>${acts.STUNG.sheet[0]}</b> ${acts.STUNG.sheet[1]}</p>`;
   /** One page for the wall of the shed: what a lamp asks for, how a hive is opened, what to do with what is found. */
   const sheet = () => {
     const lamps = [
       ['alarm', '!', 'Đỏ', DO.alarm],
       ['watch', '…', 'Vàng', DO.watch],
-      ['ok', '✓', 'Xanh', ['chưa cần mở', 'Vẫn mở cả trại theo lịch định kỳ, vì máy có thể bỏ sót.']],
-      [
-        'none',
-        '–',
-        'Xám',
-        ['chưa đủ tiếng ong để so', `Cần ${least} bản trong ${day} giờ. Xem pin, thẻ nhớ, dây micro.`],
-      ],
+      ['ok', '✓', 'Xanh', ['chưa cần mở', 'Vẫn mở theo lịch định kỳ, vì máy có thể bỏ sót.']],
+      ['none', '–', 'Xám', ['chưa đủ tiếng để so', 'Xem pin, thẻ nhớ, dây micro.']],
     ];
     return put(
       'sheet',
@@ -104,28 +101,28 @@ export function start({ esc, keyOf, LAMP, RANK, DO, least, day, whole, drawn, ac
         )
         .join(
           '',
-        )}</ul><p class="fd-sheet__rain"><b>Máy báo tổ gần như im tiếng?</b> Ra xem ngay: đàn có thể đã bỏ đi, hoặc micro bị rơi, bị bít.</p><p class="fd-sheet__rain"><b>Mưa to, gió lớn, máy nổ gần?</b> Chờ ${day} giờ khô ráo rồi hãy tin đèn. Mưa mãi thì mở theo lịch.</p><h2>Mở tổ: tám động tác</h2><ol class="fd-sheet__moves">${acts.MOVES.map(
+        )}</ul><div class="fd-sheet__first"><p class="fd-sheet__rain"><b>Máy báo tổ gần như im tiếng?</b> Ra xem ngay: đàn có thể đã bỏ đi, hoặc micro bị rơi, bị bít.</p><p class="fd-sheet__rain"><b>Mưa to, gió lớn, máy nổ gần?</b> Chờ ${day} giờ khô ráo rồi hãy tin đèn. Mưa mãi thì mở theo lịch.</p></div><h2>Mở tổ: tám động tác</h2>${stung}<ol class="fd-sheet__moves">${acts.MOVES.map(
         (m, i) => `<li><img src="${picture(m.id)}" alt=""><p><b>${i + 1}. ${esc(m.name)}</b>${esc(m.act)}</p></li>`,
-      ).join('')}</ol><h2>Thấy gì, làm ngay việc gì</h2><table><tbody>${Object.values(acts.FINDINGS)
+      ).join('')}</ol><h2>Thấy gì, làm ngay việc gì</h2><ol class="fd-sheet__finds">${Object.entries(acts.FINDINGS)
         .map(
-          (f) =>
-            `<tr><th>${esc(f.say)}</th><td>${esc(f.means.split('. ')[0].replace(/\.$/, ''))}</td><td>${esc(f.now)}</td></tr>`,
+          ([k, f]) =>
+            `<li><img src="${scene(`find-${k}`)}" alt=""><p><b>${esc(f.say)}</b><i>${esc(f.means.split('. ')[0].replace(/\.$/, ''))}.</i> ${esc(f.now)}</p></li>`,
         )
         .join(
           '',
-        )}</tbody></table><p class="fd-sheet__foot">Máy chỉ nghe ra chuyện ong chúa và có thể nhầm: bệnh và ve phải nhìn bằng mắt.</p><p class="fd-sheet__who">Người trông trại, điện thoại:<u></u> Cán bộ thú y, điện thoại:<u></u></p>`,
+        )}</ol><p class="fd-sheet__foot">Máy chỉ nghe ra chuyện ong chúa và có thể nhầm: bệnh và ve phải nhìn bằng mắt.</p><p class="fd-sheet__who">Người trông trại, điện thoại:<u></u> Cán bộ thú y, điện thoại:<u></u></p>`,
     );
   };
   /** One page to carry along on the day the recorders are put in: everything else rests on the healthy sound, so it is asked for box by box. */
   const mount = (hives) => {
-    const rows = [...hives, ...Array(Math.max(0, 12 - hives.length)).fill({ name: '', zone: '' })];
+    const rows = [...hives, ...Array(Math.max(0, 11 - hives.length)).fill({ name: '', zone: '' })];
     return put(
       'sheet fd-paper--mount',
       `<h1>Ngày đặt máy</h1><ol class="fd-mount__where">${[
         [
-          'step-1',
+          'fit-3',
           'Micro giữa thùng, hộp ngoài vách',
-          'Gắn khung lưới có micro vào giữa cầu ở giữa thùng, sát dưới thanh trên. Luồn dây ra, pin và thẻ ở ngoài.',
+          'Gắn khung lưới có micro vào một cầu trống, hạ vào giữa thùng. Dây ra theo rãnh ở mép thùng, võng xuống rồi mới lên hộp.',
         ],
         [
           'place',
@@ -135,11 +132,11 @@ export function start({ esc, keyOf, LAMP, RANK, DO, least, day, whole, drawn, ac
         ['step-2', 'Chỉnh máy ghi', 'Mỗi giờ năm phút, lưu tệp WAV. Xem lại ngày giờ, pin, chỗ trống trong thẻ.'],
       ]
         .map(([id, what, how], i) => `<li><img src="${scene(id)}" alt=""><p><b>${i + 1}. ${what}</b>${how}</p></li>`)
-        .join('')}</ol><h2>Trước khi ghi tiếng lúc khỏe: đủ năm điều</h2><ul class="fd-mount__ask">${[
+        .join('')}</ol>${stung}<h2>Trước khi ghi tiếng lúc khỏe: đủ năm điều</h2><ul class="fd-mount__ask">${[
         'Trời khô ráo, lặng gió, và còn khô ít nhất nửa ngày nữa.',
         'Đã tắt máy nổ, máy bơm, loa ở gần.',
         'Đã mở tổ, thấy ong chúa và trứng mới.',
-        'Đã đậy nắp, ong đã yên lại.',
+        'Ong đã phủ kín cầu có micro; đã đậy nắp, ong đã yên.',
         'Máy đang ghi, giờ trên máy đúng.',
       ]
         .map((x) => `<li><i></i>${x}</li>`)

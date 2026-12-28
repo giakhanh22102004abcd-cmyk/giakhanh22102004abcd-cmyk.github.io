@@ -26,7 +26,7 @@ self.film={
   const lid=new T.Group();for(let i=14;i<22;i++)lid.add(parts[i]);box.add(lid);
   const plain=()=>{const g=new T.Group();for(let i=0;i<22;i++)g.add(parts[i].clone());g.add(parts[32].clone());return g};
   const house=(o,[x,z,s,r])=>{const g=group(scene,o);g.scale.setScalar(s);g.rotation.y=r;g.position.set(x,1.15*s,z);return g};
-  const yard=[house(box,spots[0]),house(plain(),spots[1]),house(plain(),spots[2])];
+  const yard=[house(box,spots[0]),house(plain(),spots[1]),house(plain(),spots[2])];giveWay([yard[1],.80],[yard[2],.80]);
   // The inside of the hive: a dark box with the tops of the frames.
   const hollow=group(box);put(new T.BoxGeometry(1.36,.01,1.20),clay(0x140b05),0,.803,0,hollow);for(let i=0;i<9;i++)if(i!==4)put(rbox(1.34,.02,.075,.008),clay(0xc79a5c,{roughness:.8}),0,.812,-.50+i*.125,hollow);
 
@@ -116,7 +116,7 @@ self.film={
    }
    // The beekeeper reads the message.
    keeper.feel({smile:t>E-2.2?.8:.1,worry:hump(C+1.2,C+2,D,X,t)*.7});
-   keeper.root.visible=dusk<.985&&t>C-.5&&t<E-.01;yard.forEach(g=>{g.visible=dusk<.985});const g=clamp((t-D-.2)/2.6),done=S(D+2.6,D+3.0,t);
+   keeper.root.visible=dusk<.985&&t>C-.5&&t<E-.01;yard.forEach(g=>{g.visible=g.userData.on=dusk<.985});const g=clamp((t-D-.2)/2.6),done=S(D+2.6,D+3.0,t);
    if(keeper.root.visible){
     if(t<X){keeper.root.position.copy(stand);keeper.root.rotation.y=.95;own2.visible=true;keeper.pose(reads(S(C+.2,C+1,t),S(Y+.5,Y+1.1,t)))}
     else{own2.visible=false;const w=far*g;keeper.root.position.copy(from).addScaledVector(way3,w/far);keeper.root.rotation.y=mix(Math.atan2(way3.x,way3.z),0,done);const p=keeper.walk(w,1-S(.9,1,g));

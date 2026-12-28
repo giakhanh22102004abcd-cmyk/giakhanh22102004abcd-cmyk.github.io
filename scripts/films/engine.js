@@ -298,12 +298,14 @@ const sight=(from,to)=>new T.Quaternion().setFromRotationMatrix(new T.Matrix4().
 function turnTo(c){
  const film=self.film,whole=self.pivot||look,{a=null,b=null,e=1}=!c.soft&&orbit.aim||{},home=(a?0:1-e)+(b?0:e); // home: how much of the view still belongs to the whole scene
  const middle=home===1?whole:(a?a.point():whole.clone()).lerp(b?b.point():whole,e),arm=kept.eye.clone().sub(middle),long=kept.eye.distanceTo(whole),reach=home===1?arm.length():Math.exp(mix(Math.log(a?a.far:long),Math.log(b?b.far:long),e));
- const leave=c.soft?S(c.hat?.04:.22,c.hat?.75:.9,Math.hypot(((orbit.turn+PI)%(2*PI)+2*PI)%(2*PI)-PI,orbit.tilt)):0,far=max(home<1?.4:0,reach*(c.soft?mix(min(orbit.near,1.1),orbit.near*2.7,leave):orbit.near));
- const rise=Math.asin(arm.y/arm.length()),turn=Math.atan2(arm.x,arm.z)+orbit.turn,low=Math.asin(clamp((.12-middle.y)/far,-1,1)),tilt=clamp(rise+orbit.tilt+(c.hat?0:.52)*sin(PI*leave),low,1.42);
- orbit.room=[low-rise,1.42-rise];
+ const leave=c.soft?S(c.hat?.26:.22,c.hat?.62:.9,Math.hypot(((orbit.turn+PI)%(2*PI)+2*PI)%(2*PI)-PI,orbit.tilt)):0,far=max(home<1?.4:0,reach*(c.soft?mix(min(orbit.near,1.1),orbit.near*4.2,leave):orbit.near));
+ // Seen through somebody's eyes, his own head is where the view was. Whoever steps out of it sees the whole person: from hat to hip, from the height of his chest.
+ const mid=leave?middle.clone().lerp(kept.eye,.40*leave):middle,seat=mix(Math.asin(arm.y/arm.length()),.26,leave);
+ const rise=Math.asin(arm.y/arm.length()),turn=Math.atan2(arm.x,arm.z)+orbit.turn,low=Math.asin(clamp((.12-mid.y)/far,-1,1)),tilt=clamp(seat+orbit.tilt+(c.hat?0:.52)*sin(PI*leave),low,1.42);
+ orbit.room=[low-seat,1.42-seat];
  // What is turned stays at its place in the picture, also when the film looks a little past it. A thing that was pressed comes to the middle.
- eye.set(sin(turn)*cos(tilt),sin(tilt),cos(turn)*cos(tilt)).multiplyScalar(far).add(middle);camera.position.copy(eye);self.clearing?.(home>.5?eye:ahead.set(99,9,99));clearHeads(c);
- camera.quaternion.copy(sight(eye,middle));if(home>0)camera.quaternion.multiply(new T.Quaternion().slerp(sight(kept.eye,whole).invert().multiply(sight(kept.eye,look)),home));if(c.roll)camera.rotateZ(c.roll*(1-leave));
+ eye.set(sin(turn)*cos(tilt),sin(tilt),cos(turn)*cos(tilt)).multiplyScalar(far).add(mid);camera.position.copy(eye);self.clearing?.(home>.5?eye:ahead.set(99,9,99));clearHeads(c);
+ camera.quaternion.copy(sight(eye,mid));if(home>0)camera.quaternion.multiply(new T.Quaternion().slerp(sight(kept.eye,whole).invert().multiply(sight(kept.eye,look)),home));if(c.roll)camera.rotateZ(c.roll*(1-leave));
  const lens=c.lens||film.lens||26,aspect=canvas.width/canvas.height,tall=wide?1:self.trial?max(1,1.6/aspect):1.6/aspect; // what can be tried is always seen as a whole
  if(wide){ // The first screen: the scene stands beside the words, and the frame shows a part of the film.
   const [FW,FH,ox,oy]=orbit.part,{cx,cy,zoom,fw,fh}=viewAt(kept.t,FW,FH);camera.fov=2*Math.atan(Math.tan(lens/2*PI/180)*zoom*fh/FH)*180/PI;camera.aspect=fw/fh;

@@ -146,7 +146,7 @@ export const MOVES = [
   {
     id: 'back',
     name: 'Trả lại như cũ',
-    act: 'Cạo sạch keo trên lưới micro, rồi hạ từng cầu thật chậm về đúng chỗ, đúng chiều. Cầu lấy ra đầu tiên thì trả vào sau cùng.',
+    act: 'Cạo sạch keo trên lưới micro, hạ từng cầu thật chậm về đúng chỗ, đúng chiều. Cầu lấy ra trước thì trả vào sau.',
     how: [
       'Keo bịt lưới làm đèn sai mà máy không tự biết, nên lần nào mở tổ cũng cạo.',
       'Đẩy các cầu sát lại, thổi một hơi khói nhẹ cho ong rút xuống, rồi đậy nắp.',
@@ -160,12 +160,48 @@ export const MOVES = [
 ];
 
 /**
+ * Bees sting. To be known before the first hive is opened: on the page beside every movement, read aloud before the first, on the sheet for the wall, in the guide.
+ *   call    the signs for which nobody waits             signs, sheet   the same, shorter: beside a movement, on the wall
+ *   steps   what everybody can do; from good sources, but it does not stand in for a doctor
+ */
+export const STUNG = {
+  call: 'Ong đốt mà khó thở, nghẹn cổ, sưng môi lưỡi, choáng hay xỉu: gọi 115 ngay, dù chỉ một mũi.',
+  signs: 'Khó thở, sưng môi lưỡi, choáng: gọi 115 ngay.',
+  sheet: ['Ong đốt mà khó thở, sưng môi lưỡi, choáng: gọi 115 ngay.', 'Đốt thường: gỡ ngòi thật nhanh.'],
+  steps: [
+    [
+      'Trước khi mở',
+      'Ai từng khó thở, xỉu hay nổi mề đay khắp người vì ong đốt thì đừng mở, đi khám dị ứng trước. Đội mũ lưới, đeo găng, túm ống tay ống quần. Có người đi cùng thì hơn.',
+    ],
+    [
+      'Bị một, hai mũi',
+      'Lùi ra xa vài bước rồi gỡ ngòi ngay. Gạt hay nhổ đều được, nhanh mới là chính: ngòi còn trong da là nọc còn vào. Chườm mát chừng hai mươi phút.',
+    ],
+    [
+      'Trong lúc chờ 115',
+      'Cho nằm xuống; đang khó thở thì cho ngồi. Có bút tiêm adrenaline thì tiêm ngay vào mặt ngoài đùi. Thuốc dị ứng thường dùng không thay được.',
+    ],
+    [
+      'Bị nhiều mũi một lúc',
+      'Đi viện cả khi thấy vẫn khỏe: nọc nhiều có thể làm hỏng thận, một hai ngày sau mới lộ ra.',
+    ],
+  ],
+  from: [
+    ['Tổ chức Dị ứng Thế giới', 'https://doi.org/10.1016/j.waojou.2020.100472'],
+    ['Hội Dị ứng Đức', 'https://doi.org/10.5414/ALX02430E'],
+    ['Visscher 1996', 'https://doi.org/10.1016/s0140-6736%2896%2901367-0'],
+    ['Silva 2017', 'https://doi.org/10.1590/S1678-9946201759025'],
+  ],
+};
+
+/**
  * What the keeper may find.
  *   say    the words on the button                        look, at   the comb to show and the place on it
  *   now    the first thing to do, in one line, for the sheet on the wall of the shed (paper.js)
  *   means  what it points to                              sure       how to tell it from its neighbour, before anything is done
  *   calm   the same where no lamp had called him: what is said and done then instead; without ``again`` the regular opening is the next look
- *   ways   one or more ways on: { name, when, need, steps, not, again }
+ *   ways   one or more ways on: { name, when, need, steps, not, again, pic }
+ *   pic    [picture, what it shows, its name]: hands at the one step that words leave in doubt; beside ``sure`` it shows the test
  *   native what is different where native bees (Apis cerana) live in the box, and who says so: [words, sources]
  *   again  { days, ask, then: [[what is seen, what to do, the finding it leads to]] }: when to look again and what for
  */
@@ -215,6 +251,11 @@ export const FINDINGS = {
         name: 'Cho một cầu có trứng',
         when: 'Có tổ khỏe để san cầu. Cách này vừa cứu, vừa thử xem có đúng là mất chúa.',
         need: ['một cầu có trứng và con non nhỏ lấy từ tổ khỏe', 'phấn hay bút để đánh dấu'],
+        pic: [
+          'do-eggs',
+          'Hai tay hạ một cầu có con non vào giữa thùng; trên thanh trên có dấu chữ X',
+          'Hạ cầu có trứng vào giữa tổ',
+        ],
         steps: [
           'Ở tổ khỏe, chọn cầu có trứng và con non nhỏ. Giũ nhẹ cho ong rơi lại, nhìn kỹ để không mang nhầm chúa của nó sang.',
           'Đánh dấu lên thanh trên của cầu.',
@@ -235,6 +276,11 @@ export const FINDINGS = {
         name: 'Thả chúa mới trong lồng',
         when: 'Có sẵn chúa. Nhanh hơn, nhưng đàn có thể không nhận.',
         need: ['một con chúa trong lồng'],
+        pic: [
+          'do-cage',
+          'Lồng gỗ nhỏ bọc lưới, ong chúa ở trong, đang được kẹp vào khe giữa hai cầu',
+          'Kẹp lồng chúa giữa hai cầu',
+        ],
         steps: [
           'Xem đủ các cầu, bỏ hết mũ chúa: còn mũ thì đàn giữ chúa của nó, bỏ chúa mới.',
           'Kẹp lồng vào giữa hai cầu, mặt lưới hở ra cho ong tới được.',
@@ -306,7 +352,7 @@ export const FINDINGS = {
   laying: {
     say: 'Một lỗ có mấy trứng',
     now: 'Nhập vào đàn có chúa, làm lúc chiều tối.',
-    look: 'lost',
+    look: 'laying',
     at: 'eggs',
     means: 'Nghi ong thợ đẻ: đàn mất chúa đã lâu.',
     sure: 'Ong thợ đẻ: mỗi lỗ 2 đến 8 trứng, nằm nghiêng, nhiều nắp nhô cao như đầu đạn. Chúa mới tập đẻ cũng có khi đẻ mấy trứng một lỗ: chưa chắc thì ba ngày sau xem lại rồi hãy nhập.',
@@ -316,6 +362,11 @@ export const FINDINGS = {
         name: 'Nhập vào đàn có chúa',
         when: 'Đàn đã có ong thợ đẻ thường không nhận chúa mới.',
         need: ['một đàn mạnh đang có chúa', 'một tờ báo (thùng chồng tầng), hoặc ván ngăn (thùng một tầng)'],
+        pic: [
+          'do-paper',
+          'Thùng chồng tầng: tờ báo có mấy khe rạch phủ kín mặt cầu thùng dưới, hai tay đang đặt thùng kia lên trên',
+          'Nhập đàn qua tờ báo',
+        ],
         steps: [
           'Chờ chiều tối, ong về đủ.',
           'Thùng chồng tầng: phủ một tờ báo lên mặt cầu của đàn có chúa, rạch vài khe nhỏ, đặt thùng của đàn mất chúa lên trên, đậy nắp.',
@@ -340,6 +391,7 @@ export const FINDINGS = {
     look: 'sick',
     at: 'caps',
     means: 'Nghi thối ấu trùng hoặc ấu trùng túi. Máy không nghe ra các bệnh này.',
+    pic: ['do-rope', 'Que nhỏ kéo ra khỏi lỗ, kéo theo một sợi nhớt nâu dài', 'Khuấy rồi kéo que ra thật chậm'],
     sure: 'Chọc que nhỏ vào một con chết, khuấy rồi kéo ra thật chậm. Kéo thành sợi dai từ 2,5 cm trở lên: nghi loại nặng (thối ấu trùng châu Mỹ). Con chết đầu nhọn, gắp lên như cái túi nước: nghi ấu trùng túi.',
     native: [
       'Nghĩ tới ấu trùng túi trước: đây là bệnh nặng nhất của ong nội, và chưa có thuốc chữa. Cách làm: bỏ cầu bệnh, thay chúa trẻ, cho ăn thêm, giữ thùng khô và ấm.',
@@ -383,6 +435,11 @@ export const FINDINGS = {
       {
         name: 'Đếm ve bằng đường bột',
         need: ['lọ có nắp lưới', 'nửa chén ong (chừng 300 con)', 'một thìa canh đường bột', 'khay trắng có ít nước'],
+        pic: [
+          'do-jar',
+          'Lọ úp ngược trên khay trắng, ong phủ đường nằm sau nắp lưới, mấy con ve nâu đỏ đã rơi xuống nước',
+          'Lắc lọ trên khay trắng',
+        ],
         steps: [
           'Chọn một cầu có con non, nhìn thật kỹ để chắc chắn chúa không ở trên đó.',
           'Gạt chừng nửa chén ong vào lọ, đậy nắp lưới, rắc một thìa canh đường bột qua lưới.',
@@ -437,7 +494,7 @@ export const FINDINGS = {
   },
   empty: {
     say: 'Thùng trống, hay chỉ còn vài con ong',
-    now: 'Tìm chùm ong đậu gần trại để bắt về. Không thấy thì tìm lý do, bịt cửa thùng, nấu sáp cầu có sâu.',
+    now: 'Tìm chùm ong đậu gần trại để bắt về. Không thấy thì bịt cửa thùng rồi tìm lý do.',
     look: 'empty',
     at: 'caps',
     means: 'Đàn đã bỏ đi (bốc bay), hoặc đã chết.',
@@ -451,6 +508,11 @@ export const FINDINGS = {
         name: 'Đàn còn đậu gần đó',
         when: 'Thấy một chùm ong treo ở cành cây hay mái nhà gần trại.',
         need: ['bình phun nước', 'nón hay thùng không để hứng', 'một cầu có nhộng và nhiều mật lấy từ tổ khỏe'],
+        pic: [
+          'do-swarm',
+          'Chùm ong treo ở cành cây, hai tay đưa thùng không vào ngay bên dưới để hứng',
+          'Hứng cả chùm vào thùng',
+        ],
         steps: [
           'Phun nước lên chùm ong cho chúng khỏi bay tiếp.',
           'Đưa nón hay thùng không vào dưới, hứng cả chùm.',
