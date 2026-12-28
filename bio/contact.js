@@ -513,8 +513,8 @@ async function company() {
   hear('focusin', event => { const key = event.target.closest('a, button'); if (key && key !== who.touch && key.matches(':focus-visible')) show(key, 1.8); });      // whoever goes from key to key without a pointer sees it too
   hear('pointerleave', event => { if (event.pointerType === 'mouse') who.waves(); }, root);      // goodbye
   hear('field', event => { for (const word of all('.word')) word.classList.toggle('lit', word.classList.contains(event.detail)); }, desk);      // the word it speaks of lights up
-  who.touch.addEventListener('click', () => {
-    who.poke(greet); if (!touch.matches || who.touch.dataset.known) return; who.touch.dataset.known = '1';      // a mouse finds out by itself, a finger is told once
+  who.touch.addEventListener('click', event => {
+    who.poke(greet, event); if (!touch.matches || who.touch.dataset.known) return; who.touch.dataset.known = '1';      // a mouse finds out by itself, a finger is told once
     setTimeout(() => { if (robot === who) message(say('Giữ ngón tay trên robot để nhấc nó lên', 'Hold a finger on the robot to pick it up') + (ar.hidden ? '' : say('. Bấm AR để đặt nó vào phòng bạn', '. Tap AR to put it in your room')), {time: ar.hidden ? 3400 : 5200}); }, 1300);
   });
   hear('glance', () => { blocks?.wave(); if (!pass.open) live?.nod(.4); }, desk); hear('number', shine, desk); hear('tread', event => raised?.tap(event.detail), desk); hear('press', event => raised?.press(...event.detail), desk); hear('figures', event => Object.assign(event.detail, raised?.spots()), desk); hear('knock', event => { if (pass.open) return; live?.nod(.16); const ring = document.createElement('i'), [x, y] = event.detail; ring.className = 'ring'; Object.assign(ring.style, {left: x + 'px', top: y + 'px'}); desk.append(ring); setTimeout(() => ring.remove(), 700); }, desk);      // it knocks on the glass between it and the visitor      // what it looks at answers, and so do the figures below the edge it walks along
