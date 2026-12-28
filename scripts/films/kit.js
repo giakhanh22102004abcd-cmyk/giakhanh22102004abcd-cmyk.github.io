@@ -57,6 +57,10 @@ function chair(color=0x2c3a44){const g=new T.Group(),m=clay(color,{roughness:.8}
 const written=(w,h,{seed=1,mark=null,head=true,bg='#fbfaf5'}={})=>sheet(w,h,(x)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);const m=w*.10;let y=h*.09;if(head){pill(x,m,y,w*.52,h*.022,'#46535b',3);y+=h*.055}let n=0;while(y<h*.92){const r=abs(sin(seed*12.9+n*78.2))*.999,end=n%6===5;if(mark&&n>=mark[0]&&n<=mark[1]){x.fillStyle='#ffe066';x.fillRect(m-w*.02,y-h*.008,(w-2*m)*(end?.55:.98)+w*.04,h*.027)}let a=m;const right=m+(w-2*m)*(end?.5+.2*r:.94+.06*r);let q=0;while(a<right-6){const len=min(right-a,w*(.035+.075*abs(sin(seed*3.1+n*5.3+q*2.7))));pill(x,a,y,len,h*.010,mark&&n>=mark[0]&&n<=mark[1]?'#4a4420':'#9aa3a8',2);a+=len+w*.014;q++}y+=h*(end?.044:.0265);n++}});
 const paper=(map,w=.21,h=.297)=>{const g=new T.Group();put(new T.BoxGeometry(w,h,.0012),[0,0,0,0].map(()=>clay(0xf4f2ea)).concat(new T.MeshStandardMaterial({map,roughness:.85}),clay(0xf4f2ea)),0,0,0,g);return g};
 /* Sitting at a desk. seat: height of the seat; the hands lie where they are told to. */
+/* A visitor who walks round the scene: what would come between him and the middle of it gives way until he is past it.
+   things: each thing and how far it reaches to the side. userData.on says whether the film shows it at this moment. */
+const giveWay=(...things)=>{self.clearing=eye=>{const m=self.pivot||look,dx=m.x-eye.x,dz=m.z-eye.z,far=Math.hypot(dx,dz)||1;
+ for(const [o,wide] of things){const x=o.position.x-eye.x,z=o.position.z-eye.z,on=(x*dx+z*dz)/far;o.visible=o.userData.on!==false&&!(eye.y<8&&on>-.4&&on<far-.3&&Math.abs(x*dz-z*dx)/far<wide)}}};
 /* The back of a board that the film never shows: a visitor who walks round it finds plywood and two battens. */
 const backOf=(parent,wood,w,h,x,y,z)=>{if(!orbit)return;const ply=new T.MeshStandardMaterial({map:wood.map,color:0xe6d3b4,roughness:.86});put(rbox(w,h,.004,.0015),ply,x,y,z-.002,parent);for(const s of [-1,1])put(rbox(w*.97,.052,.014,.003),wood,x,y+s*h*.30,z-.011,parent)};
 const sit=(o={})=>({down:.40,fore:0,bow:.10,nod:.16,feet:{L:[.12,.40,0,0],R:[-.12,.36,0,0]},...o});

@@ -108,8 +108,10 @@ function lay(){
  for(const l of labels){
   const [u,v]=l[shape()],a=l.tag.offsetWidth/2,b=l.tag.offsetHeight/2;
   l.x=row(l)?min(w-10-longest,film.x+u*film.w)+a:max(left+a,min(w-10-a,film.x+u*film.w));l.y=max(top+b,min(bottom-b,film.y+v*film.h));l.a=a;l.b=b;
-  l.tag.style.left=l.x.toFixed(1)+'px';l.tag.style.top=l.y.toFixed(1)+'px';
  }
+ // The reasons stand one under the other, evenly, also on a low window that pushes the first one down.
+ const lines=labels.filter(l=>row(l)&&l.b),step=max((lines.at(-1)?.y-lines[0]?.y)/max(1,lines.length-1)||0,2*lines[0]?.b+5||0);lines.forEach((l,k)=>{l.y=lines[0].y+k*step});
+ for(const l of labels){l.tag.style.left=l.x.toFixed(1)+'px';l.tag.style.top=l.y.toFixed(1)+'px'}
  tie(clock);
 }
 function tie(t){

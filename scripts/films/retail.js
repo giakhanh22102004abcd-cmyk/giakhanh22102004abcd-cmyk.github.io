@@ -34,7 +34,7 @@ self.film={
   const front=group(scene);front.add(room.wall,room.ground);const table=desk(1.5,.78,.80);table.position.set(-.05,0,0);scene.add(table);
   const plan=await photoOf('/scripts/films/ui/retail-plan.webp'),over=await photoOf('/scripts/films/ui/retail-overview.webp'),chartMap=texture(crop(over,[290,335,1130,430],1200));
   const pc=laptop(texture(crop(over,[0,0,1440,894],1300)));pc.position.set(-.52,.80,-.06);pc.rotation.y=PI+.25;scene.add(pc);
-  const rack=rail(tones,{w:1.35,n:14});rack.position.set(1.62,0,-.75);rack.rotation.y=-.35;scene.add(rack);
+  const rack=rail(tones,{w:1.35,n:14});rack.position.set(1.62,0,-.75);rack.rotation.y=-.35;scene.add(rack);giveWay([rack,.95]);
   const owner=await man({who:'owner'});scene.add(owner.root);
   const box1=parcel(.34,.20,.26);scene.add(box1);const shelf=[];for(let i=0;i<7;i++){const p=parcel(.30+.04*(i%2),.20,.26,[0xc4935a,0xb98449,0xd0a26c][i%3]);p.position.set(-1.55+.02*sin(i*3)+(i>3?.36:0),(i%4)*.202,-.75+.02*cos(i*2));p.rotation.y=.12*sin(i*2.7)+.25;scene.add(p);shelf.push(p)}
   /* Orders: a printer beside the laptop gives a receipt for each, and the receipts leave in one line, over her head and
@@ -106,7 +106,7 @@ self.film={
   standing();owner.pose({hands:{R:heldAt,L:onPlan(D+1)},nod:.32,bow:.03});self.held=onto(own,{side:-.02,over:.46,dx:.004,dy:-.010,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.50,cy:.48,zoom:1.16}}});self.subject=[owner.root];
   return (t,i,c)=>{
    aim(c);owner.feel({smile:t>D?.4+.6*S(D+2.2,D+3.0,t):.5});const [i0,x0]=sceneAt(t),stageNow=i0+(dissolve(x0)>.5?1:0),seen=stageNow===0||stageNow===3,last=stageNow===3&&t<E-.02;
-   front.visible=seen;hall.visible=stageNow===1;court.visible=stageNow===2;for(const o of [table,pc,printer,rack,...shelf])o.visible=seen;box1.visible=seen&&!last;own.visible=last||stageNow===1;
+   front.visible=seen;hall.visible=stageNow===1;court.visible=stageNow===2;for(const o of [table,pc,printer,rack,...shelf])o.visible=o.userData.on=seen;box1.visible=seen&&!last;own.visible=last||stageNow===1;
    // The big rooms need a wider light.
    if(!c.soft){const wide=stageNow===1?7.6:stageNow===2?4.6:3.6,k=seen?1:2.6,q=sun.shadow.camera;if(q.right!==wide){Object.assign(q,{left:-wide,right:wide,top:wide,bottom:-wide,far:seen?24:52});q.updateProjectionMatrix()}if(!seen){sun.position.sub(look).multiplyScalar(k).add(look)}}
    owner.root.visible=stageNow!==2;

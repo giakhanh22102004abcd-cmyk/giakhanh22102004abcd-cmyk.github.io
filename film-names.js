@@ -89,7 +89,7 @@ const tracks={
  retail:[[725,585,705,599,684,613,667,623,654,631,650,633,649,634,647,635,644,637,640,639,636,641,631,643],[450,652,443,649,435,645,427,640,420,636,414,632,409,629,406,627,404,626,404,624,403,617,401,608,399,597],[451,737,450,732,450,732,452,731,455,730,459,729,465,728,470,726,476,724,482,722,487,721,491,719,493,718,494,718,495,718,496,718,498,719,500,719],[94,308,91,305,89,303,89,303,89,302,88,301,88,300,88,298,88,295,88,293,89,291,91,289,93,287,95,286,97,285,98,284,98,284,99,284,101,283,104,283],[250,423,250,423,249,422,248,421,246,419,245,417,244,415,243,413,242,411,242,410,242,408,242,407,242,406,242,406,242,406,243,405,244,405],[543,503,556,441,557,441,558,441,559,441,560,440,561,440,562,440,563,440,397,527,395,526]],
  yolo:[[963,545,954,544,942,543,927,541,907,538,885,534,861,530,836,524,811,518,788,513,769,508,757,505,752,504,747,505,732,506,709,508,682,511],[431,598,431,598,431,599,431,599,431,599,431,599,431,599,431,599,430,599,430,600,430,600,430,600,430,600,430,601,429,601,429,601,429,602],[392,376,391,375,391,375,391,374,390,374,390,374,390,373,389,373,389,373,389,372,388,372,388,372,388,371,388,371,388,371,388,371,387,371],[410,530,420,529,420,529,420,528,419,528,419,527,418,527,418,526,417,525,416,525,415,524,415,523,414,522,413,521,412,520,412,520,411,519,411,518,410,518,410,517,410,517,410,517,409,516,406,514],[745,378,771,371,778,370,784,369,791,369,798,368,805,367,812,367,818,367,824,367,830,367,835,367,840,367,844,367,847,367,849,367,850,367,851,366,860,358],[387,418,389,415,395,406,404,394,417,379,432,365,450,352,468,341,486,334,502,331,515,329,523,329,526,329,553,344,611,405,656,518,653,637]]
 };/* end of tracks */
-const {min,max,abs,hypot}=Math;
+const {min,max,abs,hypot}=Math,GAP=9;
 /* Puts the names on one film. tie(t) shows what belongs to the second t. */
 function attach(box,id){
  const rows=names[id];if(!rows)return null;
@@ -99,9 +99,25 @@ function attach(box,id){
  const list=rows.map(([thing,from,to,u,v,text,kind='',small],i)=>{
   const tag=document.createElement('span');tag.className=kind;tag.textContent=text;if(small)tag.append(Object.assign(document.createElement('small'),{textContent:small}));layer.append(tag);if(thing){tag.dataset.goes='';tag.addEventListener('click',()=>me.press?.(i))}
   const track=tracks[id]?.[i],l={thing,from,to,u,v,tag,track,on:false};if(thing&&track){l.group=draw('g',svg);l.path=draw('path',l.group);l.dot=draw('circle',l.group);l.dot.setAttribute('r',4)}return l});
+ /* What a name must not cover: the buttons on the film, and the words beside it where the picture runs under them. */
+ function walls(){
+  const o=box.getBoundingClientRect(),all=[];
+  for(const e of box.querySelectorAll('.film-turn,.film-toggle,.film-whole'))if(!e.hidden)all.push(e.getBoundingClientRect());
+  for(const e of box.closest('.page')?.querySelectorAll('.page-words>*')||[]){const r=document.createRange();r.selectNodeContents(e);all.push(...r.getClientRects())}
+  return all.map(r=>({l:r.left-o.left-GAP,r:r.right-o.left+GAP,t:r.top-o.top-GAP,b:r.bottom-o.top+GAP})).filter(r=>r.r-r.l>2*GAP&&r.r>0&&r.l<o.width&&r.b>0&&r.t<o.height);
+ }
+ /* The nearest free place for a name: beside, above or below what is in the way. */
+ function free(l,taken,w,h){
+  const {a,b}=l,hits=(x,y)=>taken.some(r=>x+a>r.l&&x-a<r.r&&y+b>r.t&&y-b<r.b);if(!hits(l.x,l.y))return;
+  let best=null;const seek=(x,y,deep)=>{for(const r of taken){if(!(x+a>r.l&&x-a<r.r&&y+b>r.t&&y-b<r.b))continue;for(const [p,q] of [[r.l-a,y],[r.r+a,y],[x,r.t-b],[x,r.b+b]]){
+   if(p<8+a||p>w-8-a||q<8+b||q>h-8-b)continue;const far=hypot(p-l.x,q-l.y);if(best&&far>=best[2])continue;if(!hits(p,q))best=[p,q,far];else if(deep)seek(p,q,deep-1)}}};
+  seek(l.x,l.y,2);if(best)[l.x,l.y]=best;
+ }
  function lay(){
   const w=box.clientWidth,h=box.clientHeight,whole=box.classList.contains('turning'),fw=whole?w:max(w,h*1.6),fh=fw/1.6;film={x:(w-fw)/2,y:(h-fh)/2,w:fw,h:fh};
-  for(const l of list){const a=l.tag.offsetWidth/2,b=l.tag.offsetHeight/2;l.a=a;l.b=b;l.x=max(8+a,min(w-8-a,film.x+l.u*fw));l.y=max(8+b,min(h-8-b,film.y+l.v*fh));l.tag.style.left=l.x.toFixed(1)+'px';l.tag.style.top=l.y.toFixed(1)+'px'}
+  const shut=walls();for(const [i,l] of list.entries()){const a=l.tag.offsetWidth/2,b=l.tag.offsetHeight/2;l.a=a;l.b=b;l.x=max(8+a,min(w-8-a,film.x+l.u*fw));l.y=max(8+b,min(h-8-b,film.y+l.v*fh));
+   if(a)free(l,[...shut,...list.slice(0,i).filter(q=>q.a&&q.from<l.to&&l.from<q.to).map(q=>({l:q.x-q.a-6,r:q.x+q.a+6,t:q.y-q.b-6,b:q.y+q.b+6}))],w,h);
+   l.tag.style.left=l.x.toFixed(1)+'px';l.tag.style.top=l.y.toFixed(1)+'px'}
   tie(clock);
  }
  function point(l,x,y){const dx=x-l.x,dy=y-l.y,cut=min(l.a/max(.01,abs(dx)),l.b/max(.01,abs(dy)));l.path.setAttribute('d',cut<1?`M${(l.x+dx*cut).toFixed(1)} ${(l.y+dy*cut).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`:'');l.dot.setAttribute('cx',x.toFixed(1));l.dot.setAttribute('cy',y.toFixed(1));l.dot.style.opacity=cut<1?1:0}
@@ -115,9 +131,9 @@ function attach(box,id){
    const at=max(0,min(l.track.length/2-1.001,(t-l.from+.4)*5)),n=at|0,k=at-n,read=q=>(l.track[2*n+q]+(l.track[2*n+2+q]-l.track[2*n+q])*k)/1000;point(l,film.x+read(0)*film.w,film.y+read(1)*film.h);
   }
  }
- const size=new ResizeObserver(lay);size.observe(box);document.fonts?.ready.then(lay);
+ const size=new ResizeObserver(lay);size.observe(box);for(const e of box.querySelectorAll('.film-turn'))size.observe(e);document.fonts?.ready.then(lay);
  // press: what happens when a name in a turned scene is pressed, set by films.js.
- const me={press:null,layer,things:rows.map(r=>r[0]),spans:rows.map(r=>[r[1],r[2]]),tie,turned(p){places=p;tie(clock)},close(){size.disconnect();layer.remove()}};
+ const me={press:null,layer,things:rows.map(r=>r[0]),spans:rows.map(r=>[r[1],r[2]]),tie,turned(p){const other=!p!==!places;places=p;if(other)lay();else tie(clock)},close(){size.disconnect();layer.remove()}};
  return me;
 }
 return {names,tracks,attach};

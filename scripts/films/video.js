@@ -49,7 +49,7 @@ self.film={
   const flash=put(new T.PlaneGeometry(40,40),air(0xffffff,0,{depthTest:false}),0,0,0,scene);flash.renderOrder=99;
   /* Two soft boxes light the product. */
   const softbox=(x,z,turn,h=1.62)=>{const g=group(scene);g.position.set(x,0,z);g.rotation.y=turn;const head=group(g);head.position.y=h;head.rotation.x=.16;put(rbox(.62,.82,.10,.02),clay(0x14171a,{roughness:.8}),0,0,0,head);const l=put(new T.PlaneGeometry(.57,.77),lit(0xfff3dc,.96),0,0,.052,head);l.castShadow=false;link(v3(0,0,-.03),v3(0,h,-.03),.013,iron,g);for(let i=0;i<3;i++){const a=i/3*2*PI+.5;link(v3(0,.42,-.03),v3(.34*cos(a),.01,-.03+.34*sin(a)),.010,iron,g)}return g};
-  const lamps=[softbox(-1.62,-1.25,.75,1.40),softbox(1.42,-1.35,-.72,1.46)];
+  const lamps=[softbox(-1.62,-1.25,.75,1.40),softbox(1.42,-1.35,-.72,1.46)];giveWay(...lamps.map(g=>[g,.72]));
 
   /* The table on which the photos are sorted: prints on wood, and a tray for each of the three roles. */
   const bench=desk(1.76,.96,.78);bench.position.set(-2.42,0,0);scene.add(bench);
@@ -156,7 +156,7 @@ self.film={
    aim(c);client.feel({smile:passed?.1:t>D?.9:.5},hump(D+1.6,D+1.8,D+3.0,D+3.2,t));editor.feel({smile:.6},hump(D+3.3,D+3.5,D+4.4,D+4.6,t)*.8);
    const away=dissolve(S(A-.1,A+.6,t)*(1-S(D-.1,D+.6,t))),seen=away<.5,last=t>D-.2&&t<E-.02;
    dim(seen?0:.86,c,-1.9);
-   for(const g of [stand,real])g.visible=seen&&!last||t>E-.05;for(const g of lamps)g.visible=seen;client.root.visible=seen;editor.root.visible=seen&&last;own.visible=!last;display.visible=seen&&last;
+   for(const g of [stand,real])g.visible=seen&&!last||t>E-.05;for(const g of lamps)g.visible=g.userData.on=seen;client.root.visible=seen;editor.root.visible=seen&&last;own.visible=!last;display.visible=seen&&last;
    for(const g of [bench,...trays,pencil,cup,loupe,wheel,base,cine,report])g.visible=!seen;
    real.rotation.y=.25+t*.55;
    // The client photographs her product.
