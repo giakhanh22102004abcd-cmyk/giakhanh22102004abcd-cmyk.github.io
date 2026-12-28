@@ -407,7 +407,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
 
   things.parentElement.after(canvas); desk.classList.add('alive'); document.documentElement.classList.remove('arriving');
   const refit = () => { if (!ears.signal.aborted && measure()) { sketch(); wake(); } };
-  let later; eyes.push(new ResizeObserver(() => { clearTimeout(later); later = setTimeout(refit, 60); }), new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); })); eyes[0].observe(desk); eyes[1].observe(canvas);
+  let later; eyes.push(new ResizeObserver(() => { clearTimeout(later); later = setTimeout(refit, 60); }), new IntersectionObserver(news => { visible = news.at(-1).isIntersecting; if (visible) wake(); })); eyes[0].observe(desk); eyes[1].observe(canvas);
   // Where a dot of the page is not a whole number of dots of the screen, only the browser knows how many the canvas covers. One too few, and all of it would be blurred.
   try {
     const count = new ResizeObserver(([entry]) => { const its = entry.devicePixelContentBoxSize?.[0]; if (!its || ears.signal.aborted) return; exact = [its.inlineSize, its.blockSize]; const was = canvas.width + canvas.height; size(); if (canvas.width + canvas.height !== was) { sketch(); wake(); } });

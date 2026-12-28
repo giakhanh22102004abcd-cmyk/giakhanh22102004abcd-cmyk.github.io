@@ -62,7 +62,7 @@ window.liveKeys = async function ({desk, home, keys, idle = false, after = 0, li
   for (const what of ['pointerup', 'pointercancel']) hear(window, what, () => { for (const key of all) if (key.press.to) { key.press.to = 0; wake(); } });
   hear(canvas, 'webglcontextlost', leave); hear(desk, 'lost', leave);
   const rise = () => all.forEach(({up}, i) => { up.x = up.to = -2; setTimeout(() => { if (up.to < 0) up.to = 0; wake(); }, after + 80 * i); });      // flat at first, they rise out of the front, one after the other
-  const eyes = new ResizeObserver(() => { if (!gone && box && measure()) paint(); }), view = new IntersectionObserver(([{isIntersecting}]) => { sight = isIntersecting; if (sight && !gone) paint(); });      // out of sight, nothing is drawn
+  const eyes = new ResizeObserver(() => { if (!gone && box && measure()) paint(); }), view = new IntersectionObserver(news => { sight = news.at(-1).isIntersecting; if (sight && !gone) paint(); });      // out of sight, nothing is drawn
   const finer = () => matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => { if (gone) return; if (box && measure()) paint(); finer(); }, {once: true}); finer();      // taken to another screen, with other dots
   return {
     canvas, leave,
