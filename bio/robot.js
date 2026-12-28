@@ -780,7 +780,7 @@ window.liveRobot = async function ({desk, chip, still, bubble, day, off = false}
   const ASKS = ['wait', 'rings', 'number', 'dials']; let asks = 0, fun = 0;      // whatever it does, before long it comes back to why people are here: to ring him
   const ORDER = ['dials', 'works', 'builds', 'codes', 'hides', 'plays', 'mails', 'slides', 'blows', 'five', 'selfies', 'pops', 'like', 'rings', 'stroll', 'wink', 'rides', 'trains', 'places', 'teeters', 'sit', 'thinks', 'knock', 'dance', 'number', 'wonder', 'flips', 'pace', 'him', 'wait', 'hop', 'stretch'], HERE = ['him', 'wonder', 'hop', 'stretch', 'wink'], BLIND = ['stroll', 'pace', 'dance', 'pops', 'hop', 'stretch', 'sit', 'knock', 'teeters', 'five'], turns = [...ORDER];      // HERE: what it can do while words of its own stand beside it, BLIND: while it watches the pointer
   function live() {
-    ordered = false;      // told to do something, it does that to the end: a pointer that merely passes by, or a card that is closed, does not keep it from it
+    if (ordered) seen = clock(); ordered = false;      // told to do something, it does that to the end: a pointer that merely passes by, or a card that is closed, does not keep it from it
     if (!asked_) { asked_ = true; costs(); }      // when it came in, the room was busy too: only now does one see how fast this device really is
     if (off && !minding && !meter && !held && clock() - seen > 9 && !(up > 0) && !out()) return acts.naps();
     if (clock() - seen > 100) return doze(); if (held || meter) return; if (up > 0) return soon(.2, live); if (ball.on && ball.to) return ball.by ? next(.5) : away_(); if (away()) return home(() => next()); if (document.querySelector('dialog[open]')) return next(1);      // his card is up: all eyes on that
