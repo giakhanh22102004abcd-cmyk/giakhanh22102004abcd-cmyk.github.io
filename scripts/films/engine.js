@@ -200,19 +200,38 @@ function warmUp(){
  const gl=renderer.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4)); // waits until the card is done
  for(const o of shown)o.visible=false;for(const o of free)o.frustumCulled=true;renderer.setSize(W,H,false);kept=null;
 }
+/* Shadows as a window or a bright sky throws them: sharp where a thing touches the ground, softer the further away it is.
+   For every point it is first looked up how far away the things are that stand between it and the light, then how much of
+   the light gets past them. shadow.radius says how fast the edge grows with that distance. */
+function softShadows(look,taps){
+ const code=T.ShaderChunk.shadowmap_pars_fragment,from=code.indexOf('float getShadow('),to=code.indexOf('vec2 cubeToUV(');if(from<0||to<from)return;
+ const spiral=(i,n,wide,turn)=>`float r=sqrt((float(${i})+.5)/${n}.),f=float(${i})*2.39996323+${turn};vec2 o=turned*(r*${wide}*vec2(cos(f),sin(f)));`;
+ T.ShaderChunk.shadowmap_pars_fragment=code.slice(0,from)+`float getShadow(sampler2D shadowMap,vec2 shadowMapSize,float shadowBias,float shadowRadius,vec4 shadowCoord){
+shadowCoord.xyz/=shadowCoord.w;shadowCoord.z+=shadowBias;
+vec3 px=dFdx(shadowCoord.xyz),py=dFdy(shadowCoord.xyz);float area=px.x*py.y-px.y*py.x;
+vec2 lean=abs(area)<1e-13?vec2(0.):clamp(vec2(py.y*px.z-px.y*py.z,px.x*py.z-py.x*px.z)/area,-.7,.7);
+if(shadowCoord.x<0.||shadowCoord.x>1.||shadowCoord.y<0.||shadowCoord.y>1.||shadowCoord.z>1.)return 1.;
+float most=min(.10*shadowRadius,.024),a=6.2831853*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),sum=0.,many=0.;mat2 turned=mat2(cos(a),sin(a),-sin(a),cos(a));
+for(int i=0;i<${look};i++){${spiral('i',look,'most','0.')}float d=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+o));if(d<shadowCoord.z+dot(lean,o)){sum+=d;many+=1.;}}
+if(many<.5)return 1.;
+float wide=clamp((shadowCoord.z-sum/many)*shadowRadius,1.4/shadowMapSize.x,most),lit=0.;
+for(int i=0;i<${taps};i++){${spiral('i',taps,'wide','1.')}lit+=texture2DCompare(shadowMap,shadowCoord.xy+o,shadowCoord.z+dot(lean,o));}
+return lit/${taps}.;}
+`+code.slice(to);
+}
 async function open({name,W,H,view,plain}){
  if(view)self.wide=view;
  importScripts('/scripts/films/'+name+'.js');self.told?.(.18);
  const film=self.film;canvas=new OffscreenCanvas(W,H);sheetOf=new OffscreenCanvas(W,H);ink=sheetOf.getContext('2d',{alpha:false});
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setSize(W,H,false);
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=film.exposure??1.12;
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;orbit?softShadows(8,14):softShadows(8,18);
  if(view){wide=view;self.wide=view;renderer.setSize(Math.round(1.6*H),H,false)}
  scene=new T.Scene();if(orbit)scene.fog=new T.Fog(0,1e3,1e4);camera=new T.PerspectiveCamera(film.lens??26,W/H,.1,80);scene.background=backdrop(film.tone);scene.environment=studio(renderer);
  const L={sun:3.2,sky:1.35,fill:1.1,rim:2.4,warm:0xffe3bd,above:0xcfe4ff,below:0x2a3b36,cool:0x9fd4ff,...film.light};
  const lamp=(color,power,x,y,z)=>{const l=new T.DirectionalLight(color,power);l.position.set(x,y,z);scene.add(l,l.target);return l};
  sun=lamp(L.warm,L.sun,-4.4,6.4,4.8);const fill=lamp(0xe2efff,L.fill,5,2.4,5.5),rim=lamp(L.cool,L.rim,3.5,4.2,-5.4);skyLight=new T.HemisphereLight(L.above,L.below,L.sky);scene.add(skyLight);sideLight=fill;
- sun.castShadow=true;sun.shadow.mapSize.setScalar(2048);const s=film.reach??3;Object.assign(sun.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:.5,far:24});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;sun.shadow.radius=5;
+ sun.castShadow=true;sun.shadow.mapSize.setScalar(2048);const s=film.reach??3;Object.assign(sun.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:.5,far:24});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;sun.shadow.radius=(film.soft??.05)*23.5/(2*s);
  // The lights turn with the viewer, so that no side of the scene falls dark while the view goes round.
  self.follow=(turn)=>{const turnLamp=(l,x,y,z)=>{l.position.set(x*cos(turn)+z*sin(turn),y,-x*sin(turn)+z*cos(turn)).add(look);l.target.position.copy(look);l.target.updateMatrixWorld()};turnLamp(sun,-3.6,5.8,4.6);turnLamp(fill,4.6,1.8,4.6);turnLamp(rim,2.8,3.8,-5.2)};
  // While the film waits for a file, the card already hears of the materials that stand in the scene. It works on them beside everything else.
@@ -256,7 +275,7 @@ function stage(t){
 /* Close by, the shadow has to be fine enough for fingers, and less light comes from all round. */
 let closeUp=false;
 function closeLight(c){
- if(!!c.soft===closeUp)return;closeUp=!!c.soft;const q=sun.shadow.camera,s=closeUp?.55:self.film.reach??3;Object.assign(q,{left:-s,right:s,top:s,bottom:-s});q.updateProjectionMatrix();
+ if(!!c.soft===closeUp)return;closeUp=!!c.soft;const q=sun.shadow.camera,s=closeUp?.55:self.film.reach??3;Object.assign(q,{left:-s,right:s,top:s,bottom:-s});q.updateProjectionMatrix();sun.shadow.radius=(self.film.soft??.05)*23.5/(2*s);
  sun.shadow.normalBias=closeUp?.0055:.02;sun.shadow.bias=closeUp?-.0007:-.0004;const k=closeUp?1:-1;skyLight.intensity*=.58**k;sideLight.intensity*=.62**k;sun.intensity*=1.04**k;
 }
 // A view from the eyes of someone in the scene: his own head does not stand in it.
@@ -296,7 +315,7 @@ function turnTo(c){
  ahead.set(0,0,-1).applyQuaternion(camera.quaternion);const fog=scene.fog,deep=home===1?c.far*orbit.near:max(far,whole.clone().sub(eye).dot(ahead)),away=max(1-home,clamp(Math.hypot(orbit.turn,1.6*(tilt-rise))/.55));fog.near=1e3;fog.far=1e4;
  const more=wide&&self.trial?1.42:1; // the lifted scene of something tried shows more of the ground
  for(const m of curtains)if(m.visible){
-  const f=mix(m.userData.f,min(m.userData.f,-2.8),away),v=veils.get(m);if(m.userData.thin!==undefined)m.material.opacity=m.userData.thin*(1-away);else if(f<0){fog.color.copy(m.userData.haze||=hazeOf(m));fog.near=deep-.3*f;fog.far=deep-.97*f}
+  const f=mix(m.userData.f,min(m.userData.f,-2.8),away),v=veils.get(m);if(m.userData.thin!==undefined)m.material.depthWrite=(m.material.opacity=m.userData.thin*(1-away))>.99;else if(f<0){fog.color.copy(m.userData.haze||=hazeOf(m));fog.near=deep-.3*f;fog.far=deep-.97*f}
   m.position.copy(eye).addScaledVector(ahead,deep-f);m.quaternion.copy(camera.quaternion);m.scale.setScalar(2*(deep-f)*Math.tan(lens/2*PI/180)*1.14*(wide?1:tall*max(1,aspect/1.6))*more);if(v){m.scale.x*=v[0];m.scale.y*=v[1]}
  }
  // A curtain that is quite closed hides the room. Seen from the side the wall of the room could stand before it.
@@ -345,8 +364,8 @@ float k=max(0.,1.-sum*4.6/(pow(R,6.)*24.)*R);gl_FragColor=vec4(k,-p.z/80.,0.,1.)
  // ready: nothing is drawn yet, the card only hears which materials will be needed.
  if(ready){renderer.setRenderTarget(c.scene);asTwins(true,()=>renderer.compile(scene,camera));renderer.setRenderTarget(c.a);for(const m of [c.look2,c.calm]){c.page.material=m;renderer.compile(c.stage2,c.eye2)}renderer.setRenderTarget(null);c.page.material=c.lay;renderer.compile(c.stage2,c.eye2);return}
  const auto=renderer.shadowMap.autoUpdate,clear=renderer.autoClear,back=scene.background;renderer.shadowMap.autoUpdate=false;
- // Glass and beams of light do not close a corner.
- const thin=[];scene.traverseVisible(o=>{if((o.isMesh||o.isSprite||o.isPoints||o.isLine)&&[].concat(o.material).every(m=>m.transparent&&!m.alphaTest&&m.depthWrite===false||m.blending===T.AdditiveBlending))thin.push(o)});for(const o of thin)o.layers.disable(0);
+ // Glass, beams of light and blades of grass do not close a corner.
+ const thin=[];scene.traverseVisible(o=>{if(o.userData.open||(o.isMesh||o.isSprite||o.isPoints||o.isLine)&&[].concat(o.material).every(m=>m.transparent&&!m.alphaTest&&m.depthWrite===false||m.blending===T.AdditiveBlending))thin.push(o)});for(const o of thin)o.layers.disable(0);
  scene.background=null;renderer.setRenderTarget(c.scene);renderer.clear();asTwins(false,()=>renderer.render(scene,camera));scene.background=back;for(const o of thin)o.layers.enable(0);
  const e=camera.projectionMatrix.elements,set=(m,from,way)=>{const q=m.uniforms;q.depth.value=c.scene.depthTexture;q.dot2.value.set(1/w,1/h);q.lens.value.set(1/e[0],1/e[5],e[8]/e[0],e[9]/e[5]);q.ends.value.set(camera.near,camera.far);if(from)q.from.value=from.texture;if(way)q.way.value.set(...way);c.page.material=m};
  set(c.look2);renderer.setRenderTarget(c.a);renderer.render(c.stage2,c.eye2);set(c.calm,c.a,[1/w,0]);renderer.setRenderTarget(c.b);renderer.render(c.stage2,c.eye2);set(c.calm,c.b,[0,1/h]);renderer.setRenderTarget(c.a);renderer.render(c.stage2,c.eye2);
@@ -410,7 +429,7 @@ onmessage=async({data})=>{
   if(data.type==='open'){const info=await open(data);postMessage({type:'ready',...info})}
   else if(data.type==='places')postMessage({type:'places',list:data.times.map(places)});
   else if(data.type==='strains')postMessage({type:'strains',list:data.times.map(strains)});
-  else if(data.type==='surroundings'){const list=[];for(const [name,{picture,room,seed}] of Object.entries(self.surroundings||{}))list.push({name,room,seed,bytes:await(await picture.convertToBlob({type:'image/png'})).arrayBuffer()});postMessage({type:'surroundings',list})}
+  else if(data.type==='surroundings'){const list=[];for(const [name,{picture,room,seed,look}] of Object.entries(self.surroundings||{}))list.push({name,room,seed,look,bytes:await(await picture.convertToBlob({type:'image/png'})).arrayBuffer()});postMessage({type:'surroundings',list})}
   else if(data.type==='frame'){
    if(!self.warm){self.warm=true;frame(data.t)}
    frame(data.t);const blob=await sheetOf.convertToBlob({type:'image/jpeg',quality:.95}),bytes=await blob.arrayBuffer();postMessage({type:'frame',bytes},[bytes]);

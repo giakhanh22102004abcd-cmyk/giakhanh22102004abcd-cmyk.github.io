@@ -13,7 +13,7 @@ const course=(()=>{const d=AIM.map((v,i)=>v-LENS[i]),l=Math.hypot(...d),u=d.map(
   [C+1.9,.05,1.05,.55,11.2,.24,.70,36],[D-.3,.05,1.0,.30,12.0,.31,.98,36],[D+2.0,.0,.5,-1.1,17.6,.86,1.55,26],[E-1.6,.1,.5,-1.6,21.6,1.0,2.7],[E-.5,.1,.7,-.6,14.5,.70,4.6],[E,.2,1.05,.6,10.6,.20,2*PI-.62]].map(k=>k.length<8?[...k,26]:k);
  return t=>{let k=0;while(k<keys.length-2&&t>=keys[k+1][0])k++;const a=keys[k],b=keys[k+1],w=clamp((t-a[0])/(b[0]-a[0])),e=w*w*(3-2*w),q=a.map((x,n)=>mix(x,b[n],e));return {at:[q[1],q[2],q[3]],far:Math.exp(mix(Math.log(a[4]),Math.log(b[4]),e)),tilt:q[5],turn:q[6],lens:q[7]}}})();
 self.film={
- name:'yolo',tone:'slate',steps:[A,B-A,C-B,D-C,E-D],reach:9.5,exposure:1.06,light:{sun:3.3,sky:1.25,fill:1.0,rim:2.0,warm:0xffdcae,above:0xdfe8f2,below:0x5b5650},
+ name:'yolo',tone:'slate',steps:[A,B-A,C-B,D-C,E-D],reach:9.5,soft:.022,exposure:1.06,light:{sun:3.3,sky:1.25,fill:1.0,rim:2.0,warm:0xffdcae,above:0xdfe8f2,below:0x5b5650},
  camera:course,
  async build(scene){
   await crossing(scene);

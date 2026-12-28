@@ -16,7 +16,7 @@ self.film={
   if(!there&&t>D-1&&t<K&&self.held){const u=(t-D+.1)/(K-D+.1);return {...held,far:mix(.60,.48,u*u*(3-2*u)),turn:held.turn+mix(-.05,.04,u)}}
   return (there?planning:office)(t)},
  async build(scene){
-  const picture=await behind('office',officePlate),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1.02,wood:['#9c7a55','#b8946a','#866646']}),dim=veil(scene,picture,{tone:.60,y:.2,tint:[.96,.99,1.04]});
+  const picture=await behind('office',officePlate),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1,feet:true,ground:0xd2c9bf,wood:['#9c7a55','#b8946a','#866646']}),dim=veil(scene,picture,{tone:.60,y:.2,tint:[.96,.99,1.04]});
   await useInter();
   const write=(x,text,l,t,size,color,align='center')=>{x.font=`700 ${size}px Inter,sans-serif`;x.textAlign=align;x.textBaseline='alphabetic';x.fillStyle=color;x.fillText(text,l,t)};
   const [dash,note,list]=await Promise.all(['dashboard','notifications','interns'].map(n=>photoOf('/scripts/films/ui/intern-'+n+'.webp')));

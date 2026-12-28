@@ -252,7 +252,7 @@
       const top = Math.max(0, ...own.map(([, weight]) => weight));
       $('.m3__own').innerHTML = (whole ? `<li class="m3__whole"><button type="button" data-disease="together" aria-pressed="false"><span>Xem ${safe(whole.name)}</span></button></li>` : '') + own.map(([key, weight]) => `<li><button type="button" data-disease="${key}" aria-pressed="false"><span>${safe(stories[key].name)}</span>${weight > 0 ? `<u style="--w:${(weight / top * 100).toFixed(1)}"></u>` : ''}</button></li>`).join('');
       $('.m3__mine').hidden = !own.length;
-      $('.m3__more > summary').textContent = own.length ? 'Xem điều khác' : 'Bấm một điều để xem';
+      $('.m3__more > summary').textContent = own.length ? 'Xem điều khác' : 'Bấm để xem';
       $('.m3__more').open = !own.length;
       overview();
       if (auto) reveal();
@@ -326,6 +326,12 @@
       root.StrokeLobby(host, {start: key => { brief = true; play(key); }, next, home: overview, name: key => tale(key).name, now: () => ({key: disease, done, still: stepwise()})});
     };
     if (tv) { tv.addEventListener('click', lobby); root.addEventListener('hashchange', lobby); lobby({}); }
+    // Áp phích treo tường: năm hình 3D và khối gọi 115 của trang, một tờ A4 (take.js)
+    const wall = $('.m3__tv [href="#ap-phich"]'); let printing = false;
+    if (wall) wall.addEventListener('click', async event => {
+      event.preventDefault(); if (printing) return; printing = true; const words = wall.textContent;
+      const done = await papers(base, data, [() => ({wall: true, own: [1]})], line => { wall.textContent = line; }).catch(() => 0); wall.textContent = done ? words : 'Máy này chưa vẽ được áp phích'; printing = false;
+    });
     // Tờ mang về của người đang xem. Chưa có điều nào để vẽ, hay máy không vẽ được 3D, thì in trang như thường.
     async function take(button) {
       const words = button.textContent, who = cast(own, look, host.closest('.mine') || document, data);

@@ -295,6 +295,7 @@ export function start(app) {
     }
   }
   async function listen(kind) {
+    reader.stop(); // one voice at a time
     if (playing === kind) {
       ear.stop();
       return;
@@ -337,7 +338,13 @@ export function start(app) {
     `<div class="fd-voice" data-voice="${kind}"><button type="button" aria-pressed="false" aria-label="Nghe tiếng ${title.toLowerCase()}">${PLAY}</button><div><p><b>${title}</b><span>${when}</span></p><div class="fd-voice__bars" aria-hidden="true"></div><small></small></div></div>`;
   function why() {
     const s = row.state,
-      need = row.hush ? 'hush' : row.native ? 'native' : s,
+      need = ['hush', 'native', 'rest', 'deaf'].find((k) => row[k]) || s,
+      last = row.checked,
+      // a day agreed at the last opening goes before what the lamp says: the list says so, and so does this panel
+      agreed = (row.due || row.wait) && [
+        ['Đã biết gì', `${app.B.isWork(last) ? '' : 'Mở lần cuối '}${stamp(last.t)}: ${app.FOUND[last.found]}.`],
+        ['Làm gì', row.how],
+      ],
       far = row.score != null ? farWord(row.score) : '',
       since = row.since != null ? sinceWord(Math.max(1, row.since)).replace(/^h/, 'H') : '';
     const lead = {
@@ -346,45 +353,69 @@ export function start(app) {
       watch: `<b>${since}</b> đàn này kêu <b>${far}</b> so với lúc nó còn khỏe.`,
       ok: 'Đàn này vẫn kêu gần như lúc còn khỏe.',
       none: 'Máy chưa có đủ bản ghi của tổ này để so.',
+      rest: 'Đàn vừa bị xáo động, nên <b>đèn nghỉ một ngày</b>.',
+      deaf: row.reason,
       native: 'Ong nội: máy <b>không thắp đèn</b> cho tổ này.',
     }[need];
-    const rows = {
-      hush: [
-        ['Nghi chuyện gì', 'Đàn đã bỏ đi hoặc đã chết. Cũng có thể micro bị rơi, bị bít keo, hay bị vặn nhỏ.'],
-        [
-          'Vì sao nghĩ vậy',
-          `Thử trên bảy đàn còn đông ong, ${box.dataset.hush} ngày ghi âm: chưa lần nào tiếng ong nhỏ xuống tới mức này. Máy bắt trúng được bao nhiêu đàn bỏ đi thì chưa đo được, vì chưa có bản ghi nào của một thùng như vậy.`,
+    const rows =
+      agreed ||
+      {
+        hush: [
+          ['Nghi chuyện gì', 'Đàn đã bỏ đi hoặc đã chết. Cũng có thể micro bị rơi, bị bít keo, hay bị vặn nhỏ.'],
+          [
+            'Vì sao nghĩ vậy',
+            `Thử trên bảy đàn còn đông ong, ${box.dataset.hush} ngày ghi âm: chưa lần nào tiếng ong nhỏ xuống tới mức này. Máy bắt trúng được bao nhiêu đàn bỏ đi thì chưa đo được, vì chưa có bản ghi nào của một thùng như vậy.`,
+          ],
+          ['Làm gì', D.keeper.hush[1]],
         ],
-        ['Làm gì', D.keeper.hush[1]],
-      ],
-      alarm: [
-        ['Nghi chuyện gì', 'Mất ong chúa, hoặc có chúa mới mà đàn chưa nhận.'],
-        [
-          'Vì sao nghĩ vậy',
-          `Ong chúa có vấn đề thì tiếng rì thường kém đều, lúc to lúc nhỏ. Cứ 100 giờ đèn đỏ, ${box.dataset.right} giờ đúng là có vấn đề.`,
+        alarm: [
+          ['Nghi chuyện gì', 'Mất ong chúa, hoặc có chúa mới mà đàn chưa nhận.'],
+          [
+            'Vì sao nghĩ vậy',
+            `Ong chúa có vấn đề thì tiếng rì thường kém đều, lúc to lúc nhỏ. Cứ 100 giờ đèn đỏ, ${box.dataset.right} giờ đúng là có vấn đề.`,
+          ],
+          ['Làm gì', D.keeper.alarm[1]],
         ],
-        ['Làm gì', D.keeper.alarm[1]],
-      ],
-      watch: [
-        ['Nghi chuyện gì', 'Chưa đủ rõ để nói. Có thể ong chúa có vấn đề, cũng có thể máy nhầm.'],
-        ['Làm gì', D.keeper.watch[1]],
-      ],
-      ok: [['Làm gì', 'Chưa cần mở. Vẫn giữ lịch mở định kỳ, vì có lúc máy để sót.']],
-      native: [
-        [
-          'Vì sao',
-          `Đèn học từ ong ngoại. Ong nội nhỏ hơn, đập cánh nhanh hơn. Nhóm kéo tiếng lên cao như ong nội để thử: đèn đổi màu ở ${box.dataset.native} trong 100 giờ, nên không tin được.`,
+        watch: [
+          ['Nghi chuyện gì', 'Chưa đủ rõ để nói. Có thể ong chúa có vấn đề, cũng có thể máy nhầm.'],
+          ['Làm gì', D.keeper.watch[1]],
         ],
-        ['Máy vẫn làm', 'So độ to với chính tổ này: tổ gần như im tiếng thì báo ngay.'],
-        ['Làm gì', 'Mở theo lịch định kỳ. Lúc mở nhìn đủ bốn chỗ trên cầu.'],
-      ],
-      none: [['Làm gì', row.need || `Ghi ít nhất ${app.R.monitor_min_recordings} bản trong 24 giờ rồi xem lại.`]],
-    }[need];
+        ok: [['Làm gì', 'Chưa cần mở. Vẫn giữ lịch mở định kỳ, vì có lúc máy để sót.']],
+        native: [
+          [
+            'Vì sao',
+            `Đèn học từ ong ngoại. Ong nội nhỏ hơn, đập cánh nhanh hơn. Nhóm kéo tiếng lên cao như ong nội để thử: đèn đổi màu ở ${box.dataset.native} trong 100 giờ, nên không tin được.`,
+          ],
+          ['Máy vẫn làm', 'So độ to với chính tổ này: tổ gần như im tiếng thì báo ngay.'],
+          ['Làm gì', 'Mở theo lịch định kỳ. Lúc mở nhìn đủ bốn chỗ trên cầu.'],
+        ],
+        rest: [['Làm gì', row.need]],
+        deaf: [
+          [
+            'Nghi chuyện gì',
+            'Micro rơi, bị bít keo, hay máy ghi hết điện, hết chỗ. Cũng có khi đàn yếu hẳn đi hoặc đã bỏ đi.',
+          ],
+          ['Làm gì', D.keeper.deaf[1]],
+        ],
+        none: [['Làm gì', row.need || `Ghi ít nhất ${app.R.monitor_min_recordings} bản trong 24 giờ rồi xem lại.`]],
+      }[need];
+    const two = sounds.well && sounds.now,
+      hint = !sounds.now
+        ? row.own
+          ? 'Tiếng của tổ này chưa được giữ trong máy. Thêm một bản ghi ở Sổ tổ là nghe được ở đây.'
+          : ''
+        : row.hush
+          ? two
+            ? 'Nghe lần lượt hai tiếng, để cùng một mức to: tiếng sau nhỏ hẳn.'
+            : 'Bấm nghe: gần như không còn tiếng ong.'
+          : row.deaf
+            ? 'Nghe thử bản cuối xem lẫn tiếng gì.'
+            : `${two ? 'Nghe lần lượt hai tiếng' : 'Bấm nghe'}${s === 'alarm' || s === 'watch' ? '. Chỗ tô đỏ là chỗ máy thấy lạ nhất.' : ' để quen tiếng của tổ.'}`;
     whyBox.innerHTML = `<p class="fd-lead">${lead}</p>
-      ${sounds.well ? voice('well', 'Lúc tổ khỏe', stamp(sounds.well.when)) : ''}${sounds.now ? voice('now', s === 'ok' || s === 'none' ? 'Lúc này' : 'Lúc máy báo', stamp(sounds.now.when)) : ''}
-      ${sounds.now ? `<p class="hv-hint">${row.hush ? 'Nghe lần lượt hai tiếng, để cùng một mức to: tiếng sau nhỏ hẳn.' : s === 'alarm' || s === 'watch' ? 'Nghe lần lượt hai tiếng. Chỗ tô đỏ là chỗ máy thấy lạ nhất.' : 'Nghe lần lượt hai tiếng để quen tiếng của tổ.'}</p>` : `<p class="hv-hint">${row.own ? 'Tiếng của tổ này chưa được giữ trong máy. Thêm một bản ghi ở Sổ tổ là nghe được ở đây.' : ''}</p>`}
+      ${sounds.well ? voice('well', 'Lúc tổ khỏe', sounds.well.when ? stamp(sounds.well.when) : 'hôm khác') : ''}${sounds.now ? voice('now', s === 'ok' || s === 'none' ? 'Lúc này' : 'Lúc máy báo', stamp(sounds.now.when)) : ''}
+      <p class="hv-hint">${hint}</p>
       <dl class="fd-means">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-      <div class="fd-visit__do"><button type="button" class="hv-btn hv-btn--go" data-step-go="2">Mở tổ, từng động tác</button><button type="button" class="hv-btn" data-step-go="3">Đã mở rồi, nhìn đâu</button>${sounds.now && !row.station ? '<a class="fd-tech" href="#vi-du" data-visit-tech>Xem số đo của bản ghi này ở phần kỹ thuật</a>' : ''}</div>`;
+      <div class="fd-visit__do"><button type="button" class="hv-btn${row.wait ? '' : ' hv-btn--go'}" data-step-go="2">Mở tổ, từng động tác</button><button type="button" class="hv-btn" data-step-go="3">Đã mở rồi, nhìn đâu</button>${sounds.now && !row.station ? '<a class="fd-tech" href="#vi-du" data-visit-tech>Xem số đo của bản ghi này ở phần kỹ thuật</a>' : ''}</div>`;
     const mine = sounds;
     close.then(() => {
       if (mine !== sounds) return; // another hive has been opened before the reader came here
@@ -440,16 +471,37 @@ export function start(app) {
       `${['Chủ nhật', 'thứ Hai', 'thứ Ba', 'thứ Tư', 'thứ Năm', 'thứ Sáu', 'thứ Bảy'][d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`,
     dayText = (d) =>
       `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  /** What was agreed at the last opening: a day to look again, and what to look for. */
+  /** What was agreed at the last opening: a day to look again, and what to look for. After a work such as a move: is she still there? */
   function promised() {
     const c = row?.own && row.checked;
+    if (c?.again && app.B.isWork(c))
+      return {
+        date: new Date(`${c.again}T00:00`),
+        ask: c.ask,
+        then: [
+          [
+            FINDINGS.queen.say,
+            bare() ? 'Tốt. Lấy tiếng khỏe bằng nút ở cuối phiếu dưới đây.' : 'Tốt. Lưu vào sổ.',
+            'queen',
+          ],
+          ['Chưa thấy', 'Làm theo phiếu dưới đây.', 'none'],
+        ],
+      };
     if (!c?.again || !FINDINGS[c.found]) return null;
     const w = FINDINGS[c.found].ways[c.way || 0] || FINDINGS[c.found].ways[0];
     return { date: new Date(`${c.again}T00:00`), ...w.again };
   }
+  /** Has this hive of the keeper's no healthy sound that its lamp could be held against? Then the moment to take it is when the queen is seen. */
+  const bare = () => !!row?.own && !row.hive.entries.some((e) => e.mark);
   /** The sheet of one finding: how to be sure, which way on, what is needed, the steps to tick, what to leave alone, when to look again. */
-  function sheet(f) {
-    const w = f.ways[way] || f.ways[0],
+  const told_ = (k) => {
+    const f = FINDINGS[k];
+    return f.calm && !['alarm', 'watch'].includes(row.state) ? { ...f, ...f.calm } : f; // no lamp called him here
+  };
+  function sheet() {
+    const f = told_(chosen),
+      w = f.ways[way] || f.ways[0],
+      begin = chosen === 'queen' && bare(),
       done = (ticks[`${chosen}:${way}`] ??= new Set()),
       a = w.again;
     return `<div class="fd-verdict" data-kind="${chosen === 'queen' ? 'ok' : OTHER_TROUBLE.includes(chosen) ? 'sick' : 'lost'}">
@@ -475,10 +527,12 @@ export function start(app) {
           ? `<div class="fd-count"><label for="fd-mites">Số ve đếm được trong khay</label><input class="hv-in" id="fd-mites" type="number" inputmode="numeric" min="0" max="999" placeholder="0" data-mites><output for="fd-mites" data-mites-out>Chia ba là ra số ve trên 100 con ong.</output></div>`
           : ''
       }${w.not ? `<p><b>Nhớ</b>${w.not}</p>` : ''}
-      <div class="fd-again"><p><b>${row.own ? `${later(a.days)}, ${dayWord(dayAfter(a.days))}` : later(a.days)}, mở xem lại:</b> ${a.ask}</p><dl>${a.then.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
+      ${a ? `<div class="fd-again"><p><b>${row.own ? `${later(a.days)}, ${dayWord(dayAfter(a.days))}` : later(a.days)}, mở xem lại:</b> ${a.ask}</p><dl>${a.then.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>` : ''}
       <p class="hv-hint">Theo ${links(f.from)}.</p>${
         row.own
-          ? `<button type="button" class="hv-btn hv-btn--go" data-find-save>Lưu vào sổ, hẹn ${dayWord(dayAfter(a.days))}</button>`
+          ? begin
+            ? `<div class="fd-begin1"><p><b>Tổ này chưa có tiếng lúc khỏe.</b> Đã thấy tận mắt ong chúa, trời khô, lặng gió, không máy nổ hay loa ở gần thì lấy luôn: ${app.R.mark_hours} bản ghi, từ một giờ sau khi đậy nắp. Thiếu một điều thì để hôm khác. Mới thấy trứng thì chưa chắc: chúa mất rồi, trứng còn đó ba ngày.</p><button type="button" class="hv-btn hv-btn--go" data-find-save data-well>Lưu, lấy tiếng khỏe từ giờ</button><button type="button" class="hv-btn" data-find-save>Lưu, để hôm khác lấy</button></div>`
+            : `<button type="button" class="hv-btn hv-btn--go" data-find-save>Lưu vào sổ${a ? `, hẹn ${dayWord(dayAfter(a.days))}` : ''}</button>`
           : '<p class="hv-hint">Ở tổ của bạn, chỗ này có nút lưu vào sổ và hẹn ngày xem lại trên lịch điện thoại.</p>'
       }</div>`;
   }
@@ -495,7 +549,7 @@ export function start(app) {
         : `<div class="fd-finds" role="group" aria-label="Bạn thấy gì">${Object.entries(FINDINGS)
             .map(([k, x]) => `<button type="button" class="hv-btn" data-find="${k}">${x.say}</button>`)
             .join('')}</div>`
-    }${kept ? `<div class="fd-kept" role="status">${kept}</div>` : f ? sheet(f) : ''}${
+    }${kept ? `<div class="fd-kept" role="status">${kept}</div>` : f ? sheet() : ''}${
       row.own
         ? ''
         : told
@@ -569,6 +623,12 @@ export function start(app) {
   }
   /** What the step on the screen says, for a keeper whose hands and eyes are in the hive. */
   function inWords() {
+    if (step === 1)
+      return [
+        `${$('b', who).textContent}. ${row.title}.`,
+        $('.fd-lead', whyBox).textContent,
+        ...$$('.fd-means > div', whyBox).map((el) => [...el.children].map((x) => x.textContent).join(': ')),
+      ].join(' ');
     if (step === 2) {
       const m = MOVES[move];
       return `Động tác ${move + 1}. ${m.name}. ${m.act} ${m.how.join(' ')} Đúng khi: ${m.good} Hay sai: ${m.bad}`;
@@ -625,6 +685,7 @@ export function start(app) {
     found();
     paintVoices();
     go(same && quiet ? step : to, true);
+    if (!quiet) aloud();
   }
 
   /** A finding is chosen: the comb shows what it looks like, and its sheet opens. */
@@ -700,10 +761,12 @@ export function start(app) {
       $('[data-answer-out]', foundBox).textContent = text;
       $(`[data-answer="${d.answer}"]`, foundBox)?.setAttribute('aria-pressed', 'true');
     } else if ('findSave' in d) {
-      const a = FINDINGS[chosen].ways[way].again,
-        day = dayAfter(a.days);
-      app.found(row, chosen, { way, again: dayText(day), ask: a.ask });
-      kept = `<p><b>Đã lưu.</b> Hẹn xem lại ${dayWord(day)}: ${a.ask} Tới ngày, tổ này sẽ nằm trên cùng ở “Trại hôm nay”.</p><div class="fd-visit__do"><button type="button" class="hv-btn hv-btn--go" data-find-cal="${dayText(day)}">Thêm vào lịch điện thoại</button></div><p>Sổ sẽ đếm máy báo đúng mấy lần ở trại của bạn.${chosen === 'queen' ? ' Đèn vẫn so với tiếng lúc khỏe ban đầu: thay tiếng mới sau mỗi lần mở tổ thì máy bỏ sót nhiều hơn.' : ''}</p>`;
+      const a = (told_(chosen).ways[way] || told_(chosen).ways[0]).again,
+        day = dayAfter(a?.days || 0),
+        well = 'well' in d,
+        first = bare(); // nothing yet that the lamp was held against
+      app.found(row, chosen, a ? { way, again: dayText(day), ask: a.ask, well } : { well });
+      kept = `<p><b>Đã lưu.</b>${well ? ` Đậy nắp, để yên. Từ một giờ nữa máy lấy ${app.R.mark_hours} bản làm tiếng khỏe; mai đèn dùng được.${row.id.startsWith('tram:') ? '' : ' Đưa thẻ nhớ vào thì trang tự nhận ra những bản ấy.'}` : ''}${a ? ` Hẹn xem lại ${dayWord(day)}: ${a.ask} Tới ngày, tổ này sẽ nằm trên cùng ở “Trại hôm nay”.</p><div class="fd-visit__do"><button type="button" class="hv-btn hv-btn--go" data-find-cal="${dayText(day)}">Thêm vào lịch điện thoại</button></div><p>` : ' Lần mở tới theo lịch định kỳ.</p><p>'}Sổ sẽ đếm máy báo đúng mấy lần ở trại của bạn.${chosen === 'queen' && !first ? ' Đèn vẫn so với tiếng lúc khỏe ban đầu: thay tiếng mới sau mỗi lần mở tổ thì máy bỏ sót nhiều hơn.' : ''}</p>`;
       found();
     } else if (d.findCal) {
       const a = FINDINGS[chosen].ways[way].again;
@@ -739,11 +802,19 @@ export function start(app) {
     /** The list has changed (another yard, a new recording): keep to the same hive when it is still there. */
     refresh() {
       const rows = rowsNow(),
-        next = rows.find((r) => r.id === row?.id) || rows.find((r) => r.state === 'alarm') || rows[0];
+        next =
+          rows.find((r) => r.id === row?.id) ||
+          rows.find((r) => r.due || (r.state === 'alarm' && !r.wait)) || // the first that is to be opened
+          rows[0];
       if (!next) return;
       if (row && next.id === row.id && next.ver === row.ver) {
+        const news = ['due', 'wait', 'checked'].some((k) => JSON.stringify(row[k]) !== JSON.stringify(next[k]));
         row = next; // nothing new to say: whoever is reading, listening or looking close is left alone
         options();
+        if (!news) return;
+        head(); // an opening has just been put down, or its day has come
+        why();
+        paintVoices();
       } else open(next, { quiet: true });
     },
   };

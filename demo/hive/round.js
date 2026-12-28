@@ -51,7 +51,7 @@ export function start(app, K) {
               : '';
         return `${zone}<li class="fd-row fd-walk" data-st="${r.state}" data-id="${esc(r.id)}"${opened(r) ? ' data-done' : ''}><b class="fd-walk__n">${opened(r) ? '✓' : i + 1}</b><div>
           <p class="fd-row__name"><b>${esc(r.name)}</b> · khoảng ${at_.getHours()}:${pad2(at_.getMinutes())}</p><p class="fd-row__how">${esc(r.due ? r.due.ask : r.reason ? r.reason : r.lot ? 'Đèn xanh, bốc thăm để soát xem máy có bỏ sót không.' : r.turn ? `${r.idle} ngày chưa mở. Lượt định kỳ: nhìn cả bệnh và ve.` : 'Đã mở hôm nay.')}${sickLast(r) ? ' Lần trước nghi bệnh: rửa dao rồi hãy về.' : ''}</p></div>
-          <button type="button" class="hv-btn${i ? '' : ' hv-btn--go'}" data-visit-go="${esc(r.id)}" data-visit-step-to="${r.due ? 4 : 2}" aria-label="Mở ${esc(r.name)}">${i ? 'Mở' : 'Bắt đầu'}</button></li>`;
+          <button type="button" class="hv-btn${i ? '' : ' hv-btn--go'}" data-visit-go="${esc(r.id)}" data-visit-step-to="${r.due ? 4 : 2}" aria-label="${i ? 'Mở' : 'Bắt đầu: mở'} ${esc(r.name)}">${i ? 'Mở' : 'Bắt đầu'}</button></li>`;
       })
       .join('')}${
       lots
@@ -74,24 +74,34 @@ export function start(app, K) {
         ...pick('hush').map((r) => `- ${inZone(r)}: ${small(r.reason)}`),
         'Xem ong còn ra vào cửa không. Hết ong là đàn đã bỏ đi hoặc đã chết; còn ong thì xem micro.',
       );
-    if (pick('alarm').length) {
-      l.push('MỞ TỔ hôm nay hoặc ngày mai, nghi ong chúa có vấn đề. Đi theo thứ tự:');
-      way
-        .filter((r) => pick('alarm').includes(r))
-        .forEach((r, i) =>
-          l.push(
-            `${i + 1}. ${inZone(r)}: ${small(r.reason)}${sickLast(r) ? ' Lần trước nghi bệnh, mở sau cùng.' : ''}`,
-          ),
-        );
-      l.push('Tìm ong chúa, trứng mới, mũ chúa.');
-    }
     const again = rows.filter((r) => r.due);
-    if (again.length) l.push('TỚI HẸN XEM LẠI:', ...again.map((r) => `- ${inZone(r)}: ${r.due.ask}`));
+    if (pick('alarm').length) {
+      // one walk through the yard, the hives whose day has come among the others: nobody goes to a zone twice
+      l.push(
+        again.length
+          ? 'MỞ TỔ hôm nay, đi theo thứ tự:'
+          : 'MỞ TỔ hôm nay hoặc ngày mai, nghi ong chúa có vấn đề. Đi theo thứ tự:',
+        ...way
+          .filter((r) => r.due || pick('alarm').includes(r))
+          .map(
+            (r, i) =>
+              `${i + 1}. ${inZone(r)}: ${r.due ? `TỚI HẸN XEM LẠI. ${r.due.ask}` : small(r.reason)}${sickLast(r) ? ' Lần trước nghi bệnh, mở sau cùng.' : ''}`,
+          ),
+        again.length
+          ? 'Tổ kêu khác lúc khỏe là nghi ong chúa có vấn đề: tìm ong chúa, trứng mới, mũ chúa.'
+          : 'Tìm ong chúa, trứng mới, mũ chúa.',
+      );
+    } else if (again.length) l.push('TỚI HẸN XEM LẠI:', ...again.map((r) => `- ${inZone(r)}: ${r.due.ask}`));
+    if (pick('deaf').length)
+      l.push(
+        'MÁY KHÔNG NGHE ĐƯỢC TỔ, ra xem cửa tổ rồi xem máy ghi:',
+        ...pick('deaf').map((r) => `- ${inZone(r)}: ${small(r.reason)}`),
+      );
     if (pick('watch').length) l.push(`GHI ÂM THÊM 1–2 ngày: ${pick('watch').map(inZone).join('; ')}.`);
     const wait = rows.filter((r) => r.wait);
     if (wait.length)
       l.push(
-        'ĐÃ MỞ, CHỜ NGÀY HẸN:',
+        'CHỜ NGÀY HẸN:',
         ...wait.map((r) => `- ${inZone(r)}: ${FOUND[r.checked.found]}, xem lại ${dayOf(r.checked.again)}.`),
       );
     const turn = rows.filter((r) => r.turn);
@@ -101,6 +111,8 @@ export function start(app, K) {
         `TỚI LỊCH MỞ ĐỊNH KỲ${spans.size === 1 ? `, quá ${[...spans][0]} ngày chưa mở` : ''}: ${turn.map(inZone).join('; ')}.`,
       );
     if (pick('native').length) l.push(`Ong nội, mở theo lịch: ${names(pick('native'))}.`);
+    if (pick('rest').length)
+      l.push(`Đèn nghỉ một ngày, vừa quay mật, cho ăn, thêm cầu hay đặt thuốc: ${names(pick('rest'))}.`);
     if (pick('none').length) l.push(`Chưa đủ bản ghi: ${names(pick('none'))}.`);
     if (pick('ok').length) l.push(`Chưa cần mở: ${names(pick('ok'))}.`);
     l.push('Máy có thể nhầm, nhất là sau mưa to, gió lớn. Mở tổ mới biết chắc.');

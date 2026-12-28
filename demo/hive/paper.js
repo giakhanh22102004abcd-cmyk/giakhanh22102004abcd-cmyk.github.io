@@ -32,9 +32,7 @@ export function start({ esc, keyOf, LAMP, RANK, DO, least, day, whole, drawn, ac
       told = (r) =>
         r.turn && round.includes(r)
           ? `<b>Tới lịch mở định kỳ.</b> ${r.idle} ngày chưa mở. Nhìn cả bệnh và ve.`
-          : r.wait
-            ? `<b>Đã mở, chờ ngày hẹn.</b> Xem lại ngày ${r.checked.again.split('-').reverse().slice(0, 2).map(Number).join('/')}.`
-            : `<b>${esc(r.title)}.</b> ${r.due ? `Tới hẹn: ${esc(r.due.ask)} ` : ''}${esc(r.reason)} ${esc(r.how)}`,
+          : `<b>${esc(r.title)}.</b> ${esc(r.reason)} ${esc(r.how)}`,
       d = new Date();
     return put(
       'list',
@@ -94,7 +92,7 @@ export function start({ esc, keyOf, LAMP, RANK, DO, least, day, whole, drawn, ac
         'none',
         '–',
         'Xám',
-        ['chưa đủ bản ghi', `Cần ít nhất ${least} bản trong ${day} giờ. Xem pin, thẻ nhớ, dây micro.`],
+        ['chưa đủ tiếng ong để so', `Cần ${least} bản trong ${day} giờ. Xem pin, thẻ nhớ, dây micro.`],
       ],
     ];
     return put(

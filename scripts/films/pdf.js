@@ -18,7 +18,7 @@ self.film={
  async build(scene){
   await useInter();
   const write=(x,text,l,t,size,color,align='left')=>{x.font=`700 ${size}px Inter,sans-serif`;x.textAlign=align;x.textBaseline='alphabetic';x.fillStyle=color;x.fillText(text,l,t);return x.measureText(text).width};
-  const picture=await behind('library',libraryPlate),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1.0,wood:['#6d4a30','#87603f','#573a25']}),dim=veil(scene,picture,{tone:.50,y:.2,tint:[1.02,1,.95]});
+  const picture=await behind('library',libraryPlate),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1,feet:true,ground:0xc9beb4,wood:['#6d4a30','#87603f','#573a25']}),dim=veil(scene,picture,{tone:.50,y:.2,tint:[1.02,1,.95]});
   const data=await(await fetch('/scripts/films/ui/pdf.json')).json(),[PW,PH]=data.page,sides=await Promise.all([1,2,3].map(n=>photoOf(`/demo/pdf/tai-lieu/so-tay-nhan-vien-${n}.webp`))),screen=await photoOf('/scripts/films/ui/pdf-demo.webp');
   /* The reader at his desk, with the thick handbook. */
   const desk1=group(scene),table=desk(1.6,.80,.74,{legs:0x2a2522});desk1.add(table);

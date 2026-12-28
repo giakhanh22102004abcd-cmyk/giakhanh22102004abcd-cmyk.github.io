@@ -15,7 +15,7 @@ self.film={
   if(!there&&t>=K&&t<A+1&&self.held){const u=(t-K)/(A+.6-K);return {...held,far:mix(.40,.33,u*u*(3-2*u)),turn:held.turn+mix(-.06,.05,u)}}
   return (there?desktop:people)(t)},
  async build(scene){
-  const picture=await behind('studio',studioPlate),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1.05,wood:['#6f7479','#7f858a','#5e6368']}),dim=veil(scene,picture,{tone:.42,y:.2,tint:[.86,1,1]});
+  const picture=await behind('studio',studioPlate),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1,feet:true,ground:0x8b8b8b,wood:['#6f7479','#7f858a','#5e6368']}),dim=veil(scene,picture,{tone:.42,y:.2,tint:[.86,1,1]});
   const reel=await photoOf('/scripts/films/ui/video-27.webp'),check=await photoOf('/scripts/films/ui/video-19.webp'),X=[18,272,525,779,1033,1286,1540],shot=(i,W=484)=>crop(reel,[X[i],18,242,430],W);
   const gold=metal(0xe6bb62,{roughness:.27,metalness:.78,emissive:0x4a3108}),black=clay(0x111416,{roughness:.25}),iron=metal(0x171b1f,{roughness:.42});
 

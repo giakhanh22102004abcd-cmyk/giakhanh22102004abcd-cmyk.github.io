@@ -3,7 +3,7 @@
 
 const DAY = 24 * 3600e3,
   HOUR = 3600e3;
-const RANK = { hush: -1, alarm: 0, watch: 1, none: 2, native: 2, ok: 3 }; // hush: the lamp is red as well, for another reason (src/beehive/hush.py)
+const RANK = { hush: -1, alarm: 0, deaf: 0.5, watch: 1, none: 2, native: 2, rest: 2, ok: 3 }; // hush: the lamp is red as well, for another reason (src/beehive/hush.py)
 const LAMP = { alarm: 'Đỏ', watch: 'Vàng', ok: 'Xanh', none: 'Chưa sáng' };
 const FACT = {
   0: 'chúa còn trong tổ',
@@ -24,7 +24,7 @@ const thin =
   !!navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
 
 export function start(app) {
-  const { D, R, $$, stamp, wall, KEY, demos, monitorLocal } = app;
+  const { D, R, $$, wall, KEY, demos, monitorLocal } = app;
   // what a lamp means and what to do about it, in words without a measure (src/beehive/keeper.py, as the station says it)
   const DO = D.keeper;
   const first = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -43,8 +43,8 @@ export function start(app) {
   /** Why a hive is called silent, as the station says it (keeper.silence): ten decibels are a tenth of the power. */
   const silenceOf = (softer, since) =>
     `${first(sinceWord(since))} tiếng ong chưa bằng một phần ${softer >= 20 ? 'trăm' : 'mười'} lúc khỏe, dù máy vẫn ghi đều.`;
-  /** What a hive asks for: the colour of its lamp, or that it has fallen silent. */
-  const needOf = (s) => (s.hush ? 'hush' : s.native ? 'native' : s.state);
+  /** What a hive asks for: the colour of its lamp, or that it has fallen silent, that its lamp rests for a day, that the machine does not hear it. */
+  const needOf = (s) => ['hush', 'native', 'rest', 'deaf'].find((k) => s[k]) || s.state;
   const html = (el, s) => {
     if (el && el.dataset.was !== s) {
       el.innerHTML = s;
@@ -149,7 +149,13 @@ export function start(app) {
     );
   }
 
-  const FOUND = D.keeper.found;
+  const WORKS = D.keeper.works, // what else is done to a hive in a year, and what its lamp does then
+    FOUND = {
+      ...D.keeper.found,
+      ...Object.fromEntries(Object.entries(WORKS).map(([k, w]) => [k, `vừa ${w.told}`])),
+    };
+  /** 'lúc 08:00 ngày 28/12', as the station writes a moment into a sentence. */
+  const momentOf = (t) => `${t.slice(11, 16)} ngày ${t.slice(8, 10)}/${t.slice(5, 7)}`;
   const lostQueen = (c) => ['none', 'cells', 'laying'].includes(c.found);
   const today = () => app.B.localTime(Date.now()).slice(0, 10);
 
@@ -158,16 +164,17 @@ export function start(app) {
   /** The day of one hive, worked out once: a hundred hives over three months are 216,000 recordings, and the list is drawn anew
    *  every minute and at every recording that comes in. */
   function hearing(h) {
+    const own = app.B.counting(h);
     let marks = 0,
       scores = 0;
-    h.entries.forEach((e, i) => {
+    own.forEach((e, i) => {
       if (e.mark) marks += i + 1;
       scores += ((Number(e.score_raw) || 0) + (Number(e.loud) || 0) / 7) * ((i % 89) + 1); // two recordings that change places change the sum
     });
-    const key = `${h.entries.length} ${marks} ${scores} ${h.entries.at(-1)?.t}`;
+    const key = `${own.length} ${marks} ${scores} ${own.at(-1)?.t}`;
     let d = heard.get(h);
     if (d?.key !== key) {
-      const { series, ...mon } = monitorLocal(h.entries), // the line of all its days is heavy, and only the opened hive shows it
+      const { series, ...mon } = monitorLocal(own), // the line of all its days is heavy, and only the opened hive shows it
         line = series.map((x) => ({
           ms: wall(x.t),
           state: x.recordings < R.monitor_min_recordings ? 'none' : KEY[x.level],
@@ -176,10 +183,10 @@ export function start(app) {
         key,
         mon,
         since: sinceOf(line, lit),
-        last: h.entries.reduce((a, e) => Math.max(a, wall(e.t) || 0), 0),
-        clear: h.entries.reduce((a, e) => (e.score_raw == null ? a : Math.max(a, wall(e.t) || 0)), 0), // the last one in which bees were heard
-        hush: app.hushed(h.entries),
-        well: h.entries.reduce((a, e) => (e.mark && e.t > a ? e.t : a), ''), // when its healthy sound was taken
+        last: own.reduce((a, e) => Math.max(a, wall(e.t) || 0), 0),
+        clear: own.reduce((a, e) => (e.score_raw == null ? a : Math.max(a, wall(e.t) || 0)), 0), // the last one in which bees were heard
+        hush: app.hushed(own),
+        well: own.reduce((a, e) => (e.mark && e.t > a ? e.t : a), ''), // when its healthy sound was taken
         pressed: !!app.pressedOf(h),
       };
       heard.set(h, d);
@@ -191,16 +198,44 @@ export function start(app) {
     const { mon, since, last, clear, hush, pressed } = hearing(h),
       local = now - new Date(now).getTimezoneOffset() * 60e3,
       old = (local - last) / DAY;
-    const checked = (h.checks || []).at(-1);
+    const checked = app.B.agreed(h.checks),
+      { since: from, well } = app.B.renewed(h.checks),
+      rest = app.B.resting(h.checks, D.keeper.rest, new Date(local).toISOString().slice(0, 16));
+    if (
+      well &&
+      mon.mark_recordings < R.mark_hours &&
+      !(mon.mark_recordings && (old > 1.5 || h.bee === 'noi')) // no lamp for native bees: their healthy sound only tells when they fall silent
+    )
+      return {
+        state: 'none',
+        mon,
+        checked,
+        words: [
+          'Đang lấy tiếng lúc khỏe',
+          `Từ ${momentOf(from)}, mỗi giờ một bản: đã có ${mon.mark_recordings} trong ${R.mark_hours} bản. Đủ rồi thì mọi ngày sau so với tiếng này.`,
+        ],
+      };
     if (mon.status === 'need_mark')
       return {
         state: 'none',
         mon,
+        checked,
         words: [
-          'Ghi tiếng lúc khỏe',
-          `Chọn ngày khô ráo, tắt máy nổ và loa ở gần. Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại, ghi mỗi giờ một bản, đủ ${R.mark_hours} bản, rồi đánh dấu “Tổ đang khỏe”.`,
+          'Lấy tiếng lúc khỏe',
+          `Chọn ngày khô ráo, tắt máy nổ và loa ở gần. Mở tổ, thấy chúa hoặc trứng mới thì ghi vào sổ rồi bấm “Lưu, lấy tiếng khỏe từ giờ”: ${R.mark_hours} bản ghi sau đó là tiếng để so.`,
         ],
       };
+    if (old > 1.5 && h.id.startsWith('tram:')) {
+      // at a station recordings come by themselves: none for so long, and the recorder has stopped. A card is simply not here yet
+      return {
+        state: 'none',
+        deaf: true,
+        mon,
+        checked,
+        reason: `Không có bản ghi mới từ ${momentOf(new Date(last).toISOString())}.`,
+        words: ['Không có bản ghi mới', DO.deaf[1]],
+      };
+    }
     if (hush && old <= 1.5) {
       const hours = Math.round((last - wall(hush.since)) / HOUR);
       return {
@@ -214,14 +249,25 @@ export function start(app) {
         words: [first(DO.hush[0]), DO.hush[1]],
       };
     }
+    if (rest && old <= 1.5 && h.bee !== 'noi')
+      return {
+        state: 'none',
+        rest: true,
+        mon,
+        checked,
+        words: [
+          'Đèn nghỉ một ngày',
+          `${first(FOUND[rest.found])} lúc ${momentOf(rest.t)}, đàn còn xáo động: để yên. Từ ${momentOf(rest.until)} đèn mới đáng tin.`,
+        ],
+      };
     if (old <= 1.5 && last - clear > 1.5 * DAY)
       return {
         state: 'none',
+        deaf: true,
         mon,
-        words: [
-          'Không nghe rõ ong',
-          `Vẫn có bản ghi mới, mà từ ${stamp(clear)} không bản nào nghe rõ tiếng ong. Ra xem ong còn ra vào cửa tổ không, micro có bị rơi, bị bít không.`,
-        ],
+        checked,
+        reason: `Máy vẫn ghi, mà từ ${momentOf(new Date(clear).toISOString())} không bản nào nghe rõ tiếng ong.`,
+        words: ['Không nghe rõ ong', DO.deaf[1]],
       };
     if (h.bee === 'noi')
       return {
@@ -271,10 +317,15 @@ export function start(app) {
       words: [first(DO[state][0]), doubt ? `${DO[state][1]} Chưa chắc lắm: ${doubt}` : DO[state][1]],
     };
   }
-  /** Words as they are said: "3-4 cm" is "3 đến 4 xăng ti mét". */
+  /** Words as they are said: "3-4 cm" is "3 đến 4 xăng ti mét", "24/01 08:30" is "ngày 24 tháng 1, 8 giờ 30". */
   const said = (t) =>
     t
       .replace(/<[^>]+>/g, '')
+      .replace(
+        /(?:ngày )?\b(\d{1,2})\/(\d{1,2})\b( (?=\d))?/g,
+        (_, d, m, on) => `ngày ${+d} tháng ${+m}${on ? ', ' : ''}`,
+      )
+      .replace(/\b(\d{1,2}):(\d\d)\b/g, (_, h, m) => `${+h} giờ${+m ? ` ${+m}` : ''}`)
       .replace(/(\d) ?[-–] ?(?=\d)/g, '$1 đến ')
       .replace(/(\d) (cm|mm|ml)\b/g, (_, n, u) => `${n} ${{ cm: 'xăng ti mét', mm: 'mi li mét', ml: 'mi li lít' }[u]}`);
   /** The phone reads aloud where it has a Vietnamese voice: for wet hands and tired eyes. */
@@ -310,12 +361,42 @@ export function start(app) {
     hush: ['Hẹn giờ ra xem', (n) => `Ra xem ${n}: còn ong không, micro có rơi không`],
     alarm: ['Hẹn giờ mở', (n) => `Mở ${n}: tìm ong chúa, trứng mới, mũ chúa`],
     watch: ['Hẹn giờ ghi', (n) => `Ghi âm thêm ${n}`],
+    deaf: ['Hẹn giờ ra xem', (n) => `Ra xem ${n}: ong còn ra vào không, micro và máy ghi còn tốt không`],
   };
   /** A day agreed at the last opening: due once it has come. */
   const dueOf = (c) => {
     if (!c?.again) return null;
     const left = Math.round((new Date(`${c.again}T00:00`) - new Date(new Date().toDateString())) / DAY);
     return left <= 0 ? { ask: c.ask, late: -left } : null;
+  };
+  /** Opened for this very lamp, and a day agreed for the next look: until then nobody is sent there again. A lamp that has turned worse since that
+   *  opening is news, and calls. After a new queen, a move or another such work only silence does. The same rule: ``waits`` in src/beehive/openings.py. */
+  const waits = (last, s) =>
+    !!last?.again &&
+    ((s.hush && last.st !== 'hush') || !dueOf(last)) &&
+    (app.B.isWork(last) ? !s.hush : lit(s) && RANK[last.st] <= RANK[needOf(s)]);
+  const dayOf = (date) => `${date.slice(8)}/${date.slice(5, 7)}`;
+  /** What to do with a hive of one's own now, in words: a day agreed at its last opening goes before what the lamp says, wherever the hive is spoken of. */
+  function askOf(h, s = stateOf(h)) {
+    const last = app.B.agreed(h.checks),
+      due = s.hush && last?.st !== 'hush' ? null : dueOf(last), // silent since that opening: the day agreed then can wait
+      wait = waits(last, s);
+    return {
+      last,
+      due,
+      wait,
+      title: due ? 'Tới hẹn xem lại' : wait ? 'Chờ ngày hẹn' : s.words[0],
+      how: due
+        ? `${due.late ? `Quá hẹn ${due.late} ngày` : 'Hẹn hôm nay'}, mở ra xem: ${due.ask}`
+        : wait
+          ? `Khoan mở lại. Hẹn ${dayOf(last.again)}: ${last.ask}`
+          : s.words[1],
+    };
+  }
+  /** The group of the day's list in which a hive of one's own stands: one, and the same wherever hives are counted. */
+  const groupOf = (h, s = stateOf(h)) => {
+    const { due, wait } = askOf(h, s);
+    return due ? 'due' : wait ? 'wait' : needOf(s);
   };
   // ---- the regular opening, which a green lamp does not replace: the page counts the days, so that nobody has to
   const EVERY = [7, 10, 14, 21, 30, 45, 60],
@@ -328,13 +409,12 @@ export function start(app) {
   } catch {
     /* a browser that keeps nothing: a month, then */
   }
-  /** Days since somebody looked into a hive: its last opening in the notebook, or its healthy sound, for which it was opened too. */
+  /** Days since somebody looked into a hive: its last opening in the notebook, or its healthy sound, for which it was opened too. Taking honey is no look. */
   const idleOf = (h) => {
-    const t = [(h.checks || []).at(-1)?.t || '', hearing(h).well].sort().at(-1),
+    const t = [(h.checks || []).filter((c) => !app.B.isWork(c)).at(-1)?.t || '', hearing(h).well].sort().at(-1),
       noon = (date) => new Date(`${date}T12:00`);
     return t ? Math.round((noon(today()) - noon(t.slice(0, 10))) / DAY) : null;
   };
-  const dayOf = (date) => `${date.slice(8)}/${date.slice(5, 7)}`;
   const lower = (z) => z.replace(/^Khu /, 'khu ');
   const inZone = (r) => `${r.name}${r.zone ? `, ${lower(r.zone)}` : ''}`;
   return {
@@ -362,6 +442,7 @@ export function start(app) {
     squeeze,
     reasonAt,
     FOUND,
+    WORKS,
     lostQueen,
     today,
     hearing,
@@ -369,6 +450,9 @@ export function start(app) {
     reader,
     BOOK,
     dueOf,
+    waits,
+    askOf,
+    groupOf,
     EVERY,
     everyOf,
     idleOf,

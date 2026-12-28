@@ -107,6 +107,7 @@ export const MOVES = [
     name: 'Nhấc cầu giữa',
     act: 'Hai tay cầm hai đầu thanh trên, nhấc thẳng lên, thật chậm.',
     how: [
+      'Ngón cái giữ mặt trước, mấy ngón kia giữ mặt sau, ngay đầu thanh: tay không đụng vào bánh tổ.',
       'Đẩy mấy cầu bên cạnh sang chỗ trống cho rộng rồi mới nhấc.',
       'Đây là cầu có gắn micro: để dây chùng, đừng kéo căng.',
     ],
@@ -133,6 +134,7 @@ export const MOVES = [
     name: 'Lật xem mặt kia',
     act: 'Dựng thanh trên thẳng đứng, xoay cầu như lật trang sách, rồi đưa thanh trên về ngang.',
     how: [
+      'Hai tay giữ nguyên chỗ cầm, nên lật xong thì thanh trên nằm ở dưới. Xem xong thì lật ngược lại.',
       'Mỗi mặt nhìn bốn chỗ: trứng, ong chúa, mũ chúa, nắp nhộng. Bước 3 chỉ từng chỗ.',
       'Không thấy gì ở cầu này thì xem tiếp cầu bên, theo đúng thứ tự.',
     ],
@@ -162,6 +164,7 @@ export const MOVES = [
  *   say    the words on the button                        look, at   the comb to show and the place on it
  *   now    the first thing to do, in one line, for the sheet on the wall of the shed (paper.js)
  *   means  what it points to                              sure       how to tell it from its neighbour, before anything is done
+ *   calm   the same where no lamp had called him: what is said and done then instead; without ``again`` the regular opening is the next look
  *   ways   one or more ways on: { name, when, need, steps, not, again }
  *   native what is different where native bees (Apis cerana) live in the box, and who says so: [words, sources]
  *   again  { days, ask, then: [[what is seen, what to do, the finding it leads to]] }: when to look again and what for
@@ -174,6 +177,11 @@ export const FINDINGS = {
     at: 'queen',
     means: 'Ong chúa còn. Lần này máy báo nhầm.',
     sure: 'Thấy trứng là chúa còn ở đó trong ba ngày qua. Không thấy tận mắt con chúa cũng không sao.',
+    calm: {
+      means: 'Ong chúa còn, tổ yên.',
+      sure: 'Thấy trứng là chúa còn ở đó trong ba ngày qua.',
+      ways: [{ steps: ['Đậy tổ lại như cũ, để yên.', 'Lưu điều vừa thấy vào sổ. Lần mở tới theo lịch định kỳ.'] }],
+    },
     ways: [
       {
         steps: [

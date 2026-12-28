@@ -4,7 +4,7 @@
 importScripts('/scripts/films/kit.js');
 const A=5.2,B=10,C=15.2,D=20,E=self.wide?28.6:27,X=D+.12,Y=C+1.55; // the cuts to the phone in his hand, Y, and to the walk, X
 self.film={
- name:'hive',cut:[Y,X],tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:4.4,exposure:1.1,light:{sun:3.3,sky:1.3,fill:1.15,rim:2.1,warm:0xffe3b8,above:0xdfe9d6,below:0x4a4128},
+ name:'hive',cut:[Y,X],tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:4.4,soft:.022,exposure:1.1,light:{sun:3.3,sky:1.3,fill:1.15,rim:2.1,warm:0xffe3b8,above:0xdfe9d6,below:0x4a4128},
  camera(t){
   self.way??=path([
    [0,.05,.72,.1,5.4,.12,-.62],[A-.9,.0,.52,.3,2.15,.10,-.10],[A+.2,.0,.55,.3,2.3,.14,.02],
@@ -19,7 +19,7 @@ self.film={
  async build(scene){
   (0,eval)(await(await fetch('/hive-model.js')).text());
   const spots=[[0,0,.40,0],[-1.72,-.62,.40,.26],[1.72,-.70,.40,-.24]];
-  const land=await outdoors(scene,{plate:3,radius:17,horizon:.60,eyeLevel:1.45,near:6,blades:9500,height:.13,power:.95,bare:(x,z)=>spots.some(([a,b])=>abs(x-a)<.36&&abs(z-b)<.34)});
+  const land=await outdoors(scene,{plate:3,radius:17,horizon:.60,eyeLevel:1.45,near:6,blades:9500,flowers:420,height:.13,power:.95,bare:(x,z)=>spots.some(([a,b])=>abs(x-a)<.36&&abs(z-b)<.34)});
   const h=self.buildHiveModel(T),box=h.group.children[0],parts=[...box.children];h.tick(0,.33);
   box.position.set(0,0,0);box.rotation.set(0,0,0);box.scale.setScalar(1);
   for(const i of [22,23,24,26,27,29,30,31])parts[i].visible=false;

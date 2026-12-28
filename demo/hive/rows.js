@@ -2,7 +2,7 @@
 
 export function start(app, K) {
   const { D, R } = app,
-    { RANK, FACT, trouble, DO, first, reasonOf, needOf, lit, stateOf, dueOf, everyOf, idleOf, today } = K;
+    { RANK, FACT, trouble, DO, first, reasonOf, needOf, lit, stateOf, askOf, everyOf, idleOf, today } = K;
   /** The example yard: every sample recording is one hive, with the lamp its real hive showed at that hour. */
   function sampleRows() {
     return D.yard.hives.map((y) => {
@@ -46,8 +46,7 @@ export function start(app, K) {
       );
     return inOrder.map((h) => {
       const s = stateOf(h),
-        last = (h.checks || []).at(-1),
-        due = s.hush && last?.st !== 'hush' ? null : dueOf(last), // silent since that opening: the day agreed then can wait
+        { last, due, wait, title, how } = askOf(h, s),
         idle = idleOf(h);
       return {
         id: h.id,
@@ -56,13 +55,15 @@ export function start(app, K) {
         state: s.state,
         hush: !!s.hush,
         native: !!s.native,
+        rest: !!s.rest,
+        deaf: !!s.deaf,
         bee: h.bee || '',
         softer: s.softer,
         score: s.mon.score,
         since: s.since ?? null,
         reason: s.reason || '',
-        title: s.words[0],
-        how: s.words[1],
+        title,
+        how,
         need: s.words[1],
         own: true,
         station: h.id.startsWith('tram:'),
@@ -70,11 +71,9 @@ export function start(app, K) {
         ver: `${h.entries.length}:${h.entries.at(-1)?.id}:${needOf(s)}`, // changes when a recording comes in or the lamp turns: the opened hive is then told anew
         checked: last,
         due,
-        // opened for this very lamp, and a day agreed for the next look: until then nobody is sent there again. A lamp
-        // that has turned worse since that opening is news, and calls.
-        wait: !due && lit(s) && !!last?.again && RANK[last.st] <= RANK[needOf(s)],
+        wait,
         idle,
-        turn: !due && s.state !== 'alarm' && idle >= everyOf(h), // not opened for longer than the keeper's own schedule
+        turn: !due && !wait && s.state !== 'alarm' && idle >= everyOf(h), // not opened for longer than the keeper's own schedule
         lot: h.lot === today(),
       };
     });
@@ -91,7 +90,9 @@ export function start(app, K) {
       still = some(true),
       red = some(false),
       native = rows.filter((r) => r.native && !r.wait).length,
-      dark = n('none') - native; // too few recordings
+      rest = rows.filter((r) => r.rest && !r.wait && !r.due).length, // disturbed within the last day
+      deaf = rows.filter((r) => r.deaf && !r.wait && !r.due).length, // nothing of the bees gets through to the machine
+      dark = n('none') - native - rows.filter((r) => (r.rest || r.deaf) && !r.wait).length; // too few recordings
     if (!rows.length) return 'Trại của bạn chưa có tổ nào.';
     return [
       still ? `${still} tổ gần như im tiếng, ra xem ngay.` : '',
@@ -102,13 +103,17 @@ export function start(app, K) {
           ? ''
           : native && native === rows.filter((r) => !r.wait).length
             ? `Ong nội: không tổ nào im tiếng${late ? '' : ', chưa tổ nào tới lịch mở'}.`
-            : dark === rows.length
-              ? 'Chưa tổ nào sáng đèn.' // an unlit lamp is not a calm hive
-              : n('watch')
-                ? `Chưa tổ nào phải mở. ${n('watch')} tổ cần ghi âm thêm.`
-                : `${late ? 'Hôm nay không tổ nào kêu lạ' : 'Hôm nay chưa tổ nào phải mở'}${dark ? `; ${dark} tổ chưa biết, vì chưa đủ bản ghi` : ''}.`,
+            : (rest || wait) && rest + wait === rows.length
+              ? ''
+              : dark + deaf === rows.length
+                ? 'Chưa tổ nào sáng đèn.' // an unlit lamp is not a calm hive
+                : n('watch')
+                  ? `Chưa tổ nào phải mở. ${n('watch')} tổ cần ghi âm thêm.`
+                  : `${late ? 'Hôm nay không tổ nào kêu lạ' : 'Hôm nay chưa tổ nào phải mở'}${dark ? `; ${dark} tổ chưa biết, vì chưa đủ bản ghi` : ''}.`,
+      deaf ? `${deaf} tổ máy không nghe được, ra xem.` : '',
       late && !red && !due && !still ? `${late} tổ tới lịch mở định kỳ.` : '',
-      wait ? `${wait} tổ đã mở, chờ ngày hẹn.` : '',
+      rest ? `${rest} tổ vừa bị xáo động, đèn nghỉ một ngày.` : '',
+      wait ? `${wait} tổ chờ ngày hẹn.` : '',
     ]
       .filter(Boolean)
       .join(' ');

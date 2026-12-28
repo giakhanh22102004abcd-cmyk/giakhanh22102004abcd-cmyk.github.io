@@ -8,6 +8,14 @@ const links = [...bar.querySelectorAll('.bar__links a')];
 const TITLE = { keeper: document.title, tech: 'Nghe Tổ: phần kỹ thuật' };
 let waiting = 0; // the keeper's own hives that must be opened
 
+// Whoever sees badly makes the letters larger, or the whole page. Then the styles let every word and button wrap (base.css).
+const probe = document.body.appendChild(
+  Object.assign(document.createElement('i'), { className: 'probe', textContent: '0' }),
+);
+const large = () => html.toggleAttribute('data-big', innerWidth < 320 || probe.offsetHeight > 22);
+large();
+addEventListener('resize', large);
+
 const entitle = () => {
   document.title = (waiting ? `(${waiting}) ` : '') + TITLE[html.dataset.show];
 };
@@ -129,11 +137,12 @@ if (film?.showModal) {
     film.showModal();
     video.play().catch(() => {}); // a browser that wants a second tap shows its own button
   });
-  // where the server cannot send a part of a file nobody could skip through the film, and Safari would not even begin: then it is played from memory
+  // where the server cannot send a part of a file nobody could skip through the film, and Safari would not even begin: then it is played from memory.
+  // Firefox lets one skip in what has come so far, and fetches no more while the film is closed: only the whole length counts
   const whole = async () => {
     const from = film.querySelector('source').src,
-      { seekable, currentTime: at, paused } = video;
-    if (video.src || (seekable.length && seekable.end(0) > 1)) return;
+      { seekable, duration, currentTime: at, paused } = video;
+    if (video.src || (seekable.length && seekable.end(0) > duration - 1)) return;
     try {
       video.src = URL.createObjectURL(await (await fetch(from)).blob());
       video.currentTime = at;

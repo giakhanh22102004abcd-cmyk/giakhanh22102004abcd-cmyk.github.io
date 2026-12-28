@@ -18,7 +18,7 @@ const counter=path([[B-.2,.0,1.13,.02,2.15,.10,-.34],[B+1.2,.0,1.11,.02,1.95,.08
 const near=path([[B-.2,.0,1.13,.02,2.15,.10,-.34],[B+1.2,.0,1.11,.02,1.95,.08,-.12],[C-.3,.0,1.11,.02,1.86,.08,.12],[C+.9,.02,1.19,.02,2.28,.10,.20],[C+3.0,.02,1.235,.02,2.50,.08,.02],[C+4.4,.02,1.24,.02,2.46,.07,-.12],[D+.7,.02,1.24,.02,2.40,.07,-.20]]);
 const sceneAt=t=>{for(const [i,c] of CUTS.entries()){if(t<c-.1)return [i,0];if(t<c+.6)return [i,S(c-.1,c+.6,t)]}return [3,0]};
 self.film={
- name:'health',cut:P,tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.4,exposure:1.08,light:{sun:2.6,sky:1.5,fill:1.2,rim:1.9,warm:0xfff1dd,above:0xe6f4f4,below:0x5a5248},
+ name:'health',cut:P,tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.4,exposure:1.08,light:{sun:2.6,sky:1.5,fill:1.2,rim:1.9,warm:0xfff1dd,above:0xe9f1f0,below:0x5a5248,cool:0xd3e4ee},
  camera(t){const [i,x]=sceneAt(t),n=x?pass===1?i:pass===2?i+1:x>.5?i+1:i:i;
   // After the scale comes the tablet, as the one who holds it sees it.
   if(n===3&&t<P&&self.held){const u=(t-D+.1)/(P-D+.1);return {...held,far:mix(.56,.50,u*u*(3-2*u)),turn:held.turn+mix(-.04,.04,u)}}
@@ -26,7 +26,7 @@ self.film={
   return [clinic,boards,self.wide||self.trial?near:counter,clinic][n](t)},
  async build(scene){
   await useInter();
-  const room=await indoors(scene,{picture:await behind('clinic',clinicPlate),floorAt:ROOM.floorAt,power:.80,tiles:['#868c8b','#8b9190','#82898a']}),hide=veil(scene,room.picture,{tone:.20,y:.2,tint:[.55,1,1.05]}),beyond=veil(scene,room.picture,{tone:.47,y:.2,tint:[.84,1,1.02]});
+  const room=await indoors(scene,{picture:await behind('clinic',clinicPlate),floorAt:ROOM.floorAt,power:1,tiles:CLINIC_TILES,ground:0xa3a29d,feet:true}),hide=veil(scene,room.picture,{tone:.20,y:.2,tint:[.55,1,1.05]}),beyond=veil(scene,room.picture,{tone:.86,part:[.10,.385,.50]});
   const shot=await photoOf('/scripts/films/ui/health-08.webp'),why=texture(crop(shot,[634,12,684,612],1100)),answer=texture(crop(shot,[124,12,490,282],980)),both=texture(crop(shot,[112,8,1212,740],1212));
   const table=desk(1.6,.78,.74,{legs:0x3b4a50});scene.add(table);
   const pc=laptop(both);pc.position.set(.16,.74,.02);pc.rotation.y=PI-.05;scene.add(pc);const cup=mug(0x2b7f86);cup.position.set(.62,.74,.18);scene.add(cup);const pot=potPlant(.7);pot.position.set(.66,.74,-.20);scene.add(pot);
@@ -141,7 +141,7 @@ self.film={
    const [i0,x0]=sceneAt(t),now=i0+(dissolve(x0)>.5&&x0>0?1:0),office=now===0||now===3,talk=now===3&&t<E-.02;
    // While the answers fly out, the room steps back behind a thin veil. The people in it stay in sight.
    self.pivot=now===2?HUB:null; // the scale turns round itself
-   if(now===1)hide(1,c,-.45);else hide(now?0:.28*S(2.0,3.0,t),c,.84,true);beyond(now===2?1:0,c,-2.6,true);
+   if(now===1)hide(1,c,-.45);else hide(now?0:.14*S(2.0,3.0,t),c,.84,true);beyond(now===2?1:0,c,-2.6,true);
    for(const o of [table,pc,cup,pot,c1,c2])o.visible=office;room.ground.visible=now!==1;wall.visible=now===1;scale.visible=bench2.visible=now===2;lamp2.visible=true;for(const b of balloons)b.string.visible=now===2;
    // Close to the boards the light needs a finer shadow, and a wide one for the whole wall.
    if(!c.soft){const k=now===1?clamp(c.far*.66,.42,4.2):now===2?1.7:3.4,q=sun.shadow.camera;if(abs(q.right-k)>.01){Object.assign(q,{left:-k,right:k,top:k,bottom:-k});q.updateProjectionMatrix()}sun.shadow.normalBias=.02*min(1,k/3.4)}

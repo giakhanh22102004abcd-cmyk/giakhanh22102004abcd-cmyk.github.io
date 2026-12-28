@@ -5,7 +5,7 @@
 importScripts('/scripts/films/man.js','/scripts/films/places.js');
 const A=5,B=9.8,C=15.4,D=20.8,E=self.wide?28.4:27,X=D+.12,Y=C+1.55; // where each step ends, the cut from the message to the walk, and before it the cut to the phone in his hand
 self.film={
- name:'leaf',cut:[Y,X],tone:'green',steps:[A,B-A,C-B,D-C,E-D],reach:5.2,exposure:1.12,light:{sun:3.4,sky:1.35,fill:1.25,rim:2.2,warm:0xffe6c0,above:0xd6ecd8,below:0x3a4a2a},
+ name:'leaf',cut:[Y,X],tone:'green',steps:[A,B-A,C-B,D-C,E-D],reach:5.2,soft:.022,exposure:1.12,light:{sun:3.4,sky:1.35,fill:1.25,rim:2.2,warm:0xffe6c0,above:0xd6ecd8,below:0x3a4a2a},
  camera(t){
   if(self.wide)self.way2??=path([
    [X,.1,.95,-.3,9.6,.42,.95],[D+1.7,-.2,.95,.0,8.2,.44,.25],[D+3.3,-.25,1.0,.35,6.9,.31,-.60],[D+4.9,.02,1.04,.62,5.9,.18,-1.28],[E-.7,.05,1.06,.62,5.7,.16,-1.46],[E,.45,1.66,.3,7.8,.05,-1.15]]);

@@ -35,7 +35,7 @@ const places=[[[.206,.305],[-.247,.304],[.398,.496],[.423,-.193]],[[-.321,.065]]
 
 let step=-1,level=1,live=false,worker=null,failed=false,opened=false,busy=false,sent=0;
 const pace=window.portfolioFX.pacer(()=>measure());
-let width=0,height=0,area={x:0,y:0,w:1,h:1},time=0,settled=false,arrived=false;
+let width=0,height=0,core=1,area={x:0,y:0,w:1,h:1},time=0,settled=false,arrived=false;
 let turnBy=0,tiltBy=0,spin=0,quiet=0,drag=null,hand=[0,0],lean=[0,0],near=false,beside=true,whole=false,early=0;
 
 /* The steps */
@@ -66,14 +66,14 @@ function measure(){
   :{x:10,y:h.bottom-box.top+6,w:box.width-20,h:max(120,l.top-h.bottom-14)};
  const density=pace.density(box.width*box.height,level,2.4e6);
  width=max(2,Math.round(box.width*density));height=max(2,Math.round(box.height*density));
- // The still picture covers the same part.
- const w=min(area.w,area.h*1.25);
- still.style.width=w+'px';still.style.left=area.x+(area.w-w)/2+'px';still.style.top=area.y+(area.h-w/1.25)/2+'px';
+ // The middle of the still picture, 5:4, covers the same part. It goes on at both sides, so that no tree is cut off.
+ core=min(area.w,area.h*1.25);
+ still.style.width=core*1.6+'px';still.style.left=area.x+(area.w-core*1.6)/2+'px';still.style.top=area.y+(area.h-core/1.25)/2+'px';
 }
 function picture(i){
  const file='assets/story/'+(i+1);
  if(!still.getAttribute('src').startsWith(file+'.')){still.previousElementSibling.srcset=file+'.avif';still.src=file+'.webp'}
- const w=parseFloat(still.style.width),x=parseFloat(still.style.left),y=parseFloat(still.style.top);
+ const w=core,x=parseFloat(still.style.left)+.3*core,y=parseFloat(still.style.top);
  draw2D((places[i]||[]).map(([a,b])=>[x+w*(.5+a/2),y+w/1.25*(.5-b/2)]),w/1.25);
  // The names wait for the picture that they point into.
  story.classList.toggle('moving',!still.complete);

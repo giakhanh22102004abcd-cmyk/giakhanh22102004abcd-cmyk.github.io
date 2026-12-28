@@ -5,7 +5,7 @@ Thư mục này chứa mã nguồn của mười phim trong [danh sách dự án
 | Tệp | Nội dung |
 | --- | --- |
 | `engine.js` | Máy quay, ánh sáng, biểu tượng và cách vẽ một khung hình tại giây `t`. `film.cut` là một hoặc nhiều chỗ chuyển cảnh. Cảnh cận khai `soft` trong `camera(t)`: vật trong `self.subject` giữ nét, phần còn lại mờ như qua ống kính |
-| `places.js`, `kit.js` | Vườn, trại ong, văn phòng, thư viện, phim trường, cửa hàng và đồ vật dùng chung. Mỗi căn phòng được dựng đúng kích thước thật, vẽ một lần rồi làm mờ nhẹ như ống kính máy ảnh. `veil()` là màn mờ phía sau một vật. Với cờ `thin`, màn chỉ có trong góc nhìn của phim: người xem xoay đi là thấy trọn căn phòng |
+| `places.js`, `kit.js` | Vườn, trại ong, văn phòng, thư viện, phim trường, cửa hàng và đồ vật dùng chung. Mỗi căn phòng được dựng đúng kích thước thật, tính ánh sáng một lần bằng `paint.mjs` rồi làm mờ nhẹ như ống kính máy ảnh. Bãi cỏ gồm những bụi bảy lá, thưa dần và to dần khi ra xa. `veil()` là màn mờ phía sau một vật; `part` lấy một phần căn phòng, như ống kính đang lấy nét vào vật ở gần. Với cờ `thin`, màn chỉ có trong góc nhìn của phim: người xem xoay đi là thấy trọn căn phòng |
 | `clinic.js` | Phòng khám trong phim đột quỵ: rèm, giường khám, bảng đo thị lực, hộp đèn xem ảnh chụp sọ não, tủ thuốc |
 | `crossing.js` | Ngã qua đường trong phim phát hiện người: mặt đường, vạch kẻ, lề, cây, đèn cho người đi bộ, dãy nhà phố nhìn quanh đủ 360 độ |
 | `street.js` | Cảnh phố dùng để đo ở `scripts/yolo`, giữ nguyên để số đo dựng lại được. Không nằm trong phim nào |
@@ -17,7 +17,8 @@ Thư mục này chứa mã nguồn của mười phim trong [danh sách dự án
 | `live-engine.js` | Vẽ cảnh của một phim ngay trên máy người xem để họ tự xoay, `live.js` ở thư mục gốc gọi tệp này. Phim giữ góc quay của mình, người xem chỉ cộng thêm góc xoay. Mọi cảnh xoay được trọn 360 độ. `self.clearing` cho người xem đi xuyên tán cây, `self.pivot` là điểm mà cảnh xoay quanh. Khi người xem bấm vào một vật, tệp này tìm vật nằm dưới chỗ bấm (bỏ qua ánh sáng, kính, phông nền và những thứ lớn bằng căn phòng) rồi đưa góc nhìn tới đó. Kịch bản có `self.act(key)` thì cảnh có việc để thử: hàm này trả về đoạn phim cần chạy, chạy trong bao lâu và câu trả lời bằng hai thứ tiếng, còn `self.clock` đếm số giây từ lúc bấm. `self.touch` cho người xem bấm thẳng vào vật |
 | `opening-plan.js` | Bốn phim ở các cảnh lớn: chỗ đứng của cảnh trong khổ ngang và khổ vuông, độ dài từng bước, lúc hiện từng tên |
 | `make.mjs`, `opening.mjs` | Vẽ phim của dự án, vẽ phim ở các cảnh lớn |
-| `surroundings.mjs` | Ghi khung cảnh mờ phía sau (văn phòng, thư viện, phố…) thành ảnh trong `assets/live`, để cảnh xoay 360° mở nhanh trên máy yếu. Sửa căn phòng, phòng khám hay con phố thì chạy lại |
+| `rooms.js`, `paint.mjs`, `paint.c` | Tính ánh sáng thật cho phòng khám, văn phòng, thư viện, phim trường, cửa hàng và kho hàng. Xem [Ánh sáng trong phòng](#ánh-sáng-trong-phòng). Sửa căn phòng nào thì chạy lại căn đó |
+| `surroundings.mjs` | Ghi con phố mờ phía sau của `yolo.js` thành ảnh trong `assets/live`, để cảnh xoay 360° mở nhanh trên máy yếu. Sửa con phố thì chạy lại |
 | `names.mjs` | Ghi vào `film-names.js` ở thư mục gốc đường đi của từng vật có tên trong phim. Tên, thời điểm và chỗ đặt nhãn sửa tay trong tệp đó, vật khai trong `self.anchors` của kịch bản |
 | `plates.mjs` | Vẽ ảnh của từng dự án trong danh sách: chỉ giữ vật chính của phim trên nền trơn |
 | `studio.mjs` | Phần chung của ba lệnh trên |
@@ -51,6 +52,22 @@ Hai lệnh `film` lưu phim và ảnh đầu vào `assets/opening`. Lệnh cuố
 Ảnh trong danh sách dự án lấy từ một khoảnh khắc của phim: `node plates.mjs` vẽ cả mười ảnh vào `assets/works`, `node plates.mjs leaf` chỉ vẽ một ảnh. Vật được giữ lại nằm trong `self.show` của từng kịch bản.
 
 Phim “Cả 10 dự án trong một phút” ghép lại từ các phim đã có: `node tour.mjs ../../assets/film ../../assets/film`.
+
+## Ánh sáng trong phòng
+
+Đèn của bộ vẽ 3D chiếu thẳng vào vật rồi thôi, nên căn phòng trông phẳng. Trong phòng thật, ánh sáng từ cửa sổ dội qua tường, sàn và đồ vật nhiều lần rồi mới tới mắt.
+
+```bash
+node paint.mjs clinic          # một phòng, khoảng 2 phút trên máy hai nhân
+node paint.mjs clinic draft    # bản nháp
+node paint.mjs                 # cả sáu phòng
+```
+
+- `rooms.js` dựng phòng như trong phim rồi giao hình khối, màu, ảnh và đèn. Đèn của mỗi phòng khai ở `light` trong `kit.js`, `clinic.js`, `retail.js`.
+- `paint.c` lần theo từng tia sáng (path tracing), 49 tia mỗi điểm ảnh, mỗi tia dội tối đa chín lần. Hạt nhiễu còn lại được lọc theo từng bề mặt, sau đó ảnh được làm mờ như ngoài tầm nét.
+- Ảnh ghi vào `assets/live/<tên>.avif`. Phim và cảnh xoay 360° dùng chung ảnh này, nên đổi phòng xong thì dựng lại phim.
+
+Cần một trình biên dịch C (`cc`). Bóng của người và đồ vật phía trước do `softShadows` trong `engine.js` vẽ: sắc nét ở chỗ chạm sàn, mềm dần khi vật ở xa sàn. `film.soft` là độ mềm: 0,05 trong phòng, 0,022 ngoài nắng.
 
 ## Cảnh xoay 360° mở nhanh
 
