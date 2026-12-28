@@ -76,6 +76,8 @@ html:not(.ready) .quick{grid-template-columns:repeat(3,1fr)}
 .bubble.on .hush{display:inline}
 .bubble.on{color:#fff;background:linear-gradient(#2b60ec,#1746c8)}
 .bubble.on::after{background:#1f51d8}
+.bubble.nudge{animation:nudge .6s 4 ease-in-out}
+@keyframes nudge{35%{scale:1.16}70%{scale:.95}}
 .bubble.wait svg{animation:seen .5s infinite alternate}
 .poke.held~.bubble,.bubble.off{opacity:0;pointer-events:none}      /* while it hangs from a hand, or walks before what stands on the wall */
 @keyframes pops{from{transform:scale(0)}}
