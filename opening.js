@@ -101,9 +101,8 @@ function lay(){
  const w=screen.clientWidth,h=screen.clientHeight,ratio=shape()==='wide'?2:1,fw=max(w,h*ratio),fh=fw/ratio;
  const [ox,oy]=getComputedStyle(reel.box.querySelector('img')).objectPosition.split(' ').map(v=>parseFloat(v)/100);
  film={x:(w-fw)*ox,y:(h-fh)*oy,w:fw,h:fh};
- const box=screen.getBoundingClientRect(),over=getComputedStyle(screen).position==='absolute';
- // Beside the words of the first scene. In the others the words stand lower than any name.
- const words=intro.getBoundingClientRect(),left=over&&words.top<box.top+h/2?max(10,words.right-box.left+14):10,top=over?document.getElementById('header').offsetHeight+6:8,bottom=over?telling.getBoundingClientRect().top-box.top-10:h-62;
+ // On a wide window the header lies on the first film; on a narrow one the buttons stand on the foot of every film.
+ const box=screen.getBoundingClientRect(),first=!opening.classList.contains('scene'),left=10,top=first&&matchMedia('(min-width:1100px)').matches?document.getElementById('header').offsetHeight+6:8,bottom=min(h-10,telling.querySelector('.telling-tools').getBoundingClientRect().top-box.top-4);
  const row=l=>l.tag.className.includes('row'),longest=max(0,...labels.filter(row).map(l=>l.tag.offsetWidth));
  for(const l of labels){
   const [u,v]=l[shape()],a=l.tag.offsetWidth/2,b=l.tag.offsetHeight/2;

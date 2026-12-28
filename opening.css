@@ -1,14 +1,14 @@
-/* The four large scenes: a film as wide as the window with a name on its quiet left side and one line at its
-   foot that says what happens. Nothing else. The first one also carries the name of the site. */
+/* The four large scenes: a film that is whole and clear, and on dark ground of their own the name of the scene and one line
+   that says what happens. Nothing lies over a film but the names of its things. In the first scene the words stand on the
+   left, because it also carries the name of the site; in the others they stand below. */
 .opening{
  --h:clamp(560px,min(100vh,57vw),1320px);--gap:max(5%,calc((100% - 1392px)/2));
  container-type:inline-size;--side:max(5cqw,calc((100cqw - 1392px)/2)); /* the same edge, for children that are narrower than the window */
  position:relative;isolation:isolate;overflow:hidden;height:var(--h);background:var(--ink);
- display:grid;grid-template:"words film" minmax(0,1fr)/calc(var(--gap) + .415*(100% - 2*var(--gap))) minmax(0,1fr);
+ display:grid;grid-template:"words film" minmax(0,1fr) "words tell" auto/calc(var(--gap) + .385*(100% - 2*var(--gap))) minmax(0,1fr);
 }
 @supports(height:100svh){.opening{--h:clamp(560px,min(100svh,57vw),1320px)}}
-/* A film is twice as wide as it is high. It fills the window up to 2.5; only a flatter window shows ground beside it. */
-.screen{position:absolute;z-index:-1;inset:0 0 0 auto;width:min(100%,calc(var(--h)*2.5));background:var(--ink)}
+.screen{grid-area:film;position:relative;z-index:0;min-width:0;min-height:0;background:var(--ink)}
 /* The film can be taken and turned by hand. */
 .screen:has(.reel){touch-action:pan-y}
 .graspable .screen{cursor:grab}
@@ -26,29 +26,22 @@
 .screen.turning .reel{opacity:0;transition:opacity .3s .4s}
 .screen .film-hint{left:auto;right:max(5%,calc((100% - 1392px)/2));top:calc(var(--bar) + 14px)}
 .screen.touched .film-hint{opacity:0}
+/* The hint takes the place of the names for its few seconds. */
+.screen .names{transition:opacity .35s}
+.screen:not(.touched):has(.film-hint:not(.gone)) .names{opacity:0}
 /* No header lies on the later scenes, and no name in a scene stands this high. */
 .scene .screen .film-hint{top:18px}
-/* The words need a dark ground, the film needs none. */
-.screen{--foot:linear-gradient(0deg,#0b151a 0,#0b151af0 9%,#0b151ac7 20%,#0b151a80 29%,#0b151a00 43%)}
-/* While the scene is turned by hand, the things to try stand under it, so the dark ground reaches higher. */
-.screen.turning{--foot:linear-gradient(0deg,#0b151a 0,#0b151af0 60px,#0b151ad1 136px,#0b151a94 200px,#0b151a00 310px)}
-.screen:after{
- content:"";position:absolute;inset:0;pointer-events:none;
- background:linear-gradient(90deg,#0b151afa 0,#0b151aee 23%,#0b151abd 36%,#0b151a52 47%,#0b151a00 58%),
-  var(--foot),linear-gradient(180deg,#0b151aa6,#0b151a00 17%);
-}
-
-/* The English words are longer, so their dark ground reaches further. */
-html:lang(en) .screen:after{background:linear-gradient(90deg,#0b151afa 0,#0b151aee 27%,#0b151ac7 40%,#0b151a6b 51%,#0b151a00 63%),
-  var(--foot),linear-gradient(180deg,#0b151aa6,#0b151a00 17%)}
+/* The header lies on the first film, so its links need a little shade. */
+.screen:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0b151ac2,#0b151a00 118px)}
+.scene .screen:after{display:none}
 
 .opening .intro{grid-area:words;align-self:center;position:relative;z-index:2;margin-left:var(--side);padding:calc(var(--bar) + 4px) 24px 18px 0}
 .who{display:flex;align-items:center;gap:14px}
 .who img{width:48px;height:48px;border-radius:50%;object-fit:cover}
 .who p{color:#cbd7d9;font:400 clamp(.92rem,1vw,1.02rem)/1.45 var(--body);text-wrap:pretty}
-.opening h1{margin-top:clamp(16px,2.8vh,30px);font-size:clamp(3rem,min(5.5vw,11.4vh),6.6rem);line-height:1.01;letter-spacing:-.03em}
+.opening h1{margin-top:clamp(16px,2.8vh,30px);font-size:clamp(3rem,min(5.2vw,11vh),5.7rem);line-height:1.01;letter-spacing:-.03em}
 .opening h1>*{display:block;width:fit-content;white-space:nowrap}
-html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
+html:lang(en) .opening h1{font-size:clamp(2.5rem,min(4.4vw,10vh),4.9rem)}
 .opening h1 :is(em,i){font-style:normal}
 .opening .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(18px,3vh,32px)}
 .opening .hero-actions>*{white-space:nowrap}
@@ -64,24 +57,23 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
 .minute:hover{color:var(--mint)}
 .minute[hidden]{display:none}
 
-/* The other scenes: the name stands at the foot, so that the whole height belongs to the film. */
-.scene{--h:clamp(484px,min(100vh - var(--bar),57vw),1320px)}
+/* The other scenes: the film is as wide as the window. It is cut to 2.6 times its height at most; only a flatter window shows
+   ground beside it. */
+.scene{--h:clamp(484px,min(100vh - var(--bar),57vw),1320px);grid-template:"film film" minmax(0,1fr) "words tell" auto/calc(var(--gap) + .385*(100% - 2*var(--gap))) minmax(0,1fr)}
 @supports(height:100svh){.scene{--h:clamp(484px,min(100svh - var(--bar),57vw),1320px)}}
-.scene .intro{align-self:end;padding:0 24px clamp(24px,4.2vh,42px) 0}
-.scene h2{font-size:clamp(2.3rem,min(3.9vw,8.2vh),4.5rem);line-height:1.05;letter-spacing:-.026em;color:#fff}
-/* The first gradient lets the left edge of the film sink into the ground, as soon as there is ground beside it. */
-.scene .screen:after,html:lang(en) .scene .screen:after{background:linear-gradient(90deg,#0b151a,#0b151a00 min(14%,max(0px,100cqw - var(--h)*2.5)*999)),
-  radial-gradient(64% 84% at 0 100%,#0b151af5 0,#0b151ac9 42%,#0b151a00),
-  var(--foot),linear-gradient(180deg,#0b151a,#0b151a00 15%)}
+.scene .screen{justify-self:center;width:min(100%,calc(var(--h)*2.08))}
+.scene .intro{padding:clamp(16px,2.6vh,28px) 24px clamp(18px,3vh,32px) 0}
+.scene h2{font-size:clamp(2rem,min(2.9vw,6vh),3.4rem);line-height:1.1;letter-spacing:-.022em;color:#fff}
 
 /* What happens in the film right now */
 .telling{
- grid-area:film;align-self:end;justify-self:end;position:relative;z-index:2;width:min(100% - var(--side),744px);margin-right:var(--side);padding-bottom:clamp(20px,3.4vh,34px);
+ grid-area:tell;align-self:center;position:relative;z-index:2;margin:0 var(--side) 0 28px;padding:clamp(16px,2.6vh,28px) 0 clamp(18px,3vh,32px);
  display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:22px;align-items:center;
 }
 .telling>:is(ol,.telling-now){grid-column:1/-1}
 /* The caption grows upwards, so that nothing under it moves when it changes. */
-.telling-now{font:500 clamp(1.3rem,1.72vw,1.85rem)/1.24 var(--head);letter-spacing:-.01em;color:#fff;text-shadow:0 1px 14px #0009;text-wrap:balance}
+.telling-now{font:500 clamp(1.3rem,1.72vw,1.85rem)/1.24 var(--head);letter-spacing:-.01em;color:#fff;text-wrap:balance}
+.scene .telling{margin-left:0}
 .telling-tools{grid-column:2;display:flex;align-items:center;gap:10px;margin-top:4px}
 .telling-tools button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:44px;min-height:44px;border:1px solid #ffffff59;border-radius:8px;background:#0b151a8c;color:#fff;font:600 .95rem/1.2 var(--body);transition:border-color .2s}
 .telling-tools button:hover{border-color:#fff}
@@ -143,23 +135,22 @@ html:lang(en) .opening h1{font-size:clamp(2.6rem,min(4.75vw,10.4vh),5.6rem)}
  html:lang(en) .opening .intro h1{font-size:clamp(1.9rem,7.8vw,3rem)}
  .opening h1>*{display:inline;white-space:normal}
  .opening h1 :is(em,i){white-space:nowrap}
- .opening .screen{order:2;position:relative;z-index:0;inset:auto;width:100%;height:clamp(400px,calc(100svh - 280px),56.25vw)}
+ .opening .screen{order:2;width:100%;height:clamp(400px,calc(100svh - 280px),56.25vw)}
  .reel :is(img,video){object-position:84% 50%}
- .screen:after,html:lang(en) .screen:after,.scene .screen:after,html:lang(en) .scene .screen:after{background:linear-gradient(0deg,#0b151a,#0b151a00 9%)}
+ .screen:after{display:none}
  .scene .intro h2{order:4;margin:4px 5% 0;font-size:clamp(1.75rem,7.4vw,2.9rem)}
  /* Film, bars, name, line: the same order as on the wall. */
  .opening .telling{display:contents}
  .telling>*{margin-inline:5%}
  .opening .telling-steps{order:3;margin-top:6px}
- .opening .telling-now{order:5;min-height:2.7em;margin-top:8px;font:400 clamp(1.08rem,4.4vw,1.4rem)/1.35 var(--read);color:#dfe8e8;text-shadow:none}
+ .opening .telling-now{order:5;min-height:2.7em;margin-top:8px;font:400 clamp(1.08rem,4.4vw,1.4rem)/1.35 var(--read);color:#dfe8e8}
  .opening:not(.scene) .telling-now{order:4;margin-top:4px}
  .opening .telling>.trial{order:2;margin-top:2px;padding-top:0}
  .opening .telling-note{order:6}
  .opening .telling-tools{order:2;align-self:flex-end;position:relative;z-index:3;margin:-58px 5% 14px}
+ /* Here the buttons stand on the film itself. */
+ .telling-tools button:not(.telling-turn){border-color:#ffffff80;background:#0b151ae0}
  .screen .film-hint,.scene .screen .film-hint{right:14px;top:12px;font-size:.88rem}
- /* The hint takes the place of the names for its few seconds. */
- .screen .names{transition:opacity .35s}
- .screen:not(.touched):has(.film-hint:not(.gone)) .names{opacity:0}
  .telling-note{margin-top:6px}
  .onward{display:none}
  .minute{position:static;align-self:flex-start;margin:10px 5% 0}
