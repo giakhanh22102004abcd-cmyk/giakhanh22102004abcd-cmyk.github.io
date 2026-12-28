@@ -5,7 +5,9 @@ async function plateOf(n){ // the four photographs in film-scenes.webp: 0 living
  c.getContext('2d').drawImage(image,(n%2)*s+5,floor(n/2)*s+5,s-10,s-10,0,0,s,s);return c;
 }
 /* radius: how far away the photograph stands. horizon: where eye level lies in it, from the top. */
-async function outdoors(scene,{plate=2,radius=17,horizon=.66,eyeLevel=1.6,copies=4,power=1,soil=['#3c4a22','#5b5a2c','#2c3a1a','#6d6236'],near=6.4,blades=9000,tufts=orbit?9000:14000,height=.15,bare=()=>false,tint=[0x74922f,0x55802d,0x8a9c3c,0x446f2b,0xa89f4a],flowers=0}={}){
+/* tile: how often the picture of the soil is repeated. eye: where the viewer stands, seen from the middle; on his side the ground then
+   goes on, because no photograph stands there that it could pass into. bump: small heights in the soil, for fast machines. */
+async function outdoors(scene,{plate=2,radius=17,tile=9,eye=null,bump=true,horizon=.66,eyeLevel=1.6,copies=4,power=1,soil=['#3c4a22','#5b5a2c','#2c3a1a','#6d6236'],near=6.4,blades=9000,tufts=orbit?9000:14000,height=.15,bare=()=>false,tint=[0x74922f,0x55802d,0x8a9c3c,0x446f2b,0xa89f4a],flowers=0}={}){
  const picture=await plateOf(plate),map=new T.CanvasTexture(picture);map.colorSpace=T.SRGBColorSpace;map.wrapS=T.MirroredRepeatWrapping;map.repeat.set(copies,1);
  const wide=2*PI*radius/copies,wall=new T.Mesh(new T.CylinderGeometry(radius,radius,wide,96,1,true),new T.MeshBasicMaterial({map,side:T.BackSide,toneMapped:false,color:new T.Color(power,power,power),fog:false}));
  wall.position.y=eyeLevel+wide*(horizon-.5);scene.add(self.around=wall);
@@ -13,9 +15,9 @@ async function outdoors(scene,{plate=2,radius=17,horizon=.66,eyeLevel=1.6,copies
  const c=new OffscreenCanvas(1024,1024),x=c.getContext('2d');x.fillStyle=soil[0];x.fillRect(0,0,1024,1024);
  const dab=(n,r0,r1,colours,a)=>{for(let i=0;i<n;i++){x.globalAlpha=a*(.4+.6*random());x.fillStyle=colours[floor(random()*colours.length)];const px=1024*random(),py=1024*random(),r=mix(r0,r1,random()**2),e=.5+.8*random(),t=PI*random();for(const dx of [-1024,0,1024])for(const dy of [-1024,0,1024]){if(px+dx<-r*2||px+dx>1024+r*2||py+dy<-r*2||py+dy>1024+r*2)continue;x.beginPath();x.ellipse(px+dx,py+dy,r,r*e,t,0,2*PI);x.fill()}}x.globalAlpha=1};
  dab(500,20,90,soil,.20);dab(2600,3,14,soil,.45);dab(2600,1,4,['#8a7a45','#a08a52','#6b5a34','#2a2614'],.55);dab(420,5,11,['#8d6a35','#a67c3c','#6e4e28','#7d8a3a'],.8);
- const earth=new T.CanvasTexture(c);earth.colorSpace=T.SRGBColorSpace;earth.wrapS=earth.wrapT=T.RepeatWrapping;earth.repeat.set(9,9);earth.anisotropy=8;
- const ground=new T.Mesh(new T.CircleGeometry(radius*.985,96),new T.MeshStandardMaterial({map:earth,bumpMap:earth,bumpScale:1.2,roughness:1,transparent:true}));ground.rotation.x=-PI/2;ground.receiveShadow=true;ground.material.userData.env=true;ground.material.envMapIntensity=.25;
- ground.material.onBeforeCompile=s=>{s.vertexShader='varying vec2 vFar;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFar=position.xy;');s.fragmentShader='varying vec2 vFar;\n'+s.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\ngl_FragColor.a*=1.-smoothstep(${(radius*.42).toFixed(2)},${(radius*.93).toFixed(2)},length(vFar));`)};
+ const earth=new T.CanvasTexture(c);earth.colorSpace=T.SRGBColorSpace;earth.wrapS=earth.wrapT=T.RepeatWrapping;earth.repeat.set(tile,tile);earth.anisotropy=8;
+ const ground=new T.Mesh(new T.CircleGeometry(radius*.985,96),new T.MeshStandardMaterial({map:earth,...(bump?{bumpMap:earth,bumpScale:1.2}:{}),roughness:1,transparent:true}));ground.rotation.x=-PI/2;ground.receiveShadow=true;ground.material.userData.env=true;ground.material.envMapIntensity=.25;
+ ground.material.onBeforeCompile=s=>{if(eye)s.uniforms.eye={value:eye};s.vertexShader='varying vec2 vFar;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFar=position.xy;');s.fragmentShader='varying vec2 vFar;\n'+(eye?'uniform vec2 eye;\n':'')+s.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\ngl_FragColor.a*=1.-smoothstep(${(radius*.42).toFixed(2)},${(radius*.93).toFixed(2)},length(vFar))${eye?`*(1.-smoothstep(-.1,.4,dot(vFar,eye)/${radius.toFixed(1)}))`:''};`)};
  ground.renderOrder=-1;scene.add(ground);
  // Grass: tufts of seven blades, each darker at its foot, where the others take the light, and lighter towards the tip.
  // It grows in patches, and further away the tufts are larger and stand less close: nobody can tell them apart there.
@@ -62,7 +64,8 @@ async function indoors(scene,{plate=0,picture=null,far=5.2,size=9.4,floorAt=.60,
  const ground=new T.Mesh(new T.CircleGeometry(wide,96),new T.MeshStandardMaterial({map:boards,color:tone,roughness:.42,metalness:0,transparent:true}));ground.rotation.x=-PI/2;ground.receiveShadow=true;
  ground.material.onBeforeCompile=s=>{s.vertexShader='varying vec2 vFar;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFar=position.xy;');s.fragmentShader='varying vec2 vFar;\n'+s.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>
 {float r=length(vFar),q=${(R-far).toFixed(3)}*vFar.y/max(r,.001),wall=sqrt(q*q+${(R*R-(R-far)**2).toFixed(3)})-q,k=smoothstep(${(far*1.05).toFixed(2)},${(far*1.6).toFixed(2)},wall);gl_FragColor.a*=1.-smoothstep(wall*mix(${feet?'.58':'.62'},.86,k),wall*mix(${feet?'.76':'1.18'},1.05,k),r);}`)};
- if(feet){ground.material.roughness=.55;ground.material.userData.env=true;ground.material.envMapIntensity=.30}
+ // A film never looks against the lamp. A visitor does, and the wiped floor would dazzle him.
+ if(feet){ground.material.roughness=orbit?.80:.55;ground.material.userData.env=true;ground.material.envMapIntensity=.30}
  ground.renderOrder=-1;scene.add(ground);
  return {wall,ground,picture};
 }

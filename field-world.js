@@ -3,8 +3,13 @@
    looks from, and how strongly each step's own effect shows. */
 'use strict';
 const revision=new URL(self.location.href).search;
-importScripts('world-kit.js'+revision,'durian-model.js'+revision,'hive-model.js'+revision);
+// A path from the top folder of the site, as the films write it, is found wherever the site stands.
+{const get=self.fetch.bind(self),top=new URL('.',self.location.href).href;self.fetch=(url,o)=>get(typeof url==='string'&&url[0]==='/'?top+url.slice(1)+revision:url,o)}
+importScripts('world-kit.js'+revision,'durian-model.js'+revision,'hive-model.js'+revision,'scripts/films/places.js'+revision);
+// What places.js needs besides: the live scene has less grass than a film.
+const orbit=true,mix=(a,b,t)=>a+(b-a)*t,S=(a,b,t)=>{t=max(0,min(1,(t-a)/(b-a)));return t*t*(3-2*t)};
 
+const FAR=26;
 const MINT=0x7ff0c8,BASE=-2.12;
 let renderer,scene,camera,lights,garden,width=0,height=0,shaded=0;
 const steel=new T.MeshStandardMaterial({color:0x9fb0b4,roughness:.38,metalness:.55});
@@ -128,16 +133,24 @@ function beam(){
 
 async function build(level){
  const root=new T.Group(),rich=level>2;
- // The ground, with a trodden path from the front to the hives.
+ // The orchard goes on all round: the same photograph as behind the films, far away and out of focus, and the ground that runs up
+ // to it (places.js). A path is trodden from the front to the hives. There, under the trees and under the hives no grass grows.
  const middle=v3(1.3,0,-.1),track=x=>1.12+.24*sin(x*1.15+.5);
- const spots=[[-.12,-.24,.3],[3.02,-1.32,.26],[1.42,-1.6,.22],[2.72,.72,.5],[3.72,.12,.44],[1.72,1.02,.13]];
+ const spots=[[-.12,-.24,.34],[3.02,-1.32,.28],[1.42,-1.6,.24],[2.72,.72,.46],[3.72,.12,.40],[1.72,1.02,.16]];
  const bare=(x,z)=>{
   x+=middle.x;z+=middle.z;
-  return x>-1.9&&x<3.5&&abs(z-track(x))<.13||spots.some(([a,b,r])=>(x-a)**2+(z-b)**2<r*r);
+  return x>-1.9&&x<3.5&&abs(z-track(x))<.15||spots.some(([a,b,r])=>(x-a)**2+(z-b)**2<r*r);
  };
- const ground=meadow(2.12,{blades:rich?8200:5200,height:.2,bright:.62,wide:1.78,depth:.44,blade:rich?.0155:.019,sides:120,stones:46,flowers:rich?70:44,bare});
- ground.position.set(middle.x,BASE,middle.z);root.add(ground);
- const floorAt=(x,z)=>BASE+ground.soil(x-middle.x,z-middle.z);
+ const orchard=new T.Group(),eye2=new T.Vector2(0,-1);orchard.position.set(middle.x,BASE,middle.z);
+ await outdoors(orchard,{plate:2,radius:FAR,copies:6,tile:13,eye:eye2,bump:rich,near:7,blades:0,tufts:rich?17000:8000,height:.17,bare,flowers:rich?150:80,soil:['#4c5e2b','#5b6835','#3e5126','#69703c'],tint:[0x71953a,0x548632,0x88a042,0x447236,0xa5a24e]});
+ const floorAt=()=>BASE;
+ {// The trodden places are painted once and laid over the ground: earth, small stones, old leaves.
+  const SIDE=9,c=new OffscreenCanvas(1152,1152),ink=c.getContext('2d'),u=1152/SIDE,X=x=>(x-middle.x+SIDE/2)*u,Z=z=>(z-middle.z+SIDE/2)*u;
+  ink.filter='blur(9px)';ink.lineCap=ink.lineJoin='round';ink.strokeStyle='#6f5b3bd9';ink.lineWidth=.34*u;ink.beginPath();for(let x=-1.85;x<=3.45;x+=.1)ink.lineTo(X(x),Z(track(x)));ink.stroke();
+  for(const [a,b,q] of spots){ink.fillStyle='#4c3b25e6';ink.beginPath();ink.ellipse(X(a),Z(b),q*u*1.2,q*u*1.05,a,0,2*PI);ink.fill()}
+  ink.filter='none';for(let i=0,n=0;i<30000&&n<2400;i++){const x=SIDE*(random()-.5),z=SIDE*(random()-.5);if(!bare(x,z))continue;n++;ink.globalAlpha=.35+.5*random();ink.fillStyle=['#8d7850','#a89064','#59462b','#3d2f1c','#9a6f38'][floor(5*random())];ink.beginPath();ink.ellipse((x+SIDE/2)*u,(z+SIDE/2)*u,1+4.5*random()**2,.8+2.4*random()**2,PI*random(),0,2*PI);ink.fill()}
+  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;const worn=new T.Mesh(new T.PlaneGeometry(SIDE,SIDE),new T.MeshStandardMaterial({map,transparent:true,depthWrite:false,roughness:1,envMapIntensity:.25}));worn.rotation.x=-PI/2;worn.position.y=.004;worn.receiveShadow=true;orchard.add(worn);
+ }
  const slab=new T.MeshStandardMaterial({color:0x7c7466,roughness:.95});
  for(let i=0;i<13;i++){
   const x=-1.7+i*.41+.07*random(),z=track(x)+.05*(random()-.5),r=.085+.05*random();
@@ -206,6 +219,7 @@ async function build(level){
  const waves=[0,1,2].map(i=>{const w=new T.Mesh(new T.TorusGeometry(1,.0085,6,72),ray({color:MINT,blending:1}));w.userData.k=i/3;root.add(w);return w});
  soften(root,.5);
  for(const w of [light.root,...waves])w.traverse(o=>{o.castShadow=o.receiveShadow=false});
+ root.add(orchard);
  // The hives are pale wood. In this light they need to be a little darker.
  for(const g of [box,plain])g.traverse(o=>{for(const q of [].concat(o.material||[]))if(q.isMeshStandardMaterial&&!q.userData.calm){q.userData.calm=true;q.color.multiplyScalar(.86)}});
 
@@ -216,7 +230,7 @@ async function build(level){
   tree:place(tree,-.1,1.46,0),hive:place(box,0,1.08,0),
   tree2:place(others[0],0,1.46,0),hive2:place(plain,0,1.05,0)
  };
- return {root,marks,play(t,{see,find,hear},face){
+ return {root,marks,eye:eye2,middle,play(t,{see,find,hear},face){
   sway(t,face);
   for(const o of others)o.children[0].rotation.z=.006*sin(t*.6+o.position.x);
   light.show(see*(.86+.14*sin(t*2.2)));
@@ -234,9 +248,9 @@ async function open({canvas,anyGPU,level}){
  scene=new T.Scene();camera=new T.PerspectiveCamera(26,1,.3,60);
  scene.environment=studio(renderer);
  const lamp=(color,power,x,y,z)=>{const l=new T.DirectionalLight(color,power);l.position.set(x,y,z);scene.add(l,l.target);return l};
- const sun=lamp(0xffd6a4,3.7,-4.6,6.6,5.6);
- scene.add(new T.HemisphereLight(0xb4d6ff,0x24382a,1.5));
- lamp(0xcfe6ff,1.75,5.5,2.2,6);lamp(0x86c8ff,2.9,5.5,4.2,-5.6);
+ const sun=lamp(0xffdcae,4.2,-4.6,6.6,5.6);
+ scene.add(new T.HemisphereLight(0xd9e8d2,0x35462a,1.12));
+ lamp(0xe8f0ec,1.15,5.5,2.2,6);lamp(0xf0ecc4,2.2,5.5,4.2,-5.6);
  sun.target.position.set(1.3,-.6,-.1);sun.castShadow=true;sun.shadow.mapSize.setScalar(level>2?3072:1536);
  Object.assign(sun.shadow.camera,{left:-4.6,right:4.6,top:3.6,bottom:-3.6,near:1,far:20});
  sun.shadow.bias=-.0005;sun.shadow.normalBias=.018;sun.shadow.radius=2.5;
@@ -244,8 +258,8 @@ async function open({canvas,anyGPU,level}){
  garden=await build(level);scene.add(garden.root);
  scene.fog=air(10);await prepare(renderer,scene,camera);
 }
-// The far trees sink into the evening air.
-const air=far=>({isFog:true,color:new T.Color(0x0d2a3c),near:far*1.02,far:far*1.02+9});
+// What is far away stands in the warm haze of the evening.
+const air=far=>({isFog:true,color:new T.Color(0x4b5a2e),near:far*1.1,far:far*1.1+34});
 const spot=v3(),aim=v3();
 /* One frame. turn and tilt: the direction from the aim to the camera. shift: how far to the
    right of the middle the aim sits, as a share of the width. */
@@ -253,9 +267,9 @@ function draw({time,turn,tilt,far,at,shift,rise,step,face,names,w,h}){
  if(w!==width||h!==height){width=w;height=h;renderer.setSize(w,h,false)}
  aim.set(...at);
  camera.position.set(sin(turn)*cos(tilt),sin(tilt),cos(turn)*cos(tilt)).multiplyScalar(far).add(aim);
- camera.lookAt(aim);camera.aspect=w/h;camera.near=max(.1,far*.12);camera.far=far+14;
+ camera.lookAt(aim);camera.aspect=w/h;camera.near=max(.1,far*.12);camera.far=far+2.2*FAR;
  camera.setViewOffset(w,h,-shift*w,rise*h,w,h);camera.updateProjectionMatrix();
- scene.fog=air(far);
+ scene.fog=air(far);garden.eye.set(camera.position.x-garden.middle.x,garden.middle.z-camera.position.z).normalize();
  garden.play(time,step,face);
  if(shaded<2){shaded++;renderer.shadowMap.needsUpdate=true}
  scene.updateMatrixWorld(true);

@@ -16,22 +16,23 @@ const first=tr('Kiểm tra trước','Check first'),later=tr('Chưa cần','Not 
 
 // at: what the camera looks at. turn and tilt: the direction it looks from. wide and tall: how
 // much of the garden has to fit. face: how far the marked leaf turns. see, find and hear: the
-// beam of the camera, the brown spots and the sound of the hive. tags: name, text, the place of
+// beam of the camera, the brown spots and the sound of the hive. wide is at most 1.25 times tall: only then the still picture,
+// whose middle is 5:4, shows the garden as large as the live one. tags: name, text, the place of
 // the label next to its landmark in units of the view, and what kind it is. A wide label is left
 // out where the text stands above the scene, as on a phone.
-const overview={at:[1.35,-.55,0],turn:.2,tilt:.2,wide:8.1,tall:5.4,face:0,see:0,find:0,hear:0,tags:[]};
+const overview={at:[1.35,-.55,0],turn:.2,tilt:.16,wide:7.2,tall:4.9,face:0,see:0,find:0,hear:0,tags:[]};
 const views=[
- {at:[1.0,-.3,.7],turn:-.42,tilt:.1,wide:4.3,tall:3.7,face:.12,see:1,find:0,hear:0,
+ {at:[1.05,-.42,.7],turn:-.42,tilt:.09,wide:4.6,tall:3.68,face:.12,see:1,find:0,hear:0,
   tags:[['camera',tr('Camera','Camera'),-.13,-.27],['leaf',tr('Lá cần chụp','Leaf to photograph'),-.36,.42],['solar',tr('Pin mặt trời','Solar panel'),.17,.25,'calm wide'],['power',tr('Ắc quy và bộ sạc','Battery and charger'),.34,.12,'calm wide']]},
  {at:[.78,.2,.66],turn:.1,tilt:.03,wide:1.62,tall:1.42,face:0,see:0,find:1,hear:0,
   tags:[['leaf',tr('Vết bệnh','Diseased area'),.42,.5,'ring']]},
  {at:[2.78,-1.4,.78],turn:.12,tilt:.19,wide:2.2,tall:1.85,face:0,see:0,find:0,hear:1,
   tags:[['mic',tr('Máy ghi tiếng ong','Hive audio recorder'),-.34,.62]]},
- {at:[1.35,-.45,0],turn:-.24,tilt:.27,wide:8.1,tall:5.9,face:.05,see:0,find:0,hear:0,
+ {at:[1.5,-.62,0],turn:-.24,tilt:.19,wide:5.7,tall:4.56,face:.05,see:0,find:0,hear:0,
   tags:[['tree',first,0,.17,'first'],['mic',first,-.06,-.34,'first'],['tree2',later,0,.15,'calm'],['hive2',later,.09,.2,'calm']]}
 ];
 // Where the landmarks sit on the still pictures, from -1 to 1.
-const places=[[[.206,.305],[-.247,.304],[.398,.496],[.423,-.193]],[[-.321,.065]],[[-.121,-.056]],[[-.371,.618],[.41,-.357],[.297,.507],[.552,-.132]]];
+const places=[[[.185,.301],[-.268,.286],[.379,.493],[.407,-.2]],[[-.324,-.144]],[[-.117,-.2]],[[-.578,.907],[.536,-.475],[.371,.703],[.739,-.183]]];
 
 let step=-1,level=1,live=false,worker=null,failed=false,opened=false,busy=false,sent=0;
 const pace=window.portfolioFX.pacer(()=>measure());
@@ -66,14 +67,14 @@ function measure(){
   :{x:10,y:h.bottom-box.top+6,w:box.width-20,h:max(120,l.top-h.bottom-14)};
  const density=pace.density(box.width*box.height,level,2.4e6);
  width=max(2,Math.round(box.width*density));height=max(2,Math.round(box.height*density));
- // The middle of the still picture, 5:4, covers the same part. It goes on at both sides, so that no tree is cut off.
+ // The middle of the still picture, 5:4, covers the same part. The orchard goes on round it, to the edges of most windows.
  core=min(area.w,area.h*1.25);
- still.style.width=core*1.6+'px';still.style.left=area.x+(area.w-core*1.6)/2+'px';still.style.top=area.y+(area.h-core/1.25)/2+'px';
+ still.style.width=core*2.2+'px';still.style.left=area.x+(area.w-core*2.2)/2+'px';still.style.top=area.y+(area.h-core*1.1)/2+'px';
 }
 function picture(i){
  const file='assets/story/'+(i+1);
  if(!still.getAttribute('src').startsWith(file+'.')){still.previousElementSibling.srcset=file+'.avif';still.src=file+'.webp'}
- const w=core,x=parseFloat(still.style.left)+.3*core,y=parseFloat(still.style.top);
+ const w=core,x=parseFloat(still.style.left)+.6*core,y=parseFloat(still.style.top)+.15*core;
  draw2D((places[i]||[]).map(([a,b])=>[x+w*(.5+a/2),y+w/1.25*(.5-b/2)]),w/1.25);
  // The names wait for the picture that they point into.
  story.classList.toggle('moving',!still.complete);

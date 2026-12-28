@@ -5,7 +5,7 @@
 self.window=self;
 // The models paint their textures on canvas elements. A worker has the off-screen kind.
 self.document={createElement:()=>new OffscreenCanvas(1,1)};
-importScripts('vendor/three.min.js?v=1');
+importScripts('vendor/three-films.min.js'+self.location.search);
 const T=self.THREE,{sin,cos,min,max,PI,sqrt,abs,floor}=Math;
 const v3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const Attribute=new T.PlaneGeometry().attributes.position.constructor;
