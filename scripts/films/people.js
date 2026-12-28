@@ -30,6 +30,8 @@ function rounder(d){
  const morphs=d.morphs.map(([name,a,b,count])=>{const at2=d.take(Uint16Array,a,count),to=d.take(Int16Array,b,count*3),m=new Float32Array(made*3);at2.forEach((v,i)=>{for(let c=0;c<3;c++)m[3*v+c]=to[3*i+c]});from.forEach(([q,r],i)=>{for(let c=0;c<3;c++)m[3*(n+i)+c]=(m[3*q+c]+m[3*r+c])/2});return [name,m]});
  return d.fine={n:made,parts,p,nn,u,ji,jw,index:new Uint16Array(index),morphs};
 }
+/* The same figure with the triangles it came with, for people who only fill a street. */
+const plainer=d=>{const n=d.n;return d.plain||={n,parts:d.parts,p:Float32Array.from(d.take(Int16Array,d.at.pos,n*3)),nn:d.take(Int8Array,d.at.nor,n*4),u:d.take(Uint16Array,d.at.uv,n*2),ji:d.take(Uint8Array,d.at.ji,n*4),jw:d.take(Uint8Array,d.at.jw,n*4),index:d.take(Uint16Array,d.at.ix,d.t*3),morphs:[]}};
 /* Loose hair is cut out of a picture. A hard cut leaves single dots along the edge of the head. Here a point at the edge
    covers only a part of its four samples (alpha to coverage), the cut is one point wide, and strands do not get thinner
    further away. The picture itself stays opaque: of its own and the old alpha the greater one is kept. */
@@ -38,13 +40,13 @@ const strands=m=>{Object.assign(m,{alphaToCoverage:true,blending:T.CustomBlendin
 float wide4=max(fwidth(diffuseColor.a),.0001);diffuseColor.a=clamp((diffuseColor.a-alphaTest)/wide4+.5,0.,1.);if(diffuseColor.a<.02)discard;}`).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular=min(reflectedLight.directSpecular*.5,vec3(.022));reflectedLight.indirectSpecular=min(reflectedLight.indirectSpecular*.5,vec3(.014));')};m.customProgramCacheKey=()=>'hair3';return m};
 // The colour of the hands: that of the neck, a little less yellow.
 const toneOf=d=>(d.tone.length?new T.Color(...d.tone):new T.Color(.62,.33,.18)).multiply(new T.Color(1,.99,1.07));
-async function figure({who,size=1,tint=null,shade=1}){
- const d=await figureOf(who),fine=rounder(d),n=fine.n,g=new T.BufferGeometry(),pos=fine.p.map(x=>x/16e3*size);
+async function figure({who,size=1,tint=null,shade=1,quiet=false}){
+ const d=await figureOf(who),fine=quiet?plainer(d):rounder(d),n=fine.n,g=new T.BufferGeometry(),pos=fine.p.map(x=>x/16e3*size);
  const N=new Float32Array(n*3);for(let i=0;i<n;i++)for(let c=0;c<3;c++)N[3*i+c]=fine.nn[4*i+c]/127;
  g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('uv',new T.BufferAttribute(fine.u,2,true));
  g.setAttribute('skinIndex',new T.BufferAttribute(fine.ji,4));g.setAttribute('skinWeight',new T.BufferAttribute(fine.jw,4,true));
  const ix=fine.index,names=[];
- g.morphTargetsRelative=true;g.morphAttributes.position=fine.morphs.map(([name,m])=>{names.push(name);return new T.BufferAttribute(m.map(x=>x/16e3*size),3)});
+ g.morphTargetsRelative=true;if(!quiet)g.morphAttributes.position=fine.morphs.map(([name,m])=>{names.push(name);return new T.BufferAttribute(m.map(x=>x/16e3*size),3)});
  // The bones lie side by side in the frame of the person; every pose says for each of them where it stands.
  const bones={},list=d.bones.map(([name,m])=>{const b=new T.Bone(),r=new T.Matrix4().set(...m,0,0,0,1),p=v3().setFromMatrixPosition(r).multiplyScalar(size);b.name=name;b.matrixAutoUpdate=false;const q=new T.Quaternion().setFromRotationMatrix(r);bones[name]={b,p,q,at:p.clone(),turn:new T.Quaternion()};return b});
  const root=new T.Group();root.add(...list);const back=list.map(b=>new T.Matrix4().compose(bones[b.name].p,bones[b.name].q,v3(1,1,1)).invert()),skeleton=new T.Skeleton(list,back);
@@ -92,12 +94,15 @@ if(hairy>.01){vec3 o=vHead-crown;float a=atan(o.x,o.z)/6.2831853+.5;strand=.6*hn
  const bent=(a,b,{l1,l2},pole)=>{const w=b.clone().sub(a),len=min(w.length(),(l1+l2)*.999);w.normalize();b.copy(a).addScaledVector(w,len);const x=(l1*l1-l2*l2+len*len)/(2*len);pole.addScaledVector(w,-pole.dot(w)).normalize();return a.clone().addScaledVector(w,x).addScaledVector(pole,sqrt(max(0,l1*l1-x*x)))};
  return {d,root,skull,trunk,face,things:things2,bones:B,put:put2,after,arms,legs,bent,dist,names,I,tone:toneOf(d),height:d.height*size,skin,cloth};
 }
+/* A closed hand of a few pieces, in the frame that hands.js uses, for the same people. */
+const fistOf=(s,m)=>{const g=new T.Group(),lump=(x,y,z,a,b,c)=>put(ball3(1,12),m,-s*x,y,z,g).scale.set(a,b,c);lump(.004,-.046,.002,.021,.052,.041);lump(.030,-.072,.000,.022,.026,.040);lump(.014,-.040,.036,.013,.034,.014);lump(.034,-.064,.034,.012,.018,.012);g.shape=()=>{};return g};
 /* A figure that acts. It understands the same poses as man() in man.js and gives back the same tools.
-   seat: how much higher it sits than its hips say. smile: how friendly it looks when nothing else is said. */
-async function actor({who,size=1,hat=null,smile=.22,seat=.02,glove=null,tint=null,shade=1}={}){
- const f=await figure({who,size,tint,shade}),{bones:B,put,after,arms,legs,bent}=f,woman=f.d.woman,root=new T.Group(),id=self.people.length;root.add(f.root);await HAND.load();
+   seat: how much higher it sits than its hips say. smile: how friendly it looks when nothing else is said. quiet: somebody whom nobody sees
+   from close by, with fewer triangles and without the many shapes of a face. */
+async function actor({who,size=1,hat=null,smile=.22,seat=.02,glove=null,tint=null,shade=1,quiet=false}={}){
+ const f=await figure({who,size,tint,shade,quiet}),{bones:B,put,after,arms,legs,bent}=f,woman=f.d.woman,root=new T.Group(),id=self.people.length;root.add(f.root);await HAND.load();
  const flesh=HAND.alive(new T.MeshStandardMaterial({color:glove??f.tone,vertexColors:true,roughness:.60}),0,f.d.bare?0:f.d.cut??26);flesh.emissive.copy(flesh.color).multiply(new T.Color(.07,.03,.02));
- const limbs=[1,-1].map(s=>{const hand=new T.Group(),palm=HAND.hand(s,flesh,1,!f.d.bare),n=s>0?'L_':'R_',ax=i=>v3(i===0?1:0,i===1?1:0,i===2?1:0).applyQuaternion(B[n+'Hand'].q);palm.scale.setScalar((woman?.93:1)*size);hand.add(palm);f.root.add(hand);
+ const limbs=[1,-1].map(s=>{const hand=new T.Group(),palm=quiet?fistOf(s,new T.MeshStandardMaterial({color:glove??f.tone,roughness:.7})):HAND.hand(s,flesh,1,!f.d.bare),n=s>0?'L_':'R_',ax=i=>v3(i===0?1:0,i===1?1:0,i===2?1:0).applyQuaternion(B[n+'Hand'].q);palm.scale.setScalar((woman?.93:1)*size);hand.add(palm);f.root.add(hand);
   // How the hand of the figure lies at rest, in the frame that hands.js uses: fingers down -y, the thumb to z, the palm to -s x.
   const rest=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(ax(1).multiplyScalar(-s),ax(0).negate(),ax(2).multiplyScalar(-s))).invert(),thumb=ax(2).multiplyScalar(-s);
   const toe=B[n+'Toe0'].p.clone().sub(B[n+'Foot'].p);return {s,n,k:s>0?'L':'R',hand,palm,rest,thumb,yaw:Math.atan2(toe.x,toe.z),ball:Math.hypot(toe.x,toe.z),ankle:B[n+'Foot'].p.y}});

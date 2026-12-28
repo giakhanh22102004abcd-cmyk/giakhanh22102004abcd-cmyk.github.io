@@ -4,18 +4,18 @@
 importScripts('/scripts/films/kit.js');
 const A=5.0,B=10.0,C=17.0,D=22.8,E=28.4,SIX=PI/3,TOP=.80,K=1.3; // K: the cut to the phone that takes the pictures
 /* Two places in one room: the people round the product, and the table with the turntable next to it. */
-const people=path([[0,.10,1.12,.10,4.1,.10,-.70],[2.4,.0,1.12,.2,2.9,.10,-.24],[A+.8,.0,1.16,.2,2.75,.09,.06],
- [A+1.8,.0,1.16,.2,2.7,.09,.1],[D-.3,.34,1.14,.98,4.5,.09,4.92],[D+1.6,.36,1.14,1.0,4.0,.07,5.02],[E-1.0,.36,1.16,1.0,3.75,.06,5.28],[E,.10,1.12,.10,4.1,.10,2*PI-.70]]);
+const people=path([[0,.10,1.07,.10,3.95,.10,-.70],[2.4,.0,1.12,.2,2.9,.10,-.24],[A+.8,.0,1.16,.2,2.75,.09,.06],
+ [A+1.8,.0,1.16,.2,2.7,.09,.1],[D-.3,.34,1.14,.98,4.5,.09,4.92],[D+1.6,.36,1.14,1.0,4.0,.07,5.02],[E-1.0,.36,1.16,1.0,3.75,.06,5.28],[E,.10,1.07,.10,3.95,.10,2*PI-.70]]);
 const desktop=path([[A-.2,-2.34,.80,.03,2.52,.90,-.34],[A+1.6,-2.33,.80,.03,2.36,.82,-.10],[B-.5,-2.32,.82,.0,2.32,.74,.08],
  [B+.9,-.06,1.06,.0,2.62,.23,.05],[C-.6,-.08,1.06,.0,2.52,.20,-.05],[C+1.0,.22,1.07,.1,2.20,.15,-.10],[C+3.8,.22,1.07,.1,2.14,.15,.02],[D+.7,.0,1.02,.0,2.75,.24,.20]]);
 self.film={
- name:'video',cut:K,tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.05,light:{sun:2.7,sky:1.35,fill:1.2,rim:2.3,warm:0xfff0da,above:0xe4eef0,below:0x4a5054},
+ name:'video',cut:K,tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.15,rim:1.9,warm:0xfff0dc,above:0xf3f4ee,below:0x6a5a46,cool:0xdfe9e4},
  camera(t){const there=pass===1?false:pass===2?true:t>A+.3&&t<D+.25;
   // The phone that takes the pictures, as she sees it, and the product behind it.
   if(!there&&t>=K&&t<A+1&&self.held){const u=(t-K)/(A+.6-K);return {...held,far:mix(.40,.33,u*u*(3-2*u)),turn:held.turn+mix(-.06,.05,u)}}
   return (there?desktop:people)(t)},
  async build(scene){
-  const picture=await behind('studio',studioPlate),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1,feet:true,ground:0x8b8b8b,wood:['#6f7479','#7f858a','#5e6368']}),dim=veil(scene,picture,{tone:.42,y:.2,tint:[.86,1,1]});
+  const picture=await behind('studio',studioPlate),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1,feet:true,ground:0xd2c9bf,wood:['#b0977a','#c4ad8f','#9f8567']}),dim=veil(scene,picture,{tone:.74,part:[.44,.375,.52],soft:.020});
   const reel=await photoOf('/scripts/films/ui/video-27.webp'),check=await photoOf('/scripts/films/ui/video-19.webp'),X=[18,272,525,779,1033,1286,1540],shot=(i,W=484)=>crop(reel,[X[i],18,242,430],W);
   const gold=metal(0xe6bb62,{roughness:.27,metalness:.78,emissive:0x4a3108}),black=clay(0x111416,{roughness:.25}),iron=metal(0x171b1f,{roughness:.42});
 
@@ -48,7 +48,7 @@ self.film={
   {const m=new T.Mesh(own.userData.screen.geometry,new T.MeshBasicMaterial({map:buttons,transparent:true,toneMapped:false}));m.position.copy(own.userData.screen.position);m.position.z+=.00012;m.renderOrder=4;own.userData.screen.parent.add(m)}
   const flash=put(new T.PlaneGeometry(40,40),air(0xffffff,0,{depthTest:false}),0,0,0,scene);flash.renderOrder=99;
   /* Two soft boxes light the product. */
-  const softbox=(x,z,turn,h=1.62)=>{const g=group(scene);g.position.set(x,0,z);g.rotation.y=turn;const head=group(g);head.position.y=h;head.rotation.x=.16;put(rbox(.62,.82,.10,.02),clay(0x14171a,{roughness:.8}),0,0,0,head);const l=put(new T.PlaneGeometry(.57,.77),lit(0xfff3dc,.96),0,0,.052,head);l.castShadow=false;link(v3(0,0,-.03),v3(0,h,-.03),.013,iron,g);for(let i=0;i<3;i++){const a=i/3*2*PI+.5;link(v3(0,.42,-.03),v3(.34*cos(a),.01,-.03+.34*sin(a)),.010,iron,g)}return g};
+  const face=new T.MeshBasicMaterial({map:softboxFace(),toneMapped:false}),softbox=(x,z,turn,h=1.62)=>{const g=group(scene);g.position.set(x,0,z);g.rotation.y=turn;const head=group(g);head.position.y=h;head.rotation.x=.16;put(rbox(.62,.82,.10,.02),clay(0x14171a,{roughness:.8}),0,0,0,head);const l=put(new T.PlaneGeometry(.57,.77),face,0,0,.052,head);l.castShadow=false;link(v3(0,0,-.03),v3(0,h,-.03),.013,iron,g);for(let i=0;i<3;i++){const a=i/3*2*PI+.5;link(v3(0,.42,-.03),v3(.34*cos(a),.01,-.03+.34*sin(a)),.010,iron,g)}return g};
   const lamps=[softbox(-1.62,-1.25,.75,1.40),softbox(1.42,-1.35,-.72,1.46)];
 
   /* The table on which the photos are sorted: prints on wood, and a tray for each of the three roles. */
@@ -67,16 +67,16 @@ self.film={
   /* The turntable: six small sets round a column, each on its own sheet of paper that curves from the wall
      to the floor, the way products are filmed on a table. */
   const wheel=group(scene);wheel.position.y=TOP;const base=group(scene);
-  put(new T.CylinderGeometry(1.035,1.035,.045,120),iron,0,-.026,0,wheel);{const r=put(new T.TorusGeometry(1.035,.008,12,160),gold,0,-.006,0,wheel);r.rotation.x=PI/2}
-  put(new T.CylinderGeometry(.34,.40,TOP-.09,64),iron,0,(TOP-.09)/2,0,base);put(new T.CylinderGeometry(.62,.64,.03,80),iron,0,.015,0,base);put(new T.CylinderGeometry(.46,.46,.022,80),metal(0x8d9498,{roughness:.3}),0,TOP-.062,0,base);
+  const lacquer=clay(0xeee8dc,{roughness:.38});put(new T.CylinderGeometry(1.035,1.035,.045,120),[lacquer,timber(),lacquer],0,-.026,0,wheel);{const r=put(new T.TorusGeometry(1.035,.008,12,160),gold,0,-.006,0,wheel);r.rotation.x=PI/2}
+  put(new T.CylinderGeometry(.34,.40,TOP-.09,64),lacquer,0,(TOP-.09)/2,0,base);put(new T.CylinderGeometry(.62,.64,.03,80),lacquer,0,.015,0,base);put(new T.CylinderGeometry(.46,.46,.022,80),metal(0x8d9498,{roughness:.3}),0,TOP-.062,0,base);
   const WALL=.40,BEND=.14,HIGH=.62;
   const cove=(()=>{const U=20,a=SIX/2-.010,z0=WALL+BEND,rows=[],pos=[],uv=[],index=[];for(let i=0;i<=8;i++)rows.push(q=>[mix(1.005*sin(q),z0*Math.tan(q),i/8),0,mix(1.005*cos(q),z0,i/8)]);for(let i=1;i<=12;i++){const f=i/12*PI/2;rows.push(q=>{const z=z0-BEND*sin(f);return [z*Math.tan(q),BEND*(1-cos(f)),z]})}for(let i=1;i<=6;i++)rows.push(q=>[WALL*Math.tan(q),mix(BEND,HIGH,i/6),WALL]);
    rows.forEach((f,j)=>{for(let i=0;i<=U;i++){const q=a*(i/U*2-1);pos.push(...f(q));uv.push(i/U,j/(rows.length-1))}});for(let j=0;j<rows.length-1;j++)for(let i=0;i<U;i++){const k=j*(U+1)+i;index.push(k,k+1,k+U+1,k+1,k+U+2,k+U+1)}
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals();return g})();
   const paper6=(inner,outer,cx=.5,cy=.40,r=.75)=>sheet(384,768,(x,w,h)=>{const g=x.createRadialGradient(w*cx,h*cy,10,w*cx,h*cy,h*r);g.addColorStop(0,inner);g.addColorStop(1,outer);x.fillStyle=g;x.fillRect(0,0,w,h)});
-  const grounds=[['#0a2019','#030b08'],['#0f5a44','#052a20'],['#125541','#06291f'],['#0c4535','#041d16'],['#0e4c39','#04211a'],['#0a382b','#03130e']];
+  const grounds=[['#164a39','#0a251c'],['#2f8f6e','#125341'],['#2c8566','#114e3d'],['#2f8a6a','#0f4a39'],['#3a9a77','#11503e'],['#1f6d53','#0b3427']];
   for(let i=0;i<6;i++){const a=i*SIX+SIX/2,f=put(rbox(.012,HIGH+.012,.022,.003),gold,.466*sin(a),HIGH/2,.466*cos(a),wheel);f.rotation.y=a}
-  {const lid=put(new T.CylinderGeometry(.478,.478,.022,6),iron,0,HIGH+.010,0,wheel);lid.rotation.y=SIX/2;const cap=put(new T.CylinderGeometry(.30,.30,.012,64),gold,0,HIGH+.024,0,wheel);put(new T.CylinderGeometry(.292,.292,.013,64),iron,0,HIGH+.0245,0,wheel)}
+  {const lid=put(new T.CylinderGeometry(.478,.478,.022,6),lacquer,0,HIGH+.010,0,wheel);lid.rotation.y=SIX/2;const cap=put(new T.CylinderGeometry(.30,.30,.012,64),gold,0,HIGH+.024,0,wheel);put(new T.CylinderGeometry(.292,.292,.013,64),lacquer,0,HIGH+.0245,0,wheel)}
   const sketch=n=>sheet(242,430,(x,w,h)=>{x.fillStyle='#f3efe4';x.fillRect(0,0,w,h);x.strokeStyle='#4d565b';x.lineWidth=3.4;x.lineCap='round';x.beginPath();
    if(n===0){x.arc(122,200,58,0,2*PI);for(let i=0;i<4;i++){x.moveTo(0,60+i*100);x.bezierCurveTo(80,20+i*100,140,150+i*100,242,90+i*100)}}
    if(n===1)for(const [a,b,r] of [[60,90,30],[150,70,20],[180,170,34],[80,210,40],[150,300,26],[60,340,20],[205,370,24]]){x.moveTo(a+r,b);x.arc(a,b,r,0,2*PI)}
@@ -85,7 +85,10 @@ self.film={
    if(n===4||n===5){const k=n===4?1.25:.8,cy=n===4?250:270;x.rect(121-38*k,cy-54*k,76*k,124*k);x.rect(121-21*k,cy-118*k,42*k,62*k);x.moveTo(121,cy-8*k);x.lineTo(121+10*k,cy+8*k);x.lineTo(121,cy+24*k);x.lineTo(121-10*k,cy+8*k);x.closePath();if(n===5){x.moveTo(121+92,235);x.arc(121,235,92,0,2*PI)}}
    x.stroke();pill(x,20,18,60,12,'#a7a18f',4)});
   /* What stands in the six sets. Heights are measured from the turntable, forward is towards the viewer. */
-  const dew=new T.MeshPhysicalMaterial({color:0x0d6f55,roughness:.03,clearcoat:1,clearcoatRoughness:.02,metalness:.1}),glossy=new T.MeshPhysicalMaterial({color:0x0b3a2d,roughness:.10,clearcoat:1,clearcoatRoughness:.04});
+  // A drop of water on a green ground bends the light: dark above, a bright edge below, the lamp as a small spot.
+  const dew=new T.MeshMatcapMaterial({matcap:texture((()=>{const c=new OffscreenCanvas(256,256),x=c.getContext('2d'),fill=g=>{x.fillStyle=g;x.fillRect(0,0,256,256)};let g=x.createLinearGradient(0,10,0,246);g.addColorStop(0,'#093528');g.addColorStop(.42,'#1b6b51');g.addColorStop(.78,'#4dbb93');g.addColorStop(1,'#c4f5e0');fill(g);
+   g=x.createRadialGradient(128,112,70,128,128,128);g.addColorStop(0,'#0b3a2c00');g.addColorStop(.80,'#0b3a2c22');g.addColorStop(1,'#062a1fcc');fill(g);g=x.createRadialGradient(128,196,4,128,196,62);g.addColorStop(0,'#e6fff4d0');g.addColorStop(1,'#e6fff400');fill(g);
+   g=x.createRadialGradient(88,70,2,88,70,26);g.addColorStop(0,'#ffffff');g.addColorStop(.45,'#fffffff0');g.addColorStop(1,'#ffffff00');fill(g);return c})())}),glossy=new T.MeshPhysicalMaterial({color:0x0b3a2d,roughness:.10,clearcoat:1,clearcoatRoughness:.04});
   const veins=sheet(256,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#1f9a70');g.addColorStop(.5,'#0f7a58');g.addColorStop(1,'#0a5b43');x.fillStyle=g;x.fillRect(0,0,w,h);x.strokeStyle='#7fe0b4';x.lineCap='round';x.globalAlpha=.75;x.lineWidth=5;x.beginPath();x.moveTo(w/2,0);x.lineTo(w/2,h);x.stroke();x.globalAlpha=.42;x.lineWidth=2.2;for(let i=0;i<13;i++)for(const s of [-1,1]){const y=h-20-i*38;x.beginPath();x.moveTo(w/2,y);x.quadraticCurveTo(w/2+s*60,y-26,w/2+s*126,y-74);x.stroke()}});
   const tea=L=>{const g=new T.PlaneGeometry(1,1,16,30),p=g.attributes.position;for(let i=0;i<p.count;i++){const s=p.getX(i)*2,t=p.getY(i)+.5,w=.23*L*sin(PI*t**.82)**.85*(1-.12*t);p.setXYZ(i,s*w,L*t,.30*abs(s)*w+.16*L*sin(PI*t*.85)-.10*L*t*t)}g.computeVertexNormals();return put(g,new T.MeshPhysicalMaterial({map:veins,side:T.DoubleSide,roughness:.46,clearcoat:.22,clearcoatRoughness:.4}))};
   const glowLine=(points,color,r,power,parent)=>{const c=new T.CatmullRomCurve3(points),n=points.length*8;put(new T.TubeGeometry(c,n,r,10),lit(color,power),0,0,0,parent);put(new T.TubeGeometry(c,n,r*3.6,10),air(color,.10*power),0,0,0,parent)};
@@ -156,7 +159,7 @@ self.film={
   return (t,i,c)=>{
    aim(c);client.feel({smile:passed?.1:t>D?.9:.5},hump(D+1.6,D+1.8,D+3.0,D+3.2,t));editor.feel({smile:.6},hump(D+3.3,D+3.5,D+4.4,D+4.6,t)*.8);
    const away=dissolve(S(A-.1,A+.6,t)*(1-S(D-.1,D+.6,t))),seen=away<.5,last=t>D-.2&&t<E-.02;
-   dim(seen?0:.86,c,-1.9,true);
+   dim(seen?0:1,c,-1.9,true);
    for(const g of [stand,real])g.visible=seen&&!last||t>E-.05;for(const g of lamps)g.visible=g.userData.on=seen;client.root.visible=seen;editor.root.visible=seen&&last;own.visible=!last;display.visible=display.userData.on=seen&&last;
    for(const g of [bench,...trays,pencil,cup,loupe,wheel,base,cine,report])g.visible=!seen;
    real.rotation.y=.25+t*.55;

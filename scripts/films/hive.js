@@ -4,7 +4,7 @@
 importScripts('/scripts/films/kit.js');
 const A=5.2,B=10,C=15.2,D=20,E=self.wide?28.6:27,X=D+.12,Y=C+1.55; // the cuts to the phone in his hand, Y, and to the walk, X
 self.film={
- name:'hive',cut:[Y,X],tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:4.4,soft:.022,exposure:1.1,light:{sun:3.3,sky:1.3,fill:1.15,rim:2.1,warm:0xffe3b8,above:0xdfe9d6,below:0x4a4128},
+ name:'hive',cut:[Y,X],tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:4.4,soft:.022,exposure:1.2,reflect:.8,light:evening(),
  camera(t){
   self.way??=path([
    [0,.05,.72,.1,5.4,.12,-.62],[A-.9,.0,.52,.3,2.15,.10,-.10],[A+.2,.0,.55,.3,2.3,.14,.02],
@@ -19,14 +19,18 @@ self.film={
  async build(scene){
   (0,eval)(await(await fetch('/hive-model.js')).text());
   const spots=[[0,0,.40,0],[-1.72,-.62,.40,.26],[1.72,-.70,.40,-.24]];
+  scene.environment=skyRound(EVENING,{low:[.42,.40,.14],under:[.10,.13,.045]});
   const land=await outdoors(scene,{plate:3,radius:17,horizon:.60,eyeLevel:1.45,near:6,blades:9500,flowers:420,height:.13,power:.95,bare:(x,z)=>spots.some(([a,b])=>abs(x-a)<.36&&abs(z-b)<.34)});
   const h=self.buildHiveModel(T),box=h.group.children[0],parts=[...box.children];h.tick(0,.33);
   box.position.set(0,0,0);box.rotation.set(0,0,0);box.scale.setScalar(1);
+  // The model paints a dark patch behind the microphone and the recorder. Here the sun throws their shadow.
+  box.traverse(o=>{const p=o.geometry?.parameters;if(p&&(p.width===.46&&p.height===.69||p.width===.837))o.visible=false});
   for(const i of [22,23,24,26,27,29,30,31])parts[i].visible=false;
   const lid=new T.Group();for(let i=14;i<22;i++)lid.add(parts[i]);box.add(lid);
   const plain=()=>{const g=new T.Group();for(let i=0;i<22;i++)g.add(parts[i].clone());g.add(parts[32].clone());return g};
   const house=(o,[x,z,s,r])=>{const g=group(scene,o);g.scale.setScalar(s);g.rotation.y=r;g.position.set(x,1.15*s,z);return g};
   const yard=[house(box,spots[0]),house(plain(),spots[1]),house(plain(),spots[2])];giveWay([yard[1],.80],[yard[2],.80]);
+  yard.forEach(h=>soften(h,.5));
   // The inside of the hive: a dark box with the tops of the frames.
   const hollow=group(box);put(new T.BoxGeometry(1.36,.01,1.20),clay(0x140b05),0,.803,0,hollow);for(let i=0;i<9;i++)if(i!==4)put(rbox(1.34,.02,.075,.008),clay(0xc79a5c,{roughness:.8}),0,.812,-.50+i*.125,hollow);
 
@@ -56,7 +60,8 @@ self.film={
      days with its queen, and the average of every hour of that day. */
   const NX=29,NZ=18,N=NX*NZ,P=.074,field=group(scene),book=await(await fetch('/scripts/films/ui/hive-try.json')).json(),{columns:now,louder:odd,day:hours}=book.newqueen,own=Array.from({length:N},(_,n)=>book.base[floor(n/NX)]);
   const unit=new T.BoxGeometry(P*.80,1,P*.80);unit.translate(0,.5,0);
-  const bars=new T.InstancedMesh(unit,new T.MeshStandardMaterial({roughness:.42}),N),ghost=new T.InstancedMesh(unit,new T.MeshStandardMaterial({color:0x7df3c4,transparent:true,opacity:.34,roughness:.2,depthWrite:false,emissive:0x1c6b52,emissiveIntensity:.5}),N);
+  /* Turned by a visitor, the low sun would shine white off every top: there the columns are matt. */
+  const bars=new T.InstancedMesh(unit,new T.MeshStandardMaterial({roughness:orbit?.92:.42}),N),ghost=new T.InstancedMesh(unit,new T.MeshStandardMaterial({color:0x7df3c4,transparent:true,opacity:.34,roughness:orbit?.92:.2,depthWrite:false,emissive:0x1c6b52,emissiveIntensity:.5}),N);
   for(let n=0;n<N;n++)bars.setColorAt(n,new T.Color(0x1b0c41)); // with their colours from the start: given later, the card would have to make their material a second time
   bars.castShadow=true;bars.receiveShadow=true;ghost.renderOrder=6;bars.frustumCulled=ghost.frustumCulled=false;field.add(bars,ghost);
   const heat=['#1b0c41','#4a0c6b','#781c6d','#a52c60','#cf4446','#ed6925','#fb9b06','#f7d13d','#fcffa4'].map(c=>new T.Color(c)),warm=(v,o)=>{const q=clamp(v)*7.999,i=floor(q);return o.copy(heat[i]).lerp(heat[i+1],q-i)};

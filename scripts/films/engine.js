@@ -230,10 +230,11 @@ async function open({name,W,H,view,plain}){
  scene=new T.Scene();if(orbit)scene.fog=new T.Fog(0,1e3,1e4);camera=new T.PerspectiveCamera(film.lens??26,W/H,.1,80);scene.background=backdrop(film.tone);scene.environment=studio(renderer);
  const L={sun:3.2,sky:1.35,fill:1.1,rim:2.4,warm:0xffe3bd,above:0xcfe4ff,below:0x2a3b36,cool:0x9fd4ff,...film.light};
  const lamp=(color,power,x,y,z)=>{const l=new T.DirectionalLight(color,power);l.position.set(x,y,z);scene.add(l,l.target);return l};
- sun=lamp(L.warm,L.sun,-4.4,6.4,4.8);const fill=lamp(0xe2efff,L.fill,5,2.4,5.5),rim=lamp(L.cool,L.rim,3.5,4.2,-5.4);skyLight=new T.HemisphereLight(L.above,L.below,L.sky);scene.add(skyLight);sideLight=fill;
- sun.castShadow=true;sun.shadow.mapSize.setScalar(2048);const s=film.reach??3;Object.assign(sun.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:.5,far:24});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;sun.shadow.radius=(film.soft??.05)*23.5/(2*s);
- // The lights turn with the viewer, so that no side of the scene falls dark while the view goes round.
- self.follow=(turn)=>{const turnLamp=(l,x,y,z)=>{l.position.set(x*cos(turn)+z*sin(turn),y,-x*sin(turn)+z*cos(turn)).add(look);l.target.position.copy(look);l.target.updateMatrixWorld()};turnLamp(sun,-3.6,5.8,4.6);turnLamp(fill,4.6,1.8,4.6);turnLamp(rim,2.8,3.8,-5.2)};
+ const still=L.from,deep=still?46:24;sun=lamp(L.warm,L.sun,...(still||[-4.4,6.4,4.8]));const fill=lamp(0xe2efff,L.fill,5,2.4,5.5),rim=lamp(L.cool,L.rim,3.5,4.2,-5.4);skyLight=new T.HemisphereLight(L.above,L.below,L.sky);scene.add(skyLight);sideLight=fill;
+ sun.castShadow=true;sun.shadow.mapSize.setScalar(2048);const s=film.reach??3;Object.assign(sun.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:.5,far:deep});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;sun.shadow.radius=(film.soft??.05)*(deep-.5)/(2*s);
+ // The lights turn with the viewer, so that no side of the scene falls dark while the view goes round. In the open, where light.from
+ // says where the sun is, it stays there: the shadows lie still while the camera travels.
+ self.follow=(turn)=>{const turnLamp=(l,x,y,z)=>{l.position.set(x*cos(turn)+z*sin(turn),y,-x*sin(turn)+z*cos(turn)).add(look);l.target.position.copy(look);l.target.updateMatrixWorld()};if(still){sun.position.set(...still).add(look);sun.target.position.copy(look);sun.target.updateMatrixWorld()}else turnLamp(sun,-3.6,5.8,4.6);turnLamp(fill,4.6,1.8,4.6);turnLamp(rim,2.8,3.8,-5.2)};
  // While the film waits for a file, the card already hears of the materials that stand in the scene. It works on them beside everything else.
  if(orbit){const told=self.told,met=new Set();let due=false;self.told=to=>{told?.(to);if(to!==undefined||due)return;due=true;setTimeout(()=>{due=false;for(const o of scene.children)if(!o.isLight&&!met.has(o)){met.add(o);renderer.compile(o,camera,scene)}})}}
  self.told?.(.26);play=await film.build(scene);self.told?.(.78);if(wide){renderer.setSize(W,H,false);widen()}
@@ -275,7 +276,7 @@ function stage(t){
 /* Close by, the shadow has to be fine enough for fingers, and less light comes from all round. */
 let closeUp=false;
 function closeLight(c){
- if(!!c.soft===closeUp)return;closeUp=!!c.soft;const q=sun.shadow.camera,s=closeUp?.55:self.film.reach??3;Object.assign(q,{left:-s,right:s,top:s,bottom:-s});q.updateProjectionMatrix();sun.shadow.radius=(self.film.soft??.05)*23.5/(2*s);
+ if(!!c.soft===closeUp)return;closeUp=!!c.soft;const q=sun.shadow.camera,s=closeUp?.55:self.film.reach??3;Object.assign(q,{left:-s,right:s,top:s,bottom:-s});q.updateProjectionMatrix();sun.shadow.radius=(self.film.soft??.05)*(q.far-q.near)/(2*s);
  sun.shadow.normalBias=closeUp?.0055:.02;sun.shadow.bias=closeUp?-.0007:-.0004;const k=closeUp?1:-1;skyLight.intensity*=.58**k;sideLight.intensity*=.62**k;sun.intensity*=1.04**k;
 }
 // A view from the eyes of someone in the scene: his own head does not stand in it.
@@ -432,7 +433,7 @@ onmessage=async({data})=>{
   if(data.type==='open'){const info=await open(data);postMessage({type:'ready',...info})}
   else if(data.type==='places')postMessage({type:'places',list:data.times.map(places)});
   else if(data.type==='strains')postMessage({type:'strains',list:data.times.map(strains)});
-  else if(data.type==='surroundings'){const list=[];for(const [name,{picture,room,seed,look}] of Object.entries(self.surroundings||{}))list.push({name,room,seed,look,bytes:await(await picture.convertToBlob({type:'image/png'})).arrayBuffer()});postMessage({type:'surroundings',list})}
+  else if(data.type==='surroundings'){const list=[];for(const [name,{picture,room,seed,look}] of Object.entries(self.surroundings||{})){const b=await picture.convertToBlob({type:'image/png'}),large=b.size>2e7;if(large)await fetch('/given/'+name,{method:'POST',body:b});list.push({name,room,seed,look,bytes:large?new ArrayBuffer(0):await b.arrayBuffer()})}postMessage({type:'surroundings',list})}
   else if(data.type==='frame'){
    if(!self.warm){self.warm=true;frame(data.t)}
    frame(data.t);const blob=await sheetOf.convertToBlob({type:'image/jpeg',quality:.95}),bytes=await blob.arrayBuffer();postMessage({type:'frame',bytes},[bytes]);

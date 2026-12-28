@@ -1,15 +1,19 @@
 /* The examination room of health.js, drawn behind the people the same way as the rooms in kit.js: a window with
    blinds, a couch behind a curtain, a chart for the eyes, a light box with a picture of a head, a basin, a scale and a
    cabinet. As in many clinics the lower half of the wall has a coat that can be washed. */
-const CLINIC_TILES=['#a3a8a5','#a8adaa','#9fa4a2'];
+const CLINIC_TILES=['#c9c7be','#cfcdc5','#c4c2b9'];
 const clinicPlate=()=>plateOfRoom(async s=>{
- shell(s,0xefebe3,0x9fb0b0,0xf8f7f3,{skirt:0xcfd4cf,tiles:CLINIC_TILES});const white=clay(0xf6f7f5,{roughness:.45}),steel=metal(0xb4bcc0,{roughness:.28,metalness:.85}),teal=clay(0x3f8f88,{roughness:.75}),dark=clay(0x20292c,{roughness:.5});
+ shell(s,0xf5f1e9,0xc4bfb2,0xfaf8f3,{skirt:0xe4e3dc,tiles:CLINIC_TILES});const white=clay(0xf6f7f5,{roughness:.45}),steel=metal(0xb4bcc0,{roughness:.28,metalness:.85}),teal=clay(0x3f8f88,{roughness:.75}),dark=clay(0x20292c,{roughness:.5});
  put(new T.PlaneGeometry(20,1.12),clay(0x9fc3ba,{roughness:.55}),0,.62,.004,s);put(rbox(20,.05,.02,.006),clay(0x6fa198,{roughness:.6}),0,1.20,.012,s);
  // The window, its blinds half open.
  const wx=-3.35;{const view=await pictureOf(2);view.userData.glow=2.6;put(new T.PlaneGeometry(1.5,1.35),view,wx,1.95,.02,s)}for(const q of [-1,0,1])put(rbox(.05,1.43,.06,.008),white,wx+q*.76,1.95,.05,s);for(const q of [-1,1])put(rbox(1.57,.05,.06,.008),white,wx,1.95+q*.69,.05,s);put(rbox(1.7,.04,.18,.01),white,wx,1.22,.10,s);
  boxes([...Array(24)].map((_,i)=>[wx,2.60-i*.043,.115,1.48,.004,.034,0xf2f3ef]),s,{r:.2});put(rbox(1.52,.05,.06,.01),white,wx,2.64,.11,s);
+ // A second window stands near the right edge of the picture: the wall is laid round the scene mirrored (kit.js), so there are
+ // two of them side by side behind the desk. The roller blind is half up, small plants stand on the sill.
+ const ex=4.04,ew=1.06,ey=1.98,eh=1.50;{const view=await pictureOf(2);view.userData.glow=3.7;put(new T.PlaneGeometry(ew,eh),view,ex,ey,.02,s).userData.lamp=true}for(const q of [-1,0,1])put(rbox(q?.055:.040,eh+.06,.06,.008),white,ex+q*ew/2,ey,.05,s);put(rbox(ew-.02,.34,.012,.004),clay(0xf6f3ea,{roughness:.9}),ex,ey+eh/2-.17,.088,s);for(const q of [-1,1])put(rbox(ew+.08,.055,.06,.008),white,ex,ey+q*eh/2,.05,s);put(rbox(ew,.034,.05,.006),white,ex,ey+.24,.05,s);put(rbox(ew+.22,.045,.24,.012),white,ex,ey-eh/2-.045,.12,s);put(rbox(ew+.04,.09,.07,.014),white,ex,ey+eh/2+.02,.10,s);
+ for(const [x,k] of [[3.80,.80],[4.30,.62]]){const q=potPlant(k);q.position.set(x,ey-eh/2-.022,.14);s.add(q)}
  // The couch: steel legs, a soft top with a raised head end, a strip of paper over it.
- const couch=group(s);couch.position.set(-1.10,0,.62);for(const x of [-.82,.82])for(const z of [-.26,.26])put(new T.CylinderGeometry(.018,.018,.60,14),steel,x,.30,z,couch);put(rbox(1.92,.05,.64,.02),steel,0,.60,0,couch);put(rbox(1.32,.10,.62,.045),teal,.28,.675,0,couch);const head=put(rbox(.62,.10,.62,.045),teal,-.66,.775,0,couch);head.rotation.z=-.42;put(rbox(1.30,.006,.44,.003),white,.28,.729,0,couch);const pillow=put(rbox(.34,.10,.42,.048),white,-.74,.90,0,couch);pillow.rotation.z=-.42;put(rbox(.44,.18,.36,.02),white,1.30,.09,.12,couch);
+ const couch=group(s);couch.position.set(-1.10,0,.62);for(const x of [-.82,.82])for(const z of [-.26,.26])put(new T.CylinderGeometry(.018,.018,.60,14),steel,x,.30,z,couch);put(rbox(1.92,.05,.64,.02),steel,0,.60,0,couch);put(rbox(1.32,.10,.62,.045),teal,.28,.675,0,couch);const head=put(rbox(.62,.10,.62,.045),teal,-.66,.775,0,couch);head.rotation.z=-.42;put(rbox(1.30,.006,.44,.003),white,.28,.729,0,couch);const pillow=put(rbox(.34,.10,.42,.048),white,-.74,.90,0,couch);pillow.rotation.z=-.42;put(rbox(.44,.18,.34,.02),white,.35,.09,.56,couch);
  // The curtain hangs in folds from its rail and is drawn aside.
  put(new T.CylinderGeometry(.013,.013,2.5,14),steel,-1.35,2.32,1.02,s).rotation.z=PI/2;const fall=new T.PlaneGeometry(.78,1.86,90,14),f=fall.attributes.position;for(let i=0;i<f.count;i++){const x=f.getX(i),y=f.getY(i);f.setZ(i,.055*sin(x*46)*(1-.25*(y/1.86+.5))+.014*sin(x*17+y*2))}fall.computeVertexNormals();put(fall,clay(0xa9d3cb,{roughness:.9,side:T.DoubleSide}),-2.20,1.37,1.02,s);
  // The chart for the eyes: the same sign in four directions, smaller from line to line.
@@ -24,14 +28,15 @@ const clinicPlate=()=>plateOfRoom(async s=>{
  put(rbox(.98,.60,.09,.02),white,1.52,1.88,.05,s);put(new T.PlaneGeometry(.90,.52),new T.MeshBasicMaterial({map:slice,toneMapped:false}),1.52,1.88,.098,s);
  // The basin with its tap and a soap bottle, then the scale with its measuring rod.
  put(rbox(.50,.17,.40,.06),white,1.02,.80,.22,s);put(rbox(.14,.62,.14,.04),white,1.02,.42,.12,s);tubeOf([v3(1.02,.88,.10),v3(1.02,1.05,.10),v3(1.02,1.09,.17),v3(1.02,1.04,.23)],.011,steel,s);put(new T.CylinderGeometry(.032,.032,.13,20),clay(0x5aa7c4,{roughness:.3}),1.22,.95,.16,s);
- put(rbox(.36,.07,.48,.02),dark,2.28,.035,.42,s);put(rbox(.045,1.95,.03,.008),steel,2.28,1.0,.22,s);put(rbox(.20,.13,.04,.02),white,2.28,1.18,.25,s);put(rbox(.03,.02,.26,.006),steel,2.28,1.86,.34,s);
+ put(rbox(.36,.07,.48,.02),dark,.10,.035,.42,s);put(rbox(.045,1.95,.03,.008),steel,.10,1.0,.22,s);put(rbox(.20,.13,.04,.02),white,.10,1.18,.25,s);put(rbox(.03,.02,.26,.006),steel,.10,1.86,.34,s);
  {const face=put(new T.CylinderGeometry(.155,.155,.03,48),white,1.03,2.56,.025,s);face.rotation.x=PI/2;put(new T.TorusGeometry(.157,.011,12,64),dark,1.03,2.56,.04,s);for(let i=0;i<12;i++)put(rbox(.006,i%3?.016:.028,.004,.001),dark,1.03+.128*sin(i*PI/6),2.56+.128*cos(i*PI/6),.042,s).rotation.z=-i*PI/6;for(const [l,a] of [[.075,-PI/3],[.112,PI/3]])put(rbox(.009,l,.005,.002),dark,1.03+.5*l*sin(a),2.56+.5*l*cos(a),.045,s).rotation.z=-a}
  put(rbox(.12,.22,.11,.02),white,.80,1.24,.06,s);put(rbox(.28,.30,.12,.02),white,1.36,1.32,.065,s);put(rbox(.22,.05,.02,.002),clay(0xf4f1ea),1.36,1.155,.075,s);
  // The cabinet: glass doors, medicine on the shelves.
- const cab=group(s);cab.position.set(3.25,0,.24);put(rbox(1.36,.72,.42,.012),white,0,.42,0,cab);for(const q of [-.34,.34]){put(rbox(.64,.62,.012,.006),clay(0xe6eae8,{roughness:.5}),q,.42,.214,cab);put(rbox(.10,.014,.02,.005),steel,q,.66,.228,cab)}put(rbox(1.36,1.18,.02,.006),clay(0xd3dcda),0,1.38,-.19,cab);for(const q of [-1,1])put(rbox(.03,1.18,.38,.008),white,q*.665,1.38,0,cab);put(rbox(.03,1.18,.03,.008),white,0,1.38,.18,cab);
+ const cab=group(s);cab.position.set(2.76,0,.24);put(rbox(1.36,.72,.42,.012),white,0,.42,0,cab);for(const q of [-.34,.34]){put(rbox(.64,.62,.012,.006),clay(0xe6eae8,{roughness:.5}),q,.42,.214,cab);put(rbox(.10,.014,.02,.005),steel,q,.66,.228,cab)}put(rbox(1.36,1.18,.02,.006),clay(0xd3dcda),0,1.38,-.19,cab);for(const q of [-1,1])put(rbox(.03,1.18,.38,.008),white,q*.665,1.38,0,cab);put(rbox(.03,1.18,.03,.008),white,0,1.38,.18,cab);
  const stock=[];for(let r=0;r<4;r++){const y=.80+r*.29;put(rbox(1.32,.016,.36,.004),white,0,y,0,cab);let a=-.62;while(a<.56){const k=random(),w=.06+.08*random(),h=.08+.13*random();if(k<.72){const c=['#2f7fa8','#d9e4ea','#5b9fbf','#d9b24a','#b84a3e','#4f9470','#2a5f8a','#8fb9cc'][floor(8*random())];stock.push([a+w/2,y+.008+h/2,.02,w-.004,h,.14,'#f1f2ee'],[a+w/2,y+.008+h*(w>.1?.30:.70),.0215,w-.002,h*(w>.1?.34:.22),.14,c])}else if(k<.9){const b=put(new T.CylinderGeometry(w*.42,w*.42,h*.8,16),clay([0x8a5a2c,0xf3f4f1,0x5b9fbf][floor(3*random())],{roughness:.3}),a+w/2,y+.008+h*.4,.05,cab);put(new T.CylinderGeometry(w*.22,w*.22,.03,12),white,b.position.x,y+.02+h*.8,.05,cab)}a+=w+.006}}boxes(stock,cab,{r:.03,rough:.6});put(rbox(1.40,.03,.42,.008),white,0,1.985,0,cab);
  const p=potPlant(2.2);p.position.set(-4.35,0,.5);s.add(p);for(const x of [-3,0,3])put(rbox(1.25,.03,.45,.01),lit(0xfdfcf5,1.25,{userData:{glow:4}}),x,3.28,2.0,s).userData.lamp=true;
-},{fov:ROOM.fov,back:0xe6ece8,sky:1.55,sunny:2.0,light:{
- // Two windows on the left, which the films never show, and the ceiling lights. The low sun comes through one of them.
- windows:[[-6.19,.95,1.5,0,1.95,0,0,0,2.2,15,15.3,15.4],[-6.19,.95,4.4,0,1.95,0,0,0,2.2,15,15.3,15.4],...[-3,0,3].map(x=>[x-.62,3.26,1.78,1.24,0,0,0,0,.44,5,4.8,4.4])],
+},{fov:ROOM.fov,back:0xe6ece8,sky:1.55,sunny:2.0,light:{bright:.62,
+ // Two windows on the left, which the films never show, the one on the right edge, and the ceiling lights. The low sun comes
+ // through one of the left ones.
+ windows:[[3.51,1.23,.09,1.06,0,0,0,1.16,0,7,7.1,6.7],[-6.19,.95,1.5,0,1.95,0,0,0,2.2,15,15.3,15.4],[-6.19,.95,4.4,0,1.95,0,0,0,2.2,15,15.3,15.4],...[-3,0,3].map(x=>[x-.62,3.26,1.78,1.24,0,0,0,0,.44,8,7.7,7.1])],
  sun:{from:[-6.2,1.0,4.6],power:[9.4,7.0,4.6],soft:.007},panes:[[-6.2,1.0,1.94,3.05,3.62],[-6.2,2.0,2.94,3.05,3.62],[-6.2,1.0,1.94,3.70,4.27],[-6.2,2.0,2.94,3.70,4.27]]}});

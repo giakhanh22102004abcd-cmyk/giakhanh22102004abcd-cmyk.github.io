@@ -3,20 +3,20 @@
    frames differ: the light from a near person comes in under a wide angle, from a far one under a narrow angle.
    From above the order of the frames is the order of the distances. The frames are where the camera really
    sees the figures, not drawn by hand. */
-importScripts('/scripts/films/kit.js','/scripts/films/crossing.js');
+importScripts('/scripts/films/kit.js','/scripts/films/crossing.js','/scripts/films/mopeds.js','/scripts/films/town.js');
 const A=5,B=9.6,C=13.6,D=20.2,E=26.2,FREEZE=3.5;
 /* The eye of the phone: where it stands and where it looks. In the second and third step the viewer stands
    exactly there, so that the photo and the street behind it are one. */
 const LENS=[.12,1.62,4.90],AIM=[.05,1.02,-1.5],SEES=39,HANGS=1.15;
 const course=(()=>{const d=AIM.map((v,i)=>v-LENS[i]),l=Math.hypot(...d),u=d.map(v=>v/l),far=4,at=LENS.map((v,i)=>v+u[i]*far),tilt=Math.asin(-u[1]),turn=Math.atan2(-u[0],-u[2]);
- const keys=[[0,.2,1.05,.6,10.6,.20,-.62,26],[2.8,.1,1.15,1.4,8.0,.14,-.24,26],[A-1.0,.12,1.30,1.5,6.2,.10,-.10,29],[A+.45,...at,far,tilt,turn,47],[C-.15,...at,far,tilt,turn,43.5],
-  [C+1.9,.05,1.05,.55,11.2,.24,.70,36],[D-.3,.05,1.0,.30,12.0,.31,.98,36],[D+2.0,.0,.5,-1.1,17.6,.86,1.55,26],[E-1.6,.1,.5,-1.6,21.6,1.0,2.7],[E-.5,.1,.7,-.6,14.5,.70,4.6],[E,.2,1.05,.6,10.6,.20,2*PI-.62]].map(k=>k.length<8?[...k,26]:k);
+ const keys=[[0,.35,1.60,.0,11.6,.105,-.62,31],[2.8,.1,1.32,1.2,8.6,.11,-.26,29],[A-1.0,.12,1.30,1.5,6.2,.10,-.10,29],[A+.45,...at,far,tilt,turn,47],[C-.15,...at,far,tilt,turn,43.5],
+  [C+1.9,.05,1.05,.55,11.2,.24,.70,36],[D-.3,.05,1.0,.30,12.0,.31,.98,36],[D+2.0,.0,.5,-1.1,17.6,.86,1.55,26],[E-1.6,.1,.5,-1.6,21.6,1.0,2.7],[E-.5,.1,.7,-.6,14.5,.70,4.6],[E,.35,1.60,.0,11.6,.105,2*PI-.62,31]].map(k=>k.length<8?[...k,26]:k);
  return t=>{let k=0;while(k<keys.length-2&&t>=keys[k+1][0])k++;const a=keys[k],b=keys[k+1],w=clamp((t-a[0])/(b[0]-a[0])),e=w*w*(3-2*w),q=a.map((x,n)=>mix(x,b[n],e));return {at:[q[1],q[2],q[3]],far:Math.exp(mix(Math.log(a[4]),Math.log(b[4]),e)),tilt:q[5],turn:q[6],lens:q[7]}}})();
 self.film={
- name:'yolo',tone:'slate',steps:[A,B-A,C-B,D-C,E-D],reach:9.5,soft:.022,exposure:1.06,light:{sun:3.3,sky:1.25,fill:1.0,rim:2.0,warm:0xffdcae,above:0xdfe8f2,below:0x5b5650},
+ name:'yolo',tone:'slate',steps:[A,B-A,C-B,D-C,E-D],reach:12,soft:.016,exposure:1.10,reflect:.9,light:{from:SUN.clone().multiplyScalar(24).toArray(),sun:4.6,sky:.55,fill:.35,rim:.35,warm:0xffcb90,above:0xb9cdea,below:0x8a7458},
  camera:course,
  async build(scene){
-  await crossing(scene);
+  await townCrossing(scene);
   /* Seven people: where they start, which way they walk, what they wear. The last one takes the photo. */
   const cast=[[-.55,1.25,1,.55,0x3f7d9c,0x2f3a48,0xc4936c,0x1d1715],[1.75,-.15,-1,.62,0xb9553f,0x3b3f45,0xba875f,0x2a1d16],[-2.15,-1.95,1,.70,0x5a7f4f,0x4a4238,0xcda079,0x3a2418],[.45,-3.6,1,.66,0xd9a441,0x303a4a,0xc4936c,0x15100e],[1.75,-5.6,-1,.72,0x6c5a8c,0x3a3f46,0xb98660,0x2a1d16],[-.90,-7.8,1,.75,0xe0dccf,0x35506b,0xc08f68,0x1d1715]];
   const bag=colour=>{const g=new T.Group(),m=clay(colour,{roughness:.8});put(rbox(.46,.60,.22,.08),m,0,.45,-.27,g);put(rbox(.32,.24,.09,.04),m,0,.32,-.40,g);for(const s of [-1,1])tubeOf([v3(s*.16,.78,-.21),v3(s*.185,.882,-.05),v3(s*.19,.838,.125),v3(s*.19,.70,.196),v3(s*.195,.54,.212),v3(s*.225,.38,.180),v3(s*.335,.27,.02),v3(s*.24,.22,-.20)],.024,m,g);return g};
@@ -77,7 +77,7 @@ self.film={
   }
   {const first=frames.find(q=>q.rank===0),last=frames.find(q=>q.rank===5),corner=(q,b,x2,y2)=>p=>photo.localToWorld(p.set(q[b].x+x2*q[b].w/2,q[b].y+y2*q[b].h/2,.01));
    self.anchors={body:corner(first,'body',1,.1),head:corner(first,'head',1,.4),near:p=>first.big.getWorldPosition(p),far:p=>last.big.getWorldPosition(p),phone:p=>p.copy(from),ground:p=>{const w=walkers[order[2]].m.root.position;p.set(w.x,.05,w.z).lerp(foot,.35)}}}
-  const tag=(n,colour,size)=>{const g=card(size,size,sheet(150,150,(q,w)=>{q.fillStyle=colour;q.fillRect(0,0,w,w);q.fillStyle='#10202a';q.font='700 100px "DejaVu Sans",sans-serif';q.textAlign='center';q.fillText(String(n),w/2,w/2+36)}),{r:size/2});scene.add(g);return g},high=near.map((q,n)=>tag(n+1,q,.62)),scan=put(new T.PlaneGeometry(PW,.010),lit(0x5ff0b4,1.4,{transparent:true}),0,0,.008,photo),glow2=put(new T.PlaneGeometry(PW,.12),new T.MeshBasicMaterial({map:sheet(16,128,(x,w,h)=>{const q=x.createLinearGradient(0,0,0,h);q.addColorStop(0,'#ffffff00');q.addColorStop(1,'#ffffff');x.fillStyle=q;x.fillRect(0,0,w,h)}),transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,opacity:.22}),0,0,.007,photo);scan.castShadow=glow2.castShadow=false;
+  const tag=(n,colour,size)=>{const g=card(size,size,sheet(150,150,(q,w)=>{q.fillStyle=colour;q.fillRect(0,0,w,w);q.fillStyle='#10202a';q.font='700 100px "DejaVu Sans",sans-serif';q.textAlign='center';q.fillText(String(n),w/2,w/2+36)}),{r:size/2});g.userData.flat=true;scene.add(g);return g},high=near.map((q,n)=>tag(n+1,q,.62)),scan=put(new T.PlaneGeometry(PW,.010),lit(0x5ff0b4,1.4,{transparent:true}),0,0,.008,photo),glow2=put(new T.PlaneGeometry(PW,.12),new T.MeshBasicMaterial({map:sheet(16,128,(x,w,h)=>{const q=x.createLinearGradient(0,0,0,h);q.addColorStop(0,'#ffffff00');q.addColorStop(1,'#ffffff');x.fillStyle=q;x.fillRect(0,0,w,h)}),transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,opacity:.22}),0,0,.007,photo);scan.castShadow=glow2.castShadow=false;
   const rays=near.map(q=>{const m=put(new T.PlaneGeometry(1,1),lit(q,1.0,{transparent:true,side:T.DoubleSide}),0,0,0,scene);m.castShadow=false;m.rotation.x=-PI/2;return m}),spots2=near.map(q=>{const g=halo(.50,q,1.1,.035);scene.add(g);return g}),foot=v3(.12,.03,4.9);
   return (t,i,c)=>{
    aim(c);move(t<FREEZE?t:t>E-.02?0:FREEZE);self.walkOn?.();const alone=dissolve(S(A-.75,A-.25,t)*(1-S(C+.75,C+1.25,t)));shooter.root.visible=alone<.5;

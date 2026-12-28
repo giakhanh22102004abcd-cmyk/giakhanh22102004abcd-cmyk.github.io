@@ -177,13 +177,15 @@ async function build(level){
   leaf.scale.setScalar(SIZE);leaf.rotation.set(.1+.04*sin(t*.9),.15+.04*sin(t*.7)+face,turn+.025*sin(t*1.1));
   leaf.position.copy(stem).sub(at.copy(PETIOLE).multiplyScalar(SIZE).applyQuaternion(leaf.quaternion));
  };
- sway(0,0);root.updateMatrixWorld(true);
+ sway(0,0);root.updateMatrixWorld(true);thinLeaves(grove);
 
  // The hives. The first one has a microphone and a recorder.
  const h=self.buildHiveModel(T),box=h.group.children[0],parts=[...box.children];
  h.tick(0,.33);
  box.position.set(0,0,0);box.rotation.set(0,0,0);box.scale.setScalar(1);
  parts[22].visible=false;for(const i of [23,24,26,27])parts[i].visible=false;
+ // The dark patch that the model paints behind the microphone: here the sun throws the shadow.
+ box.traverse(o=>{const p=o.geometry?.parameters;if(p&&(p.width===.46&&p.height===.69||p.width===.837))o.visible=false});
  parts.slice(28).forEach(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&abs(o.position.y+.68)<.02)o.scale.setScalar(0)});
  const house=(object,x,z,size,angle)=>{const g=new T.Group();g.add(object);g.scale.setScalar(size);g.rotation.y=angle;g.position.set(x,floorAt(x,z)+1.13*size,z);root.add(g);return g};
  const plain=new T.Group();for(const i of [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17])plain.add(parts[i].clone());
@@ -244,15 +246,16 @@ async function build(level){
  },drawn:-1};
 }
 async function open({canvas,anyGPU,level}){
- renderer=makeRenderer(canvas,anyGPU,1.1);
+ renderer=makeRenderer(canvas,anyGPU,1.24);
  scene=new T.Scene();camera=new T.PerspectiveCamera(26,1,.3,60);
- scene.environment=studio(renderer);
+ scene.environment=skyRound(EVENING);
  const lamp=(color,power,x,y,z)=>{const l=new T.DirectionalLight(color,power);l.position.set(x,y,z);scene.add(l,l.target);return l};
- const sun=lamp(0xffdcae,4.2,-4.6,6.6,5.6);
- scene.add(new T.HemisphereLight(0xd9e8d2,0x35462a,1.12));
- lamp(0xe8f0ec,1.15,5.5,2.2,6);lamp(0xf0ecc4,2.2,5.5,4.2,-5.6);
- sun.target.position.set(1.3,-.6,-.1);sun.castShadow=true;sun.shadow.mapSize.setScalar(level>2?3072:1536);
- Object.assign(sun.shadow.camera,{left:-4.6,right:4.6,top:3.6,bottom:-3.6,near:1,far:20});
+ // The same low sun as in the films, see evening() in places.js.
+ const L=evening(),sun=lamp(L.warm,L.sun,0,0,0);
+ scene.add(new T.HemisphereLight(L.above,L.below,L.sky));
+ lamp(0xe2efff,L.fill,5.5,2.2,6);lamp(0x9fd4ff,L.rim,3.5,4.2,-5.4);
+ sun.target.position.set(1.3,-.6,-.1);sun.position.copy(EVENING).multiplyScalar(13).add(sun.target.position);sun.castShadow=true;sun.shadow.mapSize.setScalar(level>2?3072:1536);
+ Object.assign(sun.shadow.camera,{left:-5.2,right:5.2,top:3.9,bottom:-3.9,near:1,far:26});
  sun.shadow.bias=-.0005;sun.shadow.normalBias=.018;sun.shadow.radius=2.5;
  renderer.shadowMap.autoUpdate=false;
  garden=await build(level);scene.add(garden.root);

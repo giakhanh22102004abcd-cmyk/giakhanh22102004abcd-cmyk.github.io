@@ -117,7 +117,7 @@ async function plateOfRoom(build,{blur=0,soft=.20,fov=46,at=[0,1.35,0],from=[0,1
  outOfFocus(c,soft*size/fov);c.room=true;return c;
 }
 /* The live scene takes these pictures from a file, so that no visitor has to wait while his machine builds a room that
-   only stands out of focus. surroundings.mjs writes them from the film, together with the place where the random
+   only stands out of focus. paint.mjs writes them, together with the place where the random
    numbers stand afterwards: all that is built next comes out as in the film. Without the file it is drawn as before. */
 async function behind(name,draw){
  try{
@@ -170,17 +170,36 @@ const libraryPlate=()=>plateOfRoom(async s=>{
  for(const q of [-.21,.21])link(v3(1.95+q,0,1.02),v3(1.95+q,2.62,.46),.022,wood,s);for(let i=1;i<9;i++){const k=i/9.2;link(v3(1.74,2.62*k,mix(1.02,.46,k)),v3(2.16,2.62*k,mix(1.02,.46,k)),.016,wood,s)}
  for(const x of [-3.2,-1.05,1.05,3.2])pendant(s,x,1.6,2.40,0x1f5a48,1.9);
 },{fov:ROOM.fov,back:0x2c4a4c,sky:1.25,sunny:2.4,light:{bright:1.0,windows:[...besides(13),...hung([-3.2,-1.05,1.05,3.2],1.6,2.40,150)],...lowSun(3.6,4.7,1.9,3.0,{from:[-8.8,1.1,3.9]})}});
-/* A small film studio: a paper backdrop on its stands, soft boxes, rolls of paper, a rack with cameras and cases. */
+/* A photo studio in an old workshop, by day: white brick, tall windows with steel bars, a roll of paper between two soft
+   boxes, more rolls against the wall, a rack with cameras and cases. The windows stand at the right edge, so that the wall,
+   which is laid round the scene mirrored, has a whole row of them. */
+const brickwork=()=>{const c=new OffscreenCanvas(1024,1024),x=c.getContext('2d'),W=128,H=1024/24;x.fillStyle='#c9c1b3';x.fillRect(0,0,1024,1024);
+ for(let r=0;r<24;r++){const tone=Array.from({length:8},()=>random());for(let i=-1;i<8;i++){const k=tone[(i+8)%8],v=k<.08?212:226+20*k;x.fillStyle=`rgb(${v|0},${v-5|0},${v-14|0})`;x.beginPath();x.roundRect(i*W+(r%2)*W/2+3,r*H+3,W-6,H-6,4);x.fill()}}const m=texture(c);m.wrapS=m.wrapT=T.RepeatWrapping;return m};
+const softboxFace=()=>texture((()=>{const c=new OffscreenCanvas(256,320),x=c.getContext('2d'),g=x.createRadialGradient(128,160,10,128,160,190);g.addColorStop(0,'#fffaf0');g.addColorStop(.55,'#fff1da');g.addColorStop(1,'#e2cda8');x.fillStyle=g;x.fillRect(0,0,256,320);return c})());
 const studioPlate=()=>plateOfRoom(async s=>{
- shell(s,0x56616b,0x7b8086,0x2d3339,{skirt:0x2b3238,boards:['#6f7479','#7f858a','#5e6368']});const dark=clay(0x15181b,{roughness:.5}),steel=metal(0x8f979d,{roughness:.35});
- put(new T.PlaneGeometry(2.7,2.70),clay(0x2f7f74,{roughness:.9}),-1.25,1.36,.42,s);const sweep=put(new T.PlaneGeometry(2.7,1.5),clay(0x2f7f74,{roughness:.9}),-1.25,.008,1.17,s);sweep.rotation.x=-PI/2;put(new T.CylinderGeometry(.07,.07,2.9,24),clay(0xd8d8d4),-1.25,2.74,.42,s).rotation.z=PI/2;for(const q of [-1,1])put(new T.CylinderGeometry(.018,.018,2.85,12),steel,-1.25+q*1.5,1.42,.42,s);
- for(const [x,y,w,h] of [[-3.45,1.95,.85,1.10],[.62,2.10,.70,.95]]){put(rbox(w+.07,h+.07,.16,.03),dark,x,y,1.0,s);put(rbox(w,h,.02,.02),lit(0xffeed2,.96,{userData:{glow:3}}),x,y,1.09,s).userData.lamp=true;put(new T.CylinderGeometry(.016,.016,y,10),dark,x,y/2,.95,s);for(let i=0;i<3;i++){const a=i*2.1+.4;link(v3(x,.42,.95),v3(x+.34*cos(a),.01,.95+.30*sin(a)),.012,dark,s)}}
- [0xc2543f,0xd9a53f,0x3d6f94,0xe5e0d4,0x51446b].forEach((c,i)=>{const r=put(new T.CylinderGeometry(.045,.045,2.3+.09*(i%3),20),clay(c,{roughness:.85}),1.32+i*.125,1.15,.16+.02*(i%2),s);r.rotation.z=.025*(i-2);r.rotation.x=-.05});
- const rack=group(s);rack.position.set(3.15,0,.35);for(const q of [-1,1])for(const z of [-.18,.18])put(new T.CylinderGeometry(.014,.014,2.2,10),steel,q*.88,1.1,z,rack);const cases=[];for(let r=0;r<5;r++){put(rbox(1.80,.022,.42,.005),steel,0,.16+r*.47,0,rack);let a=-.80;while(a<.62){const k=random(),y=.172+r*.47;if(k<.42){const w=.26+.14*random(),h=.16+.14*random();cases.push([a+w/2,y+h/2,0,w,h,.30,[0x23282d,0x2f363c,0x6b7278,0xa9793f][floor(4*random())]]);a+=w+.04}
+ shell(s,0xefe9de,0xb79a78,0xf7f4ee,{skirt:0xe6dfd2,boards:['#b0977a','#c4ad8f','#9f8567']});const dark=clay(0x1a1d20,{roughness:.5}),steel=metal(0x8f979d,{roughness:.35}),pine=clay(0xc7a578,{roughness:.7}),frame=clay(0x272c30,{roughness:.45});
+ {const m=brickwork();m.repeat.set(20/1.76,3.3/1.80);put(new T.PlaneGeometry(20,3.3),clay(0xffffff,{map:m,roughness:.9}),0,1.65,.004,s)}
+ // The windows: two of three metres of steel and glass, the garden behind them, a sill with small plants.
+ const view=await pictureOf(2);view.userData.glow=2.9;const x0=1.86,wide=2.74,y0=.96,high=2.04;
+ put(new T.PlaneGeometry(wide,high),view,x0+wide/2,y0+high/2,.03,s).userData.lamp=true;for(let i=0;i<=4;i++)put(rbox(i%4?.030:.060,high+.06,.06,.006),frame,x0+wide*i/4,y0+high/2,.055,s);for(let i=0;i<=4;i++)put(rbox(wide+.06,i%4?.026:.060,.06,.006),frame,x0+wide/2,y0+high*i/4,.055,s);
+ put(rbox(wide+.24,.05,.26,.010),clay(0xf4efe5,{roughness:.6}),x0+wide/2,y0-.05,.13,s);for(const [x,k] of [[2.16,.62],[2.62,.42],[4.24,.70]]){const p=potPlant(k);p.position.set(x,y0-.025,.15);s.add(p)}
+ {const jar=(x,h,c)=>{put(new T.CylinderGeometry(.035,.040,h,24),clay(c,{roughness:.2}),x,y0-.025+h/2,.15,s);put(new T.CylinderGeometry(.022,.022,.035,20),dark,x,y0-.010+h,.15,s)};jar(3.10,.16,0x0f5a44);jar(3.22,.22,0x9a6a34);jar(3.36,.13,0xd9d2c4);jar(3.80,.19,0x2f5f74)}
+ // Apple boxes under them.
+ for(const [x,y,w,h,r] of [[2.35,.10,.52,.20,.03],[2.38,.30,.50,.20,-.04],[2.33,.45,.46,.10,.05]]){const b=put(rbox(w,h,.32,.010),pine,x,y,.42,s);b.rotation.y=r;put(rbox(.13,.035,.33,.012),dark,x,y+.02,.42,s).rotation.y=r}
+ // The roll of sage paper: it hangs from a pole and runs out over the floor in one curve.
+ {const w=2.72,hang=2.72,out=1.7,bend=.42,z0=.34,rows=[],pos=[],uv=[],ix=[];for(let i=0;i<=6;i++)rows.push([mix(hang,bend,i/6),z0]);for(let i=1;i<=10;i++){const f=i/10*PI/2;rows.push([bend*(1-sin(f)),z0+bend*(1-cos(f))])}rows.push([.004,z0+out]);
+  rows.forEach(([y,z],j)=>{for(const q of [-1,1]){pos.push(-.98+q*w/2,max(.004,y),z);uv.push((q+1)/2,j/(rows.length-1))}});for(let j=0;j<rows.length-1;j++){const k=2*j;ix.push(k,k+2,k+1,k+1,k+2,k+3)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();put(g,clay(0x86a891,{roughness:.92,side:T.DoubleSide}),0,0,0,s);
+  put(new T.CylinderGeometry(.075,.075,2.95,28),clay(0x86a891,{roughness:.9}),-.98,2.76,.32,s).rotation.z=PI/2;for(const q of [-1,1]){const x=-.98+q*1.56;put(new T.CylinderGeometry(.017,.017,2.86,14),steel,x,1.43,.32,s);for(let i=0;i<3;i++){const a=i*2.1+.5;link(v3(x,.50,.32),v3(x+.30*cos(a),.012,.32+.26*sin(a)),.012,steel,s)}}}
+ for(const [x,y,w,h] of [[-2.98,2.06,.80,1.06],[.98,2.12,.72,.98]]){put(rbox(w+.08,h+.08,.20,.03),dark,x,y,.92,s);put(rbox(w,h,.012,.02),new T.MeshBasicMaterial({map:softboxFace(),toneMapped:false}),x,y,1.03,s).userData.lamp=true;s.children.at(-1).material.userData.glow=2.6;put(new T.CylinderGeometry(.016,.016,y,10),dark,x,y/2,.88,s);for(let i=0;i<3;i++){const a=i*2.1+.4;link(v3(x,.46,.88),v3(x+.34*cos(a),.01,.88+.30*sin(a)),.012,dark,s)}}
+ [0xc9705a,0xe0b352,0x6b9ab4,0xf1eadc,0x7b9a83,0xd6a3a4].forEach((c,i)=>{const r=put(new T.CylinderGeometry(.048,.048,2.24+.10*(i%3),24),clay(c,{roughness:.88}),.94+i*.128,1.14,.17+.03*(i%2),s);r.rotation.z=.022*(i-2.5);r.rotation.x=-.05});
+ // The rack: pine boards between steel posts, cases, lenses, cardboard boxes.
+ const rack=group(s);rack.position.set(-3.82,0,.32);for(const q of [-1,1])for(const z of [-.18,.18])put(new T.CylinderGeometry(.014,.014,2.3,10),steel,q*.80,1.15,z,rack);const cases=[];
+ for(let r=0;r<5;r++){put(rbox(1.66,.030,.42,.006),pine,0,.16+r*.48,0,rack);let a=-.74;while(a<.54){const k=random(),y=.176+r*.48;if(k<.44){const w=.24+.14*random(),h=.16+.15*random();cases.push([a+w/2,y+h/2,0,w,h,.30,[0xd9c9ac,0xb98d5a,0x3f6f63,0xe9e3d6,0x51606b,0xc2794f][floor(6*random())]]);a+=w+.035}
    else if(k<.72){put(rbox(.15,.105,.08,.015),dark,a+.09,y+.053,.05,rack);const l=put(new T.CylinderGeometry(.038,.044,.09,24),dark,a+.09,y+.053,.135,rack);l.rotation.x=PI/2;a+=.22}
-   else if(k<.92){const h=.09+.08*random();put(new T.CylinderGeometry(.042,.042,h,24),dark,a+.05,y+h/2,.04,rack);put(new T.CylinderGeometry(.0425,.0425,.012,24),clay(0xb23a2e),a+.05,y+h*.7,.04,rack);a+=.13}else a+=.12}}boxes(cases,rack,{r:.03,rough:.5});
- put(rbox(8,.03,.05,.008),dark,0,3.1,1.5,s);for(let i=0;i<6;i++){const x=-3.6+i*1.45,l=put(new T.CylinderGeometry(.05,.06,.16,20),dark,x,2.98,1.5,s);l.rotation.x=-.6;put(ball3(.04,14),lit(0xffe2b4,1.7),x,2.91,1.55,s)}
-},{fov:ROOM.fov,back:0x3a434d,sky:1.35,sunny:2.4,light:{bright:1.05,windows:[...besides(15),[-3.87,1.40,1.11,.85,0,0,0,1.10,0,13,11.6,9.4],[.27,1.63,1.11,.70,0,0,0,.95,0,13,11.6,9.4],...hung([-3.6,-2.15,-.7,.75,2.2,3.65],1.55,2.92,60)]}});
+   else if(k<.92){const h=.09+.08*random();put(new T.CylinderGeometry(.042,.042,h,24),dark,a+.05,y+h/2,.04,rack);put(new T.CylinderGeometry(.0425,.0425,.012,24),clay(0xb23a2e),a+.05,y+h*.7,.04,rack);a+=.13}else a+=.12}}boxes(cases,rack,{r:.03,rough:.6});
+ {const tall=potPlant(2.5);tall.position.set(1.72,0,.62);s.add(tall)}
+ put(rbox(9.2,.03,.05,.008),dark,0,3.12,1.5,s);for(let i=0;i<6;i++){const x=-3.6+i*1.45,l=put(new T.CylinderGeometry(.05,.06,.16,20),dark,x,3.0,1.5,s);l.rotation.x=-.6;put(ball3(.04,14),lit(0xffe2b4,1.5),x,2.93,1.55,s)}
+},{fov:ROOM.fov,sky:1.45,sunny:2.4,light:{bright:.70,windows:[...besides(15),inWall(3.23,1.98,2.74,2.04,6),[-3.38,1.53,1.05,.80,0,0,0,1.06,0,7,6.3,5.1],[.62,1.63,1.05,.72,0,0,0,.98,0,7,6.3,5.1],...hung([-3.6,-2.15,-.7,.75,2.2,3.65],1.55,2.92,26)],...lowSun(3.75,4.75,1.9,3.0,{from:[-8.8,1.1,3.9]})}});
 /* Clothes: a shirt on a hanger, a rail full of them, folded piles, parcels. */
 /* A T-shirt on a hanger: the cloth falls in folds from the shoulders, the short sleeves hang down at the sides.
    Front and back are two sheets that meet at the seams. */

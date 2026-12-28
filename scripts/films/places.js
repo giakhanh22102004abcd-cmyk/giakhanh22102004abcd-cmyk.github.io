@@ -1,5 +1,35 @@
 /* Real places for the films. The far view is one of the site's own photographs, thrown out of focus
    the way a lens does it, wrapped round the scene. The ground in front of it is modelled. */
+/* The orchard and the apiary lie in the low sun of the late afternoon. It stands still (light.from, see engine.js). */
+const EVENING=v3(-.82,.50,.46).normalize(),evening=(o={})=>({from:EVENING.clone().multiplyScalar(20).toArray(),sun:6.2,sky:.85,fill:.50,rim:.6,warm:0xffd8a4,above:0xc6dcee,below:0x64743a,...o});
+/* What shines on things in the open from all round: a blue sky that is golden near the sun, low: what stands along the horizon, brighter
+   where the sun shines on it, under: the ground. */
+const skyRound=(sun,{low=[.20,.24,.10],under=[.09,.12,.045]}={})=>{
+ const room=new T.Scene(),dome=new T.Mesh(new T.SphereGeometry(10,48,32),new T.ShaderMaterial({side:T.BackSide,toneMapped:false,uniforms:{sun:{value:sun},low:{value:v3(...low)},under:{value:v3(...under)}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 d;uniform vec3 sun,low,under;
+void main(){vec3 n=normalize(d);float h=n.y,s=max(0.,dot(n,sun));vec3 sky=mix(vec3(1.05,.88,.66),vec3(.30,.46,.76),smoothstep(0.,.55,h))+vec3(1.7,1.05,.50)*pow(s,9.)+vec3(16.,11.,6.5)*pow(s,260.);
+float lit=.55+.75*max(0.,-dot(normalize(vec3(n.x,0.,n.z)),normalize(vec3(sun.x,0.,sun.z))));
+gl_FragColor=vec4(h>.0?mix(low*lit,sky,smoothstep(.14,.32,h)):mix(under,low*lit,smoothstep(-.12,0.,h)),1.);}`}));
+ room.add(dome);const maker=new T.PMREMGenerator(renderer),map=maker.fromScene(room,.02).texture;maker.dispose();return map;
+};
+/* A leaf is thin: with the sun behind it, it glows. Its two sides are one surface, so the place where its shadow is looked up is always
+   moved towards the sun, whichever side is seen. Otherwise it would lie half in its own shade and show a pattern of dots. */
+const thin=(m,{tint=[1.44,1.72,.48]}={})=>{
+ const before=m.onBeforeCompile,key=m.customProgramCacheKey.call(m);m.customProgramCacheKey=()=>key+'thin'+tint;
+ m.onBeforeCompile=(q,r)=>{before.call(m,q,r);
+  q.vertexShader=q.vertexShader.replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replace('vec4 shadowWorldPosition;',`vec4 shadowWorldPosition;
+#if NUM_DIR_LIGHT_SHADOWS>0
+{vec3 away=vec3(directionalShadowMatrix[0][0][2],directionalShadowMatrix[0][1][2],directionalShadowMatrix[0][2][2]);shadowWorldNormal*=dot(shadowWorldNormal,away)>0.?-1.5:1.5;}
+#endif`));
+  q.fragmentShader=q.fragmentShader.replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>
+void RE_Direct_Leaf(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in PhysicalMaterial material,inout ReflectedLight reflectedLight){
+RE_Direct_Physical(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
+reflectedLight.directDiffuse+=saturate(-dot(geometryNormal,directLight.direction))*directLight.color*RECIPROCAL_PI*material.diffuseColor*vec3(${tint.map(x=>x.toFixed(3)).join(',')});}
+#undef RE_Direct
+#define RE_Direct RE_Direct_Leaf`)};
+ return m;
+};
+/* The leaves of the durian tree of durian-model.js: those of its crown, and the large one in front. */
+const thinLeaves=root=>root.traverse(o=>{const m=o.material;if(m?.isMeshStandardMaterial&&m.map&&(m.roughness===.52||m.bumpMap===m.map)&&!m.userData.thin){m.userData.thin=true;thin(m)}});
 async function plateOf(n){ // the four photographs in film-scenes.webp: 0 living room, 1 clinic, 2 durian orchard, 3 apiary
  const image=await createImageBitmap(await(await fetch('/assets/film-scenes.webp')).blob()),s=image.width/2,c=new OffscreenCanvas(s,s);
  c.getContext('2d').drawImage(image,(n%2)*s+5,floor(n/2)*s+5,s-10,s-10,0,0,s,s);return c;
