@@ -64,7 +64,7 @@ function isAbout() {
 }
 function tellAbout(again) {
   const on = isAbout(); if (on === present && !again) return; const turned = present !== null && on !== present; present = on; root.classList.toggle('off', !on); sign_.className = `about ${on ? 'on' : 'gone'}`;
-  sign_.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24">${on ? '<circle cx="12" cy="12" r="7"/>' : '<path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a.7.7 0 0 0-.9-.9 9.9 9.9 0 1 0 12.9 12.9.7.7 0 0 0-.9-.9z"/>'}</svg><span>${on ? 'Online' : 'Off'}</span><em>${on ? say(', gọi được ngay', ', you can call him now') : say(', nhắn tin nhé', ', please write to him')}</em>`; sign_.hidden = false; if (turned) robot?.off?.(!on);
+  sign_.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24">${on ? '<circle cx="12" cy="12" r="7"/>' : '<path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a.7.7 0 0 0-.9-.9 9.9 9.9 0 1 0 12.9 12.9.7.7 0 0 0-.9-.9z"/>'}</svg><span>${on ? 'Online' : 'Off'}</span><em>${on ? say(', gọi được ngay', ', you can call him now') : say(', nhắn tin nhé', ', please write to him')}</em>`; sign_.hidden = false; const ready = get('#ready'); ready.textContent = on ? say('Khánh đang online', 'Online now') : say('Khánh đang nghỉ', 'Off right now'); ready.hidden = false; if (turned) robot?.off?.(!on);
 }
 async function askSwitch() {
   if (!SWITCH || document.hidden) return; try { const kept = JSON.parse(sessionStorage.getItem('gk-bio-off') || 'null'); if (kept && Date.now() - kept.asked < 24e4) { flipped = kept.flipped; return tellAbout(); } } catch {}
@@ -98,7 +98,7 @@ const SCAN = {
   save: {key: get('.save'), title: ['Quét để lưu số', 'Scan to save me'], again: ['Tải tệp', 'Get file'], does: ['lưu tên, số và email của Khánh', 'save my name, phone and email'], told: ['Quét mã để lưu số vào điện thoại', 'Scan the code to save my number']}
 };
 const nameCodes = () => {
-  for (const which in SCAN) { const word = SCAN[which].key.querySelector('span'); word.textContent = asked === which && desk.classList.contains('turned') ? say(...SCAN[which].again) : say(word.dataset.vi, word.dataset.en); }
+  for (const which in SCAN) { const word = SCAN[which].key.querySelector('[data-en]'); word.textContent = asked === which && desk.classList.contains('turned') ? say(...SCAN[which].again) : say(word.dataset.vi, word.dataset.en); }
   const {title, does} = SCAN[asked] || {title: ['Quét để liên hệ', 'Scan to contact me'], does: ['mở trang này trên điện thoại', 'open this page on a phone']};
   get('#scan').textContent = say(...title);
   if (asked) get('.back b').textContent = say(...title);
@@ -430,6 +430,15 @@ desk.addEventListener('lost', event => {
 // Once, when everything has come to rest, a light runs over the number and the telephone rings.
 const shine = () => { if (raised && figures.classList.contains('cast')) raised.shine(); else briefly(figures, 'shine', 1400); setTimeout(() => tiles?.shine(), 620); };      // from the number it runs on to the key that calls it
 const greet = () => { shine(); briefly(get('.call'), 'act', 950); };
+/* Where one presses: a hand of light shows it, twice, and the key goes down under it. While he is off, it is the key that writes to him. Whoever has pressed one of them already needs no showing. */
+let handAt = -1e9, already = false;
+const invites = () => {
+  const on = isAbout(), key = get(on ? '.call' : '.quick a'); if (on) { briefly(key, 'act', 950); tiles?.shine(); }
+  if (already || calm.matches || chat?.open || pass.open || performance.now() - handAt < 24e3) return; handAt = performance.now();
+  const hand = document.createElement('i'); hand.className = 'tap'; hand.setAttribute('aria-hidden', 'true'); hand.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8.6 12.6V4.4a1.9 1.9 0 0 1 3.8 0v5.5l5 1.1a2.7 2.7 0 0 1 2.1 3.1l-.7 4.2a3.7 3.7 0 0 1-3.7 3.1h-3.6a3.8 3.8 0 0 1-3-1.4l-4-5a1.6 1.6 0 0 1 2.3-2.2z"/></svg>'; key.append(hand);
+  for (const at of [620, 1300]) setTimeout(() => tiles?.dip(key), at); setTimeout(() => hand.remove(), 2700);
+};
+for (const key of all('.number, .reach :is(.call, .key), .reachable a')) key.addEventListener('click', () => { already = true; });
 desk.addEventListener('landed', () => { if (!robot) greet(); }, {once: true});      // where the robot is, it does so when it points at the number
 const drawers = new Promise(done => document.readyState === 'complete' ? done() : document.addEventListener('DOMContentLoaded', done, {once: true}));      // this script comes first, so that every key answers at once; what draws comes after it
 const sized = () => new Promise(done => { if (desk.clientWidth || !window.ResizeObserver) return done(); const seen = new ResizeObserver(() => { if (desk.clientWidth) { seen.disconnect(); done(); } }); seen.observe(desk); });      // a page made ready out of sight has no width yet
@@ -480,7 +489,7 @@ function welcome(from, able) {
   try { if (sessionStorage.getItem('gk-bio-chao')) return; sessionStorage.setItem('gk-bio-chao', '1'); } catch {}
   const hello = day === 'Tết' ? say('Chúc mừng năm mới!', 'Happy Lunar New Year!') : day ? say(`Chúc mừng năm mới ${day}!`, `Happy New Year ${day}!`) : !on ? say('Khánh đang nghỉ.', 'He is off right now.') : from ? say(`Chào bạn từ ${from} sang!`, `Hello to you from ${from}!`) : say('Chào bạn!', 'Hello!');
   if (!on) return message(hello + say('\nBạn nhắn tin nhé, Khánh trả lời sau', '\nWrite to him, he will answer later'), {time: 5200});
-  message(!able || !broad.matches ? hello : hello + (bubble.classList.contains('brief') ? say('\nBấm dấu hỏi để trò chuyện với mình nhé', '\nPress the question mark to talk with me') : say('\nBấm Hỏi để trò chuyện với mình nhé', '\nPress Ask to talk with me')), {time: 4600});
+  message(!broad.matches ? hello : hello + say('\nKhánh đang online, bạn gọi ngay nhé!', '\nHe is online now, just call him!'), {time: 4600});
 }
 
 /* His number and the keys below it, cast in enamel. Whoever has colours of his own, or a device that is too slow for it, keeps those of the page. */
@@ -496,7 +505,7 @@ function cast(here) {
 const bubble = document.createElement('button'); let hush = null, ears = null, chat = null, aside = null;      // aside: something it says by the way; hush: how to stop it; ears: where it is heard; chat: where it is asked
 bubble.type = 'button'; bubble.className = 'bubble'; bubble.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path class="horn" d="M6 3.2h12a4 4 0 0 1 4 4v6.4a4 4 0 0 1-4 4h-5.8L6.8 21.6v-4H6a4 4 0 0 1-4-4V7.2a4 4 0 0 1 4-4Z"/><path class="wave" d="M9.6 8.5a2.4 2.4 0 1 1 3.4 2.4c-.7.4-1 .8-1 1.5M12 14.6v.01"/><rect class="hush" x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor"/></svg><span></span>';
 const voiced = () => { bubble.lastChild.textContent = hush ? say('Dừng', 'Stop') : say('Hỏi', 'Ask'); bubble.setAttribute('aria-label', hush ? say('Dừng, đừng nói nữa', 'Stop speaking') : say('Hỏi robot về Khánh: robot trả lời thành tiếng', 'Ask the robot about Khánh: it answers aloud')); bubble.setAttribute('aria-expanded', !!chat?.open); bubble.classList.toggle('on', !!hush); };
-const voice = () => import('./voice.js?v=6'), asked_ = () => import('./ask.js?v=2'); for (const what of ['pointerenter', 'pointerdown', 'focus']) bubble.addEventListener(what, () => { voice().catch(() => {}); asked_().catch(() => {}); });
+const voice = () => import('./voice.js?v=6'), asked_ = () => import('./ask.js?v=3'); for (const what of ['pointerenter', 'pointerdown', 'focus']) bubble.addEventListener(what, () => { voice().catch(() => {}); asked_().catch(() => {}); });
 const aloud = how => { if (navigator.audioSession) navigator.audioSession.type = how; }, listens = (how = 'playback') => { const Sound = window.AudioContext || window.webkitAudioContext; if (!Sound) return; aloud(how); ears = ears || new Sound(); ears.resume(); };      // an iPhone switched to silent speaks as well, once it is asked to; only a press may open what one hears with
 async function speaks({name, when, mute, feels, over, wanted}) {
   const who = robot; if (!who) throw new Error('nobody there'); hush?.(); aside?.(); await voice(); if (robot !== who) throw new Error('it has gone');
@@ -510,8 +519,8 @@ function noises(name) {
 }
 async function mumbles(name) {
   const who = robot; if (!ears || hush || !who || document.hidden || hushed() || chat?.hears) return;
-  aside?.(); let over = false; const end = () => { over = true; }; aside = end; await voice().catch(() => {}); if (over || hush || robot !== who || !window.liveVoice) return; aloud(chat?.open ? 'playback' : 'ambient'); ears.resume();
-  const stop = await window.liveVoice.mutter(`says/${isEn() ? 'en' : 'vi'}-${name}.mp3?v=1`, ears, {robot: who, kid: name.startsWith('kid'), wanted: () => !over && !hush, over() { if (aside === stop) aside = null; if (!hush) { ears.suspend(); aloud('auto'); } }}).catch(() => null); if (stop && !over) aside = stop; else stop?.();
+  aside?.(); let over = false; const end = () => { over = true; }; aside = end; const quits = () => { if (aside === end) aside = null; }; await voice().catch(() => {}); if (over || hush || robot !== who || !window.liveVoice) return quits(); aloud(chat?.open ? 'playback' : 'ambient'); ears.resume();
+  const stop = await window.liveVoice.mutter(`says/${isEn() ? 'en' : 'vi'}-${name}.mp3?v=1`, ears, {robot: who, kid: name.startsWith('kid'), wanted: () => !over && !hush, over() { if (aside === stop) aside = null; if (!hush) { ears.suspend(); aloud('auto'); } }}).catch(() => null); if (stop && !over) aside = stop; else { stop?.(); quits(); }
 }
 // Told to open one of his places, or to press a key, the robot goes there itself and does it with both feet. What takes too long for the browser to let it open a new page, opens in this one.
 function sends(what) {
@@ -550,10 +559,10 @@ async function company() {
   // Whoever comes from one of his places is greeted with its sign
   const trail = `${document.referrer} ${location.search} ${navigator.userAgent}`, place = [['tiktok', /tiktok|ttclid|musical_ly|bytedance/i], ['instagram', /instagram|igsh/i], ['facebook', /facebook\.com|fb\.com|fbclid|messenger\.com|FBA[NV]|FB_IAB/i], ['github', /\/\/github\.com/i], ['notion', /notion\.(so|site|com)/i]].find(([, known]) => known.test(trail))?.[0];
   const hello = feast() || place && await signOf(get(`.shelf .${place}`)).catch(() => null); if (live !== here) return who.leave();
-  here.canvas.after(who.canvas, who.touch); if (!here.quiet) { here.receive(who); who.cost(); who.cost(); } robot = who; const waves = who.enter(greet, hello);
+  here.canvas.after(who.canvas, who.touch); if (!here.quiet) { here.receive(who); who.cost(); who.cost(); } robot = who; const waves = who.enter(greet, hello), after = calm.matches ? 0 : waves > 5.2 && waves < 9 ? waves * 1000 - 1100 : 2300;      // not in front of the number that it is just throwing
   setTimeout(() => {      // it says so while it waves
-    if (robot !== who) return; const able = !!(window.AudioContext || window.webkitAudioContext); if (able) { voiced(); who.touch.after(bubble); } setTimeout(() => { if (robot === who && !hush && !chat?.open) welcome(place && get(`.shelf .${place} b`).textContent, able); }, calm.matches ? 0 : max0(waves * 1000 - 2200));
-  }, calm.matches ? 0 : 2300);
+    if (robot !== who) return; const able = !!(window.AudioContext || window.webkitAudioContext); if (able) { voiced(); who.touch.after(bubble); } setTimeout(() => { if (robot === who && !hush && !chat?.open) welcome(place && get(`.shelf .${place} b`).textContent, able); }, calm.matches ? 0 : max0(waves * 1000 + 100 - after));
+  }, after);
   const ears = new AbortController(), hear = (what, act, whom = document) => whom.addEventListener(what, act, {passive: true, signal: ears.signal}); desk.addEventListener('lost', () => ears.abort(), {once: true});
   // Whatever one is about to press, its sign comes up on its face. The keys below it, it points at; for the rest a glance will do.
   let over = null; const show = (key, long) => signOf(key).then(sign => { if (robot === who && (long || over === key)) who.shows(sign, key, long || (key.closest('.reach') ? 0 : 1.6), !!key.closest('.reach')); });
@@ -572,7 +581,7 @@ async function company() {
     who.poke(greet, event); if (!touch.matches || who.touch.dataset.known) return; who.touch.dataset.known = '1';      // a mouse finds out by itself, a finger is told once
     setTimeout(() => { if (robot === who) message(say('Giữ ngón tay trên robot để nhấc nó lên', 'Hold a finger on the robot to pick it up') + (ar.hidden ? '' : say('. Bấm AR để đặt nó vào phòng bạn', '. Tap AR to put it in your room')), {time: ar.hidden ? 3400 : 5200}); }, 1300);
   });
-  hear('glance', () => { blocks?.wave(); if (!pass.open) live?.nod(.4); }, desk); hear('number', shine, desk); hear('tread', event => raised?.tap(event.detail), desk); hear('press', event => raised?.press(...event.detail), desk); hear('figures', event => Object.assign(event.detail, raised?.spots()), desk); hear('landed', event => tiles?.dip(event.detail), desk); hear('knock', event => { if (pass.open) return; live?.nod(.16); const ring = document.createElement('i'), [x, y] = event.detail; ring.className = 'ring'; Object.assign(ring.style, {left: x + 'px', top: y + 'px'}); desk.append(ring); setTimeout(() => ring.remove(), 700); }, desk);      // it knocks on the glass between it and the visitor      // what it looks at answers, and so do the figures below the edge it walks along
+  hear('glance', () => { blocks?.wave(); if (!pass.open) live?.nod(.4); }, desk); hear('number', shine, desk); hear('calls', invites, desk); hear('tread', event => raised?.tap(event.detail), desk); hear('press', event => raised?.press(...event.detail), desk); hear('figures', event => Object.assign(event.detail, raised?.spots()), desk); hear('landed', event => tiles?.dip(event.detail), desk); hear('knock', event => { if (pass.open) return; live?.nod(.16); const ring = document.createElement('i'), [x, y] = event.detail; ring.className = 'ring'; Object.assign(ring.style, {left: x + 'px', top: y + 'px'}); desk.append(ring); setTimeout(() => ring.remove(), 700); }, desk);      // it knocks on the glass between it and the visitor      // what it looks at answers, and so do the figures below the edge it walks along
   hear('utter', event => { mumbles(event.detail); }, desk); hear('noise', event => noises(event.detail), desk);
   hear('ledge', event => { const at = blocks?.place(event.detail.el), a = desk.getBoundingClientRect(); if (at) event.detail.at = [at[0] - a.left, at[1] - a.top]; }, desk);
   hear('stomp', event => { const el = event.detail; blocks?.tread(el); tiles?.dip(el); if (el.closest('.rows')) briefly(el, 'trodden', 500); }, desk);

@@ -500,7 +500,8 @@ window.liveRobot = async function ({desk, still, bubble, day, off = false}) {
     rouse(); utter('woke'); aim = null; feel('wow'); puff('!'); jump(.90); soon(.75, () => { feel('tired'); stretch([arms[1]], 2.15, 1.20, .95); }); for (let i = 0; i < 5; i++) soon(.95 + i * .15, () => { arms[1][1].to = i % 2 ? 1.20 : .82; }); soon(1.8, () => { point(false); feel(); glad.to = 1; wave = 1.3; });
     soon(3.2, () => { glad.to = 0; if (off) tells(); else home(() => next()); }); wake();
   };
-  const tells = () => { const key = desk.querySelector('.quick .key'); if (!key) return home(() => next()); aim = middle(key); say('chat'); point(true); soon(2.4, () => { rest(); next(3); }); };      // he is off: better write to him
+  const tells = () => { const key = desk.querySelector('.quick .key'); if (!key) return home(() => next()); aim = middle(key); say('chat'); point(true); calls(); soon(2.4, () => { rest(); next(3); }); };      // he is off: better write to him
+  const calls = () => desk.dispatchEvent(new Event('calls'));      // look, here one reaches him: the page shows which key that is
   const utter = what => { if (heard_) desk.dispatchEvent(new CustomEvent('utter', {detail: what})); }, sounds = what => { if (heard_) desk.dispatchEvent(new CustomEvent('noise', {detail: what})); };      // something it says while it is busy, and the noise it makes: only for whoever has just had to do with it, never by itself
   const number = () => middle(desk.querySelector('.number')), places = () => middle(desk.querySelector('.shelf')), next = (after = 0) => soon(after + .4 + random() * 1.1, live);
   // What he works on: it looks at the two words, one after the other, and its face shows a seedling, for which it stretches, and then a heartbeat, which goes through it
@@ -566,7 +567,7 @@ window.liveRobot = async function ({desk, still, bubble, day, off = false}) {
   const acts = {
     works() { if (works()) next(4.5); else live(); },
     him() { aim = HIM; soon(.35, () => { stretch([arms[1]], 1.70, .75, .70); }); for (let i = 0; i < 5; i++) soon(.6 + i * .17, () => { arms[1][1].to = i % 2 ? .75 : .10; }); soon(1.6, () => { point(false); }); soon(2.0, () => { aim = null; }); next(2.1); },      // it waves to him
-    number() { aim = number(); lean.to = .09; point(true); desk.dispatchEvent(new Event('number')); soon(1.5, rest); next(1.7); },
+    number() { aim = number(); lean.to = .09; point(true); desk.dispatchEvent(new Event('number')); soon(1.0, () => { aim = middle(desk.querySelector('.call')); calls(); }); soon(2.4, rest); next(2.6); },
     places() { aim = places(); stretch([arms[1]], 1.35, .10, .85); desk.dispatchEvent(new Event('glance')); soon(.2, () => jump(.60)); soon(1.7, rest); next(1.9); },
     stroll() {                                // forward to the edge and along it, over his number: the figures below answer to its steps
       const [a, b] = roam(EDGE), far = b - a > .22 ? a + random() * .10 : b; walk(HOME, EDGE, () => walk(far, EDGE, () => { aim = number(); bow.to = .42; soon(.5, () => { point(true); }); soon(1.5, () => { rest(); glad.to = 1; jump(.70); }); soon(2.3, () => { glad.to = 0; home(() => next()); }); }), .22, far < HOME);
@@ -661,7 +662,7 @@ window.liveRobot = async function ({desk, still, bubble, day, off = false}) {
     },
     rings() {                                 // its telephone rings: it is for him
       feel('wow'); shiver = .8; puff('note'); soon(.5, () => { feel(); phone.to = 1; stretch([arms[1]], 2.62, .20, .55); tilt.to = -.10; aim = [STAND[0] + .3, STAND[1] + .3, .5]; }); soon(1.1, () => { feel('chat'); for (let i = 0; i < 9; i++) soon(i * .15, () => { face[5].to = i % 2 ? .1 : .4 + random() * .7; }); }); soon(2.6, () => { feel(); nod.v += 2; }); soon(3.0, () => { aim = HIM; glad.to = 1; tilt.to = 0; stretch([arms[1]], 1.45, .15, .45); puff(document.documentElement.lang === 'en' ? 'For you!' : 'Anh Khánh ơi!'); });
-      soon(4.9, () => { phone.to = 0; rest(); aim = middle(desk.querySelector('.call')); point(true); say('phone'); }); soon(6.4, rest); next(6.6);
+      soon(4.9, () => { phone.to = 0; rest(); aim = middle(desk.querySelector('.call')); point(true); say('phone'); calls(); }); soon(6.4, rest); next(6.6);
     },
     plays() {                                 // a ball comes rolling in: it stops it with its foot, plays it up onto its head a few times, and sends it off his shoe
       const z = BACK + .015; Object.assign(ball, {to: 1, on: .01, z, y: OAK + ROUND, v: 0, w: 0, falls: 0, heads: 0, off: false, by: null}); ball.x = edge(); ball.u = .26 + .85 * max(0, STAND[0] - .11 - ball.x); grab.style.pointerEvents = ''; desk.append(grab); count_ = 0; eyeing = true; feel('wow');
@@ -715,13 +716,13 @@ window.liveRobot = async function ({desk, still, bubble, day, off = false}) {
     },
     hop() { feel('laugh'); stretch(arms, 1.90, .30, .20); jump(.85); soon(.42, () => jump(1.05)); soon(1.05, () => { point(false); feel(); }); next(1.2); },
     wait() {                                  // hands on its hips, a foot that taps: is nobody going to ring him?
-      stretch(arms, 1.02, -1.85, .28); tapping = true; tilt.to = .12; feel('tired'); soon(1.9, () => { feel(); tapping = false; tilt.to = 0; point(false); aim = middle(desk.querySelector('.call')); point(true); say('phone'); }); soon(3.4, rest); next(3.6);
+      stretch(arms, 1.02, -1.85, .28); tapping = true; tilt.to = .12; feel('tired'); soon(1.9, () => { feel(); tapping = false; tilt.to = 0; point(false); aim = middle(desk.querySelector('.call')); point(true); say('phone'); calls(); }); soon(3.4, rest); next(3.6);
     },
     dials(shine) {                            // out of the room and down onto his number, from figure to figure, as one dials it; and then it shows what to press
       if (!steps(() => {
         let i = 0; const on = () => { if (++i < way.xs.length) return soon(.02, () => onto(i, on)); aim = null; soon(.10, () => { whirl = 1; onto(i - 1, shown, .080); }); }, shown = () => {
           feel('star'); puff('star', 3); soon(.55, () => { feel(); });
-          soon(.62, () => { press(0, 0); point(true); say('phone'); aim = middle(desk.querySelector('.call')); shine ? shine() : desk.dispatchEvent(new Event('number')); }); soon(2.2, () => { rest(); home(() => next()); });
+          soon(.62, () => { press(0, 0); point(true); say('phone'); aim = middle(desk.querySelector('.call')); shine ? shine() : desk.dispatchEvent(new Event('number')); soon(.75, calls); }); soon(2.4, () => { rest(); home(() => next()); });
         }; feel('firm'); on();
       })) return shine ? false : live(); return true;
     }
@@ -749,15 +750,28 @@ window.liveRobot = async function ({desk, still, bubble, day, off = false}) {
     soon(7.4, () => { typing = false; feel('think'); aim = [STAND[0] + .30, STAND[1] + .22, .3]; tilt.to = .10; }); soon(8.4, () => { lab.writes(true, T('đúng 97,4%', '97.4% right'), 'good'); sounds('right'); tilt.to = 0; aim = null; feel('star'); puff('star', 3); stretch(arms, 2.0, .3, .3); squash.v = -1.2; });
     if (long > 11) soon(10, () => { rest(); labours(long - 9.4, then); }); else soon(9.8, () => { lab.closes(); then(); });
   };
+  // His number in light, above its head; and from there down to its place
+  const throws = () => {
+    const el = desk.querySelector('.number'), node = el?.firstElementChild?.firstChild, text = node?.data?.trim() || ''; if (!lab || lazy || !/^[+\d][\d ]+$/.test(text)) return false; const spot_ = () => { const a = desk.getBoundingClientRect(), r = document.createRange(), xs = []; let y = 0; [...node.data].forEach((c, i) => { if (!c.trim()) return; r.setStart(node, i); r.setEnd(node, i + 1); const b = r.getBoundingClientRect(); xs.push((b.left + b.right) / 2 - a.left); y = (b.top + b.bottom) / 2 - a.top; }); return [xs, y]; };
+    const en = document.documentElement.lang === 'en', T = (vi, other) => en ? other : vi, down = () => [STAND[0], STAND[1] + .13, .16], size = parseFloat(getComputedStyle(el).fontSize), wide_ = tall ? .80 : .74, over_ = tall ? .415 : .445, x_ = max(tall ? .16 : .235, (12 - ox) / m - HOME + wide_ / 2);
+    STAND[0] = HOME; STAND[2] = -.050; plant(); open.x = open.to = 1; seat.x = seat.to = 1; lap.x = lap.to = 1; absorbed = typing = true; feel('firm'); aim = down(); stretch(arms, .50, .30, 1.95); arms.flat().forEach(s => { s.x = s.to; }); fit(); tag = 'work';
+    screen(true, 'code', 'khanh.py'); [T('ten = "Đặng Gia Khánh"', 'name = "Đặng Gia Khánh"'), T('nghe = "AI Engineer"', 'job = "AI Engineer"'), T(`so = "${text}"`, `phone = "${text.replace(/ /g, '')}"`), T('chieu(so)', 'show(phone)')].forEach((line_, i) => soon(.22 + i * .34, () => lab.writes(true, line_))); soon(.2, () => { screen(false, 'net', T('đang học', 'learning')); }); soon(.7, () => lab.learns(false));
+    soon(1.42, () => { typing = false; stretch([arms[1]], 2.30, .15, .45); lean.to = .05; }); soon(1.68, () => { stretch([arms[1]], .50, .30, 1.95); arms[1][0].v = -12; squash.v += 1.2; lean.to = 0; });      // and Enter
+    soon(1.76, () => { sounds('open'); lab.opens('up', 'sum', text, () => [STAND[0] + x_, STAND[1] + over_, .06], wide_, wide_ * .185); aim = [STAND[0] + x_ * .8, STAND[1] + over_, .30]; feel('star'); });
+    soon(2.62, () => { stretch(arms, 2.35, .20, .30); lean.to = -.03; }); soon(2.84, () => { stretch(arms, .95, .35, .60); arms.forEach(arm => { arm[0].v = -14; }); squash.v += 1.4; lean.to = 0; aim = number(); feel('firm'); lab.shoots('up', ...spot_(), size); });
+    soon(3.09, () => desk.dispatchEvent(new Event('number'))); soon(3.86, () => { lab.closes('up'); feel('laugh'); calls(); aim = middle(desk.querySelector('.call')); }); tag = '';
+    soon(4.35, () => { quits('work'); absorbed = typing = false; lap.to = 0; lab.closes(); rest(); feel('wow'); puff('!'); aim = null; nod.v -= 1.5; }); soon(4.85, () => { seat.to = 0; feel('laugh'); jump(.80); }); soon(5.4, () => { feel(); if (!goal) walk(HOME, BACK, null, .30); }); return true;
+  };
   // The little one does as it does, goes to work on his number, and then they dance
   const leads = site => {
     const {kid} = lab, near = [HOME - .228, OAK, BACK + .055]; absorbed = true; lab.kid.aim = 'him'; lab.hops(.03);
-    const dances = () => { kid.works = false; kid.copies = true; feel('laugh'); utter('kid2'); soon(.2, () => { stretch([arms[0]], 1.12, .02, .42); }); soon(.75, () => { puff('star', 3, seen_([HOME - .15, OAK + .15, BACK + .05])); squash.v = -1; }); soon(1.5, () => { point(false); absorbed = false; kid.until = clock() + 26; acts.pops(); }); };
+    const dances = () => { calls(); kid.works = false; kid.copies = true; feel('laugh'); utter('kid2'); soon(.2, () => { stretch([arms[0]], 1.12, .02, .42); }); soon(.75, () => { puff('star', 3, seen_([HOME - .15, OAK + .15, BACK + .05])); squash.v = -1; }); soon(1.5, () => { point(false); absorbed = false; kid.until = clock() + 26; acts.pops(); }); };
     aim = [site[0], OAK + .08, .22]; feel('laugh'); utter('follow'); soon(.7, () => { kid.copies = true; aim = null; stretch(arms, 2.45, .10, .20); }); soon(1.5, () => { stretch([arms[0]], 1.5, .1, .2); stretch([arms[1]], .4, -.1, .2); tilt.to = .18; }); soon(2.2, () => { stretch([arms[1]], 1.5, .1, .2); stretch([arms[0]], .4, -.1, .2); tilt.to = -.18; }); soon(2.9, () => { tilt.to = 0; point(false); whirl = 1; jump(.9); }); soon(3.9, () => { feel('star'); jump(.8); });
     soon(4.8, () => {                         // and now to work
       feel('laugh'); aim = number(); point(true); say('phone'); if (!line() || !lab.works(near, dances)) { rest(); lab.hops(.05); return soon(.6, dances); } const looks = () => { if (!kid.works) return; aim = [kid.at[0], kid.at[1] + .1, kid.at[2] + .2]; soon(.12, looks); }; kid.works = true; soon(.9, () => { point(false); say(''); looks(); feel('wow'); });
     });
   };
+  const ASKS = ['wait', 'rings', 'number', 'dials']; let asks = 0, fun = 0;      // whatever it does, before long it comes back to why people are here: to ring him
   const ORDER = ['dials', 'works', 'builds', 'codes', 'hides', 'plays', 'mails', 'slides', 'blows', 'five', 'selfies', 'pops', 'like', 'rings', 'stroll', 'wink', 'rides', 'trains', 'places', 'teeters', 'sit', 'thinks', 'knock', 'dance', 'number', 'wonder', 'flips', 'pace', 'him', 'wait', 'hop', 'stretch'], HERE = ['him', 'wonder', 'hop', 'stretch', 'wink'], BLIND = ['stroll', 'pace', 'dance', 'pops', 'hop', 'stretch', 'sit', 'knock', 'teeters', 'five'], turns = [...ORDER];      // HERE: what it can do while words of its own stand beside it, BLIND: while it watches the pointer
   function live() {
     ordered = false;      // told to do something, it does that to the end: a pointer that merely passes by, or a card that is closed, does not keep it from it
@@ -766,6 +780,7 @@ window.liveRobot = async function ({desk, still, bubble, day, off = false}) {
     if (minding) { veil().catch(() => {}); blink(); return soon(1.5 + random() * 2.5, () => { if (minding) acts[HERE[floor(random() * HERE.length)]](); else live(); }); }      // it is being talked to
     veil().catch(() => {}); blink(); const hour = new Date(Date.now() + 252e5).getUTCHours(); if ((hour > 21 || hour < 5) && !aim && random() < .22) return acts.yawns(); if (hour > 4 && hour < 8 && !aim && random() < .15) return acts.trains();      // by the clock of Da Nang
     heard_ = false; if (turns.length < 5) turns.push(...ORDER.filter(what => !turns.includes(what)).sort(() => random() - .5));
+    if (++fun > 3 && !aim && !told() && !off) { fun = 0; const what = ASKS[asks++ % 4]; if (what !== 'dials' || !lazy) return acts[what](); }
     const at = turns.findIndex(what => (what !== 'dials' && what !== 'slides' || !lazy) && (!told() || HERE.includes(what)) && (!aim || BLIND.includes(what))); if (at < 0) return next(.5); acts[turns.splice(at, 1)[0]]();
   }
 
@@ -843,7 +858,8 @@ window.liveRobot = async function ({desk, still, bubble, day, off = false}) {
       const go_ = (x, z, then, pace, on = false) => { goal = {x, z, then, pace, on}; wake(); }; STAND[0] = -.135; STAND[2] = -.70; plant(); open.x = open.to = 1; feel('shy'); fit();
       soon(.15, () => go_(-.255, -.70, () => { feel('wow'); lean.to = .10; soon(.40, () => { lean.to = 0; go_(-.42, -.58, () => { feel('star'); puff(document.documentElement.lang === 'en' ? 'Boo!' : 'Ú òa!'); puff('star', 3); stretch(arms, 2.2, .2, .3); jump(1.0); soon(.60, () => { point(false); feel(); walk(HOME, BACK, null, .75); }); }, .8, true); }); }, .50)); return .5;
     },
-    labours() {                               // whoever comes in finds it at work, between its screens; and then it looks up
+    labours() {                               // whoever comes in finds it at work, between its screens: it writes who this is, and throws his number out of its computer, figure by figure, down to where it belongs; and then it looks up
+      if (throws()) return 3.55;
       STAND[0] = HOME; STAND[2] = -.050; plant(); open.x = open.to = 1; seat.x = seat.to = 1; lap.x = lap.to = 1; fit(); tag = 'work'; labours(99, null, true); tag = '';
       soon(3.6, () => { quits('work'); absorbed = typing = false; lap.to = 0; lab?.closes(); rest(); feel('wow'); puff('!'); aim = null; nod.v -= 1.5; }); soon(4.2, () => { seat.to = 0; feel('laugh'); jump(.80); }); soon(4.9, () => { feel(); if (!goal) walk(HOME, BACK, null, .30); }); return 3.0;
     },
@@ -873,7 +889,7 @@ window.liveRobot = async function ({desk, still, bubble, day, off = false}) {
     },
     /* It comes in, looks up at him, waves, shows where the number is, and then turns to the places where one finds him (glance: they answer). shine: what the page does at the number; hello: the sign of the place somebody comes from, which it shows while it waves. */
     enter(shine, hello) {
-      if (still) { shine(); return 0; } first = false; seen = clock(); aim = null; const after = entrances[lazy || comes === 'peeps' && !veiled ? 'drops' : comes]() || 0; paint(); if (off) { shine(); soon(2.6, () => { napping = false; feel('tired'); shape = 0; open.to = .8; bow.to = tilt.to = 0; aim = null; stretch([arms[1]], 2.15, 1.20, .95); for (let i = 0; i < 4; i++) soon(.2 + i * .15, () => { arms[1][1].to = i % 2 ? 1.20 : .82; }); }); soon(3.6, () => { point(false); wave = 1.5; }); soon(5.3, () => { aim = middle(desk.querySelector('.quick .key')); say('chat'); point(true); }); soon(7.6, () => { say(''); point(false); nods(); }); wake(); return 3.6; }
+      if (still) { shine(); return 0; } first = false; seen = clock(); aim = null; const after = entrances[lazy || comes === 'peeps' && !veiled ? 'drops' : comes]() || 0; paint(); if (off) { shine(); soon(2.6, () => { napping = false; feel('tired'); shape = 0; open.to = .8; bow.to = tilt.to = 0; aim = null; stretch([arms[1]], 2.15, 1.20, .95); for (let i = 0; i < 4; i++) soon(.2 + i * .15, () => { arms[1][1].to = i % 2 ? 1.20 : .82; }); }); soon(3.6, () => { point(false); wave = 1.5; }); soon(5.3, () => { aim = middle(desk.querySelector('.quick .key')); say('chat'); point(true); calls(); }); soon(7.6, () => { say(''); point(false); nods(); }); wake(); return 3.6; }
       soon(2.0, () => { aim = null; }); soon(after + 2.15, () => { wave = 1.5; if (hello) say(hello); else glad.to = 1; }); soon(after + 3.75, () => { if (riding) { riding = false; board.to = 0; } glad.to = 0; say(''); if (!told() && !lazy && acts.dials(shine)) { turns.splice(turns.indexOf('dials'), 1); return; }
         aim = number(); if (!told()) walk(HOME, EDGE, null, .26); soon(.45, () => { point(true); say('phone'); shine(); }); soon(2.15, () => { rest(); home(() => { const first = () => told() ? soon(.25, first) : live(); soon(.1, first); }); }); }); wake(); return after + 2.15;      // when it waves
     },

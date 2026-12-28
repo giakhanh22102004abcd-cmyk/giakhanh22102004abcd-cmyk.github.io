@@ -13,11 +13,12 @@ window.liveLab = ({desk, canvas, spring, mul, joint, move, at, hand, clock, line
     return `<svg viewBox="0 0 100 64">${lines.join('')}${rows.flatMap((row, i) => row.map(([x, y], k) => `<circle style="--t:${((i * 2 + k * 3) % 7) / 7}" cx="${x}" cy="${y}" r="3.1"/>`)).join('')}</svg>`;
   })();
   const KINDS = {
-    code: name => `<b>${name}</b><div class="lines"></div>`, net: name => `<b>${name}</b>${NET}<em>12%</em>`, plan: name => `<b>${name}</b><div class="grid"></div><div class="ring"></div>`
+    code: name => `<b>${name}</b><div class="lines"></div>`, net: name => `<b>${name}</b>${NET}<em>12%</em>`, plan: name => `<b>${name}</b><div class="grid"></div><div class="ring"></div>`,
+    sum: name => { const gaps = name.split(' ').length - 1, n = name.length - gaps; let i = 0; return `<div class="sum" style="--f:${(86 / (.63 * n + .30 * gaps)).toFixed(2)}">${[...name].map(c => c === ' ' ? '<u></u>' : `<em style="--i:${i++}">${c}</em>`).join('')}</div>`; }      // his number, figure by figure
   };
   const lay = () => {                         // where they stand on the page, seen from wherever the eye is
     if (!screens.size) return; const [px, py] = at(lap()), k = scale();
-    for (const [, s] of screens) { const [x, y] = at(s.spot()); Object.assign(s.el.style, {left: x.toFixed(1) + 'px', top: y.toFixed(1) + 'px', width: (s.wide * k).toFixed(1) + 'px', height: (s.high * k).toFixed(1) + 'px'}); const way = s.left ? 1 : -1, a = x + way * s.wide * k * .46, b = x - way * s.wide * k * .42; s.ray.setAttribute('points', `${px - 3},${py} ${px + 3},${py} ${a},${y + s.high * k * .44} ${b},${y + s.high * k * .48} ${b},${y - s.high * k * .30} ${a},${y - s.high * k * .34}`); }
+    for (const [, s] of screens) { const [x, y] = at(s.spot()); Object.assign(s.el.style, {left: x.toFixed(1) + 'px', top: y.toFixed(1) + 'px', width: (s.wide * k).toFixed(1) + 'px', height: (s.high * k).toFixed(1) + 'px'}); if (s.kind === 'sum') { s.ray.setAttribute('points', `${px - 3},${py} ${px + 3},${py} ${x + s.wide * k * .47},${y + s.high * k * .46} ${x - s.wide * k * .47},${y + s.high * k * .46}`); continue; } const way = s.left ? 1 : -1, a = x + way * s.wide * k * .46, b = x - way * s.wide * k * .42; s.ray.setAttribute('points', `${px - 3},${py} ${px + 3},${py} ${a},${y + s.high * k * .44} ${b},${y + s.high * k * .48} ${b},${y - s.high * k * .30} ${a},${y - s.high * k * .34}`); }
   };
   let lap = () => [0, 0, 0], scale = () => 0;
   const opens = (left, kind, name, spot, wide, high) => {      // left: on which side of it; spot: where in the room
@@ -25,6 +26,16 @@ window.liveLab = ({desk, canvas, spring, mul, joint, move, at, hand, clock, line
     screens.set(left, {el, ray, kind, left, spot, wide, high, far: 0, up: 0}); if (kind === 'plan') canvas.before(el); else canvas.after(el); lay(); return el;
   };
   const closes = left => { for (const [key, s] of [...screens]) if (left === undefined || key === left) { screens.delete(key); s.el.classList.add('off'); s.ray.remove(); setTimeout(() => s.el.remove(), 260); } if (!screens.size) light.remove(); };
+  // The figures leave their screen one after the other and fly down to where they belong. xs: where that is on the page, y: how high, size: how large they are there; each: how long after the one before, long: how long one is on its way. Says when the last one is there
+  const shoots = (left, xs, y, size, each = .08, long = .43) => {
+    const s = screens.get(left), figures = s ? [...s.el.querySelectorAll('em')] : []; if (figures.length !== xs.length) return 0; const a = desk.getBoundingClientRect();
+    figures.forEach((el, i) => setTimeout(() => {
+      if (!el.isConnected || !desk.isConnected) return; const b = el.getBoundingClientRect(), x0 = (b.left + b.right) / 2 - a.left, y0 = (b.top + b.bottom) / 2 - a.top, k = b.height / size, fly = make('shot', `<b>${el.textContent}</b>`); fly.style.fontSize = size + 'px'; desk.append(fly); el.classList.add('gone');
+      const at_ = (x, y, k) => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k.toFixed(3)})`, dx = xs[i] - x0, dy = y - y0;
+      fly.animate?.([{transform: at_(x0, y0, k), easing: 'cubic-bezier(.2,.7,.5,1)'}, {transform: at_(x0 + dx * .06, y0 - size * .34, k * 1.18), offset: .30, easing: 'cubic-bezier(.6,0,.9,.55)'}, {transform: at_(xs[i], y0 + dy, 1)}], {duration: long * 1000, fill: 'forwards'});
+      setTimeout(() => { noise('key'); fly.classList.add('home'); setTimeout(() => fly.remove(), 420); }, long * 1000);
+    }, i * each * 1000)); return (xs.length - 1) * each + long;
+  };
   const COLOURS = [[/^(&quot;.*?&quot;|'[^']*')/, 's'], [/^#.*/, 'c'], [/^\d+([.,]\d+)?%?/, 'n'], [/^(import|def|if|for|in|return|True|while)\b/, 'k'], [/^\p{L}[\p{L}\d_]*(?=\()/u, 'f'], [/^\p{L}[\p{L}\d_]*/u, '']];
   const writes = (left, text, how = '') => {     // one line more; how: 'bad', or 'good'
     const box = screens.get(left)?.el.querySelector('.lines'); if (!box) return; let rest = text, html = ''; while (rest) { const [, name, hit] = COLOURS.map(([is, name]) => [is, name, is.exec(rest)?.[0]]).find(([, , hit]) => hit) || [0, '', rest[0]]; html += hit === ' ' ? hit : `<s class="${name}">${hit}</s>`; rest = rest.slice(hit.length); }
@@ -92,7 +103,7 @@ window.liveLab = ({desk, canvas, spring, mul, joint, move, at, hand, clock, line
   const stops = () => { closes(); takes(-1); plan.on = false; plan.show.to = 0; if (kid.on && !kid.awake) leaves(); else if (kid.on) { kid.copies = false; if (!kid.until) kid.until = clock() + 14; } };
 
   return {
-    kid, own, parts, tool, plan, arms, step, paint, opens, closes, writes, learns, turns: flips_, begins, wakes, works, leaves, sparks, takes, stops, moods, soon, reach, rests, hops: top => hops(top), lay, size: SIZE,
+    kid, own, parts, tool, plan, arms, step, paint, opens, closes, shoots, writes, learns, turns: flips_, begins, wakes, works, leaves, sparks, takes, stops, moods, soon, reach, rests, hops: top => hops(top), lay, size: SIZE,
     place(lap_, scale_) { lap = lap_; scale = scale_; },
     get busy() { return kid.on || screens.size > 0; },
     // What of the room it takes up: from where to where, for the picture to be large enough
