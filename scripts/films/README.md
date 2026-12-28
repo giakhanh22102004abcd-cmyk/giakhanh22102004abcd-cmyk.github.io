@@ -5,8 +5,8 @@ Thư mục này chứa mã nguồn của mười phim trong [danh sách dự án
 | Tệp | Nội dung |
 | --- | --- |
 | `engine.js` | Máy quay, ánh sáng, biểu tượng và cách vẽ một khung hình tại giây `t`. `film.cut` là một hoặc nhiều chỗ chuyển cảnh. Cảnh cận khai `soft` trong `camera(t)`: vật trong `self.subject` giữ nét, phần còn lại mờ như qua ống kính |
-| `places.js`, `kit.js` | Vườn, trại ong, văn phòng, thư viện, phim trường, cửa hàng và đồ vật dùng chung. Mỗi căn phòng được dựng đúng kích thước thật, vẽ một lần rồi làm mờ nhẹ như ống kính máy ảnh |
-| `clinic.js` | Phòng khám trong phim đột quỵ: rèm, giường khám, bảng đo thị lực, hộp đèn xem phim phổi, tủ thuốc |
+| `places.js`, `kit.js` | Vườn, trại ong, văn phòng, thư viện, phim trường, cửa hàng và đồ vật dùng chung. Mỗi căn phòng được dựng đúng kích thước thật, vẽ một lần rồi làm mờ nhẹ như ống kính máy ảnh. `veil()` là màn mờ phía sau một vật. Với cờ `thin`, màn chỉ có trong góc nhìn của phim: người xem xoay đi là thấy trọn căn phòng |
+| `clinic.js` | Phòng khám trong phim đột quỵ: rèm, giường khám, bảng đo thị lực, hộp đèn xem ảnh chụp sọ não, tủ thuốc |
 | `crossing.js` | Ngã qua đường trong phim phát hiện người: mặt đường, vạch kẻ, lề, cây, đèn cho người đi bộ, dãy nhà phố nhìn quanh đủ 360 độ |
 | `street.js` | Cảnh phố dùng để đo ở `scripts/yolo`, giữ nguyên để số đo dựng lại được. Không nằm trong phim nào |
 | `man.js` | Tư thế của nhân vật và đồ cầm tay: cách đứng, đi, ngồi, đọc điện thoại, chạm màn hình, cùng điện thoại và máy tính bảng đúng kích thước thật. `onto()` đặt máy quay vào mắt người đang cầm máy, `statusBar()` vẽ giờ, sóng và pin trên màn hình điện thoại |
@@ -35,7 +35,7 @@ node make.mjs leaf sheet 1,8,13,18,24
 node make.mjs leaf film 17.3
 ```
 
-Lệnh thứ ba vẽ vài khoảnh khắc để xem trước. Lệnh cuối vẽ cả phim cùng ảnh bìa tại giây 17,3 rồi lưu vào `assets/film`, gồm bản rộng 960 điểm ảnh và bản 1.280 điểm ảnh cho màn hình lớn, sắc nét. Khi đổi độ dài một bước, sửa cả `seconds` trong `films.js` rồi chạy `node scripts/check.mjs` ở thư mục gốc.
+Lệnh thứ ba vẽ vài khoảnh khắc để xem trước. Lệnh cuối vẽ cả phim cùng ảnh bìa tại giây 17,3 rồi lưu vào `assets/film`, gồm bản rộng 960 điểm ảnh và bản 1.280 điểm ảnh cho màn hình lớn, sắc nét. Khi đổi độ dài một bước, sửa cả `seconds` trong `films.js`. Bước nào nên dừng ở một giây nhất định khi xoay thì ghi thêm `rest`. Rồi chạy `node scripts/check.mjs` ở thư mục gốc.
 
 Phim ở các cảnh lớn dùng lại cảnh của `leaf.js`, `hive.js`, `health.js` và `airway.js`:
 
