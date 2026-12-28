@@ -581,6 +581,7 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
 .talk form{flex:none;display:flex;gap:8px}
 .talk input{flex:1;min-width:0;height:48px;padding:0 14px;border:1.5px solid #b9c2cf;border-radius:12px;font:inherit;color:inherit;background:#fff;-webkit-appearance:none;appearance:none}
 .talk input::placeholder{color:#5d6673;opacity:1}
+.talk input.due{border-color:var(--blue);box-shadow:0 0 0 4px rgba(23,70,200,.14)}
 .talk input:focus{border-color:var(--blue);outline:2px solid rgba(23,70,200,.25);outline-offset:0}
 .talk form button{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:12px;color:#fff;background:var(--blue)}
 .talk form .mic{color:var(--blue);background:#e0e6f0}
