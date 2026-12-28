@@ -10,8 +10,9 @@
    Lengths are metres: x to the right, y up from the step, z towards the visitor. */
 'use strict';
 const robotLight = new Image(); robotLight.src = 'robot.webp?v=1';      // on its way before the room is ready
-window.liveRobot = async function ({desk, still, bubble, day}) {
+window.liveRobot = async function ({desk, still, bubble, day, off = false}) {
   const {PI, sin, cos, tan, min, max, abs, sign, hypot, round, floor, ceil, pow, sqrt, atan2, random} = Math;
+  const finger_ = () => matchMedia('(pointer:coarse)').matches;
   const HOME = -.62, STAND = [HOME, -.955, -.28], NECK = [0, .186, 0], TOP = .366, LONG = .068, FAR = 2.3;      // where it stands in the room, where its head turns, how long an arm is, how far away the eye is
   const clamp = (x, a = 0, b = 1) => min(b, max(a, x)), breathe = () => new Promise(done => setTimeout(done));
   const canvas = document.createElement('canvas'); canvas.className = 'robot'; canvas.setAttribute('aria-hidden', 'true');
@@ -50,24 +51,29 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
       for (let i = 0; i <= around; i++) { const q = i / around * 2 * PI, p = cos(q), s = sin(q), n = [u * p + dx / l * slope, v * p + dy / l * slope, s / deep], h = hypot(...n); data.push(x + u * p * w, y + v * p * w, z + s * w * deep, ...n.map(x => x / h), part * 16 + stuff); } }
     for (let j = 0; j < along; j++) for (let i = 0; i < around; i++) { const p = first + j * (around + 1) + i; index.push(p, p + 1, p + around + 2, p, p + around + 2, p + around + 1); }
   };
-  const WHITE = 0, DARK = 1, BLUE = 2, PAPER = 3, LEAF = 4, METAL = 5, PHONE = 6, BALL = 7, CLOTH = 8, CUFF = 9;                       // parts: 0 and 5 the feet, 1 body, 2 head, 3 and 4 the arms, 6 and 7 the legs, 8 and 9 the two halves of its computer, 10 its ball, 11 its board
+  const skin = (part, stuff, rows, along, around, n = 2) => {      // cloth in rings one above the other, [how high, how wide, how deep], smooth from one to the next; n: how square they are
+    const first = data.length / 7, at = (u, v) => { const k = u * (rows.length - 1), i = min(rows.length - 2, floor(k)), t = k - i, [a, b, c, d] = [-1, 0, 1, 2].map(j => rows[clamp(i + j, 0, rows.length - 1)]), [y, w, z] = [0, 1, 2].map(j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t)), p = cos(v * 2 * PI), s = sin(v * 2 * PI), r = pow(pow(abs(p), n) + pow(abs(s), n), -1 / n); return [w * p * r, y, z * s * r]; };
+    for (let j = 0; j <= along; j++) for (let i = 0; i <= around; i++) { const u = j / along, v = i / around, e = .002, p = at(u, v), [a, b] = [[at(min(1, u + e), v), at(max(0, u - e), v)], [at(u, v + e), at(u, v - e)]].map(([x, y]) => x.map((q, k) => q - y[k])), g = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], l = hypot(...g) || 1; data.push(...p, ...g.map(x => x / l), part * 16 + stuff); }
+    for (let j = 0; j < along; j++) for (let i = 0; i < around; i++) { const p = first + j * (around + 1) + i; index.push(p, p + 1, p + around + 2, p, p + around + 2, p + around + 1); }
+  };
+  const WHITE = 0, DARK = 1, BLUE = 2, PAPER = 3, LEAF = 4, METAL = 5, PHONE = 6, BALL = 7, CLOTH = 8, CUFF = 9, SUIT = 10, SHIRT = 11, SHOE = 12, POM = 13;                       // parts: 0 and 5 the feet, 1 body, 2 head, 3 and 4 the arms, 6 and 7 the legs, 8 and 9 the two halves of its computer, 10 its ball, 11 its board
   for (const s of [-1, 1]) {
-    blob(s < 0 ? 0 : 5, DARK, [.041 * s, .0165, .012], [.031, .0165, .043], 3.2, 10); hose(s < 0 ? 6 : 7, DARK, .0162, .040 * s, .088, .068, 8);
+    blob(s < 0 ? 0 : 5, SHOE, [.041 * s, .0165, .012], [.031, .0165, .043], 3.2, 12); hose(s < 0 ? 6 : 7, SUIT, .0226, .0385 * s, .096, .076, 9);
     blob(2, BLUE, [.1035 * s, .258, -.004], [.0135, .037, .037], 4.5, 12, 0); blob(2, WHITE, [.1165 * s, .258, -.004], [.006, .023, .023], 4, 10, 0);
-    blob(1, DARK, [.0665 * s, .149, 0], [.0165, .0165, .0165], 2, 8); hose(s < 0 ? 3 : 4, DARK, .0105); blob(s < 0 ? 3 : 4, WHITE, [0, -.079, 0], [.0175, .0205, .0195], 2.4, 10);
+    const arm = s < 0 ? 3 : 4; blob(1, SUIT, [.0625 * s, .1490, 0], [.0200, .0190, .0230], 2.3, 10); hose(arm, SUIT, .0158, 0, 0, .0630); hose(arm, SHIRT, .0134, 0, -.0560, .0125, 3); blob(arm, WHITE, [0, -.0800, .0005], [.0150, .0190, .0175], 2.6, 10); blob(arm, WHITE, [-.0035, -.0745, .0165], [.0062, .0115, .0066], 2.2, 6);      // hands with a thumb
   }
   await breathe();
-  blob(1, WHITE, [0, .112, 0], [.070, .062, .056], 2.7, 16); blob(1, DARK, [0, .180, 0], [.026, .016, .026], 4, 8, 1);
+  skin(1, SUIT, [[.0580, .0620, .0480], [.0590, .0745, .0590], [.0700, .0765, .0610], [.0900, .0740, .0590], [.1120, .0735, .0580], [.1340, .0750, .0578], [.1520, .0745, .0535], [.1640, .0640, .0450], [.1725, .0430, .0350], [.1755, .0300, .0290]], 26, 48, 2.5); blob(1, SUIT, [0, .0720, 0], [.0605, .0260, .0470], 3, 10); skin(1, SHIRT, [[.1600, .0345, .0335], [.1690, .0342, .0332], [.1790, .0318, .0308], [.1815, .0290, .0280], [.1780, .0270, .0262]], 8, 28); blob(1, BLUE, [0, .1665, .0338], [.0076, .0070, .0052], 3, 8); blob(1, DARK, [0, .180, 0], [.025, .016, .025], 4, 8, 1);      // dressed as he is: a jacket, a white shirt, and a tie of its own blue
   blob(2, WHITE, [0, .258, 0], [.100, .072, .068], 3.4, 26); blob(2, DARK, [0, .340, -.004], [.0034, .020, .0034], 6, 4, 1); blob(2, BLUE, [0, .366, -.004], [.0110, .0110, .0110], 2, 10);
   blob(8, METAL, [0, 0, 0], [.0560, .0034, .0370], 9, 10); blob(9, METAL, [0, .0370, 0], [.0560, .0370, .0030], 9, 12); for (const s of [4, 3]) blob(s, PHONE, [s > 3 ? .004 : -.004, -.092, 0], [.0052, .0330, .0165], 6, 8); blob(10, BALL, [0, 0, 0], [1, 1, 1], 2, 12); blob(11, BLUE, [0, 0, 0], [.0900, .0045, .0265], 4, 10); for (const s of [-1, 1]) for (const k of [-1, 1]) blob(11, WHITE, [.056 * s, -.0090, .0165 * k], [.0078, .0078, .0058], 2.4, 6);      // things of its own, out of sight until it wants them
   const PARTY = {at: [.046, .3225, .006], r: .031, high: .080, lean: .21};      // on the first days of a year it wears a hat: of leaves at Tết, else one of paper
-  if (day === 'night') { sleeve(2, CLOTH, [[0, .318], [.012, .398], [.134, .402], [.147, .292]], -.006, .083, .009, .80); blob(2, CUFF, [0, .3180, -.006], [.0890, .0125, .0715], 2.6, 16, 1); blob(2, WHITE, [.1475, .2800, -.006], [.0165, .0165, .0165], 2, 10); } else      // late at night a nightcap
+  if (!day) { sleeve(2, CLOTH, [[0, .318], [.012, .398], [.134, .402], [.147, .292]], -.006, .083, .009, .80); blob(2, CUFF, [0, .3180, -.006], [.0890, .0125, .0715], 2.6, 16, 1); blob(2, POM, [.1475, .2800, -.006], [.0165, .0165, .0165], 2, 10); }      // a nightcap, for when he is off
   if (day === 'Tết') cone(2, LEAF, [0, .3060, -.006], .138, .082, [0, .10], 8, 56); else if (day) { const {at: [x, y, z], r, high, lean} = PARTY; cone(2, PAPER, [x, y, z], r, high, [lean, 0]); blob(2, WHITE, [x + sin(lean) * high, y + cos(lean) * high, z], [.0105, .0105, .0105], 2, 8); }
   await breathe();
 
   const HEAD = `#version 300 es
     precision highp float; precision highp sampler2D;
-    uniform vec4 view; uniform vec3 eye, stand; uniform float m, size, mirror, up, bright;
+    uniform vec4 view, kid; uniform vec3 eye, stand; uniform float m, size, mirror, up, bright;      // kid: whether it is the little one (lab.js), how much of it is only light in the air, how bright its face is, and how much there is of a nightcap
     uniform sampler2D light, sign_, person, relief; uniform float veiled; const float PI = 3.14159265, LONG = ${LONG.toFixed(3)};
     float bare(vec3 p) {                      // how much of a spot one can see past him, who sits before it: he is as deep as his relief tells (see the.js)
       if (veiled < .5) return 1.; vec2 r = (p.xy - eye.xy) / (p.z - eye.z), u; float z = -.26;
@@ -81,23 +87,24 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
     }`;
   const making = [[`
     layout(location=0) in vec3 at; layout(location=1) in vec3 nor; layout(location=2) in float made;
-    uniform mat4 joint[8]; uniform vec4 arm[2]; uniform vec2 whip; uniform vec2 holds; out vec3 here, N, own; flat out float stuff;
+    uniform mat4 joint[8]; uniform vec4 arm[2]; uniform vec2 whip; uniform vec2 holds; out vec3 here, N, own; flat out float kind;
     void main() {
-      int part = int(made + .5) / 16; stuff = made - float(part * 16); own = at; vec3 p = at, n = nor, a0 = at; if (stuff > 5.5 && stuff < 6.5) a0 = vec3(0., -.079, 0.) + (at - vec3(0., -.079, 0.)) * (part == 4 ? holds.x : holds.y);
+      int part = int(made + .5) / 16; float stuff = made - float(part * 16); kind = stuff; own = at; vec3 p = at, n = nor, a0 = at; if (stuff > 5.5 && stuff < 6.5) a0 = vec3(0., -.079, 0.) + (at - vec3(0., -.079, 0.)) * (part == 4 ? holds.x : holds.y);
       if (part == 3 || part == 4) {           // an arm is a hose that bends evenly: how it leaves the shoulder, how much it bends, how far it points forward
         vec4 a = arm[part - 3]; float s = clamp(-a0.y / LONG, 0., 1.), over = max(0., -a0.y - LONG), side = part == 3 ? -1. : 1., t = a.x + a.y * s, half_ = a.y * s * .5, mid = a.x + half_;
         vec2 along = vec2(sin(t), -cos(t)), out_ = vec2(cos(t), sin(t)), c = LONG * s * (abs(half_) < .001 ? 1. : sin(half_) / half_) * vec2(sin(mid), -cos(mid)) + out_ * a0.x + along * over, k = out_ * nor.x - along * nor.y;
         vec3 X = vec3(side * cos(a.z), 0., sin(a.z)), Z = vec3(-side * sin(a.z), 0., cos(a.z));
-        p = vec3(side * .0665, .149, 0.) + X * c.x + vec3(0., c.y, 0.) + Z * a0.z; n = X * k.x + vec3(0., k.y, 0.) + Z * nor.z; part = 1;
+        p = vec3(side * .0665, .149, 0.) + (X * c.x + vec3(0., c.y, 0.) + Z * a0.z) * (1. - a.w); n = X * k.x + vec3(0., k.y, 0.) + Z * nor.z; part = 1;
       }
+      if (part == 2 && (stuff > 12.5 || stuff > 7.5 && stuff < 9.5)) p = mix(vec3(.02, .325, -.006), p, kid.w);
       if (part == 2 && stuff < 2.5 && at.y > .331 && abs(at.x) < .02) { float k = (at.y - .331) / .035; p.xz += whip * k * k; }      // its antenna sways
       mat4 its = joint[part > 7 ? part - 4 : part > 4 ? part == 5 || part == 7 ? 3 : 0 : part]; p = (its * vec4(p, 1.)).xyz; n = mat3(its) * n;
       if (part == 6 || part == 7) { float k = smoothstep(.026, .080, at.y); p = mix(p, (joint[1] * vec4(at, 1.)).xyz, k); n = mix(n, mat3(joint[1]) * nor, k); }      // a leg goes with its foot below, and with the body above
       p *= size; p.y += up; if (mirror > 0.) { p.y = -p.y; n.y = -n.y; }
       here = stand + p; N = n; gl_Position = seen(here);
     }`, `
-    in vec3 here, N, own; flat in float stuff; out vec4 o;
-    uniform vec4 lump[2], gaze, feel, lip; uniform vec2 mouth; uniform float tell, spark, wink, cheek, spin, now; uniform vec4 glow;      // mouth: how much of it is to be seen while it speaks, and how wide it is open
+    in vec3 here, N, own; flat in float kind; out vec4 o; float stuff;
+    uniform vec4 lump[2], gaze, feel, lip, brow; uniform vec2 mouth; uniform float tell, spark, wink, cheek, spin, now; uniform vec4 glow;      // mouth: how much of it is to be seen while it speaks, and how wide it is open
     // What it feels. feel: how its lids slope, how far they are down, how wide its eyes are open, and what they turn into: 1 hearts, 2 stars, 3 it is dizzy, 4 pressed shut with laughter; lip: how its mouth bends, how far it is open, how wide it is, how much of it there is
     vec3 around(vec3 d, float soft) {         // the room as it is seen from here
       vec2 s = vec2(fract(atan(d.x, -d.z) / (2. * PI)), .5 - asin(clamp(d.y, -1., 1.)) / PI);
@@ -131,6 +138,7 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
       if (feel.w > .5) {
         vec2 q = vec2(p.x, p.y / max(gaze.z, .07)); if (feel.w < 1.5) return heart(q / .0350 + vec2(0., .52)) * .0350; if (feel.w < 2.5) return star(q - vec2(.0010, .0035), .0225) - .0014;
         if (feel.w < 3.5) { float r = length(q), k = r / .0076 - atan(q.y, q.x * side) / (2. * PI) + spin; return max(abs(fract(k) - .5) * .0076 - .0016, r - .0215); }
+        if (feel.w > 4.5) { q = vec2(abs(p.x), -p.y - .0050); return (.40 * q.x > .9165 * q.y ? length(q - .0165 * vec2(.9165, .40)) : abs(length(q) - .0165)) - .0036; }      // asleep
         return line(vec2(q.x, abs(q.y)), vec2(-.0100, 0.), vec2(.0100, .0118)) - .0042;
       }
       float h = max((.0225 + .0010 * feel.z) * gaze.z, .0016), w = .0130 + .0062 * feel.z, bar = pad(p, vec2(w, h), min(w, h)), bow; vec2 q = vec2(abs(p.x), p.y + .0130);
@@ -138,6 +146,7 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
       bow = (.40 * q.x > .9165 * q.y ? length(q - .0170 * vec2(.9165, .40)) : abs(length(q) - .0170)) - .0050; one = max(gaze.w, one); if (one <= 0.) return bar;
       return mix(bar, bow, one);
     }
+    float brows(vec2 p) { p -= vec2(gaze.x, gaze.y * .8 + .0362 + .0080 * brow.x + .0065 * mouth.x); float side = sign(p.x); p.x = abs(p.x) - .0310; p.y += 10. * p.x * p.x - brow.y * p.x - side * brow.z * .0042; return pad(p, vec2(.0128, .0025), .0025); }      // how high they are, how they slope, and how much higher one of them is
     float lips(vec2 p) { p -= vec2(gaze.x * .7, gaze.y * .5 - .0240); vec2 h = vec2(.0165 - .0040 * mouth.y, .0021 + .0125 * mouth.y) * mix(.25, 1., mouth.x); return pad(p, h, min(h.x, h.y)); }      // while it speaks
     float says(vec2 p) {                      // a mouth that shows what it feels: a line that bends, a round one, or one that laughs
       p -= vec2(gaze.x * .7, gaze.y * .5 - .0255); vec2 h = vec2(.0150 * lip.z, .0022 + .0105 * lip.y) * mix(.3, 1., lip.w), q = p; float u = p.x / h.x; q.y += lip.x * .0058 * (1. - min(u * u, 1.4)); float bent = pad(q, h, min(h.x, h.y));
@@ -145,7 +154,12 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
     }
     float smile(vec2 p) { p -= vec2(gaze.x * .7, gaze.y * .5 - .0150); vec2 q = vec2(abs(p.x), -p.y); return (.40 * q.x > .9165 * q.y ? length(q - .0118 * vec2(.9165, .40)) : abs(length(q) - .0118)) - .0033; }      // when it is glad
     void main() {
-      vec3 n = normalize(N), E = normalize(eye - here), p = (here - stand) / size; if (mirror > 0.) { p.y = -p.y; vec3 g = eye + (here - eye) * (stand.y - eye.y) / (here.y - eye.y); if (g.z > .006 || here.y > stand.y) discard; }
+      stuff = kid.x > .5 && kind > 9.5 && kind < 11.5 ? 0. : kind;      // the little one wears no suit
+      vec3 n = normalize(N), E = normalize(eye - here), p = (here - stand) / size;
+      if (kid.y > .003) {                     // drawn in light: its rim, rings all over it, and a brighter one that runs up
+        float f = 1. - abs(dot(E, n)), y = kind > 4.5 && kind < 5.5 ? own.z : own.y, k = fwidth(y) / .0105, ring = smoothstep(.62, .95, abs(fract(y / .0105) - .5) * 2.) * clamp(1.4 - k * 1.6, 0., 1.), runs = exp(-pow((p.y - fract(now * .34) * .52) / .012, 2.)), bright = step(1.5, kid.x), a = clamp(mix(.20, .30, bright) + .72 * f * f + .34 * ring + .55 * runs, 0., .97) * (.88 + .12 * sin(here.y * 1900. - now * 7.)) * kid.y;
+        o = vec4(mix(mix(vec3(.055, .300, .930), vec3(.26, .66, 1.), bright), mix(vec3(.72, .90, 1.), vec3(.93, .99, 1.), bright), clamp(runs * .9 + ring * .30 + pow(f, 6. - 3.5 * bright) * (.5 + .5 * bright), 0., 1.)) * a, a) * bare(here); return;
+      } if (mirror > 0.) { p.y = -p.y; vec3 g = eye + (here - eye) * (stand.y - eye.y) / (here.y - eye.y); if (g.z > .006 || here.y > stand.y) discard; }
       float nook = 1.; for (int i = 0; i < 2; i++) { vec3 d = lump[i].xyz + vec3(0., up, 0.) - p; float l = length(d), h = max(l / lump[i].w, 1.); nook *= 1. - .85 * clamp(dot(n, d / l), 0., 1.) / (h * h); }
       nook *= mix(1., .30 + .70 * smoothstep(0., .15, p.y), clamp(.45 - .65 * n.y, 0., 1.));
       vec3 r = reflect(-E, n), sky = falls(n) * nook, c; float F = pow(1. - clamp(dot(E, n), 0., 1.), 5.);
@@ -161,6 +175,20 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
         c = vec3(.42, .43, .455) * sky + around(r, 1.) * (.10 + .40 * F) * nook + around(r, 0.) * .06 * nook; float back = step(own.z, 0.) * step(.0015, abs(own.z)) * step(.004, own.y);
         if (own.y > .004 && own.z > .0012) { vec2 f = (own.xy - vec2(0., .0375)) / .0205; float mark = texture(sign_, vec2(.75 + .5 * f.x, .5 - f.y)).r * step(abs(f.x), .49) * step(abs(f.y), .49); c = mix(c, vec3(.16, .17, .19), mark); }
         if (back > .5) { vec2 f = own.xy / vec2(.0510, .0660) - vec2(0., .06); float on = step(abs(f.x), .97) * step(abs(f.y - .5), .47); vec2 cell = vec2(f.x * 9. + 9., floor((1. - f.y) * 9. + now * .9)); float w = fract(sin(cell.y * 91.7) * 47.3), text = step(cell.x, 2. + w * 13.) * step(floor(fract(cell.y * .37) * 4.), cell.x) * step(.45, fract((1. - f.y) * 9. + now * .9)) * step(.22, fract(cell.x * .8 + w)); c = mix(c, mix(vec3(.004, .010, .022), fract(w * 7.) < .4 ? vec3(.10, .42, .75) : vec3(.42, .50, .56), text) * .16, on); }
+      } else if (stuff > 12.5) c = vec3(.76, .77, .80) * sky + pow(1. - clamp(dot(E, n), 0., 1.), 3.) * .10 * sky;      // the pompon of its nightcap
+      else if (stuff > 11.5) {                // white trainers, as his are: a sole, a line above it, a cap, laces
+        float w = max(fwidth(own.y), 1e-5), sole = clamp((.0092 - own.y) / w + .5, 0., 1.), x = abs(abs(own.x) - .041), seam = max(clamp(1.5 - abs(own.y - .0100) / max(w, .0006), 0., 1.), clamp(1.3 - abs(own.z - .0370 + .5 * (own.y - .02)) / max(fwidth(own.z), .0006), 0., 1.) * step(.0100, own.y) * .55), lace = step(x, .0115) * step(.0200, own.y) * step(.0060, own.z) * step(own.z, .0365) * smoothstep(.45, .75, abs(fract(own.z / .0102) - .5) * 2.), side_ = smoothstep(.0012, .0, abs(own.y - .0185 - .22 * (own.z + .008)) - .0022) * step(abs(own.z + .006), .017) * step(.024, x);
+        c = mix(mix(mix(vec3(.72, .71, .695), vec3(.20, .20, .205), max(seam * .7, lace * .62)), vec3(.0035, .026, .40), side_), vec3(.30, .30, .305), sole) * sky + around(r, 1.) * (.012 + .20 * F) * nook;
+      } else if (stuff > 10.5) c = vec3(.74, .755, .79) * sky + pow(1. - clamp(dot(E, n), 0., 1.), 3.) * .05 * sky;      // his white shirt
+      else if (stuff > 9.5) {                 // black cloth. In front the jacket lies open over the shirt, with its lapels, two buttons, and his mark where a jacket has its pocket
+        float g = pow(1. - clamp(dot(E, n), 0., 1.), 3.), x = abs(own.x), y = own.y, w = max(fwidth(own.x), 1e-5), t = clamp((y - .1060) / .0620, 0., 1.), v = .0262 * pow(t, .82), a = v + .0205 * smoothstep(0., .5, t) * (1. - .42 * smoothstep(.70, .78, t)), front_ = step(.012, own.z) * step(.056, y);
+        vec3 cloth = vec3(.0140, .0145, .0172) * sky + g * .055 * sky + around(r, 1.) * (.0025 + .05 * F) * nook; float lapel = front_ * step(.106, y) * clamp((a - x) / w + .5, 0., 1.), rim = front_ * step(.108, y) * clamp(1.3 - abs(x - a) / max(w, .0006), 0., 1.), shut_ = front_ * step(y, .106) * clamp(1.2 - abs(own.x - .0016) / max(w, .0005), 0., 1.), flap = front_ * clamp(1.2 - abs(y - .0835) / max(fwidth(y), .0005), 0., 1.) * step(.036, x) * step(x, .060);
+        c = cloth + lapel * (.012 * sky + around(r, 1.) * .008 * nook); c *= 1. - .62 * max(rim, max(shut_, flap));
+        for (int i = 0; i < 2; i++) { float d = length(own.xy - vec2(.0002, .1000 - .0195 * float(i))); c = mix(c, vec3(.050, .052, .060) * sky + around(r, 1.) * .04, front_ * clamp((.0032 - d) / w + .5, 0., 1.)); }
+        float open_ = front_ * step(.106, y) * clamp((v - x) / w + .5, 0., 1.), tie = y > .1590 ? .0080 : mix(.0094, .0048, smoothstep(.108, .157, y)), band = fract((own.x + y) / .0115), in_ = clamp((tie - x) / w + .5, 0., 1.);
+        vec3 linen = vec3(.74, .755, .79) * sky * (.62 + .38 * smoothstep(0., .0075, v - x)), silk = mix(vec3(.0035, .026, .40), vec3(.20, .30, .72), .55 * smoothstep(.20, .12, abs(band - .5))) * sky * (.72 + .28 * smoothstep(0., .004, tie - x)) + around(r, 1.) * .05 * nook;
+        c = mix(c, mix(linen, silk, in_), open_);
+        vec2 f = (own.xy - vec2(.0445, .1285)) / .0215; c = mix(c, vec3(.72, .74, .80) * sky, front_ * texture(sign_, vec2(.75 + .5 * f.x, .5 - f.y)).r * step(abs(f.x), .49) * step(abs(f.y), .49));
       } else if (stuff > 7.5) {               // the cloth of its nightcap
         float a = atan(own.y - .300, own.x - .066) / PI * 9.5, w = max(fwidth(a), 1e-4), s = stuff > 8.5 ? 0. : clamp((abs(fract(a) - .5) - .32) / w + .5, 0., 1.); c = mix(vec3(.012, .050, .40), vec3(.74, .75, .78), s * clamp(1.4 - w, 0., 1.)) * sky + pow(1. - clamp(dot(E, n), 0., 1.), 3.) * .10 * sky;
       } else if (stuff > 6.5) {               // six gores, white and blue, and a white cap at either end
@@ -171,20 +199,17 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
       if (stuff < .5) {                       // where the two halves of its head and of its body meet, there is a fine joint
         float a = own.y > .18 ? own.z + .010 : own.y - .0835, w = max(fwidth(a), 1e-5), gap = abs(own.x) > .108 || own.y < .05 ? 0. : clamp((.00075 - abs(a)) / w + .5, 0., 1.) * min(1., .0011 / w); c *= 1. - .55 * gap;
       }
-      if (stuff < .5 && own.y > .05 && own.y < .18 && own.z > .02) {      // his mark on its chest
-        vec2 f = (own.xy - vec2(0., .1185)) / .0360; float mark = texture(sign_, vec2(.75 + .5 * f.x, .5 - f.y)).r * step(abs(f.x), .49) * step(abs(f.y), .49);
-        c = mix(c, vec3(.0035, .026, .40) * sky + around(r, 1.) * .03 * nook, mark);
-      }
       vec3 shown = vec3(0.); float lit = 0., blushes = 0.;
+      if (kid.x > .5 && kind > 9.5 && kind < 10.5 && own.z > .02 && own.y < .17) { float d = length(own.xy - vec2(0., .1160)), w = max(fwidth(d), 1e-5); c = mix(c, vec3(.05, .055, .065) * sky + around(r, 0.) * .06, clamp((.0225 - d) / w + .5, 0., 1.)); lit = clamp((.0160 - d) / w + .5, 0., 1.) * kid.z * (.80 + .20 * sin(now * 3.2)); shown = mix(vec3(.10, .42, 1.), vec3(.80, .95, 1.), smoothstep(.0150, .0, d)); c += kid.z * .10 * vec3(.02, .10, .30) * exp(-max(d - .016, 0.) / .010); }      // a light on its chest
       if (stuff < .5 && own.y > .18 && own.z > .02 && abs(own.x) < .1) {      // its face is a pane of dark glass, let into the shell
         vec2 f = own.xy - vec2(0., .2575); float d = pad(f, vec2(.0790, .0520), .0370), w = max(fwidth(d), 1e-5), glass = clamp(.5 - d / w, 0., 1.), rim = exp(-max(d, 0.) / .0022);
         vec3 inside = vec3(.0008, .0010, .0016) + around(r, 0.) * (.020 + .60 * F);
         c = mix(c * (1. - .50 * rim), inside, glass);
-        float e = eyes(f), l = 1., joy = max(gaze.w, wink); if (mouth.x > .02) l = lips(f); else if (lip.w > .02) l = says(f); else if (joy > .05) l = smile(f) + .0036 * (1. - joy); float we = max(fwidth(e), 1e-5), wl = max(fwidth(l), 1e-5), see = clamp(.5 - e / we, 0., 1.), on = max(see, clamp(.5 - l / wl, 0., 1.)), halo = .30 * exp(-max(min(e, l), 0.) / .0052);
+        float e = eyes(f), l = 1., joy = max(gaze.w, wink); if (mouth.x > .02) l = lips(f); else if (joy > .05 && lip.w < .9) l = smile(f) + .0036 * (1. - joy); else if (lip.w > .02) l = says(f); float we = max(fwidth(e), 1e-5), wl = max(fwidth(l), 1e-5), see = clamp(.5 - e / we, 0., 1.), b = brows(f), on = max(max(see, clamp(.5 - l / wl, 0., 1.)), .92 * brow.w * clamp(.5 - b / max(fwidth(b), 1e-5), 0., 1.)), halo = .30 * exp(-max(min(e, l), 0.) / .0052);
         vec3 hue = feel.w > .5 && feel.w < 1.5 ? vec3(1., .40, .53) : feel.w > 1.5 && feel.w < 2.5 ? vec3(1., .84, .38) : vec3(.90, .97, 1.);
         vec2 warm = vec2(abs(f.x - gaze.x * .6) - .0560, f.y - gaze.y * .5 + .0185); blushes = glass * (1. - tell) * cheek * .80 * smoothstep(.0135, .0045, length(warm * vec2(1., 1.35)));
         float sign1 = texture(sign_, vec2(.25 + f.x / .1720, .5 - f.y / .0860)).r * step(abs(f.x), .042) * step(abs(f.y), .042);
-        lit = glass * mix(on, sign1, tell); shown = mix(vec3(.90, .97, 1.), hue, see * (1. - tell)); c += glass * (1. - tell) * halo * vec3(.004, .017, .030);
+        on *= kid.z; halo *= kid.z; blushes *= kid.z; lit = glass * mix(on, sign1, tell); shown = mix(vec3(.90, .97, 1.), hue, see * (1. - tell)); c += glass * (1. - tell) * halo * vec3(.004, .017, .030);
       }
       c = mix(mix(film(c * bright), vec3(1., .47, .57), blushes), shown, lit);
       o = vec4(c, 1.) * (mirror > 0. ? mirror * smoothstep(.13, .0, p.y) : 1.) * bare(here);
@@ -250,19 +275,20 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
   const yaw = spring(.23, 80, 13.5), nod = spring(.12, 90, 15), lean = spring(0, 60, 9), turn = spring(.10, 34, 10), eyeX = spring(0, 420, 38), eyeY = spring(0, 420, 38), open = spring(0, 900, 56), glad = spring(0, 300, 34), tell = spring(0, 300, 34), talk = spring(0, 260, 30), spark = spring(0, 60, 14), squash = spring(0, 420, 17), swing = spring(0, 74, 6.5), bow = spring(0, 80, 15), pullX = spring(0, 420, 30), pullY = spring(0, 420, 30), tilt = spring(0, 70, 10), wink = spring(0, 420, 38), hip = spring(0, 190, 17), seat = spring(0, 78, 14), whipX = spring(0, 540, 6), whipZ = spring(0, 540, 6);
   const arms = [spring, spring].map(s => [s(.30, 90, 13), s(-.12, 110, 12), s(.25, 90, 15)]), springs = [yaw, nod, lean, turn, open, glad, tell, talk, spark, squash, swing, bow, tilt, wink, hip, seat, whipX, whipZ, ...arms.flat()];
   // What its face can say. Lids: slope, down; eyes: wide; cheeks; mouth: bend, open, wide, shown
-  const MOODS = {calm: [0, 0, 0, 0, 0, 0, 1, 0], wow: [0, 0, 1, 0, 0, .62, .44, 1], sad: [-.62, .10, 0, 0, -.9, 0, .72, 1], firm: [.52, .13, 0, 0, .25, 0, .62, 1], blow: [.10, .30, 0, .7, 0, .34, .24, 1], tired: [-.10, .54, 0, 0, 0, 0, .46, 1], shy: [-.12, .16, 0, 1, .8, 0, .46, 1], love: [0, 0, 0, .9, 1, .55, .80, 1], star: [0, 0, 0, .35, 1, .75, 1, 1], dizzy: [0, 0, 0, 0, -.5, .16, .8, 1], laugh: [0, 0, 0, .85, 1, .95, 1.05, 1], think: [.10, .34, 0, 0, .1, 0, .40, 1], yawn: [-.10, .80, 0, 0, 0, 1.05, .74, 1], chat: [0, 0, 0, 0, .5, .2, .72, 1]}, SHAPES = {love: 1, star: 2, dizzy: 3, laugh: 4};
-  const face = [spring(0, 260, 27), spring(0, 260, 27), spring(0, 420, 25), spring(0, 70, 14), spring(0, 260, 26), spring(0, 340, 27), spring(1, 260, 27), spring(0, 300, 30)]; springs.push(...face); let mood = 'calm', shape = 0, spin = 0;
+  const MOODS = {calm: [0, 0, 0, 0, .75, 0, .62, .8, 0, 0, 0], wow: [0, 0, 1, 0, 0, .62, .44, 1, 1, -.10, 0], sad: [-.62, .10, 0, 0, -.9, 0, .72, 1, .15, -.52, 0], firm: [.52, .13, 0, 0, .25, 0, .62, 1, -.75, .50, 0], blow: [.10, .30, 0, .7, 0, .34, .24, 1, .30, -.18, 0], tired: [-.10, .54, 0, 0, 0, 0, .46, 1, -.45, -.16, 0], shy: [-.12, .16, 0, 1, .8, 0, .46, 1, .30, -.34, 0], love: [0, 0, 0, .9, 1, .55, .80, 1, .55, -.08, 0], star: [0, 0, 0, .35, 1, .75, 1, 1, .75, 0, 0], dizzy: [0, 0, 0, 0, -.5, .16, .8, 1, .25, -.35, 0], laugh: [0, 0, 0, .85, 1, .95, 1.05, 1, .55, -.08, 0], sleep: [0, 0, 0, .40, .30, .18, .34, 1, .10, -.26, 0], think: [.10, .34, 0, 0, .1, 0, .40, 1, .35, .10, 1.1], yawn: [-.10, .80, 0, 0, 0, 1.05, .74, 1, .60, -.40, 0], chat: [0, 0, 0, .12, .5, .2, .72, 1, .30, 0, 0]}, SHAPES = {love: 1, star: 2, dizzy: 3, laugh: 4, sleep: 5};
+  const face = [spring(0, 260, 27), spring(0, 260, 27), spring(0, 420, 25), spring(0, 70, 14), spring(0, 260, 26), spring(0, 340, 27), spring(1, 260, 27), spring(0, 300, 30), spring(0, 230, 22), spring(0, 230, 22), spring(0, 230, 22)]; springs.push(...face); let mood = 'calm', shape = 0, spin = 0;
   const feel = (what = 'calm', long = 0) => {      // long: for how many seconds
     if (what !== mood) { mood = what; MOODS[what].forEach((v, i) => { face[i].to = v; }); if ((SHAPES[what] || 0) !== shape) { open.to = .02; soon(.07, () => { shape = SHAPES[mood] || 0; if (!asleep) open.to = 1; }); } }
     if (long) soon(long, () => { if (mood === what) feel(); });
   };
-  const lap = spring(0, 210, 17), phone = spring(0, 260, 20), board = spring(0, 260, 20), camera = spring(0, 260, 20); let posing = false, typing = false, riding = false, under = -1, flight = null; springs.push(lap, phone, board, camera);      // how much of its computer, of its telephone there is
+  const lap = spring(0, 210, 17), phone = spring(0, 260, 20), board = spring(0, 260, 20), camera = spring(0, 260, 20); let posing = false, typing = false, riding = false, under = -1, flight = null; const cap = spring(off ? 1 : 0, 130, 13); springs.push(lap, phone, board, camera, cap);      // how much of its computer, of its telephone, of its nightcap there is
+  let absorbed = false, napping = false, shown_ = null;      // absorbed: it is at work, and not to be led astray by every little thing; napping: it sleeps, until somebody wakes it
   let held = null, finger = false, hung = false, drift = 0, dropped = 0, tipped = 0;      // the hand that holds it, whether it is a finger, whether it hangs by its antenna, how fast it flies to the side, when it was let go; how far the phone is tipped to the side
   let up = 0, rise = 0, wave = 0, whirl = 0, flip = 0, aim = null;
   /* It goes about on its own two feet. Each of them stays where it is for as long as it can, and is then lifted and put where it belongs:
      so the feet walk, turn and shuffle about by themselves, wherever the body goes. */
   const BACK = STAND[2], OAK = STAND[1], EDGE = -.112, LIFT = .016;            // how deep in the room it is at home, how high the step is, how deep in the room it is when it stands on the edge of it; how high it lifts a foot
-  let leap = null, dialing = 0; const dip = spring(0, 380, 17), low = () => STAND[1] < OAK - .01, out = () => !!leap || low();      // leap: on its way from one place to stand on to another; dialing: 1 on its way down to his number and along it, 2 on its way back; dip: how far what it stands on gives way; low: it stands on his number, out: it has left the room
+  let leap = null, dialing = 0; const dip = spring(0, 380, 17), low = () => STAND[1] < OAK - .01, out = () => !!leap || afar || low(); let afar = false; const trail = [];      // leap: on its way from one place to stand on to another; dialing: 1 on its way down to his number and along it, 2 on its way back; dip: how far what it stands on gives way; low: it stands on his number, out: it has left the room
   const feet = [-1, 1].map(s => ({s, x: 0, z: 0, h: 0, up: 0, tip: 0, t: 1, long: .18, from: [0, 0, 0]}));
   let goal = null, vx = 0, vz = 0, life = 0, dancing = false, party = 0, tapping = false, shiver = 0, dart = [0, 0], darts = 0, was = [0, 0];      // life: how much it stirs while it does nothing; party: how much it dances; shiver: what is left of a shake; dart: where its eyes stray to; was: how fast its head went
   const below = ({s}, ahead = 0) => [STAND[0] + .041 * s * cos(turn.x) + vx * ahead, STAND[2] - .041 * s * sin(turn.x) + vz * ahead, turn.x], plant = () => { for (const f of feet) { [f.x, f.z, f.h] = below(f); f.t = 1; f.up = f.tip = 0; } };
@@ -273,7 +299,7 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
     const fast = hypot(vx, vz), t = clock();
     for (const f of feet) if (f.t < 1) {
       f.t = min(1, f.t + dt / f.long); const e = f.t * f.t * (3 - 2 * f.t); [f.x, f.z, f.h] = below(f, .075).map((v, i) => f.from[i] + (v - f.from[i]) * e); f.up = LIFT * (dancing ? 1.5 : 1) * sin(PI * f.t); f.tip = .42 * sin(2 * PI * f.t) * min(1, fast * 9);
-      if (f.t === 1) { f.up = f.tip = 0; squash.v += .22 + fast * .8; if (low()) { dip.v -= .10; press(f.x, .4); } else if (STAND[2] > EDGE - .05) desk.dispatchEvent(new CustomEvent('tread', {detail: project([f.x, STAND[1], f.z])[0]})); }
+      if (f.t === 1) { f.up = f.tip = 0; squash.v += .22 + fast * .8; if (afar || low()) { dip.v -= .10; if (!afar) press(f.x, .4); } else if (STAND[2] > EDGE - .05) desk.dispatchEvent(new CustomEvent('tread', {detail: project([f.x, STAND[1], f.z])[0]})); }
     }
     const off = feet.map(f => { if (f.t < 1) return -1; const [x, z, h] = below(f); return hypot(x - f.x, z - f.z) / .016 + abs(h - f.h) / .15; }), who = off[0] > off[1] ? 0 : 1, next = feet[who], other = feet[1 - who], beat = dancing && other.t >= 1 && next.t >= 1 ? feet[floor(t * 7.1 / PI) % 2] : null;
     const go = off[who] > 1 && (other.t >= 1 || other.t > .72 && fast > .12) ? next : beat && beat !== stepped ? beat : null; if (go) { stepped = go; go.from = [go.x, go.z, go.h]; go.t = 0; go.long = fast > .05 ? .155 : .20; }
@@ -308,50 +334,55 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
   function paint() {
     if (!box || gl.isContextLost()) return;
     // What it does without a reason: it breathes, shifts its weight, looks about a little; and all of that much larger when it dances
-    const t = clock(), above = STAND[1] + up - OAK, oak = [STAND[0], OAK, STAND[2]], k = life, g = party * party * (3 - 2 * party), w = sin(t * 7.1), sit = clamp(seat.x), air = hung || up > 0, fast = min(1, hypot(vx, vz) / .16), swept = x => x * x * (3 - 2 * x), shift = [STAND[0], STAND[2]];
-    const sway = k * (.020 * sin(t * .83) + .013 * sin(t * 1.37 + 1)) + g * .19 * w + sit * k * .045 * sin(t * 1.55), breath = k * sin(t * 2.3), way = yaw.x + k * (.040 * sin(t * .61 + 2) + .020 * sin(t * 1.73)) + g * .34 * sin(t * 3.55) + shiver * .30 * sin(t * 27) - turn.x, roll = tilt.x + k * (.030 * sin(t * .53 + 1) + .016 * sin(t * 1.21)) - g * .24 * w;
+    const t = clock(), above = STAND[1] + up - OAK, oak = [STAND[0], OAK, STAND[2]], k = life * (napping ? 1.5 : 1), g = party * party * (3 - 2 * party), w = sin(t * 7.1), sit = clamp(seat.x), air = hung || up > 0, fast = min(1, hypot(vx, vz) / .16), swept = x => x * x * (3 - 2 * x), shift = [STAND[0], STAND[2]];
+    const sway = k * (.020 * sin(t * .83) + .013 * sin(t * 1.37 + 1)) + g * .19 * w + sit * k * .045 * sin(t * 1.55), breath = k * sin(t * (napping ? 1.7 : 2.3)), way = yaw.x + k * (.040 * sin(t * .61 + 2) + .020 * sin(t * 1.73)) + g * .34 * sin(t * 3.55) + shiver * .30 * sin(t * 27) - turn.x, roll = tilt.x + k * (.030 * sin(t * .53 + 1) + .016 * sin(t * 1.21)) - g * .24 * w;
     const s = squash.x - .012 * breath + g * .065 * cos(t * 14.2), base = mul(joint([0, hung ? TOP : 0, 0], 0, 0, swing.x), mul(joint([0, 0, 0], turn.x + 2 * PI * swept(whirl), 0, 0, 1 + s * .35, 1 - s * .7), joint([0, .19, 0], 0, -2 * PI * swept(flip), 0))); base[13] += .005 * max(feet[0].up, feet[1].up) / LIFT + g * .007 * abs(w) - .046 * sit + .0210 * board.x;
     const body = mul(base, joint([0, .06, 0], way * .22, bow.x * .42 - nod.x * .06 + .09 * fast - .05 * sit, lean.x * .5 + sway * .6 + hip.x)), head = mul(body, joint(NECK, way * .78, bow.x * .30 - nod.x - .014 * k * sin(t * 2.3 - .9) - .07 * fast, lean.x + sway * .4 + roll - hip.x * .8 - (hung ? 0 : swing.x * .5))), [cw, ch] = [canvas.width, canvas.height];
     const ahead = feet.map(f => ((f.x - shift[0]) * sin(turn.x) + (f.z - shift[1]) * cos(turn.x)) * fast);      // how far in front of it each foot is: the arms swing the other way
     const reach_ = arms.map(([a, b, c], i) => { const free = clamp(1.6 - a.x * 1.6), t2 = t * 7.1 + i * PI; return [a.x + (hung ? 0 : abs(swing.x) * 2.2) + k * .05 * sin(t * 2.3 - .7 + i * .5) + free * .16 * fast + g * (.85 + .95 * sin(t2)) + voice * free * (.20 + .16 * sin(t * 5.3 + i * 2)), b.x + k * .06 * sin(t * 1.7 + i * 2) + g * (.45 + .35 * sin(t2)) + voice * free * .3 * sin(t * 4.1 + i), c.x - free * ahead[i] * 34, 0].map((v, k) => typing && k < 2 ? v + (k ? .30 : .10) * max(0, sin(t * (15 + i * 2.3) + i * 2 + 2 * sin(t * 3.1))) * clamp(sin(t * 1.9) * 3 + 2) : v); });
+    shown_ = {arms: reach_, tilt: tilt.x, lean: lean.x + hip.x * .6 + g * .12 * w, squash: squash.x, yaw: yaw.x, nod: nod.x - bow.x * .5, turn: turn.x, whirl, flip, mood, up, at: STAND};
     const place = f => {                      // a foot: on the ground where it was put, in the air below the body, or, when it sits, over the edge, dangling from the knee
       if (air && sit < .01) return mul(base, joint([.041 * f.s, .035, 0], 0, f.tip, 0)); const [gx, gz, gh] = air ? below(f) : [f.x, f.z, f.h], q = .16 + .50 * k * sin(t * 3.1 + (f.s > 0 ? 2.6 : 0)), z1 = .058 + .046 * sin(q), y1 = .004 - .046 * cos(q), n = .041 * f.s, mix = (a, b) => a + (b - a) * sit;
       const at = joint([0, 0, 0], mix(gh, turn.x), mix(f.tip, -q), 0), x = mix(gx - shift[0], n * cos(turn.x) + z1 * sin(turn.x)), y = mix(f.up + .0210 * board.x + (f.tip < 0 ? .031 : .055) * abs(sin(f.tip)), y1), z = mix(gz - shift[1], z1 * cos(turn.x) - n * sin(turn.x)); at[12] = x - at[0] * n; at[13] = y - at[1] * n; at[14] = z - at[2] * n; return at;
     };
-    const values = {view: [box.w, box.h, ox - box.x, oy - box.y], m, eye, stand: [STAND[0], STAND[1] + dip.x, STAND[2]], size, up, veiled: veiled && (STAND[2] < -.40 && STAND[0] > HOME - .10 || ball.on && ball.z < -.36 && ball.x > -.50) ? 1 : 0, bright: 10.4 * (1 - .26 * clamp((-.42 - STAND[2]) / .22) * clamp((STAND[0] + .55) / .22)), joint: [...place(feet[0]), ...body, ...head, ...place(feet[1]), ...mul(base, put([0, .058, .078], 0, lap.x)), ...mul(base, put([0, .058 + .0034 * lap.x, .078 + .0350 * lap.x], .32 - 1.80 * clamp(1 - lap.x), lap.x)), ...rolled(), ...put([0, .0170 * board.x, 0], 0, board.x)], holds: [max(phone.x, 0), max(camera.x, 0)], now: t, glow: [0, .098 + up - .046 * sit, .105, lap.x * (.9 + .1 * sin(t * 13) * +typing)], arm: reach_.flat(), whip: hung ? [0, 0] : [whipX.x, whipZ.x].map(v => clamp(v, -.022, .022)), lump: [...move(body, [0, .112, 0]), .060, ...move(head, [0, .258, 0]), .080], gaze: [eyeX.x, eyeY.x, clamp(open.x, 0, 1.3) * lids, clamp(glad.x)], feel: [face[0].x, clamp(face[1].x), max(face[2].x, -.3), shape], cheek: clamp(face[3].x), lip: [face[4].x, clamp(face[5].x, 0, 1.2), max(face[6].x, .1), clamp(face[7].x)], spin, tell: clamp(tell.x), mouth: [clamp(talk.x), voice], spark: clamp(spark.x), wink: clamp(wink.x), lifted: clamp(above / .12), front: out() ? clamp((STAND[2] + .05) / .05) : 0, sits: sit, sole: feet.flatMap(f => air ? [...below(f), clamp(above / .12)] : [f.x, f.z, f.h, max(clamp(f.up / .12), sit)]), mirror: 0};
+    const values = {view: [box.w, box.h, ox - box.x, oy - box.y], m, eye: [eye[0], eyed(), eye[2]], stand: [STAND[0], STAND[1] + dip.x, STAND[2]], size, up, veiled: veiled && (STAND[2] < -.40 && STAND[0] > HOME - .10 || ball.on && ball.z < -.36 && ball.x > -.50) ? 1 : 0, bright: 10.4 * (1 - .26 * clamp((-.42 - STAND[2]) / .22) * clamp((STAND[0] + .55) / .22)), joint: [...place(feet[0]), ...body, ...head, ...place(feet[1]), ...mul(base, put([0, .058, .078], 0, lap.x)), ...mul(base, put([0, .058 + .0034 * lap.x, .078 + .0350 * lap.x], .32 - 1.80 * clamp(1 - lap.x), lap.x)), ...rolled(), ...put([0, .0170 * board.x, 0], 0, board.x)], holds: [max(phone.x, 0), max(camera.x, 0)], kid: [0, 0, 1, clamp(cap.x, 0, 1.1)], now: t, glow: [0, .098 + up - .046 * sit, .105, lap.x * (.9 + .1 * sin(t * 13) * +typing)], arm: reach_.flat(), whip: hung ? [0, 0] : [whipX.x, whipZ.x].map(v => clamp(v, -.022, .022)), lump: [...move(body, [0, .112, 0]), .060, ...move(head, [0, .258, 0]), .080], gaze: [eyeX.x, eyeY.x, clamp(open.x, 0, 1.3) * lids, clamp(glad.x)], feel: [face[0].x, clamp(face[1].x), max(face[2].x, -.3), shape], cheek: clamp(face[3].x), lip: [face[4].x, clamp(face[5].x, 0, 1.2), max(face[6].x, .1), clamp(face[7].x)], brow: [face[8].x + .55 * voice * clamp(talk.x) + (dart[1] > .003 ? .12 * life : 0), face[9].x, face[10].x, 1], spin, tell: clamp(tell.x), mouth: [clamp(talk.x), voice], spark: clamp(spark.x), wink: clamp(wink.x), lifted: clamp(above / .12), front: out() ? clamp((STAND[2] + .05) / .05) : 0, sits: sit, sole: feet.flatMap(f => air ? [...below(f), clamp(above / .12)] : [f.x, f.z, f.h, max(clamp(f.up / .12), sit)]), mirror: 0};
     gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const use = ({p, at}, more) => { gl.useProgram(p); gl.uniform1i(at.light, 0); if (at.sign_) gl.uniform1i(at.sign_, 1); if (at.person) { gl.uniform1i(at.person, 2); gl.uniform1i(at.relief, 3); } give(at, {...values, ...more}); };
-    const wood = above > -.004 && STAND[2] < 0; gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(nothing); if (values.front) { use(thrown); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } if (wood) { use(shade, {stand: oak}); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } if (ball.on > .02 && ball.z < .05 && ball.y > OAK) { use(spot_, {stand: oak, round_: [ball.x, ball.z, max(0, ball.y - OAK - ROUND), ball.on]}); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
-    gl.enable(gl.DEPTH_TEST); gl.bindVertexArray(vao); if (wood) { use(itself, {mirror: .16, stand: oak, up: above}); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0); gl.clear(gl.DEPTH_BUFFER_BIT); }
-    use(itself); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+    const wood = above > -.004 && STAND[2] < 0; gl.disable(gl.DEPTH_TEST); const shaded = lab?.shades(), draws = more => { use(itself, more); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0); }; gl.bindVertexArray(nothing); if (values.front) { use(thrown); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } if (wood) { use(shade, {stand: oak}); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } if (ball.on > .02 && ball.z < .05 && ball.y > OAK) { use(spot_, {stand: oak, round_: [ball.x, ball.z, max(0, ball.y - OAK - ROUND), ball.on]}); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } if (shaded) { use(spot_, {stand: oak, round_: shaded}); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+    gl.enable(gl.DEPTH_TEST); gl.bindVertexArray(vao); if (wood) draws({mirror: .16, stand: oak, up: above}); if (shaded) lab.paint(more => draws({mirror: .16, ...more}), true); if (wood || shaded) gl.clear(gl.DEPTH_BUFFER_BIT);
+    draws(); lab?.paint(draws, false);
   }
   const project = ([x, y, z]) => { const q = (FAR - z) / FAR; return [ox + m * x / q, oy - m * y / q]; };      // seen from the usual place
   // The part of the page its canvas takes, on whole dots of the screen. For a jump from high up it reaches higher.
   let reach = 0, fitted = 0, coarse = 1; try { coarse = min(1, +localStorage.getItem('gk-bio-3d') || 1); } catch {}      // coarse: drawn with fewer dots, for testing
-  const where = () => STAND[0] + STAND[2] * 7 + STAND[1] * 13 + (ball.on ? ball.x * 31 + ball.y * 37 + ball.z * 41 + 5 : 0);
+  const where = () => STAND[0] + STAND[2] * 7 + STAND[1] * 13 + (ball.on ? ball.x * 31 + ball.y * 37 + ball.z * 41 + 5 : 0) + (lab?.box() || []).reduce((sum, x, i) => sum + x * (17 + i * 6), 0);
   function fit() {
-    const dpr = devicePixelRatio || 1, k = dpr * (dpr < 2 ? 2 : 1) * coarse, snap = v => round(v * dpr) / dpr, out_ = ball.on ? [ball.x - .07, ball.x + .07] : [9, -9], step_ = v => ball.on ? ceil(v / 24) * 24 : v, [x0] = project([min(STAND[0] - .36, out_[0]), 0, .01]), [xe] = project([max(STAND[0] + .46, out_[1]), 0, .01]), [, y1] = project([0, ball.on ? min(STAND[1], ball.y - ROUND) : STAND[1], .02]), [, ys] = project([STAND[0], max(STAND[1] + .50 + reach, ball.on ? ball.y + .08 : -9), min(STAND[2], ball.on ? ball.z : 0)]), x = snap(x0), y = snap(ys - .03 * m), w = snap(ball.on ? step_(xe - x0) : .84 * m), h = snap(step_(y1 - ys + .10 * m)), dots = [round(w * k), round(h * k)];
+    const dpr = devicePixelRatio || 1, k = dpr * (dpr < 2 ? 2 : 1) * coarse, snap = v => round(v * dpr) / dpr, own = lab?.box(), [lx, rx, ly, hy, lz] = own || [9, -9, 9, -9, 0], out_ = ball.on ? [min(lx, ball.x - .07), max(rx, ball.x + .07)] : [lx, rx], step_ = v => ball.on || own ? ceil(v / 24) * 24 : v, [x0] = project([min(STAND[0] - .36, out_[0]), 0, .01]), [xe] = project([max(STAND[0] + .46, out_[1]), 0, .01]), [, y1] = project([0, min(STAND[1], ly, ball.on ? ball.y - ROUND : 9), .02]), [, ys] = project([STAND[0], max(STAND[1] + .50 + reach, hy, ball.on ? ball.y + .08 : -9), min(STAND[2], lz, ball.on ? ball.z : 0)]), x = snap(x0), y = snap(ys - .03 * m), w = snap(ball.on ? step_(xe - x0) : .84 * m), h = snap(step_(y1 - ys + .10 * m)), dots = [round(w * k), round(h * k)];
     box = {x, y, w, h}; Object.assign(canvas.style, {left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px'}); if (canvas.width !== dots[0] || canvas.height !== dots[1]) [canvas.width, canvas.height] = dots; fitted = where();
     if (ball.on) { const q = (FAR - ball.z) / FAR; grab.style.left = (ox + m * (eye[0] * (q - 1) + ball.x) / q).toFixed(1) + 'px'; grab.style.top = (oy - m * (eye[1] * (q - 1) + ball.y) / q).toFixed(1) + 'px'; }
     if (bubble) bubble.classList.toggle('brief', m < parseFloat(getComputedStyle(desk).getPropertyValue('--word'))); hang();
   }
   // Where one can take hold of it, and what it is asked to speak with, beside its head: both go with it, from wherever it is looked at
+  const eyed = () => eye[1] + min(0, STAND[1] + up + 1.25);      // out on the page, far below the room, it is still looked at from in front
+  const seen_ = ([x, y, z]) => { const q = (FAR - z) / FAR; return [ox + m * (eye[0] * (q - 1) + x) / q, oy - m * (eyed() * (q - 1) + y) / q]; };      // where on the page a place in the room is, from wherever it is looked at
   function hang() {
+    lab?.lay();
     const dpr = devicePixelRatio || 1, snap = v => (round(v * dpr) / dpr).toFixed(2) + 'px', at = ([x, y, z]) => { const q = (FAR - z) / FAR; return [ox + m * (eye[0] * (q - 1) + x) / q, oy - m * (eye[1] * (q - 1) + y) / q]; };
     const [bx, by] = at([STAND[0], STAND[1] + .37, STAND[2]]), [, bottom] = at([0, STAND[1], STAND[2] + .05]), wide = .27 * m / 1.12; Object.assign(touch.style, {left: snap(bx - wide / 2), top: snap(by), width: snap(wide), height: snap(bottom - by), pointerEvents: out() ? 'none' : ''}); canvas.classList.toggle('out', out());      // out there it is in nobody's way
     if (!bubble) return; if (dialing || out()) { bubble.classList.toggle('off', tall && dialing === 1 && !out() && !meter); return; }      // while it is out there, what it is asked with waits where it was
-    const [l, t] = at([STAND[0] - .125, STAND[1] + .325, STAND[2]]), [r] = at([STAND[0] + .125, 0, STAND[2]]); for (const [k, v] of [['--l', l], ['--r', r], ['--t', t]]) bubble.style.setProperty(k, snap(v));
+    const [l, t] = at([STAND[0] - .125, STAND[1] + .325, STAND[2]]), [r] = at([STAND[0] + (cap.to ? .178 : .125), 0, STAND[2]]); for (const [k, v] of [['--l', l], ['--r', r], ['--t', t]]) bubble.style.setProperty(k, snap(v));
     bubble.classList.toggle('off', posing || !tall && STAND[0] < HOME - .10 || STAND[2] < -.50);
   }
 
   /* What it does. Where it looks is a point in the room, or nothing in particular: then it is the visitor. */
-  const clock = () => performance.now() / 1000, HIM = [.12, .02, -.2], plan = [], soon = (after, act) => plan.push({at: clock() + after, act}), forget = () => { plan.length = 0; goal = null; dancing = tapping = false; seat.to = tilt.to = wink.to = squash.to = lap.to = phone.to = board.to = camera.to = 0; posing = false; typing = riding = false; if (leap) leap.then = null; if (dialing) { dialing = 0; press(0, 0); } feel(); if (shape) { shape = 0; open.to = 1; } palm = eyeing = false; ball.heads = 0; wand?.remove(); wand = null; if (flight?.p) flight.then = null; else if (flight) { flight.el.remove(); flight = null; } if (wave > 0) { wave = 0; point(false); } };
+  let tag = '';                               // what is planned while it does one thing can be taken back together
+  const clock = () => performance.now() / 1000, HIM = [.12, .02, -.2], plan = [], soon = (after, act) => plan.push({at: clock() + after, act, tag}), quits = which => { for (let i = plan.length; i--;) if (plan[i].tag === which) plan.splice(i, 1); }, forget = () => { plan.length = 0; goal = null; dancing = tapping = false; seat.to = tilt.to = wink.to = squash.to = lap.to = phone.to = board.to = camera.to = 0; posing = false; typing = riding = false; if (leap) leap.then = null; if (dialing || afar) { dialing = 0; press(0, 0); } feel(); if (shape) { shape = 0; open.to = 1; } palm = eyeing = false; ball.heads = 0; wand?.remove(); wand = null; if (flight?.p) flight.then = null; else if (flight) { flight.el.remove(); flight = null; } if (wave > 0) { wave = 0; point(false); } absorbed = ordered = false; errand = glanced = null; lab?.stops(); };
   const spot = (x, y) => [(x - ox) / m, (oy - y) / m, .5], middle = el => { const a = desk.getBoundingClientRect(), b = el.getBoundingClientRect(); return b.width ? spot(b.left + b.width / 2 - a.left, b.top + b.height / 2 - a.top) : null; };
   function look() {
     const [x, y, z] = aim || [eye[0], eye[1], FAR], a = atan2(x - STAND[0], z - STAND[2]), b = atan2(y - STAND[1] - .26 - up, hypot(x - STAND[0], z - STAND[2]));
     yaw.to = clamp(a, -1, 1.1); nod.to = clamp(b * .8, tell.to ? -.26 : -.44, .34); turn.to = goal && hypot(vx, vz) > .03 ? clamp(atan2(vx, abs(vz) + .05), -1.1, 1.1) : clamp(a * .4, -.3, .42) * (1 - seat.to * .6); eyeX.to = clamp((a - yaw.x) * .034 + (goal && !aim ? clamp(vx * .10, -.016, .016) : dart[0] * life), -.021, .021); eyeY.to = clamp((b - nod.x) * .030 + dart[1] * life, -.014, .012);
   }
-  let tricks = 0, tall = false, seen = 0, asleep = false, left = 0, lit = '', meter = null, voice = 0;      // lit: which word of the line about his work it is speaking of; meter: tells how loud it is while it speaks, voice: how wide its mouth is open
+  let minding = false, murmur = null, asked = false, glanced = null, heard_ = false, ordered = false, errand = null, tricks = 0, tall = false, seen = 0, asleep = false, left = 0, lit = '', meter = null, voice = 0;      // lit: which word of the line about his work it is speaking of; meter: tells how loud it is while it speaks, voice: how wide its mouth is open
   const blink = () => { blinks = clock(); }, field = which => { if (which !== lit) desk.dispatchEvent(new CustomEvent('field', {detail: lit = which})); }, say = which => { field(which === 'sprout' ? 'farm' : which === 'pulse' ? 'health' : ''); if (which) { if (drawn !== which && tell.x > .5) tell.x = .15; if (drawn !== which || !tell.to) { began = clock(); ink = 0; } draw(which); } tell.to = which ? 1 : 0; }, rest = () => { aim = null; glad.to = 0; say(''); point(false); lean.to = bow.to = 0; };
   const stretch = (which, ...how) => which.forEach(([a, b, c]) => { [a.to, b.to, c.to] = how; }), point = on => on ? stretch([arms[0]], 1.18, .06, 1.05) : stretch(arms, .30, -.12, .25);
   const jump = v => { squash.to = .10; soon(.09, () => { squash.to = 0; if (leap) return; squash.v = -1.6; rise = v; up = .0005; }); };
@@ -386,7 +417,7 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
   }
   // What it does with it
   const until = (what, act, left = 5) => { if (what() || left <= 0) act(); else soon(.05, () => until(what, act, left - .05)); }, toBall = () => hypot(ball.x - STAND[0], ball.z - STAND[2]);
-  let count_ = 0;
+  let count_ = 0, chased = 0;
   const headed = () => {                      // up it goes again, off its head
     ball.heads--; squash.v += 1.4; nod.v -= 2; ball.v = sqrt(15 * (.105 + .04 * random())); const t = 2 * ball.v / 7.5; ball.u = (STAND[0] - ball.x + (random() - .5) * .03) / t; ball.w = (STAND[2] - ball.z) / t; puff(String(++count_)); if (ball.heads) return;
     ball.v = 1.5; ball.u = 1.05; ball.w = .10; feel('laugh'); point(false); soon(1.0, () => { eyeing = false; aim = HIM; puff('heart'); }); soon(2.0, () => { aim = null; feel(); glad.to = 1; stretch([arms[0]], 1.35, .10, .95); puff(document.documentElement.lang === 'en' ? 'Your turn!' : 'Bạn ném đi!'); squash.v = -1; }); soon(3.2, () => { point(false); eyeing = true; jump(.55); }); soon(5.0, () => { glad.to = 0; away_(); });
@@ -397,7 +428,8 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
   };
   const gone_ = () => { eyeing = true; feel('wow'); walk(clamp(ball.x, HOME - .30, HOME + .10), EDGE, null, .30); soon(1.5, () => { eyeing = false; aim = null; feel('sad'); }); soon(2.5, () => { feel(); glad.to = 1; wave = 1.0; }); soon(3.7, () => { rest(); home(() => next()); }); wake(); };
   const chases = () => {                      // somebody threw it
-    if (!ball.on || ball.falls) return gone_(); if (ball.by) return; eyeing = true; if (toBall() < .15 && ball.y < OAK + .10) { const t = .45; ball.v = 1.7; ball.u = clamp((HOME - .10 - ball.x) / t, -1, 1); ball.w = clamp((BACK - .02 - ball.z) / t, -1, 1); goal = null; feel('star'); jump(.7); soon(1.0, () => home(() => { eyeing = true; feel('wow'); jump(.6); soon(.6, () => jump(.6)); })); soon(8, away_); return; }
+    if (!ball.on || ball.falls) return gone_(); if (ball.by) return; eyeing = true; if (toBall() < .15 && ball.y < OAK + .10) { chased = 0; const t = .45; ball.v = 1.7; ball.u = clamp((HOME - .10 - ball.x) / t, -1, 1); ball.w = clamp((BACK - .02 - ball.z) / t, -1, 1); goal = null; feel('star'); jump(.7); soon(1.0, () => home(() => { eyeing = true; feel('wow'); jump(.6); soon(.6, () => jump(.6)); })); soon(8, away_); return; }
+    if (++chased > 38) { chased = 0; ball.u = -.85; ball.w = .10; hip.v += 2; }      // it lies behind his legs, where the robot cannot reach it: he gives it a push
     goal = {x: clamp(ball.x, max(edge() + .12, HOME - .62), HOME + .14), z: clamp(ball.z, -.80, EDGE), pace: .55, on: true, then: null}; soon(.10, chases); wake();
   };
   function step(dt) {
@@ -407,7 +439,7 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
       shook.n = max(0, shook.n - dt * .9); if (abs(pullX.v) > .45 && sign(pullX.v) !== shook.way) { shook.way = sign(pullX.v); shook.n++; } if (shook.n > 4.5) feel('dizzy'); else if (mood !== 'dizzy') feel(t - lifted_ < .7 ? 'wow' : 'laugh');
       arms.forEach(([a, b, c], i) => { a.to = 2.05 + .30 * sin(t * 12 + i * 2.4); b.to = .45 * sin(t * 9 + i); c.to = .15; }); feet.forEach((f, i) => { f.tip = .60 * sin(t * 13 + i * PI); }); vx = vz = 0;
     } else if (up > 0) {
-      rise -= 7.5 * dt; up += rise * dt; if (leap) fly(dt); else if (!low()) STAND[0] = within(STAND[0] + drift * dt); vx = vz = 0; for (const f of feet) f.tip += ((rise > 0 ? .50 : -.22) - f.tip) * min(1, dt * 13);
+      rise -= 7.5 * dt; up += rise * dt; if (leap) fly(dt); else if (!low() && !afar) STAND[0] = within(STAND[0] + drift * dt); vx = vz = 0; for (const f of feet) f.tip += ((rise > 0 ? .50 : -.22) - f.tip) * min(1, dt * 13);
       if (up <= 0) { const {to, then} = leap || {}; leap = null; up = 0; if (to) { [STAND[0], STAND[1], STAND[2]] = to; } plant(); squash.v = min(3.2, -rise * 2.1); whipX.v += (random() - .5) * .5; whipZ.v += .22 * min(2, -rise); if (hung) { STAND[0] += TOP * sin(swing.x); hung = false; const hard = clamp(-rise / 2.5); if (hard > .35) { desk.dispatchEvent(new CustomEvent('thud', {detail: hard})); if (finger) navigator.vibrate?.(round(4 + 12 * hard)); } } if (rise < -1.3 && !to) { rise *= -.22; up = .0005; drift *= .4; } else rise = drift = 0; if (reach && !low()) { reach = 0; fit(); } then?.(); }
     }
     if (!held && !(up > 0)) { go(dt); tread(dt); }
@@ -425,28 +457,69 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
     if (tall) return [max(HOME - .36, room(6 + own) + .125), HOME + .15]; const free = project([0, STAND[1] + .330, z])[1] > word.bottom - a.top; return [max(HOME - .62, room(free ? 0 : word.right - a.left) + .14), HOME + .03];
   };
   const walk = (x, z, then, pace = .20, on = false) => { const [a, b] = roam(z); goal = {x: clamp(x, min(a, HOME), b), z, then, pace, on}; wake(); };      // on: only a corner of its way, there it does not slow down
-  const away = () => low() || hypot(STAND[0] - HOME, STAND[2] - BACK) > .02, home = (then, pace = .24) => low() ? climb(then, pace) : STAND[0] < HOME - .10 && STAND[2] > EDGE - .05 ? walk(HOME - .02, STAND[2], () => walk(HOME, BACK, then, pace), pace, true) : walk(HOME, BACK, then, pace), told = () => desk.classList.contains('telling');
+  const away = () => low() || hypot(STAND[0] - HOME, STAND[2] - BACK) > .02, home = (then, pace = .24) => afar ? retreats(then, pace) : low() ? climb(then, pace) : STAND[0] < HOME - .10 && STAND[2] > EDGE - .05 ? walk(HOME - .02, STAND[2], () => walk(HOME, BACK, then, pace), pace, true) : walk(HOME, BACK, then, pace), told = () => desk.classList.contains('telling');
   // From his number back up to the step: along the figures, to where the step is free, and with one leap onto it
   const climb = (then, pace) => {
     if (up > 0) return soon(.1, () => home(then, pace)); const [a, b] = roam(EDGE), x = clamp(STAND[0], max(a, HOME - .16), tall ? min(b, HOME + .08) : HOME - .01); dialing = 2;
     goal = {x, z: STAND[2], pace: max(.62, pace), on: true, then: () => over(x, OAK, EDGE - .012, .060, () => home(() => { dialing = 0; hang(); then?.(); }, pace))}; wake();
   };
+  /* Out on the page: it goes wherever one sends it. From the step down onto his number, and on from one thing to the next: each stone is a place to stand on, [x, y] on the page,
+     and trail keeps those behind it, for the way back. */
+  const stone = ([x, y], z = .012) => [(x - ox) / m, (oy - y) / m * (FAR - z) / FAR, z], runs = (x, then, pace = 1.15) => { goal = {x, z: STAND[2], pace, on: true, then: () => { vx *= .3; then?.(); }}; wake(); };
+  const leaps = (stones, then) => {
+    const next = stones.shift(); if (!next) return then?.(); const [x, y, z] = stone(next.at), high = y - STAND[1], wide = abs(x - STAND[0]); afar = true; aim = [x, y + .05, .4];
+    const goes = () => { trail.push([...STAND]); flap(high > .1 ? 2.3 : 1.7); if (high > .22) whirl = 1; over(x, y, z, high > .1 ? .055 : .030 + min(.06, wide * .16), () => { dip.v = -.22; sounds('land'); if (next.on) desk.dispatchEvent(new CustomEvent('stomp', {detail: next.on})); flap(.7); leaps(stones, then); }); };
+    if (abs(high) < .02) return runs(x, () => leaps(stones, then)); if (wide > .55 && next.along) { const near = x - sign(x - STAND[0]) * .16; return runs(near, goes); } goes();
+  };
+  const retreats = (then, pace) => {          // the same way back
+    if (up > 0) return soon(.1, () => home(then, pace)); const back = trail.pop(); if (!back) { afar = false; return home(then, pace); } const [x, y, z] = back; aim = null; flap(1.6);
+    if (y > OAK - .01 && z < 0) { afar = false; trail.length = 0; } if (abs(y - STAND[1]) < .02) return runs(x, () => retreats(then, pace)); over(x, y, z, .045, () => { if (y > OAK - .01 && z < 0) { dialing = 0; hang(); walk(HOME, BACK, then, .4); } else retreats(then, pace); });
+  };
+  // Which stones lead to a key of the page: over his number, and then from row to row; on a wide page along the edge of the list
+  const ways = el => {
+    const a = desk.getBoundingClientRect(), box_ = who => { const b = who?.getBoundingClientRect(); return b?.width ? {l: b.left - a.left, r: b.right - a.left, t: b.top - a.top, b: b.bottom - a.top} : null; }, spot_ = who => { const told_ = {el: who}; desk.dispatchEvent(new CustomEvent('ledge', {detail: told_})); const b = box_(who); return told_.at || b && [(b.l + b.r) / 2, b.t]; }, own = m * .06;
+    const to = spot_(el), way = line(), stones = []; if (!to) return null; const inside = (b, x) => clamp(x, b.l + own * 1.5, b.r - own * 1.5), rows = desk.querySelector('.rows'), list = box_(rows), figure = x => way && {at: [ox + m * way.xs.reduce((best, v) => abs(v * m + ox - x) < abs(best * m + ox - x) ? v : best), oy - m * way.y * FAR / (FAR - .012)]};
+    if (el.closest('.rows')) { const b = box_(el), text = box_([...el.children].find(child => child.matches('b, strong, span')) || el); to[0] = clamp((text || b).l + m * .16, b.l + own * 2, b.r - own * 2); to[1] = b.b - 3; }
+    if (tall) {
+      const above = [...desk.querySelectorAll('.reach .call, .reach .copy, .quick .key')].map(key => ({key, ...box_(key)})).filter(b => b.t && b.t < to[1] - 8 && b.key !== el), first = figure(to[0]); if (first) stones.push(first);
+      for (const t of [...new Set(above.map(b => Math.round(b.t)))].sort((p, q) => p - q)) { const row = above.filter(b => Math.round(b.t) === t).sort((p, q) => abs((p.l + p.r) / 2 - to[0]) - abs((q.l + q.r) / 2 - to[0]))[0]; stones.push({at: [inside(row, to[0]), row.t], on: row.key}); }
+      if (el.closest('.rows') && list) { const shelf = [...desk.querySelectorAll('.shelf a')].map(link => spot_(link)).filter(Boolean).sort((p, q) => abs(p[0] - to[0]) - abs(q[0] - to[0]))[0]; if (shelf) stones.push({at: shelf}); stones.push({at: [inside(list, to[0]), list.t]}); }
+    } else if (el.closest('.rows, .shelf') && list) { const first = figure(1e5); if (first) stones.push(first); stones.push({at: [list.l + own * 2, list.t]}); if (to[0] - list.l > m * .3) stones.push({at: [clamp(to[0] - (el.closest('.shelf') ? m * .12 : 0), list.l + own * 2, list.r - own * 2), list.t]}); }
+    else { const first = figure(to[0]); if (first) stones.push(first); if (el.closest('.quick')) { const call = box_(desk.querySelector(to[0] < box_(desk.querySelector('.call')).r ? '.call' : '.reach .copy')); stones.push({at: [inside(call, to[0]), call.t]}); } }
+    stones.push({at: to, on: el}); return stones;
+  };
   // Put down somewhere else, it walks home.
   const trot = () => { if (held) return; if (up > 0) return soon(.2, trot); aim = null; home(() => { glad.to = 1; jump(.55); soon(1.0, () => { glad.to = 0; }); next(1.2); }, .30); };
   const doze = () => { asleep = true; rest(); aim = [STAND[0] + .1, STAND[1] - .2, .5]; bow.to = .30; open.to = .02; spark.to = 0; for (let i = 0; i < 4; i++) soon(.9 + i * 1.15, () => puff('z')); };      // nobody there for a while: it nods off, and nothing is drawn any more
-  const rouse = () => { seen = clock(); if (!asleep) return; asleep = false; aim = null; bow.to = 0; open.to = 1; squash.v = -.8; forget(); soon(.7, () => acts.stretch()); };
+  const rouse = () => { seen = clock(); heard_ = true; if (napping) { napping = asleep = false; forget(); rest(); bow.to = tilt.to = 0; open.to = 1; squash.v = -.8; cap.to = off ? 1 : 0; return; } if (!asleep) return; asleep = false; aim = null; bow.to = 0; open.to = 1; squash.v = -.8; forget(); soon(.7, () => acts.stretch()); };
+  // While he is off it sleeps, and says so: seated on the edge, with its nightcap on, until somebody wakes it. Whoever only passes by has it blink with one eye.
+  const snore = () => { if (!napping || asleep) return; puff('z'); squash.v += .22; if (random() < .18) { bow.v -= 2.6; soon(.4, () => { tilt.to = -tilt.to; }); } if (clock() - seen > 110) { asleep = true; return; } soon(2.4 + random() * .7, snore); };
+  const nods = () => { if (STAND[2] < -.07) return walk(HOME, -.050, nods, .16); const again = napping; napping = true; seen = clock(); glad.to = 0; feel('sleep'); seat.to = 1; bow.to = .40; tilt.to = .10; aim = [STAND[0] + .08, STAND[1] - .1, .5]; stretch(arms, .60, .42, 1.95); if (!again) soon(.8, snore); wake(); };
+  const peeks = () => { if (clock() - startled < 5) return; startled = clock(); shape = 0; open.to = .55; wink.to = 0; feel('tired'); nod.v -= 1.2; aim = null; soon(1.5, () => { if (napping) nods(); }); wake(); };
+  const startles = () => {                    // woken up
+    rouse(); utter('woke'); aim = null; feel('wow'); puff('!'); jump(.90); soon(.75, () => { feel('tired'); stretch([arms[1]], 2.15, 1.20, .95); }); for (let i = 0; i < 5; i++) soon(.95 + i * .15, () => { arms[1][1].to = i % 2 ? 1.20 : .82; }); soon(1.8, () => { point(false); feel(); glad.to = 1; wave = 1.3; });
+    soon(3.2, () => { glad.to = 0; if (off) tells(); else home(() => next()); }); wake();
+  };
+  const tells = () => { const key = desk.querySelector('.quick .key'); if (!key) return home(() => next()); aim = middle(key); say('chat'); point(true); soon(2.4, () => { rest(); next(3); }); };      // he is off: better write to him
+  const utter = what => { if (heard_) desk.dispatchEvent(new CustomEvent('utter', {detail: what})); }, sounds = what => { if (heard_) desk.dispatchEvent(new CustomEvent('noise', {detail: what})); };      // something it says while it is busy, and the noise it makes: only for whoever has just had to do with it, never by itself
   const number = () => middle(desk.querySelector('.number')), places = () => middle(desk.querySelector('.shelf')), next = (after = 0) => soon(after + .4 + random() * 1.1, live);
   // What he works on: it looks at the two words, one after the other, and its face shows a seedling, for which it stretches, and then a heartbeat, which goes through it
   const works = () => {
     const [farm, health] = ['.farm', '.health'].map(word => [...desk.querySelectorAll(word)].map(middle).find(Boolean)); if (!farm || !health) return false;
     aim = farm; say('sprout'); soon(.5, () => { stretch(arms, 1.75, .55, .30); squash.to = -.07; }); soon(1.9, () => { point(false); squash.to = 0; }); soon(2.0, () => { aim = health; say('pulse'); }); for (const at of [2.35, 2.55, 3.35, 3.55]) soon(at, () => { squash.v += .9; }); soon(4.3, rest); return true;
   };
+  // Its hands speak along with it: an open hand to one side or the other, both of them, a hand on its heart, one that counts; and it nods, and tilts its head
+  const GESTURES = [[[1.05, .55, .95], 0], [0, [1.05, .55, .95]], [[1.10, .45, .80], [1.10, .45, .80]], [0, [.72, 1.25, 1.45]], [[1.85, .95, .75], 0], [0, [1.85, .95, .75]], [[.85, .95, 1.30], [.85, .95, 1.30]], [0, 0]]; let gesture = -1;
+  const gestures = () => {
+    if (!meter) return; if (!aim && !held && !(up > 0) && !out() && wave <= 0 && !goal) { let i = gesture; while (i === gesture) i = floor(random() * GESTURES.length); gesture = i; GESTURES[i].forEach((how, k) => stretch([arms[k]], ...(how || [.34, -.08, .30]))); if (random() < .55) nod.v += 1.0 + random(); tilt.to = (random() - .5) * .24; lean.to = (random() - .5) * .07; hip.v += (random() - .5) * 2.2; }
+    soon(.55 + random() * .80, gestures);
+  };
   // What comes out of its head: hearts, stars, notes, a drop of sweat, a word. They are little pictures of the page, that rise and are gone.
   const BITS = {heart: SIGNS.heart, chat: SIGNS.chat, star: 'M12 2.2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.4l-6.1 3.4 1.4-6.8L2.2 9.3l6.9-.8z', note: 'M9 17.6V4.9l11.4-2.3v12.6a3.6 3.6 0 1 1-2.2-3.3V7.5L11.2 9v10.1A3.6 3.6 0 1 1 9 15.8z', drop: 'M12 2.6c3.4 4.6 6 8 6 11.6a6 6 0 0 1-12 0c0-3.6 2.6-7 6-11.6z', bulb: 'M12 2.4a7 7 0 0 0-4.2 12.6c.8.7 1.2 1.4 1.2 2.4h6c0-1 .4-1.7 1.2-2.4A7 7 0 0 0 12 2.4zM9.4 18.8h5.2v1.1a2.6 2.6 0 0 1-5.2 0z'};
   function puff(what, many = 1, where) {
     for (let i = 0; i < many; i++) soon(i * .13, () => {
       const bit = document.createElement('i'), q = (FAR - STAND[2]) / FAR, side = many > 1 ? (i + .5) / many * 2 - 1 : what === 'drop' || what === 'z' ? .8 : random() < .5 ? -.35 : .35; bit.className = 'puff ' + (BITS[what] ? what : 'word'); if (BITS[what]) bit.innerHTML = `<svg viewBox="0 0 24 24"><path d="${BITS[what]}"/></svg>`; else bit.textContent = what;
-      bit.style.cssText = `left:${(ox + m * (eye[0] * (q - 1) + STAND[0] + side * .085) / q).toFixed(1)}px;top:${(oy - m * (eye[1] * (q - 1) + STAND[1] + up + (BITS[what] || what.length < 2 ? .345 : .415)) / q).toFixed(1)}px;--dx:${(side * .075 + (random() - .5) * .03).toFixed(3)};--r:${(side * 16).toFixed(0)}deg`; if (where) Object.assign(bit.style, {left: where[0] + 'px', top: where[1] + 'px'}); bit.addEventListener('animationend', () => bit.remove()); desk.append(bit);
+      bit.style.cssText = `left:${(ox + m * (eye[0] * (q - 1) + STAND[0] + side * .085) / q).toFixed(1)}px;top:${(oy - m * (eyed() * (q - 1) + STAND[1] + up + (BITS[what] || what.length < 2 ? .345 : .415)) / q).toFixed(1)}px;--dx:${(side * .075 + (random() - .5) * .03).toFixed(3)};--r:${(side * 16).toFixed(0)}deg`; if (where) Object.assign(bit.style, {left: where[0] + 'px', top: where[1] + 'px'}); bit.addEventListener('animationend', () => bit.remove()); desk.append(bit);
     });
   }
   const hum = long => { for (let t = .2; t < long; t += .55) soon(t, () => puff('note')); }, shakes = () => { for (let i = 0; i < 5; i++) soon(i * .15, () => { yaw.v += i % 2 ? 8 : -8; }); };      // it hums a tune; it shakes its head
@@ -478,12 +551,12 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
     }
   };
   // Somebody touches it
-  let pats = 0; const calmly = (after, then = .7) => { soon(after, () => { rest(); feel(); tilt.to = 0; }); soon(after + then, live); wake(); };
-  const patted = u => { const how = pats++ % 3; squash.v = 2.9; nod.v += 2.6; tilt.to = -u * .15; aim = null; soon(.55, () => { squash.v = -1.1; }); soon(.8, () => { squash.v = 1.3; }); if (how === 1) { feel('love'); puff('heart', 3); } else { glad.to = 1; feel('shy'); puff('heart'); } if (how === 2) soon(.5, () => { for (let i = 0; i < 6; i++) soon(i * .12, () => { hip.v += i % 2 ? 1.3 : -1.3; }); }); calmly(1.7); };
-  const tickled = () => { feel('laugh'); stretch(arms, .50, 1.10, 2.10); for (let i = 0; i < 12; i++) soon(i * .115, () => { hip.v += i % 2 ? 2.6 : -2.6; squash.v += .9; lean.v += i % 2 ? -1.5 : 1.5; }); soon(.35, () => jump(.55)); soon(.85, () => jump(.60)); soon(1.45, () => { point(false); }); };
-  const found = () => { rouse(); forget(); rest(); feel('wow'); puff('!'); jump(.95); soon(.8, () => { feel('laugh'); puff('heart'); }); soon(1.7, () => { feel(); home(() => { feel('shy'); glad.to = 1; calmly(1.2); }, .40); }); wake(); };      // it was hiding, and somebody saw it
-  const trodden = () => { feel('wow'); puff('!'); aim = [STAND[0] + .04, STAND[1] - .1, .25]; jump(.72); soon(.42, () => jump(.60)); soon(.95, () => { aim = null; feel('firm'); shakes(); }); calmly(2.1); };
-  const claps = () => { const p = [STAND[0] - .125, STAND[1] + .235, 0]; desk.dispatchEvent(new CustomEvent('knock', {detail: [ox + m * p[0], oy - m * p[1]]})); forget(); rest(); if (finger) navigator.vibrate?.(12); feel('star'); puff('star', 4); point(false); jump(1.0); soon(.45, () => jump(.8)); soon(1.7, () => { feel(); home(() => next()); }); wake(); };
+  let pats = 0, reading = 0; const calmly = (after, then = .7) => { soon(after, () => { rest(); feel(); tilt.to = 0; }); soon(after + then, live); wake(); };
+  const patted = u => { const how = pats++ % 3; utter(how === 1 ? 'pat2' : 'pat1'); squash.v = 2.9; nod.v += 2.6; tilt.to = -u * .15; aim = null; soon(.55, () => { squash.v = -1.1; }); soon(.8, () => { squash.v = 1.3; }); if (how === 1) { feel('love'); puff('heart', 3); } else { glad.to = 1; feel('shy'); puff('heart'); } if (how === 2) soon(.5, () => { for (let i = 0; i < 6; i++) soon(i * .12, () => { hip.v += i % 2 ? 1.3 : -1.3; }); }); calmly(1.7); };
+  const tickled = () => { utter('tickle'); feel('laugh'); stretch(arms, .50, 1.10, 2.10); for (let i = 0; i < 12; i++) soon(i * .115, () => { hip.v += i % 2 ? 2.6 : -2.6; squash.v += .9; lean.v += i % 2 ? -1.5 : 1.5; }); soon(.35, () => jump(.55)); soon(.85, () => jump(.60)); soon(1.45, () => { point(false); }); };
+  const found = () => { rouse(); forget(); rest(); utter('found'); feel('wow'); puff('!'); jump(.95); soon(.8, () => { feel('laugh'); puff('heart'); }); soon(1.7, () => { feel(); home(() => { feel('shy'); glad.to = 1; calmly(1.2); }, .40); }); wake(); };      // it was hiding, and somebody saw it
+  const trodden = () => { utter('foot'); feel('wow'); puff('!'); aim = [STAND[0] + .04, STAND[1] - .1, .25]; jump(.72); soon(.42, () => jump(.60)); soon(.95, () => { aim = null; feel('firm'); shakes(); }); calmly(2.1); };
+  const claps = () => { const p = [STAND[0] - .125, STAND[1] + .235, 0]; desk.dispatchEvent(new CustomEvent('knock', {detail: [ox + m * p[0], oy - m * p[1]]})); forget(); rest(); utter('clap'); if (finger) navigator.vibrate?.(12); feel('star'); puff('star', 4); point(false); jump(1.0); soon(.45, () => jump(.8)); soon(1.7, () => { feel(); home(() => next()); }); wake(); };
   const stroked = (x, y) => {                 // a hand that goes to and fro over its head
     const t = clock(), a = touch.getBoundingClientRect(), d = x - rub.x; if (t - rub.at > .6) rub.turns = rub.way = 0; if (abs(d) > 1.5) { if (sign(d) !== rub.way) { rub.way = sign(d); rub.turns++; } rub.x = x; } rub.at = t; if (rub.turns < 4 || (y - a.top) / a.height > .62 || up > 0 || palm || out()) return;
     if (t > purring) { rouse(); forget(); rest(); aim = null; point(false); glad.to = 1; feel('shy'); puff('heart'); const on = () => { if (clock() < purring) { if (random() < .30) puff('heart'); return soon(.3, on); } rest(); feel(); tilt.to = 0; next(.4); }; soon(.6, on); }
@@ -554,12 +627,37 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
     thinks() {                                // it has an idea
       aim = [STAND[0] + .22, STAND[1] + .62, .45]; feel('think'); stretch([arms[1]], 1.45, 1.60, 1.55); for (let i = 0; i < 3; i++) soon(.4 + i * .5, () => puff('…')); soon(2.1, () => { aim = null; feel('star'); puff('bulb'); stretch(arms, 2.2, .15, .15); jump(.95); }); soon(3.1, () => { rest(); feel(); }); next(3.3);
     },
-    codes() {                                 // it sits down on the edge with its computer, and works
+    codes() { walk(HOME, -.050, () => { seat.to = 1; squash.v = .8; soon(.7, () => { lap.to = 1; stretch(arms, .50, .30, 1.95); }); soon(1.1, () => labours()); }); },      // it sits down on the edge with its computer, and works
+    builds() {                                // with a plan in light before it, it puts together a small one of its own kind, writes a program for it, and sends it to work
+      if (!lab || lazy && !asked) return acts.codes(); const en = document.documentElement.lang === 'en', T = (vi, other) => en ? other : vi, {kid, plan, tool} = lab, keys_ = [STAND[0], STAND[1] + .13, .16];
       walk(HOME, -.050, () => {
-        seat.to = 1; squash.v = .8; soon(.7, () => { lap.to = 1; stretch(arms, .50, .30, 1.95); }); soon(1.2, () => { typing = true; feel('firm'); aim = [STAND[0], STAND[1] + .13, .16]; }); for (const [at, word] of [[1.9, '</>'], [3.1, '{ }'], [4.3, 'AI']]) soon(at, () => puff(word));
-        soon(3.4, () => { typing = false; feel('think'); aim = [STAND[0] + .20, STAND[1] + .50, .40]; }); soon(4.1, () => { typing = true; feel('firm'); aim = [STAND[0], STAND[1] + .13, .16]; }); soon(6.0, () => { typing = false; aim = null; feel('star'); puff('bulb'); stretch(arms, 2.0, .3, .3); squash.v = -1.2; });
-        soon(7.2, () => { lap.to = 0; rest(); feel(); }); soon(7.7, () => { seat.to = 0; jump(.80); }); soon(8.4, () => home(() => next()));
+        absorbed = true; const site = [STAND[0] - .222, OAK, -.088], here_ = [site[0] - .02, OAK + .07, .24],      // as on a stage: it looks at the little one, and one still sees its face
+          types = () => { typing = true; feel('firm'); aim = [STAND[0], STAND[1] + .13, .16]; stretch(arms, .50, .30, 1.95); }; let t = 0; const then = (long, act) => soon(t += long, act);
+        seat.to = 1; squash.v = .8; lab.begins(site); plan.at = () => [STAND[0] + .130 + (tall ? .235 : .225) / 2, STAND[1] + (tall ? .085 : .095), .040];
+        then(.5, () => { aim = null; feel('star'); puff('bulb'); stretch(arms, 1.9, .2, .3); utter('build'); });
+        then(1.0, () => { lap.to = 1; types(); });
+        then(.7, () => { typing = false; screen(false, 'plan', T('robot con', 'little one')); plan.on = true; plan.apart.x = plan.apart.to = 1; plan.show.to = 1; aim = [STAND[0] + .28, STAND[1] + .18, .36]; feel('think'); });      // the plan comes up,
+        then(.9, () => { stretch([arms[1]], 1.42, .10, .85); }); then(.35, () => { arms[1][2].v -= 9; plan.fast = 15; lab.turns(false); feel('star', .9); });      // and it turns it round with its hand
+        then(1.0, () => { point(false); lap.to = 0; tool.busy = 0; lab.takes(0, 1.15); aim = here_; lean.to = -.10; feel('firm'); });
+        [['body', .052], ['legs', .018], ['arms', .066], ['head', .100]].forEach(([part, y], i) => {      // piece by piece: it comes out of the plan, and is screwed on
+          then(i ? .55 : .35, () => { lab.parts[part].to = 1; plan.apart.to = 1 - (i + 1) / 4; stretch([arms[0]], 1.02 + .12 * i, .30, .62); hip.v += 1; });
+          then(.40, () => { tool.busy = 1; lab.own.squash.v -= .6; lab.sparks([site[0] + .045, OAK + y, site[2] + .03]); nod.v += .8; }); then(.22, () => { lab.sparks([site[0] + .030, OAK + y + .012, site[2] + .04]); lab.own.tilt.v += i % 2 ? 1.2 : -1.2; }); then(.20, () => { tool.busy = 0; });
+        });
+        then(.35, () => { lab.takes(-1); point(false); lean.to = 0; aim = null; feel('laugh'); glad.to = 1; squash.v = -1; });      // done, it thinks
+        then(1.1, () => { glad.to = 0; aim = here_; feel(); }); then(.55, () => { feel('wow'); puff('?!'); utter('bug'); nod.v -= 3; }); then(.8, () => { feel('think'); stretch([arms[1]], 2.10, 1.10, .60); }); for (let i = 0; i < 4; i++) then(.17, () => { arms[1][1].to = i % 2 ? 1.10 : .72; });      // its head is on back to front
+        then(.35, () => { stretch([arms[1]], .34, -.08, .30); stretch([arms[0]], 1.42, .25, .72); lean.to = -.10; feel('firm'); }); then(.35, () => { lab.own.back.to = 0; arms[0][2].v += 9; lab.sparks([site[0] + .03, OAK + .085, site[2] + .04]); }); then(.65, () => { feel('tired'); puff('drop'); point(false); lean.to = 0; });
+        then(.8, () => { plan.show.to = 0; lab.closes(false); lap.to = 1; types(); utter('program'); }); then(.45, () => { plan.on = false; screen(false, 'code', 'robot_con.py'); });
+        for (const [text, how] of [[T('con = Robot()', 'kid = Robot()')], [T("con.hoc('chao')", "kid.learn('hi')")], [T("con.hoc('nhay')", "kid.learn('dance')")], [T('con.chay()', 'kid.start()')], [T('Lỗi: chưa nối pin', 'Error: no power'), 'bad']]) then(.62, () => lab.writes(false, text, how));
+        then(.2, () => { typing = false; aim = null; feel('sad'); sounds('wrong'); utter('error'); stretch(arms, 2.30, 1.10, .75); }); for (let i = 0; i < 4; i++) then(.22, () => { yaw.v += i % 2 ? 6 : -6; }); then(.55, () => { feel('star'); puff('bulb'); utter('fixed'); point(false); }); then(.75, types);
+        then(.35, () => lab.writes(false, T('con.pin = 100', 'kid.power = 100'))); then(.6, () => lab.writes(false, T('con.chay()', 'kid.start()'))); then(.6, () => { typing = false; feel('firm'); utter('run'); stretch([arms[1]], 2.35, .15, .45); lean.to = .05; });
+        then(.65, () => { stretch([arms[1]], .55, .30, 1.95); arms[1][0].v = -12; squash.v += 1.6; lean.to = 0; lab.writes(false, T('OK, đã chạy', 'OK, running'), 'good'); lab.turns(false); sounds('land'); }); then(.15, () => { lab.wakes(); sounds('power'); aim = here_; feel('wow'); lab.sparks([site[0], OAK + .05, site[2] + .05]); });      // and on it goes
+        then(1.6, () => { feel('love'); puff('heart', 4); utter('alive'); stretch(arms, 1.6, .5, .5); squash.v = -1.4; }); then(1.2, () => { kid.aim = null; kid.wave = 1.6; utter('kid1'); if (!tall) puff(T('Chào!', 'Hi!'), 1, seen_([site[0] - .02, OAK + .31, site[2]])); point(false); aim = null; glad.to = 1; });
+        then(1.7, () => { lap.to = 0; lab.closes(); glad.to = 0; feel('laugh'); aim = here_; kid.aim = 'him'; }); then(.4, () => { seat.to = 0; jump(.80); }); then(.8, () => home(() => leads(site)));
       });
+    },
+    naps() {                                  // it yawns, puts on its nightcap, sits down, and sleeps
+      aim = null; feel('tired'); utter('sleepy'); soon(.5, () => { feel('yawn'); stretch(arms, 2.45, .15, .10); squash.to = -.09; nod.v -= 2; }); soon(1.9, () => { squash.to = 0; feel('tired'); stretch([arms[0]], .30, -.12, .25); stretch([arms[1]], 2.15, 1.20, .95); cap.to = 1; }); for (let i = 0; i < 4; i++) soon(2.2 + i * .16, () => { arms[1][1].to = i % 2 ? 1.20 : .85; });
+      soon(3.0, () => { point(false); walk(HOME, -.050, () => { seat.to = 1; squash.v = .8; soon(.8, nods); }, .16); });
     },
     rings() {                                 // its telephone rings: it is for him
       feel('wow'); shiver = .8; puff('note'); soon(.5, () => { feel(); phone.to = 1; stretch([arms[1]], 2.62, .20, .55); tilt.to = -.10; aim = [STAND[0] + .3, STAND[1] + .3, .5]; }); soon(1.1, () => { feel('chat'); for (let i = 0; i < 9; i++) soon(i * .15, () => { face[5].to = i % 2 ? .1 : .4 + random() * .7; }); }); soon(2.6, () => { feel(); nod.v += 2; }); soon(3.0, () => { aim = HIM; glad.to = 1; tilt.to = 0; stretch([arms[1]], 1.45, .15, .45); puff(document.documentElement.lang === 'en' ? 'For you!' : 'Anh Khánh ơi!'); });
@@ -609,6 +707,7 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
     yawns() {                                 // late at night
       aim = null; feel('tired'); soon(.6, () => { feel('yawn'); stretch(arms, 2.45, .15, .10); squash.to = -.09; nod.v -= 2; }); soon(2.0, () => { squash.to = 0; point(false); feel('tired'); }); soon(2.9, () => { feel(); shakes(); }); next(3.6);
     },
+    flips() { feel('wow'); squash.to = .10; reach = .24; fit(); soon(.25, () => { squash.to = 0; jump(1.75); soon(.09, () => { flip = 1; }); stretch(arms, 1.2, .3, .3); }); soon(.95, () => { point(false); feel('star'); puff('star', 3); }); soon(2.0, () => { rest(); feel(); }); next(2.2); },      // head over heels
     wink() { aim = null; tilt.to = .17; lean.to = -.05; soon(.45, () => { wink.to = 1; }); soon(.85, () => { wink.to = 0; }); soon(1.25, () => { tilt.to = lean.to = 0; }); next(1.3); },
     knock() {                                 // it comes close and knocks on the glass that is between it and the visitor
       walk(HOME, -.066, () => { aim = null; feel('wow'); bow.to = .10; stretch([arms[0]], 2.10, .10, 1.24); for (let i = 0; i < 3; i++) { soon(.45 + i * .27, () => { arms[0][1].to = -1.05; }); soon(.58 + i * .27, () => { arms[0][1].to = -.05; arms[0][1].v += 9; const p = [STAND[0] - .100, STAND[1] + .186, 0]; desk.dispatchEvent(new CustomEvent('knock', {detail: [ox + m * p[0], oy - m * p[1]]})); }); }
@@ -640,11 +739,33 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
     const near = {x: max(x + .05, tall ? HOME - .20 : roam(EDGE)[0]), z: EDGE, pace, then: () => { bow.to = .30; soon(.28 - .20 * (pace > .5), () => { bow.to = 0; onto(0, then, .050); }); }};
     goal = tall ? near : {x: HOME - .08, z: EDGE, pace, on: true, then: () => { goal = near; }}; wake(); return true;      // on a wide page first forward, so that its head stays below what stands on the wall
   };
-  const ORDER = ['dials', 'works', 'codes', 'hides', 'plays', 'mails', 'slides', 'blows', 'five', 'selfies', 'pops', 'like', 'rings', 'stroll', 'wink', 'rides', 'trains', 'places', 'teeters', 'sit', 'thinks', 'knock', 'dance', 'number', 'wonder', 'pace', 'him', 'wait', 'hop', 'stretch'], HERE = ['him', 'wonder', 'hop', 'stretch', 'wink'], BLIND = ['stroll', 'pace', 'dance', 'pops', 'hop', 'stretch', 'sit', 'knock', 'teeters', 'five'], turns = [...ORDER];      // HERE: what it can do while words of its own stand beside it, BLIND: while it watches the pointer
+  // At work: what it writes stands in light on one side of it, and on the other one sees how that learns. long: for how many seconds, or until somebody comes
+  const screen = (left, kind, name) => { const wide_ = left ? clamp((seen_([STAND[0] - .135, 0, 0])[0] - 5) / m, .16, .36) : tall ? .235 : .225, high = kind === 'plan' ? .270 : min(.215, wide_ * .82), mid = [left ? -.135 - wide_ / 2 : .130 + wide_ / 2, tall ? .115 : left ? .185 : .125]; sounds('open'); return lab.opens(left, kind, name, () => [STAND[0] + mid[0], STAND[1] + mid[1] + (kind === 'plan' ? .03 : 0), .035], wide_, high); };
+  const labours = (long = 11, then = () => { lap.to = 0; rest(); feel(); soon(.5, () => { seat.to = 0; jump(.80); }); soon(1.2, () => home(() => next())); }, first = false) => {
+    const en = document.documentElement.lang === 'en', T = (vi, other) => en ? other : vi, down = [STAND[0], STAND[1] + .13, .16], types = () => { typing = true; feel('firm'); aim = down; stretch(arms, .50, .30, 1.95); }; absorbed = true; types(); if (!lab) return soon(5, then);
+    screen(true, 'code', 'ai.py'); utter('code'); const text = T(['# AI xem lá cây', 'anh = open("la.jpg")', 'ai = Model()', 'for i in range(50):', '  ai.learn(anh)', 'ai.predict(anh)'], ['# AI for leaves', 'img = open("leaf.jpg")', 'ai = Model()', 'for i in range(50):', '  ai.learn(img)', 'ai.predict(img)']); text.forEach((line_, i) => soon(.35 + i * .62, () => lab.writes(true, line_)));
+    const learns = first ? 0 : 1.7; soon(.2 + learns, () => { screen(false, 'net', T('đang học', 'learning')); }); soon(.8 + learns, () => lab.learns(false));
+    soon(4.3, () => { typing = false; aim = [STAND[0] - .45, STAND[1] + .20, .48]; feel('think'); stretch([arms[0]], 1.42, .10, .85); }); soon(4.75, () => { arms[0][2].v -= 9; lab.turns(true, -1); feel('star', .8); }); soon(5.5, types);      // a hand goes over it
+    soon(7.4, () => { typing = false; feel('think'); aim = [STAND[0] + .30, STAND[1] + .22, .3]; tilt.to = .10; }); soon(8.4, () => { lab.writes(true, T('đúng 97,4%', '97.4% right'), 'good'); sounds('right'); tilt.to = 0; aim = null; feel('star'); puff('star', 3); stretch(arms, 2.0, .3, .3); squash.v = -1.2; });
+    if (long > 11) soon(10, () => { rest(); labours(long - 9.4, then); }); else soon(9.8, () => { lab.closes(); then(); });
+  };
+  // The little one does as it does, goes to work on his number, and then they dance
+  const leads = site => {
+    const {kid} = lab, near = [HOME - .228, OAK, BACK + .055]; absorbed = true; lab.kid.aim = 'him'; lab.hops(.03);
+    const dances = () => { kid.works = false; kid.copies = true; feel('laugh'); utter('kid2'); soon(.2, () => { stretch([arms[0]], 1.12, .02, .42); }); soon(.75, () => { puff('star', 3, seen_([HOME - .15, OAK + .15, BACK + .05])); squash.v = -1; }); soon(1.5, () => { point(false); absorbed = false; kid.until = clock() + 26; acts.pops(); }); };
+    aim = [site[0], OAK + .08, .22]; feel('laugh'); utter('follow'); soon(.7, () => { kid.copies = true; aim = null; stretch(arms, 2.45, .10, .20); }); soon(1.5, () => { stretch([arms[0]], 1.5, .1, .2); stretch([arms[1]], .4, -.1, .2); tilt.to = .18; }); soon(2.2, () => { stretch([arms[1]], 1.5, .1, .2); stretch([arms[0]], .4, -.1, .2); tilt.to = -.18; }); soon(2.9, () => { tilt.to = 0; point(false); whirl = 1; jump(.9); }); soon(3.9, () => { feel('star'); jump(.8); });
+    soon(4.8, () => {                         // and now to work
+      feel('laugh'); aim = number(); point(true); say('phone'); if (!line() || !lab.works(near, dances)) { rest(); lab.hops(.05); return soon(.6, dances); } const looks = () => { if (!kid.works) return; aim = [kid.at[0], kid.at[1] + .1, kid.at[2] + .2]; soon(.12, looks); }; kid.works = true; soon(.9, () => { point(false); say(''); looks(); feel('wow'); });
+    });
+  };
+  const ORDER = ['dials', 'works', 'builds', 'codes', 'hides', 'plays', 'mails', 'slides', 'blows', 'five', 'selfies', 'pops', 'like', 'rings', 'stroll', 'wink', 'rides', 'trains', 'places', 'teeters', 'sit', 'thinks', 'knock', 'dance', 'number', 'wonder', 'flips', 'pace', 'him', 'wait', 'hop', 'stretch'], HERE = ['him', 'wonder', 'hop', 'stretch', 'wink'], BLIND = ['stroll', 'pace', 'dance', 'pops', 'hop', 'stretch', 'sit', 'knock', 'teeters', 'five'], turns = [...ORDER];      // HERE: what it can do while words of its own stand beside it, BLIND: while it watches the pointer
   function live() {
+    ordered = false;      // told to do something, it does that to the end: a pointer that merely passes by, or a card that is closed, does not keep it from it
+    if (off && !minding && !meter && !held && clock() - seen > 9 && !(up > 0) && !out()) return acts.naps();
     if (clock() - seen > 100) return doze(); if (held || meter) return; if (up > 0) return soon(.2, live); if (ball.on && ball.to) return ball.by ? next(.5) : away_(); if (away()) return home(() => next()); if (document.querySelector('dialog[open]')) return next(1);      // his card is up: all eyes on that
+    if (minding) { veil().catch(() => {}); blink(); return soon(1.5 + random() * 2.5, () => { if (minding) acts[HERE[floor(random() * HERE.length)]](); else live(); }); }      // it is being talked to
     veil().catch(() => {}); blink(); const hour = new Date(Date.now() + 252e5).getUTCHours(); if ((hour > 21 || hour < 5) && !aim && random() < .22) return acts.yawns(); if (hour > 4 && hour < 8 && !aim && random() < .15) return acts.trains();      // by the clock of Da Nang
-    if (turns.length < 5) turns.push(...ORDER.filter(what => !turns.includes(what)).sort(() => random() - .5));
+    heard_ = false; if (turns.length < 5) turns.push(...ORDER.filter(what => !turns.includes(what)).sort(() => random() - .5));
     const at = turns.findIndex(what => (what !== 'dials' && what !== 'slides' || !lazy) && (!told() || HERE.includes(what)) && (!aim || BLIND.includes(what))); if (at < 0) return next(.5); acts[turns.splice(at, 1)[0]]();
   }
 
@@ -653,18 +774,19 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
   function loop(now) {
     frame = 0; if (gone) return; if (eased && now - last < 30) { frame = requestAnimationFrame(loop); return; }
     const gap = now - last, dt = clamp(gap / 1000, 0, .05); last = now; let busy = 0; late = gap > 45 ? late + 1 : max(0, late - 2); if (late > 60) { late = 0; costs(); }
-    for (const t = clock(), due = plan.filter(p => p.at <= t); due.length;) { const p = due.shift(); plan.splice(plan.indexOf(p), 1); p.act(); }
-    if (held) carry(); for (let n = 4; n--;) busy = step(dt / 4);
-    if (meter) { busy = 1; seen = clock(); voice += (clamp(meter()) - voice) * min(1, dt * 26); if (!held && !up) squash.to = -.035 * voice; } else if (voice) voice = voice < .01 ? 0 : voice * .8;
+    for (const t = clock(), due = plan.filter(p => p.at <= t); due.length;) { const p = due.shift(), i = plan.indexOf(p); if (i < 0) continue; plan.splice(i, 1); tag = p.tag; p.act(); tag = ''; }
+    if (typing && heard_ && random() < dt * 9) sounds('key'); if (held) carry(); for (let n = 4; n--;) busy = step(dt / 4); if (lab) busy = max(busy, lab.step(dt, shown_ || {arms: [[0, 0, 0], [0, 0, 0]], at: STAND, mood}));
+    if (meter) { busy = 1; seen = clock(); voice += (clamp(meter()) - voice) * min(1, dt * 26); if (!held && !up) squash.to = -.035 * voice; } else if (murmur) { busy = 1; const loud = clamp(murmur.how()); if (murmur.kid) lab.kid.voice = max(.02, loud); else voice += (loud - voice) * min(1, dt * 26); } else if (voice) voice = voice < .01 ? 0 : voice * .8;
     if (tell.to && alive()) { ink = clock() - began; draw(drawn); if (ink < 1 || drawn === 'pulse') busy = 1; }
     life = max(0, min(1, life + (asleep || lazy || first ? -dt : dt) * 1.2)); eased = busy <= .004 && !meter;
     if (fitted !== where()) fit(); paint(); if (!there || document.hidden) return;
     if (busy > .004 || life > 0) frame = requestAnimationFrame(loop); else if (plan.length) nap = setTimeout(wake, max(0, (min(...plan.map(p => p.at)) - clock()) * 1000));
   }
+  const lab = still ? null : window.liveLab?.({desk, canvas, spring, mul, joint, move, at: seen_, hand: i => hand_(i), clock, line: () => line(), press, puff, noise: what => sounds(what), OAK, MOODS, SHAPES}); lab?.place(() => [STAND[0], STAND[1] + .075, STAND[2] + .10], () => m);
   const costs = () => { const dot = new Uint8Array(4), t = performance.now(); paint(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot); const took = performance.now() - t; lazy = took > 9; return took; };      // how long one picture of it takes: where that is long, it keeps still between two things it does
   const ears = new AbortController(), hear = (who, what, act) => who.addEventListener(what, act, {passive: true, signal: ears.signal});
-  const leave = () => { gone = true; cancelAnimationFrame(frame); clearTimeout(nap); ears.abort(); watch.disconnect(); canvas.remove(); touch.remove(); grab.remove(); flight?.el.remove(); wand?.remove(); for (const b of soap) b.el.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
-  const watch = new IntersectionObserver(([entry]) => { there = entry.isIntersecting; wake(); }); watch.observe(canvas);
+  const leave = () => { const kept = errand; errand = null; gone = true; cancelAnimationFrame(frame); clearTimeout(nap); ears.abort(); watch.disconnect(); lab?.leave(); canvas.remove(); touch.remove(); grab.remove(); flight?.el.remove(); wand?.remove(); for (const b of soap) b.el.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); kept?.(); };
+  const watch = new IntersectionObserver(news => { there = news.at(-1).isIntersecting; wake(); }); watch.observe(canvas);
   hear(document, 'visibilitychange', () => { if (document.hidden) { left = clock(); drop(); return; } if (!first && !still && clock() - left > 12) { rouse(); wave = 1.2; glad.to = 1; soon(1.5, () => { glad.to = 0; }); } wake(); });      // welcome back
   hear(canvas, 'webglcontextlost', leave); hear(desk, 'lost', leave);
 
@@ -674,15 +796,15 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
   const carry = () => { const [x, y] = grip(); held.x = within(x + held.dx); held.y = clamp(y + held.dy, .02, HIGHEST); };
   const lift = () => {
     if (out()) return hand = null; rouse(); forget(); rest(); wave = whirl = flip = 0; const [x, y] = grip(); held = {x: STAND[0], y: max(up, .03), dx: STAND[0] - x, dy: up - y}; pullX.x = STAND[0]; pullY.x = up; pullX.v = pullY.v = 0;
-    hung = true; lifted_ = clock(); shook.n = 0; reach = HIGHEST; fit(); touch.classList.add('held'); touch.dataset.known = '1'; finger = hand.finger; if (finger) navigator.vibrate?.(14); wake();
+    hung = true; lifted_ = clock(); shook.n = 0; reach = HIGHEST; fit(); touch.classList.add('held'); touch.dataset.known = '1'; finger = hand.finger; if (finger) navigator.vibrate?.(14); utter('lift'); wake();
   };
   const drop = () => {
     if (hand) clearTimeout(hand.wait); hand = null; if (!held) return; held = null; dropped = clock(); touch.classList.remove('held');
-    rise = clamp(pullY.v * .7, -1, sqrt(15 * max(0, HIGHEST - up))); drift = clamp(pullX.v * .5, -1, 1); swing.to = 0; open.to = 1; point(false); if (mood !== 'dizzy') { feel(up > .15 ? 'wow' : 'calm'); soon(.55, () => feel()); soon(.9, trot); wake(); return; }
-    for (let i = 0; i < 5; i++) soon(.5 + i * .40, () => { lean.to = i % 2 ? .17 : -.17; tilt.to = i % 2 ? -.12 : .12; hip.v += i % 2 ? 1 : -1; }); soon(2.5, () => { lean.to = tilt.to = 0; feel(); shiver = 1; }); soon(3.2, trot); wake();      // everything goes round
+    rise = clamp(pullY.v * .7, -1, sqrt(15 * max(0, HIGHEST - up))); drift = clamp(pullX.v * .5, -1, 1); swing.to = 0; open.to = 1; point(false); if (mood !== 'dizzy') { if (up > .15) utter('drop'); feel(up > .15 ? 'wow' : 'calm'); soon(.55, () => feel()); soon(.9, trot); wake(); return; }
+    utter('dizzy'); for (let i = 0; i < 5; i++) soon(.5 + i * .40, () => { lean.to = i % 2 ? .17 : -.17; tilt.to = i % 2 ? -.12 : .12; hip.v += i % 2 ? 1 : -1; }); soon(2.5, () => { lean.to = tilt.to = 0; feel(); shiver = 1; }); soon(3.2, trot); wake();      // everything goes round
   };
   // Under the mouse it holds up its arms: it would like to be picked up.
-  hear(touch, 'pointerenter', event => { if (event.pointerType !== 'mouse' || still || first || held || up > 0 || meter) return; rouse(); forget(); rest(); stretch(arms, 1.95, .25, .20); glad.to = 1; for (let i = 0; i < 3; i++) soon(.35 + i * .62, () => { if (!held) jump(.62); }); soon(3.4, live); wake(); });      // and hops for it
+  hear(touch, 'pointerenter', event => { if (event.pointerType !== 'mouse' || still || first || held || up > 0 || meter || absorbed || ordered && !napping) return; if (napping) return peeks(); rouse(); forget(); rest(); stretch(arms, 1.95, .25, .20); glad.to = 1; for (let i = 0; i < 3; i++) soon(.35 + i * .62, () => { if (!held) jump(.62); }); soon(3.4, live); wake(); });      // and hops for it
   hear(touch, 'pointerleave', () => { if (held || !glad.to) return; point(false); glad.to = 0; wake(); });
   hear(touch, 'pointerdown', event => {
     event.stopPropagation(); if (still || first || event.button || hand) return; const finger = event.pointerType === 'touch', {pointerId: id, clientX: x, clientY: y} = event; hand = {id, x, y, from: [x, y], finger};
@@ -709,8 +831,28 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
     const q = -m * STAND[1] / (y - oy), z = FAR * (1 - q); if (!(q > 0) || out() || z < -.92 || z > .03 || (x - ox) / m * q > .05 || seat.to || told() || up > 0 || dancing) return; const deep = clamp(z, -.34, EDGE), [a, b] = roam(deep), to = clamp((x - ox) / m * q, a, b);
     if (hypot(to - STAND[0], deep - STAND[2]) < .06 || goal && hypot(to - goal.x, deep - goal.z) < .03) return; forget(); walk(to, deep, () => { glad.to = 1; jump(.62); soon(1.0, () => { glad.to = 0; }); soon(1.8, live); }, .32);
   };
+  // How it comes in: never twice in the same way, one after the other
+  let comes = 'labours'; if (!still) { try { const n = +localStorage.getItem('gk-bio-vao') || 0; localStorage.setItem('gk-bio-vao', (n + 1) % 4); comes = off ? 'sleeps' : ['labours', 'rides', 'labours', 'peeps'][n] || 'labours'; } catch {} if (comes === 'peeps') await Promise.race([veil().catch(() => {}), new Promise(done => setTimeout(done, 900))]); }
+  const entrances = {
+    drops() { reach = .24; fit(); up = .24; rise = 0; soon(.55, () => { open.to = 1; spark.to = 1; }); soon(.80, () => { spark.to = 0; }); soon(1.05, () => { aim = HIM; }); },
+    rides() {                                 // on its board, from beyond the edge of the page, and with a turn in the air
+      const from = edge(EDGE) - .22, to = HOME - .10; STAND[0] = from; STAND[2] = EDGE; plant(); open.x = open.to = 1; board.x = board.to = 1; riding = true; feel('star'); stretch(arms, 1.25, .15, .15); fit();
+      goal = {x: to, z: EDGE, pace: max(1, (to - from) / .70), on: true, then: () => { soon(.06, () => { whirl = 1; }); over(HOME, OAK, BACK, .120, () => { riding = false; board.to = lean.to = 0; point(false); feel('laugh'); puff('star', 3); soon(.6, () => { feel(); aim = HIM; }); }); }};
+    },
+    peeps() {                                 // it was hiding behind his legs
+      const go_ = (x, z, then, pace, on = false) => { goal = {x, z, then, pace, on}; wake(); }; STAND[0] = -.135; STAND[2] = -.70; plant(); open.x = open.to = 1; feel('shy'); fit();
+      soon(.15, () => go_(-.255, -.70, () => { feel('wow'); lean.to = .10; soon(.40, () => { lean.to = 0; go_(-.42, -.58, () => { feel('star'); puff(document.documentElement.lang === 'en' ? 'Boo!' : 'Ú òa!'); puff('star', 3); stretch(arms, 2.2, .2, .3); jump(1.0); soon(.60, () => { point(false); feel(); walk(HOME, BACK, null, .75); }); }, .8, true); }); }, .50)); return .5;
+    },
+    labours() {                               // whoever comes in finds it at work, between its screens; and then it looks up
+      STAND[0] = HOME; STAND[2] = -.050; plant(); open.x = open.to = 1; seat.x = seat.to = 1; lap.x = lap.to = 1; fit(); tag = 'work'; labours(99, null, true); tag = '';
+      soon(3.6, () => { quits('work'); absorbed = typing = false; lap.to = 0; lab?.closes(); rest(); feel('wow'); puff('!'); aim = null; nod.v -= 1.5; }); soon(4.2, () => { seat.to = 0; feel('laugh'); jump(.80); }); soon(4.9, () => { feel(); if (!goal) walk(HOME, BACK, null, .30); }); return 3.0;
+    },
+    sleeps() {                                // he is off, and it sleeps
+      STAND[0] = HOME; STAND[2] = -.050; plant(); seat.x = seat.to = 1; cap.x = cap.to = 1; shape = 5; open.x = open.to = 1; bow.x = bow.to = .40; tilt.x = tilt.to = .10; fit(); nods(); return 1e6;
+    }
+  };
   return {
-    canvas, touch, leave, get mood() { return mood; }, does_: Object.keys(acts),      // what it feels, and what it can do by itself
+    canvas, touch, leave, get mood() { return mood; }, get busy() { return ordered && !napping && !asleep || absorbed; }, get sleeps() { return napping || asleep; }, does_: Object.keys(acts),      // what it feels, and what it can do by itself
     cost: costs,
     /* Held still, for a picture of it */
     pose({hands = [], sign: which = '', mood: how = 'calm', ...o}, ...where) {
@@ -718,37 +860,39 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
       forget(); clearTimeout(nap); cancelAnimationFrame(frame); if (where.length) { [m, ox, oy] = where; eye = [0, 0, FAR]; } up = o.up || 0; reach = max(0, up - .02); aim = leap = null; dialing = 0; dip.x = dip.v = 0; STAND[0] = HOME; STAND[1] = OAK; STAND[2] = BACK; fit(); look(); if (which) draw(which);
       STAND[0] = HOME; STAND[2] = BACK; vx = vz = life = party = shiver = whirl = flip = 0; for (const s of [tilt, wink, hip, seat, whipX, whipZ]) s.x = s.v = 0;
       const all = {yaw, nod, lean, turn, open, glad, tell, spark, bow, eyeX, eyeY}, rest_ = {yaw: yaw.to, nod: nod.to, turn: turn.to, open: 1, tell: +!!which}; for (const what in all) all[what].x = o[what] ?? rest_[what] ?? 0;
-      arms.forEach((arm, i) => arm.forEach((s, k) => { s.x = hands[i]?.[k] ?? [.30, -.12, .25][k]; })); squash.x = 0; gone = true; MOODS[how].forEach((v, i) => { face[i].x = v; }); shape = SHAPES[how] || 0; plant(); paint();
+      arms.forEach((arm, i) => arm.forEach((s, k) => { s.x = hands[i]?.[k] ?? [.30, -.12, .25][k]; })); squash.x = 0; gone = true; MOODS[how].forEach((v, i) => { face[i].x = v; }); board.x = 0; riding = false; shape = SHAPES[how] || 0; lap.x = cap.x = 0;
+      if (o.works) { STAND[2] = -.050; seat.x = lap.x = 1; fit(); const text = o.works; if (lab) { screen(true, 'code', 'ai.py'); text.forEach(([line_, how_]) => lab.writes(true, line_, how_)); screen(false, 'net', '').classList.add('done'); desk.querySelector('.screen.net em').textContent = '97,4%'; } }      // at work
+      plant(); paint();
     },
     /* The room tells for which eye it was drawn, and where everything is. */
     at(m_, ox_, oy_, eye_) {
       if (gone) return; const moved = m !== m_ || ox !== ox_ || oy !== oy_, turned = eye[0] !== eye_[0] || eye[1] !== eye_[1]; if (!moved && !turned) return;
-      [m, ox, oy, eye] = [m_, ox_, oy_, [...eye_]]; if (moved && (out() || dialing)) { forget(); rest(); leap = null; [STAND[0], STAND[1], STAND[2]] = [HOME, OAK, BACK]; up = rise = reach = 0; plant(); soon(1, live); }      // the page was turned while it was out there
+      [m, ox, oy, eye] = [m_, ox_, oy_, [...eye_]]; if (moved && (out() || dialing)) { const kept = errand; forget(); rest(); kept?.(); leap = null; afar = false; trail.length = 0; [STAND[0], STAND[1], STAND[2]] = [HOME, OAK, BACK]; up = rise = reach = 0; plant(); soon(1, live); }      // the page was turned while it was out there
       if (moved) { tall = !!parseFloat(getComputedStyle(desk).getPropertyValue('--tall')); fit(); } else hang();
       if (still) { look(); for (const s of [...springs, eyeX, eyeY]) s.x = s.to; open.x = 1; eyeX.x = eyeY.x = 0; plant(); paint(); } else if (first) return; else { paint(); wake(); }
     },
-    /* It drops onto the step, opens its eyes, looks up at him, waves, shows where the number is, and then turns to the places where one finds him (glance: they answer). shine: what the page does at the number; hello: the sign of the place somebody comes from, which it shows while it waves. */
+    /* It comes in, looks up at him, waves, shows where the number is, and then turns to the places where one finds him (glance: they answer). shine: what the page does at the number; hello: the sign of the place somebody comes from, which it shows while it waves. */
     enter(shine, hello) {
-      if (still) return shine(); first = false; seen = clock(); reach = .24; fit(); up = .24; rise = 0; aim = null; paint();
-      soon(.55, () => { open.to = 1; spark.to = 1; }); soon(.80, () => { spark.to = 0; }); soon(1.05, () => { aim = HIM; }); soon(2.0, () => { aim = null; }); soon(2.15, () => { wave = 1.5; if (hello) say(hello); else glad.to = 1; }); soon(3.75, () => { glad.to = 0; say(''); if (!told() && !lazy && acts.dials(shine)) { turns.splice(turns.indexOf('dials'), 1); return; }
-        aim = number(); if (!told()) walk(HOME, EDGE, null, .26); soon(.45, () => { point(true); say('phone'); shine(); }); soon(2.15, () => { rest(); home(() => { const first = () => told() ? soon(.25, first) : live(); soon(.1, first); }); }); }); wake();
+      if (still) { shine(); return 0; } first = false; seen = clock(); aim = null; const after = entrances[lazy || comes === 'peeps' && !veiled ? 'drops' : comes]() || 0; paint(); if (off) { shine(); soon(2.6, () => { napping = false; feel('tired'); shape = 0; open.to = .8; bow.to = tilt.to = 0; aim = null; stretch([arms[1]], 2.15, 1.20, .95); for (let i = 0; i < 4; i++) soon(.2 + i * .15, () => { arms[1][1].to = i % 2 ? 1.20 : .82; }); }); soon(3.6, () => { point(false); wave = 1.5; }); soon(5.3, () => { aim = middle(desk.querySelector('.quick .key')); say('chat'); point(true); }); soon(7.6, () => { say(''); point(false); nods(); }); wake(); return 3.6; }
+      soon(2.0, () => { aim = null; }); soon(after + 2.15, () => { wave = 1.5; if (hello) say(hello); else glad.to = 1; }); soon(after + 3.75, () => { if (riding) { riding = false; board.to = 0; } glad.to = 0; say(''); if (!told() && !lazy && acts.dials(shine)) { turns.splice(turns.indexOf('dials'), 1); return; }
+        aim = number(); if (!told()) walk(HOME, EDGE, null, .26); soon(.45, () => { point(true); say('phone'); shine(); }); soon(2.15, () => { rest(); home(() => { const first = () => told() ? soon(.25, first) : live(); soon(.1, first); }); }); }); wake(); return after + 2.15;      // when it waves
     },
     /* The pointer, or something on the page, that it follows for a while */
     follow(x, y) {
-      if (still || first || held || meter) return; rouse(); const a = desk.getBoundingClientRect(), t = clock(), fast = hypot(x - spotted.x, y - spotted.y) / m / max(.012, t - spotted.at), [hx, hy] = project([STAND[0], STAND[1] + .2, STAND[2]]), u = x - a.left - hx, near = hypot(u, y - a.top - hy) < .30 * m; spotted = {x, y, at: t};
+      if (still || first || held || meter || absorbed) return; if (napping) { const a = desk.getBoundingClientRect(), [hx, hy] = project([STAND[0], STAND[1] + .2, STAND[2]]); if (hypot(x - a.left - hx, y - a.top - hy) < .24 * m) peeks(); return; } if (ordered) return; rouse(); const a = desk.getBoundingClientRect(), t = clock(), fast = hypot(x - spotted.x, y - spotted.y) / m / max(.012, t - spotted.at), [hx, hy] = project([STAND[0], STAND[1] + .2, STAND[2]]), u = x - a.left - hx, near = hypot(u, y - a.top - hy) < .30 * m; spotted = {x, y, at: t};
       if (near && fast > 6 && t - startled > 14 && !(up > 0) && !out() && !seat.to) { startled = t; forget(); rest(); feel('wow'); puff('!'); jump(.95); drift = clamp(-u / m, -1, 1) > 0 ? .16 : -.16; soon(1.0, () => { feel('shy'); glad.to = 1; }); soon(2.0, () => { feel(); glad.to = 0; }); soon(2.6, live); return wake(); }      // something rushes at it
       aim = spot(x - a.left, y - a.top); clearTimeout(watching); watching = setTimeout(() => { aim = null; }, 2600); come(x - a.left, y - a.top); wake(); },
     // On its face: one of its own signs, a word, or a picture; el: what it looks at; long: for how many seconds; points: with its arm as well; what lies to its right it always points at
-    shows(which, el, long = 0, points = which === 'phone') { if (still || first || held || meter) return; rouse(); forget(); soon(max(3, long + 2), live); if (!el && out()) home(null, .5); if (el) aim = middle(el); wave = min(wave, .01); say(which); point(points); if (el && aim && !points && aim[0] > STAND[0] + .45) stretch([arms[1]], 1.25, .10, .85); if (which === 'tick') { jump(.62); } if (long) { const where = aim; soon(long, () => { say(''); point(false); }); soon(long + 1.4, () => { if (aim === where) rest(); }); } wake(); },
+    shows(which, el, long = 0, points = which === 'phone') { if (still || first || held || meter) return; if (absorbed || ordered || napping) { const at_ = el && middle(el); if (which === 'tick') { squash.v += 1; puff('star', 3); } else if (!napping && at_ && !afar && !dialing) { if (!glanced) glanced = [aim]; aim = at_; say(which); quits('glance'); const kept = tag; tag = 'glance'; soon(1.9, () => { say(''); if (aim === at_) [aim] = glanced; glanced = null; }); tag = kept; wake(); } return; } rouse(); forget(); soon(max(3, long + 2), live); if (!el && out()) home(null, .5); if (el) aim = middle(el); wave = min(wave, .01); say(which); point(points); if (el && aim && !points && aim[0] > STAND[0] + .45) stretch([arms[1]], 1.25, .10, .85); if (which === 'tick') { jump(.62); } if (long) { const where = aim; soon(long, () => { say(''); point(false); }); soon(long + 1.4, () => { if (aim === where) rest(); }); } wake(); },
     // The phone is tipped to the side, from -1 to 1: it stays upright, and holds out its arms to do so
-    tip(x) { if (still || first || asleep) return; tipped = x * .24; wake(); },
-    rests() { if (still || first || held || meter) return; rest(); wake(); },
-    waves() { if (still || first || held || meter || asleep || up > 0 || clock() - waved < 20) return; waved = clock(); rest(); wave = 1.3; glad.to = 1; soon(1.4, () => { glad.to = 0; }); wake(); },      // not at every turn
+    tip(x) { if (still || first || asleep || napping) return; tipped = x * .24; wake(); },
+    rests() { if (still || first || held || meter || absorbed || ordered || napping) return; rest(); wake(); },
+    waves() { if (still || first || held || meter || asleep || napping || absorbed || ordered || up > 0 || clock() - waved < 20) return; waved = clock(); rest(); wave = 1.3; glad.to = 1; soon(1.4, () => { glad.to = 0; }); wake(); },      // not at every turn
     // It holds his card up to the visitor, with a little hop. Says whether it could.
     gives() { if (still || first || held || meter || up > 0) return false; rouse(); forget(); rest(); aim = null; reach = .10; fit(); paint(); jump(1.15); stretch(arms, 2.05, .18, .30); feel('star'); puff('star', 3); soon(.75, () => { point(false); }); soon(1.6, () => { feel(); }); soon(3.4, live); wake(); return true; },
     // It speaks, for as long as there is somebody who tells how loud it is: from 0 to 1. What it does meanwhile it is told as well.
     talks(how) {
-      if (still || first) return; meter = how; rouse(); forget(); rest(); talk.to = how ? 1 : 0; if (how) { if (away()) home(null, .5); else if (!held && !up) jump(.62); } else { squash.to = 0; field(''); glad.to = 1; soon(1.2, () => { glad.to = 0; if (out()) home(null, .5); }); soon(4, live); } wake();
+      if (still || first) return; meter = how; rouse(); forget(); rest(); talk.to = how ? 1 : 0; if (how) { soon(.45, gestures); if (away()) home(null, .5); else if (!held && !up) jump(.50); } else { squash.to = 0; field(''); glad.to = 1; soon(1.2, () => { glad.to = 0; if (out()) home(null, .5); }); soon(4, live); } wake();
     },
     does(what) {
       if (still || first || held || !meter) return; point(false); wave = min(wave, .01); field(what === 'farm' || what === 'health' ? what : ''); glad.to = 0;
@@ -756,21 +900,40 @@ window.liveRobot = async function ({desk, still, bubble, day}) {
       else if (what === 'you') aim = null; else aim = [...desk.querySelectorAll('.' + what)].map(middle).find(Boolean) || null;
       wake();
     },
+    /* Somebody talks with it. minds: it stays where it is and pays attention; reads: it looks at what is being written; hears: a hand at its ear; ponders: it thinks for a moment; feels: how what it says makes it feel */
+    minds(on) { if (still || first) return; minding = on; rouse(); if (meter || held || !on && (ordered || absorbed)) return; forget(); rest(); if (away()) home(() => next(), .5); else { if (on) jump(.55); soon(on ? 1.2 : .8, live); } wake(); },
+    reads(el) { if (still || first || held || meter || out() || up > 0 || !minding) return; if (ordered || absorbed) return void this.shows('', el); rouse(); if (!reading) { forget(); rest(); } reading = clock(); aim = middle(el); feel('firm'); nod.v -= .35; soon(1.6, () => { if (clock() - reading < 1.5) return; reading = 0; aim = null; feel(); live(); }); wake(); },
+    hears(on) { if (still || first || held || meter || ordered && !on || absorbed && (afar || dialing || !on)) return; rouse(); forget(); rest(); if (away()) home(null, .5); if (!on) { feel(); return soon(.6, live); } aim = null; feel('wow'); face[5].to = .12; tilt.to = -.16; bow.to = .10; stretch([arms[1]], 2.30, 1.25, .62); const nods = () => { nod.v += 1.1; soon(1.3 + random(), nods); }; soon(1.1, nods); wake(); },
+    nears() { if (still || first || held || meter || absorbed || ordered) return; rouse(); aim = null; nod.v -= 1.4; feel('wow', 1.2); wake(); },      // it thinks it was called
+    ponders() { if (still || first || held || meter) return; rouse(); forget(); rest(); if (away()) home(null, .5); feel('think'); aim = [STAND[0] + .22, STAND[1] + .62, .45]; stretch([arms[1]], 1.45, 1.60, 1.55); puff('…'); soon(5, () => { rest(); feel(); live(); }); wake(); },
+    feels(what, long = 0) { if (still || first || held) return; feel(what, long); if (what === 'love') puff('heart', 3); else if (what === 'star') puff('star', 3); else if (what === 'laugh') { hip.v += 3; squash.v += 1.2; } wake(); },
     // The figure that is about to be named: it leaps onto it, to be there in time
     names(i) { if (!i || !meter || !way || !out() || way.xs[i] === undefined) return; if (up > 0) return soon(.03, () => this.names(i)); onto(i); wake(); },
     // Somebody keeps his number or passes him on: two hops, a heart on its face, and then it bows
     thanks() { if (still || first || held || meter || up > 0) return; rouse(); forget(); rest(); aim = null; wave = 0; reach = .10; fit(); paint(); feel('love'); puff('heart', 4); stretch(arms, 1.95, .25, .20); jump(1.15); soon(.50, () => jump(.95)); soon(1.05, () => { point(false); }); soon(1.35, () => { bow.to = 1; }); soon(2.15, () => { bow.to = 0; }); soon(3.0, () => { feel(); glad.to = 1; }); soon(3.9, () => { glad.to = 0; }); soon(5.6, live); wake(); },
     // Pressed. On its head it is patted, on its feet it hops; elsewhere it is tickled, and then shows what it can: a pirouette, down to his number, a somersault, its heart, a dance, one after the other. In the end it always shows where the number is.
     poke(shine, event) {
-      if (still || first || meter || up > 0 || clock() - dropped < .5) return; if (palm) return claps(); if (STAND[2] < -.50) return found(); const a = touch.getBoundingClientRect(), v = event?.clientY ? (event.clientY - a.top) / a.height : .6;
+      if (still || first || meter || up > 0 || clock() - dropped < .5) return; if (palm) return claps(); if (napping) return startles(); if (STAND[2] < -.50) return found(); const a = touch.getBoundingClientRect(), v = event?.clientY ? (event.clientY - a.top) / a.height : .6;
       rouse(); forget(); rest(); wave = 0; if (v < .46) return patted(((event.clientX - a.left) / a.width - .5) * 2); if (v > .87) return trodden();
       let trick = tricks++ % 6; if (trick === 2 && !lazy && acts.dials(shine)) return; const long = [1.7, 1.0, 1.0, 1.1, 1.9, 2.9][trick]; reach = .24; fit(); paint();
       if (trick === 0) tickled(); else if (trick < 3) { glad.to = 1; jump(1.5); soon(.09, () => { whirl = 1; }); } else if (trick === 3) { feel('wow'); jump(1.75); soon(.09, () => { flip = 1; }); stretch(arms, 1.2, .3, .3); soon(.6, () => { point(false); feel('star'); puff('star', 3); }); }
       else if (trick === 4) { feel('love'); puff('heart', 4); stretch(arms, 1.95, .25, .20); jump(1.0); soon(.45, () => jump(1.1)); soon(1.0, () => { point(false); }); } else { glad.to = 1; dancing = true; hum(2.6); soon(2.7, () => { dancing = false; }); }
       soon(long, () => { feel(); glad.to = 0; aim = number(); point(true); say('phone'); shine(); }); soon(long + 1.9, rest); soon(long + 2.6, live); wake();
     },
-    act(what) { if (still || first || held) return; seen = clock(); forget(); rest(); acts[what](); wake(); },      // one of the things it does by itself, asked for
+    /* It goes to a key of the page, and presses it: down from the step, from one thing to the next, a leap onto it, and with both feet. then: what the page does once it is pressed. Says whether it can. */
+    presses(el, then) {
+      if (still || first || held || !el) return false; const stones = ways(el); if (!stones) return false; rouse(); forget(); rest(); seen = clock(); absorbed = true; dialing = 1; errand = () => then(el); hang(); feel('firm'); const [{at: [x0]}] = stones, x = (x0 - ox) / m, sets = () => leaps(stones, () => {
+        aim = [STAND[0], STAND[1] - .3, .5]; bow.to = .35; stretch(arms, 2.5, .10, .15); feel('star'); soon(.10, () => { bow.to = 0; reach = .12; fit(); jump(1.15); until(() => up > .05, () => until(() => !(up > .012), () => { squash.v += 2; dip.v = -.5; sounds('right'); if (finger_()) navigator.vibrate?.(16); desk.dispatchEvent(new CustomEvent('stomp', {detail: el})); puff('star', 4); feel('laugh'); point(false); soon(.16, () => { errand = null; then(el); }); soon(1.3, () => { feel(); absorbed = false; home(() => next(), .5); }); }, .8), .5); });
+      }); if (afar || low()) { const way_ = line(), i = way_ && way_.xs.reduce((best, v, k) => abs(v - STAND[0]) < abs(way_.xs[best] - STAND[0]) ? k : best, 0); trail.length = 0; if (way_ && afar) trail.push([way_.xs[i], way_.y, .002]); stones.splice(0, max(0, stones.length - 2)); sets(); wake(); return true; }      // from wherever it is just now
+      goal = {x: clamp(x, roam(EDGE)[0], HOME + .05), z: EDGE + .02, pace: .75, on: true, then: () => { bow.to = .30; soon(.10, () => { bow.to = 0; sets(); }); }}; if (seat.x > .2) { jump(.6); } wake(); return true;
+    },
+    // He is off, or there again
+    off(on) { if (off === on) return; off = on; cap.to = on ? 1 : 0; if (still || first) return; if (!on && napping) startles(); else if (on && !meter && !held && !minding && !absorbed && !ordered) { forget(); rest(); home(() => acts.naps()); } wake(); },
+    wakes() { if (still || first) return; if (napping || asleep) { napping = true; startles(); } else { forget(); rest(); acts.hop(); } },
+    // Something it says by the way: only its mouth moves along. who: 'kid' for the little one
+    mutters(how, who) { if (still || first) return; if (who === 'kid') { if (lab) murmur = how && {how, kid: true}; } else murmur = how && {how}; if (!murmur && lab) lab.kid.voice = 0; if (!meter) talk.to = murmur && !murmur.kid ? 1 : 0; wake(); },
+    act(what) { if (still || first || held) return; const does = () => { asked = true; acts[what](); asked = false; }; rouse(); forget(); rest(); ordered = true; if (up > 0) soon(.3, () => this.act(what)); else if (away() && !['dials', 'slides'].includes(what)) home(does, .55); else does(); wake(); },      // one of the things it does by itself, asked for
     /* What it says stands on paper next to the place where it is at home. On a wide page it hurries back there, elsewhere it stays where the paper points to. */
-    stays() { if (still || first || held || !away() && !goal && !seat.to) return; if (out() || dialing) { if (meter) return; forget(); rest(); soon(3.5, live); return home(null, .55); } if (goal?.then) soon(2.5, live); goal = null; seat.to = 0; if (!tall) home(null, .55); }
+    stays() { if (still || first || held || absorbed && (afar || dialing) || !away() && !goal && !seat.to) return; if (out() || dialing) { if (meter) return; forget(); rest(); soon(3.5, live); return home(null, .55); } if (goal?.then) soon(2.5, live); goal = null; seat.to = 0; if (!tall) home(null, .55); }
   };
 };

@@ -5,7 +5,7 @@ const T = {'.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text
 const s = http.createServer((q, r) => { let f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, {'content-type': T[path.extname(f)] || 'application/octet-stream'}); r.end(b); }); });
 await new Promise(d => s.listen(0, '127.0.0.1', d));
 const b = await chromium.launch({channel: 'chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
-const GON = '*{animation:none!important}.desk{padding:0!important;min-height:0!important;display:block!important}.tools,.rows,.keys,.quick,.seek,.reachable,.notice,.bubble,.role i,.role em{display:none!important}.reach,.places,.role{position:absolute!important;padding:0!important;margin:0!important}';
+const GON = '*{animation:none!important}.about,.puff{display:none!important}.desk{padding:0!important;min-height:0!important;display:block!important}.tools,.rows,.keys,.quick,.seek,.reachable,.notice,.bubble,.role i,.role em,.at{display:none!important}.reach,.places,.role{position:absolute!important;padding:0!important;margin:0!important}';
 const ANH = [
   ['og', 1200, 630, GON + `.desk{--craft:0!important;--m:390px!important;--side:132px!important;--ox:605px!important;--oy:106px!important;height:630px!important}.plate{display:none!important}
     .places{left:628px;top:358px}.shelf{--p:80px!important;--s:.19!important;margin:0 0 0 146px!important}.shelf b,.shelf small{display:none!important}
@@ -24,7 +24,7 @@ for (const [ten, w, h, css] of ANH) { if (process.env.CHI && process.env.CHI !==
   await p.waitForSelector('canvas.robot', {state: 'attached', timeout: 60000}); await p.waitForTimeout(400);
   if (ten === 'og') { await p.waitForSelector('.shelf.drawn', {timeout: 60000}); await p.waitForTimeout(900); }
   await p.waitForSelector('.number.cast', {timeout: 120000}); await p.waitForSelector('.reach.fired', {state: 'attached', timeout: 60000}).catch(() => {}); await p.waitForTimeout(300);
-  await p.evaluate(ten => { eval('raised').pose({}); eval('tiles')?.pose({}); eval('live').pose({looks: 24, ex: 0, ey: 0}); eval('robot').pose({hands: [[1.9, .72, .15]], glad: 1, lean: -.07, yaw: .16}); }, ten); await p.waitForTimeout(500);
+  await p.evaluate(ten => { eval('raised').pose({}); eval('tiles')?.pose({}); eval('live').pose({looks: 24, ex: 0, ey: 0}); eval('robot').pose(ten === 'og' ? {works: [['# AI xem lá cây'], ['anh = open("la.jpg")'], ['ai = Model()'], ['ai.learn(anh)'], ['ai.predict(anh)'], ['đúng 97,4%', 'good']], hands: [[.62, .42, 1.95], [.50, .30, 1.95]], mood: 'laugh', nod: .05, yaw: .30, tilt: .06} : {hands: [[1.9, .72, .15]], glad: 1, lean: -.07, yaw: .16}); }, ten); await p.waitForTimeout(500);
   await p.screenshot({path: `${out}/${ten}.png`, clip: {x: 0, y: 0, width: w, height: h}}); console.log(ten, w * 2, h * 2); await c.close();
 }
 await b.close(); s.close();

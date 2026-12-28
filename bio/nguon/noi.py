@@ -51,10 +51,10 @@ def chia(a, n):                  # n tiếng: chọn n-1 chỗ giọng trũng xu
     return [m * 220 / HZ for m in moc[::-1]]
 def bac(f, g, q=1.1):           # nâng hay hạ một dải âm
     A, w = 10 ** (g / 40), 2 * np.pi * f / 48000; al = np.sin(w) / (2 * q); return tf2sos([1 + al * A, -2 * np.cos(w), 1 - al * A], [1 + al / A, -2 * np.cos(w), 1 - al / A])
-CAO = 1.10                       # giọng cao hơn mấy lần: đọc chậm lại đúng chừng ấy rồi cho chạy nhanh lên, nên lời vẫn dài như cũ
-def robot(a):                    # một con robot nhỏ: giọng cao hơn chút, vang nhẹ trong vỏ nhựa, vẫn rõ từng chữ; vào 22050 Hz, ra 24000 Hz
+CAO = 1.06                       # giọng cao hơn mấy lần: đọc chậm lại đúng chừng ấy rồi cho chạy nhanh lên, nên lời vẫn dài như cũ
+def robot(a):                    # một con robot nhỏ nói như người: giọng cao hơn một chút, chỉ thoáng tiếng vang, rõ từng chữ; vào 22050 Hz, ra 24000 Hz
     x = resample_poly(a.astype(np.float64), 48000, int(HZ * CAO)); x = sosfilt(butter(2, 150, 'highpass', fs=48000, output='sos'), x); y = x.copy()
-    for tre, to in ((288, .20), (528, .12)): y[tre:] += to * x[:-tre]
+    for tre, to in ((288, .09), (528, .05)): y[tre:] += to * x[:-tre]
     y = sosfilt(bac(350, -1.5, 1.0), sosfilt(bac(3000, 2.5), y)); e = np.sqrt(np.maximum(1e-9, np.convolve(y ** 2, np.hanning(4801) / 2400, 'same'))); y = y * np.minimum(1, (.11 / np.maximum(e, .11)) ** .6)      # chỗ to thì nén bớt
     y *= .125 / np.sqrt(np.mean(y[np.abs(y) > .01] ** 2)); y = np.tanh(y / .86) * .86; return resample_poly(y, 1, 2).astype(np.float32)
 def lam(t, tts, may):
@@ -80,11 +80,12 @@ def lam(t, tts, may):
     subprocess.run(['ffmpeg', '-nostdin', '-y', '-v', 'error', '-i', f'{RA}/tho-{t}.wav', '-c:a', 'libmp3lame', '-b:a', '48k', f'{RA}/robot-{t}.mp3'], check=True, timeout=60, stdin=subprocess.DEVNULL)
     subprocess.run(['ffmpeg', '-nostdin', '-y', '-v', 'error', '-threads', '1', '-i', f'{RA}/robot-{t}.mp3', '-ar', str(HZ), f'{RA}/xong-{t}.wav'], check=True, timeout=60, stdin=subprocess.DEVNULL); x, _ = sf.read(f'{RA}/xong-{t}.wav', dtype='float32'); nghe_ra = [(nghe(may, x[int(max(0, g - .04) * HZ): int((g + l + .12) * HZ)])[0], p, chu, so) for g, l, p, chu, so in doan]; sai = [c for c, p, chu, so in nghe_ra if not re.fullmatch(p, c) and (so or SequenceMatcher(None, c, chu).ratio() < .87 or ('Y SINH' in chu and 'Y SINH' not in c))]; print('   nghe lại bản cuối, từng câu:', 'đủ cả' if not sai else sai); print('   dài', round(len(x) / HZ, 2), 's; tệp', os.path.getsize(f'{RA}/robot-{t}.mp3'), 'byte')
     return not sai, {'end': round(gio, 2), 'lines': lines, 'does': sorted(does), 'figures': figures}
-for t in TIENG:
-    tts, may = noi(t), tai(t)
-    for lan in range(20):
-        dung, k = lam(t, tts, may)
-        if dung: break
-        print('   bản cuối chưa đủ chữ, làm lại')
-    else: sys.exit('không làm được ' + t)
-    json.dump(k, open(f'{RA}/robot-{t}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print(json.dumps(k, ensure_ascii=False))
+if __name__ == '__main__':
+    for t in TIENG:
+        tts, may = noi(t), tai(t)
+        for lan in range(20):
+            dung, k = lam(t, tts, may)
+            if dung: break
+            print('   bản cuối chưa đủ chữ, làm lại')
+        else: sys.exit('không làm được ' + t)
+        json.dump(k, open(f'{RA}/robot-{t}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print(json.dumps(k, ensure_ascii=False))
