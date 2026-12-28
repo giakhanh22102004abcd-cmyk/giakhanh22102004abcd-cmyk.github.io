@@ -147,7 +147,7 @@ let noticeTimer;
 // own above the number. --x, --y: the corner that stays where it is, --t: how far along it the robot is
 function beside() {
   const of = (what, el = get(what)) => el.getBoundingClientRect(), here = robot && of('', robot.touch), seen = here && here.top > 0 && here.bottom < innerHeight, set = values => { for (const k in values) toast.style.setProperty(k, values[k].toFixed(1) + 'px'); };
-  if (broad.matches) { const b = of('.role b'), m = get('.things').offsetWidth / parseFloat(getComputedStyle(desk).getPropertyValue('--tw')); set({'--x': b.left + .53 * m, '--y': scrollY + b.bottom + .026 * m, '--u': m}); toast.classList.toggle('aside', b.bottom > 0); }
+  if (broad.matches) { const b = of('.role b'), m = get('.things').offsetWidth / parseFloat(getComputedStyle(desk).getPropertyValue('--tw')); const ex = parseFloat(get('.reach').style.getPropertyValue('--ex')) || 0; set({'--x': b.left + (.53 + .1085 * ex) * m, '--y': scrollY + b.bottom + .026 * m, '--u': m}); toast.classList.toggle('aside', b.bottom > 0); }
   else { const b = of('.number'); if (seen) set({'--x': b.left, '--y': scrollY + b.top - 5, '--t': (here.left + here.right) / 2 - b.left}); toast.classList.toggle('aside', !!seen); }
   toast.classList.toggle('said', !!seen);
 }
@@ -157,7 +157,7 @@ function fitted() {
   lines.selectNodeContents(words); toast.style.width = Math.ceil(lines.getBoundingClientRect().width * words.offsetWidth / words.getBoundingClientRect().width + 1) + toast.offsetWidth - words.offsetWidth + 'px';
 }
 function message(value, {done = false, time = 2600} = {}) {
-  clearTimeout(noticeTimer); beside();
+  clearTimeout(noticeTimer); beside(); robot?.stays();
   toast.classList.remove('did');
   toast.lastElementChild.textContent = value; fitted();
   toast.classList.add('show');
@@ -493,7 +493,7 @@ async function company() {
   // Whoever comes from one of his places is greeted with its sign
   const trail = `${document.referrer} ${location.search} ${navigator.userAgent}`, place = [['tiktok', /tiktok|ttclid|musical_ly|bytedance/i], ['instagram', /instagram|igsh/i], ['facebook', /facebook\.com|fb\.com|fbclid|messenger\.com|FBA[NV]|FB_IAB/i], ['github', /\/\/github\.com/i], ['notion', /notion\.(so|site|com)/i]].find(([, known]) => known.test(trail))?.[0];
   const hello = feast() || place && await signOf(get(`.shelf .${place}`)).catch(() => null); if (live !== here) return who.leave();
-  here.canvas.after(who.canvas, who.touch); if (!here.quiet) here.receive(who); robot = who; who.enter(greet, hello);
+  here.canvas.after(who.canvas, who.touch); if (!here.quiet) { here.receive(who); who.cost(); who.cost(); } robot = who; who.enter(greet, hello);
   setTimeout(() => {      // it says so while it waves
     if (robot !== who) return; const able = !!(window.AudioContext || window.webkitAudioContext); if (able) { voiced(); who.touch.after(bubble); }
     welcome(place && get(`.shelf .${place} b`).textContent, able);
@@ -515,7 +515,7 @@ async function company() {
     who.poke(greet); if (!touch.matches || who.touch.dataset.known) return; who.touch.dataset.known = '1';      // a mouse finds out by itself, a finger is told once
     setTimeout(() => { if (robot === who) message(say('Giữ ngón tay trên robot để nhấc nó lên', 'Hold a finger on the robot to pick it up') + (ar.hidden ? '' : say('. Bấm AR để đặt nó vào phòng bạn', '. Tap AR to put it in your room')), {time: ar.hidden ? 3400 : 5200}); }, 1300);
   });
-  hear('glance', () => { blocks?.wave(); live?.nod(.4); }, desk); hear('number', shine, desk);      // what it looks at answers
+  hear('glance', () => { blocks?.wave(); if (!pass.open) live?.nod(.4); }, desk); hear('number', shine, desk); hear('tread', event => raised?.tap(event.detail), desk); hear('knock', event => { if (pass.open) return; live?.nod(.16); const ring = document.createElement('i'), [x, y] = event.detail; ring.className = 'ring'; Object.assign(ring.style, {left: x + 'px', top: y + 'px'}); desk.append(ring); setTimeout(() => ring.remove(), 700); }, desk);      // it knocks on the glass between it and the visitor      // what it looks at answers, and so do the figures below the edge it walks along
   hear('thud', event => { blocks?.wave(event.detail); live?.thud(event.detail); }, desk);      // it was dropped: the step shakes
   while (shelf.classList.contains('placed')) await new Promise(done => setTimeout(done, 150));      // the blocks of the page have come to rest: now they can be drawn as real ones
   if (live !== here) return; const five = await window.liveBlocks({shelf, sign: signOf, still: calm.matches}); if (live !== here) return five.leave(); here.receive(five); if (here.quiet && !nimble(five)) five.leave(); else blocks = five;

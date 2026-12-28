@@ -41,6 +41,8 @@ html:not(.ready) .quick{grid-template-columns:repeat(3,1fr)}
 .robot{pointer-events:none}
 .poke{z-index:1;border-radius:30%;touch-action:manipulation;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .poke.held{cursor:grabbing}
+.ring{position:absolute;z-index:3;width:calc(.26*var(--m));height:calc(.26*var(--m));margin:calc(-.13*var(--m));border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px rgba(40,60,90,.16),inset 0 0 0 1px rgba(40,60,90,.12);pointer-events:none;animation:rings .62s cubic-bezier(.1,.7,.3,1) both}      /* where it knocks on the glass */
+@keyframes rings{from{transform:scale(.12);opacity:.95}to{transform:none;opacity:0}}
 /* What the robot is asked to speak with: it hangs beside its head, on a telephone over the wall, else over the step */
 .bubble{position:absolute;z-index:2;left:var(--l);top:var(--t);translate:-100% -50%;display:grid;place-items:center;grid-auto-flow:column;gap:6px;min-width:36px;height:36px;margin-left:-5px;padding:0 13px 0 11px;border-radius:12px;font-weight:700;font-size:14px;line-height:1;white-space:nowrap;color:var(--blue);background:linear-gradient(#fff 40%,#f0f2f5);box-shadow:inset 0 -2px 2px -1px rgba(60,70,86,.24),0 1px 2px rgba(28,34,44,.22),0 7px 14px -6px rgba(28,34,44,.42);transform-origin:100% 60%;animation:pops .34s cubic-bezier(.3,1.5,.5,1);transition:opacity .2s}
 .bubble::after{content:'';position:absolute;left:100%;top:50%;margin:-4px 0 0 -5px;width:9px;height:9px;border-radius:0 2px 0 0;background:#f8f9fa;transform:rotate(45deg) skew(12deg,12deg);box-shadow:1px -1px 1px -.5px rgba(28,34,44,.18)}
@@ -54,7 +56,7 @@ html:not(.ready) .quick{grid-template-columns:repeat(3,1fr)}
 .bubble.on{color:#fff;background:linear-gradient(#2b60ec,#1746c8)}
 .bubble.on::after{background:#1f51d8}
 .bubble.wait svg{animation:seen .5s infinite alternate}
-.poke.held~.bubble{opacity:0;pointer-events:none}
+.poke.held~.bubble,.bubble.off{opacity:0;pointer-events:none}      /* while it hangs from a hand, or walks before what stands on the wall */
 @keyframes pops{from{transform:scale(0)}}
 .alive .things{visibility:hidden}
 /* His outline, as far as one can touch him */
@@ -64,7 +66,7 @@ h1{position:absolute;left:var(--edge);top:calc(var(--oy) - .1726*var(--m));font-
 h1 span{display:block;width:max-content}
 .role{position:absolute;left:calc(var(--ox) + .102*var(--m));top:calc(var(--high) + .034*var(--m));font-size:14px;font-size:calc(clamp(12px,.05*var(--m),28px)*var(--z));line-height:1.38;color:var(--soft)}
 .role b{display:block;font-size:1.09em;color:var(--ink);white-space:nowrap}
-.role i,.role em{display:none;font-style:normal}
+.role i,.role em,.role .at{display:none;font-style:normal}
 .role time{display:block}
 .role time[hidden]{display:none}
 
@@ -131,7 +133,7 @@ h1 span{display:block;width:max-content}
 .shelf a{position:relative;z-index:1;perspective:calc(2.3*var(--m));perspective-origin:calc(var(--ex,0)*var(--m) - var(--left) - var(--i)*var(--p)) calc((0 - var(--up) - var(--ey,0))*var(--m));padding-top:.6em;font-size:calc(clamp(11.4px,.172*var(--p),23px)*var(--z));line-height:1.3}
 .shelf a:focus-visible{outline:none}
 .shelf a:focus-visible .face{outline:9px solid var(--blue);outline-offset:7px}
-.shelf b,.shelf small{display:block;white-space:nowrap;letter-spacing:-.012em}
+.shelf b,.shelf small{display:block;white-space:nowrap;letter-spacing:-.012em;--with:calc(var(--ex,0)*var(--far)/(2.3 + var(--far))*var(--m));transform:translateX(var(--with));transform:translateX(round(var(--with),1px))}      /* a name keeps to the middle of its block, from wherever one looks at it */
 .shelf small{font-size:.88em;color:var(--soft)}
 .spot{position:absolute;left:50%;bottom:calc(100% + var(--base));transform-style:preserve-3d;transform:translate3d(calc(var(--far)/2.3*(var(--left) + (var(--i) + .5)*var(--p))),0,calc(var(--far)*var(--m)*-1));pointer-events:none}
 /* What one can press: the block where it stands, no more. (It is built three times as large and scaled down, which would cover the keys above it.) */
@@ -349,12 +351,12 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
   .bubble{left:var(--r);translate:0 -50%;margin-left:7px;transform-origin:0 60%}
   .bubble::after{left:0;margin-left:-4px;transform:rotate(225deg) skew(12deg,12deg)}
   #show{display:none}
-  .role{position:static;grid-area:1/1;margin-top:calc(.388*var(--m));padding-right:var(--pad);font-size:1em;line-height:1.4;text-wrap:pretty}
-  .role time~i,.role time:not([hidden]){display:inline}
+  .role{position:static;grid-area:1/1;margin-top:calc(.388*var(--m));padding-right:var(--pad);color:var(--ink);line-height:1.4;text-wrap:balance;--line:calc(1.219*var(--m)*var(--z)/27.4);--two:calc((13px*var(--z) - var(--line))*99);font-size:min(1em,max(var(--line),var(--two)))}      /* one line, unless it had to be too small for that: then two of about the same length */
+  :lang(en) .role{--line:calc(1.219*var(--m)*var(--z)/28.6)}
+  .role time~i,.role .at,.role em,.role time:not([hidden]){display:inline}
   .role time::before{content:', '}
   .role :not(b){position:relative;z-index:1}
   .role b{position:absolute;z-index:-1;left:var(--edge);top:calc(var(--oy) + .5*var(--m));font-size:calc(.078*var(--m)*var(--z));line-height:1.2;letter-spacing:-.008em}      /* what he does stands on the wall as well, below his name */
-  .role em{display:inline-block;color:var(--ink)}                   /* where the line is too short, the second sentence takes one of its own */
   .seek{display:none}
   .reach{grid-area:2/1;padding:0 var(--pad) .6em 0;container-type:normal}
   .number{margin-top:calc(.05*var(--free));font-size:calc((1.274*var(--m) - var(--pad))/6.62*var(--z))}
@@ -367,9 +369,9 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
   .reach svg,.reach .copy svg{width:1.5em;height:1.5em}
   .quick .key svg{width:1.7em;height:1.7em}
   .places{grid-area:1/2/3/3;align-self:stretch;display:flex;flex-direction:column;padding:0 0 .6em var(--pad)}      /* both columns end on one line */
-  .shelf{--p:calc(.1946*var(--m));--far:.3;--up:.647;--left:calc(.433*var(--m));--s:.156;--t:.05;--turn:17deg;--drop:.3;--foot:.032;justify-content:start;margin:0 0 0 calc(.318*var(--m));padding:0}
+  .shelf{--p:calc(.2035*var(--m));--far:.3;--up:.647;--left:calc(.418*var(--m));--s:.156;--t:.05;--turn:17deg;--drop:.3;--foot:.032;justify-content:start;margin:0 0 0 calc(.303*var(--m));padding:0}
   .shelf::before{display:none}
-  .shelf a{padding-top:.75em;font-size:min(.9em,.178*var(--p)*var(--z));line-height:1.35}
+  .shelf a{padding-top:.75em;font-size:min(.9em,.170*var(--p)*var(--z));line-height:1.35}
   .shelf a::after{--lift:calc(var(--up)*var(--far)/2.6*var(--m) - .026*var(--m));height:calc(.052*var(--m))}
   .rows{flex:1 0 auto;display:flex;flex-direction:column;margin-top:1.5em;--row:3.4em;--round:.75em}
   .rows>*{flex:1 1 0;min-height:var(--row)}
@@ -403,9 +405,10 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
 /* Little room, on half a screen or on a low one: the names of his places are all that is said of them, and in the list what a line is about stands
    above it, as on a telephone. So his address has the size of a line to be read. */
 @media (min-width:760px) and (min-aspect-ratio:9/10) and (max-width:1000px),(min-width:760px) and (min-aspect-ratio:9/10) and (max-height:670px){
-  .shelf{--p:calc(.209*var(--m));--left:calc(.4105*var(--m));margin-left:calc(.2955*var(--m))}
+  .shelf{--p:calc(.215*var(--m));--left:calc(.395*var(--m));margin-left:calc(.28*var(--m))}
   .shelf small{display:none}
-  .shelf a{font-size:calc(.178*var(--p)*var(--z))}
+  .shelf a{font-size:calc(.1725*var(--p)*var(--z))}
+  .shelf b{letter-spacing:-.022em}
   .rows>a,.way a{grid-template-columns:calc(1.6*var(--e)) 1fr}
   .rows a>svg:first-child{grid-row:1/3}
   .rows small{font-size:.86em;line-height:1.3}
@@ -418,8 +421,8 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
 /* A window as low as most laptops have it: the stage moves up and takes all the height there is, what he is looking for has one line, and nobody has to scroll */
 @media (min-width:760px) and (min-aspect-ratio:9/10) and (max-height:724px),(min-width:760px) and (min-aspect-ratio:9/10) and (min-aspect-ratio:3/2) and (max-height:911px){
   .desk{--m:max(272px,min(440px,(100vw - 72px)/2.62,(100*var(--vh) - 144px)/1.498)); --free:max(0px,100*var(--vh) - 1.498*var(--m) - 144px); --oy:calc(.25*var(--m) + .36*var(--free))}
-  .role{--line:calc(1.219*var(--m)*var(--z)/26.7);font-size:min(1em,max(var(--line),var(--line) + (var(--free) - 118px)*99))}      /* two lines, if there is height for them */
-  :lang(en) .role{--line:calc(1.219*var(--m)*var(--z)/28.1)}
+  .role{padding-right:0;--line:calc(1.262*var(--m)*var(--z)/27.4);font-size:min(1em,max(var(--line),min(var(--two),(var(--free) - 118px)*99)))}      /* two lines, if there is height for them */
+  :lang(en) .role{--line:calc(1.262*var(--m)*var(--z)/28.6)}
   .call{min-height:calc(2.9em + .13*var(--free))}
   .quick{margin-top:calc(.5em + .035*var(--free))}
   .quick .key{min-height:calc(3.6em + .2*var(--free));font-size:min(.86em,.0452*var(--m)*var(--z))}
