@@ -64,6 +64,8 @@
 .trial-chips button[aria-pressed=true]{border-color:#ff9a3d;background:#ff9a3d;color:#1f0e00}
 .trial .trial-say{flex:1 1 260px;font-weight:600;font-size:1.08rem;text-wrap:pretty}
 .trial-say:empty{display:none}
+/* On phones two of these buttons stand side by side. */
+@media(max-width:699px){.trial-chips button:not(.seen,.loud){padding-inline:10px}}
 /* The names of things, tied to them by a line, see film-names.js */
 .film .names{position:absolute;z-index:1;inset:0;pointer-events:none}
 .turning .names .on[data-goes]{pointer-events:auto;cursor:pointer}
