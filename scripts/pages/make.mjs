@@ -43,8 +43,8 @@ async function collect(lang){
    // One heading leads to the next without a gap: the title is level 1 here.
    for(const h of root.querySelectorAll('h3'))h.setAttribute('aria-level','2');
    for(const h of root.querySelectorAll('h4'))h.setAttribute('aria-level','3');
-   // The film starts from its first picture.
-   for(const v of root.querySelectorAll('video'))v.remove();
+   // The film starts from its first picture, and film-names.js puts the names on it again.
+   for(const v of root.querySelectorAll('video,.names'))v.remove();
    $('.film').className='film';$('.film-toggle').hidden=false;
    for(const li of root.querySelectorAll('.film-steps li')){li.className='';li.removeAttribute('style');li.firstElementChild.removeAttribute('aria-current')}
    $('.film-say').hidden=true;$('.film-say').textContent='';
