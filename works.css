@@ -88,6 +88,8 @@ html:lang(en) .page #panel-title{font-size:clamp(2.2rem,min(4.1vw,8.2vh),4.4rem)
 .page .film:is(.live,.turning) img{opacity:0}
 .page .film-toggle{right:max(18px,calc((100vw - 1392px)/2));bottom:22px;opacity:1}
 .page .film-turn{right:calc(max(18px,(100vw - 1392px)/2) + 56px);bottom:22px}
+/* In the window of a project the button that closes it stands in the corner, so this one stands below. */
+@media(min-width:940px){.page .film-whole{right:max(18px,calc((100vw - 1392px)/2))}#panel .page .film-whole{top:80px}}
 .page .film-hint{left:auto;top:auto;right:max(18px,calc((100vw - 1392px)/2));bottom:80px}
 .page .film-say{left:34%;bottom:84px}
 /* The hint and the words of the film want the same place: the words wait until the hint has gone. */
