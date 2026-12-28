@@ -7,7 +7,7 @@
    Lengths are metres: x to the right, y up from the step, z towards the visitor. */
 'use strict';
 const robotLight = new Image(); robotLight.src = 'robot.webp?v=1';      // on its way before the room is ready
-window.liveRobot = async function ({desk, still, bubble}) {
+window.liveRobot = async function ({desk, still, bubble, day}) {
   const {PI, sin, cos, tan, min, max, abs, sign, hypot, round, floor, pow, sqrt, atan2, random} = Math;
   const HOME = -.62, STAND = [HOME, -.955, -.28], NECK = [0, .186, 0], TOP = .366, LONG = .068, FAR = 2.3;      // where it stands in the room, where its head turns, how long an arm is, how far away the eye is
   const clamp = (x, a = 0, b = 1) => min(b, max(a, x)), breathe = () => new Promise(done => setTimeout(done));
@@ -36,7 +36,12 @@ window.liveRobot = async function ({desk, still, bubble}) {
     for (let j = 0; j <= along; j++) for (let i = 0; i <= around; i++) { const t = i / around * 2 * PI; data.push(x + cos(t) * r, top - j / along * long, sin(t) * r, cos(t), 0, sin(t), part * 8 + stuff); }
     for (let j = 0; j < along; j++) for (let i = 0; i < around; i++) { const p = first + j * (around + 1) + i; index.push(p, p + 1, p + around + 2, p, p + around + 2, p + around + 1); }
   };
-  const WHITE = 0, DARK = 1, BLUE = 2;                       // parts: 0 and 5 the feet, 1 body, 2 head, 3 and 4 the arms, 6 and 7 the legs
+  const cone = (part, stuff, [x, y, z], r, high, [side, back] = [0, 0], along = 6, around = 36) => {      // side, back: how far it leans that way
+    const first = data.length / 7, [cs, ss, cb, sb] = [cos(side), sin(side), cos(back), sin(back)], put = ([a, b, c]) => { [b, c] = [b * cb + c * sb, c * cb - b * sb]; return [a * cs + b * ss, b * cs - a * ss, c]; }, l = hypot(r, high);
+    for (let j = 0; j <= along; j++) for (let i = 0; i <= around; i++) { const t = i / around * 2 * PI, k = 1 - j / along, a = put([cos(t) * r * k, high * j / along, sin(t) * r * k]), n = put([cos(t) * high / l, r / l, sin(t) * high / l]); data.push(x + a[0], y + a[1], z + a[2], ...n, part * 8 + stuff); }
+    for (let j = 0; j < along; j++) for (let i = 0; i < around; i++) { const p = first + j * (around + 1) + i; index.push(p, p + 1, p + around + 2, p, p + around + 2, p + around + 1); }
+  };
+  const WHITE = 0, DARK = 1, BLUE = 2, PAPER = 3, LEAF = 4;                       // parts: 0 and 5 the feet, 1 body, 2 head, 3 and 4 the arms, 6 and 7 the legs
   for (const s of [-1, 1]) {
     blob(s < 0 ? 0 : 5, DARK, [.041 * s, .0165, .012], [.031, .0165, .043], 3.2, 10); hose(s < 0 ? 6 : 7, DARK, .0162, .040 * s, .088, .068, 8);
     blob(2, BLUE, [.1035 * s, .258, -.004], [.0135, .037, .037], 4.5, 12, 0); blob(2, WHITE, [.1165 * s, .258, -.004], [.006, .023, .023], 4, 10, 0);
@@ -45,6 +50,8 @@ window.liveRobot = async function ({desk, still, bubble}) {
   await breathe();
   blob(1, WHITE, [0, .112, 0], [.070, .062, .056], 2.7, 16); blob(1, DARK, [0, .180, 0], [.026, .016, .026], 4, 8, 1);
   blob(2, WHITE, [0, .258, 0], [.100, .072, .068], 3.4, 26); blob(2, DARK, [0, .340, -.004], [.0034, .020, .0034], 6, 4, 1); blob(2, BLUE, [0, .366, -.004], [.0110, .0110, .0110], 2, 10);
+  const PARTY = {at: [.046, .3225, .006], r: .031, high: .080, lean: .21};      // on the first days of a year it wears a hat: of leaves at Tết, else one of paper
+  if (day === 'Tết') cone(2, LEAF, [0, .3060, -.006], .138, .082, [0, .10], 8, 56); else if (day) { const {at: [x, y, z], r, high, lean} = PARTY; cone(2, PAPER, [x, y, z], r, high, [lean, 0]); blob(2, WHITE, [x + sin(lean) * high, y + cos(lean) * high, z], [.0105, .0105, .0105], 2, 8); }
   await breathe();
 
   const HEAD = `#version 300 es
@@ -68,7 +75,7 @@ window.liveRobot = async function ({desk, still, bubble}) {
         vec3 X = vec3(side * cos(a.z), 0., sin(a.z)), Z = vec3(-side * sin(a.z), 0., cos(a.z));
         p = vec3(side * .0665, .149, 0.) + X * c.x + vec3(0., c.y, 0.) + Z * at.z; n = X * k.x + vec3(0., k.y, 0.) + Z * nor.z; part = 1;
       }
-      if (part == 2 && at.y > .331 && abs(at.x) < .03) { float k = (at.y - .331) / .035; p.xz += whip * k * k; }      // its antenna sways
+      if (part == 2 && stuff < 2.5 && at.y > .331 && abs(at.x) < .02) { float k = (at.y - .331) / .035; p.xz += whip * k * k; }      // its antenna sways
       mat4 its = joint[part > 4 ? part == 5 || part == 7 ? 3 : 0 : part]; p = (its * vec4(p, 1.)).xyz; n = mat3(its) * n;
       if (part > 5) { float k = smoothstep(.026, .080, at.y); p = mix(p, (joint[1] * vec4(at, 1.)).xyz, k); n = mix(n, mat3(joint[1]) * nor, k); }      // a leg goes with its foot below, and with the body above
       p *= size; p.y += up; if (mirror > 0.) { p.y = -p.y; n.y = -n.y; }
@@ -110,8 +117,16 @@ window.liveRobot = async function ({desk, still, bubble}) {
       nook *= mix(1., .30 + .70 * smoothstep(0., .15, p.y), clamp(.45 - .65 * n.y, 0., 1.));
       vec3 r = reflect(-E, n), sky = falls(n) * nook, c; float F = pow(1. - clamp(dot(E, n), 0., 1.), 5.);
       if (stuff < .5) c = vec3(.80, .795, .785) * sky + (around(r, 1.) * (.020 + .40 * F) + around(r, 0.) * .022) * nook;
-      else if (stuff < 1.5) c = vec3(.026, .027, .030) * sky + around(r, 1.) * (.030 + .35 * F) * nook;
-      else c = vec3(.0035, .026, .40) * sky + around(r, 0.) * (.030 + .60 * F) * nook + spark * vec3(.02, .10, .30) * step(.35, own.y);
+      else if (stuff < 1.5) {
+        float sole = own.z > -.04 && own.y >= 0. && own.y < .034 ? clamp((.0115 - own.y) / max(fwidth(own.y), 1e-5) + .5, 0., 1.) : 0.;      // its shoes have white soles
+        c = mix(vec3(.026, .027, .030) * sky + around(r, 1.) * (.030 + .35 * F) * nook, vec3(.70, .695, .685) * sky, sole);
+      }
+      else if (stuff < 2.5) c = vec3(.0035, .026, .40) * sky + around(r, 0.) * (.030 + .60 * F) * nook + spark * vec3(.02, .10, .30) * step(.35, own.y);
+      else if (stuff < 3.5) { vec2 q = own.xy - vec2(.046, .3225); q = vec2(q.x * .9780 - q.y * .2085, q.x * .2085 + q.y * .9780); float w = q.y / .0160 + atan(q.x, own.z - .006) / PI, e = abs(fract(w) - .5) * 2., k = max(fwidth(w), 1e-4) * 2., s = clamp((e - .5) / k + .5, 0., 1.); if (k > 1.) s = .5; c = mix(vec3(.80, .43, .035), vec3(.0035, .026, .40), s) * sky + around(r, 1.) * (.02 + .25 * F) * nook; }      // stripes that wind up to its top
+      else { vec2 q = own.xz + vec2(0., .006); float r_ = length(q), rings = r_ / .0100, k = fwidth(rings), line = 1. - smoothstep(.10, .10 + max(k, .05), abs(fract(rings) - .5) * 2.), rays = .5 + .5 * sin(atan(q.y, q.x) * 90.); c = vec3(.74, .60, .36) * (1. - .34 * line * clamp(1.6 - k, 0., 1.)) * (.94 + .06 * rays * smoothstep(.02, .06, r_)) * sky + around(r, 1.) * (.012 + .16 * F) * nook; }      // leaves, sewn to rings of bamboo
+      if (stuff < .5) {                       // where the two halves of its head and of its body meet, there is a fine joint
+        float a = own.y > .18 ? own.z + .010 : own.y - .0835, w = max(fwidth(a), 1e-5), gap = abs(own.x) > .108 || own.y < .05 ? 0. : clamp((.00075 - abs(a)) / w + .5, 0., 1.) * min(1., .0011 / w); c *= 1. - .55 * gap;
+      }
       if (stuff < .5 && own.y > .05 && own.y < .18 && own.z > .02) {      // his mark on its chest
         vec2 f = (own.xy - vec2(0., .1185)) / .0360; float mark = texture(sign_, vec2(.75 + .5 * f.x, .5 - f.y)).r * step(abs(f.x), .49) * step(abs(f.y), .49);
         c = mix(c, vec3(.0035, .026, .40) * sky + around(r, 1.) * .03 * nook, mark);
@@ -454,7 +469,7 @@ window.liveRobot = async function ({desk, still, bubble}) {
     enter(shine, hello) {
       if (still) return shine(); first = false; seen = clock(); reach = .24; fit(); up = .24; rise = 0; aim = null; paint();
       soon(.55, () => { open.to = 1; spark.to = 1; }); soon(.80, () => { spark.to = 0; }); soon(1.05, () => { aim = HIM; }); soon(2.0, () => { aim = null; }); soon(2.15, () => { wave = 1.5; if (hello) say(hello); else glad.to = 1; }); soon(3.75, () => { glad.to = 0; say(''); if (!told() && !lazy && acts.dials(shine)) { turns.splice(turns.indexOf('dials'), 1); return; }
-        aim = number(); if (!told()) walk(HOME, EDGE, null, .26); soon(.45, () => { point(true); say('phone'); shine(); }); soon(2.15, () => { rest(); home(() => next(-.2)); }); }); wake();
+        aim = number(); if (!told()) walk(HOME, EDGE, null, .26); soon(.45, () => { point(true); say('phone'); shine(); }); soon(2.15, () => { rest(); home(() => { const first = () => told() ? soon(.25, first) : live(); soon(.1, first); }); }); }); wake();
     },
     /* The pointer, or something on the page, that it follows for a while */
     follow(x, y) { if (still || first || held || meter) return; rouse(); const a = desk.getBoundingClientRect(); aim = spot(x - a.left, y - a.top); clearTimeout(watching); watching = setTimeout(() => { aim = null; }, 2600); come(x - a.left, y - a.top); wake(); },
@@ -480,9 +495,9 @@ window.liveRobot = async function ({desk, still, bubble}) {
     names(i) { if (!i || !meter || !way || !out() || way.xs[i] === undefined) return; if (up > 0) return soon(.03, () => this.names(i)); onto(i); wake(); },
     // Somebody keeps his number or passes him on: two hops, a heart on its face, and then it bows
     thanks() { if (still || first || held || meter || up > 0) return; rouse(); forget(); rest(); aim = null; wave = 0; reach = .10; fit(); paint(); say('heart'); stretch(arms, 1.95, .25, .20); jump(1.15); soon(.50, () => jump(.95)); soon(1.05, () => { point(false); }); soon(1.35, () => { bow.to = 1; }); soon(2.15, () => { bow.to = 0; }); soon(3.0, () => { say(''); glad.to = 1; }); soon(3.9, () => { glad.to = 0; }); soon(5.6, live); wake(); },
-    // Pressed: a pirouette, a somersault, a heart, a dance, one after the other. In the end it always shows where the number is.
+    // Pressed: a pirouette, down to his number, a somersault, a heart, a dance, one after the other. In the end it always shows where the number is.
     poke(shine) {
-      if (still || first || meter || up > 0 || clock() - dropped < .5) return; rouse(); forget(); rest(); const trick = tricks++ % 4, long = [1.0, 1.1, 1.7, 2.9][trick]; reach = .24; fit(); paint(); glad.to = 1;
+      if (still || first || meter || up > 0 || clock() - dropped < .5) return; rouse(); forget(); rest(); let trick = tricks++ % 5; if (trick === 1 && !lazy && acts.dials(shine)) return; trick -= trick > 0; const long = [1.0, 1.1, 1.7, 2.9][trick]; reach = .24; fit(); paint(); glad.to = 1;
       if (trick === 0) { jump(1.5); soon(.09, () => { whirl = 1; }); } else if (trick === 1) { jump(1.75); soon(.09, () => { flip = 1; }); stretch(arms, 1.2, .3, .3); soon(.6, () => { point(false); }); }
       else if (trick === 2) { say('heart'); stretch(arms, 1.95, .25, .20); jump(1.0); soon(.45, () => jump(1.1)); soon(1.0, () => { point(false); }); } else { dancing = true; soon(2.7, () => { dancing = false; }); }
       soon(long, () => { glad.to = 0; aim = number(); point(true); say('phone'); shine(); }); soon(long + 1.9, rest); soon(long + 2.6, live); wake();

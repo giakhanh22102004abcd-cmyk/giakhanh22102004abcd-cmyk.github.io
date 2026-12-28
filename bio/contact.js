@@ -490,7 +490,7 @@ addEventListener('click', event => { const key = event.target.closest?.('a, butt
 
 /* Somebody keeps him company: a small robot that greets, looks at what one is about to press, and shows it on its face. */
 async function company() {
-  const here = live; await drawers; if (live !== here) return; cast(here); const who = await window.liveRobot({desk, still: calm.matches, bubble}); if (live !== here) return who.leave();
+  const here = live; await drawers; if (live !== here) return; cast(here); const who = await window.liveRobot({desk, still: calm.matches, bubble, day: feast()}); if (live !== here) return who.leave();
   if (here.quiet) { here.receive(who); if (!nimble(who)) { who.leave(); throw new Error('no graphics chip'); } who.canvas.addEventListener('webglcontextlost', () => { if (live === here && robot === who) desk.dispatchEvent(new CustomEvent('lost', {detail: true})); }); }
   // Whoever comes from one of his places is greeted with its sign
   const trail = `${document.referrer} ${location.search} ${navigator.userAgent}`, place = [['tiktok', /tiktok|ttclid|musical_ly|bytedance/i], ['instagram', /instagram|igsh/i], ['facebook', /facebook\.com|fb\.com|fbclid|messenger\.com|FBA[NV]|FB_IAB/i], ['github', /\/\/github\.com/i], ['notion', /notion\.(so|site|com)/i]].find(([, known]) => known.test(trail))?.[0];
