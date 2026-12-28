@@ -102,7 +102,7 @@ function attach(box,id){
  /* What a name must not cover: the buttons on the film, and the words beside it where the picture runs under them. */
  function walls(){
   const o=box.getBoundingClientRect(),all=[];
-  for(const e of box.querySelectorAll('.film-turn,.film-toggle,.film-whole'))if(!e.hidden)all.push(e.getBoundingClientRect());
+  for(const e of [...box.querySelectorAll('.film-turn,.film-toggle,.film-whole'),...box.closest('dialog')?.querySelectorAll('.dismiss')||[]])if(!e.hidden)all.push(e.getBoundingClientRect());
   for(const e of box.closest('.page')?.querySelectorAll('.page-words>*')||[]){const r=document.createRange();r.selectNodeContents(e);all.push(...r.getClientRects())}
   return all.map(r=>({l:r.left-o.left-GAP,r:r.right-o.left+GAP,t:r.top-o.top-GAP,b:r.bottom-o.top+GAP})).filter(r=>r.r-r.l>2*GAP&&r.r>0&&r.l<o.width&&r.b>0&&r.t<o.height);
  }
