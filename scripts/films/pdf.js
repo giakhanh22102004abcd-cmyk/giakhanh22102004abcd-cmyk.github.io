@@ -107,7 +107,7 @@ self.film={
   const leaveAt=data.words.map(w=>READ[w.page-1]+PASS*(w.box[3]/PH)),FLY=1.25;let openAt=asked.map((_,k)=>B+2.15+k*.42);
   return (t,i,c)=>{
    aim(c);reader.feel({smile:t>D?.4+.6*S(P+.6,P+1.2,t):.1,worry:t<A+1?S(1.8,2.6,t):0});
-   const away=dissolve(S(A-.1,A+.6,t)*(1-S(D-.1,D+.6,t))),first=away<.5,home=t>D-.2&&t<E-.02;dim(first?0:.62,c,-1.7);
+   const away=dissolve(S(A-.1,A+.6,t)*(1-S(D-.1,D+.6,t))),first=away<.5,home=t>D-.2&&t<E-.02;dim(first?0:.62,c,-1.7,true);
    desk1.visible=reader.root.visible=first;back.visible=!first;
    if(first){
     // He turns two pages, stops to think with the book lying still, and goes on with the third.

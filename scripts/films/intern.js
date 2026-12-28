@@ -79,7 +79,7 @@ self.film={
   const reads=t=>{const k=S(D+.5,D+1.15,t),p=hr.here(onScreen(mix(.62,.55,k),mix(.86,.290,k),.004+.030*(1-k)));return {nod:.26,bow:.28,fore:.035,turn:.02,hands:{R:hr.tap('R',p,[.05,.26,.95],[.86,.46,-.10],{pole:[-.85,-1,-.15]}),L:hr.type('L',0)}}};
   hr.root.position.set(-.75,0,-.70+hr.closer);hr.root.rotation.y=0;hr.pose(sit(reads(D+2)));self.held=onto(pc.userData.screen,{side:-.05,over:.10,dy:-.004,lay:0,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.5,cy:.48,zoom:1.15}}});self.subject=[hr.root,front];
   return (t,i,c)=>{
-   aim(c);first.feel({smile:.8});next.feel({smile:t>D+1.6?1:.5},hump(D+3.7,D+3.9,E-1.0,E-.8,t)*.8);hr.feel({smile:t>D+1.6?.9:.3},hump(K+.5,K+.7,K+1.5,K+1.7,t));const away=dissolve(S(A-.1,A+.6,t)*(1-S(D-.1,D+.6,t))),real=away<.5,last=t>D-.2&&t<E-.02;dim(real?0:.55,c,-1.6);
+   aim(c);first.feel({smile:.8});next.feel({smile:t>D+1.6?1:.5},hump(D+3.7,D+3.9,E-1.0,E-.8,t)*.8);hr.feel({smile:t>D+1.6?.9:.3},hump(K+.5,K+.7,K+1.5,K+1.7,t));const away=dissolve(S(A-.1,A+.6,t)*(1-S(D-.1,D+.6,t))),real=away<.5,last=t>D-.2&&t<E-.02;dim(real?0:.55,c,-1.6,true);
    front.visible=hr.root.visible=real;first.root.visible=real&&!last;next.root.visible=real&&last&&t>=K;pc.userData.screen.material.map=last?news:screenMap;back.visible=!real;
    // The intern walks in. HR enters the schedule.
    if(!last){const g=clamp((t-.1)/3.2),e=1-(1-g)**1.25,from=v3(2.5,0,-.55),to=v3(.62,0,.52),way2=to.clone().sub(from),far=way2.length(),w=far*e;first.root.position.copy(from).addScaledVector(way2,e);const turn=S(3.0,3.6,t);first.root.rotation.y=mix(Math.atan2(way2.x,way2.z),-.62,turn);

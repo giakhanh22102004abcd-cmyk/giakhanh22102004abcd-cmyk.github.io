@@ -15,7 +15,8 @@ function veil(scene,picture,{tone=.55,y=.30,tint=[1,1,1]}={}){
  const map=texture(picture);map.repeat.set(1,.625);map.offset.set(0,y);
  const m=put(new T.PlaneGeometry(1.6,1),new T.MeshBasicMaterial({map,color:new T.Color(tone*tint[0],tone*tint[1],tone*tint[2]),transparent:true,opacity:0,depthWrite:false,toneMapped:false,fog:false}),0,0,0,scene);
  curtains.push(m);
- return (k,c,f=.35)=>{m.userData.f=f;m.visible=k>.004;m.material.opacity=k;m.position.copy(look).addScaledVector(toward,f*cos(c.tilt));m.position.y+=f*sin(c.tilt);m.quaternion.copy(camera.quaternion);m.scale.setScalar(2*(c.far-f)*Math.tan((c.lens||26)/2*PI/180)*1.14)};
+ // thin: a veil through which the room is still seen. It belongs to the view of the film and is gone as soon as a visitor turns.
+ return (k,c,f=.35,thin=false)=>{m.userData.f=f;m.userData.thin=thin?k:undefined;m.visible=k>.004;m.material.opacity=k;m.position.copy(look).addScaledVector(toward,f*cos(c.tilt));m.position.y+=f*sin(c.tilt);m.quaternion.copy(camera.quaternion);m.scale.setScalar(2*(c.far-f)*Math.tan((c.lens||26)/2*PI/180)*1.14)};
 }
 /* A crop of a picture as a screen: [left, top, width, height] in its own pixels. */
 const crop=(image,[l,t,w,h],W=w)=>{const c=new OffscreenCanvas(W,round(h*W/w)),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(image,l,t,w,h,0,0,c.width,c.height);return c};

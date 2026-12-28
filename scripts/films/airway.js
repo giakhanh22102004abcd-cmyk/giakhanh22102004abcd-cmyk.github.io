@@ -8,7 +8,8 @@ self.film={
  camera(t){
   self.way??=path([
    [0,-.02,1.02,.12,4.1,.12,-.78],[2.4,.05,1.10,.0,3.2,.10,-.36],[A-.7,.02,1.22,-.40,2.0,.06,-.10],
-   [A+1.1,0,1.25,.1,4.2,.03,.10],[B-.3,0,1.25,.1,3.7,.05,.50],[C-.3,0,1.25,.1,3.9,.03,-.42],[D-.4,0,1.25,.1,4.0,.04,.42],
+   // First the whole chest. Then close to the throat, where the object gets stuck. Then back, to see what that does to the lungs.
+   [A+1.1,0,1.25,.1,4.2,.03,.10],[A+2.9,0,1.44,.13,2.30,.03,.50],[B-.6,0,1.46,.13,2.05,.04,.92],[B+1.3,0,1.25,.1,3.8,.04,.50],[C-.3,0,1.25,.1,3.9,.03,-.42],[D-.4,0,1.25,.1,4.0,.04,.42],
    ...(self.wide?.cx?.[0]>.6?[[P,-.10,1.10,.02,3.75,.09,-1.20],[E-.8,-.08,1.09,.06,3.75,.10,-.98]]:[[P,.20,1.08,-.26,3.25,.09,-1.20],[E-.8,.10,1.07,-.08,3.45,.10,-.98]]),[E,-.02,1.02,.12,4.1,.12,-.78]]);
   // Out of the body the film comes back to the phone in her hand, as she sees it herself.
   const x=S(D-.2,D+.6,t),real=pass===1?true:pass===2?false:x>.5;
@@ -41,6 +42,8 @@ self.film={
 
   /* The breathing body of the site: a figure of glass with the way of the air. */
   const data=await self.chestModel.load({}),chest=self.chestModel.make(T,data),holder=group(scene,chest.root);chest.root.position.set(0,1.62,0);chest.root.traverse(o=>{o.castShadow=false;o.receiveShadow=false;if(o.material)o.material.userData.env=true});
+  // Towards the skull the neck bones fade. Here they fade into the room behind them, on the site into the page.
+  Object.assign(chest.layers.spine.material,{transparent:true,premultipliedAlpha:true});
   const mark=halo(.20,0xffa03a,1.5,.014);mark.userData.area.visible=false;scene.add(mark);const spotOf=v3();
   const goal=badge('check','#1c9b74',.20);scene.add(goal);
   /* To try: the visitor lets the object fall as far as the windpipe or into one of its two main branches. What lies
@@ -51,7 +54,7 @@ self.film={
    right:['Chặn kín phế quản phải: phổi phải không nhận khí, phổi trái vẫn thở. Ở người lớn, nhánh phải rộng và dốc hơn nên vật hay rơi vào đây.','The right main bronchus is closed: the right lung gets no air, the left one still breathes. In adults the right branch is wider and steeper, so things fall into it more often.'],
    left:['Chặn kín phế quản trái: phổi trái không nhận khí, phổi phải vẫn thở.','The left main bronchus is closed: the left lung gets no air, the right one still breathes.']};let place3=null;const spot3=v3();
   for(const q of Object.values(DEEP))q.path=new T.CatmullRomCurve3(q.way.map(p=>v3(...p)));
-  if(orbit)self.act=key=>{place3=key&&DEEP[key];return key&&{from:B+.6,run:8.8,bare:true,say:SAY[key]}};
+  if(orbit)self.act=key=>{place3=key&&DEEP[key];return key&&{from:B+1.5,run:8.8,bare:true,say:SAY[key]}};
   self.show=[holder,mark];
   self.anchors={thing:p=>p.copy(spotOf),lung:p=>holder.localToWorld(p.set(.36,-.42,.18)),goal:p=>goal.getWorldPosition(p),phone:p=>own.getWorldPosition(p),hands:p=>p.set(0,1.12,-.40)};
   // How she stands behind him. First she dials with both hands, then she talks into the phone before her and has a hand on his shoulder.
@@ -73,14 +76,14 @@ self.film={
     if(t<P&&t>D-1){const press=hump(D+.75,D+1.0,D+1.08,D+1.3,t);own.userData.map.redraw(t<D+1.12?min(.9,press):1+max(0,t-D-1.12));helper.pose(dials(press,S(D+1.3,D+1.9,t)))}
     else{own.userData.map.redraw(2+max(0,t-P));helper.pose({hands:{L:helper.read('L',1,{at:[.085,1.33+.004*sin(t*2.1),.31],look:.42,grip:'side'}),R:helper.arm('R',mix(.55,1,S(P-.1,P+.5,t)),{at:helper.here(v3(.150,1.110,-.640)),hold:[.080,0,.018],along:[.10,-.24,1],up:[1,.12,.0],pole:[-.9,-.9,-.1],grip:'flat'})},turn:.10,nod:.22,bow:.05})}}
    // Inside the body.
-   const m=pop(A+.05,t,.9)*(1-S(D-.3,D+.3,t));holder.visible=m>.01;
-   if(holder.visible){place(holder,0,-.02,0);holder.scale.setScalar(max(.01,m)*.335);holder.rotation.y=c.turn*.35+.36*sin((t-A)*.55);
+   const m=t>D-1&&inside<.5?0:pop(A+.05,t,.9); // at the end the picture of the body gives way to the phone as a wholeholder.visible=m>.01;
+   if(holder.visible){holder.position.set(0,1.23,.1);holder.scale.setScalar(max(.01,m)*.335);holder.rotation.y=c.turn*.35+.36*sin((t-A)*.55);
     const fall=S(A+1.4,A+2.9,t),free=S(C+.9,C+2.1,t),air=t<C?fall:1-free;
     chest.pose({time:t<C+1.6?t*1.0:(t-C-1.6)*1.15,open:1,glass:.55*S(A+.8,A+1.6,t),air,starve:S(B-.5,B+1.6,t)*(1-S(C+1.7,C+3.2,t)),calm:S(A+.6,A+1.3,t)});
     if(place3){ // the fall, then two breaths
      const {path:way4,stop=9,right=1,left=1}=place3,u=clamp((self.clock-.15)/1.05),shut=S(1.15,1.6,self.clock);way4.getPoint(u*u*(3-2*u),spot3);holder.rotation.y=c.turn;
      chest.pose({time:self.clock+1.2,open:1,glass:.55,air:shut,starve:S(1.4,3.4,self.clock),calm:1,right,left,stop:stop>1?3:stop,deep:right*left<1?.115:-1,spot:spot3});if(right*left<1)chest.state.half.value=1}
-    holder.updateMatrixWorld(true);chest.layers.thing.getWorldPosition(spotOf);mark.position.copy(spotOf);mark.quaternion.copy(camera.quaternion).multiply(new T.Quaternion().setFromEuler(new T.Euler(PI/2,0,0)));mark.userData.line.material.depthTest=!place3;show(mark,place3?.5*S(1.1,1.5,self.clock)*(1+.06*sin(self.clock*5)):pop(A+2.9,t,.5)*(1-S(C+.7,C+1.1,t))*(1+.10*sin(t*7)))}else mark.visible=false;
+    holder.updateMatrixWorld(true);chest.layers.thing.getWorldPosition(spotOf);mark.position.copy(spotOf);mark.quaternion.copy(camera.quaternion).multiply(new T.Quaternion().setFromEuler(new T.Euler(PI/2,0,0)));mark.userData.line.material.depthTest=!place3;show(mark,place3?.5*S(1.1,1.5,self.clock)*(1+.06*sin(self.clock*5)):pop(A+2.9,t,.5)*(1-S(C+.7,C+1.1,t))*(1+.10*sin(t*7))*mix(.62,1,S(2.3,3.8,c.far)))}else mark.visible=false;
    place(goal,.60,.50,.4);show(goal,pop(C+2.4,t,.5)*(1-S(D-.4,D,t)));
   };
  }

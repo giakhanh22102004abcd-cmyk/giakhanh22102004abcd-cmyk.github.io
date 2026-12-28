@@ -20,7 +20,7 @@ const films={
   say:[[16.6,19.7,tr('Nghi có vấn đề về ong chúa','Something may be wrong with the queen')]],
   real:[tr('Một nghiên cứu năm 2023 ghi nhận tiếng đàn ong đổi rõ chỉ một giờ sau khi ong chúa bị lấy ra.','A 2023 study found that the sound of a colony changes clearly within an hour of the queen’s removal.'),'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10669568/','Biology, 2023'],
   note:tr('Màn hình điện thoại là trang của dự án ở bản ngày 25/12/2026, với dữ liệu mẫu của tổ S4. Ngoài thật, micro nằm giữa khung cầu và hộp pin ở ngoài vách, phim đặt micro ra ngoài cho dễ thấy.','The phone shows the project’s page as of 25/12/2026 with the sample data of hive S4. In a real hive the microphone sits between the frames and the battery box hangs outside. The film puts it outside so that you can see it.')},
- health:{seconds:[5.2,5.4,4.4,6,5.6],
+ health:{seconds:[5.2,5.4,4.4,6,5.6],rest:[4.3],
   steps:tr(['Cán bộ y tế nhập 19 thông tin: tuổi, bệnh đã có, thói quen','300 cây quyết định cùng chấm hồ sơ này','Ra điểm 6,3%, vượt mức cần lưu ý 3,5%','AI nói rõ từng lý do đẩy điểm lên hoặc kéo xuống','Cán bộ y tế đối chiếu rồi mời người này khám trước'],
    ['Medical staff enter 19 facts: age, illnesses, habits','300 decision trees score the record together','The score is 6.3%, above the 3.5% attention level','The AI states each reason that raised or lowered the score','The staff check the reasons and invite this person first']),
   say:[[22.2,25.4,tr('6,3%: nên mời khám chuyên sâu','6.3%: invite for a full check-up')]],
@@ -103,8 +103,9 @@ const announce=box=>{const p=document.createElement('p');p.className='film-hint 
 const ahead=(name,now)=>{if(!now&&line?.saveData||!canTurn())return;for(const f of [...shared,'scripts/films/'+name+'.js',...(own[name]||[]),...(now||innerWidth>=1000&&!matchMedia('(pointer:coarse)').matches?peopleOf(name):[])])if(!fetched.has(f)){fetched.add(f);fetch(f+revision,now?{}:{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>{})}};
 
 /* A film may show how one thing becomes the next. A scene that stands still shows a step best while most of its
-   things have their names on. spans: from when to when each name is there. */
-const rests=(starts,seconds,spans)=>starts.map((a,i)=>{
+   things have their names on. spans: from when to when each name is there. known: moments that a film names itself. */
+const rests=(starts,seconds,spans,known)=>starts.map((a,i)=>{
+ if(known?.[i])return known[i];
  let most=0,run=[];for(let t=a+.35;t<a+seconds[i]-.3;t+=.1){const n=spans.filter(([p,q])=>t>p+.25&&t<q-.15).length;if(n>most){most=n;run=[t]}else if(n&&n===most&&t-run.at(-1)<.11)run.push(t)}
  return most?run[run.length>>1]:a+seconds[i]*.62;
 });
@@ -197,7 +198,7 @@ function mount(root,now=false){
  /* The names of the things: on the page of a project they belong to the film. On the wall, where the films carry no
     words, they come with the scene that the visitor turns, and go with it. */
  const nameThings=()=>names?null:loadNames().then(all=>{if(!gone&&!names){names=all.attach(box,id);if(names)names.press=n=>live?.visit(n);names?.tie(live?.t??video?.currentTime??0)}}).catch(()=>{});
- const stills=()=>rests(from,film.seconds,names?.spans||[]);
+ const stills=()=>rests(from,film.seconds,names?.spans||[],film.rest);
  const unname=()=>{if(tile){names?.close();names=null}else names?.turned(null)};
  /* The scene over the whole screen, with what can be tried under it or beside it. An iPhone has no full screen for
     anything but films, so there it fills the window. A phone that can be told to turns the picture on its side. */

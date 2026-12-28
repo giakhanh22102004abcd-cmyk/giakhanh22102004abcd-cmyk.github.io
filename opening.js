@@ -32,7 +32,7 @@ const stories={
    [tr('Nghi có vấn đề\nvề ong chúa','Something may be\nwrong with the queen'),[.55,.22],[.84,.12],'say'],
    [tr('Ong chúa','The queen'),[.93,.50],[.80,.60]]
   ]},
- health:{film:'health',seconds:[4.2,4.6,3.8,5.4,4.8],
+ health:{film:'health',seconds:[4.2,4.6,3.8,5.4,4.8],rest:[3.5],
   names:[
    [tr('Một bảng là một cây quyết định','One board is one decision tree'),[.88,.15],[.68,.09]],
    [tr('300 cây quyết định','300 decision trees'),[.70,.15],[.5,.10],'find'],
@@ -46,7 +46,7 @@ const stories={
   ]},
  m1:{film:'airway',seconds:[4.4,4.4,4,4.6,4.6],
   names:[
-   [tr('Dị vật chặn đường thở','An object blocks the airway'),[.87,.30],[.77,.16],'find'],
+   [tr('Dị vật chặn đường thở','An object blocks the airway'),[.87,.30],[.77,.085],'find'],
    [tr('Phổi không nhận được khí','No air reaches the lungs'),[.87,.60],[.75,.87],'find'],
    [tr('Không khí xuống phổi trở lại','Air reaches the lungs again'),[.885,.42],[.74,.13]],
    [tr('Gọi 115 ngay','Call 115 at once'),[.90,.26],[.78,.12],'find']
@@ -136,7 +136,7 @@ function point(l,x,y){
 }
 
 /* The caption and the five steps, which show how far the film is */
-const stills=kit.rests(story.starts,story.seconds,marks[story.film].map(m=>[m.from,m.to]));
+const stills=kit.rests(story.starts,story.seconds,marks[story.film].map(m=>[m.from,m.to]),story.rest);
 [...list.children].forEach((item,i)=>{const button=item.firstChild;button.setAttribute('aria-label',steps[i]);button.title=steps[i];button.addEventListener('click',()=>{wanted=true;jump(live?stills[i]:story.starts[i]+.03)})});
 function show(t){
  clock=t;
