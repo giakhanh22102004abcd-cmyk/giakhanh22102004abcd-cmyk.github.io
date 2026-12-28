@@ -30,7 +30,7 @@ self.film={
   /* The calendar: ten weeks side by side, five days each, every day a morning and an afternoon. */
   const back=group(scene),oakF=timber(),steel=metal(0x23292e),board=group(back),free=new Set([17,18,33]),tiles=[];board.position.set(0,BY,BZ);
   put(rbox(WK*P+.10,5*P+.155,.022,.006),clay(0x2b3658,{roughness:.8}),0,.022,-.012,board);for(const s of [-1,1]){put(rbox(WK*P+.19,.042,.066,.010),oakF,0,.022+s*(2.5*P+.095),0,board);put(rbox(.042,5*P+.232,.066,.010),oakF,s*(5*P+.072),.022,0,board);put(rbox(.05,BY-.2,.05,.008),steel,s*.70,-BY/2-.10,-.035,board);put(rbox(.06,.03,.46,.008),steel,s*.70,-BY+.015,0,board)}
-  backOf(board,oakF,WK*P+.09,5*P+.145,0,.022,-.023);
+  backOf(board,oakF,WK*P+.09,5*P+.145,0,.022,-.023);pinned(board,dash,.86,0,.022,-.044);
   const white=clay(0xf4f3ee,{roughness:.75}),red=clay(0xd8452f,{roughness:.55}),X=w=>(w-(WK-1)/2)*P,Y=q=>(2-q)*P-.012;
   for(let w=0;w<WK;w++){const m=put(new T.PlaneGeometry(.10,.045),new T.MeshBasicMaterial({map:sheet(200,90,(x,a,h)=>write(x,String(w+1),a/2,h/2+24,64,'#c9d4f2')),transparent:true,toneMapped:false}),X(w),2.5*P+.026,.003,board);m.castShadow=false}
   for(let d=0;d<50;d++){const w=floor(d/5),q=d%5,m=put(rbox(P-.014,P-.014,.008,.004),free.has(d)?red:white,X(w),Y(q),.003,board);tiles.push(m);if(free.has(d)){const b=put(new T.PlaneGeometry(.10,.10),new T.MeshBasicMaterial({map:sheet(160,160,(x,a)=>icon(x,'cross',a/2,a/2,130,'#fff')),transparent:true,toneMapped:false}),X(w),Y(q),.0085,board);b.castShadow=false}}

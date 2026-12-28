@@ -56,7 +56,7 @@ self.film={
   /* The rack: a pocket for every person, a small lamp on each, and one pocket for cards that have to wait. */
   const back=group(scene),bench=desk(1.7,.60);bench.position.set(-.37,0,.12);back.add(bench);
   const rack=group(back);put(rbox(1.58,1.02,.024,.006),clay(0x33434b,{roughness:.8}),0,MID,-.420,rack);const oakF=timber();for(const s of [-1,1]){put(rbox(1.66,.045,.075,.010),oakF,0,MID+s*.525,-.405,rack);put(rbox(.045,1.095,.075,.010),oakF,s*.808,MID,-.405,rack);put(rbox(.05,1.0,.05,.008),metal(0x23292e),s*.74,.46,-.445,rack);put(rbox(.06,.03,.46,.008),metal(0x23292e),s*.74,.015,-.42,rack)}
-  backOf(rack,oakF,1.57,1.005,0,MID,-.432);
+  backOf(rack,oakF,1.57,1.005,0,MID,-.432);pinned(rack,pages[0],1.06,0,MID,-.453,[0,0,1060,870]);
   const names=[['An','Bình','Chi','Hà'],['Lan','Nam','Minh Quân','Đức Quân'],['Linh','Phúc','Thảo',null]],pocketAt=(c,r)=>[(c-1.5)*COL,MID+(1-r)*ROW],tin=clay(0xece8de,{roughness:.55}),wait=clay(0xe08a12,{roughness:.5});
   const glow=(rgb,size)=>{const m=new T.Mesh(new T.PlaneGeometry(size,size),new T.MeshBasicMaterial({map:sheet(128,128,(x,w)=>{const g=x.createRadialGradient(w/2,w/2,2,w/2,w/2,w/2);g.addColorStop(0,`rgba(${rgb},.95)`);g.addColorStop(.25,`rgba(${rgb},.45)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,w,w)}),transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));return m};
   const pockets=names.flatMap((row,r)=>row.map((name,c)=>{const [x,y]=pocketAt(c,r),g=group(rack),hold=name===null;g.position.set(x,y,0);

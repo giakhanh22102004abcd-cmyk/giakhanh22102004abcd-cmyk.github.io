@@ -63,6 +63,10 @@ const giveWay=(...things)=>{self.clearing=eye=>{const m=self.pivot||look,dx=m.x-
  for(const [o,wide] of things){const x=o.position.x-eye.x,z=o.position.z-eye.z,on=(x*dx+z*dz)/far;o.visible=o.userData.on!==false&&!(eye.y<8&&on>-.4&&on<far-.3&&Math.abs(x*dz-z*dx)/far<wide)}}};
 /* The back of a board that the film never shows: a visitor who walks round it finds plywood and two battens. */
 const backOf=(parent,wood,w,h,x,y,z)=>{if(!orbit)return;const ply=new T.MeshStandardMaterial({map:wood.map,color:0xe6d3b4,roughness:.86});put(rbox(w,h,.004,.0015),ply,x,y,z-.002,parent);for(const s of [-1,1])put(rbox(w*.97,.052,.014,.003),wood,x,y+s*h*.30,z-.011,parent)};
+/* What hangs on such a back: a print of the real app, for whoever has turned the scene that far. */
+const pinned=(parent,shot,w,x,y,z,part=[0,0,shot.width,shot.height])=>{if(!orbit)return;const h=w*part[3]/part[2],g=group(parent),pin=clay(0xd8452f,{roughness:.4}),map=texture(crop(shot,part,min(1200,part[2])));g.position.set(x,y,z);g.rotation.y=PI;
+ put(new T.BoxGeometry(w+.044,h+.044,.002),clay(0xfaf8f2,{roughness:.9}),0,0,0,g);put(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map,roughness:.9,emissiveMap:map,emissive:0x34322e}),0,0,.0016,g).castShadow=false;
+ for(const a of [-1,1])for(const b of [-1,1])put(new T.SphereGeometry(.0085,14,10),pin,a*(w/2+.007),b*(h/2+.007),.004,g)};
 const sit=(o={})=>({down:.40,fore:0,bow:.10,nod:.16,feet:{L:[.12,.40,0,0],R:[-.12,.36,0,0]},...o});
 /* The same as spot, but measured on the picture itself: right, up, and out of the picture. */
 const eyeward=v3(),upward=v3();
