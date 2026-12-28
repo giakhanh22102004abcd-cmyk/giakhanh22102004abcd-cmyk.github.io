@@ -7,7 +7,7 @@ Người trong mười phim và trong cảnh xoay 360° là nhân vật của th
 | `cast.json` | Danh sách vai: thân, đầu, màu áo, tông da, tay áo dài hay ngắn |
 | `geo.mjs` | Đọc tệp FBX, ghép đầu với thân, ghi điểm, xương và nét mặt ra tệp tạm |
 | `pack.py` | Bỏ bàn tay vẽ sẵn, gọt tay áo và cẳng tay cho vừa bàn tay của trang, đồng bộ màu da, nén thành `assets/people/` |
-| `sleeves.py` | May lại ống tay áo dài của sáu người có cảnh cận tay: đo trên áo gốc, thêm nếp gấp, gấu áo có đường chỉ và độ dày |
+| `sleeves.py` | May lại ống tay áo dài của bảy người có cảnh cận tay: đo trên áo gốc, thêm nếp gấp, gấu áo có đường chỉ và độ dày |
 | `lab.mjs` | Mở trình duyệt có three.js để đọc FBX |
 
 ```sh

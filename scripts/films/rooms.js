@@ -1,7 +1,7 @@
-/* Hands the rooms that kit.js and clinic.js build to paint.mjs: triangles, colours, pictures and lamps in one file for
+/* Hands the rooms that kit.js, clinic.js and evening.js build to paint.mjs: triangles, colours, pictures and lamps in one file for
    every room. Nothing is drawn here. */
-importScripts('/scripts/films/retail.js','/scripts/films/clinic.js');
-const wanted={clinic:clinicPlate,hall:storePlate,office:officePlate,library:libraryPlate,studio:studioPlate,shop:shopPlate};
+importScripts('/scripts/films/retail.js','/scripts/films/clinic.js','/scripts/films/evening.js');
+const wanted={clinic:clinicPlate,hall:storePlate,office:officePlate,library:libraryPlate,studio:studioPlate,shop:shopPlate,evening:eveningPlate,home:homePlate};
 self.takeRoom=(s,{at,from,fov,soft,light:{bright=.5,windows=[],panes=[],sun=null,walls=[6.2,8],shade=[.80,.80,.78]}={}})=>{
  s.updateMatrixWorld(true);const mats=[],pictures=[],known=new Map(),seen=new Map(),parts=[];let many=0;
  const pictureOf=map=>{if(!map?.image)return -1;if(seen.has(map))return seen.get(map);const w=map.image.width,h=map.image.height,c=new OffscreenCanvas(w,h),x=c.getContext('2d');x.drawImage(map.image,0,0);pictures.push({w,h,data:x.getImageData(0,0,w,h).data});seen.set(map,pictures.length-1);return pictures.length-1};

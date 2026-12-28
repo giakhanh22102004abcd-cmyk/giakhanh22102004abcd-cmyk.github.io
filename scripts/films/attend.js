@@ -4,13 +4,14 @@
    The message is the one in the project's own tests. The other names in the rack are made up. */
 importScripts('/scripts/films/kit.js');
 const A=5,B=11.2,C=16.4,D=22,E=27.4,K=1.35,COL=.378,ROW=.318,MID=1.42; // K: the cut to the phone on which the message is written
-/* Two places: the office where the message is written, and the rack behind the desk. */
-const office=path([[0,.50,1.18,.55,4.6,.10,-.70],[2.6,.42,1.24,.62,3.9,.10,-.28],[A+.8,.30,1.24,.6,3.5,.08,.04],[A+2,.30,1.24,.6,3.5,.08,.04]]);
+/* Two places: the office where the message is written after work, and the rack behind the desk. */
+const late=()=>{importScripts('/scripts/films/evening.js');return eveningPlate()};
+const office=path([[0,.36,1.18,.50,4.7,.09,-.40],[2.6,.40,1.24,.62,3.9,.10,-.14],[A+.8,.30,1.24,.6,3.5,.08,.04],[A+2,.30,1.24,.6,3.5,.08,.04]]);
 const rackside=path([[A-.2,-.40,1.02,.14,2.05,.10,-.26],[A+1.9,-.36,1.04,.14,1.96,.10,-.10],[A+3.2,.0,1.27,-.04,2.95,.10,.02],[B-.4,.02,1.29,-.05,2.86,.09,.10],
  [B+1.0,-.04,1.35,-.08,2.90,.07,.09],[B+3.0,-.05,1.30,-.08,2.90,.07,.02],[C-.2,-.02,1.26,-.08,2.94,.07,-.08],[C+1.4,.13,1.22,-.02,3.10,.08,-.36],[D-.5,.17,1.24,-.05,2.96,.08,-.29],
  [D+1.6,.06,1.15,.08,3.05,.10,.02],[E-.5,.05,1.13,.10,2.85,.10,.13],[E,.05,1.13,.10,2.85,.10,.14]]);
 self.film={
- name:'attend',cut:K,tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.15,rim:1.8,warm:0xffefd8,above:0xf6f1e6,below:0x6a5a46},
+ name:'attend',cut:K,tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.05,light:{sun:2.6,sky:1.35,fill:1.0,rim:2.0,warm:0xffe0b8,above:0xf1ebe0,below:0x5f564c,cool:0xbcd0f2},
  camera(t){const there=pass===1?false:pass===2?true:t>A+.3;
   // The phone, as the one who writes the message sees it.
   if(!there&&t>=K&&self.held){const u=(t-K)/(A+.6-K);return {...held,far:mix(.42,.335,u*u*(3-2*u)),turn:held.turn+mix(-.05,.05,u)}}
@@ -18,12 +19,12 @@ self.film={
  async build(scene){
   await useInter();
   const write=(x,text,l,t,size,color,align='left')=>{x.font=`700 ${size}px Inter,sans-serif`;x.textAlign=align;x.textBaseline='alphabetic';x.fillStyle=color;x.fillText(text,l,t);return x.measureText(text).width};
-  const picture=await behind('office',officePlate),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1,feet:true,ground:0xd2c9bf,wood:['#a98457','#c09a6b','#94724a']}),dim=veil(scene,picture,{tone:.62,y:.2,tint:[1.02,.98,.92]});
+  const picture=await behind('evening',late),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1,feet:true,ground:0xb8a48c,tiles:['#8d8b85','#93918b','#878580']}),dim=veil(scene,picture,{tone:.62,y:.2,tint:[1.0,.99,1.0]});
   const pages=await Promise.all(['overview'].map(async n=>photoOf('/scripts/films/ui/attend-'+n+'.webp'))),app=texture(crop(pages[0],[0,0,1600,994],1600));
   /* The office: a colleague with his phone, HR at the laptop. */
   const front=group(scene),table=desk(1.5,.76);table.position.set(-.55,0,-.1);front.add(table);const pc=laptop(app);pc.position.set(-.55,.74,-.06);pc.rotation.y=PI;front.add(pc);{const cup=mug(0xe0a33a);cup.position.set(-.05,.74,.12);front.add(cup);const pot=potPlant(.72);pot.position.set(-1.12,.74,-.24);front.add(pot);const c1=chair(0x3d4c59);c1.position.set(-.55,0,-.70);front.add(c1)}
-  const hr=await man({who:'hr'});scene.add(hr.root);
-  const staff=await man({who:'blue'});scene.add(staff.root);
+  const hr=await man({who:'cardigan'});scene.add(hr.root);
+  const staff=await man({who:'runner'});scene.add(staff.root);
 
   /* The message, line by line. mark: the line that a person has to look at. */
   const lines=[['Team Demo: ',0],['15/10',2],['\n'],['Minh Quân',1],[' + ',0],['Đức Quân',1],[' ',0],['OT 2h',3],['\n'],['Quân',1],[' ',0],['OT 1h',3],['\n'],['Lan',1],[' ',0],['OT 30p',3]];

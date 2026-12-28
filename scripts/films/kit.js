@@ -11,11 +11,12 @@ const photoOf=async url=>createImageBitmap(await(await fetch(url)).blob());
 const texture=image=>{const m=new T.CanvasTexture(image);m.colorSpace=T.SRGBColorSpace;m.anisotropy=8;return m};
 /* The place itself, thrown further out of focus, comes between the scene and what is shown in front of it. */
 // part: only a piece of the room, left, top and width as shares of the picture: a lens that is set on something near shows
-// less of the wall, and every light on it becomes a soft disc. soft: how large, as a share of the width.
-function veil(scene,picture,{tone=.55,y=.30,tint=[1,1,1],part=null,soft=.016}={}){
+// less of the wall, and every light on it becomes a soft disc. soft: how large, as a share of the width. haze: how far a room
+// behind data is blurred.
+function veil(scene,picture,{tone=.55,y=.30,tint=[1,1,1],part=null,soft=.016,haze=13}={}){
  const near=picture.room&&part;
  if(near){const [l,t,w]=part,W=picture.width,c=new OffscreenCanvas(640,400);c.getContext('2d',{willReadFrequently:true}).drawImage(picture,l*W,t*W,w*W,w*W/1.6,0,0,640,400);picture=outOfFocus(c,soft*640)}
- else if(picture.room){const c=new OffscreenCanvas(480,480),x=c.getContext('2d');x.filter='blur(13px)';x.drawImage(picture,-34,-34,548,548);picture=c}
+ else if(picture.room){const c=new OffscreenCanvas(480,480),x=c.getContext('2d');x.filter=`blur(${haze}px)`;const m=round(2.6*haze);x.drawImage(picture,-m,-m,480+2*m,480+2*m);picture=c}
  const map=texture(picture);if(!near){map.repeat.set(1,.625);map.offset.set(0,y)}
  const m=put(new T.PlaneGeometry(1.6,1),new T.MeshBasicMaterial({map,color:new T.Color(tone*tint[0],tone*tint[1],tone*tint[2]),transparent:true,opacity:0,depthWrite:false,toneMapped:false,fog:false}),0,0,0,scene);
  curtains.push(m);

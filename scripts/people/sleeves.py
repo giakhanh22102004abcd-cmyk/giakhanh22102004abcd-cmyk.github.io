@@ -19,6 +19,7 @@ SLEEVES={
  'hr':dict(end=.014,cuff=0,fold=.0013,wave=.038),
  'client':dict(end=.006,cuff=0,fold=.0013,wave=.036),
  'office':dict(end=.003,cuff=.055,fold=.0011,wave=.025),
+ 'runner':dict(end=.004,cuff=.046,fold=.0017,wave=.030),
 }
 ss=lambda a,b,t:(lambda u:u*u*(3-2*u))(np.clip((np.asarray(t,float)-a)/(b-a),0,1))
 unit=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-12)

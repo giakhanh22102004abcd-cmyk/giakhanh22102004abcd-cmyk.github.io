@@ -257,7 +257,7 @@ let orbit=null,kept=null;const curtains=[];
 function stage(t){
  const film=self.film;
  // The moment has not changed, only the view: nothing has to move, and the shadows stay.
- const same=!!orbit&&kept?.t===t&&kept.clock===self.clock&&kept.pass===pass&&(kept.blend<.004||kept.blend>.996);renderer.shadowMap.autoUpdate=!same;if(same){blend=kept.blend;turnTo(kept.c);return}
+ const same=!!orbit&&kept?.t===t&&kept.clock===self.clock&&kept.pass===pass&&(kept.blend<.004||kept.blend>.996);renderer.shadowMap.autoUpdate=!(same&&kept.drawn);if(same){blend=kept.blend;turnTo(kept.c);return}
  let i=starts.length-1;while(i&&t<starts[i])i--;
  const c=shot=film.camera(t,i,(t-starts[i])/film.steps[i]);
  look.set(...c.at);const tilt=c.tilt;eye.set(sin(c.turn)*cos(tilt),sin(tilt),cos(c.turn)*cos(tilt)).multiplyScalar(c.far).add(look);
@@ -394,7 +394,8 @@ function frame(t){
  // Turned by hand, a scene changes from one shot to the next at once: two pictures over each other look unreal, and cost twice.
  if(orbit){
   pass=0;blend=0;stage(t);if(blend>.004&&blend<.996){pass=blend<.5?1:2;stage(t);pass=0}
-  if(shot?.soft){shoot(1);return}renderer.render(scene,camera);if(self.rich&&self.film.corners!==0)corners(self.film.corners??.62);direct=true;return;
+  // A moment that was only looked for (clearOf) has no shadows of its own yet: they are drawn with its first picture.
+  if(shot?.soft){shoot(1);kept.drawn=true;return}renderer.render(scene,camera);kept.drawn=true;if(self.rich&&self.film.corners!==0)corners(self.film.corners??.62);direct=true;return;
  }
  // A cut between two shots, softened: the first one holds its last picture, the second one its first.
  const cut=cuts().find(c=>abs(t-c)<.24);if(cut){pass=0;stage(min(t,cut-.001));shoot(1);stage(max(t,cut+.001));shoot(S(cut-.24,cut+.24,t));return}
