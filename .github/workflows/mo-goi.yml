@@ -8,18 +8,22 @@ permissions:
 jobs:
   anh:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg > /dev/null
-          pip install -q sherpa-onnx==1.13.8 soundfile numpy scipy --break-system-packages
+          sudo apt-get install -y -q fonts-dejavu-core >/dev/null
+          mkdir -p /tmp/pw
+          (cd /tmp/pw
+          npm i --silent --no-audit --no-fund playwright >/dev/null)
+          pip install -q --break-system-packages numpy pillow usd-core
           mkdir -p /tmp/ra /tmp/ma
-          mkdir -p /tmp/g; cd /tmp/g; for f in tts-models/vits-piper-vi_VN-vais1000-medium tts-models/vits-piper-en_US-ljspeech-medium asr-models/sherpa-onnx-zipformer-vi-int8-2025-04-20 asr-models/sherpa-onnx-zipformer-small-en-2023-06-26; do curl -sSL https://github.com/k2-fsa/sherpa-onnx/releases/download/$f.tar.bz2 | tar xj; done; ls; cd - > /dev/null
-          python3 -u bio/nguon/noi.py /tmp/g /tmp/ra vi,en 2>&1 | grep -av 'csrc\|sample_rate' | grep -av '^$' | tail -30
-          (python3 -u bio/nguon/dap.py /tmp/g /tmp/vi vi > /tmp/vi.log 2>&1) & (python3 -u bio/nguon/dap.py /tmp/g /tmp/en en > /tmp/en.log 2>&1) & wait
-          for t in vi en; do grep -av 'csrc\|sample_rate' /tmp/$t.log | grep -av '^$' | tail -40; done; test -s /tmp/vi/vi.json -a -s /tmp/en/en.json
-          mkdir -p bio/says; cp /tmp/ra/robot-vi.mp3 /tmp/ra/robot-en.mp3 /tmp/ra/robot-vi.json /tmp/ra/robot-en.json bio/; rm -f /tmp/vi/tho.wav /tmp/en/tho.wav; cp /tmp/vi/vi*.mp3 /tmp/vi/vi.json /tmp/en/en*.mp3 /tmp/en/en.json bio/says/; ls bio/says | wc -l; du -sh bio/says
+          rm -rf bio/nguon/__pycache__ /tmp/anh && mkdir -p /tmp/anh
+          node bio/nguon/chia-se.mjs . /tmp/ra /tmp/pw/node_modules/
+          node bio/nguon/bieu-tuong.mjs . bio /tmp/pw/node_modules/
+          node bio/nguon/ar-anh.mjs . /tmp/anh /tmp/pw/node_modules/
+          PYTHONDONTWRITEBYTECODE=1 python3 bio/nguon/ar.py /tmp/anh bio
+          python3 -c "from PIL import Image; Image.open('/tmp/ra/og.png').convert('RGB').resize((1200, 630), Image.LANCZOS).save('bio/og.jpg', quality=88, progressive=True); Image.open('/tmp/ra/danh-thiep.png').convert('RGB').save('bio/danh-thiep.jpg', quality=90, progressive=True); [Image.open(f'bio/icon-{k}.png').convert('RGB').save(f'bio/icon-{k}.png', optimize=True) for k in (64, 180)]"
+          ls -la bio/*.jpg bio/icon-* bio/robot.glb bio/robot.usdz
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add bio && git commit -q -m 'Bio: giọng robot tự nhiên hơn, thêm những câu trả lời' && git pull -q --rebase && git push -q
+          git add bio && git commit -q -m 'Bio: ảnh chia sẻ, danh thiếp, biểu tượng và robot AR mặc vest' && git pull -q --rebase && git push -q
