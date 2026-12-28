@@ -36,7 +36,7 @@ self.film={
   const back=group(scene),walnut=grain(['#74492a','#4f2f17','#8f6038','#633d20']),oakF=new T.MeshStandardMaterial({map:walnut,roughness:.46}),planks=[.0,.31,.57,.83].map(o=>{const m=walnut.clone();m.wrapS=m.wrapT=T.RepeatWrapping;m.offset.set(o,o*1.7);m.needsUpdate=true;return new T.MeshStandardMaterial({map:m,roughness:.42})}),dark=clay(0x2b1d12,{roughness:.8}),frame=group(back);
   put(rbox(1.70,.034,.56,.008),oakF,0,TOP-.017,-.235,frame);put(rbox(1.66,.040,.52,.008),oakF,0,TOP-.034-3*CH-.030,-.235,frame);for(const s of [-1,1])put(rbox(.036,3*CH+.03,.50,.006),oakF,s*(3*CW+.022),TOP-.034-1.5*CH-.006,-.235,frame);put(rbox(6*CW+.03,3*CH+.02,.02,.004),dark,0,TOP-.034-1.5*CH-.006,-.46,frame);
   // Behind the cabinet, where only a visitor who turns the scene looks: a panel in three fields.
-  if(orbit){put(rbox(6*CW+.03,3*CH+.02,.004,.001),planks[1],0,TOP-.034-1.5*CH-.006,-.472,frame);for(const x of [-1,1])put(rbox(.045,3*CH+.01,.012,.003),oakF,x*CW,TOP-.034-1.5*CH-.006,-.479,frame)}
+  if(orbit){put(rbox(6*CW+.03,3*CH+.02,.004,.001),planks[1],0,TOP-.034-1.5*CH-.006,-.472,frame);for(const x of [-1,1])put(rbox(.045,3*CH+.01,.012,.003),oakF,x*CW,TOP-.034-1.5*CH-.006,-.479,frame);pinned(frame,screen,.43,0,TOP-.034-1.5*CH-.006,-.477)}
   for(let c=1;c<6;c++)put(rbox(.012,3*CH+.01,.46,.002),oakF,(c-3)*CW,TOP-.034-1.5*CH-.006,-.235,frame);for(let r=1;r<3;r++)put(rbox(6*CW,.012,.46,.002),oakF,0,TOP-.040-r*CH,-.235,frame);put(new T.PlaneGeometry(6*CW,3*CH),dark,0,TOP-.034-1.5*CH-.006,-.028,frame);
   for(const x of [-.76,.76])for(const z of [-.05,-.42])put(rbox(.055,TOP-.034-3*CH-.045,.055,.008),oakF,x,(TOP-.034-3*CH-.045)/2,z,frame);put(rbox(1.52,.045,.03,.006),oakF,0,.20,-.42,frame);
   const letters=['A','B','C','D Đ','E','G','H','I K','L','M','N','O','P Q','R S','T','U Ư','V','X Y'],spare=new T.InstancedMesh(new T.BoxGeometry(.205,.095,.0012),new T.MeshStandardMaterial({color:0xf0e6cd,roughness:.9}),24);
@@ -53,6 +53,7 @@ self.film={
   const marked=(n,boxes,ink='#ffd84a')=>sheet(PW*2,PH*2,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(sides[n],0,0,w,h);x.globalCompositeOperation='multiply';x.fillStyle=ink;for(const [l,t,r,b] of boxes)x.fillRect(l*2-3,t*2-1,(r-l)*2+6,(b-t)*2+2);x.globalCompositeOperation='source-over'});
   const seen=data.words.map(w=>w.page-1),maps=[0,1,2].map(n=>marked(n,data.words.filter(w=>w.page===n+1).map(w=>w.box),'#bfe6d6')),plain=[0,1,2].map(n=>marked(n,[]));
   const pages=[0,1,2].map(n=>{const g=group(back);put(new T.BoxGeometry(W1+.004,H1+.004,.003),clay(0xf6f3ea,{roughness:.9}),0,0,0,g);const sheetOf2=map=>new T.MeshStandardMaterial({map,roughness:.85,emissiveMap:map,emissive:0x6a675f}),a=put(new T.PlaneGeometry(W1,H1),sheetOf2(plain[n]),0,0,.002,g),lit2=put(new T.PlaneGeometry(W1,H1),sheetOf2(maps[n]),0,0,.0024,g);lit2.castShadow=a.castShadow=false;
+   if(orbit){const rear=put(new T.PlaneGeometry(W1,H1),through(plain[n]),0,0,-.002,g);rear.rotation.y=PI;rear.castShadow=false}
    lit2.material.onBeforeCompile=s=>{s.uniforms.read=lit2.userData.read={value:0};s.fragmentShader='uniform float read;\n'+s.fragmentShader.replace('#include <map_fragment>','if(vMapUv.y<1.-read)discard;\n#include <map_fragment>')};
    const ray=put(new T.PlaneGeometry(W1+.03,.004),lit(0x7ff0c8,1.5),0,0,.006,g);const veil2=put(new T.PlaneGeometry(W1+.02,.09),new T.MeshBasicMaterial({map:sheet(16,128,(x,w,h)=>{const q=x.createLinearGradient(0,0,0,h);q.addColorStop(0,'#7ff0c800');q.addColorStop(1,'#7ff0c84d');x.fillStyle=q;x.fillRect(0,0,w,h)}),transparent:true,depthWrite:false,toneMapped:false,blending:T.AdditiveBlending}),0,.045,.005,g);
    g.userData={lit2,ray,veil2};return g});
@@ -107,11 +108,12 @@ self.film={
   const leaveAt=data.words.map(w=>READ[w.page-1]+PASS*(w.box[3]/PH)),FLY=1.25;let openAt=asked.map((_,k)=>B+2.15+k*.42);
   return (t,i,c)=>{
    aim(c);reader.feel({smile:t>D?.4+.6*S(P+.6,P+1.2,t):.1,worry:t<A+1?S(1.8,2.6,t):0});
-   const away=dissolve(S(A-.1,A+.6,t)*(1-S(D-.1,D+.6,t))),first=away<.5,home=t>D-.2&&t<E-.02;dim(first?0:.62,c,-1.7);
+   const away=dissolve(S(A-.1,A+.6,t)*(1-S(D-.1,D+.6,t))),first=away<.5,home=t>D-.2&&t<E-.02;dim(first?0:.62,c,-1.7,true);
    desk1.visible=reader.root.visible=first;back.visible=!first;
    if(first){
-    const flip=((t*.9)%1),f=t<A?S(.15,.85,flip):0;leafTurn.rotation.z=f*PI*.98;leafTurn.visible=t<A+.6&&flip>.12&&flip<.88;reader.root.position.set(-.04,0,-.62+reader.closer);own.visible=home;
-    if(!home){const scratch=S(2.6,3.2,t)*(1-S(4.4,5,t));reader.pose(sit({nod:.44-.14*scratch,bow:.24-.08*scratch,turn:.10*sin(t*1.3),hands:{R:between(reader.arm('R',1,{at:[mix(-.13,.15,f),.795+.075*sin(PI*f),.57-reader.closer],hold:PINCH,along:[.18,-.34,1],up:[1,.25,0],pole:[-.85,-.6,-.35],grip:'pinch'}),reader.arm('R',1,{at:[-.088,1.275+.008*sin(t*13),.085],hold:tipOf('rest',1),along:[.30,.92,-.22],up:[0,-.22,-1],pole:[-.95,-.5,-.1],grip:'rest'}),scratch),L:reader.lay('L',[.205,.785,.44])}}))}
+    // He turns two pages, stops to think with the book lying still, and goes on with the third.
+    const flip=t<2/.9?t*.9%1:clamp((t-4.9)/1.1),f=t<A+.8?S(.15,.85,flip):0;leafTurn.rotation.z=f*PI*.98;leafTurn.visible=t<A+.6&&flip>.12&&flip<.88;reader.root.position.set(-.04,0,-.62+reader.closer);own.visible=home;
+    if(!home){const scratch=S(2.3,2.95,t)*(1-S(4.15,4.8,t));reader.pose(sit({nod:.44-.14*scratch,bow:.24-.08*scratch,turn:.10*sin(t*1.3),hands:{R:between(reader.arm('R',1,{at:[mix(-.13,.15,f),.795+.075*sin(PI*f),.57-reader.closer],hold:PINCH,along:[.18,-.34,1],up:[1,.25,0],pole:[-.85,-.6,-.35],grip:'pinch'}),reader.arm('R',1,{at:[-.088,1.275+.008*sin(t*13),.085],hold:tipOf('rest',1),along:[.30,.92,-.22],up:[0,-.22,-1],pole:[-.95,-.5,-.1],grip:'rest'}),scratch),L:reader.lay('L',[.205,.785,.44])}}))}
     else if(t<P)reader.pose(sit(follows(t)));
     else{const look2=S(P+.5,P+1.0,t)*(1-S(E-1.3,E-.7,t));reader.pose(sit({nod:mix(.28,.20,look2),bow:.10,turn:mix(.24,-.10,look2),hands:{L:reader.read('L',1,{at:[.07,1.075,.40],hold:SHEET,lean:.05,look:.62,grip:'tablet'}),R:reader.lay('R',[-.21,.785,.40])}}))}
     own.visible=home&&t>=P;

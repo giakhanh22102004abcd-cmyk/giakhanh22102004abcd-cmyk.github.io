@@ -7,6 +7,7 @@
 .case.air{--bg:#0a2532;--line:#27505f;--text:#e2eef2;--strong:#fff;--sub:#a9c4ce;--muted:#8fadb8;--accent:#86d8f0;--on:#04222e;--chip:#0a2532;--halo:#ff9a3d;--wash:#86d8f014;background:radial-gradient(ellipse 60% 78% at 34% 46%,#134152,#0a2532 78%);color:var(--text)}
 .case-figure{position:relative;min-width:0}
 .case-head{position:absolute;z-index:1}
+:is(.case-head,.case-note){pointer-events:none} /* a drag that begins on these words turns the model behind them */
 .case-sheet{position:relative}
 .case-head h2{font-size:clamp(2.3rem,4.4vw,4.6rem)}
 .case-alert{margin-top:10px;padding-top:12px;border-top:1px solid var(--line);color:var(--text);line-height:1.5}
@@ -49,7 +50,7 @@
 .case-beats[hidden]{display:none}
 /* The way to the atlas and what is said about a name stand in the free corner beside the figure. */
 .case-bar{position:absolute;z-index:1;top:8px;right:0;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:10px;pointer-events:none}
-.case-bar>*{pointer-events:auto}
+.case-bar>:not(.case-note){pointer-events:auto}
 .case-note{max-width:30ch;color:var(--sub);font-size:1rem;line-height:1.42;text-align:right;text-wrap:pretty}
 .case-note strong{color:var(--strong)}
 .case-mode{display:inline-flex;flex:none;align-items:center;gap:9px;min-height:44px;padding:0 16px;border:1px solid var(--muted);border-radius:8px;color:var(--strong);font:600 .95rem/1.3 var(--body);transition:border-color .2s}

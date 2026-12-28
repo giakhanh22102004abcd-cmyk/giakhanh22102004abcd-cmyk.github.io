@@ -15,7 +15,8 @@ function veil(scene,picture,{tone=.55,y=.30,tint=[1,1,1]}={}){
  const map=texture(picture);map.repeat.set(1,.625);map.offset.set(0,y);
  const m=put(new T.PlaneGeometry(1.6,1),new T.MeshBasicMaterial({map,color:new T.Color(tone*tint[0],tone*tint[1],tone*tint[2]),transparent:true,opacity:0,depthWrite:false,toneMapped:false,fog:false}),0,0,0,scene);
  curtains.push(m);
- return (k,c,f=.35)=>{m.userData.f=f;m.visible=k>.004;m.material.opacity=k;m.position.copy(look).addScaledVector(toward,f*cos(c.tilt));m.position.y+=f*sin(c.tilt);m.quaternion.copy(camera.quaternion);m.scale.setScalar(2*(c.far-f)*Math.tan((c.lens||26)/2*PI/180)*1.14)};
+ // thin: a veil through which the room is still seen. It belongs to the view of the film and is gone as soon as a visitor turns.
+ return (k,c,f=.35,thin=false)=>{m.userData.f=f;m.userData.thin=thin?k:undefined;m.visible=k>.004;m.material.opacity=k;m.position.copy(look).addScaledVector(toward,f*cos(c.tilt));m.position.y+=f*sin(c.tilt);m.quaternion.copy(camera.quaternion);m.scale.setScalar(2*(c.far-f)*Math.tan((c.lens||26)/2*PI/180)*1.14)};
 }
 /* A crop of a picture as a screen: [left, top, width, height] in its own pixels. */
 const crop=(image,[l,t,w,h],W=w)=>{const c=new OffscreenCanvas(W,round(h*W/w)),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(image,l,t,w,h,0,0,c.width,c.height);return c};
@@ -55,10 +56,20 @@ function potPlant(size=1){const g=new T.Group(),c=[0x3f7d3f,0x5b9a48,0x2f6a3a];p
 function chair(color=0x2c3a44){const g=new T.Group(),m=clay(color,{roughness:.8}),k=metal(0x1b2024);put(rbox(.48,.07,.46,.03),m,0,.44,0,g);const b=put(rbox(.44,.52,.055,.026),m,0,.80,-.235,g);b.rotation.x=-.10;put(rbox(.05,.34,.03,.01),k,0,.58,-.25,g);put(new T.CylinderGeometry(.025,.025,.30,18),k,0,.25,0,g);for(let i=0;i<5;i++){const a=i/5*2*PI,l=put(rbox(.27,.03,.045,.01),k,.135*cos(a),.085,.135*sin(a),g);l.rotation.y=-a;put(ball3(.028,14),k,.265*cos(a),.03,.265*sin(a),g)}return g}
 /* Sheets of paper: grey lines stand for words. rows: how much of every line is written. */
 const written=(w,h,{seed=1,mark=null,head=true,bg='#fbfaf5'}={})=>sheet(w,h,(x)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);const m=w*.10;let y=h*.09;if(head){pill(x,m,y,w*.52,h*.022,'#46535b',3);y+=h*.055}let n=0;while(y<h*.92){const r=abs(sin(seed*12.9+n*78.2))*.999,end=n%6===5;if(mark&&n>=mark[0]&&n<=mark[1]){x.fillStyle='#ffe066';x.fillRect(m-w*.02,y-h*.008,(w-2*m)*(end?.55:.98)+w*.04,h*.027)}let a=m;const right=m+(w-2*m)*(end?.5+.2*r:.94+.06*r);let q=0;while(a<right-6){const len=min(right-a,w*(.035+.075*abs(sin(seed*3.1+n*5.3+q*2.7))));pill(x,a,y,len,h*.010,mark&&n>=mark[0]&&n<=mark[1]?'#4a4420':'#9aa3a8',2);a+=len+w*.014;q++}y+=h*(end?.044:.0265);n++}});
-const paper=(map,w=.21,h=.297)=>{const g=new T.Group();put(new T.BoxGeometry(w,h,.0012),[0,0,0,0].map(()=>clay(0xf4f2ea)).concat(new T.MeshStandardMaterial({map,roughness:.85}),clay(0xf4f2ea)),0,0,0,g);return g};
+/* The back of a printed sheet, for those who turn the scene: the print of the front shines through a little, the other way round. */
+const through=map=>{const i=map.image,c=new OffscreenCanvas(i.width>>1,i.height>>1),x=c.getContext('2d');x.fillStyle='#f6f3ea';x.fillRect(0,0,c.width,c.height);x.globalAlpha=.16;x.translate(c.width,0);x.scale(-1,1);x.drawImage(i,0,0,c.width,c.height);const m=texture(c);return new T.MeshStandardMaterial({map:m,roughness:.9,emissiveMap:m,emissive:0x5e564a})};
+const paper=(map,w=.21,h=.297)=>{const g=new T.Group();put(new T.BoxGeometry(w,h,.0012),[0,0,0,0].map(()=>clay(0xf4f2ea)).concat(new T.MeshStandardMaterial({map,roughness:.85}),orbit?through(map):clay(0xf4f2ea)),0,0,0,g);return g};
 /* Sitting at a desk. seat: height of the seat; the hands lie where they are told to. */
+/* A visitor who walks round the scene: what would come between him and the middle of it gives way until he is past it.
+   things: each thing and how far it reaches to the side. userData.on says whether the film shows it at this moment. */
+const giveWay=(...things)=>{self.clearing=eye=>{const m=self.pivot||look,dx=m.x-eye.x,dz=m.z-eye.z,far=Math.hypot(dx,dz)||1;
+ for(const [o,wide] of things){const x=o.position.x-eye.x,z=o.position.z-eye.z,on=(x*dx+z*dz)/far;o.visible=o.userData.on!==false&&!(eye.y<8&&on>-.4&&on<far-.3&&Math.abs(x*dz-z*dx)/far<wide)}}};
 /* The back of a board that the film never shows: a visitor who walks round it finds plywood and two battens. */
 const backOf=(parent,wood,w,h,x,y,z)=>{if(!orbit)return;const ply=new T.MeshStandardMaterial({map:wood.map,color:0xe6d3b4,roughness:.86});put(rbox(w,h,.004,.0015),ply,x,y,z-.002,parent);for(const s of [-1,1])put(rbox(w*.97,.052,.014,.003),wood,x,y+s*h*.30,z-.011,parent)};
+/* What hangs on such a back: a print of the real app, for whoever has turned the scene that far. */
+const pinned=(parent,shot,w,x,y,z,part=[0,0,shot.width,shot.height])=>{if(!orbit)return;const h=w*part[3]/part[2],g=group(parent),pin=clay(0xd8452f,{roughness:.4}),map=texture(crop(shot,part,min(1200,part[2])));g.position.set(x,y,z);g.rotation.y=PI;
+ put(new T.BoxGeometry(w+.044,h+.044,.002),clay(0xfaf8f2,{roughness:.9}),0,0,0,g);put(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map,roughness:.9,emissiveMap:map,emissive:0x34322e}),0,0,.0016,g).castShadow=false;
+ for(const a of [-1,1])for(const b of [-1,1])put(new T.SphereGeometry(.0085,14,10),pin,a*(w/2+.007),b*(h/2+.007),.004,g)};
 const sit=(o={})=>({down:.40,fore:0,bow:.10,nod:.16,feet:{L:[.12,.40,0,0],R:[-.12,.36,0,0]},...o});
 /* The same as spot, but measured on the picture itself: right, up, and out of the picture. */
 const eyeward=v3(),upward=v3();

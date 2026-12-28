@@ -10,7 +10,7 @@
 /* The film can be bright under the links on top. */
 .alone .page-top:before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:116px;background:linear-gradient(#0b151a,#0b151af0 46%,#0b151a00);pointer-events:none}
 /* The film begins lower, so that nothing in it stands behind the links. */
-@media(min-width:900px){.alone .page-top .film{margin-top:52px}}
+@media(min-width:900px){.alone .page-top .film{margin-top:52px}.alone .page-top:before{height:82px}}
 .alone .page-words{padding-top:calc(var(--bar) + 26px)}
 .alone main{outline:none}
 .alone .page-facts .share+.share{margin-top:0}
@@ -35,7 +35,7 @@
 }
 @media(max-width:430px){.alone-bar .to-all{display:none}}
 @media print{
- .alone-bar,.film-toggle,.film-turn,.film-hint,.actions,.share,.project-nav,.skip{display:none!important}
+ .alone-bar,.film-toggle,.film-turn,.film-hint,.actions,.watch,.share,.project-nav,.skip{display:none!important}
  .page-top{background:none}.page-top *{color:#000!important}
  .page .film{display:none}.page-top{display:block}
  /* The colours of the steps and of the charts carry meaning, so they are printed as well. */

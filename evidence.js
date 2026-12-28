@@ -210,7 +210,7 @@ if(!board)return;
 const panel=board.querySelector('.proof-panel'),buttons=[...board.querySelectorAll('[data-proof]')];
 function show(id){
  for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.proof===id));
- panel.innerHTML=render(id)+`<div class="proof-links"><button type="button" class="btn small-btn" data-detail="${cases[id].project||id}" aria-haspopup="dialog">${tr('Mở dự án','Open the project')}${icon('case-open')}</button>${trials[id]?`<a href="${trials[id][0]+(isEnglish?'?lang=en':'')+trials[id][1]}" target="_blank" rel="noopener">${trials[id][2]}${icon('case-open')}</a>`:''}${ext(window.evidence.source(id),tr('Xem số liệu gốc','Check the source figures'),'book')}</div>`;
+ panel.innerHTML=render(id)+`<div class="proof-links"><button type="button" class="btn small-btn" data-detail="${cases[id].project||id}" aria-haspopup="dialog">${tr('Mở dự án','Open project')}${icon('case-open')}</button>${trials[id]?`<a href="${trials[id][0]+(isEnglish?'?lang=en':'')+trials[id][1]}" target="_blank" rel="noopener">${trials[id][2]}${icon('case-open')}</a>`:''}${ext(window.evidence.source(id),tr('Xem số liệu gốc','Check the source figures'),'book')}</div>`;
 }
 for(const button of buttons)button.addEventListener('click',()=>{
  show(button.dataset.proof);

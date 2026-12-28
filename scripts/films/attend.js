@@ -7,7 +7,7 @@ const A=5,B=11.2,C=16.4,D=22,E=27.4,K=1.35,COL=.378,ROW=.318,MID=1.42; // K: the
 /* Two places: the office where the message is written, and the rack behind the desk. */
 const office=path([[0,.50,1.18,.55,4.6,.10,-.70],[2.6,.42,1.24,.62,3.9,.10,-.28],[A+.8,.30,1.24,.6,3.5,.08,.04],[A+2,.30,1.24,.6,3.5,.08,.04]]);
 const rackside=path([[A-.2,-.40,1.02,.14,2.05,.10,-.26],[A+1.9,-.36,1.04,.14,1.96,.10,-.10],[A+3.2,.0,1.27,-.04,2.95,.10,.02],[B-.4,.02,1.29,-.05,2.86,.09,.10],
- [B+1.0,.10,1.39,-.08,2.70,.07,.09],[B+3.0,.13,1.34,-.08,2.66,.07,.02],[C-.2,.13,1.28,-.08,2.80,.07,-.08],[C+1.4,.13,1.22,-.02,3.10,.08,-.36],[D-.5,.17,1.24,-.05,2.96,.08,-.29],
+ [B+1.0,-.04,1.35,-.08,2.90,.07,.09],[B+3.0,-.05,1.30,-.08,2.90,.07,.02],[C-.2,-.02,1.26,-.08,2.94,.07,-.08],[C+1.4,.13,1.22,-.02,3.10,.08,-.36],[D-.5,.17,1.24,-.05,2.96,.08,-.29],
  [D+1.6,.06,1.15,.08,3.05,.10,.02],[E-.5,.05,1.13,.10,2.85,.10,.13],[E,.05,1.13,.10,2.85,.10,.14]]);
 self.film={
  name:'attend',cut:K,tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.15,rim:1.8,warm:0xffefd8,above:0xf6f1e6,below:0x6a5a46},
@@ -56,7 +56,7 @@ self.film={
   /* The rack: a pocket for every person, a small lamp on each, and one pocket for cards that have to wait. */
   const back=group(scene),bench=desk(1.7,.60);bench.position.set(-.37,0,.12);back.add(bench);
   const rack=group(back);put(rbox(1.58,1.02,.024,.006),clay(0x33434b,{roughness:.8}),0,MID,-.420,rack);const oakF=timber();for(const s of [-1,1]){put(rbox(1.66,.045,.075,.010),oakF,0,MID+s*.525,-.405,rack);put(rbox(.045,1.095,.075,.010),oakF,s*.808,MID,-.405,rack);put(rbox(.05,1.0,.05,.008),metal(0x23292e),s*.74,.46,-.445,rack);put(rbox(.06,.03,.46,.008),metal(0x23292e),s*.74,.015,-.42,rack)}
-  backOf(rack,oakF,1.57,1.005,0,MID,-.432);
+  backOf(rack,oakF,1.57,1.005,0,MID,-.432);pinned(rack,pages[0],1.06,0,MID,-.453,[0,0,1060,870]);
   const names=[['An','Bình','Chi','Hà'],['Lan','Nam','Minh Quân','Đức Quân'],['Linh','Phúc','Thảo',null]],pocketAt=(c,r)=>[(c-1.5)*COL,MID+(1-r)*ROW],tin=clay(0xece8de,{roughness:.55}),wait=clay(0xe08a12,{roughness:.5});
   const glow=(rgb,size)=>{const m=new T.Mesh(new T.PlaneGeometry(size,size),new T.MeshBasicMaterial({map:sheet(128,128,(x,w)=>{const g=x.createRadialGradient(w/2,w/2,2,w/2,w/2,w/2);g.addColorStop(0,`rgba(${rgb},.95)`);g.addColorStop(.25,`rgba(${rgb},.45)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,w,w)}),transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));return m};
   const pockets=names.flatMap((row,r)=>row.map((name,c)=>{const [x,y]=pocketAt(c,r),g=group(rack),hold=name===null;g.position.set(x,y,0);
@@ -105,7 +105,7 @@ self.film={
   const stands=()=>{staff.root.position.set(.95,0,.62);staff.root.rotation.y=-.35};
   stands();staff.pose(writes(.5));self.held=onto(own,{side:.02,over:.40,dx:.004,dy:-.010,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.52,cy:.48,zoom:1.02}}});self.subject=[staff.root];let shown=-1;
   return (t,i,c)=>{
-   aim(c);const away=dissolve(S(A-.1,A+.6,t)),first=away<.5;front.visible=staff.root.visible=first;back.visible=!first;dim(first?0:.55,c,-1.6);
+   aim(c);const away=dissolve(S(A-.1,A+.6,t)),first=away<.5;front.visible=staff.root.visible=first;back.visible=!first;dim(first?0:.55,c,-1.6,true);
    hr.feel({smile:.3+.5*S(C+3.8,C+4.4,t),worry:.35*hump(C+.9,C+1.3,C+2.3,C+2.8,t)});staff.feel({smile:.6});
    // A colleague writes the message, HR works at the laptop.
    stands();if(first){staff.pose(writes(t-K));const k=max(0,t-K);if(abs(k-shown)>.02){shown=k;own.userData.map.redraw(k)}}

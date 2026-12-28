@@ -6,9 +6,10 @@
 :is(.project-group,.page)[data-group="2"]{--accent:var(--work)}
 :is(.project-group,.page)[data-group="3"]{--accent:var(--data)}
 
-.tour-open{display:inline-flex;align-items:center;gap:10px;justify-self:start;min-height:44px;font:600 1rem/1.3 var(--body);color:var(--accent)}
-.tour-open svg{width:18px;height:18px;fill:currentColor;stroke:none}
-.tour-open:hover{color:var(--strong)}
+:is(.tour-open,.watch){display:inline-flex;align-items:center;gap:10px;justify-self:start;min-height:44px;font:600 1rem/1.3 var(--body);color:var(--accent)}
+:is(.tour-open,.watch) svg{width:18px;height:18px;fill:currentColor;stroke:none}
+:is(.tour-open,.watch):hover{color:var(--strong)}
+.watch{margin-top:12px;color:var(--mint)}.watch:hover{color:#fff}
 .project-group{margin-top:clamp(52px,5.4vw,84px)}
 .group-goal{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .group-goal h3{color:var(--accent)}
@@ -82,13 +83,17 @@ html:lang(en) .page #panel-title{font-size:clamp(2.2rem,min(4.1vw,8.2vh),4.4rem)
 .page .actions .btn{background:var(--mint);color:#07231c}
 .page .actions .btn:hover{background:#fff}
 .page .film{grid-area:film;z-index:0;margin-left:-9%;border-radius:0;background:none;box-shadow:none}
-.page .film :is(img,video,canvas){-webkit-mask:linear-gradient(90deg,#0000 0,#000 30%),linear-gradient(0deg,#0000 0,#000 16%,#000 91%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000 0,#000 30%) intersect,linear-gradient(0deg,#0000 0,#000 16%,#000 91%,#0000)}
+.page .film :is(img,video,canvas){--side:linear-gradient(90deg,#0000 3%,#00000014 7%,#00000040 10%,#00000080 13%,#000000bf 16%,#000000eb 19%,#000 22%);--ends:linear-gradient(0deg,#0000 0,#000 11%,#000 94%,#0000);-webkit-mask:var(--side),var(--ends);-webkit-mask-composite:source-in;mask:var(--side) intersect,var(--ends)}
 .page .film img{transition:opacity .35s}
 .page .film:is(.live,.turning) img{opacity:0}
 .page .film-toggle{right:max(18px,calc((100vw - 1392px)/2));bottom:22px;opacity:1}
 .page .film-turn{right:calc(max(18px,(100vw - 1392px)/2) + 56px);bottom:22px}
+/* In the window of a project the button that closes it stands in the corner, so this one stands below. */
+@media(min-width:940px){.page .film-whole{right:max(18px,calc((100vw - 1392px)/2))}#panel .page .film-whole{top:80px}}
 .page .film-hint{left:auto;top:auto;right:max(18px,calc((100vw - 1392px)/2));bottom:80px}
 .page .film-say{left:34%;bottom:84px}
+/* The hint and the words of the film want the same place: the words wait until the hint has gone. */
+.page .film:not(.touched):has(.film-hint:not(.gone)) .film-say{opacity:0}
 .page .trial{grid-area:trial;position:relative;z-index:2;margin:0 var(--edge) 10px 0;padding:6px 0 14px}
 .page .film-steps{grid-area:steps;position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 var(--edge);counter-reset:none}
 .page .film-steps button{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:0;min-height:64px;padding:14px 8px 6px 0;border-radius:0;background:none;font:400 .98rem/1.4 var(--body);color:#aebec3;text-align:left;text-wrap:pretty}
@@ -189,13 +194,13 @@ html:lang(en) .page #panel-title{font-size:clamp(2.2rem,min(4.1vw,8.2vh),4.4rem)
 }
 
 /* All ten films in one minute */
-.page.tour{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:clamp(24px,3.4vw,56px);align-content:center;min-height:100%;padding:84px var(--edge) 40px}
+.page.tour{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:clamp(24px,3.4vw,56px);align-content:center;min-height:100dvh;padding:84px max(5vw,calc((100vw - 1640px)/2)) 40px}
 .page.tour .film{margin:0;border-radius:var(--radius);background:#16242a}
 .page.tour .film :is(img,video){-webkit-mask:none;mask:none}
 .page.tour .film-toggle{right:14px;bottom:14px}
 .page.tour .film:not(.live) .film-toggle{right:auto;left:50%;bottom:50%;transform:translate(-50%,50%);display:inline-flex;align-items:center;gap:10px;width:max-content;max-width:88%;height:auto;min-height:54px;padding:0 24px 0 18px;border-radius:8px;background:var(--mint);color:#07231c;font:600 1.06rem/1.3 var(--body)}
 .page.tour .film.live .film-toggle span{display:none}
-.page.tour #panel-title{margin:0;font-size:clamp(1.9rem,3vw,3rem)}
+html .page.tour #panel-title{margin:0;font-size:clamp(1.9rem,3vw,3rem)}
 .tour-right>p{margin-top:10px;color:var(--sub)}
 .page.tour .film-steps{grid-template-columns:minmax(0,1fr);gap:0;margin:18px 0 0}
 .page.tour .film-steps button{min-height:40px;padding:8px 0 8px 16px;font-size:1.02rem}
@@ -205,3 +210,16 @@ html:lang(en) .page #panel-title{font-size:clamp(2.2rem,min(4.1vw,8.2vh),4.4rem)
 .tour-now b{display:block;font-weight:600;color:#fff}
 .tour-now button{font-weight:600;color:var(--mint);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 @media(max-width:939px){.page.tour{grid-template-columns:minmax(0,1fr);align-content:start;padding-top:78px}}
+/* A low window: everything closes up until the ten names fit. A phone held sideways gets the film beside the names. */
+@media(max-height:720px) and (min-aspect-ratio:4/3){
+ .page.tour{padding-block:52px 18px}
+ html .page.tour #panel-title{font-size:clamp(1.5rem,2.3vw,2rem)}html .page.tour #panel-title br{display:none}
+ .tour-right>p{margin-top:4px}.page.tour .film-steps{margin-top:10px}
+ .page.tour .film-steps button{min-height:34px;padding-block:5px}
+ .tour-now{margin-top:10px;min-height:0;font-size:1rem}
+}
+@media(max-height:480px) and (min-aspect-ratio:4/3){
+ .page.tour{grid-template-columns:minmax(0,calc((100dvh - 132px)*1.6)) minmax(0,1fr);gap:24px;align-content:start;padding:20px 84px 20px max(20px,env(safe-area-inset-left))}
+ html .page.tour #panel-title{font-size:1.35rem;line-height:1.2;text-wrap:balance}
+ .tour-left{position:sticky;top:20px;align-self:start}.tour-right>p{display:none}.page.tour .film-steps button{min-height:40px}
+}

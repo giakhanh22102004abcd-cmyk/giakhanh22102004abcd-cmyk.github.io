@@ -6,7 +6,7 @@ const A=5.0,B=10.0,C=17.0,D=22.8,E=28.4,SIX=PI/3,TOP=.80,K=1.3; // K: the cut to
 /* Two places in one room: the people round the product, and the table with the turntable next to it. */
 const people=path([[0,.10,1.12,.10,4.1,.10,-.70],[2.4,.0,1.12,.2,2.9,.10,-.24],[A+.8,.0,1.16,.2,2.75,.09,.06],
  [A+1.8,.0,1.16,.2,2.7,.09,.1],[D-.3,.34,1.14,.98,4.5,.09,4.92],[D+1.6,.36,1.14,1.0,4.0,.07,5.02],[E-1.0,.36,1.16,1.0,3.75,.06,5.28],[E,.10,1.12,.10,4.1,.10,2*PI-.70]]);
-const desktop=path([[A-.2,-2.42,.80,.03,2.40,.90,-.34],[A+1.6,-2.42,.80,.03,2.16,.82,-.10],[B-.5,-2.41,.82,.0,2.14,.74,.08],
+const desktop=path([[A-.2,-2.34,.80,.03,2.52,.90,-.34],[A+1.6,-2.33,.80,.03,2.36,.82,-.10],[B-.5,-2.32,.82,.0,2.32,.74,.08],
  [B+.9,-.06,1.06,.0,2.62,.23,.05],[C-.6,-.08,1.06,.0,2.52,.20,-.05],[C+1.0,.22,1.07,.1,2.20,.15,-.10],[C+3.8,.22,1.07,.1,2.14,.15,.02],[D+.7,.0,1.02,.0,2.75,.24,.20]]);
 self.film={
  name:'video',cut:K,tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.05,light:{sun:2.7,sky:1.35,fill:1.2,rim:2.3,warm:0xfff0da,above:0xe4eef0,below:0x4a5054},
@@ -61,7 +61,7 @@ self.film={
   const photos=kinds.map(([i,y])=>{const g=plate3(.235,.235,texture(square(i,y)),{r:.007,rim:.012,thick:.004,face:false,edge:0xfbfaf6});g.userData.screen.material.toneMapped=false;scene.add(g);return g});
   // Things that lie about: a pencil, a loupe and a cup.
   const pencil=group(scene);{const y=put(new T.CylinderGeometry(.0042,.0042,.150,6),clay(0xd9a52e,{roughness:.5}),0,0,0,pencil);y.rotation.z=PI/2;const tip=put(new T.ConeGeometry(.0042,.018,6),clay(0xe8cfa6),.084,0,0,pencil);tip.rotation.z=-PI/2;const end=put(new T.CylinderGeometry(.0044,.0044,.012,12),clay(0xc55a4a),-.080,0,0,pencil);end.rotation.z=PI/2;pencil.position.set(-3.10,.786,.30);pencil.rotation.y=.5}
-  const cup=mug(0x23483f);cup.position.set(-1.70,.782,.30);scene.add(cup);
+  const cup=mug(0x23483f);cup.position.set(-1.62,.782,.43);scene.add(cup);
   const loupe=group(scene);{const r=put(new T.TorusGeometry(.040,.005,14,60),gold,0,.010,0,loupe);r.rotation.x=PI/2;const g=put(new T.CircleGeometry(.039,48),clay(0xdfeeee,{transparent:true,opacity:.28,roughness:.05}),0,.011,0,loupe);g.rotation.x=-PI/2;const h=put(new T.CylinderGeometry(.006,.007,.10,20),black,0,.010,.092,loupe);h.rotation.x=PI/2;loupe.position.set(-2.98,.782,.36);loupe.rotation.y=-.9}
 
   /* The turntable: six small sets round a column, each on its own sheet of paper that curves from the wall
@@ -152,11 +152,12 @@ self.film={
   // When each set stands in front, and how far the turntable has turned.
   self.inner=[finder,[client.root,editor.root,display,bench,...trays,pencil,cup,loupe,wheel,base,cine,report,done,wrong],2];
   const front=[0,1,2,3,4,5].map(n=>B+1.15+n*.98),turnOf=t=>{let a=0;for(let n=1;n<6;n++)a+=Q(front[n]-.60,front[n]-.02,t);a-=Q(C+.25,C+1.05,t);a+=1.6*S(D-.9,D+.9,t);return a};
+  giveWay(...lamps.map(g=>[g,.72]),[display,.55]);
   return (t,i,c)=>{
    aim(c);client.feel({smile:passed?.1:t>D?.9:.5},hump(D+1.6,D+1.8,D+3.0,D+3.2,t));editor.feel({smile:.6},hump(D+3.3,D+3.5,D+4.4,D+4.6,t)*.8);
    const away=dissolve(S(A-.1,A+.6,t)*(1-S(D-.1,D+.6,t))),seen=away<.5,last=t>D-.2&&t<E-.02;
-   dim(seen?0:.86,c,-1.9);
-   for(const g of [stand,real])g.visible=seen&&!last||t>E-.05;for(const g of lamps)g.visible=seen;client.root.visible=seen;editor.root.visible=seen&&last;own.visible=!last;display.visible=seen&&last;
+   dim(seen?0:.86,c,-1.9,true);
+   for(const g of [stand,real])g.visible=seen&&!last||t>E-.05;for(const g of lamps)g.visible=g.userData.on=seen;client.root.visible=seen;editor.root.visible=seen&&last;own.visible=!last;display.visible=display.userData.on=seen&&last;
    for(const g of [bench,...trays,pencil,cup,loupe,wheel,base,cine,report])g.visible=!seen;
    real.rotation.y=.25+t*.55;
    // The client photographs her product.

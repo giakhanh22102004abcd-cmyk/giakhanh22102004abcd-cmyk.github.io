@@ -12,13 +12,15 @@
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';
 const here=path.dirname(fileURLToPath(import.meta.url)),site=path.join(here,'../..'),need=createRequire(process.env.TOOLS?path.join(process.env.TOOLS,'x.js'):path.join(here,'../films/x.js'));
 const {chromium}=need('playwright'),sharp=need('sharp'),home='https://giakhanh22102004abcd-cmyk.github.io/';
-const mark='20261228m',only=process.argv.slice(2);
+const mark='20261228n',only=process.argv.slice(2);
 const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',webp:'image/webp',avif:'image/avif',woff2:'font/woff2',mp4:'video/mp4',json:'application/json'};
 const server=http.createServer((q,r)=>{if(q.url==='/blank'){r.writeHead(200,{'content-type':types.html}).end('<!doctype html><title>blank</title>');return}let f=path.join(site,decodeURIComponent(new URL(q.url,'http://x').pathname));if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!f.startsWith(site)||!fs.existsSync(f)){r.writeHead(404).end();return}r.writeHead(200,{'content-type':types[f.split('.').pop()]||'application/octet-stream'}).end(fs.readFileSync(f))});
 await new Promise(done=>server.listen(0,'127.0.0.1',done));
 const local=`http://127.0.0.1:${server.address().port}/`;
 const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']});
 const attr=text=>text.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+// The day the films went online for the first time.
+const FILMS='2026-12-26T16:00:00+07:00';
 const say={
  vi:{all:'Tất cả dự án',other:'English',invite:'Mời phỏng vấn',home:'Trang chính',skip:'Tới nội dung chính',who:'AI Engineer, Đà Nẵng',card:'Thẻ liên hệ và mã QR',cv:'CV có ảnh',figures:'Nguồn số liệu',contact:'Liên hệ',more:'Xem thêm',copied:'Đã sao chép liên kết.'},
  en:{all:'All projects',other:'Tiếng Việt',invite:'Invite to interview',home:'Main page',skip:'Skip to content',who:'AI Engineer, Da Nang',card:'Contact card and QR code',cv:'CV with photo',figures:'Data sources',contact:'Contact',more:'More',copied:'Link copied.'}
@@ -28,7 +30,7 @@ async function collect(lang){
  const page=await browser.newPage({viewport:{width:1440,height:900}});
  await page.addInitScript(()=>{Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>2})}); // no 3D while reading
  await page.goto(local+'?lang='+lang,{waitUntil:'load'});
- const list=await page.evaluate(()=>projects.filter(p=>p.page).map(p=>({id:p.id,page:p.page,name:p.name,stack:p.stack,role:p.role,repo:p.repo,...p.card})));
+ const list=await page.evaluate(()=>projects.filter(p=>p.page).map(p=>({id:p.id,page:p.page,name:p.name,stack:p.stack,role:p.role,repo:p.repo,film:window.projectFilms.films[p.id],...p.card})));
  for(const p of list){
   if(only.length&&!only.includes(p.id))continue;
   await page.evaluate(id=>{location.hash='#du-an-'+id},p.id);
@@ -41,8 +43,8 @@ async function collect(lang){
    // One heading leads to the next without a gap: the title is level 1 here.
    for(const h of root.querySelectorAll('h3'))h.setAttribute('aria-level','2');
    for(const h of root.querySelectorAll('h4'))h.setAttribute('aria-level','3');
-   // The film starts from its first picture.
-   for(const v of root.querySelectorAll('video'))v.remove();
+   // The film starts from its first picture, and film-names.js puts the names on it again.
+   for(const v of root.querySelectorAll('video,.names'))v.remove();
    $('.film').className='film';$('.film-toggle').hidden=false;
    for(const li of root.querySelectorAll('.film-steps li')){li.className='';li.removeAttribute('style');li.firstElementChild.removeAttribute('aria-current')}
    $('.film-say').hidden=true;$('.film-say').textContent='';
@@ -64,6 +66,7 @@ function whole(lang,p){
  const vi=lang==='vi'?p:other,en=lang==='vi'?other:p;
  const facts={'@context':'https://schema.org','@graph':[
   {'@type':'CreativeWork',name:p.name,headline:p.headline,description:about,inLanguage:lang,url,image:home+pic,...p.repo?{isBasedOn:'https://github.com/giakhanh22102004abcd-cmyk/'+p.repo}:{},keywords:p.stack.split(' · ').join(', '),author:{'@type':'Person',name:'Đặng Gia Khánh',jobTitle:'AI Engineer',url:home}},
+  {'@type':'VideoObject',name:p.headline,description:p.film.steps.join('. ')+'.',inLanguage:lang,thumbnailUrl:home+'assets/film/'+p.id+'.webp',contentUrl:home+'assets/film/'+p.id+'-hd.mp4',uploadDate:FILMS,duration:'PT'+Math.round(p.film.seconds.reduce((a,b)=>a+b,0))+'S'},
   {'@type':'BreadcrumbList',itemListElement:[[t.home,home+'?lang='+lang],[t.all,home+'?lang='+lang+'#du-an'],[p.title,url]].map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))}
  ]};
  return `<!doctype html>

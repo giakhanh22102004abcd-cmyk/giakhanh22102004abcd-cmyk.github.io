@@ -84,7 +84,7 @@ for(const type of ['load','error'])still.addEventListener(type,()=>{if(!story.cl
 let shown=[];
 function label(view){
  shown=view.tags.filter(t=>beside||!t[4]?.includes('wide')).map(([name,text,dx,dy,kind=''])=>{
-  const tag=document.createElement('span');tag.textContent=text;tag.className=kind==='ring'?'':kind;
+  const tag=document.createElement('span');tag.textContent=text;tag.className=kind==='ring'?'':kind;tag.style.visibility='hidden'; // until it has its place
   return {name,dx,dy,kind,tag};
  });
  tags.replaceChildren(...shown.map(s=>s.tag));lines.replaceChildren();
@@ -98,7 +98,7 @@ function draw2D(points,size){
   s.line??=svg('path');s.dot??=svg('circle');
   const half=s.tag.offsetWidth/2+6,tall=s.tag.offsetHeight/2;
   const x=max(half,min(w-half,p[0]+s.dx*size/2)),y=max(area.y+tall,p[1]-s.dy*size/2),ring=s.kind==='ring'?.17*size:0;
-  s.tag.style.left=x.toFixed(1)+'px';s.tag.style.top=y.toFixed(1)+'px';
+  s.tag.style.left=x.toFixed(1)+'px';s.tag.style.top=y.toFixed(1)+'px';s.tag.style.visibility='';
   const end=y+(y<p[1]?tall:-tall),gap=hypot(x-p[0],end-p[1])||1,k=ring/gap;
   s.line.setAttribute('d',`M${(p[0]+(x-p[0])*k).toFixed(1)} ${(p[1]+(end-p[1])*k).toFixed(1)}L${x.toFixed(1)} ${end.toFixed(1)}`);
   s.dot.setAttribute('cx',p[0].toFixed(1));s.dot.setAttribute('cy',p[1].toFixed(1));s.dot.setAttribute('r',ring?ring.toFixed(1):3.5);

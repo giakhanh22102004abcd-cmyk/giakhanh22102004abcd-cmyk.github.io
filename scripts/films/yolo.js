@@ -24,7 +24,8 @@ self.film={
   const shooter=await man({who:'blue'});scene.add(shooter.root);shooter.root.position.set(.12,.15,5.35);shooter.root.rotation.y=PI;
   const own=give(shooter,'R',device(sheet(585,1266,(q,w,h)=>{q.fillStyle='#0b1216';q.fillRect(0,0,w,h);if(self.taken){const k=h*.72/1000;q.drawImage(self.taken,(1600-w/k)/2,0,w/k,1000,0,h*.10,w,h*.72)}q.strokeStyle='#fff';q.lineWidth=9;q.beginPath();q.arc(w/2,h*.91,52,0,2*PI);q.stroke();q.fillStyle='#fff';q.beginPath();q.arc(w/2,h*.91,40,0,2*PI);q.fill()})),INPALM);
   const aims=shooter.read('R',1,{at:[.0,1.545,.44],look:.06,up:1,lean:.03});shooter.pose({hands:{R:aims,L:shooter.tap('L',onGlass(aims,.004,-.056,.004),[-.50,.44,.72],[-.35,.80,-.35])},nod:.03,bow:.02});
-  const move=w=>{for(const {m,px,pz,d,v,i} of walkers){const s=v*(w-FREEZE);m.root.position.set(px+.05*sin(i*3),0,pz+d*s);m.root.rotation.y=d>0?.04*sin(i*5):PI+.04*sin(i*5);const p=m.walk(s+i*.53+.35);p.turn=[.0,.22,-.25,.1,-.2,.15][i];p.nod=.05;m.pose(p)}};
+  // How far each is in his step when the photo is taken: nobody at the widest point, which from above looks like a kneel.
+  const GAIT=[.35,.88,1.41,2.04,2.64,3.26],move=w=>{for(const {m,px,pz,d,v,i} of walkers){const s=v*(w-FREEZE);m.root.position.set(px+.05*sin(i*3),0,pz+d*s);m.root.rotation.y=d>0?.04*sin(i*5):PI+.04*sin(i*5);const p=m.walk(s+GAIT[i]);p.turn=[.0,.22,-.25,.1,-.2,.15][i];p.nod=.05;m.pose(p)}};
   /* The photo, taken by the scene itself from the phone. It hangs in front of the phone, just as large as the
      phone sees it from there. */
   const lens=new T.PerspectiveCamera(SEES,1.6,.05,90);lens.position.set(...LENS);lens.lookAt(...AIM);move(FREEZE);shooter.root.visible=false;scene.updateMatrixWorld(true);look.set(0,1,0);follow(0);for(let i=0;i<2;i++)renderer.render(scene,lens);
@@ -33,7 +34,7 @@ self.film={
   const box=(m,lo,hi,r,cx=0,cz=0)=>{let a=9,b=-9,l=9,h=-9;for(const y of [lo,hi])for(let k=0;k<12;k++){const p=m.root.localToWorld(v3(cx+r*cos(k/12*2*PI),y,cz+r*sin(k/12*2*PI))).project(lens);a=min(a,p.x);b=max(b,p.x);l=min(l,p.y);h=max(h,p.y)}a=max(a,-.995);b=min(b,.995);l=max(l,-.99);h=min(h,.99);return {x:(a+b)/4*PW,y:(l+h)/4*PH,w:(b-a)/2*PW,h:(h-l)/2*PH}};
   const seen=walkers.map(({m,i})=>{const q=v3();m.skull.getWorldPosition(q);m.root.worldToLocal(q);const deep=m.root.position.clone().setY(.9).sub(from).dot(ahead);return {i,deep,skull:q,body:box(m,-.02,m.height+.03,.27),head:box(m,q.y-.02,q.y+.24,.115,q.x,q.z)}});const order=[...seen].sort((a,b)=>b.body.h-a.body.h).map(q=>q.i);
   const photo=group(scene),film2=put(new T.PlaneGeometry(PW,PH),new T.MeshBasicMaterial({map:texture(shot),toneMapped:false,transparent:true}),0,0,0,photo),rim=clay(0xf6f7f4,{roughness:.45});film2.castShadow=film2.receiveShadow=false;
-  for(const s of [-1,1]){put(rbox(PW+.044,.022,.016,.005),rim,0,s*(PH/2+.011),0,photo);put(rbox(.022,PH+.044,.016,.005),rim,s*(PW/2+.011),0,0,photo)}
+  const edge=group(photo);for(const s of [-1,1]){put(rbox(PW+.044,.022,.016,.005),rim,0,s*(PH/2+.011),0,edge);put(rbox(.022,PH+.044,.016,.005),rim,s*(PW/2+.011),0,0,edge)}
   const pane2=put(new T.PlaneGeometry(PW,PH),new T.MeshBasicMaterial({color:0xbfe6ff,transparent:true,opacity:.0,depthWrite:false,side:T.DoubleSide}),0,0,-.002,photo);pane2.castShadow=pane2.receiveShadow=false;
   // Round the photo the street is a little darker while the frames appear.
   const round4=new T.Shape([[-6,-4],[6,-4],[6,4],[-6,4]].map(p=>new T.Vector2(...p)));round4.holes.push(new T.Path([[-1,-1],[-1,1],[1,1],[1,-1]].map(([x,y])=>new T.Vector2(x*(PW/2+.02),y*(PH/2+.02)))));const shade=put(new T.ShapeGeometry(round4),new T.MeshBasicMaterial({color:0x0c1a26,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}),0,0,-.004,photo);shade.castShadow=shade.receiveShadow=false;
@@ -81,9 +82,9 @@ self.film={
   return (t,i,c)=>{
    aim(c);move(t<FREEZE?t:t>E-.02?0:FREEZE);self.walkOn?.();const alone=dissolve(S(A-.75,A-.25,t)*(1-S(C+.75,C+1.25,t)));shooter.root.visible=alone<.5;
    const f=t<FREEZE?0:Math.exp(-(t-FREEZE)*6);flash.visible=f>.02&&t<A;flash.material.opacity=(orbit?.10:.8)*f;flash.position.copy(eye).lerp(look,.08);flash.quaternion.copy(camera.quaternion);
-   // The photo comes out of the phone and grows with the cone of its view.
-   const k=Q(FREEZE+.25,A-.1,t),end=S(D-.2,D+.9,t),d0=mix(.06,HANGS,k),glassy=S(C+.0,C+1.1,t);photo.visible=t>FREEZE+.2&&end<1;photo.position.copy(from).addScaledVector(ahead,d0);photo.quaternion.copy(facingUs);photo.scale.setScalar(max(.001,d0/HANGS*(1-end)));self.pivot=photo.visible?look.clone().lerp(photo.position,k*(1-glassy)):null;
-   film2.material.opacity=ranks?0:1-.90*glassy;pane2.material.opacity=.10*glassy;shade.material.opacity=.42*S(A+.1,A+.7,t)*(1-S(C-.1,C+.35,t));shade.visible=shade.material.opacity>.01;
+   // The viewer comes to the eye of the phone, and the edge of the photo closes round what stands there: nobody is seen twice.
+   const k=S(A-.05,A+.42,t),end=S(D-.2,D+.9,t),glassy=S(C+.0,C+1.1,t);photo.visible=t>A-.05&&end<1;photo.position.copy(from).addScaledVector(ahead,HANGS);photo.quaternion.copy(facingUs);photo.scale.setScalar(max(.001,1-end));edge.scale.setScalar(mix(1.42,1,k));self.pivot=photo.visible?look.clone().lerp(photo.position,k*(1-glassy)):null;
+   film2.material.opacity=ranks?0:(1-.90*glassy)*S(A+.42,A+.5,t);pane2.material.opacity=.10*glassy;shade.material.opacity=.42*S(A+.1,A+.7,t)*(1-S(C-.1,C+.35,t));shade.visible=shade.material.opacity>.01;
    {const u=(t-A-.55)/1.5,v=(t-B-.1)/1.2,q=u>0&&u<1?u:v>0&&v<1?v:-1;scan.visible=glow2.visible=q>=0;if(q>=0){scan.position.y=(.5-q)*PH;glow2.position.y=(.5-q)*PH+.06;const col=v>0?0xffe066:0x5ff0b4;scan.material.color.set(col);glow2.material.color.set(col)}}
    // One frame for every person, one for every head. The largest frame is number one.
    const paint2=S(C+.5,C+1.2,t);

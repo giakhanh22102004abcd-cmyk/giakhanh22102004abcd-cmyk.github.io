@@ -84,7 +84,7 @@ function start(root,key){
  let atlas=false,moment=2,page=opens,begun=false,playing=false,waited=0;
  let level=1,live=false,worker=null,failed=false,opened=false,busy=false,sent=0,marks=null;
  const pace=window.portfolioFX.pacer(()=>measure());
- let width=0,height=0,area={x:0,y:0,w:1,h:1},columns=true,time=0,arrived=false,points=null;
+ let width=0,height=0,area={x:0,y:0,w:1,h:1},tops={[L]:2,[R]:2},columns=true,time=0,arrived=false,points=null;
  let turnBy=0,tiltBy=0,spin=0,quiet=0,drag=null,fresh=false;
  const view=()=>atlas?pages[page]:moments[opened&&live&&!begun?0:moment]; // the still picture before that shows the last moment
 
@@ -112,7 +112,8 @@ function start(root,key){
   if(!atlas){
    const [mark,side,vi,en]=view().focus,entry={mark,name:nameOf(mark),side,lit:[]};
    entry.line=svg('path');entry.halo=svg('circle');entry.halo.classList.add('halo');entry.dot=svg('circle');entry.dot.classList.add('ring');
-   focus.textContent=tr(vi,en);labels=[entry];list.replaceChildren();return;
+   focus.textContent=tr(vi,en);focus.style.visibility='hidden';labels=[entry]; // the new word waits for its new place
+   list.replaceChildren();return;
   }
   labels=view().labels.filter(([,,phone])=>columns||phone).map(([mark,side,,...lit],i)=>{
    const item=document.createElement('li'),button=document.createElement('button'),name=nameOf(mark);
@@ -176,7 +177,7 @@ function start(root,key){
    const top=max(8,min(h-tall-8,y-(small?64:72)-tall/2)),from=l.side===L?left+wide:left,dx=from-x,dy=top+tall/2-y,far=hypot(dx,dy)||1;
    for(const c of [l.dot,l.halo]){c.setAttribute('cx',x.toFixed(1));c.setAttribute('cy',y.toFixed(1));c.setAttribute('r',ring)}
    l.line.setAttribute('d',`M${(x+dx/far*ring).toFixed(1)} ${(y+dy/far*ring).toFixed(1)}L${from.toFixed(1)} ${(top+tall/2).toFixed(1)}`);
-   focus.style.transform=`translate(${left.toFixed(1)}px,${top.toFixed(1)}px)`;
+   focus.style.transform=`translate(${left.toFixed(1)}px,${top.toFixed(1)}px)`;focus.style.visibility='';
    return;
   }
   const column=columns?list.firstElementChild?.offsetWidth||0:0;
@@ -188,7 +189,7 @@ function start(root,key){
   if(columns)for(const side of [L,R]){
    const group=labels.filter(l=>l.side===side);
    for(const l of group){l.tall??=l.button.offsetHeight+4;l.want=l.p[1]}
-   settle(group.sort((a,b)=>a.want-b.want),2,h-2);
+   settle(group.sort((a,b)=>a.want-b.want),tops[side],h-2);
   }
   for(const l of labels){
    const [x,y]=l.p;
@@ -206,6 +207,8 @@ function start(root,key){
   const side=columns&&atlas?min(178,.232*w):0;
   list.style.setProperty('--column',side+'px');
   area={x:side,y:4,w:max(100,w-2*side),h:max(100,h-8)};
+  // The heading stands over the left column and the button over the right one: the names begin below them.
+  const top=scene.getBoundingClientRect().top;for(const [at,over] of [[L,'.case-head'],[R,'.case-bar']]){const e=root.querySelector(over),low=e?.offsetParent?e.getBoundingClientRect().bottom-top:0;tops[at]=side&&low>0?low+4:2}
   const density=pace.density(w*h,level,2.2e6);
   width=max(2,round(w*density));height=max(2,round(h*density));
   for(const l of labels)l.tall=null;
