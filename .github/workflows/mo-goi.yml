@@ -1,0 +1,27 @@
+name: Mở gói
+on:
+  push:
+    branches: [bio-61]
+    paths: [.github/workflows/mo-goi.yml]
+permissions:
+  contents: write
+jobs:
+  anh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get update -q >/dev/null
+          sudo apt-get install -y -q ffmpeg >/dev/null
+          pip install -q --break-system-packages sherpa-onnx==1.13.8 soundfile numpy scipy
+          mkdir -p /tmp/g
+          mkdir -p /tmp/ra /tmp/ma
+          (cd /tmp/g; for f in tts-models/vits-piper-vi_VN-vais1000-medium tts-models/vits-piper-en_US-ljspeech-medium asr-models/sherpa-onnx-zipformer-vi-int8-2025-04-20 asr-models/sherpa-onnx-zipformer-small-en-2023-06-26; do curl -sSL https://github.com/k2-fsa/sherpa-onnx/releases/download/$f.tar.bz2 | tar xj; done; ls)
+          cp bio/says/vi.json bio/says/en.json /tmp/ra/
+          PYTHONDONTWRITEBYTECODE=1 python3 -u bio/nguon/dap.py /tmp/g /tmp/ra vi,en met,known,noname,back,ai,how,page,game,won,lost,draw,birthday,buy,tongues,sorry,laugh,wrong,scared,dream,secret,sleeps,single,handsome,proud,sulks,eaten,hungry,chat,named,called,sum,clock,today,joke4,joke5,joke6,learn,made,city,missed,waits,purpose,gender,size,family,poem,luck,nice,truly,wishes,eyes,screens,right,knowshim,looks,pay,photo,dunno,meetup,callback > /tmp/noi.log 2>&1 || (tail -40 /tmp/noi.log; false)
+          grep -av 'csrc\|sample_rate' /tmp/noi.log | grep -av '^$' | tail -140
+          cp /tmp/ra/*.mp3 /tmp/ra/vi.json /tmp/ra/en.json bio/says/
+          ls bio/says | wc -l
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add bio && git commit -q -m 'Bio: tiếng nói cho 60 câu mới của robot' && git pull -q --rebase && git push -q
