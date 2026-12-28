@@ -54,7 +54,7 @@ function changeLanguage(english) {
 
 /* Whether he is about: by the clock of Da Nang from six in the morning until eleven at night. While he is, his robot is up; while he is not, it sleeps.
    He can say otherwise himself (SWITCH, the number of an issue in the repository of this page): closed, he is off until the next morning; opened again, he is there. */
-const HOURS = [6, 23], SWITCH = 0, sign_ = get('#about'); let flipped = null, present = null;
+const HOURS = [6, 23], SWITCH = 57, sign_ = get('#about'); let flipped = null, present = null;
 const clockThere = (at = Date.now()) => new Date(at + 252e5);
 function isAbout() {
   const now = Date.now(), hour = clockThere().getUTCHours();
