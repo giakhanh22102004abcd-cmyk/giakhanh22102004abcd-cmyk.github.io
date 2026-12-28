@@ -2,7 +2,8 @@
    in through a window on the left. The page itself is the front edge of the steps: everything else lies behind it and
    shifts, when the pointer moves or the phone is tilted, by exactly how far away it is.
    How the light spreads through the room was worked out once, ray by ray, and is kept in a small picture (anh-sang.webp).
-   The sun, the shadows it throws and what the oak mirrors are drawn anew for every picture.
+   The sun, the shadows it throws and what the oak mirrors are drawn anew for every picture. It stands where it stands over Da Nang
+   at this hour; when it is dark there, two lamps are lit.
    Plain WebGL 2, no library. Lengths are metres: x to the right, y up, z towards the visitor, whose eye is 2.3 m away. */
 'use strict';
 window.liveRoom = async function ({desk, things, name, craft, sign, near = [], still}) {
@@ -28,22 +29,26 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
       return vec4(s.x / view.x * 2. - q, q - s.y / view.y * 2., (1.2857 * d - 2.2857) / eye.z, q);
     }`;
   const LIGHT = `
-    const float PI = 3.14159265; const vec3 SUN = vec3(-.7993, .4495, .3995), SUNLIGHT = vec3(2.85, 1.76, .82);
+    const float PI = 3.14159265; uniform vec3 SUN, SUNLIGHT, air; uniform vec4 lamp;      // where the sun stands and how bright it is, the colour of all other light; two lamps under the ceiling: how far to the right they hang, how bright they are (and, third, how much higher the window is than usual, so that the sun always falls on his name)
     uniform sampler2D glow, grain, leaf, person, rise; uniform vec4 wind; uniform vec3 eye; uniform float shift, bright, m;
     float slot(float v, float a, float b, float w) { return smoothstep(-.5, .5, (v - a) / w) * smoothstep(-.5, .5, (b - v) / w); }
     float through(vec3 p, float soft) {       // how much of the sun comes through the window to this point: the frame, its bars, the leaves outside
-      float t = (p.x - shift + 2.71) / .7993, w = .0157 * t + soft; vec2 k = vec2(-p.z - .3995 * t, p.y + .4495 * t);
+      float t = (p.x - shift + 2.71) / -SUN.x, w = .0157 * t + soft; vec2 k = vec2(-p.z - SUN.z * t, p.y + SUN.y * t - lamp.z);
       float open = slot(k.x, -.07, .32, w) * slot(k.y, .212, 1.288, w); if (open <= 0.) return 0.;
       open *= (1. - slot(k.x, .105, .145, w)) * (1. - slot(k.y, .559, .605, w)) * (1. - slot(k.y, .967, 1.013, w));
       vec2 l = k * vec2(-1., 1.) - vec2(-.30, .98); l += wind.x * vec2(-l.y, l.x) + wind.yz;
       return open * mix(1. - LEAVES, 1., textureLod(leaf, vec2(clamp(l.x / 1.15 + .5, 0., 1.), .5 + clamp(.5 - l.y / .95, .01, .995) * .5), 0.).r);
     }
-    vec3 kept(vec4 cell, vec2 at) { return pow(textureLod(glow, cell.xy + clamp(at, 0., 1.) * cell.zw, 0.).rgb, vec3(2.2)) * 0.39773; }
+    vec3 kept(vec4 cell, vec2 at) { return pow(textureLod(glow, cell.xy + clamp(at, 0., 1.) * cell.zw, 0.).rgb, vec3(2.2)) * 0.39773 * air; }
     vec3 spread(vec3 p, float kind) {         // the light that comes from everywhere else
       if (kind < .5) return kept(vec4(0.01630, 0.97903, 0.69203, -0.26774), vec2((p.x + 2.6) / 6., (p.y - LOW) / 2.6));
       if (kind < 1.5) return kept(vec4(0.01630, 0.33387, 0.96014, -0.31935), vec2((p.x + 2.6) / 2.66, (NOSE - p.z) / 1.012));
       if (kind < 2.5) return kept(vec4(0.01630, 0.68226, 0.57609, -0.31935), vec2((p.x - .048) / 1.6, (NOSE - p.z) / 1.012));
       return kept(vec4(0.62500, 0.42419, 0.17754, -0.04839), vec2(1. + p.z, (p.y - LOW) / .308));
+    }
+    vec3 bulb(int i) { return vec3(i < 1 ? lamp.x : lamp.y, 1.50, -.62); }
+    vec3 lit(vec3 p, vec3 n) {                // what the lamps give, when the sun is gone
+      vec3 c = vec3(0.); if (lamp.w > 0.) for (int i = 0; i < 2; i++) { vec3 d = bulb(i) - p; float r = dot(d, d); d /= sqrt(r); c += vec3(1.55, 1.08, .66) * max(dot(n, d), 0.) * smoothstep(.72, .95, d.y) / r; } return c * lamp.w;
     }
     vec3 film(vec3 c) {                       // AgX, the film response it was all developed with
       c = mat3(.6274,.0691,.0164, .3293,.9195,.0880, .0433,.0113,.8956) * c;
@@ -78,19 +83,19 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
       vec4 g = texture(grain, p * .62), far = texture(grain, p.yx * .17 + .3); float sun = through(vec3(p, -1.), 0.), dots = m * float(textureSize(rise, 0).x) / (box.z * m), rake = 1. + ((g.b - .5) * 1.1 + (far.b - .5) * .9);
       vec3 sky = spread(vec3(p, -1.), 0.), base = vec3(.80, .795, .78) * (1. + (far.r - .5) * .05 + (g.r - .5) * .025);
       vec2 q = vec2(p.x - box.x, box.y - p.y) / box.zw;
-      if (q.x < -.05 || q.y < -.05 || q.x > 1.08 || q.y > 1.08) return base * (sky + SUNLIGHT * SUN.z * sun * rake);
-      vec2 way = (eye.xy - p) / (eye.z + 1.), to = SUN.xy / SUN.z; float px = float(textureSize(rise, 0).x) / box.z, most = max(max(deep(p), deep(p + way * .04)), max(deep(p + to * .02), deep(p + to * .045))), fine = clamp(ceil(most * 850.), 9., 40.);      // dots of the lettering in a metre; how far out one has to look, and in how many steps
-      float shut = 0.; for (float i = 1.; i <= fine; i++) { float k = most * i / fine; vec2 s = p + to * k; shut = max(shut, smoothstep(.35, .65, type(s, log2(1. + k * .022 * px))) * step(k, deep(s) + .0005)); }
+      if (q.x < -.05 || q.y < -.05 || q.x > 1.08 || q.y > 1.08) return base * (sky + (SUNLIGHT * SUN.z * sun + lit(vec3(p, -1.), vec3(0., 0., 1.))) * rake);
+      vec2 way = (eye.xy - p) / (eye.z + 1.), to = SUN.xy / SUN.z, from = bulb(0).xy - p; from /= .38; float px = float(textureSize(rise, 0).x) / box.z, most = max(max(deep(p), deep(p + way * .04)), max(max(deep(p + to * .02), deep(p + to * .045)), deep(p + from * .02))), fine = clamp(ceil(most * 850.), 9., 40.);      // dots of the lettering in a metre; how far out one has to look, and in how many steps
+      float shut = 0., dim = 0.; for (float i = 1.; i <= fine; i++) { float k = most * i / fine; vec2 s = p + to * k; shut = max(shut, smoothstep(.35, .65, type(s, log2(1. + k * .022 * px))) * step(k, deep(s) + .0005)); if (lamp.w > 0.) { s = p + from * k; dim = max(dim, smoothstep(.35, .65, type(s, log2(1. + k * .10 * px))) * step(k, deep(s) + .0005)); } }
       float nook = 1. - .34 * smoothstep(0., 1., type(p, log2(.035 * px)));
-      vec3 c = base * (sky * nook + SUNLIGHT * SUN.z * sun * rake * (1. - shut));
+      vec3 c = base * (sky * nook + (SUNLIGHT * SUN.z * sun * (1. - shut) + lit(vec3(p, -1.), vec3(0., 0., 1.)) * (1. - dim)) * rake);
       vec2 b = p; float h = 0.; bool side = false;
       for (float i = 1.; i < fine; i++) { h = most * (1. - i / fine); vec2 s = p + way * h; if (type(s, 0.) > .5 && h <= deep(s)) { side = true; break; } }
       if (side) {                             // its edge: what looks towards the window is lit
         b = p + way * h; float e = 2. / px; vec2 g2 = vec2(type(b + vec2(e, 0.), 1.) - type(b - vec2(e, 0.), 1.), type(b + vec2(0., e), 1.) - type(b - vec2(0., e), 1.)); vec3 n = normalize(vec3(-g2, .02));
-        c = vec3(.030, .031, .034) * (sky + SUNLIGHT * (max(dot(n, SUN), 0.) + .10 * through(vec3(b + n.xy * .05, -1.), .02)) * sun) + .010 * sky;
+        c = vec3(.030, .031, .034) * (sky + SUNLIGHT * (max(dot(n, SUN), 0.) + .10 * through(vec3(b + n.xy * .05, -1.), .02)) * sun + lit(vec3(b, -.99), n)) + .010 * sky;
       }
       float one = deep(p + way * deep(p + way * most)), two = deep(p + way * deep(p)); vec2 face = p + way * one, back = p + way * two; float a = type(face, 0.) * step(abs(deep(face) - one), .001), a2 = type(back, 0.) * step(abs(deep(back) - two), .001); if (a2 > a) { a = a2; face = back; one = two; } float w = max(fwidth(a) * .75, .08);      // the face of a letter, or of its neighbour behind it
-      vec3 cloth = vec3(.0040, .0043, .0052) * (sky + vec3(.90, .81, .68) * SUN.z * through(vec3(face, -1. + one), 0.)) + .0016 * sky;      // black enamel: the sun only warms it, so the name reads as well in the light as in the shade
+      vec3 cloth = vec3(.0040, .0043, .0052) * (sky + vec3(.90, .81, .68) * SUN.z * through(vec3(face, -1. + one), 0.) * step(.01, SUNLIGHT.r) + .3 * lit(vec3(face, -.99), vec3(0., 0., 1.))) + .0016 * sky;      // black enamel: the sun only warms it, so the name reads as well in the light as in the shade
       return mix(c, cloth, smoothstep(.5 - w, .5 + w, a));
     }
     float sole(vec2 p, vec4 s, float r) { vec2 a = p - s.xy, b = s.zw - s.xy; return max(length(a - b * clamp(dot(a, b) / dot(b, b), 0., 1.)) - r, 0.); }
@@ -106,11 +111,11 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
       vec3 E = normalize(eye - p), sky = spread(p, kind); float up = clamp(n.y, 0., 1.), open = 1.;
       if (kind > 1.5) { vec2 u = vec2(193. + 1375. * p.x / (2.3 - p.z), 135. - 1375. * p.y / (2.3 - p.z)) / vec2(440., 672.); float by = smoothstep(-.78, -.30, p.z); sky *= (1. - .62 * by * textureLod(person, u, 2.8).a) * (1. - .30 * by * textureLod(person, u, 4.6).a); }      // where he sits, hardly any light gets under him
       else sky *= open = under(p.xz, vec4(-.255, -.228, -.045, -.288)) * under(p.xz, vec4(-.335, -.590, -.120, -.620));      // nor under his shoes
-      vec3 c = base * (mix(vec3(.105, .110, .118), sky, up) + SUNLIGHT * max(dot(n, SUN), 0.) * through(p, 0.));
+      vec3 c = base * (mix(vec3(.105, .110, .118), sky, up) + SUNLIGHT * max(dot(n, SUN), 0.) * through(p, 0.) + lit(p, n));
       // It is oiled: seen this flat it mirrors a little of the wall and of him.
       vec3 r = reflect(-E, normalize(n + vec3(0., 0., (fine.g - .5) * .04))); float F = .035 + .75 * pow(1. - max(dot(E, n), 0.), 5.); vec3 seen_ = vec3(.10);
       if (r.z < -.01) {
-        float t2 = (-1. - p.z) / r.z; vec3 at2 = p + r * t2; seen_ = vec3(.80, .795, .78) * (spread(at2, 0.) + SUNLIGHT * SUN.z * through(at2, .09 + .10 * abs(t2)));
+        float t2 = (-1. - p.z) / r.z; vec3 at2 = p + r * t2; seen_ = vec3(.80, .795, .78) * (spread(at2, 0.) + SUNLIGHT * SUN.z * through(at2, .09 + .10 * abs(t2)) + lit(at2, vec3(0., 0., 1.)));
         float t3 = (-.21 - p.z) / r.z; if (t3 > 0.) { vec3 at3 = p + r * t3; vec2 u = vec2(at3.x / 2.51 * 1375. + 193., 138. - at3.y / 2.51 * 1375.) / vec2(440., 672.); if (u.x > 0. && u.x < 1. && u.y > 0. && u.y < 1.) { vec4 s = textureLod(person, u, 2.6 + min(t3 * 9., 2.5)); seen_ = seen_ * (1. - s.a) + pow(s.rgb, vec3(2.2)) * .16; } }
         if (kind < 1.5 && n.y > .5) for (int i = 0; i < 2; i++) { vec4 s = again(p, r, i < 1 ? vec3(-.637, -.140, -.375) : vec3(-.301, -.286, -.290)); seen_ = seen_ * (1. - s.a) + pow(s.rgb, vec3(2.2)) * .92; }
       }
@@ -124,7 +129,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
       }
       if (kind < .5) c = wall(here.xy);
       else if (kind < 2.5) c = oak(here, n);
-      else c = vec3(.80, .805, .81) * (spread(here, 3.) * 1.25 + SUNLIGHT * max(dot(n, SUN), 0.) * through(here, 0.));
+      else c = vec3(.80, .805, .81) * (spread(here, 3.) * 1.25 + SUNLIGHT * max(dot(n, SUN), 0.) * through(here, 0.) + lit(here, n));
       o = vec4(film(c * bright) + dust(), 1.);
     }`);
 
@@ -136,7 +141,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
     void main() {
       vec4 t = texture(person, uv, -.5); if (t.a < .01) discard;
       vec4 far = texture(person, uv, 1.2); vec3 c = t.rgb / t.a; c = clamp(c + (c - far.rgb / max(far.a, .05)) * .35 * smoothstep(.9, 1., far.a), 0., 1.);
-      c = pow(c, vec3(1.04)) * vec3(.985, 1., 1.012);                                                   // the room is a little cooler than the steps he sat on
+      c = pow(c, vec3(1.04)) * vec3(.985, 1., 1.012) * mix(vec3(1.), air, .6);                                                   // the room is a little cooler than the steps he sat on
       o = vec4((c + dust()) * t.a, t.a);
     }`);
   /* The last lens. It lays a picture on the dots of the screen, and brings back the edge that a grid of dots takes away:
@@ -217,7 +222,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
   texture('person', person); await breathe();
 
   /* Where things are on the page: the still picture gives the scale */
-  let m = 276, ox = 0, oy = 0, wide = 1, high = 1, dpr = 1, dense = 1, able = 1, swift = false, looks = 0, exact = [0, 0], box = [0, 0, 1, 1], shift = 0, free = [.2, .3], tall = true, front = [1, 1, 1], below = -9;
+  let m = 276, ox = 0, oy = 0, wide = 1, high = 1, dpr = 1, dense = 1, able = 1, swift = false, looks = 0, exact = [0, 0], box = [0, 0, 1, 1], shift = 0, free = [.2, .3], tall = true, front = [1, 1, 1], below = -9, hangs = 9;
   let forced = 0; try { forced = +localStorage.getItem('gk-bio-3d') || 0; } catch {}      // how sharp, whatever the device can do (for testing)
   if (forced) able = forced;
   // His name, letter by letter where the page has it, and on a wide page what he does: seen from the usual place, the faces of the cut letters cover the words below them.
@@ -254,8 +259,20 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
     const b = desk.getBoundingClientRect(), it = things.getBoundingClientRect(); if (!it.width || !b.width) return false;
     m = it.width / said('--tw'); ox = it.left - b.left + (said('--him') - said('--tx')) * m; oy = it.top - b.top + said('--ty') * m; shift = said('--sun'); tall = !!said('--tall'); free = [min(.42, max(.06, (name.getBoundingClientRect().left - b.left - 7) / (m * WALL / (FAR + WALL)))), tall ? .30 : .42];      // the name never leaves the page
     front = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(v => v / 255);
-    wide = b.width; high = canvas.isConnected ? canvas.getBoundingClientRect().height : round(oy + 1.25 * m); size(); emboss(); return true;
+    wide = b.width; high = canvas.isConnected ? canvas.getBoundingClientRect().height : round(oy + 1.25 * m); size(); emboss(); const at = !tall && sign?.getBoundingClientRect(); hangs = at ? ((at.left + at.right) / 2 - b.left - ox) / m * (FAR + WALL) / FAR : 9; return true;
   }
+
+  /* The hour in Da Nang, where he is, tells where the sun stands: low and red in the morning and in the evening, high and white at noon. When it is gone, the lamps are lit.
+     The still picture has the sun of one certain hour. From there it moves to where it is now, within a few seconds. */
+  const STILL = {sun: [-.7993, .4495, .3995], light: [2.85, 1.76, .82], air: [1, 1, 1], lamps: 0, raise: 0}, tone = (at, list) => { const i = max(1, list.findIndex(([x]) => x >= at)), [a, b] = at > list[list.length - 1][0] ? [list[list.length - 1], list[list.length - 1]] : [list[i - 1], list[i]], t = b[0] > a[0] ? clamp((at - a[0]) / (b[0] - a[0])) : 0; return a[1].map((v, k) => mix(v, b[1][k], t)); };
+  function daylight(asked) {      // asked: any other hour, for pictures of it
+    const at = new Date(Date.now() + 252e5), hour = asked ?? at.getUTCHours() + at.getUTCMinutes() / 60, day = (at - Date.UTC(at.getUTCFullYear(), 0, 0)) / 864e5, lat = .2801, tilt = -.4091 * cos(2 * PI * (day + 10) / 365), turn = PI / 12 * (hour - 11.82);
+    const high = Math.asin(sin(lat) * sin(tilt) + cos(lat) * cos(tilt) * cos(turn)) * 180 / PI, long = Math.acos(clamp(-Math.tan(lat) * Math.tan(tilt), -1, 1)), along = clamp(turn / long, -1, 1);      // how high it stands, in degrees, and how far it has come on its way from east to west
+    const up = (13 + 24 * clamp(high / 58)) * PI / 180, side = (63.6 + 1.6 * along) * PI / 180, sun = [-sin(side) * cos(up), sin(up), cos(side) * cos(up)];
+    return {high, sun, light: tone(high, [[-2, [0, 0, 0]], [1.5, [1.25, .36, .085]], [8, [2.35, .98, .27]], [20, [2.85, 1.66, .70]], [30, [2.85, 1.80, .88]], [50, [2.75, 2.0, 1.2]]]), air: tone(high, [[-6, [.99, .94, .87]], [1, [1.03, .94, .86]], [9, [1.05, .98, .90]], [24, [1, 1, 1]]]), lamps: clamp((1 - high) / 5), raise: tone(high, [[0, [.10]], [26, [-.20]], [52, [-.40]]])[0] - .75 + sun[1] * .875 / sun[2]};
+  }
+  let sky = STILL, sky0 = STILL, sky1 = STILL, dawn = 1, looked = 0; const bar = document.querySelector('meta[name=theme-color]');
+  const wander = () => { if (still || posed || Date.now() - looked < 24e4) return; looked = Date.now(); sky0 = sky; sky1 = daylight(); dawn = 0; };
 
   /* How it moves: the eye is pulled towards its goal by a spring */
   const spring = (value, stiff, damp) => ({x: value, v: 0, to: value, stiff, damp, step(dt) { this.v += ((this.to - this.x) * this.stiff - this.v * this.damp) * dt; this.x += this.v * dt; return abs(this.v) + abs(this.to - this.x); }});
@@ -280,8 +297,8 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
     return behind[what] = s;
   }
   function paint(to, w, h, aside = [0, 0]) {                   // the whole room, drawn into one of those canvases; aside: by how much of a dot it is shifted
-    eye = [eyeX.x, eyeY.x, FAR];
-    const values = {view: [wide, high, ox + aside[0], oy + aside[1]], m, eye, box, front, shift, below, touch: posed ? posed.touch || [0, 0, 0, 1] : ripple ? [box[0] - .15 + (box[2] + .30) * ease(1 - ripple), 0, RISE * .74 * sin(PI * ripple) ** .7, 0] : [feelX.x, feelY.x, max(lift.x, -.006), 1], bright: 10.4, wind: [breeze * (.030 * sin(time * .9) + .014 * sin(time * 2.3)), breeze * .016 * sin(time * .7), breeze * .010 * sin(time * 1.3), 0]};
+    eye = [eyeX.x, eyeY.x, FAR]; const now = posed ? posed.sky || STILL : sky;
+    const values = {view: [wide, high, ox + aside[0], oy + aside[1]], m, eye, box, front, shift, below, touch: posed ? posed.touch || [0, 0, 0, 1] : ripple ? [box[0] - .15 + (box[2] + .30) * ease(1 - ripple), 0, RISE * .74 * sin(PI * ripple) ** .7, 0] : [feelX.x, feelY.x, max(lift.x, -.006), 1], bright: 10.4, SUN: now.sun, SUNLIGHT: now.light, air: now.air, lamp: [box[0] + box[2] * .42, tall ? 9 : hangs, now.raise, now.lamps], wind: [breeze * (.030 * sin(time * .9) + .014 * sin(time * 2.3)), breeze * .016 * sin(time * .7), breeze * .010 * sin(time * 1.3), 0]};
     gl.bindFramebuffer(gl.FRAMEBUFFER, to); gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
     use(room, values); shape(place); gl.disable(gl.DEPTH_TEST);
     if (!(posed && posed.alone)) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); use(man, values); shape(skin); gl.disable(gl.BLEND); }
@@ -326,12 +343,13 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
     }
     if (entrance < 1 && (entrance = min(1, entrance + dt / 1.5)) === 1) { desk.dispatchEvent(new Event('landed')); ripple = 1; }
     ripple = max(0, ripple - dt / 1.25);
+    if (dawn < 1) { dawn = min(1, dawn + dt / 3.2); const e = ease(dawn), of = (a, b) => a.map((v, i) => mix(v, b[i], e)), sun = of(sky0.sun, sky1.sun), l = hypot(...sun); sky = {sun: sun.map(v => v / l), light: of(sky0.light, sky1.light), air: of(sky0.air, sky1.air), lamps: mix(sky0.lamps, sky1.lamps, e), raise: mix(sky0.raise, sky1.raise, e)}; if (dawn === 1 && bar) { const warm = clamp((1 - sky.air[2]) / .14); bar.content = `rgb(${[213, 214, 213].map((v, i) => round(mix(v, [230, 225, 219][i], warm))).join()})`; } }      // and the bar of the browser above it takes the colour of the wall
     breeze = max(0, breeze - dt / (swift ? 9 : 4));
     let busy = 0; for (let n = 4; n--;) for (const s of springs) busy = max(busy, s.step(dt / 4));
     frame = 0;                                                 // only now may a new one be asked for
     if (!visible || document.hidden) return;
     // Only the shade of the leaves still changes: then the picture may already come into focus. Otherwise it is a movement.
-    if (busy > .0012 || entrance < 1 || ripple || breeze > 0 && !swift) { sketch(); again(); }
+    if (busy > .0012 || entrance < 1 || ripple || dawn < 1 || breeze > 0 && !swift) { sketch(); again(); }
     else if (breeze > 0 || looks < (swift ? 24 : 12)) { look(breeze > 0 ? 7 : 99); again(); }
     else if (!known && !forced) {                              // at rest there is time to find out how fast this device really is
       known = true; const cost = min(once(look), once(look)), move = min(once(), once()); swift = cost < 11.5; if (move > 10.5) able *= max(.6, sqrt(10 / move));
@@ -342,7 +360,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
     if (posed) return;
     if (still) { for (const s of springs) { s.x = s.to = s.v = 0; } entrance = 1; ripple = 0; breeze = looks = 0; drawn = false; }
     else breeze = max(breeze, air || 0);
-    if (!frame && visible && !document.hidden) { last = performance.now(); again(); }
+    wander(); if (!frame && visible && !document.hidden) { last = performance.now(); again(); }
   };
 
   // Going back to the still picture: nothing here may listen or draw any more.
@@ -406,7 +424,7 @@ window.liveRoom = async function ({desk, things, name, craft, sign, near = [], s
     receive(who) { guests.push(who); who.at(m, ox, oy, eye); },
     nod(much = 1) { if (still) return; eyeX.v += 1.1 * much; wake(.5); },
     thud(hard) { if (still) return; eyeY.v -= 1.3 * hard; wake(.5); },
-    pose(o) { posed = o; eyeX.x = eyeX.to = o.ex || 0; eyeY.x = eyeY.to = o.ey || 0; entrance = 1; breeze = o.air || 0; time = o.time || 0; cancelAnimationFrame(frame); frame = 0; looks = 0; drawn = false; if (o.moving) return sketch(); for (let n = o.looks || 6; n--;) look(); }      // for pictures of it
+    pose(o) { posed = o; eyeX.x = eyeX.to = o.ex || 0; eyeY.x = eyeY.to = o.ey || 0; entrance = 1; o.sky = o.sky || (o.hour === undefined ? STILL : daylight(o.hour)); breeze = o.air || 0; time = o.time || 0; cancelAnimationFrame(frame); frame = 0; looks = 0; drawn = false; if (o.moving) return sketch(); for (let n = o.looks || 6; n--;) look(); }      // for pictures of it
   };
 };
 document.dispatchEvent(new Event('room'));      // it can be opened now

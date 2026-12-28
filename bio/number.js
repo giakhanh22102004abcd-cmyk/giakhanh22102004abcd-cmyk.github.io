@@ -117,6 +117,7 @@ window.liveNumber = async function ({desk, number, light, still}) {
     canvas, leave, cast: again,
     show() { number.prepend(canvas); paint(); const t = performance.now(); paint(); seen(); const took = performance.now() - t; if (!still) { rise(); paint(); } number.classList.add('cast'); return took; },      // tells how long one picture takes
     shine() { if (still || !box || sweepAt >= 0) return; sweepAt = 0; wake(); },
+    tap(x) { if (still || !box || gone) return; const at = x + home[0]; let it = null; for (const f of figures) if (!it || abs(f.middle - at) < abs(it.middle - at)) it = f; if (!it || abs(it.middle - at) > .8 * size) return; it.up.v += .085 * m; wake(); },      // somebody steps on the ledge above it, x from the left of the page: the figure below gives a small jump
     count(which) { if (!box) return; told = which < figures.length ? which : -1; figures.forEach((f, i) => { f.up.to = i === told ? .0165 * m : 0; if (i === told && !still) f.up.v += .10 * m; }); wake(); },      // read out figure by figure: this one comes out into the light, -1: none
     pose({run = -1, ups = [], pressed = 0} = {}) { sweepAt = run; press.x = pressed; figures.forEach((f, i) => { f.up.x = f.up.to = (ups[i] || 0) * .0105 * m; }); gone = true; paint(); },      // held still, for a picture of it
     at(m_, ox_, oy_, eye_) { if (gone) return; const moved = m !== m_ || ox !== ox_ || oy !== oy_; if (!moved && max(abs(eye[0] - eye_[0]), abs(eye[1] - eye_[1])) < 2e-4) return; [m, ox, oy, eye] = [m_, ox_, oy_, [...eye_]]; if (moved) place(); paint(); }
