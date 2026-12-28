@@ -90,7 +90,11 @@ function open(box,{name,label,total,time,shape,part,things,rests,before=null,sea
  const touched=()=>{hello=0;fresh=true;if(ready)box.classList.add('touched');wake()};
  const zoom=k=>{if(visiting&&view.near*k>1.7){pick({back:true});return}if(flight)flight.free=true;view.near=clamp(view.near*k,.34,1.7);touched()};
  // One finger or the mouse turns, two fingers come nearer. An upward swipe still scrolls the page.
- canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);glide.turn=glide.tilt=0;hello=0;held=true;drag={x:e.clientX,y:e.clientY,gap:0};press=fingers.size===1?{x:e.clientX,y:e.clientY,at:performance.now()}:null;if(fingers.size===2){const [a,b]=[...fingers.values()];drag.gap=Math.hypot(a[0]-b[0],a[1]-b[1])}canvas.classList.add('held')});
+ const hold=e=>{if(e.pointerType==='mouse'&&e.button>0)return;canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);glide.turn=glide.tilt=0;hello=0;held=true;drag={x:e.clientX,y:e.clientY,gap:0};press=fingers.size===1?{x:e.clientX,y:e.clientY,at:performance.now()}:null;if(fingers.size===2){const [a,b]=[...fingers.values()];drag.gap=Math.hypot(a[0]-b[0],a[1]-b[1])}canvas.classList.add('held')};
+ canvas.addEventListener('pointerdown',hold);
+ // A drag may begin on a name as well. A press that does not move still leads to the thing.
+ let onName=null;const touchName=e=>{onName=!(e.button>0)&&e.target.closest?.('.names [data-goes]')?[e.pointerId,e.clientX,e.clientY]:null},dragName=e=>{if(!onName||e.pointerId!==onName[0]||Math.hypot(e.clientX-onName[1],e.clientY-onName[2])<(e.pointerType==='mouse'?4:10))return;onName=null;hold(e);press=null};
+ box.addEventListener('pointerdown',touchName);box.addEventListener('pointermove',dragName);
  canvas.addEventListener('pointermove',e=>{
   if(!drag||!fingers.has(e.pointerId))return;fingers.set(e.pointerId,[e.clientX,e.clientY]);
   if(press){if(Math.hypot(e.clientX-press.x,e.clientY-press.y)<(e.pointerType==='mouse'?4:10))return;press=null}if(flight)flight.free=true;
@@ -105,7 +109,7 @@ function open(box,{name,label,total,time,shape,part,things,rests,before=null,sea
  canvas.addEventListener('keydown',e=>{const k={ArrowLeft:[.14,0],ArrowRight:[-.14,0],ArrowUp:[0,-.09],ArrowDown:[0,.09]}[e.key];if(k){turn(...k);touched()}else if(e.key==='+'||e.key==='=')zoom(.88);else if(e.key==='-')zoom(1.14);else if(e.key==='Enter')pick({x:.5,y:.5});else if(e.key==='Escape'&&visiting)pick({back:true});else return;e.preventDefault();e.stopPropagation()});
  const wide=new ResizeObserver(()=>{fresh=true;wake()});wide.observe(box);const near=new IntersectionObserver(([e])=>{seen=e.isIntersecting;last=0;if(seen)wake()});near.observe(box);
  const back=()=>{if(!document.hidden){last=0;fresh=true;wake()}};document.addEventListener('visibilitychange',back);
- function close(){if(closed)return;closed=true;clearTimeout(patience);clearTimeout(rest);cancelAnimationFrame(loop);worker.terminate();bar?.close();wide.disconnect();near.disconnect();document.removeEventListener('visibilitychange',back);box.classList.remove('turning','touched','bare','tried');hint.remove();setTimeout(()=>canvas.remove(),450)}
+ function close(){if(closed)return;closed=true;clearTimeout(patience);clearTimeout(rest);cancelAnimationFrame(loop);worker.terminate();bar?.close();wide.disconnect();near.disconnect();document.removeEventListener('visibilitychange',back);box.removeEventListener('pointerdown',touchName);box.removeEventListener('pointermove',dragName);box.classList.remove('turning','touched','bare','tried');hint.remove();setTimeout(()=>canvas.remove(),450)}
  return {close,get t(){return t},get playing(){return playing},play(on=true){if(on)forget();playing=on;hello=0;last=0;wake()},act:key=>worker.postMessage({type:'act',key}),seek(s){forget();if(visiting){visiting=false;flight=null;Object.assign(view,{turn:0,tilt:0,near:1});worker.postMessage({type:'pick',back:true,now:true})}t=s;hello=0;fresh=true;onTime(t);wake()},focus(){canvas.focus({preventScroll:true})},visit(n){pick({n})},view};
 }
 /* The row under the picture: one sentence, and what can be tried. The scene itself says what comes of it. */
