@@ -7,7 +7,7 @@ const A=5,B=11.2,C=16.4,D=22,E=27.4,K=1.35,COL=.378,ROW=.318,MID=1.42; // K: the
 /* Two places: the office where the message is written, and the rack behind the desk. */
 const office=path([[0,.50,1.18,.55,4.6,.10,-.70],[2.6,.42,1.24,.62,3.9,.10,-.28],[A+.8,.30,1.24,.6,3.5,.08,.04],[A+2,.30,1.24,.6,3.5,.08,.04]]);
 const rackside=path([[A-.2,-.40,1.02,.14,2.05,.10,-.26],[A+1.9,-.36,1.04,.14,1.96,.10,-.10],[A+3.2,.0,1.27,-.04,2.95,.10,.02],[B-.4,.02,1.29,-.05,2.86,.09,.10],
- [B+1.0,.10,1.39,-.08,2.70,.07,.09],[B+3.0,.13,1.34,-.08,2.66,.07,.02],[C-.2,.13,1.28,-.08,2.80,.07,-.08],[C+1.4,.13,1.22,-.02,3.10,.08,-.36],[D-.5,.17,1.24,-.05,2.96,.08,-.29],
+ [B+1.0,-.04,1.35,-.08,2.90,.07,.09],[B+3.0,-.05,1.30,-.08,2.90,.07,.02],[C-.2,-.02,1.26,-.08,2.94,.07,-.08],[C+1.4,.13,1.22,-.02,3.10,.08,-.36],[D-.5,.17,1.24,-.05,2.96,.08,-.29],
  [D+1.6,.06,1.15,.08,3.05,.10,.02],[E-.5,.05,1.13,.10,2.85,.10,.13],[E,.05,1.13,.10,2.85,.10,.14]]);
 self.film={
  name:'attend',cut:K,tone:'honey',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.15,rim:1.8,warm:0xffefd8,above:0xf6f1e6,below:0x6a5a46},
@@ -105,7 +105,7 @@ self.film={
   const stands=()=>{staff.root.position.set(.95,0,.62);staff.root.rotation.y=-.35};
   stands();staff.pose(writes(.5));self.held=onto(own,{side:.02,over:.40,dx:.004,dy:-.010,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.52,cy:.48,zoom:1.02}}});self.subject=[staff.root];let shown=-1;
   return (t,i,c)=>{
-   aim(c);const away=dissolve(S(A-.1,A+.6,t)),first=away<.5;front.visible=staff.root.visible=first;back.visible=!first;dim(first?0:.55,c,-1.6);
+   aim(c);const away=dissolve(S(A-.1,A+.6,t)),first=away<.5;front.visible=staff.root.visible=first;back.visible=!first;dim(first?0:.55,c,-1.6,true);
    hr.feel({smile:.3+.5*S(C+3.8,C+4.4,t),worry:.35*hump(C+.9,C+1.3,C+2.3,C+2.8,t)});staff.feel({smile:.6});
    // A colleague writes the message, HR works at the laptop.
    stands();if(first){staff.pose(writes(t-K));const k=max(0,t-K);if(abs(k-shown)>.02){shown=k;own.userData.map.redraw(k)}}
