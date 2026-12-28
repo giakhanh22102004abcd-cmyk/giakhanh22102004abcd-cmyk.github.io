@@ -505,6 +505,29 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
 .screen.plan>span{background:repeating-linear-gradient(rgba(150,205,255,.20) 0 calc(1px*var(--k)),transparent calc(1px*var(--k)) 12.5%),repeating-linear-gradient(90deg,rgba(150,205,255,.20) 0 calc(1px*var(--k)),transparent calc(1px*var(--k)) 12.5%),linear-gradient(150deg,rgba(32,88,228,.86),rgba(9,30,118,.92))}
 .screen.plan b{font-size:calc(9.5cqw*var(--k))}
 .screen .ring{position:absolute;left:50%;bottom:9%;width:62%;height:13%;margin-left:-31%;border-radius:50%;border:calc(1.5px*var(--k)) solid rgba(150,215,255,.9);box-shadow:0 0 calc(8px*var(--k)) rgba(110,190,255,.9),inset 0 0 calc(10px*var(--k)) rgba(110,190,255,.7)}
+/* His number in light, above the robot; from there its figures fly down to where they belong */
+.screen.sum>span{transform:scale3d(var(--s),var(--s),var(--s)) rotateX(9deg);align-items:center;justify-content:center;padding:0;background:repeating-linear-gradient(rgba(255,255,255,.055) 0 calc(1px*var(--k)),transparent calc(1px*var(--k)) calc(3px*var(--k))),linear-gradient(rgba(44,108,250,.86),rgba(16,52,176,.90))}
+.sum .sum{display:flex;font:700 calc(1cqw*var(--f)*var(--k))/1 Be,sans-serif;color:#fff;text-shadow:0 0 .22em rgba(150,205,255,.95)}
+.sum em{font-style:normal;animation:lifts .36s calc(var(--i)*48ms + .10s) cubic-bezier(.2,1.5,.45,1) backwards}
+.sum u{width:.28em}
+.sum .gone{opacity:.16}
+@keyframes lifts{from{opacity:0;transform:translateY(1.1em) scale(.2);filter:brightness(3)}}
+.shot{position:absolute;left:0;top:0;z-index:4;pointer-events:none;font-style:normal}
+.shot b{position:absolute;width:1em;height:1em;margin:-.5em;display:grid;place-items:center;font-weight:700;line-height:1;color:#fff;-webkit-text-stroke:.075em #1f5bf0;paint-order:stroke fill;text-shadow:0 0 .16em rgba(47,110,255,.9),0 .16em .3em rgba(20,60,190,.35)}
+.shot.home b{animation:there .34s both cubic-bezier(.1,.7,.4,1)}
+@keyframes there{from{opacity:1}to{opacity:0;transform:scale(1.45)}}
+/* A hand of light that shows where one presses */
+.call,.key{position:relative}
+.tap{position:absolute;left:83%;top:42%;width:max(30px,1.7em);height:max(30px,1.7em);z-index:2;pointer-events:none;animation:hand 2.6s both cubic-bezier(.3,.1,.3,1)}
+.tap svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;fill:#fff;stroke:#1746c8;stroke-width:1.5;stroke-linejoin:round;transform-origin:44% 12%;filter:drop-shadow(0 2px 3px rgba(12,30,110,.45));animation:none}
+.tap::before,.tap::after{content:'';position:absolute;left:44%;top:12%;width:150%;height:150%;margin:-75%;border-radius:50%;border:2.5px solid #fff;box-shadow:0 0 0 1.5px rgba(23,70,200,.55),inset 0 0 0 1.5px rgba(23,70,200,.35);opacity:0;animation:ripple .75s .60s cubic-bezier(.1,.6,.4,1)}
+.tap::after{animation-delay:1.28s}
+@keyframes hand{0%{opacity:0;transform:translate(20px,26px)}14%{opacity:1;transform:translate(4px,6px)}20%{transform:none}24%{transform:scale(.84)}31%,42%{transform:translate(4px,7px)}46%{transform:none}50%{transform:scale(.84)}58%{opacity:1;transform:translate(3px,6px)}84%{opacity:1;transform:translate(3px,6px)}100%{opacity:0;transform:translate(14px,20px)}}
+@keyframes ripple{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(1.35)}}
+/* What stands on the key that calls him: whether he is there */
+.now{display:grid;justify-items:start;line-height:1.16}
+.now small{font-size:max(12px,.68em);font-weight:400;opacity:.92}
+@media (max-width:319px){.now small{display:none}}
 /* Too small to be read: then what it writes is drawn as bars */
 @container (max-width:92px){.screen .lines{font-size:calc(9cqw*var(--k));line-height:1.5}.screen .row s{color:transparent;background:linear-gradient(var(--c,#eaf4ff),var(--c,#eaf4ff)) 0 50%/100% 46% no-repeat}}
 .tool{position:absolute;left:0;top:0;z-index:2;width:calc(.026*var(--m));height:calc(.087*var(--m));margin:calc(-.016*var(--m)) calc(-.013*var(--m));transform-origin:50% 18%;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(24,34,60,.35))}
@@ -558,4 +581,4 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
 .talking .reachable{visibility:hidden}
 .talking .rows{position:relative}
 @media (hover:hover){.talk .hints button:hover{background:#e9effd}.talk header button:hover{background:#e6eaf1}}
-@media print{.light,.screen,.tool,.sparks,.about,.talk,.soap,.plane,.wand,.flash,.ball{display:none!important}}
+@media print{.light,.screen,.tool,.sparks,.about,.talk,.soap,.plane,.wand,.flash,.ball,.shot,.tap,.now small{display:none!important}}
