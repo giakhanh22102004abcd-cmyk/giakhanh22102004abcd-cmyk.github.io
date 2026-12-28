@@ -171,7 +171,7 @@ function mount(root,now=false){
   names?.tie(t);
  }
  // The line under the overview film: which project this is and what happens in it.
- const tell=i=>{caption.innerHTML=i<0?before:`<b>${items[i].textContent}</b> ${film.lines[i]} <button type="button" data-detail="${film.order[i]}" aria-haspopup="dialog">${tr('Mở dự án','Open the project')}</button>`};
+ const tell=i=>{caption.innerHTML=i<0?before:`<b>${items[i].textContent}</b> ${film.lines[i]} <button type="button" data-detail="${film.order[i]}" aria-haspopup="dialog">${tr('Mở dự án','Open project')}</button>`};
  const tick=()=>{frame=0;if(!video||video.paused)return;show(video.currentTime);frame=requestAnimationFrame(tick)};
  const label=()=>{const on=live?live.playing:!!video&&!video.paused;toggle.innerHTML=on?icons.pause:icons.play;toggle.setAttribute('aria-label',(on?tr('Dừng phim','Pause the film'):tr('Phát phim','Play the film'))+': '+name);box.classList.toggle('playing',on)};
  function make(){

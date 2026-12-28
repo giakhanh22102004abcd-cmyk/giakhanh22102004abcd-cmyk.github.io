@@ -202,7 +202,7 @@ function marked(text,{single,pairs,form}){
  return (out+safe(text.slice(last))).replace(/<\/mark>( )<mark>/g,'$1');
 }
 function way({go,title}){
- if(go.kind==='project')return `<button type="button" data-detail="${go.id}" aria-haspopup="dialog">${tr('Mở dự án','Open the project')}${icon('case-open')}</button>`+(go.code?ext(go.code,/\.md(?:#|$)/.test(go.code)?tr('Xem tài liệu','Read the document'):tr('Xem đoạn mã','See the code')):'');
+ if(go.kind==='project')return `<button type="button" data-detail="${go.id}" aria-haspopup="dialog">${tr('Mở dự án','Open project')}${icon('case-open')}</button>`+(go.code?ext(go.code,/\.md(?:#|$)/.test(go.code)?tr('Xem tài liệu','Read the document'):tr('Xem đoạn mã','See the code')):'');
  if(go.kind==='contact')return `<button type="button" data-contact="${go.id}" aria-haspopup="dialog">${tr('Mời phỏng vấn','Invite to interview')}${icon('case-open')}</button>`;
  if(go.kind==='section')return `<a href="#${go.id}">${go.label||tr('Xem phần kinh nghiệm','See the experience section')}${icon('case-open')}</a>`;
  return ext(go.href,go.label)+'';
