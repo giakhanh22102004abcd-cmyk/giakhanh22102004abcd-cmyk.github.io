@@ -42,12 +42,25 @@ html:not(.ready) .quick{grid-template-columns:repeat(3,1fr)}
 .robot.out{z-index:3}      /* it has left the room, and stands on his number */
 .poke{z-index:1;border-radius:30%;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .poke.held{cursor:grabbing}
+.ball{position:absolute;z-index:2;width:48px;height:48px;margin:-24px;border-radius:50%;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}      /* its ball, to be thrown */
+.ball.held{cursor:grabbing}
 .ring{position:absolute;z-index:3;width:calc(.26*var(--m));height:calc(.26*var(--m));margin:calc(-.13*var(--m));border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px rgba(40,60,90,.16),inset 0 0 0 1px rgba(40,60,90,.12);pointer-events:none;animation:rings .62s cubic-bezier(.1,.7,.3,1) both}      /* where it knocks on the glass */
 /* What comes out of its head: a heart, a star, a note, a drop, a word */
 .puff{position:absolute;z-index:3;width:calc(.064*var(--m));height:calc(.064*var(--m));margin:calc(-.032*var(--m));display:grid;place-items:center;pointer-events:none;font:700 calc(.074*var(--m))/1 Be,sans-serif;white-space:nowrap;color:var(--blue);filter:drop-shadow(0 1px 1px rgba(24,34,60,.28));animation:puff 1.5s cubic-bezier(.2,.65,.45,1) both}
 .puff svg{width:100%;height:100%;fill:currentColor}
 .puff.heart{color:#ff5777}.puff.star{color:#ffc22e}.puff.drop{color:#45a5ff}.puff.bulb{color:#ffb400}
 @keyframes puff{0%{transform:scale(.1);opacity:0}14%{transform:translateY(calc(-.03*var(--m))) scale(1.18) rotate(var(--r));opacity:1}60%{opacity:1}100%{transform:translate(calc(var(--dx)*var(--m)),calc(-.21*var(--m))) scale(.82) rotate(calc(-1*var(--r)));opacity:0}}
+.soap{position:absolute;left:0;top:0;z-index:4;width:calc(.2*var(--m));height:calc(.2*var(--m));margin:calc(-.1*var(--m));border-radius:50%;will-change:transform;-webkit-tap-highlight-color:transparent}      /* a soap bubble: thin at its middle, all colours along its rim, and the window in it twice */
+.soap i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse 15% 9% at 31% 25%,rgba(255,255,255,.98) 0 55%,rgba(255,255,255,0)),radial-gradient(ellipse 11% 6% at 68% 79%,rgba(255,255,255,.8) 0 45%,rgba(255,255,255,0)),radial-gradient(circle at 42% 38%,rgba(255,255,255,0) 44%,rgba(92,158,255,.20) 57%,rgba(255,120,196,.26) 65%,rgba(255,206,92,.22) 72%,rgba(72,214,196,.34) 80%,rgba(86,110,240,.42) 90%,rgba(255,255,255,.55));box-shadow:inset 0 0 calc(.012*var(--m)) rgba(255,255,255,.85),inset 0 0 0 1.2px rgba(74,96,170,.30),0 calc(.03*var(--m)) calc(.05*var(--m)) rgba(40,50,90,.08)}
+.soap.burst{pointer-events:none}
+.soap.burst i{animation:burst .22s ease-out both}
+@keyframes burst{to{transform:scale(1.35);opacity:0}}
+.flash{position:absolute;z-index:4;width:calc(1.1*var(--m));height:calc(1.1*var(--m));margin:calc(-.55*var(--m));border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0 3%,rgba(255,255,255,.78) 9%,rgba(255,255,255,.30) 28%,rgba(255,255,255,0) 66%);animation:flash .42s ease-out both}
+@keyframes flash{0%{opacity:0;transform:scale(.25)}14%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.08)}}
+.wand{position:absolute;left:0;top:0;z-index:4;width:calc(.084*var(--m));height:calc(.084*var(--m));margin:calc(-.079*var(--m)) calc(-.042*var(--m)) 0;pointer-events:none;color:var(--blue);filter:drop-shadow(0 1px 1px rgba(24,34,60,.3))}
+.wand svg{display:block;width:100%;height:100%;stroke-width:2.6}
+.plane{position:absolute;left:0;top:0;z-index:4;width:calc(.140*var(--m));height:calc(.091*var(--m));margin:calc(-.0455*var(--m)) calc(-.070*var(--m));pointer-events:none;will-change:transform;filter:drop-shadow(0 calc(.018*var(--m)) calc(.012*var(--m)) rgba(20,30,60,.34)) drop-shadow(0 0 .6px rgba(40,54,90,.55))}
+.plane svg{display:block;width:100%;height:100%;stroke:none}
 @keyframes rings{from{transform:scale(.12);opacity:.95}to{transform:none;opacity:0}}
 /* What the robot is asked to speak with: it hangs beside its head, on a telephone over the wall, else over the step */
 .bubble{position:absolute;z-index:2;left:var(--l);top:var(--t);translate:-100% -50%;display:grid;place-items:center;grid-auto-flow:column;gap:6px;min-width:36px;height:36px;margin-left:-5px;padding:0 13px 0 11px;border-radius:12px;font-weight:700;font-size:14px;line-height:1;white-space:nowrap;color:var(--blue);background:linear-gradient(#fff 40%,#f0f2f5);box-shadow:inset 0 -2px 2px -1px rgba(60,70,86,.24),0 1px 2px rgba(28,34,44,.22),0 7px 14px -6px rgba(28,34,44,.42);transform-origin:100% 60%;animation:pops .34s cubic-bezier(.3,1.5,.5,1);transition:opacity .2s}

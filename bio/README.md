@@ -14,7 +14,7 @@ Trang viết bằng HTML, CSS và JavaScript, không dùng thư viện. Căn ph�
 | `style.css`, `paper.css` | Bố cục trên màn hình và khi in ra giấy |
 | `contact.js` | Các nút, thẻ mã QR, chép số, bản tiếng Anh, dòng "Hôm nay" lấy từ GitHub, và gọi các phần 3D vào |
 | `the.js` | Căn phòng: tường, nắng cửa sổ, bậc gỗ, người ngồi, tên trên tường. Nắng theo giờ thật ở Đà Nẵng, tối thì đèn bật (`daylight`) |
-| `robot.js`, `voice.js` | Con robot. Những việc nó tự làm lúc rảnh (đi dọc mép bậc, ngồi đung đưa chân, nhảy, bước ra khỏi phòng xuống bấm từng con số…) nằm trong `acts`, thứ tự ở `ORDER`; nét mặt ở `MOODS`; cách nó đáp lại khi được xoa đầu, chọc, vuốt, lắc, đập tay ở `poke`, `stroked`, `drop`. Đầu năm dương lịch và Tết nó đội mũ (`feast` trong `contact.js`). Lời nó nói chỉ tải về khi có người bấm "Nghe" |
+| `robot.js`, `voice.js` | Con robot. Những việc nó tự làm lúc rảnh (đi dọc mép bậc, ngồi đung đưa chân, nhảy, gõ máy tính, chụp ảnh chung với Khánh, thổi bong bóng, thả máy bay giấy tới nút Messenger, bước ra khỏi phòng xuống bấm từng con số, trượt ván trên dãy số…) nằm trong `acts`, thứ tự ở `ORDER`; nét mặt ở `MOODS`; cách nó đáp lại khi được xoa đầu, chọc, vuốt, lắc, đập tay ở `poke`, `stroked`, `drop`; quả bóng để khách cầm ném cho nó ở `ball`. Đầu năm dương lịch và Tết nó đội mũ, từ 22 giờ tới 5 giờ sáng (giờ Đà Nẵng) nó đội mũ ngủ (`feast` và `day` trong `contact.js`). Lời nó nói chỉ tải về khi có người bấm "Nghe" |
 | `number.js`, `keys.js` | Con số và các nút bằng men |
 | `blocks.js` | Năm khối Facebook, Instagram, TikTok, GitHub, Notion |
 | `bac-*.webp`, `vest*.webp` | Ảnh tĩnh của căn phòng và ảnh người ngồi |
