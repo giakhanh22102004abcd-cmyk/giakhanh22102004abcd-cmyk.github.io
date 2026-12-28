@@ -68,6 +68,7 @@ window.liveKeys = async function ({desk, home, keys, idle = false, after = 0, li
     canvas, leave,
     show() { if (!measure()) throw new Error('no keys'); home.prepend(canvas); paint(); const t = performance.now(); paint(); seen(); const took = performance.now() - t; if (!still) { rise(); paint(); } home.classList.add('fired'); for (const {el} of all) eyes.observe(el); eyes.observe(home); view.observe(canvas); return took; },      // tells how long one picture takes
     shine() { if (still || !box || sweep >= 0) return; sweep = 0; wake(); },
+    dip(el) { const key = all.find(key => key.el === el); if (still || !box || !key) return; key.press.to = 1; wake(); setTimeout(() => { key.press.to = 0; wake(); }, 140); },      // something lands on one of them
     pose({run = -1, ups = [], pressed = []} = {}) { sweep = run; all.forEach((key, i) => { key.up.x = key.up.to = ups[i] || 0; key.press.x = pressed[i] || 0; }); gone = true; paint(); },      // held still, for a picture of it
     at(m_, ox_, oy_, eye_) { if (gone) return; const moved = m !== m_ || ox !== ox_ || oy !== oy_; if (!moved && max(abs(eye[0] - eye_[0]), abs(eye[1] - eye_[1])) < 2e-4) return; [m, ox, oy, eye] = [m_, ox_, oy_, [...eye_]]; if (moved && box) measure(); paint(); }
   };
