@@ -10,7 +10,7 @@
 /* The film can be bright under the links on top. */
 .alone .page-top:before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:116px;background:linear-gradient(#0b151a,#0b151af0 46%,#0b151a00);pointer-events:none}
 /* The film begins lower, so that nothing in it stands behind the links. */
-@media(min-width:900px){.alone .page-top .film{margin-top:52px}}
+@media(min-width:900px){.alone .page-top .film{margin-top:52px}.alone .page-top:before{height:82px}}
 .alone .page-words{padding-top:calc(var(--bar) + 26px)}
 .alone main{outline:none}
 .alone .page-facts .share+.share{margin-top:0}
