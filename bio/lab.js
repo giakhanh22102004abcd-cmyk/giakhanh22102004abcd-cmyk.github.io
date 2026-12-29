@@ -18,6 +18,7 @@ window.liveLab = ({desk, canvas, spring, mul, joint, move, at, hand, clock, line
   const HEART = `<svg viewBox="0 0 100 52"><path class="beat dim" d="M0 15H20L25 9 30 15H37L42 1 48 27 53 15H64L69 10 74 15H100"/><path class="beat" pathLength="100" d="M0 15H20L25 9 30 15H37L42 1 48 27 53 15H64L69 10 74 15H100"/>${[12, 31, 50, 69, 88].map((x, i) => `<g class="one${i === 3 ? ' pick' : ''}" transform="translate(${x} 40)"><circle cy="-4.4" r="4"/><path d="M-7 10C-7 3.4 -4 1.4 0 1.4S7 3.4 7 10z"/></g>`).join('')}</svg>`;
   const KINDS = {
     leaf: name => `<b>${name}</b>${LEAF}<em>${english() ? '97.4%' : '97,4%'}</em>`, bees: name => `<b>${name}</b>${BEES}`, heart: name => `<b>${name}</b>${HEART}`,
+    eq: () => `<div class="bars">${Array.from({length: 8}, (_, i) => `<i style="--t:${(i * 5 % 8) / 8};--h:${(.45 + .55 * abs(sin(i * 1.7 + 1))).toFixed(2)}"></i>`).join('')}</div>`,      // how loud the music is, from low to high
     code: name => `<b>${name}</b><div class="lines"></div>`, net: name => `<b>${name}</b>${NET}<em>12%</em>`, plan: name => `<b>${name}</b><div class="grid"></div><div class="ring"></div>`,
     sum: name => { const gaps = name.split(' ').length - 1, n = name.length - gaps; let i = 0; return `<div class="sum" style="--f:${Math.min(13.2, 86 / (.63 * n + .30 * gaps)).toFixed(2)}">${[...name].map(c => c === ' ' ? '<u></u>' : `<em style="--i:${i++}">${c}</em>`).join('')}</div>`; }      // his number, figure by figure
   };

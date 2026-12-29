@@ -124,12 +124,14 @@ function setCode(which) {
   nameCodes();
 }
 // The robot holds the card up, or else it comes out of what was pressed, and turns over on its way; the sign itself leaves the wall. As long as it is shown to somebody, the screen of a telephone stays awake.
-let awake = null, before = '', mine = 0; const layers = [];      // layers: what lies over the page, the last one on top; mine: steps back that this page takes by itself
+let awake = null, before = '', going = false, tidy = 0; const layers = [];      // layers: what lies over the page, the last one on top; going: this page is on its way back by itself
 const touch = matchMedia('(hover: none)');
 // On a telephone the key that leads back closes what was opened last, and does not leave the page
-const lay = box => { box.showModal(); if (touch.matches && navigator.userActivation?.isActive !== false) { history.pushState({over: 1}, ''); layers.push(box); } };
-addEventListener('popstate', () => { if (mine) mine--; else layers.pop()?.close(); });
-for (const box of all('dialog')) box.addEventListener('close', () => { const at = layers.indexOf(box); if (at < 0) return; layers.splice(at, 1); mine++; history.back(); });
+// Each thing that lies over it has its own place in the history of the browser, which knows how many lie there (over). What is closed and opened again in a hurry keeps that place: so the page never steps back further than it has gone
+const deep = () => history.state?.over || 0, over_ = thing => { layers.push(thing); if (deep() < layers.length) history.pushState({over: layers.length}, ''); }, under_ = thing => { const at = layers.indexOf(thing); if (at < 0) return; layers.splice(at, 1); clearTimeout(tidy); tidy = setTimeout(() => { const more = deep() - layers.length; if (more > 0) { going = true; history.go(-more); setTimeout(() => { going = false; }, 1500); } }, 60); };
+const lay = box => { box.showModal(); if (touch.matches && navigator.userActivation?.isActive !== false) over_(box); };
+addEventListener('popstate', () => { if (going) { going = false; if (deep() < layers.length) history.pushState({over: layers.length}, ''); return; } while (layers.length > deep()) layers.pop().close(); }); if (deep()) history.replaceState(null, '');
+for (const box of all('dialog')) box.addEventListener('close', () => under_(box));
 const REST = 'rotateY(calc(var(--ex,0)*-1*var(--lean))) rotateX(calc(var(--ey,0)*-1*var(--lean)))', EASE = 'cubic-bezier(.2,.8,.25,1)';
 function openPass(which, from) {
   if (!pass.showModal || pass.open) return;
@@ -520,7 +522,7 @@ function cast(here) {
 const bubble = document.createElement('button'); let hush = null, ears = null, chat = null, aside = null;      // aside: something it says by the way; hush: how to stop it; ears: where it is heard; chat: where it is asked
 bubble.type = 'button'; bubble.className = 'bubble'; bubble.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path class="horn" d="M6 3.2h12a4 4 0 0 1 4 4v6.4a4 4 0 0 1-4 4h-5.8L6.8 21.6v-4H6a4 4 0 0 1-4-4V7.2a4 4 0 0 1 4-4Z"/><path class="wave" d="M9.6 8.5a2.4 2.4 0 1 1 3.4 2.4c-.7.4-1 .8-1 1.5M12 14.6v.01"/><rect class="hush" x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor"/></svg><span></span>';
 const voiced = () => { bubble.lastChild.textContent = hush ? say('Dừng', 'Stop') : say('Hỏi', 'Ask'); bubble.setAttribute('aria-label', hush ? say('Dừng, đừng nói nữa', 'Stop speaking') : say('Hỏi robot về Khánh: robot trả lời thành tiếng', 'Ask the robot about Khánh: it answers aloud')); bubble.setAttribute('aria-expanded', !!chat?.open); bubble.classList.toggle('on', !!hush); };
-const voice = () => import('./voice.js?v=7'), asked_ = () => import('./ask.js?v=12'); for (const what of ['pointerenter', 'pointerdown', 'focus']) bubble.addEventListener(what, () => { voice().catch(() => {}); asked_().catch(() => {}); });
+const voice = () => import('./voice.js?v=8'), asked_ = () => import('./ask.js?v=13'); for (const what of ['pointerenter', 'pointerdown', 'focus']) bubble.addEventListener(what, () => { voice().catch(() => {}); asked_().catch(() => {}); });
 const aloud = how => { if (navigator.audioSession) navigator.audioSession.type = how; }, listens = (how = 'playback') => { const Sound = window.AudioContext || window.webkitAudioContext; if (!Sound) return; aloud(how); ears = ears || new Sound(); ears.resume(); };      // an iPhone switched to silent speaks as well, once it is asked to; only a press may open what one hears with
 async function speaks({name, when, mute, feels, over, wanted}) {
   const who = robot; if (!who) throw new Error('nobody there'); hush?.(); aside?.(); await voice(); if (robot !== who) throw new Error('it has gone');
@@ -536,6 +538,11 @@ async function mumbles(name) {
   const who = robot; if (!ears || hush || !who || document.hidden || hushed() || chat?.hears) return;
   aside?.(); let over = false; const end = () => { over = true; }; aside = end; const quits = () => { if (aside === end) aside = null; }; await voice().catch(() => {}); if (over || hush || robot !== who || !window.liveVoice) return quits(); aloud(chat?.open ? 'playback' : 'ambient'); ears.resume();
   const stop = await window.liveVoice.mutter(`says/${isEn() ? 'en' : 'vi'}-${name}.mp3?v=1`, ears, {robot: who, kid: name.startsWith('kid'), wanted: () => !over && !hush, over() { if (aside === stop) aside = null; if (!hush) { ears.suspend(); aloud('auto'); } }}).catch(() => null); if (stop && !over) aside = stop; else { stop?.(); quits(); }
+}
+// It is going to dance. The music begins, and tells it so (go), once this device is ready for it; without music it dances all the same
+function tunes(detail) {
+  const who = robot; if (!ears || hush || !who || document.hidden || hushed() || chat?.hears) return; detail.wait = true; aside?.(); let over = false; const end = () => { over = true; }; aside = end;
+  (async () => { await voice(); aloud(chat?.open ? 'playback' : 'ambient'); await ears.resume(); if (over || hush || robot !== who) return; const stop = window.liveVoice.beat(ears, () => { if (aside === stop) aside = null; if (!hush) { ears.suspend(); aloud('auto'); } }); aside = stop; setTimeout(() => detail.go(), (ears.outputLatency || ears.baseLatency || 0) * 1000); })().catch(() => { if (aside === end) aside = null; });
 }
 // Told to open one of his places, or to press a key, the robot goes there itself and does it with both feet. What takes too long for the browser to let it open a new page, opens in this one.
 function sends(what) {
@@ -560,9 +567,9 @@ const back = {close: () => chat?.shut(true)};      // on a telephone the key tha
 async function talks() {
   if (!chat) {
     await asked_();
-    chat = window.liveAsk({root, rows: get('.rows'), wide: broad, say, inApp, robot: () => robot, message, ears: listens, voice: speaks, finger: () => touch.matches, below: () => get('.reach .call').getBoundingClientRect().bottom + scrollY, hour: () => clockThere().getUTCHours(), about: isAbout, again: () => again, hailed, clean: text => { const own = meant(text); return own && own + (/([!?])\s*$/.exec(text)?.[1] || ''); }, invites: text => { const name = meant(text); return name && [name, `${pageURL}?chao=${encodeURIComponent(name).replace(/%20/g, '+')}`]; }, label: what => say(...KEYS[what]), home(high) { const to = high ? Math.max(0, Math.round(get('.reach .call').getBoundingClientRect().bottom + scrollY + 10 - innerHeight + high)) : 0; if (Math.abs(scrollY - to) > (to ? 6 : 40)) scrollTo({top: to, behavior: calm.matches ? 'auto' : 'smooth'}); },      // high: how much of the page is covered from below. His number and the key that calls him stay in sight above that
+    chat = window.liveAsk({root, rows: get('.rows'), wide: broad, say, inApp, robot: () => robot, message, ears: listens, voice: speaks, still: () => aside?.(), finger: () => touch.matches, below: () => get('.reach .call').getBoundingClientRect().bottom + scrollY, hour: () => clockThere().getUTCHours(), about: isAbout, again: () => again, hailed, clean: text => { const own = meant(text); return own && own + (/([!?])\s*$/.exec(text)?.[1] || ''); }, invites: text => { const name = meant(text); return name && [name, `${pageURL}?chao=${encodeURIComponent(name).replace(/%20/g, '+')}`]; }, label: what => say(...KEYS[what]), home(high) { const to = high ? Math.max(0, Math.round(get('.reach .call').getBoundingClientRect().bottom + scrollY + 10 - innerHeight + high)) : 0; if (Math.abs(scrollY - to) > (to ? 6 : 40)) scrollTo({top: to, behavior: calm.matches ? 'auto' : 'smooth'}); },      // high: how much of the page is covered from below. His number and the key that calls him stay in sight above that
       go(what) { if (what === 'call115') return void (location.href = 'tel:115'); (get(KEYS[what][2]) || get('#show')).click(); }, sends, post, english(on) { if (isEn() !== on) lang.click(); },
-      open() { root.classList.add('talking'); if (touch.matches && !layers.includes(back)) { history.pushState({over: 1}, ''); layers.push(back); } voiced(); }, close(focus) { root.classList.remove('talking'); quiet(); const at = layers.indexOf(back); if (at >= 0) { layers.splice(at, 1); mine++; history.back(); } voiced(); if (focus) bubble.focus({preventScroll: true}); }});
+      open() { root.classList.add('talking'); if (touch.matches && !layers.includes(back)) over_(back); voiced(); }, close(focus) { root.classList.remove('talking'); quiet(); under_(back); voiced(); if (focus) bubble.focus({preventScroll: true}); }});
   }
   chat.show();
 }
@@ -581,7 +588,7 @@ async function company() {
   // Whoever comes from one of his places is greeted with its sign
   const trail = `${document.referrer} ${location.search} ${navigator.userAgent}`, place = [['tiktok', /tiktok|ttclid|musical_ly|bytedance/i], ['instagram', /instagram|igsh/i], ['facebook', /facebook\.com|fb\.com|fbclid|messenger\.com|FBA[NV]|FB_IAB/i], ['github', /\/\/github\.com/i], ['notion', /notion\.(so|site|com)/i]].find(([, known]) => known.test(trail))?.[0];
   const hello = feast() || place && await signOf(get(`.shelf .${place}`)).catch(() => null); if (live !== here) return who.leave();
-  here.canvas.after(who.canvas, who.touch); if (!here.quiet) { here.receive(who); who.cost(); who.cost(); } robot = who; const waves = who.enter(greet, hello, hailed && {name: hailed, text: say(`Chào ${hailed}!`, `Hello ${hailed}!`)}); get('.first')?.remove(); const after = calm.matches ? 0 : waves > 5.2 && waves < 9 ? waves * 1000 - 1100 : 2300;      // not in front of the number that it is just throwing
+  here.canvas.after(who.canvas, who.touch); if (!here.quiet) { here.receive(who); who.cost(); who.cost(); } robot = who; const known_ = hailed || again && guest(), waves = who.enter(greet, hello, known_ && {name: known_, text: hailed ? say(`Chào ${known_}!`, `Hello ${known_}!`) : say(`Chào lại ${known_}!`, `Hi again, ${known_}!`)}); get('.first')?.remove(); const after = calm.matches ? 0 : waves > 5.2 && waves < 9 ? waves * 1000 - 1100 : 2300;      // not in front of the number that it is just throwing
   setTimeout(() => {      // it says so while it waves
     if (robot !== who) return; const able = !!(window.AudioContext || window.webkitAudioContext); if (able) { voiced(); who.touch.after(bubble); } setTimeout(() => { if (robot === who && !hush && !chat?.open) welcome(place && get(`.shelf .${place} b`).textContent, able); }, calm.matches ? 0 : max0(waves * 1000 + 100 - after));
   }, after);
@@ -607,7 +614,7 @@ async function company() {
     setTimeout(() => { if (robot === who) message(say('Giữ ngón tay trên robot để nhấc nó lên', 'Hold a finger on the robot to pick it up') + (ar.hidden ? '' : say('. Bấm AR để đặt nó vào phòng bạn', '. Tap AR to put it in your room')), {time: ar.hidden ? 3400 : 5200}); }, 1300);
   });
   hear('glance', () => { blocks?.wave(); if (!pass.open) live?.nod(.4); }, desk); hear('number', shine, desk); hear('calls', invites, desk); hear('tread', event => raised?.tap(event.detail), desk); hear('press', event => raised?.press(...event.detail), desk); hear('figures', event => Object.assign(event.detail, raised?.spots()), desk); hear('landed', event => tiles?.dip(event.detail), desk); hear('knock', event => { if (pass.open) return; live?.nod(.16); const ring = document.createElement('i'), [x, y] = event.detail; ring.className = 'ring'; Object.assign(ring.style, {left: x + 'px', top: y + 'px'}); desk.append(ring); setTimeout(() => ring.remove(), 700); }, desk);      // it knocks on the glass between it and the visitor      // what it looks at answers, and so do the figures below the edge it walks along
-  hear('utter', event => { mumbles(event.detail); }, desk); hear('noise', event => noises(event.detail), desk);
+  hear('utter', event => { mumbles(event.detail); }, desk); hear('music', event => { if (event.detail) tunes(event.detail); else aside?.(); }, desk); hear('noise', event => noises(event.detail), desk);
   hear('ledge', event => { const at = blocks?.place(event.detail.el), a = desk.getBoundingClientRect(); if (at) event.detail.at = [at[0] - a.left, at[1] - a.top]; }, desk);
   hear('stomp', event => { const el = event.detail; blocks?.tread(el); tiles?.dip(el); if (el.closest('.rows')) briefly(el, 'trodden', 500); }, desk);
   hear('thud', event => { blocks?.wave(event.detail); live?.thud(event.detail); }, desk);      // it was dropped: the step shakes
