@@ -308,7 +308,7 @@ window.liveRobot = async function ({desk, chip, still, bubble, day, off = false}
   let up = 0, rise = 0, wave = 0, whirl = 0, flip = 0, aim = null;
   /* It goes about on its own two feet. Each of them stays where it is for as long as it can, and is then lifted and put where it belongs:
      so the feet walk, turn and shuffle about by themselves, wherever the body goes. */
-  const BACK = STAND[2], OAK = STAND[1], EDGE = -.112, LIFT = .016;            // how deep in the room it is at home, how high the step is, how deep in the room it is when it stands on the edge of it; how high it lifts a foot
+  const FRONT = -.19, DEEP = STAND[2], OAK = STAND[1], EDGE = -.112, LIFT = .016; let BACK = DEEP;            // how deep in the room it is at home (on a telephone further to the front, so that it leaves his name alone), how high the step is, how deep in the room it is when it stands on the edge of it; how high it lifts a foot
   let leap = null, dialing = 0; const dip = spring(0, 380, 17), low = () => STAND[1] < OAK - .01, out = () => !!leap || afar || low(); let afar = false; const trail = [];      // leap: on its way from one place to stand on to another; dialing: 1 on its way down to his number and along it, 2 on its way back; dip: how far what it stands on gives way; low: it stands on his number, out: it has left the room
   const feet = [-1, 1].map(s => ({s, x: 0, z: 0, h: 0, up: 0, tip: 0, t: 1, long: .18, from: [0, 0, 0]}));
   let goal = null, vx = 0, vz = 0, life = 0, dancing = false, party = 0, tapping = false, shiver = 0, dart = [0, 0], darts = 0, was = [0, 0];      // life: how much it stirs while it does nothing; party: how much it dances; shiver: what is left of a shake; dart: where its eyes stray to; was: how fast its head went
@@ -394,7 +394,7 @@ window.liveRobot = async function ({desk, chip, still, bubble, day, off = false}
     const dpr = devicePixelRatio || 1, snap = v => (round(v * dpr) / dpr).toFixed(2) + 'px', at = ([x, y, z]) => { const q = (FAR - z) / FAR; return [ox + m * (eye[0] * (q - 1) + x) / q, oy - m * (eye[1] * (q - 1) + y) / q]; };
     const [bx, by] = at([STAND[0], STAND[1] + .37, STAND[2]]), [, bottom] = at([0, STAND[1], STAND[2] + .05]), wide = .27 * m / 1.12; Object.assign(touch.style, {left: snap(bx - wide / 2), top: snap(by), width: snap(wide), height: snap(bottom - by), pointerEvents: out() ? 'none' : ''}); canvas.classList.toggle('out', out());      // out there it is in nobody's way
     if (!bubble) return; if (dialing || out()) { bubble.classList.toggle('off', tall && dialing === 1 && !out() && !meter); return; }      // while it is out there, what it is asked with waits where it was
-    const [l, t] = at([STAND[0] - .125, STAND[1] + .325, STAND[2]]), [r] = at([STAND[0] + (cap.to ? .178 : .125), 0, STAND[2]]); for (const [k, v] of [['--l', l], ['--r', r], ['--t', t]]) bubble.style.setProperty(k, snap(v));
+    const [l, t] = at([STAND[0] - .125, STAND[1] + (tall ? .305 : .325), STAND[2]]), [r] = at([STAND[0] + (cap.to ? .178 : .125), 0, STAND[2]]); for (const [k, v] of [['--l', l], ['--r', r], ['--t', t]]) bubble.style.setProperty(k, snap(v));
     bubble.classList.toggle('off', posing || !tall && STAND[0] < HOME - .10 || STAND[2] < -.50);
   }
 
@@ -566,8 +566,9 @@ window.liveRobot = async function ({desk, chip, still, bubble, day, off = false}
   const BITS = {heart: SIGNS.heart, chat: SIGNS.chat, star: 'M12 2.2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.4l-6.1 3.4 1.4-6.8L2.2 9.3l6.9-.8z', note: 'M9 17.6V4.9l11.4-2.3v12.6a3.6 3.6 0 1 1-2.2-3.3V7.5L11.2 9v10.1A3.6 3.6 0 1 1 9 15.8z', drop: 'M12 2.6c3.4 4.6 6 8 6 11.6a6 6 0 0 1-12 0c0-3.6 2.6-7 6-11.6z', bulb: 'M12 2.4a7 7 0 0 0-4.2 12.6c.8.7 1.2 1.4 1.2 2.4h6c0-1 .4-1.7 1.2-2.4A7 7 0 0 0 12 2.4zM9.4 18.8h5.2v1.1a2.6 2.6 0 0 1-5.2 0z'};
   function puff(what, many = 1, where) {
     for (let i = 0; i < many; i++) soon(i * .13, () => {
-      const bit = document.createElement('i'), q = (FAR - STAND[2]) / FAR, side = many > 1 ? (i + .5) / many * 2 - 1 : what === 'drop' || what === 'z' ? .8 : random() < .5 ? -.35 : .35; bit.className = 'puff ' + (BITS[what] ? what : 'word'); if (BITS[what]) bit.innerHTML = `<svg viewBox="0 0 24 24"><path d="${BITS[what]}"/></svg>`; else bit.textContent = what;
+      const bit = document.createElement('i'), q = (FAR - STAND[2]) / FAR, side = many > 1 ? (i + .5) / many * 2 - 1 : what === 'drop' || what === 'z' ? .8 : random() < .5 ? -.35 : .35; const chip = !BITS[what] && /\p{L}{2}|:/u.test(what); bit.className = 'puff ' + (BITS[what] ? what : chip ? 'chip' : 'sign'); if (BITS[what]) bit.innerHTML = `<svg viewBox="0 0 24 24"><path d="${BITS[what]}"/></svg>`; else bit.textContent = what;
       bit.style.cssText = `left:${(ox + m * (eye[0] * (q - 1) + STAND[0] + side * .085) / q).toFixed(1)}px;top:${(oy - m * (eyed() * (q - 1) + STAND[1] + up + (BITS[what] || what.length < 2 ? .345 : .415)) / q).toFixed(1)}px;--dx:${(side * .075 + (random() - .5) * .03).toFixed(3)};--r:${(side * 16).toFixed(0)}deg`; if (where) Object.assign(bit.style, {left: where[0] + 'px', top: where[1] + 'px'}); bit.addEventListener('animationend', () => bit.remove()); desk.append(bit);
+      if (chip) { const at_ = parseFloat(bit.style.left), half = bit.offsetWidth / 2, x = clamp(at_, half + 8, desk.clientWidth - half - 8); bit.style.left = x + 'px'; bit.style.setProperty('--tail', clamp(at_ - x, 16 - half, half - 16).toFixed(1) + 'px'); }      // words stand on a little board, whole and readable whatever is behind them
     });
   }
   const hum = long => { for (let t = .2; t < long; t += .55) soon(t, () => puff('note')); }, shakes = () => { for (let i = 0; i < 5; i++) soon(i * .15, () => { yaw.v += i % 2 ? 8 : -8; }); };      // it hums a tune; it shakes its head
@@ -857,7 +858,7 @@ window.liveRobot = async function ({desk, chip, still, bubble, day, off = false}
     if (long > 11) soon(10, () => { rest(); labours(long - 9.4, then); }); else soon(9.8, () => { lab.closes(); then(); });
   };
   // Somebody it has been told about is greeted in light, above its head. hail: {name, text}
-  let hail = null; const above_ = () => { const wide_ = tall ? .80 : .74, x_ = max(tall ? .16 : .235, (12 - ox) / m - HOME + wide_ / 2); return [wide_, x_, tall ? .415 : .445]; };
+  let hail = null; const above_ = () => { const wide_ = tall ? .80 : .74, x_ = max(tall ? .16 : .235, (12 - ox) / m - HOME + wide_ / 2); return [wide_, x_, tall ? .395 : .445]; };
   const hails = (long, whom = hail) => { if (!lab || !whom) return; const [wide_, x_, over_] = above_(); sounds('open'); lab.opens('up', 'sum', whom.text, () => [STAND[0] + x_, STAND[1] + over_, .06], wide_, wide_ * .185); soon(long, () => lab.closes('up')); return [STAND[0] + x_ * .8, STAND[1] + over_, .30]; };
   // His number in light, above its head; and from there down to its place
   const throws = () => {
@@ -998,7 +999,7 @@ window.liveRobot = async function ({desk, chip, still, bubble, day, off = false}
     /* The room tells for which eye it was drawn, and where everything is. */
     at(m_, ox_, oy_, eye_) {
       if (gone) return; const moved = room_[0] !== m_ || room_[1] !== ox_ || room_[2] !== oy_, turned = eye[0] !== eye_[0] || eye[1] !== eye_[1]; if (!moved && !turned) return;
-      if (moved) { room_ = [m_, ox_, oy_]; tall = !!parseFloat(getComputedStyle(desk).getPropertyValue('--tall')); grow = tall ? 1.17 : 1.15; } eye = [...eye_]; [m, ox, oy] = enlarged(room_, eye); if (moved && (out() || dialing)) { const kept = errand; forget(); rest(); kept?.(); leap = null; afar = false; trail.length = 0; [STAND[0], STAND[1], STAND[2]] = [HOME, OAK, BACK]; up = rise = reach = 0; plant(); soon(1, live); }      // the page was turned while it was out there
+      if (moved) { room_ = [m_, ox_, oy_]; tall = !!parseFloat(getComputedStyle(desk).getPropertyValue('--tall')); grow = tall ? 1.17 : 1.15; const old = BACK; BACK = tall ? FRONT : DEEP; if (STAND[2] === old) STAND[2] = BACK; } eye = [...eye_]; [m, ox, oy] = enlarged(room_, eye); if (moved && (out() || dialing)) { const kept = errand; forget(); rest(); kept?.(); leap = null; afar = false; trail.length = 0; [STAND[0], STAND[1], STAND[2]] = [HOME, OAK, BACK]; up = rise = reach = 0; plant(); soon(1, live); }      // the page was turned while it was out there
       if (moved) fit(); else hang();
       if (still) { look(); for (const s of [...springs, eyeX, eyeY]) s.x = s.to; open.x = 1; eyeX.x = eyeY.x = 0; plant(); paint(); } else if (first) return; else { paint(); wake(); }
     },

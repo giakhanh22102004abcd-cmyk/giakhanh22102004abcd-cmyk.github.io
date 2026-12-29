@@ -172,7 +172,7 @@ function beside() {
   const of = (what, el = get(what)) => el.getBoundingClientRect(), own = robot?.touch || get('.still'), here = own && of('', own), seen = here && here.top > 0 && here.bottom < innerHeight, set = values => { for (const k in values) toast.style.setProperty(k, values[k].toFixed(1) + 'px'); };
   const row = of('.number'), room = seen && robot?.canvas.classList.contains('out') ? here.left - row.left - 20 : 0; toast.classList.toggle('before', room > 150);      // it stands on the number itself: then its words stand there too, to its left
   if (broad.matches) { const b = of('.role b'), m = get('.things').offsetWidth / parseFloat(getComputedStyle(desk).getPropertyValue('--tw')); const ex = parseFloat(get('.reach').style.getPropertyValue('--ex')) || 0; set({'--x': b.left + (.50 + .1085 * ex) * m, '--y': scrollY + Math.max(b.bottom + .012 * m, sign_.hidden ? 0 : of('', sign_).bottom) + .014 * m, '--u': m}); if (room > 150) { const line = of('.role em'); set({'--x': here.left - 14, '--y': scrollY + (line.height ? line.top : row.top) - 5}); } toast.classList.toggle('aside', b.bottom > 0); }
-  else { if (seen) set({'--x': row.left, '--y': scrollY + row.top - 5, '--t': (here.left + here.right) / 2 - row.left, '--room': room > 150 ? room : 9999}); toast.classList.toggle('aside', !!seen); }
+  else { if (seen) set({'--x': row.left, '--y': scrollY + row.top - 1, '--t': (here.left + here.right) / 2 - row.left, '--room': room > 150 ? room : 9999}); toast.classList.toggle('aside', !!seen); }
   toast.classList.toggle('said', !!seen);
 }
 // No wider than its longest line
