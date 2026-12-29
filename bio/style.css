@@ -39,8 +39,9 @@ html:not(.ready) .quick{grid-template-columns:repeat(3,1fr)}
 .live{left:0;top:0;width:100%;height:var(--live)}
 .robot,.poke{position:absolute}
 .robot{pointer-events:none}
-.still{left:calc(var(--ox) - .9612*var(--m));top:calc(var(--oy) + .6038*var(--m));width:calc(.7394*var(--m));animation:beam .6s both}      /* a photograph of it, where nothing can be drawn */
-.still img{display:block;width:100%}
+.still{left:calc(var(--ox) - .9612*var(--m));top:calc(var(--oy) + .5605*var(--m));width:calc(.8189*var(--m));animation:beam .6s both}      /* a photograph of it, where nothing can be drawn */
+.first{left:calc(var(--ox) - .7813*var(--m));top:calc(var(--oy) + .6052*var(--m));width:calc(.5943*var(--m));animation:seen .3s both}      /* the same at the very beginning, at its work: until it has been drawn itself */
+:is(.still,.first) img{display:block;width:100%}
 .robot.out{z-index:3}      /* it has left the room, and stands on his number */
 .poke{z-index:1;border-radius:30%;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .poke.held{cursor:grabbing}
@@ -50,6 +51,7 @@ html:not(.ready) .quick{grid-template-columns:repeat(3,1fr)}
 /* What comes out of its head: a heart, a star, a note, a drop, a word */
 .puff{position:absolute;z-index:3;width:calc(.064*var(--m));height:calc(.064*var(--m));margin:calc(-.032*var(--m));display:grid;place-items:center;pointer-events:none;font:700 calc(.074*var(--m))/1 Be,sans-serif;white-space:nowrap;color:var(--blue);filter:drop-shadow(0 1px 1px rgba(24,34,60,.28));animation:puff 1.5s cubic-bezier(.2,.65,.45,1) both}
 .puff svg{width:100%;height:100%;fill:currentColor}
+.strewn{position:absolute;z-index:3;pointer-events:none}      /* paper in all colours, on its way down */
 .puff.heart{color:#ff5777}.puff.star{color:#ffc22e}.puff.drop{color:#45a5ff}.puff.bulb{color:#ffb400}
 @keyframes puff{0%{transform:scale(.1);opacity:0}14%{transform:translateY(calc(-.03*var(--m))) scale(1.18) rotate(var(--r));opacity:1}60%{opacity:1}100%{transform:translate(calc(var(--dx)*var(--m)),calc(-.21*var(--m))) scale(.82) rotate(calc(-1*var(--r)));opacity:0}}
 .soap{position:absolute;left:0;top:0;z-index:4;width:calc(.2*var(--m));height:calc(.2*var(--m));margin:calc(-.1*var(--m));border-radius:50%;will-change:transform;-webkit-tap-highlight-color:transparent}      /* a soap bubble: thin at its middle, all colours along its rim, and the window in it twice */
@@ -226,7 +228,7 @@ h1 span{display:block;width:max-content}
   .rows>a:focus-visible{z-index:1}
   .rows>a:focus-visible .peek img{transform:translateY(var(--up))}
   .rows>a:focus-visible .peek::before{transform:scaleX(1.48)}
-  .rows .peek img.down,.shut .peek img{transform:translateY(104%) scale(var(--rest));transition:transform .24s ease-in}
+  .rows .peek img.down,.shut .peek img,.arriving .peek img{transform:translateY(104%) scale(var(--rest));transition:transform .24s ease-in}
 }
 .copy svg{width:21px;height:21px}
 .word{padding-bottom:.08em;background:linear-gradient(var(--blue),var(--blue)) 0 100%/0 .13em no-repeat;transition:color .3s,background-size .5s}      /* a word the robot can tell about */
@@ -373,7 +375,8 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
     display:grid;grid-template-columns:calc(1.274*var(--m)) calc(1.346*var(--m));grid-template-rows:auto auto 1fr;justify-content:center;align-items:start;padding:var(--high) 0 0;--e:clamp(15px,.0345*var(--m),30px);font-size:calc(var(--e)*var(--z))
   }
   .tools{top:10px;left:auto;right:14px}
-  .still{left:calc(var(--ox) - 1.1668*var(--m));top:calc(var(--oy) + .6034*var(--m));width:calc(.9399*var(--m))}
+  .still{left:calc(var(--ox) - 1.2580*var(--m));top:calc(var(--oy) + .5674*var(--m));width:calc(1.0731*var(--m))}
+  .first{left:calc(var(--ox) - .8067*var(--m));top:calc(var(--oy) + .6106*var(--m));width:calc(.5894*var(--m))}
   .bubble{left:var(--r);translate:0 -50%;margin-left:7px;transform-origin:0 60%}
   .bubble::after{left:0;margin-left:-4px;transform:rotate(225deg) skew(12deg,12deg)}
   #show{display:none}
@@ -383,7 +386,6 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
   .role time::before{content:', '}
   .role :not(b){position:relative;z-index:1}
   .about{position:absolute!important;left:var(--edge);top:calc(var(--oy) + (.5 + .100*var(--z))*var(--m));margin:0;font-size:calc(.044*var(--m)*var(--z));line-height:1.2}      /* on the wall as well */
-  .telling .about{visibility:hidden}
   .role b{position:absolute;z-index:-1;left:var(--edge);top:calc(var(--oy) + .5*var(--m));font-size:calc(.078*var(--m)*var(--z));line-height:1.2;letter-spacing:-.008em}      /* what he does stands on the wall as well, below his name */
   .seek{display:none}
   .reach{grid-area:2/1;padding:0 var(--pad) .6em 0;container-type:normal}
@@ -615,4 +617,4 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
 .talking .reachable{visibility:hidden}
 .talking .rows{position:relative}
 @media (hover:hover){.talk .hints button:hover{background:#e9effd}.talk header button:hover{background:#e6eaf1}}
-@media print{.light,.screen,.tool,.sparks,.about,.talk,.soap,.plane,.wand,.flash,.ball,.shot,.tap,.now small{display:none!important}}
+@media print{.strewn,.light,.screen,.tool,.sparks,.about,.talk,.soap,.plane,.wand,.flash,.ball,.shot,.tap,.now small{display:none!important}}

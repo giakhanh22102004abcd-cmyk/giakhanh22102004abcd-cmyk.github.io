@@ -171,7 +171,7 @@ let noticeTimer;
 function beside() {
   const of = (what, el = get(what)) => el.getBoundingClientRect(), own = robot?.touch || get('.still'), here = own && of('', own), seen = here && here.top > 0 && here.bottom < innerHeight, set = values => { for (const k in values) toast.style.setProperty(k, values[k].toFixed(1) + 'px'); };
   const row = of('.number'), room = seen && robot?.canvas.classList.contains('out') ? here.left - row.left - 20 : 0; toast.classList.toggle('before', room > 150);      // it stands on the number itself: then its words stand there too, to its left
-  if (broad.matches) { const b = of('.role b'), m = get('.things').offsetWidth / parseFloat(getComputedStyle(desk).getPropertyValue('--tw')); const ex = parseFloat(get('.reach').style.getPropertyValue('--ex')) || 0; set({'--x': b.left + (.53 + .1085 * ex) * m, '--y': scrollY + b.bottom + .026 * m, '--u': m}); if (room > 150) { const line = of('.role em'); set({'--x': here.left - 14, '--y': scrollY + (line.height ? line.top : row.top) - 5}); } toast.classList.toggle('aside', b.bottom > 0); }
+  if (broad.matches) { const b = of('.role b'), m = get('.things').offsetWidth / parseFloat(getComputedStyle(desk).getPropertyValue('--tw')); const ex = parseFloat(get('.reach').style.getPropertyValue('--ex')) || 0; set({'--x': b.left + (.50 + .1085 * ex) * m, '--y': scrollY + Math.max(b.bottom + .012 * m, sign_.hidden ? 0 : of('', sign_).bottom) + .014 * m, '--u': m}); if (room > 150) { const line = of('.role em'); set({'--x': here.left - 14, '--y': scrollY + (line.height ? line.top : row.top) - 5}); } toast.classList.toggle('aside', b.bottom > 0); }
   else { if (seen) set({'--x': row.left, '--y': scrollY + row.top - 5, '--t': (here.left + here.right) / 2 - row.left, '--room': room > 150 ? room : 9999}); toast.classList.toggle('aside', !!seen); }
   toast.classList.toggle('said', !!seen);
 }
@@ -319,11 +319,12 @@ if (window.IntersectionObserver) {
   for (const el of all('.number, .call')) watch.observe(el);
 }
 
-/* The prints that stand in the list come up when it is first seen, one after the other. */
+/* The prints that stand in the list come up when it is first seen, one after the other. As long as they are down in their slits no browser would fetch them by itself (loading=lazy):
+   they are sent for when the robot is in, and the line is free. */
 const list = get('.rows'), prints = all('.peek img');
 if (window.IntersectionObserver) {
   list.classList.add('shut');
-  Promise.all(prints.map(print => print.decode().catch(() => {}))).then(() => new IntersectionObserver((entries, watch) => {
+  new Promise(done => { document.addEventListener('robot', done, {once: true}); setTimeout(done, 2500); }).then(() => Promise.all(prints.map(print => { print.loading = 'eager'; return print.decode().catch(() => {}); }))).then(() => new IntersectionObserver((entries, watch) => {
     if (!entries.some(entry => entry.isIntersecting)) return; watch.disconnect();
     prints.forEach((print, i) => { print.style.transitionDelay = `${.12 * i}s`; }); list.classList.remove('shut'); setTimeout(() => { for (const print of prints) print.style.transitionDelay = ''; }, 900);
   }, {threshold: .4}).observe(list));
@@ -466,8 +467,8 @@ async function lodge() {
 const nimble = who => sure || Math.min(who.cost(), who.cost()) < 26;      // whether this device draws it fast enough to move
 // Where nothing can be drawn, the robot is there all the same: a photograph of it, at its work between its screens.
 const plain = () => {
-  const it = document.createElement('picture'), there = () => live || get('.still'); it.className = 'robot still'; it.innerHTML = '<source media="(max-width:759px), (max-aspect-ratio:899/1000)" srcset="robot-doc.webp?v=1"><img src="robot-ngang.webp?v=1" alt="">'; root.classList.remove('arriving');
-  it.lastChild.decode().then(() => { if (there()) return; const things = get('.things'); things.parentElement.after(it); voiced(); it.after(bubble); new ResizeObserver(() => { const a = desk.getBoundingClientRect(), b = it.getBoundingClientRect(), at = {'--l': broad.matches ? .62 : .335, '--r': broad.matches ? .735 : .67}, said = what => parseFloat(getComputedStyle(desk).getPropertyValue(what)); for (const k in at) bubble.style.setProperty(k, b.left - a.left + b.width * at[k] + 'px'); bubble.style.setProperty('--t', b.top - a.top + b.height * .14 + 'px'); bubble.classList.toggle('brief', things.offsetWidth / said('--tw') < said('--word')); }).observe(it);      // it can be asked all the same, and answers in writing
+  const it = document.createElement('picture'), there = () => live || get('.still'); it.className = 'robot still'; it.innerHTML = '<source media="(max-width:759px), (max-aspect-ratio:899/1000)" srcset="robot-doc.webp?v=2"><img src="robot-ngang.webp?v=2" alt="">'; root.classList.remove('arriving');
+  it.lastChild.decode().then(() => { get('.first')?.remove(); if (there()) return; const things = get('.things'); things.parentElement.after(it); voiced(); it.after(bubble); new ResizeObserver(() => { const a = desk.getBoundingClientRect(), b = it.getBoundingClientRect(), at = {'--l': broad.matches ? .62 : .335, '--r': broad.matches ? .735 : .67}, said = what => parseFloat(getComputedStyle(desk).getPropertyValue(what)); for (const k in at) bubble.style.setProperty(k, b.left - a.left + b.width * at[k] + 'px'); bubble.style.setProperty('--t', b.top - a.top + b.height * .14 + 'px'); bubble.classList.toggle('brief', things.offsetWidth / said('--tw') < said('--word')); }).observe(it);      // it can be asked all the same, and answers in writing
     greet(); setTimeout(() => { if (!live) welcome(''); }, 900); setTimeout(() => { if (!live) invites(); }, 1700); }, greet);
 };
 if (root.classList.contains('arriving') && !lately('gk-bio-cham')) { setTimeout(() => root.classList.remove('arriving'), 3500); early = Promise.race([drawers, new Promise(done => document.addEventListener('robot', done, {once: true}))]).then(() => { if (none) throw new Error('no WebGL 2'); return meets(); }); early.catch(() => {}); begin(); } else plain();
@@ -516,7 +517,7 @@ function cast(here) {
 const bubble = document.createElement('button'); let hush = null, ears = null, chat = null, aside = null;      // aside: something it says by the way; hush: how to stop it; ears: where it is heard; chat: where it is asked
 bubble.type = 'button'; bubble.className = 'bubble'; bubble.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path class="horn" d="M6 3.2h12a4 4 0 0 1 4 4v6.4a4 4 0 0 1-4 4h-5.8L6.8 21.6v-4H6a4 4 0 0 1-4-4V7.2a4 4 0 0 1 4-4Z"/><path class="wave" d="M9.6 8.5a2.4 2.4 0 1 1 3.4 2.4c-.7.4-1 .8-1 1.5M12 14.6v.01"/><rect class="hush" x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor"/></svg><span></span>';
 const voiced = () => { bubble.lastChild.textContent = hush ? say('Dừng', 'Stop') : say('Hỏi', 'Ask'); bubble.setAttribute('aria-label', hush ? say('Dừng, đừng nói nữa', 'Stop speaking') : say('Hỏi robot về Khánh: robot trả lời thành tiếng', 'Ask the robot about Khánh: it answers aloud')); bubble.setAttribute('aria-expanded', !!chat?.open); bubble.classList.toggle('on', !!hush); };
-const voice = () => import('./voice.js?v=7'), asked_ = () => import('./ask.js?v=9'); for (const what of ['pointerenter', 'pointerdown', 'focus']) bubble.addEventListener(what, () => { voice().catch(() => {}); asked_().catch(() => {}); });
+const voice = () => import('./voice.js?v=7'), asked_ = () => import('./ask.js?v=10'); for (const what of ['pointerenter', 'pointerdown', 'focus']) bubble.addEventListener(what, () => { voice().catch(() => {}); asked_().catch(() => {}); });
 const aloud = how => { if (navigator.audioSession) navigator.audioSession.type = how; }, listens = (how = 'playback') => { const Sound = window.AudioContext || window.webkitAudioContext; if (!Sound) return; aloud(how); ears = ears || new Sound(); ears.resume(); };      // an iPhone switched to silent speaks as well, once it is asked to; only a press may open what one hears with
 async function speaks({name, when, mute, feels, over, wanted}) {
   const who = robot; if (!who) throw new Error('nobody there'); hush?.(); aside?.(); await voice(); if (robot !== who) throw new Error('it has gone');
@@ -577,7 +578,7 @@ async function company() {
   // Whoever comes from one of his places is greeted with its sign
   const trail = `${document.referrer} ${location.search} ${navigator.userAgent}`, place = [['tiktok', /tiktok|ttclid|musical_ly|bytedance/i], ['instagram', /instagram|igsh/i], ['facebook', /facebook\.com|fb\.com|fbclid|messenger\.com|FBA[NV]|FB_IAB/i], ['github', /\/\/github\.com/i], ['notion', /notion\.(so|site|com)/i]].find(([, known]) => known.test(trail))?.[0];
   const hello = feast() || place && await signOf(get(`.shelf .${place}`)).catch(() => null); if (live !== here) return who.leave();
-  here.canvas.after(who.canvas, who.touch); if (!here.quiet) { here.receive(who); who.cost(); who.cost(); } robot = who; const waves = who.enter(greet, hello), after = calm.matches ? 0 : waves > 5.2 && waves < 9 ? waves * 1000 - 1100 : 2300;      // not in front of the number that it is just throwing
+  here.canvas.after(who.canvas, who.touch); if (!here.quiet) { here.receive(who); who.cost(); who.cost(); } robot = who; const waves = who.enter(greet, hello); get('.first')?.remove(); const after = calm.matches ? 0 : waves > 5.2 && waves < 9 ? waves * 1000 - 1100 : 2300;      // not in front of the number that it is just throwing
   setTimeout(() => {      // it says so while it waves
     if (robot !== who) return; const able = !!(window.AudioContext || window.webkitAudioContext); if (able) { voiced(); who.touch.after(bubble); } setTimeout(() => { if (robot === who && !hush && !chat?.open) welcome(place && get(`.shelf .${place} b`).textContent, able); }, calm.matches ? 0 : max0(waves * 1000 + 100 - after));
   }, after);
