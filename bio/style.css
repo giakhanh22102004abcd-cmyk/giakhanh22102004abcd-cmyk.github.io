@@ -39,8 +39,8 @@ html:not(.ready) .quick{grid-template-columns:repeat(3,1fr)}
 .live{left:0;top:0;width:100%;height:var(--live)}
 .robot,.poke{position:absolute}
 .robot{pointer-events:none}
-.still{left:calc(var(--ox) - .9612*var(--m));top:calc(var(--oy) + .5605*var(--m));width:calc(.8231*var(--m));animation:beam .6s both}      /* a photograph of it, where nothing can be drawn */
-.first{left:calc(var(--ox) - .7855*var(--m));top:calc(var(--oy) + .6052*var(--m));width:calc(.6013*var(--m));animation:seen .3s both}      /* the same at the very beginning, at its work: until it has been drawn itself */
+.still{left:calc(var(--ox) - .9578*var(--m));top:calc(var(--oy) + .5553*var(--m));width:calc(.8231*var(--m));animation:beam .6s both}      /* a photograph of it, where nothing can be drawn */
+.first{left:calc(var(--ox) - .7821*var(--m));top:calc(var(--oy) + .6000*var(--m));width:calc(.6013*var(--m));animation:seen .3s both}      /* the same at the very beginning, at its work: until it has been drawn itself */
 :is(.still,.first) img{display:block;width:100%}
 .robot.out{z-index:3}      /* it has left the room, and stands on his number */
 .poke{z-index:1;border-radius:30%;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -52,6 +52,9 @@ html:not(.ready) .quick{grid-template-columns:repeat(3,1fr)}
 .puff{position:absolute;z-index:3;width:calc(.064*var(--m));height:calc(.064*var(--m));margin:calc(-.032*var(--m));display:grid;place-items:center;pointer-events:none;font:700 calc(.074*var(--m))/1 Be,sans-serif;white-space:nowrap;color:var(--blue);filter:drop-shadow(0 1px 1px rgba(24,34,60,.28));animation:puff 1.5s cubic-bezier(.2,.65,.45,1) both}
 .puff svg{width:100%;height:100%;fill:currentColor}
 .strewn{position:absolute;z-index:3;pointer-events:none}      /* paper in all colours, on its way down */
+.puff.chip{width:max-content;height:auto;margin:0;translate:-50% -86%;padding:.44em .72em .48em;border-radius:.62em;font-size:clamp(13.5px,calc(.054*var(--m)),21px);line-height:1.15;background:linear-gradient(#fff 40%,#f0f2f5);box-shadow:inset 0 -2px 2px -1px rgba(60,70,86,.24),0 1px 2px rgba(28,34,44,.22),0 8px 16px -6px rgba(28,34,44,.42);filter:none;transform-origin:calc(50% + var(--tail,0px)) 120%;animation:chip 2.2s cubic-bezier(.2,.8,.3,1) both}
+.puff.chip::after{content:'';position:absolute;left:calc(50% + var(--tail,0px));top:100%;margin:-5px 0 0 -5px;width:10px;height:10px;border-radius:0 0 2px;background:#f0f2f5;transform:rotate(45deg) skew(12deg,12deg);box-shadow:1px 1px 1px -.5px rgba(28,34,44,.18)}
+@keyframes chip{0%{transform:scale(.2);opacity:0}9%{transform:scale(1.07);opacity:1}15%,84%{transform:none;opacity:1}100%{transform:translateY(-.03em) scale(.9);opacity:0}}
 .puff.heart{color:#ff5777}.puff.star{color:#ffc22e}.puff.drop{color:#45a5ff}.puff.bulb{color:#ffb400}
 @keyframes puff{0%{transform:scale(.1);opacity:0}14%{transform:translateY(calc(-.03*var(--m))) scale(1.18) rotate(var(--r));opacity:1}60%{opacity:1}100%{transform:translate(calc(var(--dx)*var(--m)),calc(-.21*var(--m))) scale(.82) rotate(calc(-1*var(--r)));opacity:0}}
 .soap{position:absolute;left:0;top:0;z-index:4;width:calc(.2*var(--m));height:calc(.2*var(--m));margin:calc(-.1*var(--m));border-radius:50%;will-change:transform;-webkit-tap-highlight-color:transparent}      /* a soap bubble: thin at its middle, all colours along its rim, and the window in it twice */
