@@ -1,0 +1,28 @@
+name: Mở gói
+on:
+  push:
+    branches: [bio-63]
+    paths: [.github/workflows/mo-goi.yml]
+permissions:
+  contents: write
+jobs:
+  anh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get install -y -q fonts-dejavu-core >/dev/null
+          mkdir -p /tmp/pw
+          (cd /tmp/pw
+          npm i --silent --no-audit --no-fund playwright >/dev/null)
+          pip install -q --break-system-packages numpy pillow usd-core
+          mkdir -p /tmp/ra /tmp/ma
+          rm -rf bio/nguon/__pycache__ /tmp/anh && mkdir -p /tmp/anh
+          CHI=danh-thiep node bio/nguon/chia-se.mjs . /tmp/ra /tmp/pw/node_modules/
+          node bio/nguon/ar-anh.mjs . /tmp/anh /tmp/pw/node_modules/
+          PYTHONDONTWRITEBYTECODE=1 python3 bio/nguon/ar.py /tmp/anh bio
+          python3 -c "from PIL import Image; Image.open('/tmp/ra/danh-thiep.png').convert('RGB').save('bio/danh-thiep.jpg', quality=90, progressive=True)"
+          ls -la bio/danh-thiep.jpg bio/robot.glb bio/robot.usdz
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add bio && git commit -q -m 'Bio: danh thiếp và robot AR có bàn tay năm ngón' && git pull -q --rebase && git push -q
