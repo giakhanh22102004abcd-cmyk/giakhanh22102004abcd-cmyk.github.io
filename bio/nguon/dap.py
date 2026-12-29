@@ -369,16 +369,16 @@ def cau(t, tts, may, doc, so, C):   # một câu: đọc nhiều lần, lấy b�
         if len([1 for x in lan if x[0] > .985]) >= 3: break
     top = max(x[0] for x in lan); dung = sorted([x for x in lan if x[0] > top - .004], key=lambda x: len(x[1])); d, a, chu = dung[len(dung) // 2]; return a / max(.05, np.sqrt(np.mean(a ** 2))) * .09, d, chu
 # Tay robot làm gì giữa câu: [giây, dấu]. one, two, three, ten: đếm; good: giơ ngón cái; leaf, bees, heart: mở màn hình ánh sáng của dự án ấy; call: chỉ nút gọi, tay kia ra dấu gọi nhé;
-# những dấu còn lại (me, shrug, pray, shh, cheek, clap, no, think, ear…) ở MIME trong robot.js. Đọc lại câu nào thì nghe rồi chỉnh giây ở đây
+# toss: tung hoa giấy; những dấu còn lại (me, shrug, pray, shh, cheek, clap, no, think, ear…) ở MIME trong robot.js. Đọc lại câu nào thì nghe rồi chỉnh giây ở đây
 TAY = {
     'vi': {'projects': [(.5, 'ten'), (1.6, 'one'), (1.65, 'leaf'), (3.05, 'two'), (3.1, 'bees'), (4.25, 'three'), (4.3, 'heart')], 'prizes': [(2.25, 'three'), (3.35, 'one')], 'why': [(.75, 'ten'), (1.8, 'three'), (3, 'one')], 'durian': [(.4, 'leaf'), (5.75, 'good')], 'bees': [(.4, 'bees')], 'stroke': [(.4, 'heart')],
         'ai': [(3.9, 'leaf')], 'farmer': [(.06, 'clap'), (1, 'leaf')], 'doctor': [(.06, 'clap'), (1, 'heart')], 'fine': [(1, 'good')], 'done': [(.06, 'good')], 'do1': [(.06, 'good')],
-        'won': [(.06, 'clap')], 'me': [(.06, 'me')], 'thanks': [(.06, 'no')], 'praise': [(.06, 'pray'), (.9, 'cheek')], 'scold': [(.06, 'pray')], 'love': [(.06, 'love')],
+        'won': [(.06, 'toss')], 'me': [(.06, 'me')], 'thanks': [(.06, 'no')], 'praise': [(.06, 'pray'), (.9, 'cheek')], 'scold': [(.06, 'pray')], 'love': [(.06, 'love')],
         'bye': [(.7, 'callme')], 'joke1': [(.06, 'think'), (2.8, 'cheer')], 'joke2': [(.06, 'think'), (2.6, 'cheer')], 'joke3': [(2.4, 'me')], 'joke4': [(.06, 'think'), (2.95, 'cheer')], 'joke5': [(.06, 'think'), (2.65, 'cheer')],
         'joke6': [(.06, 'think'), (2.3, 'cheer')], 'sing': [(.06, 'cheek')], 'unknown1': [(.06, 'shrug'), (1.15, 'call')], 'unknown2': [(.06, 'shrug')], 'dunno': [(.06, 'shrug')], 'again': [(.06, 'ear')],
         'hey': [(.06, 'ear')], 'hey2': [(.06, 'me')], 'name': [(.06, 'shrug')], 'age': [(1.1, 'short')], 'suit': [(.06, 'tie')], 'eat': [(1.25, 'belly')],
         'sad': [(.06, 'me')], 'good': [(.06, 'clap')], 'likes': [(.06, 'me')], 'friend': [(.06, 'good')], 'clever': [(.06, 'little')], 'morning': [(.95, 'cheer')],
-        'newyear': [(.95, 'cheer')], 'birthday': [(.06, 'clap')], 'weather': [(.06, 'shrug')], 'written': [(.06, 'good')], 'known': [(.06, 'me')], 'noname': [(.06, 'pray')],
+        'newyear': [(.95, 'toss')], 'birthday': [(.06, 'toss')], 'weather': [(.06, 'shrug')], 'written': [(.06, 'good')], 'known': [(.06, 'me')], 'noname': [(.06, 'pray')],
         'game': [(.06, 'good')], 'lost': [(.06, 'cheer')], 'buy': [(.06, 'no')], 'tongues': [(.55, 'two')], 'sorry': [(.06, 'no')], 'laugh': [(.06, 'clap')],
         'wrong': [(.06, 'shrug')], 'scared': [(.06, 'fright')], 'dream': [(.06, 'think'), (.95, 'call')], 'secret': [(.06, 'shh')], 'single': [(.06, 'no')], 'proud': [(.06, 'pray'), (.95, 'tie')],
         'hungry': [(.06, 'belly')], 'named': [(.06, 'clap')], 'learn': [(.06, 'one'), (1.55, 'two')], 'made': [(.06, 'me')], 'city': [(.55, 'one'), (1.3, 'two'), (1.95, 'three')], 'missed': [(.06, 'shrug')],
@@ -387,12 +387,12 @@ TAY = {
         'meetup': [(.06, 'good'), (1, 'call')], 'hire': [(.06, 'good'), (.8, 'call')]},
     'en': {'projects': [(.85, 'ten'), (2.15, 'one'), (2.2, 'leaf'), (4.3, 'two'), (4.35, 'bees'), (5.7, 'three'), (5.75, 'heart')], 'prizes': [(4.4, 'one'), (5.1, 'three')], 'why': [(1.1, 'ten'), (2.4, 'three'), (4.4, 'one')], 'durian': [(.4, 'leaf'), (8.6, 'good')], 'bees': [(.4, 'bees')], 'stroke': [(.4, 'heart')],
         'ai': [(5.5, 'leaf')], 'farmer': [(.06, 'clap'), (1, 'leaf')], 'doctor': [(.06, 'clap'), (1, 'heart')], 'fine': [(.1, 'good')], 'done': [(.06, 'good')], 'do1': [(.06, 'good')],
-        'won': [(.06, 'clap')], 'me': [(.06, 'me')], 'thanks': [(.06, 'no')], 'praise': [(.06, 'pray'), (1.12, 'cheek')], 'scold': [(.06, 'pray')], 'love': [(.06, 'love')],
+        'won': [(.06, 'toss')], 'me': [(.06, 'me')], 'thanks': [(.06, 'no')], 'praise': [(.06, 'pray'), (1.12, 'cheek')], 'scold': [(.06, 'pray')], 'love': [(.06, 'love')],
         'bye': [(.77, 'callme')], 'joke1': [(.06, 'think'), (3.01, 'cheer')], 'joke2': [(.06, 'think'), (2.83, 'cheer')], 'joke3': [(3, 'me')], 'joke4': [(.06, 'think'), (3.01, 'cheer')], 'joke5': [(.06, 'think'), (3.27, 'cheer')],
         'joke6': [(.06, 'think'), (2.92, 'cheer')], 'sing': [(.06, 'cheek')], 'unknown1': [(.06, 'shrug'), (1.59, 'call')], 'unknown2': [(.06, 'shrug')], 'dunno': [(.06, 'shrug')], 'again': [(.06, 'ear')],
         'hey': [(.06, 'ear')], 'hey2': [(.06, 'me')], 'name': [(.06, 'shrug')], 'age': [(1.32, 'short')], 'suit': [(.06, 'tie')], 'eat': [(1.77, 'belly')],
         'sad': [(.06, 'me')], 'good': [(.06, 'clap')], 'likes': [(.06, 'me')], 'friend': [(.06, 'good')], 'clever': [(.06, 'little')], 'morning': [(.95, 'cheer')],
-        'newyear': [(1.22, 'cheer')], 'birthday': [(.06, 'clap')], 'weather': [(.06, 'shrug')], 'written': [(.06, 'good')], 'known': [(.06, 'me')], 'noname': [(.06, 'pray')],
+        'newyear': [(1.22, 'toss')], 'birthday': [(.06, 'toss')], 'weather': [(.06, 'shrug')], 'written': [(.06, 'good')], 'known': [(.06, 'me')], 'noname': [(.06, 'pray')],
         'game': [(.06, 'good')], 'lost': [(.06, 'cheer')], 'buy': [(.06, 'no')], 'tongues': [(.8, 'two')], 'sorry': [(.06, 'no')], 'laugh': [(.06, 'clap')],
         'wrong': [(.06, 'shrug')], 'scared': [(.06, 'fright')], 'dream': [(.06, 'think'), (1.15, 'call')], 'secret': [(.06, 'shh')], 'single': [(.06, 'no')], 'proud': [(.06, 'pray'), (1.19, 'tie')],
         'hungry': [(.06, 'belly')], 'named': [(.06, 'clap')], 'learn': [(.06, 'one'), (1.41, 'two')], 'made': [(.06, 'me')], 'city': [(.8, 'one'), (1.93, 'two'), (2.92, 'three')], 'missed': [(.06, 'shrug')],
