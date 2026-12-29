@@ -47,12 +47,13 @@ def chia(noi, hinh, truoc, chat, con_lai):      # mặt trước mang hình riê
     for c, chon in ((chat, t), (con_lai, ~t)): dung, lai = np.unique(I[chon], return_inverse=True); them(noi, c, (P[dung], N[dung], lai.reshape(-1, 3)))
 for s in (-1, 1):
     them(than, VO, khoi([.041 * s, .0165, .012], [.031, .0165, .043], 3.2, 9)); them(than, VAI, ong([[.0385 * s, .100, 0]] * 1 + [[.0385 * s, .075, 0], [.0385 * s, .045, 0], [.0385 * s, .020, 0]], .0226, 18, 4)); them(than, VAI, khoi([.0625 * s, .149, 0], [.0200, .0190, .0230], 2.3, 9))      # giày trắng, ống quần, vai áo
-    vai, tay = np.array([.0665 * s, .149, 0]), np.array([(RONG / 2 + .003) * s, .086, BANG[2] - .002]); C = [vai, vai + [.050 * s, -.004, .004], tay + [.026 * s, .004, -.048], tay]
+    vai, tay = np.array([.0665 * s, .149, 0]), np.array([(RONG / 2 + .003) * s, .093, BANG[2] - .002]); C = [vai, vai + [.050 * s, -.004, .004], tay + [.026 * s, .004, -.048], tay]
     def khuc(C, t):                    # phần đầu của đường cong, tới t
         C = np.array(C, float); L = [C[0]]
         while len(C) > 1: C = C[:-1] + (C[1:] - C[:-1]) * t; L.append(C[0])
         return L
-    them(than, VAI, ong(khuc(C, .80), .0158, 18)); them(than, MI, ong(khuc(C, .90), .0136, 16, 18)); them(than, VO, khoi(tay, [.0170, .0200, .0190], 2.4, 9))      # tay áo, cổ tay sơ mi, bàn tay
+    them(than, VAI, ong(khuc(C, .80), .0158, 18)); them(than, MI, ong(khuc(C, .90), .0136, 16, 18)); them(than, VO, khoi(tay, [.0165, .0190, .0165], 2.5, 9))      # tay áo, cổ tay sơ mi, bàn tay
+    for i in range(4): them(than, VO, khoi([(RONG / 2 - .0085 - (.0022 if i in (1, 2) else 0)) * s, .1055 - i * .0083, BANG[2] + DAY / 2 + .0036], [.0150, .0046, .0052], 3, 5, 0))      # bốn ngón tay ôm mép biển
     them(dau, XANH, khoi([.1035 * s, .258, -.004], [.0135, .037, .037], 4.5, 9, 0)); them(dau, VO, khoi([.1165 * s, .258, -.004], [.006, .023, .023], 4, 7, 0))
 chia(than, vai_([[.0580, .0620, .0480], [.0590, .0745, .0590], [.0700, .0765, .0610], [.0900, .0740, .0590], [.1120, .0735, .0580], [.1340, .0750, .0578], [.1520, .0745, .0535], [.1640, .0640, .0450], [.1725, .0430, .0350], [.1755, .0300, .0290]], 26, 52, 2.5), lambda p, n: (p[..., 2].min(1) > .008) & (p[..., 1].min(1) > .0595), AO, VAI); them(than, VAI, khoi([0, .0720, 0], [.0605, .0260, .0470], 3, 8))      # áo khoác, mở trước ngực
 them(than, MI, vai_([[.1600, .0345, .0335], [.1690, .0342, .0332], [.1790, .0318, .0308], [.1815, .0290, .0280], [.1780, .0270, .0262]], 8, 28)); them(than, XANH, khoi([0, .1665, .0338], [.0076, .0070, .0052], 3, 7)); them(than, TOI, khoi([0, .180, 0], [.025, .016, .025], 4, 7, 1)); mat_bien, vien_bien = bien(BANG, RONG, CAO, DAY, .014); them(than, XANH, vien_bien); them(than, CHU, mat_bien)      # cổ áo, nút cà vạt, tấm biển
