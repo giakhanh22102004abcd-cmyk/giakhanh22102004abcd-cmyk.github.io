@@ -35,9 +35,25 @@ const plainer=d=>{const n=d.n;return d.plain||={n,parts:d.parts,p:Float32Array.f
 /* Loose hair is cut out of a picture. A hard cut leaves single dots along the edge of the head. Here a point at the edge
    covers only a part of its four samples (alpha to coverage), the cut is one point wide, and strands do not get thinner
    further away. The picture itself stays opaque: of its own and the old alpha the greater one is kept. */
-const strands=m=>{Object.assign(m,{alphaToCoverage:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.ZeroFactor,blendEquation:T.AddEquation,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneFactor,blendEquationAlpha:T.MaxEquation});
- m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <alphatest_fragment>',`{vec2 tx=vMapUv*vec2(textureSize(map,0)),dx=dFdx(tx),dy=dFdy(tx);diffuseColor.a*=1.+.25*max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))));
-float wide4=max(fwidth(diffuseColor.a),.0001);diffuseColor.a=clamp((diffuseColor.a-alphaTest)/wide4+.5,0.,1.);if(diffuseColor.a<.02)discard;}`).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular=min(reflectedLight.directSpecular*.5,vec3(.022));reflectedLight.indirectSpecular=min(reflectedLight.indirectSpecular*.5,vec3(.014));')};m.customProgramCacheKey=()=>'hair3';return m};
+// Light runs across hair as a band: it lies where a strand stands at a right angle to the half way between lamp and eye.
+// The strands lead away from the crown, or towards the knot of hair that is tied back (pole4).
+const gleam=(much,strand,lock)=>`{vec3 along4=cross(normal,vRound4);if(dot(along4,along4)>0.){
+ vec3 T4=normalize(along4),V4=normalize(vViewPosition),lit4=reflectedLight.directDiffuse/max(diffuseColor.rgb,vec3(.002)),sky4=reflectedLight.indirectDiffuse/max(diffuseColor.rgb,vec3(.002));
+ #if NUM_DIR_LIGHTS>0
+ vec3 H4=normalize(directionalLights[0].direction+V4),S4=normalize(T4+normal*(.10+.55*${strand}+.40*${lock}));float c4=dot(S4,H4);
+ reflectedLight.directSpecular+=${much}*lit4*pow(max(0.,1.-c4*c4),46.)*vec3(.058,.052,.048)*max(0.,1.+1.5*${strand}+1.1*${lock});
+ #endif
+ vec3 up4=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz+V4),R4=normalize(T4+normal*(.06+.4*${strand}+.35*${lock}));float u4=dot(R4,up4);
+ reflectedLight.indirectSpecular+=${much}*sky4*pow(max(0.,1.-u4*u4),16.)*vec3(.030,.031,.033)*max(0.,1.+1.4*${strand}+1.2*${lock});}}`;
+const rounding=(q,crown,pole)=>{q.uniforms.crown={value:crown};q.uniforms.pole4={value:pole};q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRound4;uniform vec3 crown,pole4;').replace('#include <skinnormal_vertex>',`#include <skinnormal_vertex>
+vRound4=cross(pole4,position-crown);
+#ifdef USE_SKINNING
+vRound4=(skinMatrix*vec4(vRound4,0.)).xyz;
+#endif
+vRound4=normalMatrix*vRound4;`)};
+const strands=(m,crown,pole)=>{Object.assign(m,{alphaToCoverage:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.ZeroFactor,blendEquation:T.AddEquation,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneFactor,blendEquationAlpha:T.MaxEquation});
+ m.onBeforeCompile=q=>{rounding(q,crown,pole);q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRound4;float streak=0.;').replace('#include <alphatest_fragment>',`{vec2 tx=vMapUv*vec2(textureSize(map,0)),dx=dFdx(tx),dy=dFdy(tx);diffuseColor.a*=1.+.25*max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))));
+float wide4=max(fwidth(diffuseColor.a),.0001);diffuseColor.a=clamp((diffuseColor.a-alphaTest)/wide4+.5,0.,1.);if(diffuseColor.a<.02)discard;}`).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular=min(reflectedLight.directSpecular*.5,vec3(.022));reflectedLight.indirectSpecular=min(reflectedLight.indirectSpecular*.5,vec3(.014));\nstreak=clamp(dot(diffuseColor.rgb,vec3(16.))-.5,-.5,.5);'+gleam('.8','streak','0.'))};m.customProgramCacheKey=()=>'hair4';return m};
 // The colour of the hands: that of the neck, a little less yellow.
 const toneOf=d=>(d.tone.length?new T.Color(...d.tone):new T.Color(.62,.33,.18)).multiply(new T.Color(1,.99,1.07));
 async function figure({who,size=1,tint=null,shade=1,quiet=false}){
@@ -51,23 +67,29 @@ async function figure({who,size=1,tint=null,shade=1,quiet=false}){
  const bones={},list=d.bones.map(([name,m])=>{const b=new T.Bone(),r=new T.Matrix4().set(...m,0,0,0,1),p=v3().setFromMatrixPosition(r).multiplyScalar(size);b.name=name;b.matrixAutoUpdate=false;const q=new T.Quaternion().setFromRotationMatrix(r);bones[name]={b,p,q,at:p.clone(),turn:new T.Quaternion()};return b});
  const root=new T.Group();root.add(...list);const back=list.map(b=>new T.Matrix4().compose(bones[b.name].p,bones[b.name].q,v3(1,1,1)).invert()),skeleton=new T.Skeleton(list,back);
  const {maps}=d,mat=(map,normalMap,o)=>new T.MeshStandardMaterial({map,normalMap,normalScale:new T.Vector2(1,1),roughness:.82,metalness:0,side:T.DoubleSide,shadowSide:T.BackSide,...o});
- const cloth=mat(maps.body,maps.bodyN,{color:new T.Color(tint??0xffffff).multiplyScalar(shade)}),skin=mat(maps.face,maps.faceN,{roughness:.56,color:new T.Color(shade,shade,shade)}),hair=maps.hair&&strands(mat(maps.hair,null,{roughness:.62,alphaTest:.42,shadowSide:T.DoubleSide})),things=maps.things&&mat(maps.things,null,{roughness:.3,...(d.clear?{transparent:true,depthWrite:false}:{side:T.FrontSide})});
+ const cloth=mat(maps.body,maps.bodyN,{color:new T.Color(tint??0xffffff).multiplyScalar(shade)}),skin=mat(maps.face,maps.faceN,{roughness:.56,color:new T.Color(shade,shade,shade)}),crown=v3(bones.Head.p.x,(d.height-.112)*size,bones.Head.p.z+.012*size),pole=/med-female/.test(d.face)?v3(0,.5,-.87).normalize():v3(0,1,0),hair=maps.hair&&strands(mat(maps.hair,null,{roughness:.62,alphaTest:.42,shadowSide:T.DoubleSide}),crown,pole),things=maps.things&&mat(maps.things,null,{roughness:.3,...(d.clear?{transparent:true,depthWrite:false}:{side:T.FrontSide})});
  skin.emissive.set(0x3a1408).multiplyScalar(.16);
  /* Short hair is only painted on the skull. It gets strands that run down from the crown, and loses the shine of skin.
     Where it is: the dark parts of the picture above the brows and behind the ears. */
- {const C=bones.Head.p,brow=(d.height-.112)*size,mid2=C.z+.012*size;skin.onBeforeCompile=q=>{q.uniforms.crown={value:v3(C.x,brow,mid2)};q.uniforms.side4={value:.055*size};q.uniforms.part4={value:/male-09/.test(d.face)?1/size:0};q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vHead;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHead=position;');
+ skin.onBeforeCompile=q=>{rounding(q,crown,pole);q.uniforms.side4={value:.055*size};q.uniforms.part4={value:/male-09/.test(d.face)?1/size:0};q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vHead;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHead=position;');
   q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vHead;uniform vec3 crown;uniform float side4,part4;float hairy=0.,strand=0.;
+varying vec3 vHead,vRound4;uniform vec3 crown,pole4;uniform float side4,part4;float hairy=0.,strand=0.,lock4=0.;
 float hh(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float hn(vec2 x,float n){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);float a=mod(i.x,n),b=mod(i.x+1.,n);return mix(mix(hh(vec2(a,i.y)),hh(vec2(b,i.y)),f.x),mix(hh(vec2(a,i.y+1.)),hh(vec2(b,i.y+1.)),f.x),f.y);}`)
    .replace('#include <map_fragment>',`#include <map_fragment>
 float far4=clamp(1.6-length(fwidth(vHead))*900.,0.,1.);
 hairy=(1.-smoothstep(.030,.085,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))))*smoothstep(0.,.02,max(max(vHead.y-crown.y,crown.z-vHead.z),min((abs(vHead.x-crown.x)-side4)*2.,vHead.y-crown.y+.09)));
-diffuseColor.rgb*=mix(vec3(1.),vec3(.46,.38,.34),(1.-hairy)*smoothstep(.066,.080,(vHead.y-crown.y)*part4)); // a parting is in the shade of the hair
-if(hairy>.01){vec3 o=vHead-crown;float a=atan(o.x,o.z)/6.2831853+.5;strand=.6*hn(vec2(a*170.,o.y*34.),170.)+.4*hn(vec2(a*420.+3.,o.y*60.),420.)-.5;strand*=far4;diffuseColor.rgb=mix(diffuseColor.rgb,(diffuseColor.rgb*.13+vec3(.0072,.0060,.0054))*(1.+1.9*strand),hairy);}`)
+float part=smoothstep(.058,.072,(vHead.y-crown.y)*part4);diffuseColor.rgb*=mix(vec3(1.),vec3(.42,.36,.32),(1.-hairy)*part);hairy=max(hairy,.86*part); // a parting is narrow and lies in the shade of the hair
+if(hairy>.01){vec3 o=vHead-crown,w4=normalize(cross(vec3(1.,0.,0.),pole4));float along=dot(o,pole4),a=atan(o.x,dot(o,w4))/6.2831853+.5;
+ // single strands from close by, locks as wide as a finger from further away
+ strand=(.6*hn(vec2(a*170.,along*34.),170.)+.4*hn(vec2(a*420.+3.,along*60.),420.)-.5)*far4;lock4=(.6*hn(vec2(a*46.+7.,along*9.),46.)+.4*hn(vec2(a*92.,along*16.),92.)-.5)*clamp(1.8-length(fwidth(vHead))*260.,0.,1.);
+ diffuseColor.rgb=mix(diffuseColor.rgb,(diffuseColor.rgb*.13+vec3(.0072,.0060,.0054))*(1.+1.9*strand+.9*lock4),hairy);}`)
+   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=1.-hairy;')
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.74-.30*strand,hairy);')
    // Hair does not shine like skin: a dull gleam that breaks up along the strands.
-   .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nvec3 dull=vec3(.012+.055*max(0.,strand));reflectedLight.directSpecular=mix(reflectedLight.directSpecular,min(reflectedLight.directSpecular*.5,dull),hairy);reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,min(reflectedLight.indirectSpecular*.5,dull),hairy);')};skin.customProgramCacheKey=()=>'head4'}
+   .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+vec3 dull=vec3(.012+.055*max(0.,strand));reflectedLight.directSpecular=mix(reflectedLight.directSpecular,min(reflectedLight.directSpecular*.5,dull),hairy);reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,min(reflectedLight.indirectSpecular*.5,dull),hairy);
+if(hairy>.01)${gleam('hairy','strand','lock4')}`)};skin.customProgramCacheKey=()=>'head5'
  // The place of every point round the two forearms and along them, in metres from the wrist.
  const arm=new Float32Array(n*3);for(let i=0;i<n;i++)arm[3*i+2]=-9;
  if(d.bare||d.sleeves)for(const q of ['L_','R_']){const at=v3(),H=bones[q+'Hand'].p,ax=H.clone().sub(bones[q+'Forearm'].p).normalize(),e1=v3(0,0,1).addScaledVector(ax,-ax.z).normalize(),e2=ax.clone().cross(e1),own=d.bones.map(([name])=>name===q+'Hand'||name===q+'Forearm');for(let i=0;i<n;i++){let w=0;for(let k=0;k<4;k++)if(own[fine.ji[4*i+k]])w+=fine.jw[4*i+k];if(w>127){at.fromArray(pos,3*i).sub(H).divideScalar(size);arm[3*i]=at.dot(e1);arm[3*i+1]=at.dot(e2);arm[3*i+2]=at.dot(ax)}}}

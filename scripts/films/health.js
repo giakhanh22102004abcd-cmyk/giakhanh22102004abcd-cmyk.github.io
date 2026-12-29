@@ -8,7 +8,7 @@ const A=5.2,B=10.6,C=15,D=21,E=26.6,CUTS=[A,B,D],P=D+2.55; // P: the cut from th
 /* Four scenes: the consulting room, the wall with three hundred boards, the scale, the consulting room again. */
 const WX=25,WY=12,BW=.170,BH=.205,PX=.188,PY=.226,WR=7,WALL2=v3(0,1.62,-2.2); // the wall: columns, rows, one board, the pitch, its bend
 // While the record is entered, the one who writes stays in view and her record stands beside her, on phones below her.
-const UPRIGHT=self.wide&&self.wide.cx[0]<.6,LAY=UPRIGHT?{k:1.16,x:-.456,y:-.24}:{k:.90,x:.03,y:.0};
+const UPRIGHT=self.wide?.tall,LAY=UPRIGHT?{k:1.16,x:-.456,y:-.24}:{k:.90,x:.03,y:.0};
 const clinic=path([[0,-.12,1.02,.05,4.5,.14,-.72],...(UPRIGHT?[[1.6,.06,.98,.08,3.9,.16,-.40],[2.9,.52,.68,.10,3.25,.19,-.08],[A-.5,.57,.66,.10,3.1,.17,.08],[A+1.2,.57,.66,.10,3.05,.17,.16]]
  :[[1.6,.08,1.02,.08,3.9,.16,-.40],[2.9,.57,1.06,.10,3.25,.15,-.08],[A-.5,.63,1.10,.10,3.1,.14,.08],[A+1.2,.63,1.12,.10,3.0,.13,.16]]),
  [D-.3,.04,1.20,1.42,4.2,.06,4.75],[D+1.5,.04,1.20,1.42,4.1,.06,4.95],[E-1.1,.04,1.20,1.42,3.9,.06,5.35],[E,-.12,1.02,.05,4.5,.14,2*PI-.72]]);
@@ -22,7 +22,7 @@ self.film={
  camera(t){const [i,x]=sceneAt(t),n=x?pass===1?i:pass===2?i+1:x>.5?i+1:i:i;
   // After the scale comes the tablet, as the one who holds it sees it.
   if(n===3&&t<P&&self.held){const u=(t-D+.1)/(P-D+.1);return {...held,far:mix(.56,.50,u*u*(3-2*u)),turn:held.turn+mix(-.04,.04,u)}}
-  if(n===0&&self.wide){const q=S(1.4,2.9,t);return {...clinic(t),frame:{square:{cx:.58,cy:mix(.46,.44,q),zoom:mix(1.52,1.35,q)},wide:{cx:mix(.64,.625,q),cy:.44,zoom:mix(1.12,1.17,q)}}}}
+  if(n===0&&self.wide){const q=S(1.4,2.9,t);return {...clinic(t),frame:{square:{cx:.58,cy:mix(.46,.44,q),zoom:mix(1.52,1.35,q)},wide:{cx:mix(.55,.60,q),cy:.44,zoom:mix(1.10,1.20,q)}}}}
   return [clinic,boards,self.wide||self.trial?near:counter,clinic][n](t)},
  async build(scene){
   await useInter();
@@ -135,7 +135,7 @@ self.film={
   // How the tablet is held, and the finger that goes along the reasons on it.
   const heldAt=nurse.read('R',1,{at:[-.02,1.17,.36],hold:ATEDGE,lean:.04,look:.66,grip:'tablet'}),onReasons=t=>{const k=S(D+.5,D+1.2,t)+S(D+1.35,D+2.1,t);return nurse.tap('L',onGlass(heldAt,k<1?mix(.036,.048,k):mix(.048,.084,k-1),k<1?mix(-.012,.047,k):mix(.047,.023,k-1),.0012+.010*(1-min(1,k))+.004*sin(PI*clamp(k-1))),[-.34,.02,.90],[-.80,.54,.14])};
   const standing=()=>{nurse.root.position.set(.14,0,1.62);nurse.root.rotation.y=-1.95};
-  standing();nurse.pose({hands:{R:heldAt,L:onReasons(D+2)},nod:.34,turn:-.05,bow:.03});self.held=onto(page,{side:-.02,over:.46,dx:.004,dy:-.010,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.50,cy:.48,zoom:1.16}}});self.subject=[nurse.root];
+  standing();nurse.pose({hands:{R:heldAt,L:onReasons(D+2)},nod:.34,turn:-.05,bow:.03});self.held=onto(page,{side:-.02,over:.46,dx:.004,dy:-.010,frame:{wide:{cx:.55,cy:.50,zoom:1},square:{cx:.50,cy:.48,zoom:1.16}}});self.subject=[nurse.root];
   return (t,i,c)=>{
    aim(c);nurse.feel({smile:.5},hump(D+1.0,D+1.3,E-1.7,E-1.4,t));guest.feel({smile:t>D?.45:.15},hump(.5,.7,1.7,1.9,t));
    const [i0,x0]=sceneAt(t),now=i0+(dissolve(x0)>.5&&x0>0?1:0),office=now===0||now===3,talk=now===3&&t<E-.02;
