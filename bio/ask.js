@@ -180,7 +180,7 @@ window.liveAsk = (() => {
 
   const store = {get: key => { try { return localStorage.getItem(key); } catch { return null; } }, set: (key, value) => { try { localStorage.setItem(key, value); } catch {} }};
   const near = name => fetch(new URL(name, document.baseURI)).then(answer => { if (!answer.ok) throw new Error('not found'); return answer; }), told = {};
-  const words = lang => told[lang] = told[lang] || near(`says/${lang}.json?v=6`).then(answer => answer.json()).catch(error => { delete told[lang]; throw error; });
+  const words = lang => told[lang] = told[lang] || near(`says/${lang}.json?v=7`).then(answer => answer.json()).catch(error => { delete told[lang]; throw error; });
 
   // Answers it has to work out first, and gives in writing
   const clock = () => new Date(Date.now() + 25200000), day = new Intl.DateTimeFormat('vi', {weekday: 'long', timeZone: 'UTC'}), day_en = new Intl.DateTimeFormat('en', {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC'});      // his clock, in Da Nang

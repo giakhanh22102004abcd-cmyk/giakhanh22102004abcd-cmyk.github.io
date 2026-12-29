@@ -352,10 +352,10 @@ def cau(t, tts, may, doc, so, C):   # một câu: đọc nhiều lần, lấy b�
         a = got(np.array(tts.generate(doc, sid=0, speed=1 / (cham * C)).samples, dtype=np.float32)); chu, _ = nghe(may, a); d = SequenceMatcher(None, chuan(doc, t), chuan(chu, t), autojunk=False).ratio(); lan.append((d, a, chu))
         if len([1 for x in lan if x[0] > .985]) >= 3: break
     top = max(x[0] for x in lan); dung = sorted([x for x in lan if x[0] > top - .004], key=lambda x: len(x[1])); d, a, chu = dung[len(dung) // 2]; return a / max(.05, np.sqrt(np.mean(a ** 2))) * .09, d, chu
-# Ngón tay robot giơ lên giữa câu: [giây, dấu]. one, two, three, ten: đếm; good: giơ ngón cái. Đọc lại câu nào thì nghe rồi chỉnh giây ở đây
+# Ngón tay robot giơ lên giữa câu: [giây, dấu]. one, two, three, ten: đếm; good: giơ ngón cái; leaf, bees, heart: mở màn hình ánh sáng của dự án ấy. Đọc lại câu nào thì nghe rồi chỉnh giây ở đây
 TAY = {
-    'vi': {'projects': [(.5, 'ten'), (1.6, 'one'), (3.05, 'two'), (4.25, 'three')], 'prizes': [(2.25, 'three'), (3.35, 'one')], 'why': [(.75, 'ten'), (1.8, 'three'), (3.0, 'one')], 'durian': [(5.75, 'good')], 'fine': [(1.0, 'good')], 'done': [(.06, 'good')], 'do1': [(.06, 'good')], 'won': [(.06, 'good')]},
-    'en': {'projects': [(.85, 'ten'), (2.15, 'one'), (4.3, 'two'), (5.7, 'three')], 'prizes': [(4.4, 'one'), (5.1, 'three')], 'why': [(1.1, 'ten'), (2.4, 'three'), (4.4, 'one')], 'durian': [(8.6, 'good')], 'fine': [(.1, 'good')], 'done': [(.06, 'good')], 'do1': [(.06, 'good')], 'won': [(.06, 'good')]}
+    'vi': {'projects': [(.5, 'ten'), (1.6, 'one'), (1.65, 'leaf'), (3.05, 'two'), (3.1, 'bees'), (4.25, 'three'), (4.3, 'heart')], 'prizes': [(2.25, 'three'), (3.35, 'one')], 'why': [(.75, 'ten'), (1.8, 'three'), (3.0, 'one')], 'durian': [(.4, 'leaf'), (5.75, 'good')], 'bees': [(.4, 'bees')], 'stroke': [(.4, 'heart')], 'ai': [(3.9, 'leaf')], 'farmer': [(1.0, 'leaf')], 'doctor': [(1.0, 'heart')], 'fine': [(1.0, 'good')], 'done': [(.06, 'good')], 'do1': [(.06, 'good')], 'won': [(.06, 'good')]},
+    'en': {'projects': [(.85, 'ten'), (2.15, 'one'), (2.2, 'leaf'), (4.3, 'two'), (4.35, 'bees'), (5.7, 'three'), (5.75, 'heart')], 'prizes': [(4.4, 'one'), (5.1, 'three')], 'why': [(1.1, 'ten'), (2.4, 'three'), (4.4, 'one')], 'durian': [(.4, 'leaf'), (8.6, 'good')], 'bees': [(.4, 'bees')], 'stroke': [(.4, 'heart')], 'ai': [(5.5, 'leaf')], 'farmer': [(1.0, 'leaf')], 'doctor': [(1.0, 'heart')], 'fine': [(.1, 'good')], 'done': [(.06, 'good')], 'do1': [(.06, 'good')], 'won': [(.06, 'good')]}
 }
 if __name__ == '__main__':
     CHI = set(sys.argv[4].split(',')) if len(sys.argv) > 4 else None
