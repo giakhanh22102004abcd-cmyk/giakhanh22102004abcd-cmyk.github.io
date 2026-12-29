@@ -20,8 +20,8 @@ jobs:
           (cd /tmp/g; for f in tts-models/vits-piper-vi_VN-vais1000-medium tts-models/vits-piper-en_US-ljspeech-medium asr-models/sherpa-onnx-zipformer-vi-int8-2025-04-20 asr-models/sherpa-onnx-zipformer-small-en-2023-06-26; do curl -sSL https://github.com/k2-fsa/sherpa-onnx/releases/download/$f.tar.bz2 | tar xj; done; ls)
           cp bio/says/vi.json bio/says/en.json /tmp/ra/
           export PYTHONDONTWRITEBYTECODE=1
-          for t in vi en; do for n in guess unsure notdigit goodeye misread is0 is1 is2 is3 is4 is5 is6 is7 is8 is9; do for i in $(seq 14); do python3 -u bio/nguon/dap.py /tmp/g /tmp/ra $t $n > /tmp/noi.log 2>&1 || { tail -30 /tmp/noi.log; exit 1; }; grep -aq 'câu nào cũng đúng' /tmp/noi.log && break; done; echo "$t $n lần $i" $(grep -av 'csrc\|sample_rate' /tmp/noi.log | tail -2 | tr '\n' ' '); done; done
+          for t in vi; do for n in is3 is8; do for i in $(seq 14); do python3 -u bio/nguon/dap.py /tmp/g /tmp/ra $t $n > /tmp/noi.log 2>&1 || { tail -30 /tmp/noi.log; exit 1; }; grep -aq 'câu nào cũng đúng' /tmp/noi.log && break; done; echo "$t $n lần $i" $(grep -av 'csrc\|sample_rate' /tmp/noi.log | tail -2 | tr '\n' ' '); done; done
           cp /tmp/ra/*.mp3 /tmp/ra/vi.json /tmp/ra/en.json bio/says/
           ls bio/says | wc -l
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add bio && git commit -q -m 'Bio: tiếng nói cho trò đoán số' && git pull -q --rebase && git push -q
+          git add bio && git commit -q -m 'Bio: đọc rõ hơn số ba và số tám' && git pull -q --rebase && git push -q
