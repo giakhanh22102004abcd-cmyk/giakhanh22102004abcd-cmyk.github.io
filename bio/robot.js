@@ -521,8 +521,11 @@ window.liveRobot = async function ({desk, chip, still, bubble, day, off = false}
   // What he works on: it looks at the two words, one after the other, and its face shows a seedling, for which it stretches, and then a heartbeat, which goes through it
   const works = () => {
     const [farm, health] = ['.farm', '.health'].map(word => [...desk.querySelectorAll(word)].map(middle).find(Boolean)); if (!farm || !health) return false;
-    aim = farm; say('sprout'); soon(.5, () => { stretch(arms, 1.75, .55, .30); squash.to = -.07; }); soon(1.9, () => { point(false); squash.to = 0; }); soon(2.0, () => { aim = health; say('pulse'); }); for (const at of [2.35, 2.55, 3.35, 3.55]) soon(at, () => { squash.v += .9; }); soon(4.3, rest); return true;
+    aim = farm; say('sprout'); soon(.5, () => { projects('leaf'); }); soon(1.0, () => { aim = beside(); shown_at(); squash.v += 1.2; }); soon(2.7, () => { point(false); aim = health; say('pulse'); projects('heart'); }); soon(3.4, () => { aim = beside(); shown_at(); }); for (const at of [3.05, 3.25, 4.05, 4.25]) soon(at, () => { squash.v += .9; }); soon(5.3, () => { rest(); lab?.closes(); }); return true;
   };
+  // His projects on a screen of light beside it; it points at them
+  const PROJECTS = {leaf: ['Lá sầu riêng', 'Durian leaf'], bees: ['Tiếng ong', 'Bee sounds'], heart: ['Khám đột quỵ', 'Stroke check']}, beside = () => [STAND[0] + .36, STAND[1] + .16, .34], shown_at = () => stretch([arms[1]], 1.42, .10, .85, 'one');
+  const projects = what => { if (!lab) return; const wide_ = tall ? .29 : .27, high = wide_ * .72; sounds('open'); lab.opens(false, what, PROJECTS[what][+(document.documentElement.lang === 'en')], () => [STAND[0] + .150 + wide_ / 2, STAND[1] + (tall ? .125 : .130), .035], wide_, high); };
   // Its hands speak along with it: an open hand to one side or the other, both of them, a hand on its heart, one that counts; and it nods, and tilts its head
   const GESTURES = [[[1.05, .55, .95], 0], [0, [1.05, .55, .95]], [[1.10, .45, .80], [1.10, .45, .80]], [0, [.72, 1.25, 1.45]], [[1.85, .95, .75, 'one'], 0], [0, [1.85, .95, .75, 'one']], [[.85, .95, 1.30], [.85, .95, 1.30]], [0, 0]]; let gesture = -1, counted = 0;      // counted: until when its hand has something to show
   const gestures = () => {
@@ -579,7 +582,7 @@ window.liveRobot = async function ({desk, chip, still, bubble, day, off = false}
   };
   /* Left alone, it does one thing after the other. Each of them says itself when it is over. */
   const acts = {
-    works() { if (works()) next(4.5); else live(); },
+    works() { if (works()) next(5.5); else live(); },
     him() { aim = HIM; soon(.35, () => { stretch([arms[1]], 1.70, .75, .70); }); for (let i = 0; i < 5; i++) soon(.6 + i * .17, () => { arms[1][1].to = i % 2 ? .75 : .10; }); soon(1.6, () => { point(false); }); soon(2.0, () => { aim = null; }); next(2.1); },      // it waves to him
     number() { aim = number(); lean.to = .09; point(true); desk.dispatchEvent(new Event('number')); soon(1.0, () => { aim = calls(); }); soon(2.4, rest); next(2.6); },
     places() { aim = places(); stretch([arms[1]], 1.35, .10, .85); fingers(1, 'one'); desk.dispatchEvent(new Event('glance')); soon(.2, () => jump(.60)); soon(1.7, rest); next(1.9); },
@@ -836,7 +839,7 @@ window.liveRobot = async function ({desk, chip, still, bubble, day, off = false}
     if (fitted !== where()) fit(); paint(); if (!there || document.hidden) return;
     if (busy > .004 || life > 0) frame = requestAnimationFrame(loop); else if (plan.length) nap = setTimeout(wake, max(0, (min(...plan.map(p => p.at)) - clock()) * 1000));
   }
-  const lab = still ? null : window.liveLab?.({desk, canvas, spring, mul, joint, move, at: seen_, hand: i => hand_(i), clock, line: () => line(), press, puff, noise: what => sounds(what), OAK, MOODS, SHAPES}); lab?.place(() => [STAND[0], STAND[1] + .075, STAND[2] + .10], () => m);
+  const lab = still ? null : window.liveLab?.({desk, canvas, spring, mul, joint, move, at: seen_, hand: i => hand_(i), clock, line: () => line(), press, puff, noise: what => sounds(what), OAK, MOODS, SHAPES}); lab?.place(() => lap.x > .4 || lab.plan.on ? [STAND[0], STAND[1] + .075, STAND[2] + .10] : [STAND[0] + .036, STAND[1] + up + .118, STAND[2] + .062], () => m);      // the light comes from its computer, or else from the badge on its jacket
   let once_ = 1e3, asked_ = false; const costs = () => { const dot = new Uint8Array(4), t = performance.now(); paint(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot); const took = performance.now() - t; lazy = took > 9; heavy = min(took, once_) > 26; once_ = took; return took; };      // how long one picture of it takes: where that is long, it keeps still between two things it does
   const ears = new AbortController(), hear = (who, what, act) => who.addEventListener(what, act, {passive: true, signal: ears.signal});
   const leave = () => { const kept = errand; errand = null; gone = true; cancelAnimationFrame(frame); clearTimeout(nap); ears.abort(); watch.disconnect(); lab?.leave(); canvas.remove(); touch.remove(); grab.remove(); flight?.el.remove(); wand?.remove(); for (const b of soap) b.el.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); kept?.(); };
@@ -950,7 +953,7 @@ window.liveRobot = async function ({desk, chip, still, bubble, day, off = false}
       if (still || first) return; meter = how; wide = shape_ || null; rouse(); forget(); rest(); talk.to = how ? 1 : 0; if (how) { soon(.45, gestures); if (away()) home(null, .5); else if (!held && !up) jump(.50); } else { squash.to = 0; field(''); glad.to = 1; soon(1.2, () => { glad.to = 0; if (out()) home(null, .5); }); soon(4, live); } wake();
     },
     does(what) {
-      if (still || first || held || !meter) return; point(false); wave = min(wave, .01); field(what === 'farm' || what === 'health' ? what : ''); glad.to = 0;
+      if (still || first || held || !meter) return; if (PROJECTS[what]) { if (!lab) return; projects(what); if (clock() > counted) { counted = clock() + 1.5; aim = beside(); shown_at(); soon(1.5, () => { aim = null; }); } return wake(); } point(false); wave = min(wave, .01); field(what === 'farm' || what === 'health' ? what : ''); glad.to = 0;
       if (what === 'hello') { aim = null; wave = 1.3; } else if (what === 'him') { aim = HIM; stretch([arms[1]], .95, .30, .70); } else if (what === 'number') { if (!lazy && steps(null, .85)) { wake(); return tall; } aim = number(); point(true); } else if (what === 'call') { aim = middle(desk.querySelector('.call')); point(true); }
       else if (what === 'you') aim = null; else if (what === 'ten' || FINGERS[what]) { counted = clock() + 1.15; aim = null; if (what === 'good') good(); else stretch(what === 'ten' ? arms : [arms[1]], 1.40, 1.35, .80, what); nod.v += .8; }      // it counts on its fingers
       else aim = [...desk.querySelectorAll('.' + what)].map(middle).find(Boolean) || null;
