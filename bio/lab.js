@@ -19,7 +19,7 @@ window.liveLab = ({desk, canvas, spring, mul, joint, move, at, hand, clock, line
   const KINDS = {
     leaf: name => `<b>${name}</b>${LEAF}<em>${english() ? '97.4%' : '97,4%'}</em>`, bees: name => `<b>${name}</b>${BEES}`, heart: name => `<b>${name}</b>${HEART}`,
     code: name => `<b>${name}</b><div class="lines"></div>`, net: name => `<b>${name}</b>${NET}<em>12%</em>`, plan: name => `<b>${name}</b><div class="grid"></div><div class="ring"></div>`,
-    sum: name => { const gaps = name.split(' ').length - 1, n = name.length - gaps; let i = 0; return `<div class="sum" style="--f:${(86 / (.63 * n + .30 * gaps)).toFixed(2)}">${[...name].map(c => c === ' ' ? '<u></u>' : `<em style="--i:${i++}">${c}</em>`).join('')}</div>`; }      // his number, figure by figure
+    sum: name => { const gaps = name.split(' ').length - 1, n = name.length - gaps; let i = 0; return `<div class="sum" style="--f:${Math.min(13.2, 86 / (.63 * n + .30 * gaps)).toFixed(2)}">${[...name].map(c => c === ' ' ? '<u></u>' : `<em style="--i:${i++}">${c}</em>`).join('')}</div>`; }      // his number, figure by figure
   };
   const lay = () => {                         // where they stand on the page, seen from wherever the eye is
     if (!screens.size) return; const [px, py] = at(lap()), k = scale();
