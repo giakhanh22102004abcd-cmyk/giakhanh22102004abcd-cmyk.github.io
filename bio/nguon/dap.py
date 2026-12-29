@@ -152,6 +152,14 @@ DAP = {'vi': {
  'follow': [('Làm theo anh nhé!', 'Làm theo anh nhé!', .1, '', 0)],
  'kid1': [('Em chào anh! Em chào cả nhà!', 'Em chào anh! Em chào cả nhà!', .1, '', 0)],
  'kid2': [('Em làm được rồi!', 'Em làm được rồi!', .1, '', 0)],
+ 'callme': [('Gọi cho Khánh nhé!', 'Gọi cho Khánh nhé!', .1, '', 0)],
+ 'coffee': [('Cà phê với Khánh nhé!', 'Cà phê với Khánh nhé!', .1, '', 0)],
+ 'yum': [('Ngon quá!', 'Ngon quá!', .1, '', 0)],
+ 'cool': [('Nhìn mình có ngầu không?', 'Nhìn mình có ngầu không?', .1, '', 0)],
+ 'tie': [('Chỉnh tề rồi nhé!', 'Chỉnh tề rồi nhé!', .1, '', 0)],
+ 'count': [('Một.', 'Một', .5, '', 0), ('Hai.', 'Hai', .5, '', 0), ('Ba.', 'Ba', .5, '', 0), ('Mười!', 'Mười!', .1, '', 0)],
+ 'heart': [('Tặng bạn trái tim nè!', 'Tặng bạn trái tim nè!', .1, '', 0)],
+ 'late': [('Giờ này gọi được nè!', 'Giờ này gọi được nè!', .1, '', 0)],
  'sleepy': [('Mình buồn ngủ quá. Mình chợp mắt một chút nhé!', 'Mình buồn ngủ quá. Mình chợp mắt một chút nhé!', .1, '', 0)],
  'woke': [('Ơ, mình ngủ quên mất! Chào bạn nhé.', 'Ơ, mình ngủ quên mất! Chào bạn nhé.', .1, '', 0)],
  'online': [('Khánh đang on lai. Bạn gọi được ngay!', 'Khánh đang online. Bạn gọi được ngay!', .1, 'call', 0)],
@@ -320,6 +328,14 @@ DAP = {'vi': {
  'follow': [('Do what I do!', 'Do what I do!', .1, '', 0)],
  'kid1': [('Hello, big brother! Hello, everyone!', 'Hello, big brother! Hello, everyone!', .1, '', 0)],
  'kid2': [('I did it!', 'I did it!', .1, '', 0)],
+ 'callme': [('Give him a call!', 'Give him a call!', .1, '', 0)],
+ 'coffee': [('How about a coffee with him?', 'How about a coffee with him?', .1, '', 0)],
+ 'yum': [('So good!', 'So good!', .1, '', 0)],
+ 'cool': [('Do I look cool?', 'Do I look cool?', .1, '', 0)],
+ 'tie': [('Now I am ready!', 'Now I am ready!', .1, '', 0)],
+ 'count': [('One.', 'One', .3, '', 0), ('Two.', 'Two', .3, '', 0), ('Three.', 'Three', .3, '', 0), ('Ten!', 'Ten!', .1, '', 0)],
+ 'heart': [('This heart is for you!', 'This heart is for you!', .1, '', 0)],
+ 'late': [('This is a good time to call!', 'This is a good time to call!', .1, '', 0)],
  'sleepy': [('I am so sleepy. Time for a little nap!', 'I am so sleepy. Time for a little nap!', .1, '', 0)],
  'woke': [('Oh, I fell asleep! Hello there.', 'Oh, I fell asleep! Hello there.', .1, '', 0)],
  'online': [('He is online. You can call him now!', 'He is online. You can call him now!', .1, 'call', 0)],
@@ -352,10 +368,37 @@ def cau(t, tts, may, doc, so, C):   # một câu: đọc nhiều lần, lấy b�
         a = got(np.array(tts.generate(doc, sid=0, speed=1 / (cham * C)).samples, dtype=np.float32)); chu, _ = nghe(may, a); d = SequenceMatcher(None, chuan(doc, t), chuan(chu, t), autojunk=False).ratio(); lan.append((d, a, chu))
         if len([1 for x in lan if x[0] > .985]) >= 3: break
     top = max(x[0] for x in lan); dung = sorted([x for x in lan if x[0] > top - .004], key=lambda x: len(x[1])); d, a, chu = dung[len(dung) // 2]; return a / max(.05, np.sqrt(np.mean(a ** 2))) * .09, d, chu
-# Ngón tay robot giơ lên giữa câu: [giây, dấu]. one, two, three, ten: đếm; good: giơ ngón cái; leaf, bees, heart: mở màn hình ánh sáng của dự án ấy. Đọc lại câu nào thì nghe rồi chỉnh giây ở đây
+# Tay robot làm gì giữa câu: [giây, dấu]. one, two, three, ten: đếm; good: giơ ngón cái; leaf, bees, heart: mở màn hình ánh sáng của dự án ấy; call: chỉ nút gọi, tay kia ra dấu gọi nhé;
+# những dấu còn lại (me, shrug, pray, shh, cheek, clap, no, think, ear…) ở MIME trong robot.js. Đọc lại câu nào thì nghe rồi chỉnh giây ở đây
 TAY = {
-    'vi': {'projects': [(.5, 'ten'), (1.6, 'one'), (1.65, 'leaf'), (3.05, 'two'), (3.1, 'bees'), (4.25, 'three'), (4.3, 'heart')], 'prizes': [(2.25, 'three'), (3.35, 'one')], 'why': [(.75, 'ten'), (1.8, 'three'), (3.0, 'one')], 'durian': [(.4, 'leaf'), (5.75, 'good')], 'bees': [(.4, 'bees')], 'stroke': [(.4, 'heart')], 'ai': [(3.9, 'leaf')], 'farmer': [(1.0, 'leaf')], 'doctor': [(1.0, 'heart')], 'fine': [(1.0, 'good')], 'done': [(.06, 'good')], 'do1': [(.06, 'good')], 'won': [(.06, 'good')]},
-    'en': {'projects': [(.85, 'ten'), (2.15, 'one'), (2.2, 'leaf'), (4.3, 'two'), (4.35, 'bees'), (5.7, 'three'), (5.75, 'heart')], 'prizes': [(4.4, 'one'), (5.1, 'three')], 'why': [(1.1, 'ten'), (2.4, 'three'), (4.4, 'one')], 'durian': [(.4, 'leaf'), (8.6, 'good')], 'bees': [(.4, 'bees')], 'stroke': [(.4, 'heart')], 'ai': [(5.5, 'leaf')], 'farmer': [(1.0, 'leaf')], 'doctor': [(1.0, 'heart')], 'fine': [(.1, 'good')], 'done': [(.06, 'good')], 'do1': [(.06, 'good')], 'won': [(.06, 'good')]}
+    'vi': {'projects': [(.5, 'ten'), (1.6, 'one'), (1.65, 'leaf'), (3.05, 'two'), (3.1, 'bees'), (4.25, 'three'), (4.3, 'heart')], 'prizes': [(2.25, 'three'), (3.35, 'one')], 'why': [(.75, 'ten'), (1.8, 'three'), (3, 'one')], 'durian': [(.4, 'leaf'), (5.75, 'good')], 'bees': [(.4, 'bees')], 'stroke': [(.4, 'heart')],
+        'ai': [(3.9, 'leaf')], 'farmer': [(.06, 'clap'), (1, 'leaf')], 'doctor': [(.06, 'clap'), (1, 'heart')], 'fine': [(1, 'good')], 'done': [(.06, 'good')], 'do1': [(.06, 'good')],
+        'won': [(.06, 'clap')], 'me': [(.06, 'me')], 'thanks': [(.06, 'no')], 'praise': [(.06, 'pray'), (.9, 'cheek')], 'scold': [(.06, 'pray')], 'love': [(.06, 'love')],
+        'bye': [(.7, 'callme')], 'joke1': [(.06, 'think'), (2.8, 'cheer')], 'joke2': [(.06, 'think'), (2.6, 'cheer')], 'joke3': [(2.4, 'me')], 'joke4': [(.06, 'think'), (2.95, 'cheer')], 'joke5': [(.06, 'think'), (2.65, 'cheer')],
+        'joke6': [(.06, 'think'), (2.3, 'cheer')], 'sing': [(.06, 'cheek')], 'unknown1': [(.06, 'shrug'), (1.15, 'call')], 'unknown2': [(.06, 'shrug')], 'dunno': [(.06, 'shrug')], 'again': [(.06, 'ear')],
+        'hey': [(.06, 'ear')], 'hey2': [(.06, 'me')], 'name': [(.06, 'shrug')], 'age': [(1.1, 'short')], 'suit': [(.06, 'tie')], 'eat': [(1.25, 'belly')],
+        'sad': [(.06, 'me')], 'good': [(.06, 'clap')], 'likes': [(.06, 'me')], 'friend': [(.06, 'good')], 'clever': [(.06, 'little')], 'morning': [(.95, 'cheer')],
+        'newyear': [(.95, 'cheer')], 'birthday': [(.06, 'clap')], 'weather': [(.06, 'shrug')], 'written': [(.06, 'good')], 'known': [(.06, 'me')], 'noname': [(.06, 'pray')],
+        'game': [(.06, 'good')], 'lost': [(.06, 'cheer')], 'buy': [(.06, 'no')], 'tongues': [(.55, 'two')], 'sorry': [(.06, 'no')], 'laugh': [(.06, 'clap')],
+        'wrong': [(.06, 'shrug')], 'scared': [(.06, 'fright')], 'dream': [(.06, 'think'), (.95, 'call')], 'secret': [(.06, 'shh')], 'single': [(.06, 'no')], 'proud': [(.06, 'pray'), (.95, 'tie')],
+        'hungry': [(.06, 'belly')], 'named': [(.06, 'clap')], 'learn': [(.06, 'one'), (1.55, 'two')], 'made': [(.06, 'me')], 'city': [(.55, 'one'), (1.3, 'two'), (1.95, 'three')], 'missed': [(.06, 'shrug')],
+        'waits': [(.06, 'shrug')], 'gender': [(.06, 'me'), (1.45, 'no')], 'size': [(.06, 'short')], 'family': [(1.75, 'short')], 'luck': [(.06, 'pray'), (1.5, 'good')], 'nice': [(.06, 'love')],
+        'truly': [(.06, 'me')], 'wishes': [(.06, 'pray')], 'knowshim': [(.06, 'clap'), (1, 'call')], 'looks': [(.9, 'cheek')], 'pay': [(.06, 'good')], 'callback': [(.06, 'good')],
+        'meetup': [(.06, 'good'), (1, 'call')], 'hire': [(.06, 'good'), (.8, 'call')]},
+    'en': {'projects': [(.85, 'ten'), (2.15, 'one'), (2.2, 'leaf'), (4.3, 'two'), (4.35, 'bees'), (5.7, 'three'), (5.75, 'heart')], 'prizes': [(4.4, 'one'), (5.1, 'three')], 'why': [(1.1, 'ten'), (2.4, 'three'), (4.4, 'one')], 'durian': [(.4, 'leaf'), (8.6, 'good')], 'bees': [(.4, 'bees')], 'stroke': [(.4, 'heart')],
+        'ai': [(5.5, 'leaf')], 'farmer': [(.06, 'clap'), (1, 'leaf')], 'doctor': [(.06, 'clap'), (1, 'heart')], 'fine': [(.1, 'good')], 'done': [(.06, 'good')], 'do1': [(.06, 'good')],
+        'won': [(.06, 'clap')], 'me': [(.06, 'me')], 'thanks': [(.06, 'no')], 'praise': [(.06, 'pray'), (1.12, 'cheek')], 'scold': [(.06, 'pray')], 'love': [(.06, 'love')],
+        'bye': [(.77, 'callme')], 'joke1': [(.06, 'think'), (3.01, 'cheer')], 'joke2': [(.06, 'think'), (2.83, 'cheer')], 'joke3': [(3, 'me')], 'joke4': [(.06, 'think'), (3.01, 'cheer')], 'joke5': [(.06, 'think'), (3.27, 'cheer')],
+        'joke6': [(.06, 'think'), (2.92, 'cheer')], 'sing': [(.06, 'cheek')], 'unknown1': [(.06, 'shrug'), (1.59, 'call')], 'unknown2': [(.06, 'shrug')], 'dunno': [(.06, 'shrug')], 'again': [(.06, 'ear')],
+        'hey': [(.06, 'ear')], 'hey2': [(.06, 'me')], 'name': [(.06, 'shrug')], 'age': [(1.32, 'short')], 'suit': [(.06, 'tie')], 'eat': [(1.77, 'belly')],
+        'sad': [(.06, 'me')], 'good': [(.06, 'clap')], 'likes': [(.06, 'me')], 'friend': [(.06, 'good')], 'clever': [(.06, 'little')], 'morning': [(.95, 'cheer')],
+        'newyear': [(1.22, 'cheer')], 'birthday': [(.06, 'clap')], 'weather': [(.06, 'shrug')], 'written': [(.06, 'good')], 'known': [(.06, 'me')], 'noname': [(.06, 'pray')],
+        'game': [(.06, 'good')], 'lost': [(.06, 'cheer')], 'buy': [(.06, 'no')], 'tongues': [(.8, 'two')], 'sorry': [(.06, 'no')], 'laugh': [(.06, 'clap')],
+        'wrong': [(.06, 'shrug')], 'scared': [(.06, 'fright')], 'dream': [(.06, 'think'), (1.15, 'call')], 'secret': [(.06, 'shh')], 'single': [(.06, 'no')], 'proud': [(.06, 'pray'), (1.19, 'tie')],
+        'hungry': [(.06, 'belly')], 'named': [(.06, 'clap')], 'learn': [(.06, 'one'), (1.41, 'two')], 'made': [(.06, 'me')], 'city': [(.8, 'one'), (1.93, 'two'), (2.92, 'three')], 'missed': [(.06, 'shrug')],
+        'waits': [(.06, 'shrug')], 'gender': [(.06, 'me'), (1.39, 'no')], 'size': [(.06, 'short')], 'family': [(1.87, 'short')], 'luck': [(.06, 'pray'), (1.99, 'good')], 'nice': [(.06, 'love')],
+        'truly': [(.06, 'me')], 'wishes': [(.06, 'pray')], 'knowshim': [(.06, 'clap'), (1.07, 'call')], 'looks': [(1.02, 'cheek')], 'pay': [(.06, 'good')], 'callback': [(.06, 'good')],
+        'meetup': [(.06, 'good'), (1.05, 'call')], 'hire': [(.06, 'good'), (.89, 'call')]}
 }
 if __name__ == '__main__':
     CHI = set(sys.argv[4].split(',')) if len(sys.argv) > 4 else None
@@ -372,5 +415,5 @@ if __name__ == '__main__':
                 if so: figures += [round(gio + x / C, 2) for x in chia(a, so)]
                 ghep += [a.astype(np.float32), np.zeros(int(nghi * HZ * C), np.float32)]; gio += dai + nghi
             sf.write(f'{RA}/tho.wav', robot(np.concatenate(ghep)), round(24000 * C / CAO)); subprocess.run(['ffmpeg', '-nostdin', '-y', '-v', 'error', '-i', f'{RA}/tho.wav', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '40k', f'{RA}/{t}-{ten}.mp3'], check=True, timeout=60, stdin=subprocess.DEVNULL)
-            ra[ten] = {'end': round(gio, 2), 'lines': lines, 'does': sorted(does + [list(x) for x in TAY[t].get(ten, [])], key=lambda x: x[0]), **({'figures': figures} if figures else {})}; print(t, ten, f'{gio:.2f}', flush=True)
+            ra[ten] = {'end': round(gio, 2), 'lines': lines, 'does': sorted([x for x in does if x[1] not in ('call',) or not any(y == 'call' for _, y in TAY[t].get(ten, []))] + [list(x) for x in TAY[t].get(ten, [])], key=lambda x: x[0]), **({'figures': figures} if figures else {})}; print(t, ten, f'{gio:.2f}', flush=True)
         json.dump(ra, open(f'{RA}/{t}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print('CHƯA THẬT ĐÚNG:' if kem else 'câu nào cũng đúng', *kem, sep='\n   ')
