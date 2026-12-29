@@ -153,6 +153,12 @@ DAP = {'vi': {
  'kid1': [('Em chào anh! Em chào cả nhà!', 'Em chào anh! Em chào cả nhà!', .1, '', 0)],
  'kid2': [('Em làm được rồi!', 'Em làm được rồi!', .1, '', 0)],
  'callme': [('Gọi cho Khánh nhé!', 'Gọi cho Khánh nhé!', .1, '', 0)],
+ 'beam': [('Có liền!', 'Có liền!', .16, 'you', 0), ('Bạn nhìn nè!', 'Bạn nhìn nè!', .1, 'you', 0)],
+ 'beamwho': [('Được chứ!', 'Được chứ!', .2, 'you', 0), ('Bạn tên gì, để mình viết?', 'Bạn tên gì để mình viết?', .1, 'you', 0)],
+ 'beamno': [('Chữ này mình không viết được.', 'Chữ này mình không viết được.', .25, 'you', 0), ('Thử tên bạn nhé?', 'Thử tên bạn nhé?', .1, 'you', 0)],
+ 'hours': [('Khoảng lúc nào thì tiện cho bạn?', 'Khoảng lúc nào thì tiện cho bạn?', .1, 'you', 0)],
+ 'guest': [('Bạn muốn mình chào ai?', 'Bạn muốn mình chào ai?', .22, 'you', 0), ('Gõ tên người đó nhé!', 'Gõ tên người đó nhé!', .1, 'you', 0)],
+ 'invite': [('Xong rồi!', 'Xong rồi!', .2, 'you', 0), ('Bạn chép, rồi gửi đi nhé!', 'Bạn chép rồi gửi đi nhé!', .1, 'you', 0)],
  'coffee': [('Cà phê với Khánh nhé!', 'Cà phê với Khánh nhé!', .1, '', 0)],
  'yum': [('Ngon quá!', 'Ngon quá!', .1, '', 0)],
  'cool': [('Nhìn mình có ngầu không?', 'Nhìn mình có ngầu không?', .1, '', 0)],
@@ -329,6 +335,12 @@ DAP = {'vi': {
  'kid1': [('Hello, big brother! Hello, everyone!', 'Hello, big brother! Hello, everyone!', .1, '', 0)],
  'kid2': [('I did it!', 'I did it!', .1, '', 0)],
  'callme': [('Give him a call!', 'Give him a call!', .1, '', 0)],
+ 'beam': [('Here you go!', 'Here you go!', .16, 'you', 0), ('Look at this!', 'Look at this!', .1, 'you', 0)],
+ 'beamwho': [('Sure!', 'Sure!', .2, 'you', 0), ('What is your name?', 'What is your name?', .1, 'you', 0)],
+ 'beamno': [('I cannot write that one.', 'I cannot write that one.', .25, 'you', 0), ('Shall I try your name?', 'Shall I try your name?', .1, 'you', 0)],
+ 'hours': [('And what time suits you?', 'And what time suits you?', .1, 'you', 0)],
+ 'guest': [('Who shall I say hello to?', 'Who shall I say hello to?', .22, 'you', 0), ('Just write the name.', 'Just write the name.', .1, 'you', 0)],
+ 'invite': [('Your link is ready!', 'Your link is ready!', .2, 'you', 0), ('Copy it, and send it on.', 'Copy it and send it on.', .1, 'you', 0)],
  'coffee': [('How about a coffee with him?', 'How about a coffee with him?', .1, '', 0)],
  'yum': [('So good!', 'So good!', .1, '', 0)],
  'cool': [('Do I look cool?', 'Do I look cool?', .1, '', 0)],
@@ -384,7 +396,7 @@ TAY = {
         'hungry': [(.06, 'belly')], 'named': [(.06, 'clap')], 'learn': [(.06, 'one'), (1.55, 'two')], 'made': [(.06, 'me')], 'city': [(.55, 'one'), (1.3, 'two'), (1.95, 'three')], 'missed': [(.06, 'shrug')],
         'waits': [(.06, 'shrug')], 'gender': [(.06, 'me'), (1.45, 'no')], 'size': [(.06, 'short')], 'family': [(1.75, 'short')], 'luck': [(.06, 'pray'), (1.5, 'good')], 'nice': [(.06, 'love')],
         'truly': [(.06, 'me')], 'wishes': [(.06, 'pray')], 'knowshim': [(.06, 'clap'), (1, 'call')], 'looks': [(.9, 'cheek')], 'pay': [(.06, 'good')], 'callback': [(.06, 'good')],
-        'meetup': [(.06, 'good'), (1, 'call')], 'hire': [(.06, 'good'), (.8, 'call')]},
+        'meetup': [(.06, 'good'), (1, 'call')], 'hire': [(.06, 'good'), (.8, 'call')], 'beam': [(.06, 'good')], 'beamwho': [(.06, 'good')], 'beamno': [(.06, 'pray')], 'hours': [(.06, 'think')], 'guest': [(.06, 'good')], 'invite': [(.06, 'good')]},
     'en': {'projects': [(.85, 'ten'), (2.15, 'one'), (2.2, 'leaf'), (4.3, 'two'), (4.35, 'bees'), (5.7, 'three'), (5.75, 'heart')], 'prizes': [(4.4, 'one'), (5.1, 'three')], 'why': [(1.1, 'ten'), (2.4, 'three'), (4.4, 'one')], 'durian': [(.4, 'leaf'), (8.6, 'good')], 'bees': [(.4, 'bees')], 'stroke': [(.4, 'heart')],
         'ai': [(5.5, 'leaf')], 'farmer': [(.06, 'clap'), (1, 'leaf')], 'doctor': [(.06, 'clap'), (1, 'heart')], 'fine': [(.1, 'good')], 'done': [(.06, 'good')], 'do1': [(.06, 'good')],
         'won': [(.06, 'toss')], 'me': [(.06, 'me')], 'thanks': [(.06, 'no')], 'praise': [(.06, 'pray'), (1.12, 'cheek')], 'scold': [(.06, 'pray')], 'love': [(.06, 'love')],
@@ -398,7 +410,7 @@ TAY = {
         'hungry': [(.06, 'belly')], 'named': [(.06, 'clap')], 'learn': [(.06, 'one'), (1.41, 'two')], 'made': [(.06, 'me')], 'city': [(.8, 'one'), (1.93, 'two'), (2.92, 'three')], 'missed': [(.06, 'shrug')],
         'waits': [(.06, 'shrug')], 'gender': [(.06, 'me'), (1.39, 'no')], 'size': [(.06, 'short')], 'family': [(1.87, 'short')], 'luck': [(.06, 'pray'), (1.99, 'good')], 'nice': [(.06, 'love')],
         'truly': [(.06, 'me')], 'wishes': [(.06, 'pray')], 'knowshim': [(.06, 'clap'), (1.07, 'call')], 'looks': [(1.02, 'cheek')], 'pay': [(.06, 'good')], 'callback': [(.06, 'good')],
-        'meetup': [(.06, 'good'), (1.05, 'call')], 'hire': [(.06, 'good'), (.89, 'call')]}
+        'meetup': [(.06, 'good'), (1.05, 'call')], 'hire': [(.06, 'good'), (.89, 'call')], 'beam': [(.06, 'good')], 'beamwho': [(.06, 'good')], 'beamno': [(.06, 'pray')], 'hours': [(.06, 'think')], 'guest': [(.06, 'good')], 'invite': [(.06, 'good')]}
 }
 if __name__ == '__main__':
     CHI = set(sys.argv[4].split(',')) if len(sys.argv) > 4 else None
