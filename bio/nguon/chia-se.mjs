@@ -24,7 +24,7 @@ for (const [ten, w, h, css] of ANH) { if (process.env.CHI && process.env.CHI !==
   await p.waitForSelector('canvas.robot', {state: 'attached', timeout: 60000}); await p.waitForTimeout(400);
   if (ten === 'og') { await p.waitForSelector('.shelf.drawn', {timeout: 60000}); await p.waitForTimeout(900); }
   await p.waitForSelector('.number.cast', {timeout: 120000}); await p.waitForSelector('.reach.fired', {state: 'attached', timeout: 60000}).catch(() => {}); await p.waitForTimeout(300);
-  await p.evaluate(ten => { eval('raised').pose({}); eval('tiles')?.pose({}); eval('live').pose({looks: 24, ex: 0, ey: 0}); eval('robot').pose(ten === 'og' ? {works: [['# AI xem lá cây'], ['anh = open("la.jpg")'], ['ai = Model()'], ['ai.learn(anh)'], ['ai.predict(anh)'], ['đúng 97,4%', 'good']], hands: [[.62, .42, 1.95], [.50, .30, 1.95]], mood: 'laugh', nod: .05, yaw: .30, tilt: .06} : {hands: [[1.9, .72, .15]], glad: 1, lean: -.07, yaw: .16}); }, ten); await p.waitForTimeout(500);
+  await p.evaluate(ten => { eval('raised').pose({}); eval('tiles')?.pose({}); eval('live').pose({looks: 24, ex: 0, ey: 0}); eval('robot').pose(ten === 'og' ? {grows: [1.3, -.09], works: [['ai.learn(anh)'], ['ai.predict(anh)'], ['đúng 97,4%', 'good']], hands: [[.62, .42, 1.95], [.50, .30, 1.95]], mood: 'laugh', nod: .05, yaw: .30, tilt: .06} : {grows: [1.12, 0], hands: [[1.18, .06, 1.05], [1.20, 1.65, .80]], signs: ['one', 'call'], mood: 'laugh', lean: -.04, yaw: .16, nod: .04, tilt: -.08}); }, ten); await p.waitForTimeout(500);
   await p.screenshot({path: `${out}/${ten}.png`, clip: {x: 0, y: 0, width: w, height: h}}); console.log(ten, w * 2, h * 2); await c.close();
 }
 await b.close(); s.close();
