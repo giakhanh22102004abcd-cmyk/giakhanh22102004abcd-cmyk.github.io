@@ -30,7 +30,7 @@ const films={
   steps:tr(['Người đang ăn bỗng không nói, không ho được','Một vật nhỏ chặn ngang đường thở','Không khí không xuống được hai lá phổi','Mục tiêu: không khí xuống phổi trở lại','Khi gặp thật: gọi 115 ngay'],
    ['Someone who is eating suddenly cannot speak or cough','A small object blocks the airway','No air reaches the lungs','The goal: air reaches the lungs again','In real life: call 115 at once']),
   real:[tr('Người bị hóc nặng không nói, không ho được và thường đưa hai tay ôm cổ.','A person who is choking badly cannot speak or cough and often clutches the throat with both hands.'),'https://medlineplus.gov/ency/article/000049.htm','MedlinePlus'],
-  note:tr('Phim chỉ minh họa tình huống hóc dị vật, không phải hướng dẫn sơ cứu.','The film only illustrates choking. It is not first-aid advice.')},
+  note:tr('Phim chỉ minh họa tình huống hóc dị vật, không phải hướng dẫn sơ cứu.','The film only illustrates choking. It is not first‑aid advice.')},
  attend:{seconds:[5,6.2,5.2,5.6,5.4],
   steps:tr(['Nhân viên báo giờ làm thêm trong nhóm Chatwork','AI tách tin thành từng thẻ: người, ngày, số phút','“Quân” có thể là hai người nên được giữ lại, không đoán','Nhân sự đọc lại tin gốc rồi xếp vào đúng người','Xuất bảng công Excel gồm 5 trang tính'],
    ['Staff report overtime in the Chatwork group','The AI turns the message into cards: person, day, minutes','“Quân” could be two people, so it is held, not guessed','HR reads the original message and files it under the right person','The timesheet is exported as an Excel file with 5 sheets']),
