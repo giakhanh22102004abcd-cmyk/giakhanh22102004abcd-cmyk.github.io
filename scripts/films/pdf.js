@@ -10,7 +10,7 @@ const readerside=path([[0,0,1.05,.05,4.2,.14,-.70],[2.6,.0,1.08,.0,3.3,.16,-.30]
 const archive=path([[A-.2,-.10,1.34,-.10,2.45,.10,-.42],[A+2.2,.0,1.23,-.05,2.76,.13,-.22],[B-.5,.0,1.20,.0,2.76,.17,.10],
  [B+1.7,.02,1.15,.05,2.74,.33,.12],[C-.8,.02,1.16,.05,2.68,.32,-.04],[C+.9,.0,1.46,-.05,2.18,.13,-.12],[D-.4,.0,1.45,-.05,2.06,.12,.08],[D+.7,.0,1.44,-.05,2.10,.12,.13]]);
 self.film={
- name:'pdf',cut:P,tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.04,light:{sun:2.6,sky:1.35,fill:1.15,rim:2.0,warm:0xffe2b8,above:0xefe6d6,below:0x5a4632},
+ name:'pdf',cut:P,tone:'teal',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.04,light:{sun:2.6,sky:1.35,fill:1.15,rim:2.0,warm:0xffe2b8,above:0xefe6d6,below:0x5a4632,cool:0xe4dccf},
  camera(t){const there=pass===1?false:pass===2?true:t>A+.3&&t<D+.25;
   // The page on his screen, as he sees it himself.
   if(!there&&t>D-1&&t<P&&self.held){const u=(t-D+.1)/(P-D+.1);return {...held,far:mix(.60,.47,u*u*(3-2*u)),turn:held.turn+mix(-.05,.04,u)}}
@@ -18,7 +18,7 @@ self.film={
  async build(scene){
   await useInter();
   const write=(x,text,l,t,size,color,align='left')=>{x.font=`700 ${size}px Inter,sans-serif`;x.textAlign=align;x.textBaseline='alphabetic';x.fillStyle=color;x.fillText(text,l,t);return x.measureText(text).width};
-  const picture=await behind('library',libraryPlate),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1,feet:true,ground:0xc9beb4,wood:['#6d4a30','#87603f','#573a25']}),dim=veil(scene,picture,{tone:.50,y:.2,tint:[1.02,1,.95]});
+  const picture=await behind('library',libraryPlate),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1,feet:true,ground:0xc9beb4,wood:['#6d4a30','#87603f','#573a25']}),dim=veil(scene,picture,{tone:.50,y:.2,tint:[1.02,1,.95]});room.ground.material.roughness=orbit?.80:.74; // old boards, not a polished floor
   const data=await(await fetch('/scripts/films/ui/pdf.json')).json(),[PW,PH]=data.page,sides=await Promise.all([1,2,3].map(n=>photoOf(`/demo/pdf/tai-lieu/so-tay-nhan-vien-${n}.webp`))),screen=await photoOf('/scripts/films/ui/pdf-demo.webp');
   /* The reader at his desk, with the thick handbook. */
   const desk1=group(scene),table=desk(1.6,.80,.74,{legs:0x2a2522});desk1.add(table);

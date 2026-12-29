@@ -10,13 +10,13 @@ const office=path([[0,.15,1.10,.35,4.9,.10,-.66],[2.8,.20,1.12,.50,4.3,.10,-.22]
 const planning=path([[A-.2,-.20,1.56,-.10,2.60,.05,-.40],[A+1.8,-.08,1.58,-.08,2.98,.06,-.20],[B-.4,.04,1.58,-.08,2.98,.06,.06],[B+1.9,.08,1.58,-.10,2.80,.05,.16],[C-.5,.08,1.54,-.08,2.86,.07,.10],
  [C+1.2,.0,.93,.20,2.36,.50,-.16],[D-.4,.05,.96,.20,2.42,.46,.12],[D+.7,.05,.96,.20,2.46,.45,.16]]);
 self.film={
- name:'intern',cut:K,tone:'indigo',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.15,rim:1.8,warm:0xfff0dc,above:0xf2f1ee,below:0x6a5a46},
+ name:'intern',cut:K,tone:'indigo',steps:[A,B-A,C-B,D-C,E-D],reach:3.0,exposure:1.05,light:{sun:2.7,sky:1.5,fill:1.15,rim:1.8,warm:0xfff0dc,above:0xf2f1ee,below:0x6a5a46,cool:0xdde4e6},
  camera(t){const there=pass===1?false:pass===2?true:t>A+.3&&t<D+.25;
   // The messages on her laptop, as she sees them herself.
   if(!there&&t>D-1&&t<K&&self.held){const u=(t-D+.1)/(K-D+.1);return {...held,far:mix(.60,.48,u*u*(3-2*u)),turn:held.turn+mix(-.05,.04,u)}}
   return (there?planning:office)(t)},
  async build(scene){
-  const picture=await behind('office',officePlate),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1,feet:true,ground:0xd2c9bf,wood:['#9c7a55','#b8946a','#866646']}),dim=veil(scene,picture,{tone:.60,y:.2,tint:[.96,.99,1.04]});
+  const picture=await behind('office',officePlate),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1,feet:true,ground:0xd2c9bf,wood:['#9c7a55','#b8946a','#866646']}),dim=veil(scene,picture,{tone:.60,y:.2,tint:[.96,.99,1.04]});room.ground.material.roughness=orbit?.80:.72;
   await useInter();
   const write=(x,text,l,t,size,color,align='center')=>{x.font=`700 ${size}px Inter,sans-serif`;x.textAlign=align;x.textBaseline='alphabetic';x.fillStyle=color;x.fillText(text,l,t)};
   const [dash,note,list]=await Promise.all(['dashboard','notifications','interns'].map(n=>photoOf('/scripts/films/ui/intern-'+n+'.webp')));
@@ -79,7 +79,8 @@ self.film={
   const reads=t=>{const k=S(D+.5,D+1.15,t),p=hr.here(onScreen(mix(.62,.55,k),mix(.86,.290,k),.004+.030*(1-k)));return {nod:.26,bow:.28,fore:.035,turn:.02,hands:{R:hr.tap('R',p,[.05,.26,.95],[.86,.46,-.10],{pole:[-.85,-1,-.15]}),L:hr.type('L',0)}}};
   hr.root.position.set(-.75,0,-.70+hr.closer);hr.root.rotation.y=0;hr.pose(sit(reads(D+2)));self.held=onto(pc.userData.screen,{side:-.05,over:.10,dy:-.004,lay:0,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.5,cy:.48,zoom:1.15}}});self.subject=[hr.root,front];
   return (t,i,c)=>{
-   aim(c);first.feel({smile:.8});next.feel({smile:t>D+1.6?1:.5},hump(D+3.7,D+3.9,E-1.0,E-.8,t)*.8);hr.feel({smile:t>D+1.6?.9:.3},hump(K+.5,K+.7,K+1.5,K+1.7,t));const away=dissolve(S(A-.1,A+.6,t)*(1-S(D-.1,D+.6,t))),real=away<.5,last=t>D-.2&&t<E-.02;dim(real?0:.55,c,-1.6,true);
+   aim(c);first.feel({smile:.8});next.feel({smile:t>D+1.6?1:.5},hump(D+3.7,D+3.9,E-1.0,E-.8,t)*.8);hr.feel({smile:t>D+1.6?.9:.3},hump(K+.5,K+.7,K+1.5,K+1.7,t));const away=dissolve(S(A-.1,A+.6,t)*(1-S(D-.1,D+.6,t))),real=away<.5,last=t>D-.2&&t<E-.02;dim(real?0:.55*(1-S(.20,.44,c.tilt)),c,-1.6,true); // from above there is only floor behind the table
+   
    front.visible=hr.root.visible=real;first.root.visible=real&&!last;next.root.visible=real&&last&&t>=K;pc.userData.screen.material.map=last?news:screenMap;back.visible=!real;
    // The intern walks in. HR enters the schedule.
    if(!last){const g=clamp((t-.1)/3.2),e=1-(1-g)**1.25,from=v3(2.5,0,-.55),to=v3(.62,0,.52),way2=to.clone().sub(from),far=way2.length(),w=far*e;first.root.position.copy(from).addScaledVector(way2,e);const turn=S(3.0,3.6,t);first.root.rotation.y=mix(Math.atan2(way2.x,way2.z),-.62,turn);

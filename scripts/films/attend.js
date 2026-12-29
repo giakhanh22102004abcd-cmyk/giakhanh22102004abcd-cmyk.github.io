@@ -19,7 +19,7 @@ self.film={
  async build(scene){
   await useInter();
   const write=(x,text,l,t,size,color,align='left')=>{x.font=`700 ${size}px Inter,sans-serif`;x.textAlign=align;x.textBaseline='alphabetic';x.fillStyle=color;x.fillText(text,l,t);return x.measureText(text).width};
-  const picture=await behind('evening',late),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1,feet:true,ground:0xb8a48c,tiles:['#8d8b85','#93918b','#878580']}),dim=veil(scene,picture,{tone:.62,y:.2,tint:[1.0,.99,1.0]});
+  const picture=await behind('evening',late),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1,feet:true,ground:0xb8a48c,tiles:['#8d8b85','#93918b','#878580']}),dim=veil(scene,picture,{tone:.62,y:.2,tint:[1.0,.99,1.0]});room.ground.material.roughness=orbit?.80:.68;
   const pages=await Promise.all(['overview'].map(async n=>photoOf('/scripts/films/ui/attend-'+n+'.webp'))),app=texture(crop(pages[0],[0,0,1600,994],1600));
   /* The office: a colleague with his phone, HR at the laptop. */
   const front=group(scene),table=desk(1.5,.76);table.position.set(-.55,0,-.1);front.add(table);const pc=laptop(app);pc.position.set(-.55,.74,-.06);pc.rotation.y=PI;front.add(pc);{const cup=mug(0xe0a33a);cup.position.set(-.05,.74,.12);front.add(cup);const pot=potPlant(.72);pot.position.set(-1.12,.74,-.24);front.add(pot);const c1=chair(0x3d4c59);c1.position.set(-.55,0,-.70);front.add(c1)}
