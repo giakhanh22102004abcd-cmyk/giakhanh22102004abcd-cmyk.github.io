@@ -1076,9 +1076,11 @@ window.liveRobot = async function ({desk, chip, still, bubble, day, off = false}
       if (still || first || held || meter) return; rouse(); forget(); rest(); aim = null; feel('keen'); for (let i = 0; i < 3; i++) { soon(i * .26, () => stretch([arms[1]], 1.45, 1.30, .85, 'fist')); if (i < 2) soon(.13 + i * .26, () => { stretch([arms[1]], .95, .85, 1.05, 'fist'); squash.v += .7; }); }
       soon(.64, () => { feel('star'); puff(word); squash.v = -1.4; stretch([arms[1]], 1.40, 1.35, .80, ['fist', '', 'two'][which]); arms[1][0].v = 6; }); soon(2.6, () => { point(false); feel(); }); soon(3.6, live); wake();
     },
-    beams(text) {                             // words in light above its head: a name it has just been told, or whatever it was asked to write
-      if (still || first || held || up > 0 || out() || !lab) return; rouse(); forget(); rest(); ordered = true; aim = hails(3.6, {text}); feel('star'); stretch([arms[1]], 2.2, .35, .30, 'ten'); for (let i = 0; i < 7; i++) soon(.2 + i * .16, () => { arms[1][1].to = i % 2 ? .75 : .05; });
-      soon(1.5, () => { stretch(arms, 2.05, .20, .30); feel('laugh'); jump(.8); }); soon(3.7, () => { rest(); aim = null; feel(); }); soon(5.0, live); wake();
+    beams(text) {                             // words in light: a name it has just been told, or whatever it was asked to write
+      if (still || first || held || !lab) return; rouse(); forget(); rest(); ordered = true; const does = () => {
+        ordered = true; aim = hails(3.6, {text}); feel('star'); stretch([arms[1]], 2.2, .35, .30, 'ten'); for (let i = 0; i < 7; i++) soon(.2 + i * .16, () => { arms[1][1].to = i % 2 ? .75 : .05; });
+        soon(1.5, () => { stretch(arms, 2.05, .20, .30); feel('laugh'); jump(.8); }); soon(3.7, () => { rest(); aim = null; feel(); }); soon(5.0, live);
+      }; if (up > 0) soon(.3, () => this.beams(text)); else if (away()) home(does, .55); else does(); wake();
     },
     writes(text, done) { if (still || first || held) return false; const rows = []; for (const word of text.split(' ')) { const last = rows.at(-1); if (last && last.length + word.length < 20) rows[rows.length - 1] = `${last} ${word}`; else rows.push(word); } letter = rows.slice(0, 9); written = done; this.act('writes'); return true; },      // a letter to him; done: it stands there
     act(what) { if (still || first || held) return; const does = () => { asked = true; acts[what](); asked = false; }; rouse(); forget(); rest(); ordered = true; if (up > 0) soon(.3, () => this.act(what)); else if (away() && !['dials', 'slides'].includes(what)) home(does, .55); else does(); wake(); },      // one of the things it does by itself, asked for

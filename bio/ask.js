@@ -191,7 +191,7 @@ window.liveAsk = (() => {
     return /^(?:gọi|trả lời|nhắn|rep|liên hệ|gửi|đến|ra|về|qua|xem|đợi|nhớ)\s/iu.test(told) ? say(`Chào Khánh, bạn ${told.replace(/\s+(?:nhé|nha|đi|với)$/iu, '')} nhé!`, `Hi Khánh, ${told}.`) : /^(?:call|text|write|send|come|meet|get|reply|answer|wait|check|look|visit)\s/iu.test(told) ? say(`Chào Khánh, ${told}.`, `Hi Khánh, please ${told}. Thank you!`) : letterOf(told, say);
   };
   // Told only in writing
-  const WRITTEN = {beam: ['Có liền! Bạn nhìn nè!', 'Here you go! Look!'], beamwho: ['Được chứ! Bạn tên gì để mình viết?', 'Sure! What is your name?'], beamno: ['Chữ này mình không viết được. Thử tên bạn nhé?', 'I cannot write that one. Shall I try your name?'], hours: ['Khoảng lúc nào thì tiện cho bạn?', 'And what time suits you?'], guest: ['Bạn muốn mình chào ai? Gõ tên người đó nhé.', 'Whom shall I greet? Just write the name.'], 
+  const WRITTEN = {
     care: ['Mình rất tiếc vì bạn đang thấy khó khăn. Bạn đừng ở một mình lúc này, hãy gọi cho người thân hoặc một người bạn tin tưởng nhé. Nếu đang nguy hiểm, bạn gọi 115 ngay.', 'I am so sorry you are having a hard time. Please do not stay alone with it: call someone close to you, or someone you trust. If you are in danger, call your local emergency number now.'],
     volume: ['Bạn bật tiếng của máy lên giúp mình nhé. Câu nào mình cũng viết sẵn ở đây mà!', 'Please turn up the volume of your device. I write everything down here, too!'],
     sos: ['Bạn gọi 115 ngay nhé! Có cháy thì gọi 114, cần công an thì gọi 113.', 'Please call your local emergency number right now! In Vietnam that is 115 for an ambulance, 114 for a fire and 113 for the police.'],
@@ -201,7 +201,7 @@ window.liveAsk = (() => {
 
   const store = {get: key => { try { return localStorage.getItem(key); } catch { return null; } }, set: (key, value) => { try { localStorage.setItem(key, value); } catch {} }};
   const near = name => fetch(new URL(name, document.baseURI)).then(answer => { if (!answer.ok) throw new Error('not found'); return answer; }), told = {};
-  const words = lang => told[lang] = told[lang] || near(`says/${lang}.json?v=9`).then(answer => answer.json()).catch(error => { delete told[lang]; throw error; });
+  const words = lang => told[lang] = told[lang] || near(`says/${lang}.json?v=10`).then(answer => answer.json()).catch(error => { delete told[lang]; throw error; });
 
   // Answers it has to work out first, and gives in writing
   const clock = () => new Date(Date.now() + 25200000), day = new Intl.DateTimeFormat('vi', {weekday: 'long', timeZone: 'UTC'}), day_en = new Intl.DateTimeFormat('en', {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC'});      // his clock, in Da Nang
