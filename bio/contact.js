@@ -64,7 +64,7 @@ function isAbout() {
 }
 function tellAbout(again) {
   const on = isAbout(); if (on === present && !again) return; const turned = present !== null && on !== present; present = on; root.classList.toggle('off', !on); sign_.className = `about ${on ? 'on' : 'gone'}`;
-  sign_.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24">${on ? '<circle cx="12" cy="12" r="7"/>' : '<path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a.7.7 0 0 0-.9-.9 9.9 9.9 0 1 0 12.9 12.9.7.7 0 0 0-.9-.9z"/>'}</svg><span>${on ? 'Online' : 'Off'}</span><em>${on ? say(', gọi được ngay', ', you can call him now') : say(', nhắn tin nhé', ', please write to him')}</em>`; sign_.hidden = false; if (turned) robot?.off?.(!on);
+  sign_.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24">${on ? '<circle cx="12" cy="12" r="7"/>' : '<path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a.7.7 0 0 0-.9-.9 9.9 9.9 0 1 0 12.9 12.9.7.7 0 0 0-.9-.9z"/>'}</svg><span>${on ? 'Online' : 'Off'}</span><em>${on ? say(', gọi được ngay', ', you can call him now') : say(', nhắn tin nhé', ', please write to him')}</em>`; sign_.hidden = false; const ready = get('#ready'); ready.textContent = on ? say('Khánh đang online', 'Online now') : say('Khánh đang nghỉ', 'Off right now'); ready.hidden = false; if (turned) robot?.off?.(!on);
 }
 async function askSwitch() {
   if (!SWITCH || document.hidden) return; try { const kept = JSON.parse(sessionStorage.getItem('gk-bio-off') || 'null'); if (kept && Date.now() - kept.asked < 24e4) { flipped = kept.flipped; return tellAbout(); } } catch {}
@@ -98,7 +98,7 @@ const SCAN = {
   save: {key: get('.save'), title: ['Quét để lưu số', 'Scan to save me'], again: ['Tải tệp', 'Get file'], does: ['lưu tên, số và email của Khánh', 'save my name, phone and email'], told: ['Quét mã để lưu số vào điện thoại', 'Scan the code to save my number']}
 };
 const nameCodes = () => {
-  for (const which in SCAN) { const word = SCAN[which].key.querySelector('span'); word.textContent = asked === which && desk.classList.contains('turned') ? say(...SCAN[which].again) : say(word.dataset.vi, word.dataset.en); }
+  for (const which in SCAN) { const word = SCAN[which].key.querySelector('[data-en]'); word.textContent = asked === which && desk.classList.contains('turned') ? say(...SCAN[which].again) : say(word.dataset.vi, word.dataset.en); }
   const {title, does} = SCAN[asked] || {title: ['Quét để liên hệ', 'Scan to contact me'], does: ['mở trang này trên điện thoại', 'open this page on a phone']};
   get('#scan').textContent = say(...title);
   if (asked) get('.back b').textContent = say(...title);
@@ -169,8 +169,8 @@ let noticeTimer;
 // It is the robot that says it, wherever it can be seen: on a wide window beside itself on the step, where nothing else stands, else on a line of its
 // own above the number. --x, --y: the corner that stays where it is, --t: how far along it the robot is
 function beside() {
-  const of = (what, el = get(what)) => el.getBoundingClientRect(), here = robot && of('', robot.touch), seen = here && here.top > 0 && here.bottom < innerHeight, set = values => { for (const k in values) toast.style.setProperty(k, values[k].toFixed(1) + 'px'); };
-  const row = of('.number'), room = seen && robot.canvas.classList.contains('out') ? here.left - row.left - 20 : 0; toast.classList.toggle('before', room > 150);      // it stands on the number itself: then its words stand there too, to its left
+  const of = (what, el = get(what)) => el.getBoundingClientRect(), own = robot?.touch || get('.still'), here = own && of('', own), seen = here && here.top > 0 && here.bottom < innerHeight, set = values => { for (const k in values) toast.style.setProperty(k, values[k].toFixed(1) + 'px'); };
+  const row = of('.number'), room = seen && robot?.canvas.classList.contains('out') ? here.left - row.left - 20 : 0; toast.classList.toggle('before', room > 150);      // it stands on the number itself: then its words stand there too, to its left
   if (broad.matches) { const b = of('.role b'), m = get('.things').offsetWidth / parseFloat(getComputedStyle(desk).getPropertyValue('--tw')); const ex = parseFloat(get('.reach').style.getPropertyValue('--ex')) || 0; set({'--x': b.left + (.53 + .1085 * ex) * m, '--y': scrollY + b.bottom + .026 * m, '--u': m}); if (room > 150) { const line = of('.role em'); set({'--x': here.left - 14, '--y': scrollY + (line.height ? line.top : row.top) - 5}); } toast.classList.toggle('aside', b.bottom > 0); }
   else { if (seen) set({'--x': row.left, '--y': scrollY + row.top - 5, '--t': (here.left + here.right) / 2 - row.left, '--room': room > 150 ? room : 9999}); toast.classList.toggle('aside', !!seen); }
   toast.classList.toggle('said', !!seen);
@@ -219,7 +219,7 @@ keep.addEventListener('click', event => {
 function legacyCopy(value) {
   const area = document.createElement('textarea'), previous = document.activeElement;
   area.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
-  area.value = value;
+  area.value = value; area.readOnly = true;      // so that no keyboard comes up
   document.body.append(area);
   try { area.select(); area.setSelectionRange(0, value.length); return document.execCommand('copy'); }
   catch { return false; }
@@ -279,17 +279,17 @@ if (inApp) for (const key of all('a[href^="tel:"], #text')) key.addEventListener
 
 if (inApp) get('[type="application/pdf"]').addEventListener('click', () => setTimeout(() => { if (!document.hidden) message(say('Chưa thấy CV? Bấm dấu ba chấm, chọn mở bằng trình duyệt', 'No CV yet? Tap the three dots and open in your browser'), {time: 7000}); }, 2200));
 
-/* Whoever comes back from ringing him is shown how to keep the number: once, and not whoever has it already. */
+/* Whoever comes back from ringing him is shown how to keep the number: once, and not whoever has it already. Back within a minute, he has probably not been reached: then one writes to him. */
 let rang = 0;
 if (touch.matches) for (const key of all('a[href^="tel:"]')) key.addEventListener('click', () => { rang = Date.now(); });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden || !rang || Date.now() - rang < 3000) return; rang = 0;
-  if (store.get('gk-bio-kept')) return thank(700); store.set('gk-bio-kept', '1');      // whoever has it is thanked for the call
-  setTimeout(() => {
-    if (pass.open) return; message(say('Lưu số Khánh để lần sau gọi nhanh hơn', 'Save my number for the next call'), {time: 5200});
-    const {top, bottom} = keep.getBoundingClientRect(); if (top < 0 || bottom > innerHeight) return;
-    briefly(keep, 'called', 3300); signOf(keep).then(sign => robot?.shows(sign, keep, 2.8, true)).catch(() => {});
+  if (document.hidden || !rang || Date.now() - rang < 3000) return; const early = Date.now() - rang < 5e4; rang = 0;
+  const points = (key, text) => setTimeout(() => {
+    if (pass.open) return; message(text, {time: 5200}); const {top, bottom} = key.getBoundingClientRect(); if (top < 0 || bottom > innerHeight) return;
+    briefly(key, 'called', 3300); signOf(key).then(sign => robot?.shows(sign, key, 2.8, true)).catch(() => {});
   }, 700);
+  if (early) return points(get('.quick a'), say('Chưa gọi được à? Nhắn Khánh một tin nhé!', 'No answer? Send me a message instead'));
+  if (store.get('gk-bio-kept')) return thank(700); store.set('gk-bio-kept', '1'); points(keep, say('Lưu số Khánh để lần sau gọi nhanh hơn', 'Save my number for the next call'));      // whoever has it is thanked for the call
 });
 
 function fetchPicture() {
@@ -420,26 +420,38 @@ root.classList.remove('bare'); briefly(shelf, 'placed', 1700);
 /* The living room. If it cannot be drawn, or takes too long, the photograph of it stays. Telephones take the drawing away from a page
    that is out of sight, while one writes to him elsewhere, say: whoever comes back finds it drawn anew. */
 let staying = null;
-const settle = () => { hush?.(); bubble.remove(); blocks?.leave(); raised?.leave(); tiles?.leave(); board?.leave(); live = robot = blocks = raised = tiles = board = staying = null; tilt.hidden = true; root.classList.remove('arriving'); desk.classList.remove('alive'); };
+const settle = () => { hush?.(); bubble.remove(); get('.still')?.remove(); blocks?.leave(); raised?.leave(); tiles?.leave(); board?.leave(); live = robot = blocks = raised = tiles = board = staying = null; tilt.hidden = true; root.classList.remove('arriving'); desk.classList.remove('alive'); };
 let chances = 2;
 desk.addEventListener('lost', event => {
-  settle(); if (!event.detail) { weak(); return stay().catch(() => {}); } if (!chances) return; chances--;
+  settle(); if (!event.detail) { weak(); return stay().catch(() => { settle(); plain(); }); } if (!chances) return plain(); chances--;
   const back = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', back); setTimeout(begin, 500); };
   document.addEventListener('visibilitychange', back); back();
 });
 // Once, when everything has come to rest, a light runs over the number and the telephone rings.
 const shine = () => { if (raised && figures.classList.contains('cast')) raised.shine(); else briefly(figures, 'shine', 1400); setTimeout(() => tiles?.shine(), 620); };      // from the number it runs on to the key that calls it
 const greet = () => { shine(); briefly(get('.call'), 'act', 950); };
+/* Where one presses: a hand of light shows it, twice, and the key goes down under it. While he is off, it is the key that writes to him. Whoever has pressed one of them already needs no showing. */
+let handAt = -1e9, already = false, asks = 0;
+const taps = key => {
+  const hand = document.createElement('i'); hand.className = 'tap'; hand.setAttribute('aria-hidden', 'true'); hand.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8.6 12.6V4.4a1.9 1.9 0 0 1 3.8 0v5.5l5 1.1a2.7 2.7 0 0 1 2.1 3.1l-.7 4.2a3.7 3.7 0 0 1-3.7 3.1h-3.6a3.8 3.8 0 0 1-3-1.4l-4-5a1.6 1.6 0 0 1 2.3-2.2z"/></svg>'; key.append(hand);
+  for (const at of [620, 1300]) setTimeout(() => tiles?.dip(key), at); setTimeout(() => hand.remove(), 2700);
+};
+const invites = event => {
+  const on = isAbout(), scan = on && broad.matches && !touch.matches && asks++ % 2 > 0, key = scan ? plate : get(on ? '.call' : '.quick a'); if (event?.detail) event.detail.el = key; if (on) briefly(key, 'act', 950); if (on && !scan) tiles?.shine();      // at a computer, every other time, the code on the wall: that takes the number along to the telephone
+  if (already || calm.matches || chat?.open || pass.open || performance.now() - handAt < 24e3) return; handAt = performance.now(); taps(key);
+};
+for (const key of all('.number, .reach :is(.call, .key), .reachable a')) key.addEventListener('click', () => { already = true; });
 desk.addEventListener('landed', () => { if (!robot) greet(); }, {once: true});      // where the robot is, it does so when it points at the number
 const drawers = new Promise(done => document.readyState === 'complete' ? done() : document.addEventListener('DOMContentLoaded', done, {once: true}));      // this script comes first, so that every key answers at once; what draws comes after it
 const sized = () => new Promise(done => { if (desk.clientWidth || !window.ResizeObserver) return done(); const seen = new ResizeObserver(() => { if (desk.clientWidth) { seen.disconnect(); done(); } }); seen.observe(desk); });      // a page made ready out of sight has no width yet
 const door = new Promise(done => window.liveRoom ? done() : document.addEventListener('room', done, {once: true})), shut = drawers.then(() => { if (!window.liveRoom) throw new Error('no room'); });      // the room is opened as soon as its script is there; who else is at home in it comes when all of them are
-const begin = () => Promise.race([door, shut]).then(sized).then(() => { if (Date.now() - store.get('gk-bio-weak') < 2592e5) throw new Error('no graphics chip'); return window.liveRoom({desk, things: get('.things'), name: get('#name'), craft: get('.role b'), sign: plate, near: [shelf, get('.reach'), get('.rows'), pass], still: calm.matches}); })
-  .then(room => { live = room; tilt.hidden = !live.asks; company().catch(() => {}); }, error => { if (/chip/.test(error.message)) weak(); if (!staying) settle(); return stay(); }).catch(() => { settle(); setTimeout(greet, 600); });
+const meets = () => window.liveRobot({desk, chip, still: calm.matches, bubble, day: feast(), off: !isAbout()}); let early = null, none = false;      // the robot is made while the room still is: it is what one comes in to; none: this browser cannot draw in 3D, and to ask it once is enough
+const begin = () => Promise.race([door, shut]).then(sized).then(() => { if (lately('gk-bio-weak')) throw new Error('no graphics chip'); return window.liveRoom({desk, things: get('.things'), name: get('#name'), craft: get('.role b'), sign: plate, near: [shelf, get('.reach'), get('.rows'), pass], chip, still: calm.matches}); })
+  .then(room => { live = room; tilt.hidden = !live.asks; company().catch(() => {}); }, error => { if (/WebGL/.test(error.message)) { none = true; throw error; } if (/chip/.test(error.message)) weak(); if (!staying) settle(); return stay(); }).catch(() => { settle(); plain(); });
 
 /* Where the room is too much for a device, its photograph stays, and those who are at home in it are drawn into that; the eye rests then.
    The device is not asked again for three days. */
-const sure = store.get('gk-bio-3d'), weak = () => { if (!sure) store.set('gk-bio-weak', Date.now()); };
+const sure = store.get('gk-bio-3d'), weak = (what = 'gk-bio-weak') => { if (!sure) store.set(what, Date.now()); }, lately = what => Date.now() - store.get(what) < 2592e5, chip = {failIfMajorPerformanceCaveat: !sure};      // chip: a browser that has to reckon every dot by itself had better not begin
 const stay = () => staying = staying || lodge();
 async function lodge() {
   const things = get('.things'), guests = [], said = what => parseFloat(getComputedStyle(desk).getPropertyValue(what)) || 0; let where = null; await things.decode?.().catch(() => {});
@@ -452,7 +464,13 @@ async function lodge() {
   await company();
 }
 const nimble = who => sure || Math.min(who.cost(), who.cost()) < 26;      // whether this device draws it fast enough to move
-if (root.classList.contains('arriving')) { setTimeout(() => root.classList.remove('arriving'), 3500); begin(); }
+// Where nothing can be drawn, the robot is there all the same: a photograph of it, at its work between its screens.
+const plain = () => {
+  const it = document.createElement('picture'), there = () => live || get('.still'); it.className = 'robot still'; it.innerHTML = '<source media="(max-width:759px), (max-aspect-ratio:899/1000)" srcset="robot-doc.webp?v=1"><img src="robot-ngang.webp?v=1" alt="">'; root.classList.remove('arriving');
+  it.lastChild.decode().then(() => { if (there()) return; const things = get('.things'); things.parentElement.after(it); voiced(); it.after(bubble); new ResizeObserver(() => { const a = desk.getBoundingClientRect(), b = it.getBoundingClientRect(), at = {'--l': broad.matches ? .62 : .335, '--r': broad.matches ? .735 : .67}, said = what => parseFloat(getComputedStyle(desk).getPropertyValue(what)); for (const k in at) bubble.style.setProperty(k, b.left - a.left + b.width * at[k] + 'px'); bubble.style.setProperty('--t', b.top - a.top + b.height * .14 + 'px'); bubble.classList.toggle('brief', things.offsetWidth / said('--tw') < said('--word')); }).observe(it);      // it can be asked all the same, and answers in writing
+    greet(); setTimeout(() => { if (!live) welcome(''); }, 900); setTimeout(() => { if (!live) invites(); }, 1700); }, greet);
+};
+if (root.classList.contains('arriving') && !lately('gk-bio-cham')) { setTimeout(() => root.classList.remove('arriving'), 3500); early = Promise.race([drawers, new Promise(done => document.addEventListener('robot', done, {once: true}))]).then(() => { if (none) throw new Error('no WebGL 2'); return meets(); }); early.catch(() => {}); begin(); } else plain();
 
 /* The sign on a key as a picture by itself, white on nothing. Ringing him has one of its own. */
 const signs = new Map();
@@ -474,13 +492,15 @@ function feast() {
   const within = (days, before, after) => days >= -before && days <= after; if (within(since(`${year}-01-01`), 0, 2)) return `${year}`; if (within(since(`${year + 1}-01-01`), 1, 0)) return `${year + 1}`;
   return ['2027-02-06', '2028-01-26', '2029-02-13', '2030-02-02', '2031-01-23'].some(first => within(since(first), 1, 5)) ? 'Tết' : '';
 }
-// It says hello in words too, once a visit, where there is room beside it; on those days everywhere
+// again: it has seen this one before, some hours ago or longer; guest: what he has told it his name is. Both are kept on his own device, and nowhere else
+const since = +store.get('gk-bio-gap'), again = since && Date.now() - since > 108e5, guest = () => store.get('gk-bio-khach') || '';
+// It says hello in words too, once a visit
 function welcome(from, able) {
-  const day = feast(), on = isAbout(); if (!broad.matches && !day && on || toast.classList.contains('show')) return;
+  const day = feast(), on = isAbout(), name = guest(); store.set('gk-bio-gap', Date.now()); if (toast.classList.contains('show')) return;
   try { if (sessionStorage.getItem('gk-bio-chao')) return; sessionStorage.setItem('gk-bio-chao', '1'); } catch {}
-  const hello = day === 'Tết' ? say('Chúc mừng năm mới!', 'Happy Lunar New Year!') : day ? say(`Chúc mừng năm mới ${day}!`, `Happy New Year ${day}!`) : !on ? say('Khánh đang nghỉ.', 'He is off right now.') : from ? say(`Chào bạn từ ${from} sang!`, `Hello to you from ${from}!`) : say('Chào bạn!', 'Hello!');
-  if (!on) return message(hello + say('\nBạn nhắn tin nhé, Khánh trả lời sau', '\nWrite to him, he will answer later'), {time: 5200});
-  message(!able || !broad.matches ? hello : hello + (bubble.classList.contains('brief') ? say('\nBấm dấu hỏi để trò chuyện với mình nhé', '\nPress the question mark to talk with me') : say('\nBấm Hỏi để trò chuyện với mình nhé', '\nPress Ask to talk with me')), {time: 4600});
+  const hello = day === 'Tết' ? say('Chúc mừng năm mới!', 'Happy Lunar New Year!') : day ? say(`Chúc mừng năm mới ${day}!`, `Happy New Year ${day}!`) : !on ? say('Khánh đang nghỉ.', 'He is off right now.') : again ? say(`Gặp lại ${name || 'bạn'} rồi!`, `Good to see you again${name && `, ${name}`}!`) : from ? say(`Chào bạn từ ${from} sang!`, `Hello to you from ${from}!`) : say('Chào bạn!', 'Hello!');
+  if (!broad.matches) briefly(bubble, 'nudge', 2400); if (!on) return message(hello + say('\nBạn nhắn tin nhé, Khánh trả lời sau', '\nWrite to him, he will answer later'), {time: 5200});
+  message(hello + (broad.matches ? say('\nKhánh đang online, bạn gọi ngay nhé!', '\nHe is online now, just call him!') : say(' Cần gì cứ hỏi mình nhé!', ' Just ask me anything!')), {time: 4600});      // on a telephone the key itself says that he is there
 }
 
 /* His number and the keys below it, cast in enamel. Whoever has colours of his own, or a device that is too slow for it, keeps those of the page. */
@@ -496,7 +516,7 @@ function cast(here) {
 const bubble = document.createElement('button'); let hush = null, ears = null, chat = null, aside = null;      // aside: something it says by the way; hush: how to stop it; ears: where it is heard; chat: where it is asked
 bubble.type = 'button'; bubble.className = 'bubble'; bubble.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path class="horn" d="M6 3.2h12a4 4 0 0 1 4 4v6.4a4 4 0 0 1-4 4h-5.8L6.8 21.6v-4H6a4 4 0 0 1-4-4V7.2a4 4 0 0 1 4-4Z"/><path class="wave" d="M9.6 8.5a2.4 2.4 0 1 1 3.4 2.4c-.7.4-1 .8-1 1.5M12 14.6v.01"/><rect class="hush" x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor"/></svg><span></span>';
 const voiced = () => { bubble.lastChild.textContent = hush ? say('Dừng', 'Stop') : say('Hỏi', 'Ask'); bubble.setAttribute('aria-label', hush ? say('Dừng, đừng nói nữa', 'Stop speaking') : say('Hỏi robot về Khánh: robot trả lời thành tiếng', 'Ask the robot about Khánh: it answers aloud')); bubble.setAttribute('aria-expanded', !!chat?.open); bubble.classList.toggle('on', !!hush); };
-const voice = () => import('./voice.js?v=6'), asked_ = () => import('./ask.js?v=2'); for (const what of ['pointerenter', 'pointerdown', 'focus']) bubble.addEventListener(what, () => { voice().catch(() => {}); asked_().catch(() => {}); });
+const voice = () => import('./voice.js?v=6'), asked_ = () => import('./ask.js?v=6'); for (const what of ['pointerenter', 'pointerdown', 'focus']) bubble.addEventListener(what, () => { voice().catch(() => {}); asked_().catch(() => {}); });
 const aloud = how => { if (navigator.audioSession) navigator.audioSession.type = how; }, listens = (how = 'playback') => { const Sound = window.AudioContext || window.webkitAudioContext; if (!Sound) return; aloud(how); ears = ears || new Sound(); ears.resume(); };      // an iPhone switched to silent speaks as well, once it is asked to; only a press may open what one hears with
 async function speaks({name, when, mute, feels, over, wanted}) {
   const who = robot; if (!who) throw new Error('nobody there'); hush?.(); aside?.(); await voice(); if (robot !== who) throw new Error('it has gone');
@@ -510,8 +530,8 @@ function noises(name) {
 }
 async function mumbles(name) {
   const who = robot; if (!ears || hush || !who || document.hidden || hushed() || chat?.hears) return;
-  aside?.(); let over = false; const end = () => { over = true; }; aside = end; await voice().catch(() => {}); if (over || hush || robot !== who || !window.liveVoice) return; aloud(chat?.open ? 'playback' : 'ambient'); ears.resume();
-  const stop = await window.liveVoice.mutter(`says/${isEn() ? 'en' : 'vi'}-${name}.mp3?v=1`, ears, {robot: who, kid: name.startsWith('kid'), wanted: () => !over && !hush, over() { if (aside === stop) aside = null; if (!hush) { ears.suspend(); aloud('auto'); } }}).catch(() => null); if (stop && !over) aside = stop; else stop?.();
+  aside?.(); let over = false; const end = () => { over = true; }; aside = end; const quits = () => { if (aside === end) aside = null; }; await voice().catch(() => {}); if (over || hush || robot !== who || !window.liveVoice) return quits(); aloud(chat?.open ? 'playback' : 'ambient'); ears.resume();
+  const stop = await window.liveVoice.mutter(`says/${isEn() ? 'en' : 'vi'}-${name}.mp3?v=1`, ears, {robot: who, kid: name.startsWith('kid'), wanted: () => !over && !hush, over() { if (aside === stop) aside = null; if (!hush) { ears.suspend(); aloud('auto'); } }}).catch(() => null); if (stop && !over) aside = stop; else { stop?.(); quits(); }
 }
 // Told to open one of his places, or to press a key, the robot goes there itself and does it with both feet. What takes too long for the browser to let it open a new page, opens in this one.
 function sends(what) {
@@ -523,20 +543,27 @@ function sends(what) {
   if (touch.matches || !broad.matches || el.closest('.rows')) chat?.shut(true); const seen = el.getBoundingClientRect(); if (seen.bottom > innerHeight - 8 || seen.top < 60) scrollBy({top: seen.bottom - innerHeight * .72, behavior: 'smooth'});
   const at = {messenger: 'message', sms: 'message', website: 'site'}[what] || what; if (!robot.presses(el, opens)) return opens(); mumbles(`go_${at}`);
 }
+// A message that the robot has written for somebody goes on its way. Messenger takes no words along: there it only has to be pasted. It is copied before anything opens, while this page still has the say
+function post(how, text) {
+  const own = encodeURIComponent(text + say('\n\nMình là ', '\n\nMy name is ') + guest()), kept = told => legacyCopy(text) ? message(told, {done: true, time: 5200}) : copy(text, told, 5200); already = true;
+  if (how === 'copy') return copy(text, say('Đã chép lời nhắn', 'Message copied'), 5200); if (how === 'sms') return void (location.href = `sms:${get('.call').href.slice(4)}?&body=${own}`);
+  if (how === 'mail') { if (!touch.matches) kept(say('Đang mở email. Mình cũng chép sẵn lời nhắn rồi', 'Opening your email. The message is copied too')); return void (location.href = `${get('[data-mail]').href.split('?')[0]}?subject=${encodeURIComponent(say('Trao đổi với Khánh', 'Hello Khánh'))}&body=${own}`); }
+  kept(say('Đã chép lời nhắn. Dán vào Messenger là gửi được', 'Copied. Paste it in Messenger and send')); const page = window.open(get('.quick a').href, '_blank'); if (page) page.opener = null; else location.href = get('.quick a').href;
+}
 // Which key of the page goes with an answer: pressed there, it does what it does here
 const KEYS = {call: ['Gọi ngay', 'Call him', '.call'], copy: ['Chép số', 'Copy number', '.reach .copy'], save: ['Lưu số', 'Save number', '.save'], messenger: ['Messenger', 'Messenger', '.quick a'], sms: ['Tin nhắn', 'Text message', '#text'], mail: ['Viết email', 'Write an email', '[data-mail]'], cv: ['Mở CV', 'Open his CV', '.rows a[type="application/pdf"]'], site: ['Xem các dự án', 'See his projects', '#website'], facebook: ['Facebook', 'Facebook', '.shelf .facebook'], instagram: ['Instagram', 'Instagram', '.shelf .instagram'], tiktok: ['TikTok', 'TikTok', '.shelf .tiktok'], github: ['GitHub', 'GitHub', '.shelf .github'], notion: ['Notion', 'Notion', '.shelf .notion'], qr: ['Mã QR', 'QR code', broad.matches ? '#plate' : '#show'], call115: ['Gọi 115', 'Call 115']};
 const back = {close: () => chat?.shut(true)};      // on a telephone the key that leads back closes it
 async function talks() {
   if (!chat) {
     await asked_();
-    chat = window.liveAsk({root, rows: get('.rows'), wide: broad, say, inApp, robot: () => robot, message, ears: listens, voice: speaks, finger: () => touch.matches, below: () => get('.reach .call').getBoundingClientRect().bottom + scrollY, hour: () => clockThere().getUTCHours(), about: isAbout, label: what => say(...KEYS[what]), home() { if (scrollY > 40) scrollTo({top: 0, behavior: calm.matches ? 'auto' : 'smooth'}); },
-      go(what) { if (what === 'call115') return void (location.href = 'tel:115'); (get(KEYS[what][2]) || get('#show')).click(); }, sends, english(on) { if (isEn() !== on) lang.click(); },
+    chat = window.liveAsk({root, rows: get('.rows'), wide: broad, say, inApp, robot: () => robot, message, ears: listens, voice: speaks, finger: () => touch.matches, below: () => get('.reach .call').getBoundingClientRect().bottom + scrollY, hour: () => clockThere().getUTCHours(), about: isAbout, again: () => again, label: what => say(...KEYS[what]), home(high) { const to = high ? Math.max(0, Math.round(get('.reach .call').getBoundingClientRect().bottom + scrollY + 10 - innerHeight + high)) : 0; if (Math.abs(scrollY - to) > (to ? 6 : 40)) scrollTo({top: to, behavior: calm.matches ? 'auto' : 'smooth'}); },      // high: how much of the page is covered from below. His number and the key that calls him stay in sight above that
+      go(what) { if (what === 'call115') return void (location.href = 'tel:115'); (get(KEYS[what][2]) || get('#show')).click(); }, sends, post, english(on) { if (isEn() !== on) lang.click(); },
       open() { root.classList.add('talking'); if (touch.matches && !layers.includes(back)) { history.pushState({over: 1}, ''); layers.push(back); } voiced(); }, close(focus) { root.classList.remove('talking'); quiet(); const at = layers.indexOf(back); if (at >= 0) { layers.splice(at, 1); mine++; history.back(); } voiced(); if (focus) bubble.focus({preventScroll: true}); }});
   }
   chat.show();
 }
 bubble.addEventListener('click', () => {
-  if (hush && !chat?.open) return hush(); if (hush) return chat.hush(); if (!robot || bubble.classList.contains('wait')) return; listens(); bubble.classList.add('wait');
+  if (hush && !chat?.open) return hush(); if (hush) return chat.hush(); if (!robot && !get('.still') || bubble.classList.contains('wait')) return; listens(); bubble.classList.add('wait');
   talks().catch(() => message(say('Chưa mở được. Bấm lại giúp mình', 'Not there yet. Please try again'))).finally(() => { bubble.classList.remove('wait'); voiced(); });
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { hush?.(); aside?.(); } });
@@ -545,15 +572,15 @@ addEventListener('click', event => { const key = event.target.closest?.('a, butt
 const max0 = time => Math.max(0, time);
 /* Somebody keeps him company: a small robot that greets, looks at what one is about to press, and shows it on its face. */
 async function company() {
-  const here = live; await drawers; if (live !== here) return; cast(here); const who = await window.liveRobot({desk, still: calm.matches, bubble, day: feast(), off: !isAbout()}); if (live !== here) return who.leave();
-  if (here.quiet) { here.receive(who); if (!nimble(who)) { who.leave(); throw new Error('no graphics chip'); } who.canvas.addEventListener('webglcontextlost', () => { if (live === here && robot === who) desk.dispatchEvent(new CustomEvent('lost', {detail: true})); }); }
+  const here = live; await drawers; if (live !== here) return; const made = early || meets(); early = null; made.catch(() => {}).then(() => setTimeout(() => { if (live === here) cast(here); }, 60)); const who = await made; if (live !== here) return who.leave();
+  if (here.quiet) { here.receive(who); if (!nimble(who)) { who.leave(); weak('gk-bio-cham'); throw new Error('no graphics chip'); } who.canvas.addEventListener('webglcontextlost', () => { if (live === here && robot === who) desk.dispatchEvent(new CustomEvent('lost', {detail: true})); }); }
   // Whoever comes from one of his places is greeted with its sign
   const trail = `${document.referrer} ${location.search} ${navigator.userAgent}`, place = [['tiktok', /tiktok|ttclid|musical_ly|bytedance/i], ['instagram', /instagram|igsh/i], ['facebook', /facebook\.com|fb\.com|fbclid|messenger\.com|FBA[NV]|FB_IAB/i], ['github', /\/\/github\.com/i], ['notion', /notion\.(so|site|com)/i]].find(([, known]) => known.test(trail))?.[0];
   const hello = feast() || place && await signOf(get(`.shelf .${place}`)).catch(() => null); if (live !== here) return who.leave();
-  here.canvas.after(who.canvas, who.touch); if (!here.quiet) { here.receive(who); who.cost(); who.cost(); } robot = who; const waves = who.enter(greet, hello);
+  here.canvas.after(who.canvas, who.touch); if (!here.quiet) { here.receive(who); who.cost(); who.cost(); } robot = who; const waves = who.enter(greet, hello), after = calm.matches ? 0 : waves > 5.2 && waves < 9 ? waves * 1000 - 1100 : 2300;      // not in front of the number that it is just throwing
   setTimeout(() => {      // it says so while it waves
-    if (robot !== who) return; const able = !!(window.AudioContext || window.webkitAudioContext); if (able) { voiced(); who.touch.after(bubble); } setTimeout(() => { if (robot === who && !hush && !chat?.open) welcome(place && get(`.shelf .${place} b`).textContent, able); }, calm.matches ? 0 : max0(waves * 1000 - 2200));
-  }, calm.matches ? 0 : 2300);
+    if (robot !== who) return; const able = !!(window.AudioContext || window.webkitAudioContext); if (able) { voiced(); who.touch.after(bubble); } setTimeout(() => { if (robot === who && !hush && !chat?.open) welcome(place && get(`.shelf .${place} b`).textContent, able); }, calm.matches ? 0 : max0(waves * 1000 + 100 - after));
+  }, after);
   const ears = new AbortController(), hear = (what, act, whom = document) => whom.addEventListener(what, act, {passive: true, signal: ears.signal}); desk.addEventListener('lost', () => ears.abort(), {once: true});
   // Whatever one is about to press, its sign comes up on its face. The keys below it, it points at; for the rest a glance will do.
   let over = null; const show = (key, long) => signOf(key).then(sign => { if (robot === who && (long || over === key)) who.shows(sign, key, long || (key.closest('.reach') ? 0 : 1.6), !!key.closest('.reach')); });
@@ -565,14 +592,17 @@ async function company() {
   hear('pointerdown', event => { const key = event.target.closest('a, button'); if (event.pointerType === 'mouse' || key === who.touch) return; if (key) show(key, 1.8); else who.follow(event.clientX, event.clientY); });
   for (const word of all('.word')) hear('click', () => { if (touch.matches) show(word, 3); }, word);      // a finger may ask about his work as well
   hear('focusin', event => { const key = event.target.closest('a, button'); if (key && key !== who.touch && key.matches(':focus-visible')) show(key, 1.8); });      // whoever goes from key to key without a pointer sees it too
-  hear('pointerleave', event => { if (event.pointerType === 'mouse') who.waves(); }, root);      // goodbye
+  let begged = false; hear('pointerleave', event => {      // goodbye. Whoever goes up to the bar of the browser without having pressed anything is asked, once, to take the number along
+    if (event.pointerType !== 'mouse') return; if (begged || already || event.clientY > 8 || performance.now() < 12e3 || chat?.open || pass.open || hush || toast.classList.contains('show')) return who.waves();
+    begged = true; const key = get('.reach .copy'); message(say('Khoan đã! Chép số Khánh trước nhé', 'Wait! Copy his number first'), {time: 4800}); show(key, 2.6); if (!calm.matches) taps(key);
+  }, root);
   hear('field', event => { for (const word of all('.word')) word.classList.toggle('lit', word.classList.contains(event.detail)); }, desk);      // the word it speaks of lights up
   who.touch.addEventListener('pointerup', () => { if (hush) return; listens('ambient'); voice().catch(() => {}); setTimeout(() => { if (!hush && !aside && ears?.state === 'running') ears.suspend(); }, 2500); });
   who.touch.addEventListener('click', event => {
     who.poke(greet, event); if (!touch.matches || who.touch.dataset.known) return; who.touch.dataset.known = '1';      // a mouse finds out by itself, a finger is told once
     setTimeout(() => { if (robot === who) message(say('Giữ ngón tay trên robot để nhấc nó lên', 'Hold a finger on the robot to pick it up') + (ar.hidden ? '' : say('. Bấm AR để đặt nó vào phòng bạn', '. Tap AR to put it in your room')), {time: ar.hidden ? 3400 : 5200}); }, 1300);
   });
-  hear('glance', () => { blocks?.wave(); if (!pass.open) live?.nod(.4); }, desk); hear('number', shine, desk); hear('tread', event => raised?.tap(event.detail), desk); hear('press', event => raised?.press(...event.detail), desk); hear('figures', event => Object.assign(event.detail, raised?.spots()), desk); hear('landed', event => tiles?.dip(event.detail), desk); hear('knock', event => { if (pass.open) return; live?.nod(.16); const ring = document.createElement('i'), [x, y] = event.detail; ring.className = 'ring'; Object.assign(ring.style, {left: x + 'px', top: y + 'px'}); desk.append(ring); setTimeout(() => ring.remove(), 700); }, desk);      // it knocks on the glass between it and the visitor      // what it looks at answers, and so do the figures below the edge it walks along
+  hear('glance', () => { blocks?.wave(); if (!pass.open) live?.nod(.4); }, desk); hear('number', shine, desk); hear('calls', invites, desk); hear('tread', event => raised?.tap(event.detail), desk); hear('press', event => raised?.press(...event.detail), desk); hear('figures', event => Object.assign(event.detail, raised?.spots()), desk); hear('landed', event => tiles?.dip(event.detail), desk); hear('knock', event => { if (pass.open) return; live?.nod(.16); const ring = document.createElement('i'), [x, y] = event.detail; ring.className = 'ring'; Object.assign(ring.style, {left: x + 'px', top: y + 'px'}); desk.append(ring); setTimeout(() => ring.remove(), 700); }, desk);      // it knocks on the glass between it and the visitor      // what it looks at answers, and so do the figures below the edge it walks along
   hear('utter', event => { mumbles(event.detail); }, desk); hear('noise', event => noises(event.detail), desk);
   hear('ledge', event => { const at = blocks?.place(event.detail.el), a = desk.getBoundingClientRect(); if (at) event.detail.at = [at[0] - a.left, at[1] - a.top]; }, desk);
   hear('stomp', event => { const el = event.detail; blocks?.tread(el); tiles?.dip(el); if (el.closest('.rows')) briefly(el, 'trodden', 500); }, desk);
