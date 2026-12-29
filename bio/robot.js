@@ -927,6 +927,11 @@ window.liveRobot = async function ({desk, chip, still, bubble, day, off = false}
   }
   const lab = still ? null : window.liveLab?.({desk, canvas, spring, mul, joint, move, at: seen_, hand: i => hand_(i), clock, line: () => line(), press, puff, noise: what => sounds(what), OAK, MOODS, SHAPES}); lab?.place(() => lap.x > .4 || lab.plan.on ? [STAND[0], STAND[1] + .075, STAND[2] + .10] : [STAND[0] + .036, STAND[1] + up + .118, STAND[2] + .062], () => m);      // the light comes from its computer, or else from the badge on its jacket
   let once_ = 1e3, asked_ = false; const costs = () => { const dot = new Uint8Array(4), t = performance.now(); paint(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot); const took = performance.now() - t; lazy = took > 9; heavy = min(took, once_) > 26; once_ = took; return took; };      // how long one picture of it takes: where that is long, it keeps still between two things it does
+  // Whatever may have come between: if for a while nothing at all is planned for it, it goes home and begins again. It never stands there for good
+  let idle_ = 0; const cared = setInterval(() => {
+    if (gone) return clearInterval(cared); const waits = still || first || held || meter || asleep || napping || document.hidden || !there || plan.length || goal || leap || flight || riding || up > 0 || ball.on && ball.to || lab?.kid.works; idle_ = waits ? 0 : idle_ + 1; if (idle_ < 3) return;
+    idle_ = 0; forget(); rest(); dialing = 0; if (away()) home(() => next()); else live(); wake();
+  }, 2500);
   const ears = new AbortController(), hear = (who, what, act) => who.addEventListener(what, act, {passive: true, signal: ears.signal});
   const leave = () => { const kept = errand; errand = null; gone = true; cancelAnimationFrame(frame); clearTimeout(nap); ears.abort(); watch.disconnect(); lab?.leave(); canvas.remove(); touch.remove(); grab.remove(); flight?.el.remove(); wand?.remove(); strewn?.remove(); for (const b of soap) b.el.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); kept?.(); };
   const watch = new IntersectionObserver(news => { there = news.at(-1).isIntersecting; wake(); }); watch.observe(canvas);
