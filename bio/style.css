@@ -467,7 +467,7 @@ dialog::backdrop{background:rgba(24,28,34,.55);animation:seen .55s}
   .alive::before,.alive::after{display:none}
 }
 @media (min-width:760px) and (min-aspect-ratio:19/10) and (min-height:765px),(min-width:760px) and (min-aspect-ratio:19/10) and (min-height:641px) and (min-resolution:1.2dppx),(min-width:760px) and (min-aspect-ratio:19/10) and (min-height:559px) and (min-resolution:1.45dppx){.desk::before,.desk::after{background-image:url(bac-ngang-lon.webp?v=1)}}      /* the same of the two that the picture takes, so that nothing is fetched twice over */
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 @media (forced-colors:active){.figures,.tiles{display:none}.solid .cast span{opacity:1}.call{border:2px solid}.number i{display:none}.seek{position:relative;z-index:1}}
 /* Whether he is about: a green light, or a moon */
 .about{display:flex;align-items:center;gap:.32em;width:max-content;margin-top:.22em;font-weight:700;color:#14713a}

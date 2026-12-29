@@ -86,7 +86,7 @@ window.liveLab = ({desk, canvas, spring, mul, joint, move, at, hand, clock, line
     const base = mul(joint([0, 0, 0], turn + 2 * PI * ease(whirl), 0, 0, 1 + squash * .35, 1 - squash * .7 - breath * .006), joint([0, .19, 0], 0, -2 * PI * ease(flip), 0)), comes = (m, i, pivot) => { const e = have[i], k = 1 - e, [x, y, z] = from[i]; return k < .0005 && k > -.0005 ? m : mul(shift(x * k, y * k + .30 * k * e, z * k), mul(m, joint(pivot, k * 2.6, 0, k * 1.1, clamp(e * 2.4, .0001, 1), clamp(e * 2.4, .0001, 1)))); };
     const body = mul(base, joint([0, .06, 0], way * .2, 0, lean)), head = mul(body, joint([0, .186, 0], way * .8 + back, -nod, tilt)), foot = s => comes(mul(base, joint([.041 * s, .035, 0], 0, 0, 0)), 1, [.041 * s, .04, 0]); return [foot(-1), comes(body, 0, [0, .11, 0]), comes(head, 2, [0, .258, 0]), foot(1)];
   };
-  const looks = extra => ({holds: [0, 0], whip: [0, 0], glow: [0, 0, 0, 0], tell: 0, wink: 0, spin: 0, feel: [0, 0, 0, 0], ...extra});
+  const looks = extra => ({holds: [0, 0, 0, 0], whip: [0, 0], glow: [0, 0, 0, 0], tell: 0, wink: 0, spin: 0, feel: [0, 0, 0, 0], ...extra});
   // draw: robot.js draws the same solids once more, with these joints, there. mirrored: in the wood
   const paint = (draw, mirrored) => {
     const t = clock(); if (kid.on) {
