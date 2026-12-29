@@ -12,14 +12,14 @@ window.liveVoice = (() => {
   // Without a sound: only its mouth moves, and its words come one after the other
   const silent = (when, {robot, number, write, act, over}) => {
     const plan = planned(when, {robot, number, write, act}), start = performance.now(), passed = () => (performance.now() - start) / 1000; let timer = 0; const stop = () => { if (!timer) return; clearInterval(timer); timer = 0; number()?.count(-1); robot.talks(null); over(); };
-    robot.talks(() => .3 + .3 * Math.sin(passed() * 17)); timer = setInterval(() => { while (plan.length && plan[0][0] <= passed()) plan.shift()[1](); if (passed() > when.end + .3) stop(); }, 30); return stop;
+    robot.talks(() => .3 + .3 * Math.sin(passed() * 17), () => Math.sin(passed() * 7.3) * .8); timer = setInterval(() => { while (plan.length && plan[0][0] <= passed()) plan.shift()[1](); if (passed() > when.end + .3) stop(); }, 30); return stop;
   };
-  const ends = (from, ctx) => { const ear = ctx.createAnalyser(), wave = new Uint8Array(ear.fftSize = 512), louder = ctx.createGain(); from.connect(ear); ear.connect(louder); louder.connect(ctx.destination); louder.gain.value = 1.35; return () => { ear.getByteTimeDomainData(wave); let sum = 0; for (const v of wave) sum += (v - 128) ** 2; return Math.min(1, Math.sqrt(sum / wave.length) / 30); }; };      // clear on the loudspeaker of a telephone too. How loud it is just now
+  const ends = (from, ctx) => { const ear = ctx.createAnalyser(), wave = new Uint8Array(ear.fftSize = 512), bands = new Uint8Array(256), louder = ctx.createGain(), mean = (from, to) => { let sum = 0; for (let i = from; i < to; i++) sum += bands[i]; return sum / (to - from); }; ear.smoothingTimeConstant = .3; from.connect(ear); ear.connect(louder); louder.connect(ctx.destination); louder.gain.value = 1.35; const loud = () => { ear.getByteTimeDomainData(wave); let sum = 0; for (const v of wave) sum += (v - 128) ** 2; return Math.min(1, Math.sqrt(sum / wave.length) / 30); }; loud.wide = () => { ear.getByteFrequencyData(bands); return Math.max(-1, Math.min(1, (mean(20, 33) - mean(5, 12) + 48) / 42)); }; return loud; };      // clear on the loudspeaker of a telephone too. How loud it is just now, and which mouth makes such a sound: from -1, round as for an o, to 1, wide as for an i
   return {
     // Something it says by the way: nothing but the sound, and a mouth that moves. kid: it is the little one that speaks
     async mutter(name, ctx, {robot, kid, wanted, over}) {
       const [, sound] = await learn(name, {}, ctx); if (!wanted()) return null; const from = ctx.createBufferSource(); from.buffer = sound; const loud = ends(from, ctx); let done = false;
-      const stop = () => { if (done) return; done = true; clearTimeout(timer); try { from.stop(); } catch {} from.disconnect(); robot.mutters(null, kid ? 'kid' : ''); over(); }, timer = setTimeout(stop, sound.duration * 1000 + 400); from.onended = stop; from.start(); robot.mutters(loud, kid ? 'kid' : ''); return stop;
+      const stop = () => { if (done) return; done = true; clearTimeout(timer); try { from.stop(); } catch {} from.disconnect(); robot.mutters(null, kid ? 'kid' : ''); over(); }, timer = setTimeout(stop, sound.duration * 1000 + 400); from.onended = stop; from.start(); robot.mutters(loud, kid ? 'kid' : '', loud.wide); return stop;
     },
     // Small noises, made on the spot: a key, a spark, a landing, a screen that opens, something that is switched on, or goes wrong, or right
     noise(name, ctx) {
@@ -36,7 +36,7 @@ window.liveVoice = (() => {
       const plan = planned({end, lines, does, figures}, {robot, number, write, act});
       let timer = 0, deaf = 0; const began = ctx.currentTime + .12, start = performance.now(), passed = () => (performance.now() - start) / 1000;      // deaf: since when it is known that this device has nothing to be heard with. What is said can be read all the same
       const stop = () => { if (!timer) return; clearInterval(timer); timer = 0; try { from.stop(); } catch {} from.disconnect(); number()?.count(-1); robot.talks(null); over(); };
-      from.start(began); robot.talks(() => deaf ? .3 + .3 * Math.sin(passed() * 17) : loud());
+      from.start(began); robot.talks(() => deaf ? .3 + .3 * Math.sin(passed() * 17) : loud(), () => deaf ? 0 : loud.wide());
       timer = setInterval(() => { if (!deaf && passed() > 1.5 && ctx.currentTime < began) deaf = passed(); const now = deaf ? passed() - deaf : ctx.currentTime - began; while (plan.length && plan[0][0] <= now) plan.shift()[1](); if (now > end + .3) stop(); }, 30);
       return stop;
     }
