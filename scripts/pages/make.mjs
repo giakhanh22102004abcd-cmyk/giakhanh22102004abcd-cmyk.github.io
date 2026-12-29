@@ -12,7 +12,7 @@
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';
 const here=path.dirname(fileURLToPath(import.meta.url)),site=path.join(here,'../..'),need=createRequire(process.env.TOOLS?path.join(process.env.TOOLS,'x.js'):path.join(here,'../films/x.js'));
 const {chromium}=need('playwright'),sharp=need('sharp'),home='https://giakhanh22102004abcd-cmyk.github.io/';
-const mark='20261229a',only=process.argv.slice(2);
+const mark='20261229b',only=process.argv.slice(2);
 const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',webp:'image/webp',avif:'image/avif',woff2:'font/woff2',mp4:'video/mp4',json:'application/json'};
 const server=http.createServer((q,r)=>{if(q.url==='/blank'){r.writeHead(200,{'content-type':types.html}).end('<!doctype html><title>blank</title>');return}let f=path.join(site,decodeURIComponent(new URL(q.url,'http://x').pathname));if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!f.startsWith(site)||!fs.existsSync(f)){r.writeHead(404).end();return}r.writeHead(200,{'content-type':types[f.split('.').pop()]||'application/octet-stream'}).end(fs.readFileSync(f))});
 await new Promise(done=>server.listen(0,'127.0.0.1',done));

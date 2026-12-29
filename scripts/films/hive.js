@@ -97,7 +97,7 @@ self.film={
   self.show=[yard[0],...waves];self.floor=.005;
   // How he stands and holds the phone while he reads, and the view on it. low: his thumb has gone down again.
   const reads=(up,low=1)=>({hands:{R:keeper.read('R',up,{grip:['swipe','phone',low]})},turn:-.10*up,nod:.38*up,bow:.03});
-  keeper.root.position.copy(stand);keeper.root.rotation.y=.95;keeper.pose(reads(1));self.held=onto(own2,{side:.02,over:.14,dx:.012,dy:-.004,hat:true,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.52,cy:.48,zoom:1.02}}});self.subject=[keeper.root];
+  keeper.root.position.copy(stand);keeper.root.rotation.y=.95;keeper.pose(reads(1));self.held=onto(own2,{side:.02,over:.14,dx:.012,dy:-.004,hat:true,frame:{wide:{cx:.55,cy:.50,zoom:1},square:{cx:.52,cy:.48,zoom:1.02}}});self.subject=[keeper.root];
   self.anchors={mic:p=>p.copy(mic),box:p=>box.localToWorld(p.set(.36,.36,.80)),grid:p=>field.localToWorld(p.set(.72,.30,.0)),odd:p=>field.localToWorld(p.set(.55,.36,-.34)),phone:p=>own2.getWorldPosition(p),lens:p=>lens.getWorldPosition(p),crown:p=>crown.getWorldPosition(p),hive:p=>box.localToWorld(p.set(0,.9,0))};
   // The way of the lid: how high its middle is and how far he has turned with it. The way of the frame: from its
   // place in the hive, 0, to his eyes, 1.

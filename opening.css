@@ -115,6 +115,7 @@ html:lang(en) .opening h1{font-size:clamp(2.5rem,min(4.4vw,10vh),4.9rem)}
  position:absolute;translate:-50% -50%;width:max-content;max-width:min(250px,60vw);padding:8px 14px 9px;border-radius:6px;opacity:0;transition:opacity .35s;
  background:#0b151aeb;color:#fff;font:600 .98rem/1.3 var(--body);text-align:center;text-wrap:balance;
 }
+@media(min-width:1100px){.names span{max-width:370px}}
 .names small{display:block;margin-top:2px;font:400 .84em/1.35 var(--body)}
 .names .find{padding:9px 18px 11px;background:#ff9a3d;color:#1f0e00;font:500 clamp(1.3rem,1.66vw,1.7rem)/1.18 var(--head)}
 .names .find small{font-size:.94rem}

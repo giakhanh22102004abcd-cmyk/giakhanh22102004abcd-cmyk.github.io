@@ -24,8 +24,8 @@ self.film={
   return way(t);
  },
  async build(scene){
-  const picture=await behind('home',supper),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1,feet:true,ground:0xb9ad97,tiles:['#d3cab8','#d8cfbd','#cec4b1']}),hide=veil(scene,room.picture,{tone:.10,y:.24,tint:[.40,.98,1.55],haze:46});
-  const teak=new T.MeshStandardMaterial({map:grain(['#8a5c3a','#6b4226','#a9764c','#75492c']),roughness:.46}),table=diningTable(1.5,.80,.74,teak);scene.add(table);
+  const picture=await behind('home',supper),room=await indoors(scene,{picture,floorAt:ROOM.floorAt,power:1,feet:true,ground:0xb9ad97,tiles:['#d3cab8','#d8cfbd','#cec4b1']}),hide=veil(scene,room.picture,{tone:.10,y:.24,tint:[.40,.98,1.55],haze:46});room.ground.material.roughness=orbit?.80:.70; // tiles in a home, not a hall that shines
+  const teak=new T.MeshStandardMaterial({map:grain(['#8a5c3a','#6b4226','#a9764c','#75492c']),roughness:.66}),table=diningTable(1.5,.80,.74,teak);scene.add(table);
   const china=clay(0xf4f1ea,{roughness:.22,side:T.DoubleSide}),bowlOf=(r,h)=>put(new T.LatheGeometry([[0,.006],[r*.45,.004],[r*.55,.02],[r*.86,h*.55],[r,h],[r*.96,h],[r*.80,h*.52],[r*.5,.03],[0,.026]].map(p=>new T.Vector2(...p)),64),china,0,0,0);
   const bowl=group(scene,bowlOf(.085,.068));bowl.position.set(.02,.74,-.12);
   const rice=put(new T.SphereGeometry(.070,40,14,0,2*PI,0,PI/2),clay(0xfbf8ee,{roughness:.8}),0,.046,0,bowl);rice.scale.y=.42;
@@ -75,7 +75,7 @@ self.film={
   // How she stands behind him. First she dials with both hands, then she talks into the phone before her and has a hand on his shoulder.
   const held1=helper.read('L',1,{grip:'side'}),dials=(press,off=0)=>({hands:{L:held1,R:between(helper.tap('R',onGlass(held1,-.008,-.0320,.0012+.020*(1-press)),[.36,.02,.90],[.78,.56,.12]),helper.arm('R',0,{at:[-.3,.9,.1],face:[1,0,0],up:[0,0,1]}),off)},turn:.06,nod:.40,bow:.05});
   const stands=()=>{helper.root.position.set(.62,0,-.46);helper.root.rotation.y=-1.85};
-  stands();helper.pose(dials(1));self.held=onto(own,{side:.0,over:.12,dx:-.010,dy:-.002,frame:{wide:{cx:.70,cy:.50,zoom:1},square:{cx:.52,cy:.48,zoom:1.02}}});self.subject=[helper.root];
+  stands();helper.pose(dials(1));self.held=onto(own,{side:.0,over:.12,dx:-.010,dy:-.002,frame:{wide:{cx:.55,cy:.50,zoom:1},square:{cx:.52,cy:.48,zoom:1.02}}});self.subject=[helper.root];
   return (t,i,c)=>{
    aim(c);const inside=dissolve(S(A-.15,A+.9,t)*(1-S(D-.2,D+.6,t))),after=t>D-.1&&t<E-.02;hide(inside,c,-.65);const real=inside<.985;room.ground.visible=room.wall.visible=real; // glass shows what is behind it, and that must not be the bright room
    for(const o of [table,bowl,dish,greens,cup,seat,eater.root,...onTable])o.visible=real;const beside=!after&&t<A+1;helper.root.visible=real&&(after||beside);

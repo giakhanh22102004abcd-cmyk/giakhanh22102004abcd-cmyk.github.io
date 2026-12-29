@@ -26,30 +26,30 @@ const stories={
   ]},
  hive:{film:'hive',seconds:[4.2,4.2,4.4,4.2,7.4],
   names:[
-   [tr('Máy ghi tiếng ong','Hive audio recorder'),[.89,.26],[.74,.13]],
-   [tr('522 con số','522 numbers'),[.90,.25],[.72,.20],'find',tr('từ một phút tiếng ong','from one minute of sound')],
-   [tr('Khác lúc tổ còn khỏe','Unlike when it was healthy'),[.88,.22],[.68,.16],'find'],
-   [tr('Nghi có vấn đề\nvề ong chúa','Something may be\nwrong with the queen'),[.55,.22],[.84,.12],'say'],
-   [tr('Ong chúa','The queen'),[.93,.50],[.80,.60]]
+   [tr('Máy ghi tiếng ong','Hive audio recorder'),[.80,.24],[.74,.13]],
+   [tr('522 con số','522 numbers'),[.85,.22],[.72,.20],'find',tr('từ một phút tiếng ong','from one minute of sound')],
+   [tr('Khác lúc tổ còn khỏe','Unlike when it was healthy'),[.86,.17],[.68,.16],'find'],
+   [tr('Nghi có vấn đề\nvề ong chúa','Something may be\nwrong with the queen'),[.345,.22],[.84,.12],'say'],
+   [tr('Ong chúa','The queen'),[.86,.50],[.80,.60]]
   ]},
  health:{film:'health',seconds:[4.2,4.6,3.8,5.4,4.8],rest:[3.5],
   names:[
-   [tr('Một bảng là một cây quyết định','One board is one decision tree'),[.88,.15],[.68,.09]],
-   [tr('300 cây quyết định','300 decision trees'),[.70,.15],[.5,.10],'find'],
-   [tr('6,3%','6.3%'),[.90,.30],[.76,.13],'find',tr('vượt mức cần lưu ý 3,5%','above the 3.5% attention level')],
-   [tr('Tăng huyết áp +1,6','High blood pressure +1.6'),[.825,.16],[.62,.06],'row'],
-   [tr('Hút thuốc +1,5','Smoking +1.5'),[.825,.235],[.62,.13],'row'],
-   [tr('Tuổi +0,9','Age +0.9'),[.825,.31],[.62,.20],'row'],
-   [tr('Mỡ máu cao +0,7','High cholesterol +0.7'),[.825,.385],[.62,.27],'row'],
-   [tr('Không đái tháo đường −0,3','No diabetes −0.3'),[.90,.46],[.70,.075]],
-   [tr('6,3%: nên mời\nkhám chuyên sâu','6.3%: invite for\na full check-up'),[.93,.34],[.80,.09],'say']
+   [tr('Một bảng là một cây quyết định','One board is one decision tree'),[.80,.11],[.68,.09]],
+   [tr('300 cây quyết định','300 decision trees'),[.545,.15],[.5,.10],'find'],
+   [tr('6,3%','6.3%'),[.79,.33],[.76,.13],'find',tr('vượt mức cần lưu ý 3,5%','above the 3.5% attention level')],
+   [tr('Tăng huyết áp +1,6','High blood pressure +1.6'),[.745,.16],[.62,.06],'row'],
+   [tr('Hút thuốc +1,5','Smoking +1.5'),[.745,.235],[.62,.13],'row'],
+   [tr('Tuổi +0,9','Age +0.9'),[.745,.31],[.62,.20],'row'],
+   [tr('Mỡ máu cao +0,7','High cholesterol +0.7'),[.745,.385],[.62,.27],'row'],
+   [tr('Không đái tháo đường −0,3','No diabetes −0.3'),[.83,.46],[.70,.075]],
+   [tr('6,3%: nên mời\nkhám chuyên sâu','6.3%: invite for\na full check-up'),[.745,.20],[.80,.09],'say']
   ]},
  m1:{film:'airway',seconds:[4.4,4.4,4,4.6,4.6],
   names:[
-   [tr('Dị vật chặn đường thở','An object blocks the airway'),[.87,.30],[.77,.085],'find'],
-   [tr('Phổi không nhận được khí','No air reaches the lungs'),[.87,.60],[.75,.87],'find'],
-   [tr('Không khí xuống phổi trở lại','Air reaches the lungs again'),[.885,.42],[.74,.13]],
-   [tr('Gọi 115 ngay','Call 115 at once'),[.90,.26],[.78,.12],'find']
+   [tr('Dị vật chặn đường thở','An object blocks the airway'),[.77,.28],[.77,.085],'find'],
+   [tr('Phổi không nhận được khí','No air reaches the lungs'),[.80,.58],[.75,.87],'find'],
+   [tr('Không khí xuống phổi trở lại','Air reaches the lungs again'),[.80,.42],[.74,.13]],
+   [tr('Gọi 115 ngay','Call 115 at once'),[.77,.25],[.78,.12],'find']
   ]}
 };
 for(const s of Object.values(stories)){s.starts=s.seconds.map((_,i)=>s.seconds.slice(0,i).reduce((a,b)=>a+b,0));s.total=s.seconds.reduce((a,b)=>a+b,0)}

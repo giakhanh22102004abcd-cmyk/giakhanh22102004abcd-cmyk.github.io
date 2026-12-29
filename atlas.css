@@ -37,7 +37,7 @@
 .case:not(.as-atlas) .case-lines path{stroke:var(--halo);stroke-width:2;opacity:1}
 .case-lines .ring{fill:none;stroke:var(--halo);stroke-width:3}
 .case-lines .halo{fill:none;stroke:var(--halo);stroke-width:2.6;transform-box:fill-box;transform-origin:center}
-.case-focus{position:absolute;top:0;left:0;width:max-content;max-width:min(300px,46vw);padding:9px 17px 11px;border-radius:6px;background:var(--halo);color:#fff;font:500 clamp(1.14rem,1.46vw,1.4rem)/1.22 var(--head);pointer-events:none;transition:opacity .3s}
+.case-focus{position:absolute;top:0;left:0;width:max-content;max-width:min(340px,46vw);padding:9px 17px 11px;border-radius:6px;background:var(--halo);color:#fff;font:500 clamp(1.14rem,1.46vw,1.4rem)/1.22 var(--head);pointer-events:none;transition:opacity .3s;text-wrap:balance}
 .air .case-focus{color:#1f0e00}
 :is(.as-atlas .case-focus,.case-focus:empty){display:none}
 
